@@ -15,6 +15,7 @@ export const INTEGRATION_CONTEXT_KINDS = [
   "google-file",
   "granola-note",
   "devin-review",
+  "web-page",
   "subagent",
   "prompt-link",
   "github-ref",

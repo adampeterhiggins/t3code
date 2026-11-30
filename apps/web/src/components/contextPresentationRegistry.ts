@@ -105,6 +105,10 @@ const DEFINITIONS = [
     capabilities: { details: "popover", expanded: "none", defaultDraftView: "compact" },
   },
   {
+    kind: "web-page",
+    capabilities: { details: "popover", expanded: "none", defaultDraftView: "compact" },
+  },
+  {
     kind: "subagent",
     capabilities: { details: "popover", expanded: "none", defaultDraftView: "compact" },
   },

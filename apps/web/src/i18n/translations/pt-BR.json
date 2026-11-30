@@ -16051,5 +16051,7 @@
   "fe58cbefbe807434": "Tente novamente ou remova os uploads de arquivos que falharam antes de guardar este prompt",
   "987dc6b9898eff50": "Execução do fluxo de trabalho",
   "cc33fdbe7deb587e": "Selecione uma execução primeiro",
-  "845c5d64893a2cd1": "Lê o histórico de sessões e o login para consultar na xAI seus créditos."
+  "845c5d64893a2cd1": "Lê o histórico de sessões e o login para consultar na xAI seus créditos.",
+  "8d1026c44d597485": "O agente recebe o link, o título e a descrição, não a página.",
+  "4d6e61d68fad191d": "Página da web"
 }

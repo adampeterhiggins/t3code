@@ -22,6 +22,7 @@ import * as DiscordAuth from "./discord/DiscordAuth.ts";
 import * as DiscordThreadLinks from "./discord/DiscordThreadLinks.ts";
 import * as DevinReviewAuth from "./devinReview/DevinReviewAuth.ts";
 import * as DevinReviews from "./devinReview/DevinReviews.ts";
+import * as WebPages from "./webPage/WebPages.ts";
 import * as ThreadLinkWatches from "./threadLinkWatch/ThreadLinkWatches.ts";
 import * as WorktreeInventory from "./git/WorktreeInventory.ts";
 import * as TextGeneration from "./textGeneration/TextGeneration.ts";
@@ -933,6 +934,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(DiscordApi.DiscordApi)({}),
   Layer.mock(DevinReviewAuth.DevinReviewAuth)({}),
   Layer.mock(DevinReviews.DevinReviews)({}),
+  Layer.mock(WebPages.WebPages)({}),
   Layer.mock(ProviderServiceStatus.ProviderServiceStatus)({
     current: Effect.succeed([]),
     streamChanges: Stream.make([]),

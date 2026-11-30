@@ -268,6 +268,11 @@ const make = Effect.gen(function* () {
             .pipe(Effect.mapError(unreadable(verb, url)));
           return discordThreadContextRecord(thread);
         });
+      // Only a paste in the composer makes one; agents fetch web pages themselves.
+      case "web-page":
+        return Effect.fail(
+          invalid(`${url} is not a link T3 Code can ${verb}. ${UNRECOGNIZED_LINK}`),
+        );
       case "repository":
         return verb === "read"
           ? Effect.fail(

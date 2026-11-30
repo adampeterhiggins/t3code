@@ -3,13 +3,14 @@ import {
   composerObjectLinkChipLabel,
   composerObjectLinkNoun,
   findComposerObjectLinks,
+  parsePastedComposerObjectLink,
 } from "@t3tools/source-control-definitions/composerObjectLinks";
 import { Extension } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { type EditorState, Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { msg } from "gt-react";
-import { FolderGit2Icon, MessageSquareTextIcon } from "lucide-react";
+import { FolderGit2Icon, GlobeIcon, MessageSquareTextIcon } from "lucide-react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { m } from "~/i18n/messages";
@@ -69,6 +70,8 @@ function loadingLinkIcon(link: ComposerObjectLink) {
       return <SlackIcon />;
     case "discord-message":
       return <DiscordIcon />;
+    case "web-page":
+      return <GlobeIcon />;
   }
 }
 
@@ -98,7 +101,11 @@ function loadingLinkRanges(
   if (urls.size === 0) return ranges;
   doc.descendants((node, pos) => {
     if (!node.isText || node.text === undefined) return true;
-    for (const { link, index } of findComposerObjectLinks(node.text)) {
+    // Only links already loading are drawn, so reading web pages here never starts a fetch.
+    for (const { link, index } of findComposerObjectLinks(
+      node.text,
+      parsePastedComposerObjectLink,
+    )) {
       if (!urls.has(link.url)) continue;
       ranges.push({ from: pos + index, to: pos + index + link.url.length, link });
     }

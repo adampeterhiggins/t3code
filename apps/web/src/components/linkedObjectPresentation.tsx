@@ -14,9 +14,10 @@ import type {
   RepositoryContextRecord,
   SlackResourceContextRecord,
   SlackThreadContextRecord,
+  WebPageContextRecord,
 } from "@t3tools/contracts";
 import { msg } from "gt-react";
-import { FolderGit2Icon, MessageSquareTextIcon } from "lucide-react";
+import { FolderGit2Icon, GlobeIcon, MessageSquareTextIcon } from "lucide-react";
 import type { MouseEvent } from "react";
 
 import { useLinearLinkClickHandler } from "~/browser/useLinearLinkClickHandler";
@@ -35,6 +36,7 @@ import {
   RepositoryDetails,
   SlackResourceDetails,
   SlackThreadDetails,
+  WebPageDetails,
 } from "./integrationContextDetails";
 import { GitHubRefIcon, gitHubRefKindLabel } from "./gitHubRefPresentation";
 import {
@@ -65,7 +67,8 @@ export type LinkedObjectContextRecord =
   | PromptLinkContextRecord
   | SlackThreadContextRecord
   | SlackResourceContextRecord
-  | DiscordThreadContextRecord;
+  | DiscordThreadContextRecord
+  | WebPageContextRecord;
 
 export type LinkedObjectContextKind = LinkedObjectContextRecord["kind"];
 
@@ -83,6 +86,7 @@ const LINKED_OBJECT_CONTEXT_KINDS = [
   "slack-thread",
   "slack-resource",
   "discord-thread",
+  "web-page",
 ] as const satisfies ReadonlyArray<LinkedObjectContextKind>;
 
 const LINKED_OBJECT_KIND_SET: ReadonlySet<string> = new Set(LINKED_OBJECT_CONTEXT_KINDS);
@@ -123,6 +127,8 @@ export function linkedObjectIcon(record: LinkedObjectContextRecord) {
       return <SlackIcon />;
     case "discord-thread":
       return <DiscordIcon />;
+    case "web-page":
+      return <GlobeIcon />;
   }
 }
 
@@ -181,6 +187,8 @@ export function linkedObjectKindLabel(
       return record.scope === "thread"
         ? resolve(msg("Discord thread"))
         : resolve(msg("Discord message"));
+    case "web-page":
+      return resolve(msg("Web page"));
   }
 }
 
@@ -226,5 +234,7 @@ export function LinkedObjectDetails(props: {
       return <SlackResourceDetails record={record} onOpenLink={onOpenLink} />;
     case "discord-thread":
       return <DiscordThreadDetails record={record} onOpenLink={onOpenLink} />;
+    case "web-page":
+      return <WebPageDetails record={record} onOpenLink={onOpenLink} />;
   }
 }

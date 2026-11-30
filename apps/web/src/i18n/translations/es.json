@@ -16046,5 +16046,7 @@
   "fe58cbefbe807434": "Reintenta o elimina las cargas de archivos fallidas antes de guardar este prompt",
   "987dc6b9898eff50": "Ejecución del flujo de trabajo",
   "cc33fdbe7deb587e": "Selecciona primero una ejecución",
-  "845c5d64893a2cd1": "Lee su historial de sesiones y su inicio de sesión para consultar a xAI tus créditos."
+  "845c5d64893a2cd1": "Lee su historial de sesiones y su inicio de sesión para consultar a xAI tus créditos.",
+  "8d1026c44d597485": "El agente recibe el enlace, el título y la descripción, no la página.",
+  "4d6e61d68fad191d": "Página web"
 }

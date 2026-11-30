@@ -105,6 +105,14 @@ export function formatIntegrationContextPayload(record: IntegrationContextRecord
       if (record.prompt !== null) lines.push("prompt:", indent(record.prompt));
       return lines.join("\n");
     }
+    case "web-page":
+      return [
+        `web page: ${record.title}`,
+        `url: ${record.url}`,
+        ...(record.siteName === null ? [] : [`site: ${record.siteName}`]),
+        ...(record.description === null ? [] : [`description: ${record.description}`]),
+        "T3 Code read only the page's title and description; fetch the URL for its content.",
+      ].join("\n");
     case "unread-link":
       return [
         `link: ${record.url}`,

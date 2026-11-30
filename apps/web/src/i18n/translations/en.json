@@ -16059,5 +16059,7 @@
   "fe58cbefbe807434": "Retry or remove failed file uploads before stashing this prompt",
   "987dc6b9898eff50": "Workflow run",
   "cc33fdbe7deb587e": "Select a run first",
-  "845c5d64893a2cd1": "Reads its session history, and its sign-in to ask xAI for your credits."
+  "845c5d64893a2cd1": "Reads its session history, and its sign-in to ask xAI for your credits.",
+  "8d1026c44d597485": "The agent receives the link, title and description, not the page.",
+  "4d6e61d68fad191d": "Web page"
 }

@@ -16058,5 +16058,7 @@
   "fe58cbefbe807434": "Försök igen eller ta bort misslyckade filuppladdningar innan du sparar denna prompt",
   "987dc6b9898eff50": "Arbetsflödeskörning",
   "cc33fdbe7deb587e": "Välj en körning först",
-  "845c5d64893a2cd1": "Läser sessionshistoriken och inloggningen för att fråga xAI om dina krediter."
+  "845c5d64893a2cd1": "Läser sessionshistoriken och inloggningen för att fråga xAI om dina krediter.",
+  "8d1026c44d597485": "Agenten får länken, titeln och beskrivningen, inte sidan.",
+  "4d6e61d68fad191d": "Webbsida"
 }

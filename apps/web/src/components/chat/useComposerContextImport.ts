@@ -497,6 +497,7 @@ export function useComposerContextImport(input: {
         case "google-file":
         case "granola-note":
         case "devin-review":
+        case "web-page":
         case "subagent":
         case "prompt-link":
         case "github-ref":

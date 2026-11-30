@@ -267,6 +267,7 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.devinReviewStatus]: AuthOrchestrationReadScope,
   [WS_METHODS.devinReviewSubscribeProgress]: AuthOrchestrationReadScope,
   [WS_METHODS.devinReviewGet]: AuthOrchestrationReadScope,
+  [WS_METHODS.webPageGet]: AuthOrchestrationReadScope,
   [WS_METHODS.threadLinkWatchesSubscribe]: AuthOrchestrationReadScope,
   [WS_METHODS.threadLinkWatchSet]: AuthOrchestrationOperateScope,
   [WS_METHODS.discordConnect]: AuthOrchestrationOperateScope,
