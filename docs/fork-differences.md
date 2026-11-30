@@ -1630,7 +1630,10 @@ following up to five redirects, and refuses private and local addresses, so a `l
 or tailnet link stays text
 ([`WebPages.ts`](../apps/server/src/webPage/WebPages.ts)). Hovering the chip shows the title and
 description; the agent receives the link with them, not the page. A paste with more than five such
-links leaves them as text.
+links leaves them as text. Agents attach web pages the same way through `contextLinks` on
+`t3_thread_send` and `t3_thread_launch` (at most five per message, and never a
+private address); `read_context_link` refuses them, since an agent's own fetch reads more
+([`McpContextLinks.ts`](../apps/server/src/mcp/McpContextLinks.ts)).
 
 A bare link of one of those kinds that is still a link when the message renders, in any message on
 web, desktop, or mobile, shows its short name instead of the URL: `owner/repo#162` for a pull

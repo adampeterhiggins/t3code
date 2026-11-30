@@ -18,7 +18,7 @@ import { formatComposerContextReference } from "@t3tools/shared/composerContextR
 import {
   type ComposerObjectLink,
   locateComposerObjectLink,
-  parseComposerObjectLink,
+  parsePastedComposerObjectLink,
   slackLinkSnapshotInput,
 } from "@t3tools/source-control-definitions/composerObjectLinks";
 import {
@@ -35,6 +35,7 @@ import {
   repositoryContextRecord,
   slackResourceContextRecord,
   slackThreadContextRecord,
+  webPageContextRecord,
 } from "@t3tools/source-control-definitions/integrationContextRecords";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -50,6 +51,7 @@ import * as NotionApi from "../notion/NotionApi.ts";
 import * as GoogleApi from "../google/GoogleApi.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as SlackApi from "../slack/SlackApi.ts";
+import * as WebPages from "../webPage/WebPages.ts";
 
 export interface AttachedContextLinks {
   /** The message with each link's chip reference in place of the link, or appended. */
@@ -94,6 +96,8 @@ type Verb = "attach" | "read";
 const unreadable = (verb: Verb, url: string) => (error: { readonly message: string }) =>
   invalid(`Could not ${verb} ${url}: ${error.message}`);
 
+const MAX_WEB_PAGES = 5;
+
 const UNRECOGNIZED_LINK =
   "Use a Slack message, channel, canvas, list, file, or profile, a Discord message, Notion page, Google Drive file, folder, Calendar event or Gmail conversation, Granola note, Devin Review, Linear issue, project, document, or initiative, GitHub issue, GitHub repository, GitHub release, tag, branch, or commit, or T3 Code prompt link.";
 
@@ -106,6 +110,7 @@ const make = Effect.gen(function* () {
   const discord = yield* DiscordApi.DiscordApi;
   const gitHubIssues = yield* GitHubIssues.GitHubIssues;
   const devinReviews = yield* DevinReviews.DevinReviews;
+  const webPages = yield* WebPages.WebPages;
   const settings = yield* ServerSettings.ServerSettingsService;
 
   const integrationEnabled = (
@@ -268,11 +273,24 @@ const make = Effect.gen(function* () {
             .pipe(Effect.mapError(unreadable(verb, url)));
           return discordThreadContextRecord(thread);
         });
-      // Only a paste in the composer makes one; agents fetch web pages themselves.
+      // Reading gives only the page's title and description; agents fetch pages themselves.
       case "web-page":
-        return Effect.fail(
-          invalid(`${url} is not a link T3 Code can ${verb}. ${UNRECOGNIZED_LINK}`),
-        );
+        return verb === "read"
+          ? Effect.fail(
+              invalid(
+                `${url} is not a link T3 Code can read: it is a web page, so fetch it yourself.`,
+              ),
+            )
+          : webPages.get({ url }).pipe(
+              Effect.map(webPageContextRecord),
+              Effect.mapError((error) =>
+                error.reason === "not-public"
+                  ? invalid(
+                      `Could not attach ${url}: it is on this machine or a private network. Leave it in the message text.`,
+                    )
+                  : unreadable(verb, url)(error),
+              ),
+            );
       case "repository":
         return verb === "read"
           ? Effect.fail(
@@ -300,11 +318,21 @@ const make = Effect.gen(function* () {
     const links = [...new Set(input.links ?? [])];
     if (links.length === 0) return { text: input.text, context: undefined };
     const parsed = yield* Effect.forEach(links, (url) => {
-      const link = parseComposerObjectLink(url);
+      const link = parsePastedComposerObjectLink(url);
       return link === null
-        ? Effect.fail(invalid(`${url} is not a link T3 Code can attach. ${UNRECOGNIZED_LINK}`))
+        ? Effect.fail(
+            invalid(
+              `${url} is not a link T3 Code can attach. ${UNRECOGNIZED_LINK} Public web pages attach too; local and private addresses stay in the message text.`,
+            ),
+          )
         : Effect.succeed(link);
     });
+    // Each web page is a fetch, so a list of them stays text, as a paste of one does.
+    if (parsed.filter((link) => link.kind === "web-page").length > MAX_WEB_PAGES) {
+      return yield* invalid(
+        `Attach at most ${MAX_WEB_PAGES} web pages at once; leave the rest in the message text.`,
+      );
+    }
     const records = yield* Effect.forEach(parsed, (link) => resolve(link, "attach"), {
       concurrency: 4,
     });
@@ -326,7 +354,7 @@ const make = Effect.gen(function* () {
   });
 
   const read: McpContextLinks["Service"]["read"] = (url) => {
-    const link = parseComposerObjectLink(url);
+    const link = parsePastedComposerObjectLink(url);
     return link === null
       ? Effect.fail(invalid(`${url} is not a link T3 Code can read. ${UNRECOGNIZED_LINK}`))
       : resolve(link, "read");
@@ -346,5 +374,6 @@ export const layer: Layer.Layer<
   | DiscordApi.DiscordApi
   | GitHubIssues.GitHubIssues
   | DevinReviews.DevinReviews
+  | WebPages.WebPages
   | ServerSettings.ServerSettingsService
 > = Layer.effect(McpContextLinks, make);
