@@ -8,6 +8,7 @@ import type { RuntimeSubagent } from "@t3tools/client-runtime/state/subagentRunt
 import type {
   ElementContextRecord,
   EnvironmentId,
+  OrchestrationV2RemoteTaskChild,
   PreviewAnnotationContextRecord,
   ProviderInstanceId,
   ScopedThreadRef,
@@ -350,6 +351,7 @@ export type SubagentChipRecord = Pick<
 
 export interface SubagentPreviewProps {
   record: SubagentChipRecord;
+  remote?: OrchestrationV2RemoteTaskChild | undefined;
   /**
    * What the surface already shows of the agent, for one its owner doesn't list as its own,
    * such as a workflow member whose thread doesn't exist yet.
@@ -366,7 +368,7 @@ export function SubagentPreview(props: SubagentPreviewProps) {
   const shells = useEnvironmentShells(record.environmentId);
   const providers = useProviderEntries(record.environmentId);
   const project = useProject(
-    owner ? scopeProjectRef(record.environmentId, owner.thread.projectId) : null,
+    owner?.thread ? scopeProjectRef(record.environmentId, owner.thread.projectId) : null,
   );
   const key = record.childThreadId ?? `subagent:${record.subagentId}`;
   const entry =
@@ -394,7 +396,8 @@ export function SubagentPreview(props: SubagentPreviewProps) {
     <div className="w-100 max-w-full">
       <AgentPreviewContent
         parentRef={ownerRef}
-        entry={entry}
+        entry={props.remote ? { ...entry, title: record.title } : entry}
+        remote={props.remote}
         provider={providers.get(entry.providerInstanceId)}
         workspaceRoot={owner?.thread.worktreePath ?? project?.workspaceRoot ?? null}
         onOpen={() => showAgentInPanel(ownerRef, entry.key)}

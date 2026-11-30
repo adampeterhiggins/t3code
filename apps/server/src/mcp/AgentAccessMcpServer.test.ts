@@ -19,6 +19,7 @@ import * as McpToolAccess from "./McpToolAccess.ts";
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
 import * as CheckpointDiffQuery from "../checkpointing/CheckpointDiffQuery.ts";
 import * as ServerConfig from "../config.ts";
+import * as HostResources from "../resourceTelemetry/HostResources.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
@@ -105,6 +106,7 @@ const RoutesLive = Layer.mergeAll(AgentAccessMcpServer.layer, ThreadMcpLive).pip
       }),
       Layer.mock(CheckpointDiffQuery.CheckpointDiffQuery)({}),
       Layer.mock(UsageService)({}),
+      Layer.mock(HostResources.HostResources)({}),
       Layer.mock(ThreadManagementService.ThreadManagementService)({}),
       Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),
       Layer.mock(ThreadSearch.ThreadSearch)({}),

@@ -196,12 +196,14 @@ function LinkPullRequestPicker({
         ];
   })();
 
-  const pasted = (() =>
-    resolveLinkPullRequestInput({
+  const pasted = resolveLinkPullRequestInput(
+    {
       reference: query,
       project: ownProject,
       hasProject: (reference) => linking.canLink(reference.url),
-    }))();
+    },
+    messages,
+  );
 
   // With no query, the thread's links and anything checked from a paste lead the list, so every
   // checked row can be unchecked without searching for it. Rows checked from the list stay put.

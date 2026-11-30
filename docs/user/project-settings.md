@@ -83,6 +83,8 @@ to override its environment defaults. Worktree directories keep their original n
 If generation fails, or a custom name is invalid or already taken, the temporary
 branch name remains.
 
+A project folder that sits inside a repository without being committed to it can't start a worktree; T3 Code names that repository's root instead of checking out the whole parent tree. Add the repository root as the project, or run `git init` in the folder and create an initial commit.
+
 ## Scheduled tasks on mobile
 
 Open **Settings → Scheduled tasks** to create scheduled tasks or manage existing

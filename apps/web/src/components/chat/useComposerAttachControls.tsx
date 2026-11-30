@@ -19,6 +19,7 @@ export function useComposerAttachControls(
     | "focusComposer"
   > & {
     showComposerAttachAction: boolean;
+    onPickFolder?: (() => void) | undefined;
     addComposerAttachments: (files: File[]) => Promise<boolean>;
     selectedInstanceId: ComponentProps<typeof ComposerModelChipPicker>["activeInstanceId"];
     selectedModelForPickerWithCustomFallback: string;
@@ -37,6 +38,7 @@ export function useComposerAttachControls(
     terminalOpen,
     focusComposer,
     showComposerAttachAction,
+    onPickFolder,
     addComposerAttachments,
     selectedInstanceId,
     selectedModelForPickerWithCustomFallback,
@@ -88,6 +90,7 @@ export function useComposerAttachControls(
               attachmentInputRef.current,
             );
           }}
+          onPickFolder={onPickFolder}
           onPick={(picker) => openComposerAttachPicker(picker, routeThreadRef)}
           onPickModel={() => setIsModelChipPickerOpen(true)}
         />

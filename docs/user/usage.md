@@ -17,6 +17,11 @@ cost, split by token type and by speed. These estimates are not your subscriptio
 split, such as a provider-reported cost for a model without public rates, shows as **Other**.
 Select a model under **Breakdown** to see its trend, cache hit rate, and cost per million tokens.
 
+T3 Code reads local history for agents you have turned on and allowed. The first time you open
+Usage, it asks which agents to include. On web and desktop, you can change your answer under
+**Settings → Providers → Usage access**. Grok and OpenCode Go limits, Claude reset credits, and
+matching Claude limits to your account also wait for usage access.
+
 Devin records come from the Devin CLI's local session history, so they include sessions run
 outside T3. Use the provider filter above the breakdown to focus the chart and tables, and
 use the download button to export the current window as CSV. The page can optionally show official
@@ -165,7 +170,7 @@ current model's limits without leaving the conversation. The result opens above 
 closes when you dismiss it or send your next message. It uses the same snapshot as **Usage → Limits**, so it does not run the agent or refresh
 anything. The command is offered only for providers that appear under **Usage → Limits**.
 
-To keep them in view on web and desktop, turn on **Usage limits** in **Settings → Appearance → Thread details**, or right-click the thread details card.
+To keep them in view on web and desktop, turn on **Usage limits** in **Settings → Appearance → Thread details**, or right-click the thread details card. Drag the grip at an item’s left edge to reorder it.
 The bottom of the thread details card then shows how much is left in each limit window of the
 current provider account. Some windows, such as a weekly Opus limit, count only one model. Hover a
 row to see when it resets and your pace. Turn on **Context window** to also show the thread's
