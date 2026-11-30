@@ -10,6 +10,7 @@
 //   vp run check:changed                  compare against the closest merge base with any remote main
 //   vp run check:changed <ref>            compare against the merge base with <ref>
 //   vp run check:changed --concurrency 1  run the steps one at a time
+//   vp run check:changed <base> --upstream <commit>  an upstream sync: only tests the fork also changes
 //
 // Uncommitted and untracked files count. Affected packages come from
 // .github/scripts/ci-changes.cjs, the same mapping CI uses to gate its jobs.
@@ -239,6 +240,37 @@ const override = Effect.fn("checkChanged.override")(function* (
   return value;
 });
 
+// On an upstream sync, a test whose file and neighboring sources match upstream
+// already passed upstream's CI. Keep the ones the fork also changes, or sits beside.
+export const testsTheForkChanges = (tests: Iterable<string>, forkFiles: ReadonlyArray<string>) => {
+  const slash = (file: string) => file.replaceAll("\\", "/");
+  const changed = new Set(forkFiles.map(slash));
+  const prefixes = [...changed]
+    .filter((file) => CODE.test(file))
+    .map((file) => `${file.replace(CODE, "")}.`);
+  return [...tests].filter((test) => {
+    const file = slash(test);
+    return changed.has(file) || prefixes.some((prefix) => file.startsWith(prefix));
+  });
+};
+
+const forkChangedFiles = Effect.fn("checkChanged.forkChangedFiles")(function* (
+  root: string,
+  upstream: string,
+) {
+  yield* git(root, ["merge-base", "--is-ancestor", upstream, "HEAD"]).pipe(
+    Effect.mapError(() => `check:changed: --upstream ${upstream} is not merged into HEAD.`),
+  );
+  const sha = (yield* git(root, ["rev-parse", "--verify", `${upstream}^{commit}`]))
+    .toString()
+    .trim();
+  const [changed, untracked] = yield* Effect.all([
+    gitLines(root, ["diff", "--name-only", "--no-renames", sha, "--"]),
+    gitLines(root, ["ls-files", "--others", "--exclude-standard"]),
+  ]);
+  return { sha, files: [...changed, ...untracked] };
+});
+
 // Tests that read a doc; a changed doc has no test beside it to select them.
 export const docReaderTests = (files: ReadonlyArray<string>) =>
   files.includes("docs/user/t3-connect-troubleshooting.md")
@@ -249,6 +281,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   readonly ref: Option.Option<string>;
   readonly concurrency: Option.Option<number>;
   readonly timeout: Option.Option<number>;
+  readonly upstream: Option.Option<string>;
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -275,6 +308,9 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   const lines = (...args: Array<string>) => gitLines(root, args);
 
   const { ref, base } = yield* comparisonBase(root, input.ref);
+  const fork = Option.isSome(input.upstream)
+    ? yield* forkChangedFiles(root, input.upstream.value)
+    : undefined;
   // --no-renames lists a rename as its old and new path, as CI does.
   const changedFiles = lines("diff", "--name-only", "--no-renames", base, "--");
   const untrackedFiles = lines("ls-files", "--others", "--exclude-standard");
@@ -295,7 +331,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   const inputKey = Effect.gen(function* () {
     const hash = NodeCrypto.createHash("sha256");
     // CI changes test behavior (vite.config.ts rejects .only under CI).
-    hash.update(`${process.version}\0${base}\0${ci}\0`);
+    hash.update(`${process.version}\0${base}\0${ci}\0${fork?.sha ?? ""}\0`);
     hash.update(
       yield* git(root, [
         "diff",
@@ -354,6 +390,16 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     for (const entry of yield* fs.readDirectory(inRoot(dir))) {
       if (entry.startsWith(prefix) && TEST.test(entry)) tests.add(path.join(dir, entry));
     }
+  }
+  const upstreamNote: Array<string> = [];
+  if (fork) {
+    const before = tests.size;
+    const kept = new Set(testsTheForkChanges(tests, fork.files));
+    for (const test of tests) if (!kept.has(test)) tests.delete(test);
+    upstreamNote.push(
+      `  --upstream ${fork.sha.slice(0, 12)}: ran ${tests.size} of ${before} test files; ` +
+        "the rest match upstream, whose CI runs them",
+    );
   }
   for (const test of docReaderTests(files)) tests.add(test);
   // It reads files other than the ones beside it, so no changed file selects it.
@@ -556,7 +602,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
 
   const results = yield* runSteps(steps, { concurrency, timeoutSeconds });
 
-  const summary = ["check:changed summary"];
+  const summary = ["check:changed summary", ...upstreamNote];
   for (const result of results) {
     summary.push(`  ${result.outcome}  ${result.name}  ${result.time}`);
   }
@@ -609,6 +655,12 @@ export const checkChangedCommand = Command.make(
     timeout: Flag.Int("timeout").pipe(
       Flag.withDescription(
         "Seconds before a step is killed; also CHECK_CHANGED_TIMEOUT. Defaults to 900.",
+      ),
+      Flag.optional,
+    ),
+    upstream: Flag.String("upstream").pipe(
+      Flag.withDescription(
+        "On an upstream sync, the merged upstream commit. Skips tests beside files the fork does not also change; upstream CI runs those.",
       ),
       Flag.optional,
     ),

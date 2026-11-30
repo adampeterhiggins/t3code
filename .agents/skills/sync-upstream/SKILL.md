@@ -10,6 +10,27 @@ carries its own features on `main`, so upstream is always **merged**, never reba
 cherry-picked. Every `gh` call names the repo with `-R adampeterhiggins/t3code`; without it `gh`
 can resolve to upstream and open a PR there.
 
+## Where to spend effort
+
+Merging, resolving conflicts, and fixing failures need your own model. The rest is mechanical, so
+hand it to a subagent on a cheaper tier (in T3 Code, `delegate_task` with a `target` model). Check
+the price before choosing: the Usage page prices models from LiteLLM's price list, and a newer or
+pricier-sounding name is not a cheaper tier. For Codex, gpt-6.1-terra costs half of gpt-6.2-sol
+and gpt-6-luna a twentieth; gpt-6.2-astra costs four times as much. Give each subagent a narrow brief and ask
+for a short report; long logs then stay out of your context, which every later step pays to reread.
+
+- **Checks:** a mid tier (Codex gpt-6.1-terra) runs the step 3 commands, reruns each failing test
+  file alone, and tries the failures on the base. It reports only what still fails, with the key
+  error lines and whether the base fails too. It does not edit code; you fix what it reports.
+- **"What's in this sync" summary:** the cheapest tier (Codex gpt-6-luna) reads the commit range
+  and the Discord announcements (step 4) and returns a draft you review.
+- **Files upstream split:** one subagent per split file, on your own model, because a missed port
+  drops a feature silently.
+- **Runtime verification:** a mid tier, with the list of flows to exercise.
+
+Do not start subagents to review the whole merge again; the checks and the split-file checklist
+cover it.
+
 ## 1. Branch and merge
 
 ```bash
@@ -81,8 +102,13 @@ below is separate and needs the user's permission after the PR is open.
   `@t3tools/mobile` when they conflicted.
 - `vp test run <files>` for tests in conflicted files.
 - `vp check --fix <files>` on the resolved files, then `git diff --check`.
-- `vp run check:changed`, after the merge commit exists. It covers the files that merged cleanly,
-  which the checks above never reach, and a clean merge skips the pre-commit hook.
+- `vp run check:changed <base> --upstream <upstream commit>`, after the merge commit exists, where
+  `<base>` is the commit the sync branch started from and `<upstream commit>` is the one you merged.
+  It covers the files that merged cleanly, which the checks above never reach, and a clean merge
+  skips the pre-commit hook. Typecheck, lint, and knip still cover every changed file.
+  `--upstream` limits the tests to files the fork also changes, or source files beside them; the
+  rest are byte-for-byte upstream's and already passed upstream's CI. The `.browser.test.tsx` files
+  it selects run headless and are part of the check, not browser automation.
 
 Fork CI never runs (see below), so this sync is the only place the fork's checks run beyond single
 commits. A failure that also happens on `origin/main` was not caused by the merge, but it is not
