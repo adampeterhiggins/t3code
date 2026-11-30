@@ -64,6 +64,7 @@ const ACTION_NOUNS: Record<ToolGroupAction, readonly [string, string]> = {
   browser: ["browser action", "browser actions"],
   device: ["device action", "device actions"],
   "code-search": ["search", "searches"],
+  "file-search": ["file search", "file searches"],
   search: ["web search", "web searches"],
   other: ["tool call", "tool calls"],
   update: ["update", "updates"],

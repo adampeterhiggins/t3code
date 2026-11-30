@@ -10,9 +10,10 @@ import {
 import {
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   type EnvironmentId,
-  ThreadId,
+  type ThreadId,
 } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { useSyncLayout } from "@legendapp/list/react";
 import { Link } from "@tanstack/react-router";
 import { notificationChildThreadId } from "@t3tools/client-runtime/state/thread-execution";
 import {
@@ -25,6 +26,7 @@ import {
   toolEntryShowsPathBreadcrumbs,
   toolPathTargets,
 } from "@t3tools/client-runtime/work-log/tool-paths";
+import { threadReadTarget } from "@t3tools/client-runtime/work-log/item-detail";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import {
   memo,
@@ -51,6 +53,7 @@ import {
   CircleAlertIcon,
   CornerDownRightIcon,
   ExternalLinkIcon,
+  XIcon,
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
 import { useAssetUrls } from "../../assets/assetUrls";
@@ -61,11 +64,13 @@ import { PullRequestLinkPreview } from "../pullRequest/PullRequestLinkPreview";
 import { parseComposerObjectLink } from "@t3tools/source-control-definitions/composerObjectLinks";
 import { useLinkClickHandler } from "~/browser/useOpenLink";
 import { isPreviewableObjectLink, LinkedObjectLinkPreview } from "./LinkedObjectLinkPreview";
-import {
-  threadReadTargetId,
-  threadReadTargetTitle,
-  workEntryDisplayLabel,
-} from "./MessagesTimeline.logic";
+import { useAtomValue } from "@effect/atom-react";
+import { AsyncResult, Atom } from "effect/reactivity";
+import { environmentPresentations } from "../../state/presentation";
+import { orchestrationEnvironment } from "../../state/orchestration";
+import { useLinkedEnvironments } from "../../state/peerLinks";
+import { useEnvironmentQuerySelector } from "../../state/query";
+import { workEntryDisplayLabel } from "./MessagesTimeline.logic";
 import { cn } from "~/lib/utils";
 import type { MessageResolver } from "~/i18n/messages";
 import { formatSecondsTimestamp, formatUpcomingTimestamp } from "../../timestampFormat";
@@ -104,14 +109,53 @@ import {
   sliceThoughtPreviewSource,
   thoughtPreviewMarkdown,
 } from "./TimelineWorkEntryRow.logic";
-import { inspectorHasDetail } from "./V2ItemInspector.logic";
+import { inspectorHasDetail, inspectorRepeatsLabel } from "./V2ItemInspector.logic";
 
-export function useThreadReadTarget(entry: TimelineWorkEntry, environmentId: EnvironmentId) {
-  const rawThreadId = threadReadTargetId(entry);
-  const threadId = rawThreadId === null ? null : ThreadId.make(rawThreadId);
-  const shell = useThreadShell(threadId ? scopeThreadRef(environmentId, threadId) : null);
-  const title = threadReadTargetTitle(shell);
-  return threadId && title ? { threadId, title } : null;
+const NO_TARGET_ENVIRONMENT = Atom.make(null);
+const readThreadTitles = (result: AsyncResult.AsyncResult<Record<ThreadId, string>, unknown>) =>
+  AsyncResult.getOrElse(result, () => null);
+
+export function useThreadReadTarget(
+  entry: TimelineWorkEntry,
+  sourceEnvironmentId: EnvironmentId,
+  canNavigate: boolean,
+) {
+  const target = threadReadTarget(entry.structuredPayload, sourceEnvironmentId);
+  const ref = target?.ref ?? null;
+  const remote = ref !== null && ref.environmentId !== sourceEnvironmentId;
+  const connectionPhase = useAtomValue(
+    canNavigate && remote
+      ? environmentPresentations.presentationAtom(ref.environmentId)
+      : NO_TARGET_ENVIRONMENT,
+    (environment) => environment?.connection.phase ?? null,
+  );
+  const connected = connectionPhase === "connected";
+  const shell = useThreadShell(canNavigate ? ref : null);
+  const titles = useEnvironmentQuerySelector(
+    canNavigate && ref && shell === null && (!remote || connected)
+      ? orchestrationEnvironment.threadTitles({
+          environmentId: ref.environmentId,
+          input: { threadIds: [ref.threadId] },
+        })
+      : null,
+    readThreadTitles,
+  );
+  if (target === null) return null;
+  const { environmentId, threadId } = target.ref;
+  const lookedUpTitle = titles?.[threadId];
+  const title =
+    shell?.title.trim() ||
+    (typeof lookedUpTitle === "string" ? lookedUpTitle.trim() : "") ||
+    target.title;
+  if (!title) return null;
+  return {
+    environmentId,
+    threadId,
+    sourceEnvironmentId,
+    title,
+    useLinkedRoute: remote && connectionPhase === null,
+    checkLinkedRoute: remote && !connected,
+  };
 }
 
 const THREAD_READ_STATUSES = ["inProgress", "completed", "failed", "declined", "stopped"] as const;
@@ -161,25 +205,40 @@ export function threadReadLabel(
 
 export function ThreadReadLabel({
   label,
-  environmentId,
   linked,
 }: {
   label: NonNullable<ReturnType<typeof threadReadLabel>>;
-  environmentId: EnvironmentId;
   linked: boolean;
 }) {
-  const title = linked ? (
-    <Link
-      to="/$environmentId/$threadId"
-      params={{ environmentId, threadId: label.threadId }}
-      className="min-w-0 truncate rounded-sm text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-      onClick={stopRowToggle}
-      onKeyDown={stopRowToggle}
-    >
-      {label.title}
-    </Link>
-  ) : (
+  const links = useLinkedEnvironments(
+    linked && label.checkLinkedRoute ? label.sourceEnvironmentId : null,
+    linked && label.checkLinkedRoute ? label.environmentId : undefined,
+  );
+  const linkProps = {
+    className:
+      "min-w-0 truncate rounded-sm text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring",
+    onClick: stopRowToggle,
+    onKeyDown: stopRowToggle,
+    children: label.title,
+  };
+  const title = !linked ? (
     <span className="min-w-0 truncate">{label.title}</span>
+  ) : label.useLinkedRoute || links.has(label.environmentId) ? (
+    <Link
+      {...linkProps}
+      to="/linked/$viaEnvironmentId/$linkedEnvironmentId/$linkedThreadId"
+      params={{
+        viaEnvironmentId: label.sourceEnvironmentId,
+        linkedEnvironmentId: label.environmentId,
+        linkedThreadId: label.threadId,
+      }}
+    />
+  ) : (
+    <Link
+      {...linkProps}
+      to="/$environmentId/$threadId"
+      params={{ environmentId: label.environmentId, threadId: label.threadId }}
+    />
   );
   return (
     <span className="flex min-w-0">
@@ -363,8 +422,7 @@ type WorkEntryRowProps = {
   workEntry: TimelineWorkEntry;
   workspaceRoot: string | undefined;
   displayLabel?: string | undefined;
-  onToggleEntry?: ((collapsed: boolean) => void) | undefined;
-  onContentReady?: (() => void) | undefined;
+  onToggleEntry?: (() => void) | undefined;
 };
 
 export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEntryRowProps) {
@@ -432,7 +490,11 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
   const m = useMessages();
   const { threadRef, onImageExpand, timestampFormat } = ctx;
   const { retryableWorkspacePreparationRunIds, onRetryWorkspacePreparation } = ctx;
-  const threadTarget = useThreadReadTarget(workEntry, ctx.activeThreadEnvironmentId);
+  const threadTarget = useThreadReadTarget(
+    workEntry,
+    ctx.activeThreadEnvironmentId,
+    ctx.threadRef !== null,
+  );
   const createdThread =
     workEntry.projectedItem?.item.type === "thread_created"
       ? workEntry.projectedItem.item
@@ -460,42 +522,51 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     workEntry.structuredPayload?.type === "system_notice"
       ? workEntry.structuredPayload.message
       : null;
-  const labelRef = useRef<HTMLSpanElement>(null);
-  const [noticeCutOff, setNoticeCutOff] = useState(false);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- only layout knows whether a notice fits its row
-  useLayoutEffect(() => {
-    const label = labelRef.current;
-    if (!label || noticeMessage === null) return;
-    const measure = () => setNoticeCutOff(label.scrollWidth > label.clientWidth);
-    measure();
-    return observeResize(label, measure);
-  }, [noticeMessage]);
-  const onInitialOutputReady = () => {
-    if (groupView) groupView.onContentReady?.(workEntry.id);
-    else props.onContentReady?.();
-  };
+  const syncLayout = useSyncLayout();
   const toggleExpanded = () => {
     setPreviewOpen(false);
     const next = !expanded;
     if (groupView) {
-      groupView.onToggleEntry(!next, workEntry.id);
+      groupView.onToggleEntry();
       if (next) groupView.state.expandedEntries.add(workEntry.id);
       else groupView.state.expandedEntries.delete(workEntry.id);
     } else {
-      props.onToggleEntry?.(!next);
+      props.onToggleEntry?.();
     }
     setExpanded(next);
+    syncLayout();
   };
-  const failureItem = workEntry.projectedItem?.item;
+  const isReasoning = workEntry.itemType === "reasoning";
+  const questionHeading = workEntry.questionAnswer
+    ? getQuestionTextPreview(workEntry.questionAnswer)
+    : "";
+  const previewText =
+    isReasoning && expanded
+      ? workEntry.toolLifecycleStatus === "inProgress"
+        ? gt("Thinking")
+        : gt("Thought")
+      : questionHeading || (displayLabel ?? workEntryDisplayLabel(workEntry, workspaceRoot, m));
+  const item = workEntry.projectedItem?.item;
+  const labelOnly =
+    noticeMessage !== null || (item !== undefined && inspectorRepeatsLabel(item, previewText));
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [labelCutOff, setLabelCutOff] = useState(false);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- only layout knows whether the collapsed label fits
+  useLayoutEffect(() => {
+    const label = labelRef.current;
+    if (!label || !labelOnly || expanded || !previewText) return;
+    const measure = () => setLabelCutOff(label.scrollWidth > label.clientWidth);
+    measure();
+    return observeResize(label, measure);
+  }, [labelOnly, expanded, previewText]);
+  const wrapLabel = expanded && labelOnly;
   const pendingApproval =
-    failureItem?.type === "approval_request"
-      ? ctx.pendingApprovals.get(failureItem.requestId)
-      : undefined;
+    item?.type === "approval_request" ? ctx.pendingApprovals.get(item.requestId) : undefined;
   if (pendingApproval) return <TimelinePendingApprovalRow approval={pendingApproval} />;
-  if (failureItem?.type === "error" && failureItem.status === "failed") {
-    const warning = failureItem.failure.class === "usage_limit";
-    const resetAt = failureItem.failure.resetAt;
-    const verificationUrl = failureItem.failure.verificationUrl;
+  if (item?.type === "error" && item.status === "failed") {
+    const warning = item.failure.class === "usage_limit";
+    const resetAt = item.failure.resetAt;
+    const verificationUrl = item.failure.verificationUrl;
     // The reset time is the viewer's local time; naming the zone keeps it
     // unambiguous. Both read the zone now, since the device's can change.
     const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -508,10 +579,10 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         : gt("Usage limit reached.")
       : workEntry.label;
     const retryRunId =
-      failureItem.runId !== null &&
-      retryableWorkspacePreparationRunIds.has(failureItem.runId) &&
-      failureItem.failure.code === ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE
-        ? failureItem.runId
+      item.runId !== null &&
+      retryableWorkspacePreparationRunIds.has(item.runId) &&
+      item.failure.code === ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE
+        ? item.runId
         : null;
     return (
       <WorkLogRow
@@ -558,8 +629,8 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         }
       >
         {!warning ? (
-          <p className="ms-7 whitespace-pre-wrap break-words px-0.5 py-1 text-sm leading-relaxed text-foreground/80">
-            {failureItem.failure.message}
+          <p className="ms-7 whitespace-pre-wrap break-words py-1 text-sm leading-relaxed text-foreground/80">
+            {item.failure.message}
           </p>
         ) : null}
         {verificationUrl !== undefined ? (
@@ -591,16 +662,6 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     showWarningIndicator || showDestructiveRowStyle
       ? undefined
       : (workEntry.toolIcon ?? workEntry.toolSource?.icon);
-  const isReasoning = workEntry.itemType === "reasoning";
-  const questionHeading = workEntry.questionAnswer
-    ? getQuestionTextPreview(workEntry.questionAnswer)
-    : "";
-  const previewText =
-    isReasoning && expanded
-      ? workEntry.toolLifecycleStatus === "inProgress"
-        ? gt("Thinking")
-        : gt("Thought")
-      : questionHeading || (displayLabel ?? workEntryDisplayLabel(workEntry, workspaceRoot, m));
   const answerPreview =
     workEntry.questionAnswer && hasQuestionAnswer(workEntry.questionAnswer)
       ? getQuestionAnswerPreview(workEntry.questionAnswer)
@@ -645,7 +706,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       viewedImage,
     );
   const expandedBody =
-    expanded && !isReasoning
+    expanded && !isReasoning && (plainOutput !== undefined || item === undefined)
       ? plainOutput !== undefined
         ? plainOutput
         : buildToolCallExpandedBody(
@@ -656,20 +717,15 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
             m,
           )
       : null;
-  // A notice's details repeat its row, so it expands only to show text the row cuts off.
-  const canExpandProjectedItem =
-    (noticeMessage === null || noticeCutOff) &&
-    (plainOutput !== undefined
+  const canExpandProjectedItem = labelOnly
+    ? expanded || labelCutOff
+    : plainOutput !== undefined
       ? Boolean(plainOutput || viewedImage || workEntry.questionAnswer || plainOutputFetches)
-      : workEntry.projectedItem === undefined
+      : item === undefined
         ? canExpand
         : isReasoning
           ? Boolean(workEntry.detail?.trim())
-          : Boolean(
-              viewedImage ||
-              workEntry.questionAnswer ||
-              inspectorHasDetail(workEntry.projectedItem.item),
-            ));
+          : Boolean(viewedImage || workEntry.questionAnswer || inspectorHasDetail(item));
   const iconWrapperClass = cn(
     "flex size-4 items-center justify-center",
     showWarningIndicator
@@ -723,7 +779,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       data-work-entry-id={workEntry.id}
       data-v2-item-type={workEntry.projectedItem?.item.type}
       data-v2-item-visibility={workEntry.projectedItem?.visibility}
-      wrapLabel={answerPreview !== null}
+      wrapLabel={answerPreview !== null || wrapLabel}
       onClick={canExpandProjectedItem ? toggleExpanded : undefined}
       toggle={rowToggleProps}
       icon={
@@ -754,7 +810,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
             <p className="flex min-w-0 w-full items-baseline gap-1.5 text-sm leading-relaxed">
               <span
                 ref={
-                  noticeMessage !== null
+                  labelOnly
                     ? labelRef
                     : inPreviewCard && running
                       ? observeVisibleAnimation
@@ -762,7 +818,11 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                 }
                 className={cn(
                   "min-w-0 flex-1",
-                  showsPaths ? "overflow-hidden" : "truncate",
+                  wrapLabel
+                    ? "whitespace-pre-wrap select-text! wrap-anywhere"
+                    : showsPaths
+                      ? "overflow-hidden"
+                      : "truncate",
                   headingClass,
                   inPreviewCard && running && "live-tool-shine",
                 )}
@@ -790,11 +850,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                     environmentId={ctx.activeThreadEnvironmentId}
                   />
                 ) : threadLabel ? (
-                  <ThreadReadLabel
-                    label={threadLabel}
-                    environmentId={ctx.activeThreadEnvironmentId}
-                    linked
-                  />
+                  <ThreadReadLabel label={threadLabel} linked={ctx.threadRef !== null} />
                 ) : showsPaths ? (
                   <ToolPathText
                     targets={toolPathTargets(workEntry)}
@@ -856,6 +912,9 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               <T>Open subagent</T>
             </InlineButton>
           ) : null}
+          {showFailedIndicator && !showDestructiveRowStyle && entryToolIcon !== undefined ? (
+            <XIcon aria-hidden className={cn("size-3 shrink-0", failedToolIconClassName)} />
+          ) : null}
           <span
             className={cn(
               "flex size-4 shrink-0 items-center justify-center",
@@ -892,15 +951,15 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       {expanded && isReasoning ? <ReasoningTraceContent entries={[workEntry]} /> : null}
       {expanded &&
       !isReasoning &&
+      !labelOnly &&
       !workEntry.questionAnswer &&
       canExpandProjectedItem &&
       (expandedBody ||
         plainOutputFetches ||
         (workEntry.projectedItem && plainOutput === undefined)) ? (
-        <WorkLogDetails kind="panel">
+        <WorkLogDetails kind={item?.type === "file_change" ? "compact-panel" : "panel"}>
           <ToolCallDetails
             {...ctx}
-            onInitialOutputReady={onInitialOutputReady}
             workEntry={workEntry}
             workspaceRoot={workspaceRoot}
             textBody={expandedBody}

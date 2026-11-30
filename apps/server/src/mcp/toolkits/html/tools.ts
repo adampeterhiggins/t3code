@@ -28,7 +28,7 @@ const HtmlPath = Schema.String.annotate({
 const PAGE_RULES = `Write one self-contained document with inline <style> and <script>. Local images written as absolute file paths (src="/abs/shot.png", CSS url(/abs/bg.webp), or a JS string) are inlined automatically; remote http(s) URLs, such as a CDN chart library, load as-is. A <link rel="stylesheet"> or <script src> naming an absolute local .css or .js file is inlined too when the file's first line is ${HTML_RENDER_ASSET_MARKER}; that is how a large generated bundle reaches the page.`;
 
 export const HtmlPreviewTool = Tool.make("html_preview", {
-  description: `Check an HTML page before html_render. Returns PNG, contentHeight, and console output. ${PAGE_RULES} Theme and layout rules are in html_render.`,
+  description: `Check HTML before html_render. Returns PNG, contentHeight, and console output. ${PAGE_RULES} Theme and layout rules are in html_render.`,
   parameters: Schema.Struct({
     path: Schema.optional(HtmlPath),
     html: Schema.optional(Html),
@@ -39,7 +39,7 @@ export const HtmlPreviewTool = Tool.make("html_preview", {
     ),
     appearance: Schema.optional(
       Schema.Literals(["dark", "light"]).annotate({
-        description: "Default dark.",
+        description: "Override viewer mode.",
       }),
     ),
   }),

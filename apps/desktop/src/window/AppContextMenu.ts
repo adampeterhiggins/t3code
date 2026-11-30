@@ -92,6 +92,7 @@ export function installAppContextMenu(
         runtime.popup({
           window: ownerWindow,
           template: menuTemplate,
+          source: Option.some(params.menuSourceType),
           ...(params.frame ? { frame: params.frame } : {}),
         }),
       ),

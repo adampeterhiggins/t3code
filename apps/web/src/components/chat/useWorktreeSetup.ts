@@ -67,8 +67,10 @@ export function useWorktreeSetup(input: {
   const target = started ? startedSetup : routeThreadRef;
   const runPreparing = activityRun?.status === "preparing";
   // Deferred bootstraps and repository clones can prepare before a run exists.
+  // Stop settles the run before checkout cleanup publishes the final setup snapshot.
   const snapshotQuery = useEnvironmentQuery(
     started ||
+      (heldSnapshot?.threadId === target.threadId && heldSnapshot.phase === "running") ||
       (activeThread?.id === routeThreadRef.threadId &&
         (localPreparing ||
           runPreparing ||

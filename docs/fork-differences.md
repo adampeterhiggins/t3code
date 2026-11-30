@@ -2156,6 +2156,8 @@ User guide: [Start without a project](user/thread-sidebar.md#start-without-a-pro
 
 ## Agents move their thread between worktrees
 
+These moves stay within one environment. Both versions support moving a thread to a linked environment.
+
 Upstream's `t3_worktree_handoff` only moves a thread out of the project checkout into a new
 worktree, and fails once the thread is in one. An agent whose work then belonged on another branch,
 such as a PR into a different base, ran `git worktree add` and prefixed every command with `cd`,
