@@ -1,6 +1,10 @@
 import { USAGE_LIMIT_RESUME_GRACE_MS } from "@t3tools/shared/orchestrationV2ThreadError";
 import { PullRequestProviderError } from "@t3tools/source-control-core/server/PullRequestProvider";
-import { PullRequestUnavailableError, SourceControlProviderKind } from "@t3tools/contracts";
+import {
+  type DevinReviewStatus,
+  PullRequestUnavailableError,
+  SourceControlProviderKind,
+} from "@t3tools/contracts";
 import { limitRecoveryCommand } from "./UsageLimitRecoveryWorker.ts";
 import { createOrchestrationV2TurnItemVisibility } from "@t3tools/shared/orchestrationV2Timeline";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
@@ -88,6 +92,7 @@ import * as PullRequestWatchReactor from "./PullRequestWatchReactor.ts";
 import { importForkPullRequestWatches } from "./forkPullRequestWatchImport.ts";
 import { PULL_REQUEST_WATCH_WAKE_LIMIT } from "./pullRequestWatch.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
+import * as DevinReviews from "../devinReview/DevinReviews.ts";
 import * as ProjectStore from "./ProjectStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import { layerNoTaskFolders } from "./ProviderTurnStartService.testkit.ts";
@@ -5322,6 +5327,100 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         ["#15: merged, stopped watching"],
       );
       assert.include(wakes[0]!.text, "merged into main by juliusmarminge as 3b2f958");
+    }),
+  );
+
+  it.effect("wakes the agent when Devin Review finishes, though GitHub is unchanged", () =>
+    Effect.gen(function* () {
+      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const threadId = ThreadId.make("runtime-pull-request-watch-devin");
+      const projectId = ProjectId.make("pr-watch-devin-project");
+      yield* seedProject({
+        projectId,
+        title: "Watch Devin",
+        workspaceRoot: "/workspace/watch-devin",
+        defaultModelSelection: null,
+        createdAt: "2026-10-01T00:00:00.000Z",
+      });
+      yield* orchestrator.dispatch({
+        type: "thread.create",
+        createdBy: "user",
+        creationSource: "web",
+        commandId: CommandId.make("pr-watch-devin-create"),
+        threadId,
+        projectId,
+        title: "Watch Devin",
+        modelSelection,
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        branch: null,
+        worktreePath: null,
+      });
+      yield* orchestrator.dispatch({
+        type: "thread.pull-request.watch",
+        commandId: CommandId.make("pr-watch-devin-start"),
+        threadId,
+        host: "github.com",
+        repository: "pingdotgg/t3code",
+        number: 16,
+        watching: true,
+        link: { url: "https://github.com/pingdotgg/t3code/pull/16", source: "agent" },
+      });
+      let devinStatus: DevinReviewStatus = "running";
+      const reactor = yield* PullRequestWatchReactor.make.pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            NodeServices.layer,
+            NodeCrypto.layer,
+            Layer.mock(PullRequestService.PullRequestService)({
+              watchFingerprint: () => Effect.succeed({ status: "steady", remarks: "" }),
+              invalidate: () => Effect.void,
+              detail: () =>
+                Effect.succeed(
+                  watchedPullRequestDetail({
+                    projectId,
+                    number: 16,
+                    at: "2026-10-02T12:00:00.000Z",
+                  }),
+                ),
+              activity: () =>
+                Effect.succeed({
+                  comments: [],
+                  commentCount: 0,
+                  commentsTruncated: false,
+                  reviewThreads: [],
+                  commits: [],
+                }),
+            }),
+            Layer.mock(DevinReviews.DevinReviews)({
+              status: () =>
+                Effect.succeed({
+                  status: devinStatus,
+                  commitSha: "abc1234def",
+                  statusAt: "2026-10-02T12:01:00.000Z",
+                }),
+            }),
+          ),
+        ),
+      );
+      const wakes = Effect.map(
+        orchestrator.getThreadRecords(threadId, ["messages"]),
+        ({ messages }) =>
+          messages.flatMap((message) =>
+            message.notification == null ? [] : [message.notification.summary],
+          ),
+      );
+      yield* reactor.sweep;
+      yield* TestClock.adjust("2 minutes");
+      yield* reactor.sweep;
+      assert.deepEqual(yield* wakes, []);
+
+      devinStatus = "completed";
+      yield* TestClock.adjust("2 minutes");
+      yield* reactor.sweep;
+      yield* TestClock.adjust("2 minutes");
+      yield* reactor.sweep;
+      assert.deepEqual(yield* wakes, ["#16: Devin review finished"]);
     }),
   );
 

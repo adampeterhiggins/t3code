@@ -485,7 +485,8 @@ on it. When the pull request reports failing checks, requested changes, or a mer
 wake asks the agent to fix it: read the failing logs, address the review, or rebase. A wake that
 arrives while the agent is busy waits for its turn to finish. The server does the watching, so it
 continues with every client closed, and it keeps watching a settled thread; a wake brings the thread
-back.
+back. With [Devin Review](./devin-review.md) connected, the agent is also told when Devin finishes
+reviewing the pull request.
 
 Wakes that ask for a fix count toward 3 follow-ups; comment and passing-check updates do not. When a
 fourth would be needed, the watch pauses instead. Each problem is raised once: failing checks come
