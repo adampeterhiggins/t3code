@@ -84,3 +84,7 @@ Agents with pull request access can use `list_devin_reviews`, `get_devin_review`
 `trigger_devin_review`, and can read or attach a Devin Review link like any other context link
 (see [Agent access](./agent-access.md#attach-links-as-context)). They use the environment's
 connection, so they need no Devin MCP server of their own.
+
+When an agent watches a pull request, it is woken once Devin finishes reviewing it, so it can read
+the findings without waiting on a timer. This works even when Devin posts nothing on the pull
+request.

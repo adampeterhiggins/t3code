@@ -1,4 +1,6 @@
 import type {
+  DevinReviewStatus,
+  DevinReviewStatusSnapshot,
   OrchestrationV2Notification,
   PullRequestCheck,
   PullRequestComment,
@@ -31,7 +33,13 @@ export type PullRequestWatchChange =
   | { readonly kind: "needs-rebase" }
   | { readonly kind: "merge-queue-removed"; readonly reason: string | null }
   /** Fork: the review decision became "changes requested". */
-  | { readonly kind: "changes-requested" };
+  | { readonly kind: "changes-requested" }
+  /** Fork: a Devin Review run ended, since Devin may post nothing to GitHub when it does. */
+  | {
+      readonly kind: "devin-review-finished";
+      readonly status: DevinReviewStatus;
+      readonly commitSha: string | null;
+    };
 
 /** Fork: changes that ask the agent to fix something, which spend the follow-up budget. */
 const isFollowUp = (change: PullRequestWatchChange) =>
@@ -50,6 +58,29 @@ export interface PullRequestWatchReport {
    * keeping what the agent was last told so resuming reports the news.
    */
   readonly followUp: number | null;
+}
+
+const DEVIN_FINISHED: ReadonlyArray<DevinReviewStatus> = [
+  "completed",
+  "errored",
+  "cancelled",
+  "skipped",
+];
+
+/**
+ * Fork: a Devin review that has ended and was not already seen ended. A review is its commit and
+ * the time Devin accepted it, so a re-review of the same commit counts as new.
+ */
+function devinReviewFinished(
+  seen: DevinReviewStatusSnapshot | undefined,
+  now: DevinReviewStatusSnapshot,
+): boolean {
+  if (seen === undefined || !DEVIN_FINISHED.includes(now.status)) return false;
+  return !(
+    DEVIN_FINISHED.includes(seen.status) &&
+    seen.commitSha === now.commitSha &&
+    seen.statusAt === now.statusAt
+  );
 }
 
 const isFailedCheck = (check: PullRequestCheck) =>
@@ -80,7 +111,11 @@ export function evaluatePullRequestWatch(
     | "author"
     | "rebaseRequired"
     | "mergeQueueRemoval"
-  > & { readonly reviewDecision?: PullRequestReviewDecision | null | undefined },
+  > & {
+    readonly reviewDecision?: PullRequestReviewDecision | null | undefined;
+    /** Fork: Devin Review's status, or null when it was not read. */
+    readonly devinReview?: DevinReviewStatusSnapshot | null | undefined;
+  },
   remarks: ReadonlyArray<PullRequestComment> | null,
   now: number,
 ): PullRequestWatchReport {
@@ -285,6 +320,17 @@ export function evaluatePullRequestWatch(
     changes.push({ kind: "changes-requested" });
   }
 
+  // Fork: the first read only records Devin's status; "unknown" says nothing about it.
+  const devin = detail.devinReview?.status === "unknown" ? null : (detail.devinReview ?? null);
+  if (devin !== null && devinReviewFinished(watch.devinReview, devin)) {
+    changes.push({
+      kind: "devin-review-finished",
+      status: devin.status,
+      commitSha: devin.commitSha,
+    });
+  }
+  const devinReview = devin ?? watch.devinReview;
+
   const followUps = watch.followUps ?? 0;
   const asksForFix = changes.some(isFollowUp);
   if (asksForFix && followUps >= PULL_REQUEST_WATCH_FOLLOW_UP_LIMIT) {
@@ -338,6 +384,7 @@ export function evaluatePullRequestWatch(
       checksAwaitedSince,
       checksPending,
       ...(watch.until !== undefined && { until: watch.until }),
+      ...(devinReview !== undefined && { devinReview }),
     },
     exhausted: commentsOnly && wakes >= PULL_REQUEST_WATCH_WAKE_LIMIT,
     followUp: asksForFix ? followUps + 1 : null,
@@ -482,6 +529,14 @@ function changeLines(
       return [`- The branch now conflicts with ${context.baseBranch}.`];
     case "changes-requested":
       return ["- A reviewer requested changes."];
+    case "devin-review-finished": {
+      const on = change.commitSha === null ? "" : ` on ${change.commitSha.slice(0, 7)}`;
+      return change.status === "completed"
+        ? [
+            `- Devin Review finished${on}. Read its findings with get_devin_review, even if Devin posted nothing on the pull request.`,
+          ]
+        : [`- Devin Review stopped${on} without a result (${change.status}).`];
+    }
     case "merge-queue-removed":
       return [
         `- It was removed from the merge queue without merging${change.reason === null ? "" : `: ${change.reason}`}.`,
@@ -521,6 +576,7 @@ const SUMMARY: Record<PullRequestWatchChange["kind"], string> = {
   "no-checks": "no checks reported",
   conflicting: "merge conflict",
   "changes-requested": "changes requested",
+  "devin-review-finished": "Devin review finished",
   "needs-rebase": "rebase required",
   "merge-queue-removed": "removed from merge queue",
 };
