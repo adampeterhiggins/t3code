@@ -569,7 +569,7 @@ const ListDevinReviewsTool = Tool.make("list_devin_reviews", {
 
 const TriggerDevinReviewTool = Tool.make("trigger_devin_review", {
   description:
-    "Ask Devin to review a pull request's head commit now. Needs Devin Review connected in Settings > Integrations with a key that has UseReviewManual. Devin posts its findings on the pull request when the review completes; read them with get_devin_review.",
+    "Ask Devin to review a pull request's head commit now. Needs Devin Review connected in Settings > Integrations with a key that has UseReviewManual. Read the findings with get_devin_review once the review completes; Devin may post nothing on the pull request. To be woken when it finishes, use watch_pull_request instead of polling or sleeping.",
   parameters: Schema.Struct({
     url: DevinReviewGetInput.fields.url.annotate({
       description: "A GitHub pull request URL or an app.devin.ai/review link.",

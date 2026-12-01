@@ -1,4 +1,5 @@
 import {
+  type DevinReviewStatus,
   type PullRequestCheck,
   type PullRequestComment,
   type ThreadPullRequestWatch,
@@ -1173,6 +1174,102 @@ Review triggered.
     assert.deepEqual(evaluatePullRequestWatch(approved.next, requested, noRemarks).changes, [
       { kind: "changes-requested" },
     ]);
+  });
+
+  describe("Devin Review", () => {
+    const devin = (
+      status: DevinReviewStatus,
+      commitSha: string | null = "bbbbbbbbbb",
+      statusAt: string | null = "2026-10-02T12:05:00.000Z",
+    ) => ({ status, commitSha, statusAt });
+
+    it("records the first status read without waking, then wakes once when the review finishes", () => {
+      const first = evaluatePullRequestWatch(
+        watch(),
+        detail({ devinReview: devin("running") }),
+        noRemarks,
+      );
+      assert.deepEqual(first.changes, []);
+      assert.deepEqual(first.next.devinReview, devin("running"));
+
+      const finished = evaluatePullRequestWatch(
+        first.next,
+        detail({ devinReview: devin("completed") }),
+        noRemarks,
+      );
+      assert.deepEqual(finished.changes, [
+        { kind: "devin-review-finished", status: "completed", commitSha: "bbbbbbbbbb" },
+      ]);
+      assert.isNull(finished.followUp);
+      assert.deepEqual(
+        evaluatePullRequestWatch(
+          finished.next,
+          detail({ devinReview: devin("completed") }),
+          noRemarks,
+        ).changes,
+        [],
+      );
+    });
+
+    it("does not report a review that had already finished when the watch started", () => {
+      assert.deepEqual(
+        evaluatePullRequestWatch(watch(), detail({ devinReview: devin("completed") }), noRemarks)
+          .changes,
+        [],
+      );
+    });
+
+    it("reports a review of a new commit that started and finished between reads", () => {
+      const before = watch({ devinReview: devin("none", null, null) });
+      const report = evaluatePullRequestWatch(
+        before,
+        detail({ devinReview: devin("errored") }),
+        noRemarks,
+      );
+      assert.deepEqual(report.changes, [
+        { kind: "devin-review-finished", status: "errored", commitSha: "bbbbbbbbbb" },
+      ]);
+
+      const rerun = evaluatePullRequestWatch(
+        report.next,
+        detail({ devinReview: devin("completed", "bbbbbbbbbb", "2026-10-02T12:20:00.000Z") }),
+        noRemarks,
+      );
+      assert.deepEqual(rerun.changes, [
+        { kind: "devin-review-finished", status: "completed", commitSha: "bbbbbbbbbb" },
+      ]);
+    });
+
+    it("keeps the last status when Devin's is unknown or unread", () => {
+      const seen = watch({ devinReview: devin("running") });
+      for (const devinReview of [devin("unknown", null, null), null]) {
+        const report = evaluatePullRequestWatch(seen, detail({ devinReview }), noRemarks);
+        assert.deepEqual(report.changes, []);
+        assert.deepEqual(report.next.devinReview, devin("running"));
+      }
+    });
+
+    it("tells the agent to read the findings", () => {
+      const report = evaluatePullRequestWatch(
+        watch({ devinReview: devin("running") }),
+        detail({ devinReview: devin("completed") }),
+        noRemarks,
+      );
+      const { text, notification } = pullRequestWatchMessage({
+        host: "github.com",
+        number: 1,
+        url: "https://github.com/o/r/pull/1",
+        baseBranch: "main",
+        headSha: report.next.headSha,
+        report,
+      });
+      assert.include(
+        text,
+        "- Devin Review finished on bbbbbbb. Read its findings with get_devin_review",
+      );
+      assert.equal(notification.summary, "#1: Devin review finished");
+      assert.equal(notification.outcome, "updated");
+    });
   });
 
   it("pauses once the follow-up budget is spent, keeping the news for a resume", () => {

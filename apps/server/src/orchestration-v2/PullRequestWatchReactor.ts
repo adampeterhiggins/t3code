@@ -1,5 +1,6 @@
 import {
   CommandId,
+  type DevinReviewStatusSnapshot,
   isOrchestrationV2WorkActive,
   MessageId,
   type OrchestrationV2Notification,
@@ -42,6 +43,7 @@ import {
   PullRequestProviderError,
 } from "@t3tools/source-control-core/server/PullRequestProvider";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
+import * as DevinReviews from "../devinReview/DevinReviews.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
@@ -230,7 +232,19 @@ function watchesEqual(left: ThreadPullRequestWatch, right: ThreadPullRequestWatc
     left.awaitingBaseline === right.awaitingBaseline &&
     left.checksAwaitedSince === right.checksAwaitedSince &&
     left.checksPending === right.checksPending &&
-    left.until === right.until
+    left.until === right.until &&
+    sameDevinReview(left.devinReview, right.devinReview)
+  );
+}
+
+function sameDevinReview(
+  left: DevinReviewStatusSnapshot | undefined,
+  right: DevinReviewStatusSnapshot | undefined,
+): boolean {
+  return (
+    left?.status === right?.status &&
+    left?.commitSha === right?.commitSha &&
+    left?.statusAt === right?.statusAt
   );
 }
 
@@ -251,6 +265,8 @@ export const make = Effect.gen(function* () {
   const engine = yield* Orchestrator.OrchestratorV2;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
   const pullRequests = yield* PullRequestService.PullRequestService;
+  // Fork: absent where Devin Review is not wired up, which leaves watches reading GitHub alone.
+  const devinReviews = yield* Effect.serviceOption(DevinReviews.DevinReviews);
   const random = yield* SecureRandom.SecureRandom;
   const bootedAt = yield* Clock.currentTimeMillis;
   const lives = new Map<string, WatchLife>();
@@ -639,6 +655,21 @@ export const make = Effect.gen(function* () {
       ),
     );
 
+  /**
+   * Fork: Devin Review's status for a GitHub pull request, or null when it is unknown. Devin can
+   * finish without posting anything to GitHub, so its status is read on every pass.
+   */
+  const readDevinReview = (group: WatchGroup) => {
+    const link = group.targets[0]!.link;
+    if (Option.isNone(devinReviews) || identityOf(link).host !== "github.com") {
+      return Effect.succeed(null);
+    }
+    return devinReviews.value.status({ url: link.url }).pipe(
+      Effect.map((snapshot) => (snapshot.status === "unknown" ? null : snapshot)),
+      Effect.orElseSucceed(() => null),
+    );
+  };
+
   const readGroup = Effect.fn("PullRequestWatchReactor.readGroup")(function* (
     group: WatchGroup,
     fingerprint: ProviderChangeRequestWatchFingerprint | null,
@@ -646,7 +677,11 @@ export const make = Effect.gen(function* () {
     const now = yield* Clock.currentTimeMillis;
     const last = lastReads.get(group.key);
     const plan = planRead(group, last, fingerprint, now);
-    if (!plan.detail) return;
+    const devinReview = yield* readDevinReview(group);
+    const devinMoved =
+      devinReview !== null &&
+      group.targets.some(({ watch }) => !sameDevinReview(watch.devinReview, devinReview));
+    if (!plan.detail && !devinMoved) return;
     if (
       last === undefined ||
       group.targets.some((target) => !last.watches.has(watchKey(target))) ||
@@ -756,7 +791,7 @@ export const make = Effect.gen(function* () {
     yield* eachTarget(group, (target) => {
       const report = evaluatePullRequestWatch(
         target.watch,
-        { ...detail, reviewDecision: target.link.snapshot?.reviewDecision ?? null },
+        { ...detail, reviewDecision: target.link.snapshot?.reviewDecision ?? null, devinReview },
         remarks,
         now,
       );

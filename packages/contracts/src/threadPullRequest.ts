@@ -9,6 +9,7 @@ import {
   ProjectId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
+import { DevinReviewStatusSnapshot } from "./devinReview.ts";
 import {
   PullRequestActor,
   PullRequestChecksState,
@@ -133,6 +134,11 @@ export const ThreadPullRequestWatch = Schema.Struct({
   checksPending: Schema.optional(Schema.Boolean),
   /** How long the watch holds its thread. Absent means until every check finished. */
   until: Schema.optional(Schema.Literal("merged")),
+  /**
+   * Fork: Devin Review's status at the last read, so a review that finishes wakes the agent once.
+   * Absent until a read with Devin Review connected.
+   */
+  devinReview: Schema.optional(DevinReviewStatusSnapshot),
 });
 export type ThreadPullRequestWatch = typeof ThreadPullRequestWatch.Type;
 

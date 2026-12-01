@@ -1366,6 +1366,10 @@ The fork adds to it:
 - The wake tells the agent what to do about failing checks, a merge conflict, and requested
   changes (fix and push, rebase, address the review), with how to inspect the pull request.
   A "changes requested" review decision is news of its own, raised once until it clears.
+- With Devin Review connected, a Devin review that ends (completed, errored, cancelled or
+  skipped) is news, since Devin can finish without posting to GitHub. Each pass reads Devin's
+  cached status, and a change forces a pull request read even when GitHub's fingerprint has not
+  moved. The first status read is recorded without a wake.
 - Wakes that ask for a fix spend a budget of 3 follow-ups, alongside upstream's limit on
   comment-only wakes. When a fourth is needed the watch pauses instead.
 - **Pause watching** and **Resume watching** sit beside **Stop watching**. A paused watch reads
@@ -1378,7 +1382,8 @@ The fork adds to it:
   request and previews it on hover, like a pull request chip. The notification carries the URL
   (`pullRequestUrl` on its `monitor` source); older ones find it among the thread's links.
 
-The state rides on upstream's `ThreadPullRequestWatch` (`changesRequested`, `followUps`, `paused`)
+The state rides on upstream's `ThreadPullRequestWatch` (`changesRequested`, `followUps`, `paused`,
+`devinReview`)
 and `thread.pull-request.watch` takes `paused`, behind the `threadPullRequestWatchPause` capability.
 Watches from the fork's old `fork_pull_request_watches` table move onto their links at startup,
 without their follow-up counts. Code:
