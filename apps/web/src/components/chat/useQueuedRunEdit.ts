@@ -86,6 +86,7 @@ interface EditingQueuedRun {
   readonly originalAttachments: ReadonlyArray<ChatAttachment>;
   readonly existingAttachments: ReadonlyArray<ChatAttachment>;
   readonly context?: OrchestrationMessageContext | undefined;
+  readonly originalReplyContextId?: ResponseContextRecord["contextId"] | undefined;
 }
 
 // Keyed by the route thread, so an edit survives navigating away and back.
@@ -271,7 +272,7 @@ export function useQueuedRunEdit(input: {
         record.kind === "thread" ||
         record.kind === "environment" ||
         "attachmentId" in record ||
-        (record.kind === "response" && originalReferencedContextIds!.has(record.contextId)),
+        (record.kind === "response" && record.contextId === editing.originalReplyContextId),
     );
   const editingAttachments =
     editing === null
@@ -355,6 +356,7 @@ export function useQueuedRunEdit(input: {
         originalAttachments: request.attachments,
         existingAttachments: request.attachments,
         context,
+        originalReplyContextId: reply?.contextId,
       },
       {
         runs: makeQueuedRunsAtom({
@@ -509,8 +511,12 @@ export function useQueuedRunEdit(input: {
       );
       return;
     }
+    // `onSend` puts the reply's reference before the text; a reply with no text is not a message.
+    const promptWithoutReply = content.replyTo
+      ? removeInlineContextReference(content.prompt, content.replyTo.contextId).prompt
+      : content.prompt;
     if (
-      content.prompt.trim().length === 0 &&
+      promptWithoutReply.trim().length === 0 &&
       editing.existingAttachments.length === 0 &&
       newAttachments.length === 0
     ) {

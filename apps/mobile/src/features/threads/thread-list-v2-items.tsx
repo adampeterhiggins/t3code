@@ -21,12 +21,7 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentThreadSearchMatch } from "@t3tools/client-runtime/state/thread-search";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentMachineKind,
-  type EnvironmentId,
-  ProjectId,
-} from "@t3tools/contracts";
+import { type EnvironmentMachineKind, type EnvironmentId, ProjectId } from "@t3tools/contracts";
 import {
   formatWorkingDurationLabel,
   resolveThreadWorkingStartedAt,
@@ -69,7 +64,6 @@ import { cn } from "../../lib/cn";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { copyThreadReference } from "../../lib/copyThreadReference";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
-import { useEnvironmentScope, useEnvironmentScopeDenied } from "../../state/session";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import {
   pendingDraftBranchNeedsRefs,
@@ -87,9 +81,7 @@ import { ThreadSwipeable } from "../home/thread-swipe-actions";
 import { buildThreadTitleRegenerationMenuItems } from "./thread-title-regeneration-menu";
 import { canTurnThreadIntoProject, turnThreadIntoProject } from "./turnThreadIntoProject";
 import { threadCanArchive } from "../home/threadArchive";
-import { useCanShareWithGuest } from "./useCanShareWithGuest";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
-import { useCanMoveThreads } from "../../state/threadHandoff";
 import {
   threadListV2ShowMoreAccessibilityLabel,
   resolveThreadListV2SnoozeGateExpiryMs,
@@ -974,6 +966,10 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly groupNames: ReadonlyArray<string>;
   /** False on servers that predate thread title regeneration. */
   readonly titleRegenerationSupported: boolean;
+  readonly canOperateThread: boolean;
+  readonly triageOnly: boolean;
+  readonly canShareWithGuest: boolean;
+  readonly canMoveThreads: boolean;
   readonly reorderSupported?: boolean;
   readonly onMoveThread?: (
     thread: EnvironmentThreadShell,
@@ -1117,21 +1113,19 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     });
   }, [props.wokeAt, visitThread, thread.environmentId, thread.id]);
   // VoiceOver cannot focus buttons inside the accessible row.
-  const rowAccessibilityActions = [
-    ...(prBadgeLabel ? [{ name: "openPullRequests", label: prBadgeLabel }] : []),
-    ...(showsWoke ? [{ name: "dismissWoke", label: gt("Dismiss Woke notification") }] : []),
-    ...(hostPressure ? [{ name: "hostPressure", label: hostPressure.title }] : []),
-  ];
-  const handleDelete = () => onDeleteThread(thread);
-  const handleRename = () => onRenameThread(thread);
-  const canOperateThread = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
-  // Until the host answers, only settle, snooze and their undo are offered: they can queue.
-  const triageOnly =
-    !useEnvironmentScopeDenied(thread.environmentId, AuthOrchestrationOperateScope) &&
-    !canOperateThread;
-  const canShareWithGuest = useCanShareWithGuest(thread.environmentId);
-  const canContinueElsewhere =
-    useCanMoveThreads(thread.environmentId) && threadCanStartHandoff(thread.handoff);
+  const rowAccessibilityActions = useMemo(
+    () => [
+      ...(prBadgeLabel ? [{ name: "openPullRequests", label: prBadgeLabel }] : []),
+      ...(showsWoke ? [{ name: "dismissWoke", label: gt("Dismiss Woke notification") }] : []),
+      ...(hostPressure ? [{ name: "hostPressure", label: hostPressure.title }] : []),
+    ],
+    [gt, hostPressure, prBadgeLabel, showsWoke],
+  );
+
+  const handleDelete = useCallback(() => onDeleteThread(thread), [onDeleteThread, thread]);
+  const handleRename = useCallback(() => onRenameThread(thread), [onRenameThread, thread]);
+  const { canOperateThread, triageOnly, canShareWithGuest } = props;
+  const canContinueElsewhere = props.canMoveThreads && threadCanStartHandoff(thread.handoff);
   const navigation = useNavigation();
   const handleRegenerateTitle = () => onRegenerateThreadTitle(thread);
   const handleSettle = () => onSettleThread(thread);

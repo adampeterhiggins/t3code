@@ -68,6 +68,7 @@ vi.mock(import("@effect/atom-react"), async (original) => ({
 
 vi.mock(import("../../state/entities"), async (original) => ({
   ...(await original()),
+  useReopenedRemoteTasks: () => new Set(),
   useQuietThreadShell: ((ref: { environmentId: EnvironmentId; threadId: ThreadId } | null) =>
     ref ? (state.remoteShells.get(`${ref.environmentId}/${ref.threadId}`) ?? null) : null) as never,
   useThreadProjection: ((ref: { threadId: ThreadId } | null) => {
@@ -779,6 +780,7 @@ it.each([1, 18])("continues scrolling the panel past a list of %i subagents", as
   state.relatedShells = Array.from({ length: count }, (_, index) => ({
     id: ThreadId.make(`subagent-${index}`),
     title: `Subagent ${index}`,
+    createdAt: projection.thread.createdAt,
     forkedFrom: null,
     lineage: { parentThreadId: projection.thread.id, relationshipToParent: "subagent" },
     activityRunStatus: "running",

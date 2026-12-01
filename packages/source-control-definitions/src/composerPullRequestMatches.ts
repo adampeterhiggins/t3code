@@ -10,6 +10,7 @@ const parseChangeRequestUrl = (url: string) =>
   builtInSourceControlDefinitions.parseChangeRequestUrl(url)?.link ?? null;
 import { normalizeGitRemoteUrl } from "@t3tools/shared/git";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
+import { foldPullRequestCompletionSearch } from "@t3tools/shared/pullRequestComposerTrigger";
 
 export interface ComposerPullRequestMatch extends Pick<
   ThreadPullRequestKey,
@@ -164,13 +165,13 @@ export function withLinkedComposerPullRequestsFirst<
     ((entry: ComposerPullRequestMatch) =>
       `${entry.host?.toLowerCase() ?? parseChangeRequestUrl(entry.url ?? "")?.authority ?? parseChangeRequestUrl(entry.url ?? "")?.host ?? ""}:${entry.repository.trim().toLowerCase()}#${entry.number}`);
   const matchesByKey = new Map(input.matches.map((entry) => [keyOf(entry), entry]));
-  const words = input.query.normalize("NFC").toLowerCase().split(/\s+/u).filter(Boolean);
+  const words = foldPullRequestCompletionSearch(input.query).split(/\s+/u).filter(Boolean);
   const linked = input.linked.flatMap((entry): Array<Entry | Linked> => {
     const match = matchesByKey.get(keyOf(entry));
     if (match !== undefined) return [match];
-    const text = `#${entry.number} ${entry.title} ${entry.repository} ${entry.headBranch}`
-      .normalize("NFC")
-      .toLowerCase();
+    const text = foldPullRequestCompletionSearch(
+      `#${entry.number} ${entry.title} ${entry.repository} ${entry.headBranch}`,
+    );
     return words.every((word) => text.includes(word)) ? [entry] : [];
   });
   const linkedKeys = new Set(linked.map(keyOf));

@@ -369,6 +369,7 @@ export function ThemeEditorPanel({
   const messages = useMessages();
   const gt = useGT();
   const isEditing = editingTheme !== null;
+  const sourceTheme = editingTheme ?? seedTheme ?? null;
   const [name, setName] = useState("");
   const [activeAppearance, setActiveAppearance] = useState<ThemeAppearance>(initialAppearance);
   const [isAdvanced, setIsAdvanced] = useState(false);
@@ -411,7 +412,6 @@ export function ThemeEditorPanel({
   if (seededOpen !== open) {
     setSeededOpen(open);
     if (open) {
-      const sourceTheme = editingTheme ?? seedTheme ?? null;
       const nextColors = getThemeEditorColorsByAppearance();
       const nextAppearance = sourceTheme
         ? getThemeColorsForMode(sourceTheme, initialAppearance)
@@ -489,11 +489,20 @@ export function ThemeEditorPanel({
     }
   }
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- applies the edited colors to the document as a live theme preview while the editor is open
+  const previewSyntax =
+    sourceTheme && getThemeColorsForMode(sourceTheme, activeAppearance)
+      ? sourceTheme.syntax
+      : undefined;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- applies the draft theme to the document while the editor is open
   useEffect(() => {
     if (!open) return;
-    applyThemeColorPreview(colorsByAppearance[activeAppearance], activeAppearance, cssForSave);
-  }, [activeAppearance, colorsByAppearance, cssForSave, open]);
+    applyThemeColorPreview(
+      colorsByAppearance[activeAppearance],
+      activeAppearance,
+      previewSyntax,
+      cssForSave,
+    );
+  }, [activeAppearance, colorsByAppearance, cssForSave, open, previewSyntax]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- restores the document theme when the editor closes or unmounts
   useEffect(() => {
@@ -821,6 +830,7 @@ export function ThemeEditorPanel({
           }
         : colorsByAppearance;
 
+      const seedSyntax = { [activeAppearance]: previewSyntax?.[activeAppearance] };
       let savedTheme: ThemeDefinition;
       let mergedAppearance: ThemeAppearance | null = null;
       let retiredTheme: ThemeDefinition | null = null;
@@ -853,6 +863,10 @@ export function ThemeEditorPanel({
             },
             ...(mergeTarget.managed === true && !isAdvanced ? { managed: true } : {}),
             ...(cssForSave ? { css: cssForSave } : {}),
+            syntax: {
+              ...mergeTarget.syntax,
+              ...Object.fromEntries(editedModes.map((mode) => [mode, editingTheme.syntax?.[mode]])),
+            },
           }),
           ...(mergeTarget.collection ? { collection: mergeTarget.collection } : {}),
         });
@@ -873,6 +887,7 @@ export function ThemeEditorPanel({
               : {}),
             ...(isAdvanced ? {} : { managed: true }),
             ...(cssForSave ? { css: cssForSave } : {}),
+            syntax: editingTheme.syntax,
           }),
           ...(editingTheme.collection ? { collection: editingTheme.collection } : {}),
         });
@@ -899,6 +914,7 @@ export function ThemeEditorPanel({
             },
             ...(mergeTarget.managed === true && !isAdvanced ? { managed: true } : {}),
             ...(cssForSave ? { css: cssForSave } : {}),
+            syntax: { ...mergeTarget.syntax, ...seedSyntax },
           }),
           ...(mergeTarget.collection ? { collection: mergeTarget.collection } : {}),
         });
@@ -911,6 +927,7 @@ export function ThemeEditorPanel({
             colors: colorsForSave[activeAppearance],
             ...(isAdvanced ? {} : { managed: true }),
             ...(cssForSave ? { css: cssForSave } : {}),
+            syntax: seedSyntax,
           }),
         );
       }

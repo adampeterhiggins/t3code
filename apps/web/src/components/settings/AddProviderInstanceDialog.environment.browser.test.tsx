@@ -202,7 +202,7 @@ describe("AddProviderInstanceDialog environment routing", () => {
     setup();
     await using _screen = await render(dialog());
     const grok = [...document.querySelectorAll('[role="radio"]')].find((radio) =>
-      radio.textContent?.includes("Grok"),
+      radio.textContent?.includes("Grok Build ACP"),
     ) as HTMLElement;
     await act(async () => grok.click());
     await click("Next");
@@ -211,7 +211,7 @@ describe("AddProviderInstanceDialog environment routing", () => {
     expect(settingsHooks.mutate).toHaveBeenCalledWith({
       operation: "create",
       instanceId: "grok",
-      instance: { driver: "grok", enabled: true, displayName: "Grok" },
+      instance: { driver: "grok", enabled: true, displayName: "Grok Build ACP" },
     });
   });
 

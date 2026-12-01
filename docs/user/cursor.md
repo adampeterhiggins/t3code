@@ -1,12 +1,12 @@
-# Cursor
+# Grok Build SDK sign-in
 
-Cursor V2 runs through the official [`@cursor/sdk`](https://cursor.com/docs/api/sdk/typescript)
+Grok Build runs through the official [`@cursor/sdk`](https://cursor.com/docs/api/sdk/typescript)
 TypeScript package. It does not use Cursor's ACP transport for V2 execution.
 
 ## Prerequisites
 
 - Node.js 22.13 or newer. The repository's supported Node version satisfies this requirement.
-- Sign in with Cursor in **Settings > Providers > Cursor**, or provide a Cursor API key in
+- Sign in in **Settings > Providers > Grok Build**, or provide a Cursor API key in
   `CURSOR_API_KEY`.
 - A paid Cursor plan on the account used for browser sign-in or `CURSOR_API_KEY`.
 - A model accepted by the Cursor SDK. `auto` is sent to the SDK as its `default` model selection.
@@ -30,7 +30,7 @@ servers, or after a successful CLI login, use **Restart agent session**.
 
 ## Sign in
 
-The Cursor card has a sign-in method picker.
+The Grok Build card has a sign-in method picker.
 
 - **Sign in with browser** opens Cursor's sign-in page and stores this instance's login for running
   agents. T3 Code updates automatically when sign-in finishes. This works when connected to a remote
@@ -41,7 +41,7 @@ The Cursor card has a sign-in method picker.
   instance.
 - **Paste an API key** stores a `CURSOR_API_KEY` on this instance.
 
-On mobile, use **Settings > Providers** for an already configured Cursor instance.
+On mobile, use **Settings > Providers** for an already configured Grok Build instance.
 
 Each provider instance keeps its own login on the environment that runs it. Your Cursor editor and
 CLI login are separate. A configured `CURSOR_API_KEY` overrides browser sign-in; remove that override
@@ -53,7 +53,7 @@ the generated key before it expires, remove it from your Cursor dashboard's API 
 
 ## Separate CLI logins
 
-Add another Cursor instance in **Settings → Providers**. Leave **Home directory** blank and the
+Add another Grok Build instance in **Settings → Providers**. Leave **Home directory** blank and the
 added account gets a private directory, so its CLI login, CLI settings, and session history do not
 replace the default account. The default instance keeps the normal Cursor home. Set **Home
 directory** when the login should live in a directory you choose. The SDK sign-in for each instance

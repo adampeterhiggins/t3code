@@ -131,7 +131,14 @@ const watchKey = ({ thread, watch }: WatchTarget) => `${thread.id} ${watch.start
  * Why a watch ended. `stopped` is anything outside this reactor: the agent unwatched, the user
  * pressed Stop, or the thread archived or was deleted between passes.
  */
-type WatchEndReason = "merged" | "closed" | "unreadable" | "comment-limit" | "subagent" | "stopped";
+type WatchEndReason =
+  | "merged"
+  | "closed"
+  | "unreadable"
+  | "comment-limit"
+  | "moved"
+  | "subagent"
+  | "stopped";
 
 interface WatchLife {
   readonly threadId: string;
@@ -584,13 +591,15 @@ export const make = Effect.gen(function* () {
   // A merged snapshot still gets one read, so the wake can name the merge commit. A paused watch
   // reads nothing, so its snapshot alone ends it.
   const endsWithoutRead = ({ thread, link, watch }: WatchTarget): WatchEndReason | undefined =>
-    thread.lineage.relationshipToParent === "subagent"
-      ? "subagent"
-      : watch.paused === true && link.snapshot?.state === "merged"
-        ? "merged"
-        : watch.paused === true && link.snapshot?.state === "closed"
-          ? "closed"
-          : undefined;
+    thread.handoff?.state === "departed"
+      ? "moved"
+      : thread.lineage.relationshipToParent === "subagent"
+        ? "subagent"
+        : watch.paused === true && link.snapshot?.state === "merged"
+          ? "merged"
+          : watch.paused === true && link.snapshot?.state === "closed"
+            ? "closed"
+            : undefined;
 
   const eachTarget = <E>(
     group: WatchGroup,
@@ -821,7 +830,7 @@ export const make = Effect.gen(function* () {
         continue;
       }
       // Fork: a paused watch reads nothing until the user resumes it.
-      if (target.watch.paused === true) continue;
+      if (target.watch.paused === true || target.thread.handoff?.state === "departing") continue;
       // Grouped per project too: each project reads through its own checkout, so one that cannot
       // read the pull request must not end another project's watches.
       const key = `${target.thread.projectId} ${threadPullRequestKeyOf(target.link)}`;

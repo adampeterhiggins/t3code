@@ -1,5 +1,6 @@
 import type {
   EnvironmentId,
+  ProjectId,
   ScopedThreadRef,
   ExecutionEnvironmentCapabilities,
 } from "@t3tools/contracts";
@@ -89,6 +90,7 @@ export function usePullRequestPreviewTarget(environmentId: EnvironmentId | null,
 export function pullRequestLinkPanelTarget(input: {
   readonly url: string;
   readonly environmentId: EnvironmentId | undefined;
+  readonly projectId: ProjectId | undefined;
   readonly primaryEnvironmentId: EnvironmentId | null;
   readonly lendHostProject: boolean;
 }) {
@@ -101,6 +103,7 @@ export function pullRequestLinkPanelTarget(input: {
     projects: readProjects(),
     configLoaded: (environmentId) => serverConfigs.has(environmentId),
     environmentId: input.environmentId,
+    projectId: input.projectId,
     primaryEnvironmentId: input.primaryEnvironmentId,
     lendHostProject: input.lendHostProject,
   });
@@ -145,6 +148,7 @@ export function useOpenChangeRequestLink(
       const target = pullRequestLinkPanelTarget({
         url: targetUrl,
         environmentId: resolvedThreadRef?.environmentId ?? targetEnvironmentId,
+        projectId: commitThread?.projectId,
         primaryEnvironmentId,
         lendHostProject: resolvedPanelRef !== undefined,
       });

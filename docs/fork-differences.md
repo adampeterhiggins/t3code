@@ -132,6 +132,13 @@ Code: [`CustomAcpDriver.ts`](../apps/server/src/provider/Drivers/CustomAcpDriver
 and `CustomAcpSettings` in `packages/contracts/src/settings.ts`. User guide:
 [providers-custom-acp.md](./user/providers-custom-acp.md).
 
+## Grok Build ACP
+
+The fork keeps the Grok CLI adapter alongside the SDK-backed Grok Build provider. In Settings, use
+**Grok Build ACP** to continue an existing CLI session or start a new one. Grok Build uses the
+existing Cursor SDK configuration and provider ID. See the [Grok Build guide](user/providers-grok.md)
+and [ACP driver](../packages/provider-grok/src/server/driver.ts).
+
 ## Provider sign-in methods
 
 Each provider's **Settings > Providers** card gets a sign-in section with a method picker: the

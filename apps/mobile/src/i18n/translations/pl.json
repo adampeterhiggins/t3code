@@ -2487,28 +2487,6 @@
   "c2f0e285ba21bf0f": "Zamknij pływający podgląd",
   "2f38f2e60ed18790": "{count, plural, =1 {Pokaż przeglądarkę} other {Pokaż karty przeglądarki ({count})}}",
   "50abaf3c0482c1fb": "Oglądaj i kontroluj karty przeglądarki otwarte w tym wątku",
-  "a210f8081a5d0e42": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "singular": "Jedna karta otwarta",
-        "other": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "k": "_gt_value_3",
-              "v": "v"
-            },
-            " otwartych kart"
-          ]
-        }
-      },
-      "t": "p"
-    }
-  },
   "4d1f68ef069c7a0b": "Nowa karta",
   "9c149c8c50e58e4c": "Odśwież środowiska",
   "d81626aad3a95cb2": "Zaloguj się do swojego konta T3, aby skonfigurować {product}.",
@@ -2720,28 +2698,6 @@
   "2301668017451371": "Łączenie z urządzeniem...",
   "763b01de7b957db6": "{count, plural, =1 {Pokaż urządzenie} other {Pokaż urządzenia ({count})}}",
   "1fce83f5af71f632": "Oglądaj i kontroluj urządzenia otwarte w tym wątku",
-  "459a156e0efc23f2": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "singular": "Jedno urządzenie otwarte",
-        "other": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "k": "_gt_value_3",
-              "v": "v"
-            },
-            " otwartych urządzeń"
-          ]
-        }
-      },
-      "t": "p"
-    }
-  },
   "9ecbf9cadd5bbf7f": "Awarie przy uruchamianiu",
   "0bab38399ee6746c": "Dziennik awarii niedostępny",
   "be735b872d5ac200": "Zapisy awarii przy uruchamianiu są przechowywane tylko w wersjach ze sklepu i TestFlight.",
@@ -5616,7 +5572,6 @@
   "d506b798402041ab": "Wyślij teraz",
   "deaff1b0957e5fea": "Could not prepare tab context",
   "9a62f694ba5c35c5": "Otwieranie wątku…",
-  "bb24a2960c689a20": "Ten wątek nie jest dostępny w bieżącym snapshotcie mobilnym.",
   "1244372d65d2d3df": "Reconnect before including context from another tab.",
   "41ca8f475c481866": "Subagent wątku {title}",
   "f3e00e6c416eab38": "Z {origin}",
@@ -6195,7 +6150,6 @@
   "ea4beda46b22b8b0": "Przetworzone tokeny",
   "212d974007cacf3f": "* przy rozliczaniu w pełnej stawce API",
   "45340a7dc1f89d51": "{count, plural, one {W {sessions} sesji} few {W {sessions} sesjach} many {W {sessions} sesjach} other {W {sessions} sesjach}}",
-  "2a57181a9d128463": "{share} kosztu · {tokens} tokenów",
   "d8a6a99fbdda0d3e": "{share} tokenów · {cost}",
   "19a3f4f2ba09e787": "Sumy",
   "fcc03ac164ca00af": "{tokens} na aktywną godzinę",
@@ -6224,7 +6178,6 @@
   "acdde9c11660b3e7": "{cost} dopłaty",
   "52eb4ae22e3de46b": "Wg modelu",
   "0f806caee7d50d39": "{share} tokenów · brak znanych stawek",
-  "fa8c94215417c702": "brak znanych stawek · {tokens} tokenów",
   "77798cfa0f392e89": "Niewycenione",
   "f30304fd4a9a2e57": "Optional account ACU data is not configured on the server.",
   "0e4cf8bd998f8dfe": "The configured {product} key cannot read organization consumption.",
@@ -6761,5 +6714,65 @@
   "ad208e3e32c85029": "Ukryj wszystko",
   "3328503592789bed": "Zen",
   "856812e7e1fc445e": "Wywołania narzędzi na czacie",
-  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne."
+  "8d545d54c0a9e950": "Ukrywa polecenia, edycje i wyszukiwania uruchamiane przez agentów. Ukryj udane zachowuje niepowodzenia. Zen pokazuje tylko końcowe odpowiedzi. Zatwierdzenia, pytania i błędy są zawsze widoczne.",
+  "be8cbe3b104ce8c6": {
+    "t": "Branch",
+    "i": 1,
+    "d": {
+      "b": {
+        "singular": "Jedna karta otwarta",
+        "other": {
+          "t": "C2",
+          "i": 2,
+          "c": [
+            {
+              "i": 3,
+              "k": "_gt_value_3",
+              "v": "v"
+            },
+            " otwartych kart"
+          ]
+        }
+      },
+      "t": "b"
+    }
+  },
+  "bf40ed08f61a3624": {
+    "t": "Branch",
+    "i": 1,
+    "d": {
+      "b": {
+        "singular": "Jedno urządzenie otwarte",
+        "other": {
+          "t": "C2",
+          "i": 2,
+          "c": [
+            {
+              "i": 3,
+              "k": "_gt_value_3",
+              "v": "v"
+            },
+            " otwartych urządzeń"
+          ]
+        }
+      },
+      "t": "b"
+    }
+  },
+  "a315f1af55e1949b": "Nie udało się wczytać komentarzy.",
+  "0c15d90f20cb2f51": "Wczytywanie pominiętej aktywności…",
+  "65ae00fc71156f86": "Wczytaj pominiętą aktywność",
+  "8b07116d3502d01d": "Nie dodano środowiska",
+  "01b15b01b63e66c4": "Dodaj je, aby otworzyć ten wątek.",
+  "8a9fd44539c96376": "{environment} jest wyłączone",
+  "cc4f72bc59354e2e": "Nie znaleziono wątku",
+  "ef9ea9003dc0a8db": "Włącz je, aby otworzyć ten wątek.",
+  "7016fc23e61e3575": "Mógł zostać usunięty albo nie ma go na {environment}.",
+  "1acc1aa4f6d58bd2": "Włącz",
+  "64f95b70a04aef95": "Łączenie z {environment}",
+  "d1c609a7014144ce": "Nie można połączyć się z {environment}",
+  "e23ad820b25becae": "Wątek otworzy się po nawiązaniu połączenia.",
+  "c8d660336f72b272": "Ponawianie…",
+  "1f72a25fddc7ab59": "{share} kosztu · {tokens} {n, plural, one {token} few {tokeny} many {tokenów} other {tokena}}",
+  "dcd7939cdfa2b1d1": "brak znanych stawek · {tokens} {n, plural, one {token} few {tokeny} many {tokenów} other {tokena}}"
 }

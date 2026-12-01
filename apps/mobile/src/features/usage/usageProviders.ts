@@ -22,9 +22,9 @@ export function usageProviderKind(driver: string): UsageProviderKind | null {
 export const PROVIDER_LABEL: Record<UsageProviderKind, string> = {
   claude: "Claude Code",
   codex: "Codex",
-  grok: "Grok Build",
+  grok: "Grok Build ACP",
   devin: "Devin ACP",
-  cursor: "Cursor",
+  cursor: "Grok Build",
   opencode: "OpenCode",
   antigravity: "Antigravity",
   pi: "Pi",

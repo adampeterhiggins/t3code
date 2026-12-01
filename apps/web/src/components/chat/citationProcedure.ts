@@ -165,7 +165,8 @@ export function citedThreadSnapshot(input: {
         : input.segments || item.type === "assistant_message" || item.type === "dynamic_tool"
           ? "assistant"
           : "other",
-    hasMoreHistory: input.history.hasMoreHistory,
+    // A message the thread lacks can also sit in a gap a jump left.
+    hasMoreHistory: input.history.hasMoreHistory || (input.history.gaps?.length ?? 0) > 0,
   };
 }
 
@@ -235,7 +236,10 @@ const citedHistoryAtom = Atom.family(
           const result = await runAtomCommand(
             get.registry,
             threadEnvironment.loadEarlierHistory,
-            { environmentId, input: { threadId, throughEntryId: segments?.[0]?.id ?? messageId } },
+            {
+              environmentId,
+              input: { threadId, throughEntryId: segments?.[0]?.id ?? messageId, detach: true },
+            },
             { label: HISTORY_COMMAND_LABEL, reportFailure: false },
           );
           return result._tag === "Success"

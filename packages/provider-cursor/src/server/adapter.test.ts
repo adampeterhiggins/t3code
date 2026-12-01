@@ -3094,7 +3094,7 @@ describe("CursorAdapterV2", () => {
         runtimePolicy,
       });
       const expected =
-        'Cursor cannot run the model "deepseek/deepseek-v4.1-flash". Cursor only runs models from your Cursor account. Choose one of those, or use OpenCode for OpenRouter and other API-key models.';
+        'Grok Build cannot run the model "deepseek/deepseek-v4.1-flash". Choose a model available in your Grok Build account, or use OpenCode for OpenRouter and other API-key models.';
 
       const createFailure = yield* runtime
         .ensureThread({ threadId, modelSelection: customModel, runtimePolicy })
@@ -4409,7 +4409,7 @@ describe("CursorAdapterV2", () => {
       assert.isTrue(isSteerError(empty));
       assert.equal(
         isProtocolError(empty.cause) ? empty.cause.detail : undefined,
-        "Cursor steer requires non-empty text.",
+        "Grok Build steer requires non-empty text.",
       );
       assert.deepEqual(steered, ["Delegated task finished."]);
 
@@ -4427,7 +4427,7 @@ describe("CursorAdapterV2", () => {
       assert.isTrue(isSteerError(inactive));
       assert.equal(
         isProtocolError(inactive.cause) ? inactive.cause.detail : undefined,
-        `Cursor provider turn ${providerTurnId} is not active.`,
+        `Grok Build provider turn ${providerTurnId} is not active.`,
       );
     }).pipe(
       Effect.scoped,

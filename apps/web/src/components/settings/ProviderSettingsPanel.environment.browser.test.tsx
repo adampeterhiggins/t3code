@@ -403,7 +403,7 @@ describe("EnvironmentProviderSettings routing", () => {
     };
     state.confirm.mockResolvedValue(true);
     await using _screen = await render(panel());
-    await userEvent.click(select("Grok"));
+    await userEvent.click(select("Grok Build ACP"));
     await userEvent.click(deleteButton(grokId));
     await vi.waitFor(() =>
       expect(state.mutateProviderInstance.mock.lastCall?.[0]).toEqual({
