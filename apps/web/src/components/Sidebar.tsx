@@ -668,12 +668,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projects.map((project) => [`${project.environmentId}:${project.id}`, project]),
   );
   const projectDisplayNameByKey = new Map(
-    projectGroups.flatMap((group) =>
-      group.memberProjects.map(
-        (project) => [`${project.environmentId}:${project.id}`, group.displayName] as const,
-      ),
-    ),
+    projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),
   );
+  for (const group of projectGroups) {
+    for (const project of group.memberProjects) {
+      projectDisplayNameByKey.set(`${project.environmentId}:${project.id}`, group.displayName);
+    }
+  }
   const delegatedUnderParent = useDelegatedUnderParent();
   const nowMinute = useNowMinute();
   // Snooze wake times are second-precise, so classifying with the quantized
@@ -3392,6 +3393,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     ]),
   );
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  const showEmptyThreadScope =
+    !isSearchingThreads &&
+    !hasProjectFolders &&
+    visibleDraftSessionCount === 0 &&
+    pinnedThreads.length + activeThreads.length + workingThreads.length + snoozedThreads.length ===
+      0 &&
+    (settledCount === 0 || scopedProjectGroups.length > 0);
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
@@ -3798,15 +3806,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             )
           ) : null}
           {/* A scope can hide every active thread; say so even when its project still has settled ones. */}
-          {!isSearchingThreads &&
-          !hasProjectFolders &&
-          visibleDraftSessionCount === 0 &&
-          pinnedThreads.length +
-            activeThreads.length +
-            workingThreads.length +
-            snoozedThreads.length ===
-            0 &&
-          (settledCount === 0 || scopedProjectGroups.length > 0) ? (
+          {showEmptyThreadScope ? (
             <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-muted-foreground/60">
               {projects.length === 0 ? (
                 <>
@@ -4370,6 +4370,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
           {!isSearchingThreads &&
           showsThreads &&
+          !showEmptyThreadScope &&
           sidebarListItems.length === 0 &&
           visibleDraftSessionCount === 0 ? (
             <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-muted-foreground/60">

@@ -1415,10 +1415,10 @@ function FilePreviewPanelContent({
   // Media and rendered pages read through asset URLs, not the file query. A manual
   // refresh bumps their revision so they fetch again, as a workspace mutation does.
   const [manualRefreshCount, setManualRefreshCount] = useState(0);
-  const previewRevision =
-    manualRefreshCount === 0
-      ? workspaceMutationId
-      : `${workspaceMutationId ?? ""}:refresh-${manualRefreshCount}`;
+  const previewRevision = withRefreshRevision(
+    workspaceMutationId,
+    manualRefreshCount + fileRefreshRevision,
+  );
   const isMarkdown = previewPath ? isMarkdownPreviewFile(previewPath) : false;
   const isMermaid = previewPath !== null && /\.(mmd|mermaid)$/i.test(previewPath);
   const [renderMermaidPreferred, setRenderMermaidPreferred] = useLocalStorage(

@@ -60,6 +60,6 @@ it("keeps the search query and results after opening a result", async () => {
   await vi.waitFor(() => {
     expect(router.state.location.pathname).toBe(`/${ENVIRONMENT_ID}/${first.id}`);
   });
-  await expect.element(search).toHaveValue("search-");
+  await expect.element(screen.getByText("Search: search-", { exact: true })).toBeVisible();
   await expect.element(results.getByRole("option")).toHaveLength(2);
 });

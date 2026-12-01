@@ -1969,6 +1969,7 @@ function ComposerPromptEditorTiptapInner(
           const { selection } = view.state;
           // Compose preedit updates replace a range even without a user selection.
           if (
+            !richText ||
             !closer ||
             !(selection instanceof TextSelection) ||
             selection.empty ||
