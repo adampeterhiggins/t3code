@@ -40,6 +40,7 @@ import { StartedByHoverLine } from "./chat/StartedByChip";
 import { ProjectFavicon } from "./ProjectFavicon";
 import { ThreadPullRequestsMiniList, terminalStatusFromRunningIds } from "./ThreadStatusIndicators";
 import { MiddleTruncate } from "./ui/middle-truncate";
+import { SidebarThreadHostPressureLine } from "./sidebar/SidebarThreadHostPressure";
 
 /*
  * The one hover preview of a thread. It is the context presentation registry's `thread` body,
@@ -282,6 +283,7 @@ function LiveThreadPreview(props: ThreadPreviewProps & { shell: EnvironmentThrea
           <MiddleTruncate value={checkout.branch} className="flex" />
         </div>
       ) : null}
+      <SidebarThreadHostPressureLine environmentId={thread.environmentId} threadId={thread.id} />
       {branchMismatch ? (
         <div className="flex min-w-0 items-start gap-2 text-warning">
           <CircleAlertIcon aria-hidden className="mt-0.5 size-3 shrink-0 stroke-current" />

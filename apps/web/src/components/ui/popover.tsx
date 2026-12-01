@@ -4,10 +4,18 @@ import { useRef } from "react";
 import { cn } from "~/lib/utils";
 
 import { renderClosingPositioner } from "./closing-positioner";
+import { OpenPopupRegistration, PopupActionsProvider, usePopupActionsRef } from "./open-popups";
 
 const PopoverCreateHandle = PopoverPrimitive.createHandle;
 
-const Popover = PopoverPrimitive.Root;
+function Popover<Payload = unknown>(props: PopoverPrimitive.Root.Props<Payload>) {
+  const actionsRef = usePopupActionsRef(props.actionsRef);
+  return (
+    <PopupActionsProvider value={actionsRef}>
+      <PopoverPrimitive.Root {...props} actionsRef={actionsRef} />
+    </PopupActionsProvider>
+  );
+}
 
 function PopoverTrigger({ className, children, ...props }: PopoverPrimitive.Trigger.Props) {
   return (
@@ -83,6 +91,8 @@ function PopoverPopup({
   };
   return (
     <PopoverPrimitive.Portal keepMounted={keepMounted}>
+      {/* A kept-mounted portal stays mounted while closed, so it cannot tell when it is open. */}
+      {keepMounted ? null : <OpenPopupRegistration />}
       {touchBackdrop ? (
         // On touch, the backdrop consumes outside taps so closing cannot also activate the control beneath.
         <PopoverPrimitive.Backdrop

@@ -738,8 +738,8 @@ it.effect("resolves setup scripts through the standalone project service", () =>
   const write = vi.fn(
     (_input: Parameters<TerminalManager.TerminalManager["Service"]["write"]>[0]) => Effect.void,
   );
-  const closeIdle = vi.fn(
-    (_input: Parameters<TerminalManager.TerminalManager["Service"]["closeIdle"]>[0]) => Effect.void,
+  const close = vi.fn(
+    (_input: Parameters<TerminalManager.TerminalManager["Service"]["close"]>[0]) => Effect.void,
   );
   const listeners = new Set<
     Parameters<TerminalManager.TerminalManager["Service"]["subscribe"]>[0]
@@ -791,8 +791,7 @@ it.effect("resolves setup scripts through the standalone project service", () =>
           open,
           write,
           subscribe,
-          close: () => Effect.void,
-          closeIdle,
+          close,
           getShell: () => Effect.succeed("/bin/zsh"),
         }),
         ServerSettings.layerTest(),
@@ -885,13 +884,14 @@ it.effect("resolves setup scripts through the standalone project service", () =>
         ? observedSettle.completion
         : Effect.die("no completion"),
     );
+    close.mockClear();
     yield* settleListener({
       type: "output",
       threadId: "thread-1",
       terminalId: observedTerminalId,
       data: `\r\n__T3_SETUP_DONE___${token}:0\r\n`,
     });
-    assert.equal(closeIdle.mock.calls.length, 0);
+    assert.equal(close.mock.calls.length, 0);
     yield* settleListener({
       type: "output",
       threadId: "thread-1",
@@ -899,7 +899,7 @@ it.effect("resolves setup scripts through the standalone project service", () =>
       data: "$ ",
     });
     assert.deepEqual((yield* Fiber.join(completion)).exitCode, 0);
-    assert.deepEqual(closeIdle.mock.calls[0]?.[0], {
+    assert.deepEqual(close.mock.calls[0]?.[0], {
       threadId: "thread-1",
       terminalId: observedTerminalId,
     });
@@ -930,9 +930,11 @@ const makeHarness = Effect.fn(function* (options: {
   readonly opening?: Deferred.Deferred<void>;
   readonly previousSession?: TerminalSessionSnapshot;
   readonly shell?: string | null;
+  readonly trigger?: "setup" | "settle";
 }) {
   const listeners = new Set<(event: TerminalEvent) => Effect.Effect<void>>();
   const opens: TerminalOpenInput[] = [];
+  const closed: Array<string | undefined> = [];
   const openedSessions: TerminalSessionSnapshot[] = [];
   let session = options.previousSession;
   const writes = yield* Queue.unbounded<string>();
@@ -961,8 +963,9 @@ const makeHarness = Effect.fn(function* (options: {
         return () => listeners.delete(listener);
       }),
     write: (input) => Queue.offer(writes, input.data).pipe(Effect.asVoid),
-    close: () =>
+    close: (input) =>
       Effect.sync(() => {
+        closed.push(input.terminalId);
         session = undefined;
       }).pipe(
         Effect.andThen(
@@ -971,6 +974,7 @@ const makeHarness = Effect.fn(function* (options: {
           }),
         ),
       ),
+    // As if a prompt hook were still running: the idle check keeps the shell.
     closeIdle: () => Effect.void,
     closeOnSettle: () => Effect.void,
   });
@@ -991,6 +995,7 @@ const makeHarness = Effect.fn(function* (options: {
   const start = runner.runForThread({
     threadId,
     worktreePath: "/repo/.t3/worktrees/feature",
+    ...(options.trigger ? { trigger: options.trigger } : {}),
     observeCompletion: { onOutputLine: (line) => Queue.offer(outputLines, line) },
     project: {
       id: ProjectId.make("project-1"),
@@ -1002,13 +1007,14 @@ const makeHarness = Effect.fn(function* (options: {
           command: options.command ?? "vp i",
           icon: "configure",
           runOnWorktreeCreate: true,
+          ...(options.trigger === "settle" ? { runOnSettle: true } : {}),
         },
       ],
     },
   });
   const emit = (terminalEvent: TerminalEvent) =>
     Effect.forEach([...listeners], (listener) => listener(terminalEvent), { discard: true });
-  return { start, listeners, writes, outputLines, emit, openedSessions, opens };
+  return { start, listeners, writes, outputLines, emit, openedSessions, opens, closed };
 });
 
 const setup = Effect.fn(function* (
@@ -1017,6 +1023,7 @@ const setup = Effect.fn(function* (
     readonly history?: string;
     readonly previousSession?: TerminalSessionSnapshot;
     readonly shell?: string | null;
+    readonly trigger?: "setup" | "settle";
   } = {},
 ) {
   const harness = yield* makeHarness(options);
@@ -1093,6 +1100,22 @@ describe("ProjectSetupScriptRunner", () => {
       expect(sentinel).toBeDefined();
       yield* emit({ ...event, type: "output", data: `${sentinel}0\r\n% ` });
       expect(yield* completion).toMatchObject({ exitCode: 0 });
+    }),
+  );
+
+  it.effect("closes a successful settle shell even while its prompt is still busy", () =>
+    Effect.gen(function* () {
+      const { result, completion, writes, emit, closed } = yield* setup({ trigger: "settle" });
+      if (result.status !== "started") return yield* Effect.die("settle did not start");
+      const settleEvent = { ...event, terminalId: result.terminalId };
+      yield* emit({ ...settleEvent, type: "output", data: "% \x1b[?2004h" });
+      const sentinel = (yield* Queue.take(writes)).match(/__T3_SETUP_DONE___[a-f0-9]+:/)?.[0];
+      // No prompt follows: the prompt hook is still running when the wait for it ends.
+      yield* emit({ ...settleEvent, type: "output", data: `\r\n${sentinel}0\r\n` });
+      const done = yield* completion.pipe(Effect.forkChild({ startImmediately: true }));
+      yield* TestClock.adjust("1 second");
+      expect(yield* Fiber.join(done)).toMatchObject({ exitCode: 0 });
+      expect(closed).toEqual([result.terminalId]);
     }),
   );
 

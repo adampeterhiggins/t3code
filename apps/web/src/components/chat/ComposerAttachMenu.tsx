@@ -8,6 +8,7 @@ import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import {
   CpuIcon,
   FolderGit2Icon,
+  FolderIcon,
   LaptopIcon,
   MessageSquareIcon,
   PaperclipIcon,
@@ -62,6 +63,7 @@ export const ComposerAttachMenu = memo(function ComposerAttachMenu(props: {
   /** Whether this environment has a project root or worktree to attach. */
   checkoutsAvailable: boolean;
   onAttachFiles: () => void;
+  onPickFolder?: (() => void) | undefined;
   onPick: (picker: ComposerAttachPicker) => void;
   /** Fork: opens the model picker to insert a model chip; absent where chips can't be edited. */
   onPickModel?: (() => void) | undefined;
@@ -88,6 +90,12 @@ export const ComposerAttachMenu = memo(function ComposerAttachMenu(props: {
           <PaperclipIcon />
           <T>Files and images</T>
         </MenuItem>
+        {props.onPickFolder ? (
+          <MenuItem onClick={props.onPickFolder}>
+            <FolderIcon />
+            <T context="attach menu item, opens a folder picker">Folder…</T>
+          </MenuItem>
+        ) : null}
         <MenuItem onClick={() => props.onPick("thread")}>
           <MessageSquareIcon />
           <T context="attach source: a chat thread">Thread</T>

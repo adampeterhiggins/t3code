@@ -114,7 +114,7 @@ import { openSideThread, resolveThreadOpenRoute } from "../../lib/sideChatPane";
 
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { toastManager } from "../ui/toast";
 import { Spinner } from "../ui/spinner";
@@ -325,6 +325,17 @@ function RemoteSubagentRow(props: {
   const gt = useGT();
   const m = useMessages();
   const { remoteChild } = props.agent;
+  const childRef = scopeThreadRef(remoteChild.environmentId, remoteChild.threadId);
+  const child = useQuietThreadShell(childRef);
+  const connected = useEnvironment(remoteChild.environmentId)?.connection.phase === "connected";
+  const titles = useEnvironmentQuery(
+    connected && child === null
+      ? orchestrationEnvironment.threadTitles({
+          environmentId: childRef.environmentId,
+          input: { threadIds: [childRef.threadId] },
+        })
+      : null,
+  );
   const status = props.agent.status;
   const failed = status === "failed";
   const timing = {
@@ -334,7 +345,7 @@ function RemoteSubagentRow(props: {
   };
   const showElapsed = !failed && deriveSubagentElapsedMs(timing, 0) !== null;
   const title = relationshipThreadTitle({
-    title: props.agent.title ?? gt("Subagent"),
+    title: child?.title ?? titles.data?.[childRef.threadId] ?? props.agent.title ?? gt("Subagent"),
     isSubagent: true,
   });
   const opener = useLinkedThreadOpener(props.parentRef, remoteChild, title);
@@ -920,11 +931,11 @@ export function ThreadRelationshipsPanel(props: {
         threadId,
       isSubagent,
     });
-    const provider = providers?.find(
-      (entry) =>
-        entry.instanceId === (agent?.providerInstanceId ?? node?.thread?.providerInstanceId),
-    );
-    const providerDriver = agent?.driver ?? provider?.driver;
+    const childSelection = agent?.origin === "app_owned" ? node?.thread?.modelSelection : undefined;
+    const providerInstanceId =
+      childSelection?.instanceId ?? agent?.providerInstanceId ?? node?.thread?.providerInstanceId;
+    const provider = providers?.find((entry) => entry.instanceId === providerInstanceId);
+    const providerDriver = provider?.driver ?? agent?.driver;
     const canStopWorkflow =
       canOperateWorkflow &&
       workflowGroup?.workflow.status === "running" &&
@@ -1156,7 +1167,7 @@ export function ThreadRelationshipsPanel(props: {
   };
 
   return (
-    <>
+    <TooltipProvider>
       {lineageVisible ? (
         <ThreadDetailsSection
           headingId="thread-details-lineage-heading"
@@ -1306,6 +1317,6 @@ export function ThreadRelationshipsPanel(props: {
           </ThreadLineageGroup>
         </ThreadDetailsSection>
       ) : null}
-    </>
+    </TooltipProvider>
   );
 }

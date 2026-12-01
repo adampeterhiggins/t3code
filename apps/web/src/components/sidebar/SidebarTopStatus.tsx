@@ -6,6 +6,7 @@ import {
   CircleDotDashedIcon,
   MessageCircleQuestionIcon,
   ShieldQuestionIcon,
+  UnplugIcon,
   UserRoundIcon,
 } from "lucide-react";
 
@@ -18,6 +19,7 @@ export type SidebarTopStatus = {
   label: string;
   /** Null for calm statuses that carry only a label. */
   icon:
+    | "connection"
     | "waiting"
     | "working"
     | "approval"
@@ -40,6 +42,19 @@ export function resolveSidebarTopStatus(
   resolve: MessageResolver = m,
 ): SidebarTopStatus | null {
   switch (status) {
+    case "connecting":
+    case "reconnecting":
+    case "offline":
+      return {
+        label:
+          status === "connecting"
+            ? resolve(msg("Connecting"))
+            : status === "reconnecting"
+              ? resolve(msg("Reconnecting"))
+              : resolve(msg("Offline")),
+        icon: "connection",
+        className: "text-muted-foreground",
+      };
     case "preparing":
       return { label: resolve(msg("Setting up")), icon: "working", className: "text-info" };
     case "working":
@@ -106,6 +121,8 @@ export function resolveSidebarTopStatus(
 
 export function SidebarTopStatusIcon(props: { icon: SidebarTopStatus["icon"]; className: string }) {
   switch (props.icon) {
+    case "connection":
+      return <UnplugIcon aria-hidden className={props.className} />;
     case "working":
       return <CircleDashedIcon aria-hidden className={props.className} />;
     case "waiting":

@@ -15,6 +15,7 @@ import {
 import {
   latestProviderTurnForAttempt,
   OrchestrationV2CheckpointFileSummary,
+  OrchestrationV2FileSearchResult,
   repositoryRewindCheckpoint,
   OrchestrationV2ProviderCapabilities,
   OrchestrationV2ProviderThread,
@@ -140,6 +141,14 @@ describe("orchestration V2 contracts", () => {
       decodeOrchestrationV2TurnItem({ ...base, modelCallUsage: { inputTokens: -1 } }),
     ).toThrow();
     expect(() => decodeOrchestrationV2TurnItem({ ...base, modelCallId: "  " })).toThrow();
+  });
+
+  it("preserves trailing spaces in file search result paths on the wire", () => {
+    const codec = Schema.toCodecJson(OrchestrationV2FileSearchResult);
+    const result = { fileName: "docs/Release notes.md ", line: 3 };
+    const encoded = Schema.encodeSync(codec)(result);
+    expect(encoded).toEqual(result);
+    expect(Schema.decodeSync(codec)(result)).toEqual(result);
   });
 
   it("decodes thread event types from a newer server as skippable items", () => {

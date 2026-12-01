@@ -21,7 +21,6 @@ import {
   workEntryViewedImagePath,
 } from "@t3tools/client-runtime/work-log/presentation";
 import { t3ToolResultIndicatesFailure } from "@t3tools/client-runtime/t3ToolSummary";
-import { turnItemHasDetail } from "@t3tools/client-runtime/work-log/item-detail";
 import {
   toolEntryShowsPathBreadcrumbs,
   toolPathTargets,
@@ -105,6 +104,7 @@ import {
   sliceThoughtPreviewSource,
   thoughtPreviewMarkdown,
 } from "./TimelineWorkEntryRow.logic";
+import { inspectorHasDetail } from "./V2ItemInspector.logic";
 
 export function useThreadReadTarget(entry: TimelineWorkEntry, environmentId: EnvironmentId) {
   const rawThreadId = threadReadTargetId(entry);
@@ -668,7 +668,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           : Boolean(
               viewedImage ||
               workEntry.questionAnswer ||
-              turnItemHasDetail(workEntry.projectedItem.item),
+              inspectorHasDetail(workEntry.projectedItem.item),
             ));
   const iconWrapperClass = cn(
     "flex size-4 items-center justify-center",

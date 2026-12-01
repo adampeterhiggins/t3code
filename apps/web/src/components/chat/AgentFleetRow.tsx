@@ -3,6 +3,7 @@
  * Rows keep one height per status. Only a working row on screen (or an open preview) subscribes
  * to its child thread.
  */
+import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   subagentFromRecord,
@@ -23,6 +24,7 @@ import {
   type RuntimeSubagent,
 } from "@t3tools/client-runtime/state/subagentRuntime";
 import type {
+  OrchestrationV2RemoteTaskChild,
   OrchestrationV2ThreadShell,
   ProviderInstanceId,
   ScopedThreadRef,
@@ -32,6 +34,7 @@ import { resolveSubagentMetadata } from "@t3tools/client-runtime/state/subagent-
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { CheckIcon, CornerDownRightIcon, FolderIcon, GitBranchIcon, XIcon } from "lucide-react";
 import { useRef, type MouseEvent, type ReactNode } from "react";
+import { Atom } from "effect/reactivity";
 
 import { useAgentListViewStore } from "~/agentListViewStore";
 import { useClientSettings } from "~/hooks/useSettings";
@@ -45,6 +48,9 @@ import {
 } from "~/providerInstances";
 import { useProject, useThreadProjection, useThreadShell, useThreadShells } from "~/state/entities";
 import { useEnvironmentProviders } from "~/state/environments";
+import { orchestrationEnvironment } from "~/state/orchestration";
+import { useEnvironmentQuery } from "~/state/query";
+import { serverEnvironment } from "~/state/server";
 import { formatSecondsTimestamp } from "~/timestampFormat";
 
 import { AgentElapsed, STATUS_VISUALS, StatusDot } from "../AgentStatus";
@@ -88,6 +94,7 @@ function AgentProviderIcon(props: { provider: ProviderInstanceEntry; providers: 
 }
 
 const PREVIEW_TOOL_CALLS = 5;
+const NO_REMOTE_PROVIDERS = Atom.make(null);
 
 /** The agent's record, from the viewed thread or, for a nested agent, the thread that spawned it. */
 function useAgentRecord(parentRef: ScopedThreadRef, entry: AgentFleetEntry) {
@@ -118,6 +125,7 @@ function PreviewSection(props: { title: ReactNode; children: ReactNode }) {
 export function AgentPreviewContent(props: {
   parentRef: ScopedThreadRef;
   entry: AgentFleetEntry;
+  remote?: OrchestrationV2RemoteTaskChild | undefined;
   provider: ProviderInstanceEntry | undefined;
   workspaceRoot: string | null;
   onOpen: (toolCallId?: TurnItemId) => void;
@@ -133,9 +141,38 @@ export function AgentPreviewContent(props: {
       : entry.agent;
   const childRef =
     entry.childThreadId === null
-      ? null
+      ? props.remote
+        ? scopeThreadRef(props.remote.environmentId, props.remote.threadId)
+        : null
       : scopeThreadRef(props.parentRef.environmentId, entry.childThreadId);
   const child = useThreadProjection(childRef)?.projection ?? null;
+  const childShell = useThreadShell(childRef)?.source;
+  const liveChild = child?.thread ?? childShell ?? entry.shell;
+  const origin = record?.origin ?? entry.subagent?.origin ?? null;
+  const family = useEnvironmentQuery(
+    origin === "app_owned" && liveChild === null && childRef !== null
+      ? orchestrationEnvironment.threadFamily({
+          environmentId: childRef.environmentId,
+          input: { threadId: childRef.threadId },
+        })
+      : null,
+  );
+  const childThread =
+    liveChild ?? family.data?.threads.find((thread) => thread.id === childRef?.threadId) ?? null;
+  const currentSelection =
+    origin === "app_owned" || props.remote !== undefined ? childThread?.modelSelection : undefined;
+  const selection = currentSelection ?? record?.modelSelection;
+  const instanceId = currentSelection?.instanceId ?? entry.providerInstanceId;
+  const environmentId = childRef?.environmentId ?? props.parentRef.environmentId;
+  const providers = useProviderEntries(props.parentRef.environmentId);
+  const remoteProviders = useAtomValue(
+    props.remote ? serverEnvironment.providersValueAtom(environmentId) : NO_REMOTE_PROVIDERS,
+  );
+  const provider = props.remote
+    ? deriveProviderInstanceEntries(remoteProviders ?? []).find(
+        (entry) => entry.instanceId === instanceId,
+      )
+    : (providers.get(instanceId) ?? props.provider);
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const ownItems =
     child && entry.childThreadId !== null
@@ -159,14 +196,14 @@ export function AgentPreviewContent(props: {
     ownerShell ? scopeProjectRef(props.parentRef.environmentId, ownerShell.projectId) : null,
   );
   const agentProject = useProject(
-    entry.shell ? scopeProjectRef(props.parentRef.environmentId, entry.shell.projectId) : null,
+    childThread ? scopeProjectRef(environmentId, childThread.projectId) : null,
   );
   // Workspace lines appear only where the agent works somewhere its owner doesn't.
   const { workspace } = resolveSubagentMetadata(
     {
       model: agent.model,
       parentThread: ownerShell,
-      childThread: entry.shell,
+      childThread,
       parentProject: ownerProject,
       childProject: agentProject,
     },
@@ -179,7 +216,7 @@ export function AgentPreviewContent(props: {
         <div className="flex min-w-0 items-baseline gap-2">
           <StatusDot status={agent.status} />
           <span className="line-clamp-2 min-w-0 flex-1 break-words text-sm font-medium">
-            {entry.title}
+            {props.remote === undefined ? entry.title : (childThread?.title ?? entry.title)}
           </span>
         </div>
         <div className="flex min-w-0 items-center gap-2 ps-3.5">
@@ -190,18 +227,18 @@ export function AgentPreviewContent(props: {
         </div>
         <p className="flex min-w-0 items-center gap-1 ps-3.5 font-mono text-2xs whitespace-nowrap text-muted-foreground">
           <span className="shrink-0">
-            {[m(STATUS_VISUALS[agent.status].label), props.provider?.displayName]
+            {[m(STATUS_VISUALS[agent.status].label), provider?.displayName]
               .filter(Boolean)
               .join(" · ")}
             {" · "}
           </span>
           <SubagentModelLabel
-            model={agent.model}
-            providerInstanceId={entry.providerInstanceId}
-            origin={record?.origin ?? entry.subagent?.origin ?? null}
-            modelSelection={record?.modelSelection}
-            childThread={entry.shell}
-            provider={props.provider?.snapshot}
+            model={currentSelection?.model ?? agent.model}
+            providerInstanceId={instanceId}
+            origin={origin}
+            modelSelection={selection}
+            childThread={childThread}
+            provider={provider?.snapshot}
           />
           {runStats.runs > 1 ? (
             <span className="shrink-0">

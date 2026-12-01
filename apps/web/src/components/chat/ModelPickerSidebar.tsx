@@ -1,6 +1,6 @@
 import { Toolbar } from "@base-ui/react/toolbar";
 import { type ProviderDriverKind } from "@t3tools/contracts";
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useState } from "react";
 import { msg, T, useMessages } from "gt-react";
 import { StarIcon } from "lucide-react";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
@@ -48,6 +48,98 @@ function describeUnavailableProvider(
 const PICKER_TOOLTIP_SIDE = "left" as const;
 const PICKER_TOOLTIP_SIDE_OFFSET = 8;
 
+const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
+  entry: ProviderInstanceEntry;
+  isSelected: boolean;
+  isHovered: boolean;
+  disabledDriverKinds: ReadonlySet<ProviderDriverKind> | undefined;
+  selectableUnavailableDriverKinds: ReadonlySet<ProviderDriverKind> | undefined;
+  newBadgeDriverKinds: ReadonlySet<ProviderDriverKind> | undefined;
+  getDisabledProviderTooltip: ((entry: ProviderInstanceEntry) => string) | undefined;
+  m: MessageResolver;
+  onSelectDriver: (driverKind: ProviderDriverKind | "favorites") => void;
+  setHoveredDriverKind: Dispatch<SetStateAction<ProviderDriverKind | null>>;
+}) {
+  const { entry, m, isSelected, isHovered } = props;
+  const brandLabel = providerBrandLabel(entry.driverKind);
+  const isUnavailable = !isProviderInstancePickerReady(entry);
+  const isContextDisabled = props.disabledDriverKinds?.has(entry.driverKind) ?? false;
+  const unavailableSelectionIsReachable =
+    props.selectableUnavailableDriverKinds?.has(entry.driverKind) ?? false;
+  const isDisabled = (isUnavailable && !unavailableSelectionIsReachable) || isContextDisabled;
+  const showNewBadge = props.newBadgeDriverKinds?.has(entry.driverKind) ?? false;
+
+  const tooltip = isUnavailable
+    ? describeUnavailableProvider(entry, m)
+    : isContextDisabled
+      ? (props.getDisabledProviderTooltip?.(entry) ?? brandLabel)
+      : showNewBadge
+        ? `${brandLabel} (New)`
+        : brandLabel;
+
+  const button = (
+    <Toolbar.Button
+      className={cn(
+        "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none",
+        isDisabled && "opacity-50 cursor-not-allowed hover:bg-transparent",
+      )}
+      onClick={() => !isDisabled && props.onSelectDriver(entry.driverKind)}
+      onMouseEnter={() => props.setHoveredDriverKind(entry.driverKind)}
+      onMouseLeave={() =>
+        props.setHoveredDriverKind((current) => (current === entry.driverKind ? null : current))
+      }
+      onFocus={() => props.setHoveredDriverKind(entry.driverKind)}
+      onBlur={() =>
+        props.setHoveredDriverKind((current) => (current === entry.driverKind ? null : current))
+      }
+      disabled={isDisabled}
+      focusableWhenDisabled={!isDisabled}
+      aria-pressed={isSelected}
+      type="button"
+      aria-label={
+        isUnavailable || isContextDisabled
+          ? tooltip
+          : showNewBadge
+            ? m(msg("{provider}, new", { provider: brandLabel }))
+            : brandLabel
+      }
+    >
+      <ProviderInstanceIcon
+        driverKind={entry.driverKind}
+        displayName={brandLabel}
+        acpRegistryAgentId={entry.acpRegistryAgentId}
+        acpRegistryIconUrl={entry.acpRegistryIconUrl}
+        className="size-6 z-30"
+        iconClassName="size-5"
+        indicatorBackground={
+          isHovered && !isDisabled
+            ? "var(--muted)"
+            : isSelected
+              ? "var(--background)"
+              : "color-mix(in oklab, var(--muted) 30%, transparent)"
+        }
+      />
+    </Toolbar.Button>
+  );
+
+  const trigger = isDisabled ? <span className="relative block w-full">{button}</span> : button;
+
+  return (
+    <div className="relative w-full" data-model-picker-provider={entry.driverKind}>
+      <Tooltip>
+        <TooltipTrigger render={trigger} />
+        <TooltipPopup
+          side={PICKER_TOOLTIP_SIDE}
+          sideOffset={PICKER_TOOLTIP_SIDE_OFFSET}
+          align="center"
+        >
+          {tooltip}
+        </TooltipPopup>
+      </Tooltip>
+    </div>
+  );
+});
+
 export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
   selectedDriverKind: ProviderDriverKind | "favorites";
   onSelectDriver: (driverKind: ProviderDriverKind | "favorites") => void;
@@ -69,9 +161,6 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
   newBadgeDriverKinds?: ReadonlySet<ProviderDriverKind>;
 }) {
   const m = useMessages();
-  const handleSelect = (driverKind: ProviderDriverKind | "favorites") => {
-    props.onSelectDriver(driverKind);
-  };
   const showFavorites = props.showFavorites ?? true;
   const [hoveredDriverKind, setHoveredDriverKind] = useState<ProviderDriverKind | null>(null);
   const sidebarContentRef = useRef<HTMLDivElement>(null);
@@ -131,7 +220,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
                         className={cn(
                           "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none",
                         )}
-                        onClick={() => handleSelect("favorites")}
+                        onClick={() => props.onSelectDriver("favorites")}
                         type="button"
                         aria-label={m(msg("Favorites"))}
                         aria-pressed={props.selectedDriverKind === "favorites"}
@@ -153,96 +242,21 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
             </>
           ) : null}
 
-          {props.instanceEntries.map((entry) => {
-            const brandLabel = providerBrandLabel(entry.driverKind);
-            const isUnavailable = !isProviderInstancePickerReady(entry);
-            const isContextDisabled = props.disabledDriverKinds?.has(entry.driverKind) ?? false;
-            const unavailableSelectionIsReachable =
-              props.selectableUnavailableDriverKinds?.has(entry.driverKind) ?? false;
-            const isDisabled =
-              (isUnavailable && !unavailableSelectionIsReachable) || isContextDisabled;
-            const isSelected = props.selectedDriverKind === entry.driverKind;
-            const isHovered = hoveredDriverKind === entry.driverKind;
-            const showNewBadge = props.newBadgeDriverKinds?.has(entry.driverKind) ?? false;
-
-            const tooltip = isUnavailable
-              ? describeUnavailableProvider(entry, m)
-              : isContextDisabled
-                ? (props.getDisabledProviderTooltip?.(entry) ?? brandLabel)
-                : showNewBadge
-                  ? `${brandLabel} (New)`
-                  : brandLabel;
-
-            const button = (
-              <Toolbar.Button
-                className={cn(
-                  "relative isolate flex w-full cursor-pointer aspect-square items-center justify-center rounded-md transition-colors hover:bg-foreground/10 focus-visible:bg-foreground/10 focus-visible:outline-none",
-                  isDisabled && "opacity-50 cursor-not-allowed hover:bg-transparent",
-                )}
-                onClick={() => !isDisabled && handleSelect(entry.driverKind)}
-                onMouseEnter={() => setHoveredDriverKind(entry.driverKind)}
-                onMouseLeave={() =>
-                  setHoveredDriverKind((current) => (current === entry.driverKind ? null : current))
-                }
-                onFocus={() => setHoveredDriverKind(entry.driverKind)}
-                onBlur={() =>
-                  setHoveredDriverKind((current) => (current === entry.driverKind ? null : current))
-                }
-                disabled={isDisabled}
-                focusableWhenDisabled={!isDisabled}
-                aria-pressed={isSelected}
-                type="button"
-                aria-label={
-                  isUnavailable || isContextDisabled
-                    ? tooltip
-                    : showNewBadge
-                      ? m(msg("{provider}, new", { provider: brandLabel }))
-                      : brandLabel
-                }
-              >
-                <ProviderInstanceIcon
-                  driverKind={entry.driverKind}
-                  displayName={brandLabel}
-                  acpRegistryAgentId={entry.acpRegistryAgentId}
-                  acpRegistryIconUrl={entry.acpRegistryIconUrl}
-                  className="size-6 z-30"
-                  iconClassName="size-5"
-                  indicatorBackground={
-                    isHovered && !isDisabled
-                      ? "var(--muted)"
-                      : isSelected
-                        ? "var(--background)"
-                        : "color-mix(in oklab, var(--muted) 30%, transparent)"
-                  }
-                />
-              </Toolbar.Button>
-            );
-
-            const trigger = isDisabled ? (
-              <span className="relative block w-full">{button}</span>
-            ) : (
-              button
-            );
-
-            return (
-              <div
-                key={entry.driverKind}
-                className="relative w-full"
-                data-model-picker-provider={entry.driverKind}
-              >
-                <Tooltip>
-                  <TooltipTrigger render={trigger} />
-                  <TooltipPopup
-                    side={PICKER_TOOLTIP_SIDE}
-                    sideOffset={PICKER_TOOLTIP_SIDE_OFFSET}
-                    align="center"
-                  >
-                    {tooltip}
-                  </TooltipPopup>
-                </Tooltip>
-              </div>
-            );
-          })}
+          {props.instanceEntries.map((entry) => (
+            <ModelPickerSidebarItem
+              key={entry.driverKind}
+              entry={entry}
+              isSelected={props.selectedDriverKind === entry.driverKind}
+              isHovered={hoveredDriverKind === entry.driverKind}
+              disabledDriverKinds={props.disabledDriverKinds}
+              selectableUnavailableDriverKinds={props.selectableUnavailableDriverKinds}
+              newBadgeDriverKinds={props.newBadgeDriverKinds}
+              getDisabledProviderTooltip={props.getDisabledProviderTooltip}
+              m={m}
+              onSelectDriver={props.onSelectDriver}
+              setHoveredDriverKind={setHoveredDriverKind}
+            />
+          ))}
         </div>
       </div>
     </Toolbar.Root>
