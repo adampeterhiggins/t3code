@@ -233,6 +233,7 @@ it.each(["blocked"] as const)(
 );
 
 it("undoes the last comment change after saving the comment unchanged", async () => {
+  localStorage.removeItem("t3code:citation-comment-submit:v1");
   const editorRef = createRef<ComposerPromptEditorHandle>();
   await using screen = await render(<Composer question={false} editorRef={editorRef} />);
   const comment = page.getByLabelText("Comment on selected text");
@@ -240,18 +241,21 @@ it("undoes the last comment change after saving the comment unchanged", async ()
 
   await page.getByRole("button", { name: "Add comment to citation" }).click();
   await expect.element(comment).toHaveFocus();
-  await userEvent.keyboard("check{Enter}");
+  await userEvent.keyboard("check");
+  await userEvent.keyboard("{Control>}{Enter}{/Control}");
   await expect.element(comment).not.toBeInTheDocument();
-  await page.getByRole("button", { name: "Edit citation comment" }).click();
+  await page.getByLabelText("Edit citation comment").click();
   await expect.element(comment).toHaveFocus();
-  await userEvent.keyboard("{Enter}");
+  await userEvent.keyboard("{Control>}{Enter}{/Control}");
   await expect.element(comment).not.toBeInTheDocument();
+  await act(() => editorRef.current?.focus());
   await userEvent.keyboard(undo);
 
   await expect.element(screen.getByRole("status")).toHaveAttribute("data-prompt", promptBefore);
 });
 
 it("keeps the following word whole when typing after a citation saved mid-text", async () => {
+  localStorage.removeItem("t3code:citation-comment-submit:v1");
   const editorRef = createRef<ComposerPromptEditorHandle>();
   const promptMidText = `See ${serializeAssistantCitation(citation)} world`;
   await using screen = await render(
@@ -271,7 +275,8 @@ it("keeps the following word whole when typing after a citation saved mid-text",
   );
   const comment = page.getByLabelText("Comment on selected text");
   await expect.element(comment).toHaveFocus();
-  await userEvent.keyboard("note{Enter}");
+  await userEvent.keyboard("note");
+  await userEvent.keyboard("{Control>}{Enter}{/Control}");
   await expect.element(comment).not.toBeInTheDocument();
   await userEvent.keyboard("x");
 

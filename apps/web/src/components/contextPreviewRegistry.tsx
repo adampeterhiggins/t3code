@@ -1,6 +1,15 @@
 import { COMPOSER_CONTEXT_KINDS, type KnownComposerContextKind } from "@t3tools/contracts";
 import { msg } from "gt-react";
-import type { ComponentProps, ComponentType, ReactElement } from "react";
+import {
+  createContext,
+  use,
+  useId,
+  useState,
+  type ComponentProps,
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { m, type MessageResolver } from "~/i18n/messages";
 import { isPullRequestSummaryContext } from "~/lib/composerContextRecords";
@@ -271,6 +280,16 @@ export function buttonContextChip<K extends KnownComposerContextKind>(
   };
 }
 
+const AdjacentPreviewContext = createContext<{
+  openId: string | null;
+  setOpenId: React.Dispatch<React.SetStateAction<string | null>>;
+} | null>(null);
+
+export function AdjacentContextPreviews({ children }: { children: ReactNode }) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  return <AdjacentPreviewContext value={{ openId, setOpenId }}>{children}</AdjacentPreviewContext>;
+}
+
 /**
  * A trigger with its kind's registered hover preview around it. Rows and links use this as
  * chips do; `disabled` keeps the trigger mounted while the preview can't open, such as mid-drag.
@@ -282,6 +301,8 @@ export function ContextPreviewHover<K extends KnownComposerContextKind>(
     disabled?: boolean | undefined;
   },
 ) {
+  const adjacent = use(AdjacentPreviewContext);
+  const previewId = useId();
   const spec: ContextPreview<ContextPreviewPropsByKind[K]> =
     CONTEXT_PRESENTATION_DEFINITIONS[props.kind].preview;
   const side = props.placement?.side ?? "top";
@@ -348,8 +369,19 @@ export function ContextPreviewHover<K extends KnownComposerContextKind>(
     case "card": {
       const Body = spec.Body;
       return (
-        <PreviewCard {...(props.disabled ? { open: false } : {})}>
-          <PreviewCardTrigger delay={350} closeDelay={120} render={props.trigger} />
+        <PreviewCard
+          {...(props.disabled ? { open: false } : {})}
+          onOpenChange={(open) => {
+            adjacent?.setOpenId((current) =>
+              open ? previewId : current === previewId ? null : current,
+            );
+          }}
+        >
+          <PreviewCardTrigger
+            delay={adjacent?.openId ? 0 : 350}
+            closeDelay={120}
+            render={props.trigger}
+          />
           <PreviewCardPopup align="start" {...placement} className="max-w-[calc(100vw-2rem)]">
             <Body {...props.preview} />
           </PreviewCardPopup>

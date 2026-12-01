@@ -10,6 +10,7 @@ import { createWorkspaceFocusController, workspaceAreaProps } from "../lib/works
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   DEFAULT_CLIENT_SETTINGS,
+  DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   IssueTrackerKind,
   type LocalApi,
@@ -583,6 +584,7 @@ describe("sidebar thread menu on a phone", () => {
       branch: "feature/login",
     });
     const threadRef = { environmentId: activeProject.environmentId, threadId: thread.id };
+    vi.mocked(readThreadShell).mockReturnValue(thread);
     const show = vi.fn().mockResolvedValue("new-thread-on-branch");
     const startThread = vi.fn().mockResolvedValue(null);
     vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
@@ -609,7 +611,9 @@ describe("sidebar thread menu on a phone", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Sheet closed" }));
     await expect.element(screen.getByRole("button", { name: "Sheet open" })).toBeInTheDocument();
-    await userEvent.click(screen.getByText("Branch thread").first(), { button: "right" });
+    await userEvent.click(screen.getByRole("button", { name: /Branch thread/ }), {
+      button: "right",
+    });
     await vi.waitFor(() => expect(startThread).toHaveBeenCalledTimes(1));
     expect(startThread.mock.lastCall?.[1]).toMatchObject({ branch: "feature/login" });
     await expect.element(screen.getByRole("button", { name: "Sheet closed" })).toBeInTheDocument();
@@ -1143,6 +1147,7 @@ describe("sidebar thread card layout", () => {
     // A server config is what lets rows show linked pull requests and issues.
     const serverConfig = {
       environment: { capabilities: {} },
+      settings: DEFAULT_SERVER_SETTINGS,
     } as unknown as EnvironmentServerConfig;
     vi.mocked(useServerConfigs).mockReturnValue(
       new Map([

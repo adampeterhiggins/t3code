@@ -155,7 +155,12 @@ export function resolveSidebarRowLayout(
   for (const line of SIDEBAR_ROW_LINES) {
     for (const value of defaults[line]) {
       const token = parseToken(value);
-      if (token && token.id !== "spacer") place(line, token);
+      if (!token || token.id === "spacer") continue;
+      const last = layout[line].at(-1);
+      place(line, token);
+      if (line !== "top" || last?.id !== "time" || layout.top.at(-1) === last) continue;
+      // New defaults must not displace a time that was explicitly placed at the end.
+      layout.top.splice(-2, 2, layout.top.at(-1)!, last);
     }
   }
   return layout;

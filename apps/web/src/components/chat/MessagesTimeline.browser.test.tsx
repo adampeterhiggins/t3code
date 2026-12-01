@@ -1,7 +1,7 @@
 import { injectHtmlRenderBootstrap } from "@t3tools/shared/htmlRender";
 import { HtmlRenderDocument } from "../files/BrowserDocumentFrame";
 import { AudioPreview } from "../files/AudioPreview";
-import { cdp, page, userEvent } from "vite-plus/test/browser";
+import { cdp, commands, page, userEvent } from "vite-plus/test/browser";
 import { RegistryContext } from "@effect/atom-react";
 import {
   ApprovalRequestId,
@@ -1022,6 +1022,9 @@ describe("MessagesTimeline work rows", () => {
   );
 
   it("resolves a remote subagent tooltip against its child environment and drops the remote driver label when disconnected", async () => {
+    setup();
+    environmentQuery.data = { threads: [] };
+    environmentQuery.error = null;
     const now = DateTime.makeUnsafe(CREATED_AT);
     const parentThreadId = ThreadId.make("thread-1");
     const remoteEnvId = EnvironmentId.make("environment-remote");
@@ -1155,6 +1158,7 @@ describe("MessagesTimeline work rows", () => {
       ref.threadId === parentThreadId
         ? (Atom.make({
             projection: {
+              thread: { projectId: parentProjectId, worktreePath: "/workspace/parent" },
               subagents: [
                 makeSubagent("remote-connected", {
                   environmentId: remoteEnvId,
@@ -1198,7 +1202,7 @@ describe("MessagesTimeline work rows", () => {
       }) as const;
 
     await using screen = await render(
-      <div>
+      <div className="grid gap-24 pt-48">
         <V2LifecycleRow
           environmentId={ENVIRONMENT_ID}
           item={makeItem("remote-connected", "Initial prompt title")}
@@ -1233,6 +1237,8 @@ describe("MessagesTimeline work rows", () => {
       expect(text).not.toContain("Wrong Model");
     });
 
+    await commands.resetPointer();
+    await vi.waitFor(() => expect(openPopup()).toBeNull());
     await userEvent.hover(rows[1]!);
     await vi.waitFor(() => {
       const popup = openPopup();
@@ -1279,21 +1285,21 @@ describe("MessagesTimeline work rows", () => {
         itemType: "web_search",
         projectedItem: v2Item("web_search", {
           id: "web-search",
+          action: "search",
           patterns: ["https://example.com/"],
           results: [{ url: "https://example.com/", title: "Example Domain" }],
         }),
       }),
     ]);
     await click(screen.button("Web search"));
-    const link = [...screen.container.querySelectorAll("a")].find(
-      (anchor) => anchor.textContent === "Example Domain",
-    );
-    expect(link).toBeDefined();
+    const result = screen.getByRole("link", { name: "Example Domain" });
+    await expect.element(result).toBeVisible();
+    const link = result.element();
     // A _blank click the app leaves to the browser goes to Electron's popup handler, which
     // sends it to the system browser.
     let followedNatively = true;
     await act(async () => {
-      followedNatively = link!.dispatchEvent(
+      followedNatively = link.dispatchEvent(
         new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }),
       );
     });
@@ -3990,7 +3996,7 @@ it("opens adjacent subagent previews without repeating the hover delay", async (
   const first = screen.getByRole("button", { name: "Open Review implementation" });
   const second = screen.getByRole("button", { name: "Open Check edge cases" });
   await userEvent.hover(first);
-  await act(() => vi.advanceTimersByTime(200));
+  await act(() => vi.advanceTimersByTime(350));
   expect(first.element()).toHaveAttribute("data-popup-open");
   await userEvent.hover(second);
   await act(() => vi.advanceTimersByTime(1));

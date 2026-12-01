@@ -240,13 +240,20 @@ it("renders queued markdown and quotes like a sent message and preserves the cit
     .toHaveProperty("tagName", "STRONG");
   await expect.element(page.getByText("prod/main.tf", { exact: true })).toBeVisible();
   expect(page.getByText("```").elements()).toHaveLength(0);
-  const commentedChip = page.getByRole("link", { name: `View cited assistant text: ${comment}` });
-  await expect.element(commentedChip).toBeVisible();
-  expect(commentedChip.element().getAttribute("href")).toMatch(
+  const commentedChip = page.getByRole("button", {
+    name: `Quoted assistant text: ${comment}. Show details`,
+  });
+  await commentedChip.click();
+  const source = page.getByRole("link", { name: "Go to source" });
+  await expect.element(source).toBeVisible();
+  expect(source.element().getAttribute("href")).toMatch(
     /^\/environment%3Alinked\/thread%3Atest#assistant-citation=/,
   );
+  await userEvent.keyboard("{Escape}");
   await expect
-    .element(page.getByRole("link", { name: `View cited assistant text: ${quotedText}` }))
+    .element(
+      page.getByRole("button", { name: `Quoted assistant text: ${quotedText}. Show details` }),
+    )
     .toBeVisible();
   await expect
     .element(page.getByText("Make the header look like and keep the logo.", { exact: true }))
@@ -254,7 +261,11 @@ it("renders queued markdown and quotes like a sent message and preserves the cit
 
   await expect.element(page.getByRole("button", { name: "Preview header.png" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Edit queued message", exact: true }).nth(1).click();
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "About this decision:" })
+    .getByRole("button", { name: "Edit queued message", exact: true })
+    .click();
   expect(onEditQueuedRun).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ text: quoteAndText }),
   );

@@ -984,6 +984,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     isActive: rowActive,
     startedByAgent: thread.startedBy !== null,
   });
+  const denseTopLine = props.layout.top.length > 8;
   const titleStretches =
     variant !== "card" ||
     !(["top", "middle", "bottom"] as const).some(
@@ -1013,6 +1014,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         className={cn(
           "min-w-0 text-start text-sm transition-opacity motion-reduce:transition-none",
           sidebarRowItemFlexClassName({ id: "title", form: null, key: "title" }, titleStretches),
+          denseTopLine &&
+            props.layout.top.some((token) => token.id === "title") &&
+            "group-any-hover/sidebar-row:min-w-3 group-has-[:focus-visible]/sidebar-row:min-w-3",
           shouldRecede ? "font-normal" : "font-medium",
           variant === "card"
             ? cn(
@@ -1057,10 +1061,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     useRightPanelStore.getState().open(threadRef, "pull-requests");
     if (!props.isRouteThread) onThreadActivate(threadRef);
   };
+  const linkedBadgeClassName = "min-w-5 shrink";
   const prBadge =
     prBadgeShape?.kind === "stack" || pr || currentLinkedPr ? (
       <ThreadPullRequestBadgeControl
-        render={<InlineButton />}
+        render={<InlineButton className={linkedBadgeClassName} />}
         badge={prBadgeShape}
         pullRequests={thread.pullRequests}
         number={pr?.number ?? currentLinkedPr?.number}
@@ -1095,6 +1100,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       control={
         <InlineButton
           aria-label={issueLabel}
+          className={linkedBadgeClassName}
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => {
             event.stopPropagation();
@@ -1483,7 +1489,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const tokensFor = (line: "top" | "middle" | "bottom") => resolvedLines[line] ?? [];
   // A time that ends the top line sits in the status slot, where hover swaps it for row controls.
   // Read from the layout: agents folded in from another line join after it.
-  const slotTime = props.layout.top.at(-1)?.id === "time" ? props.layout.top.at(-1) : undefined;
+  const lastVisibleTopToken = props.layout.top.findLast((token) => nodeFor(token) !== null);
+  const slotTime = lastVisibleTopToken?.id === "time" ? lastVisibleTopToken : undefined;
   const timeInStatusSlot = slotTime !== undefined;
   // A hidden time leaves the status in the corner, so a status never goes missing.
   const statusInSlot = timeInStatusSlot || props.layout.hidden.some((token) => token.id === "time");
@@ -1810,13 +1817,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             >
               <div
                 className={cn(
-                  "flex min-w-0 gap-1.5",
+                  "flex min-w-0",
+                  denseTopLine ? "gap-0.75" : "gap-1.5",
                   titleWraps && titleLine === "top" ? "h-10 items-start" : "h-5 items-center",
                 )}
               >
                 <div
                   className={cn(
-                    "flex min-w-0 flex-1 gap-1.5 overflow-x-clip",
+                    "flex min-w-0 flex-1 overflow-x-clip",
+                    denseTopLine ? "gap-0.75" : "gap-1.5",
                     titleWraps && titleLine === "top" ? "items-start" : "items-center",
                     LINE_BADGE_ROOM_CLASS_NAME,
                   )}
