@@ -5,6 +5,7 @@ import { useGT } from "gt-react";
 
 import { ToolPathText } from "./ToolPathText";
 import { formatWorkspaceRelativePath } from "../../filePathDisplay";
+import { cn } from "../../lib/utils";
 
 const MAX_HIGHLIGHTS_PER_LINE = 20;
 const MAX_HIGHLIGHTED_LINE_CHARS = 1_000;
@@ -61,10 +62,10 @@ function MatchedLine(props: { readonly text: string; readonly matchers: Readonly
   );
 }
 
-function FilePath(props: { readonly path: string }) {
+function FilePath(props: { readonly path: string; readonly className?: string }) {
   const slash = props.path.lastIndexOf("/");
   return (
-    <span className="min-w-0 truncate">
+    <span className={props.className}>
       {slash >= 0 ? (
         <span className="text-muted-foreground/70">{props.path.slice(0, slash + 1)}</span>
       ) : null}
@@ -73,6 +74,9 @@ function FilePath(props: { readonly path: string }) {
   );
 }
 
+const resultsClassName =
+  "max-h-96 overflow-y-auto font-mono text-(length:--font-size-code,var(--text-2xs)) leading-relaxed select-text";
+
 export function FileSearchResults(props: {
   readonly environmentId?: EnvironmentId | undefined;
   readonly pattern: string | undefined;
@@ -80,10 +84,28 @@ export function FileSearchResults(props: {
   readonly workspaceRoot: string | undefined;
 }) {
   const gt = useGT();
+  const groups = groupFileSearchResults(props.results);
+  if (props.results.every((result) => result.line === undefined && !result.preview?.trim())) {
+    return (
+      <ul className={cn("list-none", resultsClassName)}>
+        {groups.map(({ fileName }) => (
+          <li key={fileName} className="wrap-anywhere">
+            <FilePath path={formatWorkspaceRelativePath(fileName, props.workspaceRoot)} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   const matchers = patternMatchers(props.pattern);
   return (
-    <div className="max-h-96 divide-y divide-border/60 overflow-y-auto rounded-md border border-border/70 bg-muted/45 font-mono text-(length:--font-size-code,var(--text-2xs)) leading-relaxed select-text">
-      {groupFileSearchResults(props.results).map((group) => {
+    <div
+      className={cn(
+        "divide-y divide-border/60 rounded-md border border-border/70 bg-muted/45",
+        resultsClassName,
+      )}
+    >
+      {groups.map((group) => {
         const lines = group.results.filter((result) => result.line !== undefined);
         const notes = group.results.flatMap((result) =>
           result.line === undefined && result.preview?.trim() ? [result.preview.trimEnd()] : [],
@@ -98,7 +120,10 @@ export function FileSearchResults(props: {
           <section key={group.fileName} className="min-w-0 px-2.5 py-1.5">
             <div className="flex min-w-0 items-baseline gap-2">
               {props.environmentId === undefined ? (
-                <FilePath path={formatWorkspaceRelativePath(group.fileName, props.workspaceRoot)} />
+                <FilePath
+                  path={formatWorkspaceRelativePath(group.fileName, props.workspaceRoot)}
+                  className="min-w-0 truncate"
+                />
               ) : (
                 <div className="min-w-0 truncate">
                   <ToolPathText

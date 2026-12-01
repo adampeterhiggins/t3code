@@ -22,6 +22,8 @@ import * as ServerConfig from "../config.ts";
 import * as HostResources from "../resourceTelemetry/HostResources.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
+import * as HandoffTestkit from "../peer/handoff/ThreadHandoff.testkit.ts";
+import * as ThreadImportService from "../orchestration-v2/ThreadImportService.ts";
 import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as ThreadSearch from "../orchestration-v2/ThreadSearch.ts";
@@ -109,6 +111,8 @@ const RoutesLive = Layer.mergeAll(AgentAccessMcpServer.layer, ThreadMcpLive).pip
       Layer.mock(HostResources.HostResources)({}),
       Layer.mock(ThreadManagementService.ThreadManagementService)({}),
       Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),
+      Layer.mock(ThreadImportService.ThreadImportService)({}),
+      HandoffTestkit.layerUnused,
       Layer.mock(ThreadSearch.ThreadSearch)({}),
       Layer.mock(ProviderRegistry.ProviderRegistry)({ getProviders: Effect.succeed([]) }),
       Layer.mock(ProviderAdapterRegistry.ProviderAdapterRegistryV2)({}),

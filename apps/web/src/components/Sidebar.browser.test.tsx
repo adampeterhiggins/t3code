@@ -10,6 +10,7 @@ import { createWorkspaceFocusController, workspaceAreaProps } from "../lib/works
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   DEFAULT_CLIENT_SETTINGS,
+  DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   IssueTrackerKind,
   type LocalApi,
@@ -289,6 +290,56 @@ function threadShell(projectId: ProjectId, index: number): EnvironmentThreadShel
   });
 }
 
+describe("sidebar project labels for older records", () => {
+  it.each(["repository", "repository_path", "separate"] as const)(
+    "keeps names on pinned and unpinned threads when grouping by %s",
+    async (mode) => {
+      using stack = new DisposableStack();
+      const previousSettings = getClientSettings();
+      stack.defer(() => __setClientSettingsForTests(previousSettings));
+      __setClientSettingsForTests({
+        ...DEFAULT_CLIENT_SETTINGS,
+        sidebarProjectGroupingMode: mode,
+      });
+      const older = { ...project("older"), title: "Desktop", workspaceRoot: "/projects/Desktop" };
+      const newer = {
+        ...older,
+        id: ProjectId.make("newer"),
+        updatedAt: "2026-01-02T00:00:00.000Z",
+      };
+      const pinned = {
+        ...threadShell(older.id, 0),
+        pinnedAt: "2026-01-03T00:00:00.000Z",
+      };
+      const unpinned = threadShell(older.id, 1);
+      const current = threadShell(newer.id, 2);
+      const threadRef = scopeThreadRef(older.environmentId, unpinned.id);
+      vi.mocked(useProjects).mockReturnValue([older, newer]);
+      vi.mocked(useQuietThreadShells).mockReturnValue([pinned, unpinned, current]);
+      vi.mocked(useThreadRouteTarget).mockReturnValue({ kind: "server", threadRef });
+      vi.mocked(useHandleNewThread).mockReturnValue({
+        activeDraftThread: null,
+        activeThread: null,
+        defaultProjectRef: scopeProjectRef(newer.environmentId, newer.id),
+        defaultProjectFallbackReady: true,
+        handleNewThread: vi.fn(),
+        routeDraftId: null,
+        routeThreadRef: threadRef,
+      });
+
+      await using screen = await render(
+        <SidebarProvider>
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </SidebarProvider>,
+      );
+      for (const thread of [pinned, unpinned, current]) {
+        const row = screen.getByRole("button", { name: new RegExp(thread.title) });
+        await expect.element(row.getByText("Desktop", { exact: true })).toBeInTheDocument();
+      }
+    },
+  );
+});
+
 describe("sidebar render isolation", () => {
   // regression: #33100 Cmd+J re-rendered every sidebar row, which took hundreds of ms with many threads
   it("does not re-render thread rows when a quick Mod shortcut opens and focuses the terminal", async () => {
@@ -533,6 +584,7 @@ describe("sidebar thread menu on a phone", () => {
       branch: "feature/login",
     });
     const threadRef = { environmentId: activeProject.environmentId, threadId: thread.id };
+    vi.mocked(readThreadShell).mockReturnValue(thread);
     const show = vi.fn().mockResolvedValue("new-thread-on-branch");
     const startThread = vi.fn().mockResolvedValue(null);
     vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
@@ -559,7 +611,9 @@ describe("sidebar thread menu on a phone", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Sheet closed" }));
     await expect.element(screen.getByRole("button", { name: "Sheet open" })).toBeInTheDocument();
-    await userEvent.click(screen.getByText("Branch thread").first(), { button: "right" });
+    await userEvent.click(screen.getByRole("button", { name: /Branch thread/ }), {
+      button: "right",
+    });
     await vi.waitFor(() => expect(startThread).toHaveBeenCalledTimes(1));
     expect(startThread.mock.lastCall?.[1]).toMatchObject({ branch: "feature/login" });
     await expect.element(screen.getByRole("button", { name: "Sheet closed" })).toBeInTheDocument();
@@ -795,6 +849,13 @@ describe("sidebar thread card layout", () => {
   // Heights per thread state, in the order above, including the li's py-0.5.
   it.each([
     { name: "default", layout: {}, heights: [82, 82, 82, 82, 82] },
+    // Heights are measured back at the 16px default, so the card must scale with its contents.
+    {
+      name: "default, 20px interface font",
+      layout: {},
+      fontSize: 20,
+      heights: [82, 82, 82, 82, 82],
+    },
     {
       name: "title beside the project icon",
       layout: {
@@ -993,8 +1054,15 @@ describe("sidebar thread card layout", () => {
   ])("$name: every card fits the height it reserves", async (row) => {
     const { layout, heights } = row;
     const environments = "environments" in row ? row.environments : 1;
+    const scale = ("fontSize" in row ? row.fontSize : 16) / 16;
     await using _viewport = await useDesktopViewport();
     using stack = new DisposableStack();
+    const root = document.documentElement;
+    const previousFontSize = root.style.fontSize;
+    root.style.fontSize = `${16 * scale}px`;
+    stack.defer(() => {
+      root.style.fontSize = previousFontSize;
+    });
     const style = document.createElement("style");
     style.textContent = appCss;
     document.head.append(style);
@@ -1079,6 +1147,7 @@ describe("sidebar thread card layout", () => {
     // A server config is what lets rows show linked pull requests and issues.
     const serverConfig = {
       environment: { capabilities: {} },
+      settings: DEFAULT_SERVER_SETTINGS,
     } as unknown as EnvironmentServerConfig;
     vi.mocked(useServerConfigs).mockReturnValue(
       new Map([
@@ -1119,8 +1188,9 @@ describe("sidebar thread card layout", () => {
         `[data-thread-item$="thread-${state}"]`,
       )!;
       const card = item.querySelector<HTMLElement>("[data-testid=sidebar-row-card] > div")!;
-      const reserved = Number.parseFloat(item.style.containIntrinsicSize.replace("auto ", ""));
-      expect(Math.round(item.getBoundingClientRect().height), state).toBe(heights[index]);
+      const reserved =
+        Number.parseFloat(getComputedStyle(item).containIntrinsicSize.replace("auto ", "")) / scale;
+      expect(Math.round(item.getBoundingClientRect().height / scale), state).toBe(heights[index]);
       expect(reserved + 4, `${state} reserved`).toBe(
         ("reserved" in row ? row.reserved : heights)[index],
       );

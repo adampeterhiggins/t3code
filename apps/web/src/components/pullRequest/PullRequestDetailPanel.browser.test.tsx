@@ -10,7 +10,7 @@ import {
   type ThreadPullRequestLink,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ComponentType } from "react";
 import { act, render as renderScreen } from "../../../test/render";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -123,41 +123,45 @@ vi.mock(import("~/state/usePullRequestStack"), async (original) => ({
     refresh,
   })) as never,
 }));
-// Action and scroll tests use stand-ins; activity tests render the real Summary.
-vi.mock(import("./PullRequestSummaryTab"), async (original) => {
-  const actual = await original();
-  return {
-    ...actual,
-    PullRequestSummaryTab: ((props: ComponentProps<typeof actual.PullRequestSummaryTab>) => {
-      if (activityDetail !== null) return <actual.PullRequestSummaryTab {...props} />;
-      const { onFixFinding, scrollerRef } = props;
-      return (
-        <div ref={scrollerRef} data-testid="summary-scroller" className="h-full overflow-y-auto">
-          <button
-            type="button"
-            onClick={() =>
-              onFixFinding?.({
-                kind: "check",
-                check: {
-                  name: "Unit tests",
-                  status: "failure",
-                  description: "Test failed",
-                  url: null,
-                },
-              })
-            }
-          >
-            Fix check
-          </button>
-          <div data-testid="nested-scroller" className="h-40 overflow-y-auto">
-            <div className="h-[2000px]" />
-          </div>
-          <div className="h-[3000px]" />
-        </div>
-      );
-    }) as never,
-  };
-});
+// Import the real Summary after module setup to avoid a cycle in the browser mock loader.
+vi.mock(import("./PullRequestSummaryTab"), () => ({
+  PullRequestSummaryTab: ((props: ComponentProps<typeof PullRequestSummaryTab>) => {
+    const Summary = activityDetail === null ? SummaryScrollFixture : RealSummary;
+    return <Summary {...props} />;
+  }) as typeof PullRequestSummaryTab,
+}));
+
+let RealSummary: ComponentType<ComponentProps<typeof PullRequestSummaryTab>> = SummaryScrollFixture;
+
+function SummaryScrollFixture({
+  onFixFinding,
+  scrollerRef,
+}: ComponentProps<typeof PullRequestSummaryTab>) {
+  return (
+    <div ref={scrollerRef} data-testid="summary-scroller" className="h-full overflow-y-auto">
+      <button
+        type="button"
+        onClick={() =>
+          onFixFinding?.({
+            kind: "check",
+            check: {
+              name: "Unit tests",
+              status: "failure",
+              description: "Test failed",
+              url: null,
+            },
+          })
+        }
+      >
+        Fix check
+      </button>
+      <div data-testid="nested-scroller" className="h-40 overflow-y-auto">
+        <div className="h-[2000px]" />
+      </div>
+      <div className="h-[3000px]" />
+    </div>
+  );
+}
 vi.mock(import("../ui/toast"), async (original) => {
   const actual = await original();
   return {
@@ -167,6 +171,7 @@ vi.mock(import("../ui/toast"), async (original) => {
 });
 
 import { PullRequestDetailPanel } from "./PullRequestDetailPanel";
+import type { PullRequestSummaryTab } from "./PullRequestSummaryTab";
 import { pullRequestPanelContext } from "./pullRequestDetail.logic";
 import { usePullRequestReviewStore } from "./pullRequestReviewStore";
 
@@ -731,6 +736,8 @@ it("shows the current checkout recovery detail on the first failure and on retry
 
 it("keeps discussion counts and Timeline expansion in sync with activity refreshes", async () => {
   setup();
+  ({ PullRequestSummaryTab: RealSummary } =
+    await vi.importActual<typeof import("./PullRequestSummaryTab")>("./PullRequestSummaryTab"));
   activityDetail = {
     ...detail,
     provider: SourceControlProviderKind.make("gitlab"),

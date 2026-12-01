@@ -13,6 +13,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { findAssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
+import { isMacPlatform } from "~/lib/utils";
 import { act, render } from "../../test/render";
 import {
   ComposerPromptEditorTiptap as ComposerPromptEditor,
@@ -231,7 +232,30 @@ it.each(["blocked"] as const)(
   },
 );
 
+it("undoes the last comment change after saving the comment unchanged", async () => {
+  localStorage.removeItem("t3code:citation-comment-submit:v1");
+  const editorRef = createRef<ComposerPromptEditorHandle>();
+  await using screen = await render(<Composer question={false} editorRef={editorRef} />);
+  const comment = page.getByLabelText("Comment on selected text");
+  const undo = isMacPlatform(navigator.platform) ? "{Meta>}z{/Meta}" : "{Control>}z{/Control}";
+
+  await page.getByRole("button", { name: "Add comment to citation" }).click();
+  await expect.element(comment).toHaveFocus();
+  await userEvent.keyboard("check");
+  await userEvent.keyboard("{Control>}{Enter}{/Control}");
+  await expect.element(comment).not.toBeInTheDocument();
+  await page.getByLabelText("Edit citation comment").click();
+  await expect.element(comment).toHaveFocus();
+  await userEvent.keyboard("{Control>}{Enter}{/Control}");
+  await expect.element(comment).not.toBeInTheDocument();
+  await act(() => editorRef.current?.focus());
+  await userEvent.keyboard(undo);
+
+  await expect.element(screen.getByRole("status")).toHaveAttribute("data-prompt", promptBefore);
+});
+
 it("keeps the following word whole when typing after a citation saved mid-text", async () => {
+  localStorage.removeItem("t3code:citation-comment-submit:v1");
   const editorRef = createRef<ComposerPromptEditorHandle>();
   const promptMidText = `See ${serializeAssistantCitation(citation)} world`;
   await using screen = await render(
@@ -251,7 +275,8 @@ it("keeps the following word whole when typing after a citation saved mid-text",
   );
   const comment = page.getByLabelText("Comment on selected text");
   await expect.element(comment).toHaveFocus();
-  await userEvent.keyboard("note{Enter}");
+  await userEvent.keyboard("note");
+  await userEvent.keyboard("{Control>}{Enter}{/Control}");
   await expect.element(comment).not.toBeInTheDocument();
   await userEvent.keyboard("x");
 
