@@ -16677,9 +16677,9 @@
       "checks",
       "select",
       {
-        "failing": "Checks failing",
-        "other": ["Checks ", ["checks"]],
-        "passing": "Checks passing"
+        "failing": "Comprobaciones fallidas",
+        "other": ["Comprobaciones: ", ["checks"]],
+        "passing": "Comprobaciones superadas"
       }
     ]
   ],

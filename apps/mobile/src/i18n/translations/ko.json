@@ -1754,8 +1754,7 @@
       "count",
       "plural",
       {
-        "one": ["Moved ", ["count"], " thread"],
-        "other": ["Moved ", ["count"], " threads"]
+        "other": ["스레드 ", ["count"], "개 이동함"]
       }
     ]
   ],
@@ -1764,8 +1763,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to move ", ["count"], " thread"],
-        "other": ["Tried to move ", ["count"], " threads"]
+        "other": ["스레드 ", ["count"], "개 이동 시도함"]
       }
     ]
   ],
@@ -1774,8 +1772,7 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " thread"],
-        "other": ["Deleted ", ["count"], " threads"]
+        "other": ["스레드 ", ["count"], "개 삭제함"]
       }
     ]
   ],
@@ -1784,8 +1781,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " thread"],
-        "other": ["Tried to delete ", ["count"], " threads"]
+        "other": ["스레드 ", ["count"], "개 삭제 시도함"]
       }
     ]
   ],
@@ -1794,8 +1790,7 @@
       "count",
       "plural",
       {
-        "one": ["Listed message drafts ", ["count"], " time"],
-        "other": ["Listed message drafts ", ["count"], " times"]
+        "other": ["메시지 초안 목록을 ", ["count"], "번 조회함"]
       }
     ]
   ],
@@ -1804,8 +1799,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to list message drafts ", ["count"], " time"],
-        "other": ["Tried to list message drafts ", ["count"], " times"]
+        "other": ["메시지 초안 목록 조회를 ", ["count"], "번 시도함"]
       }
     ]
   ],
@@ -1814,8 +1808,7 @@
       "count",
       "plural",
       {
-        "one": ["Saved ", ["count"], " message draft"],
-        "other": ["Saved ", ["count"], " message drafts"]
+        "other": ["메시지 초안 ", ["count"], "개 저장함"]
       }
     ]
   ],
@@ -1824,8 +1817,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to save ", ["count"], " message draft"],
-        "other": ["Tried to save ", ["count"], " message drafts"]
+        "other": ["메시지 초안 ", ["count"], "개 저장 시도함"]
       }
     ]
   ],
@@ -1834,8 +1826,7 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " message draft"],
-        "other": ["Sent ", ["count"], " message drafts"]
+        "other": ["메시지 초안 ", ["count"], "개 보냄"]
       }
     ]
   ],
@@ -1844,8 +1835,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to send ", ["count"], " message draft"],
-        "other": ["Tried to send ", ["count"], " message drafts"]
+        "other": ["메시지 초안 ", ["count"], "개 전송 시도함"]
       }
     ]
   ],
@@ -1854,8 +1844,7 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " message draft"],
-        "other": ["Deleted ", ["count"], " message drafts"]
+        "other": ["메시지 초안 ", ["count"], "개 삭제함"]
       }
     ]
   ],
@@ -1864,8 +1853,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " message draft"],
-        "other": ["Tried to delete ", ["count"], " message drafts"]
+        "other": ["메시지 초안 ", ["count"], "개 삭제 시도함"]
       }
     ]
   ],
@@ -1874,8 +1862,7 @@
       "count",
       "plural",
       {
-        "one": ["Answered ", ["count"], " approval request"],
-        "other": ["Answered ", ["count"], " approval requests"]
+        "other": ["승인 요청 ", ["count"], "개에 응답함"]
       }
     ]
   ],
@@ -1884,8 +1871,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to answer ", ["count"], " approval request"],
-        "other": ["Tried to answer ", ["count"], " approval requests"]
+        "other": ["승인 요청 ", ["count"], "개에 응답 시도함"]
       }
     ]
   ],
@@ -2070,8 +2056,7 @@
       "count",
       "plural",
       {
-        "one": ["Linked ", ["count"], " item"],
-        "other": ["Linked ", ["count"], " items"]
+        "other": ["항목 ", ["count"], "개 연결함"]
       }
     ]
   ],
@@ -2080,8 +2065,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to link ", ["count"], " item"],
-        "other": ["Tried to link ", ["count"], " items"]
+        "other": ["항목 ", ["count"], "개 연결 시도함"]
       }
     ]
   ],
@@ -2090,8 +2074,7 @@
       "count",
       "plural",
       {
-        "one": ["Unlinked ", ["count"], " item"],
-        "other": ["Unlinked ", ["count"], " items"]
+        "other": ["항목 ", ["count"], "개 연결 해제함"]
       }
     ]
   ],
@@ -2100,8 +2083,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to unlink ", ["count"], " item"],
-        "other": ["Tried to unlink ", ["count"], " items"]
+        "other": ["항목 ", ["count"], "개 연결 해제 시도함"]
       }
     ]
   ],
@@ -2110,8 +2092,7 @@
       "count",
       "plural",
       {
-        "one": ["Watching ", ["count"], " linked item"],
-        "other": ["Watching ", ["count"], " linked items"]
+        "other": ["연결된 항목 ", ["count"], "개 지켜보는 중"]
       }
     ]
   ],
@@ -2120,8 +2101,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to watch ", ["count"], " linked item"],
-        "other": ["Tried to watch ", ["count"], " linked items"]
+        "other": ["연결된 항목 ", ["count"], "개 지켜보기 시도함"]
       }
     ]
   ],
@@ -2130,8 +2110,7 @@
       "count",
       "plural",
       {
-        "one": ["Stopped watching ", ["count"], " linked item"],
-        "other": ["Stopped watching ", ["count"], " linked items"]
+        "other": ["연결된 항목 ", ["count"], "개 지켜보기 중지함"]
       }
     ]
   ],
@@ -2140,8 +2119,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to stop watching ", ["count"], " linked item"],
-        "other": ["Tried to stop watching ", ["count"], " linked items"]
+        "other": ["연결된 항목 ", ["count"], "개 지켜보기 중지 시도함"]
       }
     ]
   ],
@@ -2152,8 +2130,7 @@
       "count",
       "plural",
       {
-        "one": ["Checked linked items ", ["count"], " time"],
-        "other": ["Checked linked items ", ["count"], " times"]
+        "other": ["연결된 항목을 ", ["count"], "번 확인함"]
       }
     ]
   ],
@@ -2162,8 +2139,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check linked items ", ["count"], " time"],
-        "other": ["Tried to check linked items ", ["count"], " times"]
+        "other": ["연결된 항목 확인을 ", ["count"], "번 시도함"]
       }
     ]
   ],
@@ -2172,8 +2148,7 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " Linear issue"],
-        "other": ["Read ", ["count"], " Linear issues"]
+        "other": ["Linear 이슈 ", ["count"], "개 읽음"]
       }
     ]
   ],
@@ -2182,8 +2157,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " Linear issue"],
-        "other": ["Tried to read ", ["count"], " Linear issues"]
+        "other": ["Linear 이슈 ", ["count"], "개 읽기 시도함"]
       }
     ]
   ],
@@ -2192,8 +2166,7 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " link"],
-        "other": ["Read ", ["count"], " links"]
+        "other": ["링크 ", ["count"], "개 읽음"]
       }
     ]
   ],
@@ -2202,8 +2175,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " link"],
-        "other": ["Tried to read ", ["count"], " links"]
+        "other": ["링크 ", ["count"], "개 읽기 시도함"]
       }
     ]
   ],
@@ -2214,8 +2186,7 @@
       "count",
       "plural",
       {
-        "one": ["Searched Linear issues ", ["count"], " time"],
-        "other": ["Searched Linear issues ", ["count"], " times"]
+        "other": ["Linear 이슈를 ", ["count"], "번 검색함"]
       }
     ]
   ],
@@ -2224,8 +2195,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Linear issues ", ["count"], " time"],
-        "other": ["Tried to search Linear issues ", ["count"], " times"]
+        "other": ["Linear 이슈 검색을 ", ["count"], "번 시도함"]
       }
     ]
   ],
@@ -2236,8 +2206,7 @@
       "count",
       "plural",
       {
-        "one": ["Searched Slack ", ["count"], " time"],
-        "other": ["Searched Slack ", ["count"], " times"]
+        "other": ["Slack을 ", ["count"], "번 검색함"]
       }
     ]
   ],
@@ -2246,8 +2215,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Slack ", ["count"], " time"],
-        "other": ["Tried to search Slack ", ["count"], " times"]
+        "other": ["Slack 검색을 ", ["count"], "번 시도함"]
       }
     ]
   ],
@@ -2258,8 +2226,7 @@
       "count",
       "plural",
       {
-        "one": ["Checked Devin Reviews ", ["count"], " time"],
-        "other": ["Checked Devin Reviews ", ["count"], " times"]
+        "other": ["Devin Review를 ", ["count"], "번 확인함"]
       }
     ]
   ],
@@ -2268,8 +2235,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check Devin Reviews ", ["count"], " time"],
-        "other": ["Tried to check Devin Reviews ", ["count"], " times"]
+        "other": ["Devin Review 확인을 ", ["count"], "번 시도함"]
       }
     ]
   ],
@@ -2278,8 +2244,7 @@
       "count",
       "plural",
       {
-        "one": ["Started ", ["count"], " Devin Review"],
-        "other": ["Started ", ["count"], " Devin Reviews"]
+        "other": ["Devin Review ", ["count"], "개 시작함"]
       }
     ]
   ],
@@ -2288,8 +2253,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to start ", ["count"], " Devin Review"],
-        "other": ["Tried to start ", ["count"], " Devin Reviews"]
+        "other": ["Devin Review ", ["count"], "개 시작 시도함"]
       }
     ]
   ],
@@ -2300,8 +2264,7 @@
       "count",
       "plural",
       {
-        "one": ["Searched Notion pages ", ["count"], " time"],
-        "other": ["Searched Notion pages ", ["count"], " times"]
+        "other": ["Notion 페이지를 ", ["count"], "번 검색함"]
       }
     ]
   ],
@@ -2310,8 +2273,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Notion pages ", ["count"], " time"],
-        "other": ["Tried to search Notion pages ", ["count"], " times"]
+        "other": ["Notion 페이지 검색을 ", ["count"], "번 시도함"]
       }
     ]
   ],
@@ -3572,10 +3534,11 @@
       "count",
       "plural",
       {
-        "=1": "A subagent is still working. Keep it running and it reports back when done, or stop it too.",
+        "=1": "서브에이전트가 아직 작업 중입니다. 계속 실행하면 완료 후 결과를 보고하며, 함께 중지할 수도 있습니다.",
         "other": [
+          "서브에이전트 ",
           ["count"],
-          " subagents are still working. Keep them running and they report back when done, or stop them too."
+          "개가 아직 작업 중입니다. 계속 실행하면 완료 후 결과를 보고하며, 함께 중지할 수도 있습니다."
         ]
       }
     ]
@@ -3818,8 +3781,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " option"],
-        "other": [["count"], " options"]
+        "other": ["옵션 ", ["count"], "개"]
       }
     ]
   ],
@@ -3828,8 +3790,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " row"],
-        "other": [["count"], " rows"]
+        "other": ["행 ", ["count"], "개"]
       }
     ]
   ],
@@ -3838,8 +3799,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " entry in the questionnaire"],
-        "other": [["count"], " entries in the questionnaire"]
+        "other": ["설문지 항목 ", ["count"], "개"]
       }
     ]
   ],
@@ -3862,8 +3822,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " PR"],
-        "other": [["count"], " PRs"]
+        "other": ["PR ", ["count"], "개"]
       }
     ]
   ],
@@ -3873,8 +3832,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " project"],
-        "other": [["count"], " projects"]
+        "other": ["프로젝트 ", ["count"], "개"]
       }
     ]
   ],
@@ -3883,8 +3841,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
+        "other": ["스레드 ", ["count"], "개"]
       }
     ]
   ],
@@ -3893,8 +3850,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " archived thread"],
-        "other": [["count"], " archived threads"]
+        "other": ["보관된 스레드 ", ["count"], "개"]
       }
     ]
   ],
@@ -3930,8 +3886,7 @@
       "count",
       "plural",
       {
-        "one": ["Removed ", ["count"], " passage"],
-        "other": ["Removed ", ["count"], " passages"]
+        "other": ["구절 ", ["count"], "개 삭제함"]
       }
     ]
   ],
@@ -3940,8 +3895,7 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " passage"],
-        "other": ["Updated ", ["count"], " passages"]
+        "other": ["구절 ", ["count"], "개 업데이트함"]
       }
     ]
   ],
@@ -3953,8 +3907,7 @@
       "count",
       "plural",
       {
-        "one": ["Created ", ["count"], " page"],
-        "other": ["Created ", ["count"], " pages"]
+        "other": ["페이지 ", ["count"], "개 만듦"]
       }
     ]
   ],
@@ -3969,8 +3922,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " attendee"],
-        "other": [["count"], " attendees"]
+        "other": ["참석자 ", ["count"], "명"]
       }
     ]
   ],
@@ -4009,8 +3961,7 @@
       "count",
       "plural",
       {
-        "one": ["First ", ["count"], " lines"],
-        "other": ["First ", ["count"], " lines"]
+        "other": ["처음 ", ["count"], "줄"]
       }
     ]
   ],
@@ -5692,8 +5643,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " draft"],
-        "other": [["count"], " drafts"]
+        "other": ["초안 ", ["count"], "개"]
       }
     ]
   ],
@@ -5708,8 +5658,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " pending request"],
-        "other": [["count"], " pending requests"]
+        "other": ["대기 중인 요청 ", ["count"], "개"]
       }
     ]
   ],
@@ -5784,8 +5733,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " console message"],
-        "other": [["count"], " console messages"]
+        "other": ["콘솔 메시지 ", ["count"], "개"]
       }
     ]
   ],
@@ -5840,8 +5788,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " tab"],
-        "other": [["count"], " tabs"]
+        "other": ["탭 ", ["count"], "개"]
       }
     ]
   ],
@@ -5854,8 +5801,7 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " attachment"],
-        "other": ["Sent ", ["count"], " attachments"]
+        "other": ["첨부 파일 ", ["count"], "개 보냄"]
       }
     ]
   ],
@@ -6238,8 +6184,8 @@
       "count",
       "plural",
       {
-        "=0": "clean",
-        "other": [["count"], " changed"]
+        "=0": "변경 없음",
+        "other": [["count"], "개 변경됨"]
       }
     ]
   ],
@@ -6286,8 +6232,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " earlier turn not included"],
-        "other": [["count"], " earlier turns not included"]
+        "other": ["이전 턴 ", ["count"], "개 포함 안 됨"]
       }
     ]
   ],
@@ -6558,11 +6503,11 @@
       "others",
       "plural",
       {
-        "=0": ["“", ["title"], "” is already working on it."],
-        "other": ["“", ["title"], "” and ", ["others"], " more are already working on it."]
+        "=0": ["“", ["title"], "”에서 이미 작업 중입니다."],
+        "other": ["“", ["title"], "” 외 ", ["others"], "개에서 이미 작업 중입니다."]
       }
     ],
-    " Open it, or start a second thread?"
+    " 열거나 두 번째 스레드를 시작할까요?"
   ],
   "744985ab3a0d1e4e": "취소",
   "84041b30b35338f4": "새 스레드 시작",
@@ -7971,8 +7916,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " organisation"],
-        "other": [["count"], " organisations"]
+        "other": ["조직 ", ["count"], "개"]
       }
     ]
   ],
@@ -12735,8 +12679,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " billing day returned · Source: ", ["source"]],
-        "other": [["count"], " billing days returned · Source: ", ["source"]]
+        "other": ["청구일 ", ["count"], "일 반환됨 · 소스: ", ["source"]]
       }
     ]
   ],
@@ -13229,15 +13172,10 @@
       "count",
       "plural",
       {
-        "one": [
-          "Remove ",
-          ["count"],
-          " clean worktree from this machine? Branches and thread history are kept. Running work and local changes are protected."
-        ],
         "other": [
-          "Remove ",
+          "이 머신에서 변경 사항이 없는 워크트리 ",
           ["count"],
-          " clean worktrees from this machine? Branches and thread history are kept. Running work and local changes are protected."
+          "개를 제거할까요? 브랜치와 스레드 기록은 유지됩니다. 실행 중인 작업과 로컬 변경 사항은 보호됩니다."
         ]
       }
     ]

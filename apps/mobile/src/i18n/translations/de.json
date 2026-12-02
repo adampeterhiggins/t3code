@@ -1975,8 +1975,8 @@
       "count",
       "plural",
       {
-        "one": ["Moved ", ["count"], " thread"],
-        "other": ["Moved ", ["count"], " threads"]
+        "one": [["count"], " Thread verschoben"],
+        "other": [["count"], " Threads verschoben"]
       }
     ]
   ],
@@ -1985,8 +1985,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to move ", ["count"], " thread"],
-        "other": ["Tried to move ", ["count"], " threads"]
+        "one": ["Versucht, ", ["count"], " Thread zu verschieben"],
+        "other": ["Versucht, ", ["count"], " Threads zu verschieben"]
       }
     ]
   ],
@@ -1995,8 +1995,8 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " thread"],
-        "other": ["Deleted ", ["count"], " threads"]
+        "one": [["count"], " Thread gelöscht"],
+        "other": [["count"], " Threads gelöscht"]
       }
     ]
   ],
@@ -2005,8 +2005,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " thread"],
-        "other": ["Tried to delete ", ["count"], " threads"]
+        "one": ["Versucht, ", ["count"], " Thread zu löschen"],
+        "other": ["Versucht, ", ["count"], " Threads zu löschen"]
       }
     ]
   ],
@@ -2015,8 +2015,8 @@
       "count",
       "plural",
       {
-        "one": ["Listed message drafts ", ["count"], " time"],
-        "other": ["Listed message drafts ", ["count"], " times"]
+        "one": ["Nachrichtenentwürfe ", ["count"], "-mal aufgelistet"],
+        "other": ["Nachrichtenentwürfe ", ["count"], "-mal aufgelistet"]
       }
     ]
   ],
@@ -2025,8 +2025,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to list message drafts ", ["count"], " time"],
-        "other": ["Tried to list message drafts ", ["count"], " times"]
+        "one": ["Versucht, Nachrichtenentwürfe ", ["count"], "-mal aufzulisten"],
+        "other": ["Versucht, Nachrichtenentwürfe ", ["count"], "-mal aufzulisten"]
       }
     ]
   ],
@@ -2035,8 +2035,8 @@
       "count",
       "plural",
       {
-        "one": ["Saved ", ["count"], " message draft"],
-        "other": ["Saved ", ["count"], " message drafts"]
+        "one": [["count"], " Nachrichtenentwurf gespeichert"],
+        "other": [["count"], " Nachrichtenentwürfe gespeichert"]
       }
     ]
   ],
@@ -2045,8 +2045,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to save ", ["count"], " message draft"],
-        "other": ["Tried to save ", ["count"], " message drafts"]
+        "one": ["Versucht, ", ["count"], " Nachrichtenentwurf zu speichern"],
+        "other": ["Versucht, ", ["count"], " Nachrichtenentwürfe zu speichern"]
       }
     ]
   ],
@@ -2055,8 +2055,8 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " message draft"],
-        "other": ["Sent ", ["count"], " message drafts"]
+        "one": [["count"], " Nachrichtenentwurf gesendet"],
+        "other": [["count"], " Nachrichtenentwürfe gesendet"]
       }
     ]
   ],
@@ -2065,8 +2065,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to send ", ["count"], " message draft"],
-        "other": ["Tried to send ", ["count"], " message drafts"]
+        "one": ["Versucht, ", ["count"], " Nachrichtenentwurf zu senden"],
+        "other": ["Versucht, ", ["count"], " Nachrichtenentwürfe zu senden"]
       }
     ]
   ],
@@ -2075,8 +2075,8 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " message draft"],
-        "other": ["Deleted ", ["count"], " message drafts"]
+        "one": [["count"], " Nachrichtenentwurf gelöscht"],
+        "other": [["count"], " Nachrichtenentwürfe gelöscht"]
       }
     ]
   ],
@@ -2085,8 +2085,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " message draft"],
-        "other": ["Tried to delete ", ["count"], " message drafts"]
+        "one": ["Versucht, ", ["count"], " Nachrichtenentwurf zu löschen"],
+        "other": ["Versucht, ", ["count"], " Nachrichtenentwürfe zu löschen"]
       }
     ]
   ],
@@ -2095,8 +2095,8 @@
       "count",
       "plural",
       {
-        "one": ["Answered ", ["count"], " approval request"],
-        "other": ["Answered ", ["count"], " approval requests"]
+        "one": [["count"], " Genehmigungsanfrage beantwortet"],
+        "other": [["count"], " Genehmigungsanfragen beantwortet"]
       }
     ]
   ],
@@ -2105,8 +2105,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to answer ", ["count"], " approval request"],
-        "other": ["Tried to answer ", ["count"], " approval requests"]
+        "one": ["Versucht, ", ["count"], " Genehmigungsanfrage zu beantworten"],
+        "other": ["Versucht, ", ["count"], " Genehmigungsanfragen zu beantworten"]
       }
     ]
   ],
@@ -2363,8 +2363,8 @@
       "count",
       "plural",
       {
-        "one": ["Linked ", ["count"], " item"],
-        "other": ["Linked ", ["count"], " items"]
+        "one": [["count"], " Element verknüpft"],
+        "other": [["count"], " Elemente verknüpft"]
       }
     ]
   ],
@@ -2373,8 +2373,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to link ", ["count"], " item"],
-        "other": ["Tried to link ", ["count"], " items"]
+        "one": ["Versucht, ", ["count"], " Element zu verknüpfen"],
+        "other": ["Versucht, ", ["count"], " Elemente zu verknüpfen"]
       }
     ]
   ],
@@ -2383,8 +2383,8 @@
       "count",
       "plural",
       {
-        "one": ["Unlinked ", ["count"], " item"],
-        "other": ["Unlinked ", ["count"], " items"]
+        "one": ["Verknüpfung von ", ["count"], " Element aufgehoben"],
+        "other": ["Verknüpfung von ", ["count"], " Elementen aufgehoben"]
       }
     ]
   ],
@@ -2393,8 +2393,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to unlink ", ["count"], " item"],
-        "other": ["Tried to unlink ", ["count"], " items"]
+        "one": ["Versucht, die Verknüpfung von ", ["count"], " Element aufzuheben"],
+        "other": ["Versucht, die Verknüpfung von ", ["count"], " Elementen aufzuheben"]
       }
     ]
   ],
@@ -2403,8 +2403,8 @@
       "count",
       "plural",
       {
-        "one": ["Watching ", ["count"], " linked item"],
-        "other": ["Watching ", ["count"], " linked items"]
+        "one": ["Beobachtet ", ["count"], " verknüpftes Element"],
+        "other": ["Beobachtet ", ["count"], " verknüpfte Elemente"]
       }
     ]
   ],
@@ -2413,8 +2413,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to watch ", ["count"], " linked item"],
-        "other": ["Tried to watch ", ["count"], " linked items"]
+        "one": ["Versucht, ", ["count"], " verknüpftes Element zu beobachten"],
+        "other": ["Versucht, ", ["count"], " verknüpfte Elemente zu beobachten"]
       }
     ]
   ],
@@ -2423,8 +2423,8 @@
       "count",
       "plural",
       {
-        "one": ["Stopped watching ", ["count"], " linked item"],
-        "other": ["Stopped watching ", ["count"], " linked items"]
+        "one": ["Beobachtung von ", ["count"], " verknüpften Element beendet"],
+        "other": ["Beobachtung von ", ["count"], " verknüpften Elementen beendet"]
       }
     ]
   ],
@@ -2433,8 +2433,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to stop watching ", ["count"], " linked item"],
-        "other": ["Tried to stop watching ", ["count"], " linked items"]
+        "one": ["Versucht, die Beobachtung von ", ["count"], " verknüpften Element zu beenden"],
+        "other": ["Versucht, die Beobachtung von ", ["count"], " verknüpften Elementen zu beenden"]
       }
     ]
   ],
@@ -2445,8 +2445,8 @@
       "count",
       "plural",
       {
-        "one": ["Checked linked items ", ["count"], " time"],
-        "other": ["Checked linked items ", ["count"], " times"]
+        "one": ["Verknüpfte Elemente ", ["count"], "-mal geprüft"],
+        "other": ["Verknüpfte Elemente ", ["count"], "-mal geprüft"]
       }
     ]
   ],
@@ -2455,8 +2455,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check linked items ", ["count"], " time"],
-        "other": ["Tried to check linked items ", ["count"], " times"]
+        "one": ["Versucht, verknüpfte Elemente ", ["count"], "-mal zu prüfen"],
+        "other": ["Versucht, verknüpfte Elemente ", ["count"], "-mal zu prüfen"]
       }
     ]
   ],
@@ -2465,8 +2465,8 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " Linear issue"],
-        "other": ["Read ", ["count"], " Linear issues"]
+        "one": [["count"], " Linear-Issue gelesen"],
+        "other": [["count"], " Linear-Issues gelesen"]
       }
     ]
   ],
@@ -2475,8 +2475,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " Linear issue"],
-        "other": ["Tried to read ", ["count"], " Linear issues"]
+        "one": ["Versucht, ", ["count"], " Linear-Issue zu lesen"],
+        "other": ["Versucht, ", ["count"], " Linear-Issues zu lesen"]
       }
     ]
   ],
@@ -2485,8 +2485,8 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " link"],
-        "other": ["Read ", ["count"], " links"]
+        "one": [["count"], " Link gelesen"],
+        "other": [["count"], " Links gelesen"]
       }
     ]
   ],
@@ -2495,8 +2495,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " link"],
-        "other": ["Tried to read ", ["count"], " links"]
+        "one": ["Versucht, ", ["count"], " Link zu lesen"],
+        "other": ["Versucht, ", ["count"], " Links zu lesen"]
       }
     ]
   ],
@@ -2507,8 +2507,8 @@
       "count",
       "plural",
       {
-        "one": ["Searched Linear issues ", ["count"], " time"],
-        "other": ["Searched Linear issues ", ["count"], " times"]
+        "one": ["Linear-Issues ", ["count"], "-mal durchsucht"],
+        "other": ["Linear-Issues ", ["count"], "-mal durchsucht"]
       }
     ]
   ],
@@ -2517,8 +2517,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Linear issues ", ["count"], " time"],
-        "other": ["Tried to search Linear issues ", ["count"], " times"]
+        "one": ["Versucht, Linear-Issues ", ["count"], "-mal zu durchsuchen"],
+        "other": ["Versucht, Linear-Issues ", ["count"], "-mal zu durchsuchen"]
       }
     ]
   ],
@@ -2529,8 +2529,8 @@
       "count",
       "plural",
       {
-        "one": ["Searched Slack ", ["count"], " time"],
-        "other": ["Searched Slack ", ["count"], " times"]
+        "one": ["Slack ", ["count"], "-mal durchsucht"],
+        "other": ["Slack ", ["count"], "-mal durchsucht"]
       }
     ]
   ],
@@ -2539,8 +2539,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Slack ", ["count"], " time"],
-        "other": ["Tried to search Slack ", ["count"], " times"]
+        "one": ["Versucht, Slack ", ["count"], "-mal zu durchsuchen"],
+        "other": ["Versucht, Slack ", ["count"], "-mal zu durchsuchen"]
       }
     ]
   ],
@@ -2551,8 +2551,8 @@
       "count",
       "plural",
       {
-        "one": ["Checked Devin Reviews ", ["count"], " time"],
-        "other": ["Checked Devin Reviews ", ["count"], " times"]
+        "one": ["Devin Reviews ", ["count"], "-mal geprüft"],
+        "other": ["Devin Reviews ", ["count"], "-mal geprüft"]
       }
     ]
   ],
@@ -2561,8 +2561,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check Devin Reviews ", ["count"], " time"],
-        "other": ["Tried to check Devin Reviews ", ["count"], " times"]
+        "one": [["count"], "-mal versucht, Devin Reviews zu prüfen"],
+        "other": [["count"], "-mal versucht, Devin Reviews zu prüfen"]
       }
     ]
   ],
@@ -2571,8 +2571,8 @@
       "count",
       "plural",
       {
-        "one": ["Started ", ["count"], " Devin Review"],
-        "other": ["Started ", ["count"], " Devin Reviews"]
+        "one": [["count"], " Devin Review gestartet"],
+        "other": [["count"], " Devin Reviews gestartet"]
       }
     ]
   ],
@@ -2581,8 +2581,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to start ", ["count"], " Devin Review"],
-        "other": ["Tried to start ", ["count"], " Devin Reviews"]
+        "one": ["Versucht, ", ["count"], " Devin Review zu starten"],
+        "other": ["Versucht, ", ["count"], " Devin Reviews zu starten"]
       }
     ]
   ],
@@ -2593,8 +2593,8 @@
       "count",
       "plural",
       {
-        "one": ["Searched Notion pages ", ["count"], " time"],
-        "other": ["Searched Notion pages ", ["count"], " times"]
+        "one": ["Notion-Seiten ", ["count"], "-mal durchsucht"],
+        "other": ["Notion-Seiten ", ["count"], "-mal durchsucht"]
       }
     ]
   ],
@@ -2603,8 +2603,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Notion pages ", ["count"], " time"],
-        "other": ["Tried to search Notion pages ", ["count"], " times"]
+        "one": ["Versucht, Notion-Seiten ", ["count"], "-mal zu durchsuchen"],
+        "other": ["Versucht, Notion-Seiten ", ["count"], "-mal zu durchsuchen"]
       }
     ]
   ],
@@ -4251,8 +4251,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " option"],
-        "other": [["count"], " options"]
+        "one": [["count"], " Option"],
+        "other": [["count"], " Optionen"]
       }
     ]
   ],
@@ -4261,8 +4261,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " row"],
-        "other": [["count"], " rows"]
+        "one": [["count"], " Zeile"],
+        "other": [["count"], " Zeilen"]
       }
     ]
   ],
@@ -4271,8 +4271,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " entry in the questionnaire"],
-        "other": [["count"], " entries in the questionnaire"]
+        "one": [["count"], " Eintrag im Fragebogen"],
+        "other": [["count"], " Einträge im Fragebogen"]
       }
     ]
   ],
@@ -4306,8 +4306,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " project"],
-        "other": [["count"], " projects"]
+        "one": [["count"], " Projekt"],
+        "other": [["count"], " Projekte"]
       }
     ]
   ],
@@ -4316,8 +4316,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
+        "one": [["count"], " Thread"],
+        "other": [["count"], " Threads"]
       }
     ]
   ],
@@ -4326,8 +4326,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " archived thread"],
-        "other": [["count"], " archived threads"]
+        "one": [["count"], " archivierter Thread"],
+        "other": [["count"], " archivierte Threads"]
       }
     ]
   ],
@@ -4364,8 +4364,8 @@
       "count",
       "plural",
       {
-        "one": ["Removed ", ["count"], " passage"],
-        "other": ["Removed ", ["count"], " passages"]
+        "one": [["count"], " Abschnitt entfernt"],
+        "other": [["count"], " Abschnitte entfernt"]
       }
     ]
   ],
@@ -4374,8 +4374,8 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " passage"],
-        "other": ["Updated ", ["count"], " passages"]
+        "one": [["count"], " Abschnitt aktualisiert"],
+        "other": [["count"], " Abschnitte aktualisiert"]
       }
     ]
   ],
@@ -4387,8 +4387,8 @@
       "count",
       "plural",
       {
-        "one": ["Created ", ["count"], " page"],
-        "other": ["Created ", ["count"], " pages"]
+        "one": [["count"], " Seite erstellt"],
+        "other": [["count"], " Seiten erstellt"]
       }
     ]
   ],
@@ -4403,8 +4403,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " attendee"],
-        "other": [["count"], " attendees"]
+        "one": [["count"], " Teilnehmer"],
+        "other": [["count"], " Teilnehmende"]
       }
     ]
   ],
@@ -6158,8 +6158,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " draft"],
-        "other": [["count"], " drafts"]
+        "one": [["count"], " Entwurf"],
+        "other": [["count"], " Entwürfe"]
       }
     ]
   ],
@@ -6174,8 +6174,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " pending request"],
-        "other": [["count"], " pending requests"]
+        "one": [["count"], " offene Anfrage"],
+        "other": [["count"], " offene Anfragen"]
       }
     ]
   ],
@@ -6250,8 +6250,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " console message"],
-        "other": [["count"], " console messages"]
+        "one": [["count"], " Konsolenmeldung"],
+        "other": [["count"], " Konsolenmeldungen"]
       }
     ]
   ],
@@ -6306,8 +6306,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " tab"],
-        "other": [["count"], " tabs"]
+        "one": [["count"], " Tab"],
+        "other": [["count"], " Tabs"]
       }
     ]
   ],
@@ -6320,8 +6320,8 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " attachment"],
-        "other": ["Sent ", ["count"], " attachments"]
+        "one": [["count"], " Anhang gesendet"],
+        "other": [["count"], " Anhänge gesendet"]
       }
     ]
   ],
@@ -6769,8 +6769,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " earlier turn not included"],
-        "other": [["count"], " earlier turns not included"]
+        "one": [["count"], " früherer Turn nicht enthalten"],
+        "other": [["count"], " frühere Turns nicht enthalten"]
       }
     ]
   ],
@@ -8622,8 +8622,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " organisation"],
-        "other": [["count"], " organisations"]
+        "one": [["count"], " Organisation"],
+        "other": [["count"], " Organisationen"]
       }
     ]
   ],
@@ -13577,8 +13577,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " billing day returned · Source: ", ["source"]],
-        "other": [["count"], " billing days returned · Source: ", ["source"]]
+        "one": [["count"], " Abrechnungstag zurückgegeben · Quelle: ", ["source"]],
+        "other": [["count"], " Abrechnungstage zurückgegeben · Quelle: ", ["source"]]
       }
     ]
   ],
@@ -14085,14 +14085,12 @@
       "plural",
       {
         "one": [
-          "Remove ",
           ["count"],
-          " clean worktree from this machine? Branches and thread history are kept. Running work and local changes are protected."
+          " sauberen Worktree von diesem Rechner entfernen? Branches und Thread-Verlauf bleiben erhalten. Laufende Arbeit und lokale Änderungen sind geschützt."
         ],
         "other": [
-          "Remove ",
           ["count"],
-          " clean worktrees from this machine? Branches and thread history are kept. Running work and local changes are protected."
+          " saubere Worktrees von diesem Rechner entfernen? Branches und Thread-Verlauf bleiben erhalten. Laufende Arbeit und lokale Änderungen sind geschützt."
         ]
       }
     ]

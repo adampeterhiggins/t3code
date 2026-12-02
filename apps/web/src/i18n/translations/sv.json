@@ -1963,8 +1963,8 @@
       "count",
       "plural",
       {
-        "one": ["Moved ", ["count"], " thread"],
-        "other": ["Moved ", ["count"], " threads"]
+        "one": ["Flyttade ", ["count"], " tråd"],
+        "other": ["Flyttade ", ["count"], " trådar"]
       }
     ]
   ],
@@ -1973,8 +1973,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to move ", ["count"], " thread"],
-        "other": ["Tried to move ", ["count"], " threads"]
+        "one": ["Försökte flytta ", ["count"], " tråd"],
+        "other": ["Försökte flytta ", ["count"], " trådar"]
       }
     ]
   ],
@@ -1983,8 +1983,8 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " thread"],
-        "other": ["Deleted ", ["count"], " threads"]
+        "one": ["Tog bort ", ["count"], " tråd"],
+        "other": ["Tog bort ", ["count"], " trådar"]
       }
     ]
   ],
@@ -1993,8 +1993,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " thread"],
-        "other": ["Tried to delete ", ["count"], " threads"]
+        "one": ["Försökte ta bort ", ["count"], " tråd"],
+        "other": ["Försökte ta bort ", ["count"], " trådar"]
       }
     ]
   ],
@@ -2003,8 +2003,8 @@
       "count",
       "plural",
       {
-        "one": ["Listed message drafts ", ["count"], " time"],
-        "other": ["Listed message drafts ", ["count"], " times"]
+        "one": ["Listade meddelandeutkast ", ["count"], " gång"],
+        "other": ["Listade meddelandeutkast ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2013,8 +2013,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to list message drafts ", ["count"], " time"],
-        "other": ["Tried to list message drafts ", ["count"], " times"]
+        "one": ["Försökte lista meddelandeutkast ", ["count"], " gång"],
+        "other": ["Försökte lista meddelandeutkast ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2023,8 +2023,8 @@
       "count",
       "plural",
       {
-        "one": ["Saved ", ["count"], " message draft"],
-        "other": ["Saved ", ["count"], " message drafts"]
+        "one": ["Sparade ", ["count"], " meddelandeutkast"],
+        "other": ["Sparade ", ["count"], " meddelandeutkast"]
       }
     ]
   ],
@@ -2033,8 +2033,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to save ", ["count"], " message draft"],
-        "other": ["Tried to save ", ["count"], " message drafts"]
+        "one": ["Försökte spara ", ["count"], " meddelandeutkast"],
+        "other": ["Försökte spara ", ["count"], " meddelandeutkast"]
       }
     ]
   ],
@@ -2043,8 +2043,8 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " message draft"],
-        "other": ["Sent ", ["count"], " message drafts"]
+        "one": ["Skickade ", ["count"], " meddelandeutkast"],
+        "other": ["Skickade ", ["count"], " meddelandeutkast"]
       }
     ]
   ],
@@ -2053,8 +2053,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to send ", ["count"], " message draft"],
-        "other": ["Tried to send ", ["count"], " message drafts"]
+        "one": ["Försökte skicka ", ["count"], " meddelandeutkast"],
+        "other": ["Försökte skicka ", ["count"], " meddelandeutkast"]
       }
     ]
   ],
@@ -2063,8 +2063,8 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " message draft"],
-        "other": ["Deleted ", ["count"], " message drafts"]
+        "one": ["Tog bort ", ["count"], " meddelandeutkast"],
+        "other": ["Tog bort ", ["count"], " meddelandeutkast"]
       }
     ]
   ],
@@ -2073,8 +2073,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " message draft"],
-        "other": ["Tried to delete ", ["count"], " message drafts"]
+        "one": ["Försökte ta bort ", ["count"], " meddelandeutkast"],
+        "other": ["Försökte ta bort ", ["count"], " meddelandeutkast"]
       }
     ]
   ],
@@ -2083,8 +2083,8 @@
       "count",
       "plural",
       {
-        "one": ["Answered ", ["count"], " approval request"],
-        "other": ["Answered ", ["count"], " approval requests"]
+        "one": ["Besvarade ", ["count"], " godkännandebegäran"],
+        "other": ["Besvarade ", ["count"], " godkännandebegäranden"]
       }
     ]
   ],
@@ -2093,8 +2093,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to answer ", ["count"], " approval request"],
-        "other": ["Tried to answer ", ["count"], " approval requests"]
+        "one": ["Försökte besvara ", ["count"], " godkännandebegäran"],
+        "other": ["Försökte besvara ", ["count"], " godkännandebegäranden"]
       }
     ]
   ],
@@ -2349,8 +2349,8 @@
       "count",
       "plural",
       {
-        "one": ["Linked ", ["count"], " item"],
-        "other": ["Linked ", ["count"], " items"]
+        "one": ["Länkade ", ["count"], " objekt"],
+        "other": ["Länkade ", ["count"], " objekt"]
       }
     ]
   ],
@@ -2359,8 +2359,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to link ", ["count"], " item"],
-        "other": ["Tried to link ", ["count"], " items"]
+        "one": ["Försökte länka ", ["count"], " objekt"],
+        "other": ["Försökte länka ", ["count"], " objekt"]
       }
     ]
   ],
@@ -2369,8 +2369,8 @@
       "count",
       "plural",
       {
-        "one": ["Unlinked ", ["count"], " item"],
-        "other": ["Unlinked ", ["count"], " items"]
+        "one": ["Tog bort länk till ", ["count"], " objekt"],
+        "other": ["Tog bort länk till ", ["count"], " objekt"]
       }
     ]
   ],
@@ -2379,8 +2379,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to unlink ", ["count"], " item"],
-        "other": ["Tried to unlink ", ["count"], " items"]
+        "one": ["Försökte ta bort länk till ", ["count"], " objekt"],
+        "other": ["Försökte ta bort länk till ", ["count"], " objekt"]
       }
     ]
   ],
@@ -2389,8 +2389,8 @@
       "count",
       "plural",
       {
-        "one": ["Watching ", ["count"], " linked item"],
-        "other": ["Watching ", ["count"], " linked items"]
+        "one": ["Bevakar ", ["count"], " länkat objekt"],
+        "other": ["Bevakar ", ["count"], " länkade objekt"]
       }
     ]
   ],
@@ -2399,8 +2399,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to watch ", ["count"], " linked item"],
-        "other": ["Tried to watch ", ["count"], " linked items"]
+        "one": ["Försökte bevaka ", ["count"], " länkat objekt"],
+        "other": ["Försökte bevaka ", ["count"], " länkade objekt"]
       }
     ]
   ],
@@ -2409,8 +2409,8 @@
       "count",
       "plural",
       {
-        "one": ["Stopped watching ", ["count"], " linked item"],
-        "other": ["Stopped watching ", ["count"], " linked items"]
+        "one": ["Slutade bevaka ", ["count"], " länkat objekt"],
+        "other": ["Slutade bevaka ", ["count"], " länkade objekt"]
       }
     ]
   ],
@@ -2419,8 +2419,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to stop watching ", ["count"], " linked item"],
-        "other": ["Tried to stop watching ", ["count"], " linked items"]
+        "one": ["Försökte sluta bevaka ", ["count"], " länkat objekt"],
+        "other": ["Försökte sluta bevaka ", ["count"], " länkade objekt"]
       }
     ]
   ],
@@ -2431,8 +2431,8 @@
       "count",
       "plural",
       {
-        "one": ["Checked linked items ", ["count"], " time"],
-        "other": ["Checked linked items ", ["count"], " times"]
+        "one": ["Kontrollerade länkade objekt ", ["count"], " gång"],
+        "other": ["Kontrollerade länkade objekt ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2441,8 +2441,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check linked items ", ["count"], " time"],
-        "other": ["Tried to check linked items ", ["count"], " times"]
+        "one": ["Försökte kontrollera länkade objekt ", ["count"], " gång"],
+        "other": ["Försökte kontrollera länkade objekt ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2451,8 +2451,8 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " Linear issue"],
-        "other": ["Read ", ["count"], " Linear issues"]
+        "one": ["Läste ", ["count"], " Linear-ärende"],
+        "other": ["Läste ", ["count"], " Linear-ärenden"]
       }
     ]
   ],
@@ -2461,8 +2461,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " Linear issue"],
-        "other": ["Tried to read ", ["count"], " Linear issues"]
+        "one": ["Försökte läsa ", ["count"], " Linear-ärende"],
+        "other": ["Försökte läsa ", ["count"], " Linear-ärenden"]
       }
     ]
   ],
@@ -2471,8 +2471,8 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " link"],
-        "other": ["Read ", ["count"], " links"]
+        "one": ["Läste ", ["count"], " länk"],
+        "other": ["Läste ", ["count"], " länkar"]
       }
     ]
   ],
@@ -2481,8 +2481,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " link"],
-        "other": ["Tried to read ", ["count"], " links"]
+        "one": ["Försökte läsa ", ["count"], " länk"],
+        "other": ["Försökte läsa ", ["count"], " länkar"]
       }
     ]
   ],
@@ -2493,8 +2493,8 @@
       "count",
       "plural",
       {
-        "one": ["Searched Linear issues ", ["count"], " time"],
-        "other": ["Searched Linear issues ", ["count"], " times"]
+        "one": ["Sökte i Linear-ärenden ", ["count"], " gång"],
+        "other": ["Sökte i Linear-ärenden ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2503,8 +2503,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Linear issues ", ["count"], " time"],
-        "other": ["Tried to search Linear issues ", ["count"], " times"]
+        "one": ["Försökte söka i Linear-ärenden ", ["count"], " gång"],
+        "other": ["Försökte söka i Linear-ärenden ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2515,8 +2515,8 @@
       "count",
       "plural",
       {
-        "one": ["Searched Slack ", ["count"], " time"],
-        "other": ["Searched Slack ", ["count"], " times"]
+        "one": ["Sökte i Slack ", ["count"], " gång"],
+        "other": ["Sökte i Slack ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2525,8 +2525,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Slack ", ["count"], " time"],
-        "other": ["Tried to search Slack ", ["count"], " times"]
+        "one": ["Försökte söka i Slack ", ["count"], " gång"],
+        "other": ["Försökte söka i Slack ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2537,8 +2537,8 @@
       "count",
       "plural",
       {
-        "one": ["Checked Devin Reviews ", ["count"], " time"],
-        "other": ["Checked Devin Reviews ", ["count"], " times"]
+        "one": ["Kontrollerade Devin Reviews ", ["count"], " gång"],
+        "other": ["Kontrollerade Devin Reviews ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2547,8 +2547,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check Devin Reviews ", ["count"], " time"],
-        "other": ["Tried to check Devin Reviews ", ["count"], " times"]
+        "one": ["Försökte kontrollera Devin Reviews ", ["count"], " gång"],
+        "other": ["Försökte kontrollera Devin Reviews ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2557,8 +2557,8 @@
       "count",
       "plural",
       {
-        "one": ["Started ", ["count"], " Devin Review"],
-        "other": ["Started ", ["count"], " Devin Reviews"]
+        "one": ["Startade ", ["count"], " Devin Review"],
+        "other": ["Startade ", ["count"], " Devin Reviews"]
       }
     ]
   ],
@@ -2567,8 +2567,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to start ", ["count"], " Devin Review"],
-        "other": ["Tried to start ", ["count"], " Devin Reviews"]
+        "one": ["Försökte starta ", ["count"], " Devin Review"],
+        "other": ["Försökte starta ", ["count"], " Devin Reviews"]
       }
     ]
   ],
@@ -2579,8 +2579,8 @@
       "count",
       "plural",
       {
-        "one": ["Searched Notion pages ", ["count"], " time"],
-        "other": ["Searched Notion pages ", ["count"], " times"]
+        "one": ["Sökte i Notion-sidor ", ["count"], " gång"],
+        "other": ["Sökte i Notion-sidor ", ["count"], " gånger"]
       }
     ]
   ],
@@ -2589,8 +2589,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Notion pages ", ["count"], " time"],
-        "other": ["Tried to search Notion pages ", ["count"], " times"]
+        "one": ["Försökte söka i Notion-sidor ", ["count"], " gång"],
+        "other": ["Försökte söka i Notion-sidor ", ["count"], " gånger"]
       }
     ]
   ],
@@ -4185,8 +4185,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " option"],
-        "other": [["count"], " options"]
+        "one": [["count"], " alternativ"],
+        "other": [["count"], " alternativ"]
       }
     ]
   ],
@@ -4195,8 +4195,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " row"],
-        "other": [["count"], " rows"]
+        "one": [["count"], " rad"],
+        "other": [["count"], " rader"]
       }
     ]
   ],
@@ -4205,8 +4205,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " entry in the questionnaire"],
-        "other": [["count"], " entries in the questionnaire"]
+        "one": [["count"], " post i frågeformuläret"],
+        "other": [["count"], " poster i frågeformuläret"]
       }
     ]
   ],
@@ -4230,7 +4230,7 @@
       "plural",
       {
         "one": [["count"], " PR"],
-        "other": [["count"], " PRs"]
+        "other": [["count"], " PR:er"]
       }
     ]
   ],
@@ -4250,8 +4250,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
+        "one": [["count"], " tråd"],
+        "other": [["count"], " trådar"]
       }
     ]
   ],
@@ -4260,8 +4260,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " archived thread"],
-        "other": [["count"], " archived threads"]
+        "one": [["count"], " arkiverad tråd"],
+        "other": [["count"], " arkiverade trådar"]
       }
     ]
   ],
@@ -4278,8 +4278,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " file changed"],
-        "other": [["count"], " files changed"]
+        "one": [["count"], " fil ändrad"],
+        "other": [["count"], " filer ändrade"]
       }
     ]
   ],
@@ -4298,8 +4298,8 @@
       "count",
       "plural",
       {
-        "one": ["Removed ", ["count"], " passage"],
-        "other": ["Removed ", ["count"], " passages"]
+        "one": ["Tog bort ", ["count"], " stycke"],
+        "other": ["Tog bort ", ["count"], " stycken"]
       }
     ]
   ],
@@ -4308,8 +4308,8 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " passage"],
-        "other": ["Updated ", ["count"], " passages"]
+        "one": ["Uppdaterade ", ["count"], " stycke"],
+        "other": ["Uppdaterade ", ["count"], " stycken"]
       }
     ]
   ],
@@ -4321,8 +4321,8 @@
       "count",
       "plural",
       {
-        "one": ["Created ", ["count"], " page"],
-        "other": ["Created ", ["count"], " pages"]
+        "one": ["Skapade ", ["count"], " sida"],
+        "other": ["Skapade ", ["count"], " sidor"]
       }
     ]
   ],
@@ -4337,8 +4337,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " attendee"],
-        "other": [["count"], " attendees"]
+        "one": [["count"], " deltagare"],
+        "other": [["count"], " deltagare"]
       }
     ]
   ],
@@ -4377,8 +4377,8 @@
       "count",
       "plural",
       {
-        "one": ["First ", ["count"], " lines"],
-        "other": ["First ", ["count"], " lines"]
+        "one": ["Första ", ["count"], " raden"],
+        "other": ["Första ", ["count"], " raderna"]
       }
     ]
   ],
@@ -6068,8 +6068,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " draft"],
-        "other": [["count"], " drafts"]
+        "one": [["count"], " utkast"],
+        "other": [["count"], " utkast"]
       }
     ]
   ],
@@ -6084,8 +6084,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " pending request"],
-        "other": [["count"], " pending requests"]
+        "one": [["count"], " väntande förfrågan"],
+        "other": [["count"], " väntande förfrågningar"]
       }
     ]
   ],
@@ -6160,8 +6160,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " console message"],
-        "other": [["count"], " console messages"]
+        "one": [["count"], " konsolmeddelande"],
+        "other": [["count"], " konsolmeddelanden"]
       }
     ]
   ],
@@ -6216,8 +6216,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " tab"],
-        "other": [["count"], " tabs"]
+        "one": [["count"], " flik"],
+        "other": [["count"], " flikar"]
       }
     ]
   ],
@@ -6230,8 +6230,8 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " attachment"],
-        "other": ["Sent ", ["count"], " attachments"]
+        "one": ["Skickade ", ["count"], " bilaga"],
+        "other": ["Skickade ", ["count"], " bilagor"]
       }
     ]
   ],
@@ -7102,8 +7102,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " message omitted"],
-        "other": [["count"], " messages omitted"]
+        "one": [["count"], " meddelande utelämnat"],
+        "other": [["count"], " meddelanden utelämnade"]
       }
     ]
   ],
@@ -7968,8 +7968,8 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " earlier imported thread."],
-        "other": ["Updated ", ["count"], " earlier imported threads."]
+        "one": ["Uppdaterade ", ["count"], " tidigare importerad tråd."],
+        "other": ["Uppdaterade ", ["count"], " tidigare importerade trådar."]
       }
     ]
   ],
@@ -7978,8 +7978,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " archived thread is settled."],
-        "other": [["count"], " archived threads are settled."]
+        "one": [["count"], " arkiverad tråd är klar."],
+        "other": [["count"], " arkiverade trådar är klara."]
       }
     ]
   ],
@@ -7988,8 +7988,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " workspace could not be imported."],
-        "other": [["count"], " workspaces could not be imported."]
+        "one": [["count"], " arbetsyta kunde inte importeras."],
+        "other": [["count"], " arbetsytor kunde inte importeras."]
       }
     ]
   ],
@@ -7998,8 +7998,8 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " imported thread"],
-        "other": ["Updated ", ["count"], " imported threads"]
+        "one": ["Uppdaterade ", ["count"], " importerad tråd"],
+        "other": ["Uppdaterade ", ["count"], " importerade trådar"]
       }
     ]
   ],
@@ -8009,8 +8009,8 @@
       "count",
       "plural",
       {
-        "one": ["Stopped after importing ", ["count"], " thread"],
-        "other": ["Stopped after importing ", ["count"], " threads"]
+        "one": ["Stoppade efter att ha importerat ", ["count"], " tråd"],
+        "other": ["Stoppade efter att ha importerat ", ["count"], " trådar"]
       }
     ]
   ],
@@ -8035,7 +8035,7 @@
       "plural",
       {
         "one": [["count"], " prompt"],
-        "other": [["count"], " prompts"]
+        "other": [["count"], " prompter"]
       }
     ]
   ],
@@ -8061,8 +8061,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " msgs"],
-        "other": [["count"], " msgs"]
+        "one": [["count"], " medd."],
+        "other": [["count"], " medd."]
       }
     ]
   ],
@@ -9363,8 +9363,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " earlier turn not included"],
-        "other": [["count"], " earlier turns not included"]
+        "one": [["count"], " tidigare omgång ingår inte"],
+        "other": [["count"], " tidigare omgångar ingår inte"]
       }
     ]
   ],
@@ -9382,8 +9382,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " uncommitted file"],
-        "other": [["count"], " uncommitted files"]
+        "one": [["count"], " ocommittad fil"],
+        "other": [["count"], " ocommittade filer"]
       }
     ]
   ],
@@ -12418,8 +12418,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " image"],
-        "other": [["count"], " images"]
+        "one": [["count"], " bild"],
+        "other": [["count"], " bilder"]
       }
     ]
   ],
@@ -12616,8 +12616,8 @@
       "count",
       "plural",
       {
-        "one": ["Latest · after ", ["count"], " more turn"],
-        "other": ["Latest · after ", ["count"], " more turns"]
+        "one": ["Senaste · efter ", ["count"], " omgång till"],
+        "other": ["Senaste · efter ", ["count"], " omgångar till"]
       }
     ]
   ],
@@ -12862,8 +12862,8 @@
       "count",
       "plural",
       {
-        "one": ["“", ["query"], "” · ", ["count"], " match"],
-        "other": ["“", ["query"], "” · ", ["count"], " matches"]
+        "one": ["”", ["query"], "” · ", ["count"], " träff"],
+        "other": ["”", ["query"], "” · ", ["count"], " träffar"]
       }
     ]
   ],
@@ -13115,8 +13115,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " result"],
-        "other": [["count"], " results"]
+        "one": [["count"], " resultat"],
+        "other": [["count"], " resultat"]
       }
     ]
   ],
@@ -14231,8 +14231,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " earlier step"],
-        "other": [["count"], " earlier steps"]
+        "one": [["count"], " tidigare steg"],
+        "other": [["count"], " tidigare steg"]
       }
     ]
   ],
@@ -14303,8 +14303,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " finding, resolved"],
-        "other": [["count"], " findings, all resolved"]
+        "one": [["count"], " fynd, löst"],
+        "other": [["count"], " fynd, alla lösta"]
       }
     ]
   ],
@@ -14313,8 +14313,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " open finding"],
-        "other": [["count"], " open findings"]
+        "one": [["count"], " öppet fynd"],
+        "other": [["count"], " öppna fynd"]
       }
     ]
   ],
@@ -14340,8 +14340,8 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " rules file"],
-        "other": ["Read ", ["count"], " rules files"]
+        "one": ["Läste ", ["count"], " regelfil"],
+        "other": ["Läste ", ["count"], " regelfiler"]
       }
     ]
   ],
@@ -16588,8 +16588,8 @@
       "count",
       "plural",
       {
-        "one": ["Counts cover the ", ["count"], " loaded pull request"],
-        "other": ["Counts cover the ", ["count"], " loaded pull requests"]
+        "one": ["Antalen gäller den ", ["count"], " inlästa pull requesten"],
+        "other": ["Antalen gäller de ", ["count"], " inlästa pull requests"]
       }
     ]
   ],
@@ -16600,9 +16600,9 @@
       "checks",
       "select",
       {
-        "failing": "Checks failing",
-        "other": ["Checks ", ["checks"]],
-        "passing": "Checks passing"
+        "failing": "Kontroller misslyckas",
+        "other": ["Kontroller ", ["checks"]],
+        "passing": "Kontroller godkända"
       }
     ]
   ],
@@ -18745,8 +18745,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " unpushed commit"],
-        "other": [["count"], " unpushed commits"]
+        "one": [["count"], " opushad commit"],
+        "other": [["count"], " opushade commits"]
       }
     ]
   ],
@@ -18755,8 +18755,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " changed file"],
-        "other": [["count"], " changed files"]
+        "one": [["count"], " ändrad fil"],
+        "other": [["count"], " ändrade filer"]
       }
     ]
   ],
@@ -19131,8 +19131,8 @@
       "count",
       "plural",
       {
-        "one": "The bot can read 1 server.",
-        "other": ["The bot can read ", ["count"], " servers."]
+        "one": "Boten kan läsa 1 server.",
+        "other": ["Boten kan läsa ", ["count"], " servrar."]
       }
     ]
   ],
@@ -22710,12 +22710,8 @@
       "count",
       "plural",
       {
-        "one": ["Found ", ["count"], " ignored directory that shows up in more than one project."],
-        "other": [
-          "Found ",
-          ["count"],
-          " ignored directories that show up in more than one project."
-        ]
+        "one": ["Hittade ", ["count"], " ignorerad katalog som finns i mer än ett projekt."],
+        "other": ["Hittade ", ["count"], " ignorerade kataloger som finns i mer än ett projekt."]
       }
     ]
   ],
@@ -23595,15 +23591,15 @@
       "count",
       "plural",
       {
-        "one": ["Removed ", ["count"], " worktree."],
-        "other": ["Removed ", ["count"], " worktrees."]
+        "one": ["Tog bort ", ["count"], " worktree."],
+        "other": ["Tog bort ", ["count"], " worktrees."]
       }
     ]
   ],
   "fe3f2613d7541a51": ["Behöll ", ["count"], ": ", ["reasons"], "."],
   "e4b7a74c4a832312": "Kunde inte läsa in worktrees. Uppdatera för att försöka igen.",
   "e69c0ccf97baae1a": [
-    "Remove ",
+    "Ta bort ",
     [
       "count",
       "plural",
@@ -23612,9 +23608,9 @@
         "other": [["count"], " worktrees"]
       }
     ],
-    " from ",
+    " från ",
     ["name"],
-    "? Branches and thread history are kept. Clean checkouts can be recreated when threads resume. Running work and local changes are always protected."
+    "? Grenar och trådhistorik behålls. Rena utcheckningar kan återskapas när trådar återupptas. Pågående arbete och lokala ändringar skyddas alltid."
   ],
   "9758b40ca083d035": "Kunde inte ta bort resten.",
   "334bedce4852d6e0": "Kunde inte ta bort worktrees.",
@@ -23646,9 +23642,9 @@
     ],
     " · ",
     ["size"],
-    " across ",
+    " av ",
     ["measured"],
-    " measured"
+    " uppmätta"
   ],
   "e1469758e4092208": [
     [
@@ -24265,7 +24261,7 @@
       "plural",
       {
         "one": [["count"], " organisation"],
-        "other": [["count"], " organisations"]
+        "other": [["count"], " organisationer"]
       }
     ]
   ],
@@ -24274,8 +24270,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " organisation excluded"],
-        "other": [["count"], " organisations excluded"]
+        "one": [["count"], " organisation exkluderad"],
+        "other": [["count"], " organisationer exkluderade"]
       }
     ]
   ],
@@ -24284,8 +24280,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " project excluded"],
-        "other": [["count"], " projects excluded"]
+        "one": [["count"], " projekt exkluderat"],
+        "other": [["count"], " projekt exkluderade"]
       }
     ]
   ],
@@ -24992,11 +24988,11 @@
       "count",
       "plural",
       {
-        "one": [["count"], " reset credit"],
-        "other": [["count"], " reset credits"]
+        "one": [["count"], " återställningskredit"],
+        "other": [["count"], " återställningskrediter"]
       }
     ],
-    " banked · next expires in ",
+    " sparade · nästa upphör om ",
     ["duration"]
   ],
   "51fdcd157ca62b76": [
@@ -25004,11 +25000,11 @@
       "count",
       "plural",
       {
-        "one": [["count"], " reset credit"],
-        "other": [["count"], " reset credits"]
+        "one": [["count"], " återställningskredit"],
+        "other": [["count"], " återställningskrediter"]
       }
     ],
-    " banked"
+    " sparade"
   ],
   "db30cb90467b0d08": [["label"], ": ", ["remaining"], " % kvar, ", ["resetsIn"]],
   "2e9a6585b67178ab": [["label"], ": ", ["remaining"], " % kvar"],
@@ -25189,8 +25185,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " billing day returned"],
-        "other": [["count"], " billing days returned"]
+        "one": [["count"], " faktureringsdag returnerades"],
+        "other": [["count"], " faktureringsdagar returnerades"]
       }
     ]
   ],

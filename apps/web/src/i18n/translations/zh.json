@@ -1713,8 +1713,7 @@
       "count",
       "plural",
       {
-        "one": ["Moved ", ["count"], " thread"],
-        "other": ["Moved ", ["count"], " threads"]
+        "other": ["已移动 ", ["count"], " 个会话"]
       }
     ]
   ],
@@ -1723,8 +1722,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to move ", ["count"], " thread"],
-        "other": ["Tried to move ", ["count"], " threads"]
+        "other": ["尝试移动 ", ["count"], " 个会话"]
       }
     ]
   ],
@@ -1733,8 +1731,7 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " thread"],
-        "other": ["Deleted ", ["count"], " threads"]
+        "other": ["已删除 ", ["count"], " 个会话"]
       }
     ]
   ],
@@ -1743,8 +1740,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " thread"],
-        "other": ["Tried to delete ", ["count"], " threads"]
+        "other": ["尝试删除 ", ["count"], " 个会话"]
       }
     ]
   ],
@@ -1753,8 +1749,7 @@
       "count",
       "plural",
       {
-        "one": ["Listed message drafts ", ["count"], " time"],
-        "other": ["Listed message drafts ", ["count"], " times"]
+        "other": ["已列出消息草稿 ", ["count"], " 次"]
       }
     ]
   ],
@@ -1763,8 +1758,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to list message drafts ", ["count"], " time"],
-        "other": ["Tried to list message drafts ", ["count"], " times"]
+        "other": ["尝试列出消息草稿 ", ["count"], " 次"]
       }
     ]
   ],
@@ -1773,8 +1767,7 @@
       "count",
       "plural",
       {
-        "one": ["Saved ", ["count"], " message draft"],
-        "other": ["Saved ", ["count"], " message drafts"]
+        "other": ["已保存 ", ["count"], " 个消息草稿"]
       }
     ]
   ],
@@ -1783,8 +1776,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to save ", ["count"], " message draft"],
-        "other": ["Tried to save ", ["count"], " message drafts"]
+        "other": ["尝试保存 ", ["count"], " 个消息草稿"]
       }
     ]
   ],
@@ -1793,8 +1785,7 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " message draft"],
-        "other": ["Sent ", ["count"], " message drafts"]
+        "other": ["已发送 ", ["count"], " 个消息草稿"]
       }
     ]
   ],
@@ -1803,8 +1794,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to send ", ["count"], " message draft"],
-        "other": ["Tried to send ", ["count"], " message drafts"]
+        "other": ["尝试发送 ", ["count"], " 个消息草稿"]
       }
     ]
   ],
@@ -1813,8 +1803,7 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " message draft"],
-        "other": ["Deleted ", ["count"], " message drafts"]
+        "other": ["已删除 ", ["count"], " 个消息草稿"]
       }
     ]
   ],
@@ -1823,8 +1812,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " message draft"],
-        "other": ["Tried to delete ", ["count"], " message drafts"]
+        "other": ["尝试删除 ", ["count"], " 个消息草稿"]
       }
     ]
   ],
@@ -1833,8 +1821,7 @@
       "count",
       "plural",
       {
-        "one": ["Answered ", ["count"], " approval request"],
-        "other": ["Answered ", ["count"], " approval requests"]
+        "other": ["已回复 ", ["count"], " 个批准请求"]
       }
     ]
   ],
@@ -1843,8 +1830,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to answer ", ["count"], " approval request"],
-        "other": ["Tried to answer ", ["count"], " approval requests"]
+        "other": ["尝试回复 ", ["count"], " 个批准请求"]
       }
     ]
   ],
@@ -2033,8 +2019,7 @@
       "count",
       "plural",
       {
-        "one": ["Linked ", ["count"], " item"],
-        "other": ["Linked ", ["count"], " items"]
+        "other": ["已关联 ", ["count"], " 项"]
       }
     ]
   ],
@@ -2043,8 +2028,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to link ", ["count"], " item"],
-        "other": ["Tried to link ", ["count"], " items"]
+        "other": ["尝试关联 ", ["count"], " 项"]
       }
     ]
   ],
@@ -2053,8 +2037,7 @@
       "count",
       "plural",
       {
-        "one": ["Unlinked ", ["count"], " item"],
-        "other": ["Unlinked ", ["count"], " items"]
+        "other": ["已取消关联 ", ["count"], " 项"]
       }
     ]
   ],
@@ -2063,8 +2046,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to unlink ", ["count"], " item"],
-        "other": ["Tried to unlink ", ["count"], " items"]
+        "other": ["尝试取消关联 ", ["count"], " 项"]
       }
     ]
   ],
@@ -2073,8 +2055,7 @@
       "count",
       "plural",
       {
-        "one": ["Watching ", ["count"], " linked item"],
-        "other": ["Watching ", ["count"], " linked items"]
+        "other": ["正在关注 ", ["count"], " 个关联项"]
       }
     ]
   ],
@@ -2083,8 +2064,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to watch ", ["count"], " linked item"],
-        "other": ["Tried to watch ", ["count"], " linked items"]
+        "other": ["尝试关注 ", ["count"], " 个关联项"]
       }
     ]
   ],
@@ -2093,8 +2073,7 @@
       "count",
       "plural",
       {
-        "one": ["Stopped watching ", ["count"], " linked item"],
-        "other": ["Stopped watching ", ["count"], " linked items"]
+        "other": ["已停止关注 ", ["count"], " 个关联项"]
       }
     ]
   ],
@@ -2103,8 +2082,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to stop watching ", ["count"], " linked item"],
-        "other": ["Tried to stop watching ", ["count"], " linked items"]
+        "other": ["尝试停止关注 ", ["count"], " 个关联项"]
       }
     ]
   ],
@@ -2115,8 +2093,7 @@
       "count",
       "plural",
       {
-        "one": ["Checked linked items ", ["count"], " time"],
-        "other": ["Checked linked items ", ["count"], " times"]
+        "other": ["已检查关联项 ", ["count"], " 次"]
       }
     ]
   ],
@@ -2125,8 +2102,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check linked items ", ["count"], " time"],
-        "other": ["Tried to check linked items ", ["count"], " times"]
+        "other": ["尝试检查关联项 ", ["count"], " 次"]
       }
     ]
   ],
@@ -2135,8 +2111,7 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " Linear issue"],
-        "other": ["Read ", ["count"], " Linear issues"]
+        "other": ["已读取 ", ["count"], " 个 Linear issue"]
       }
     ]
   ],
@@ -2145,8 +2120,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " Linear issue"],
-        "other": ["Tried to read ", ["count"], " Linear issues"]
+        "other": ["尝试读取 ", ["count"], " 个 Linear issue"]
       }
     ]
   ],
@@ -2155,8 +2129,7 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " link"],
-        "other": ["Read ", ["count"], " links"]
+        "other": ["已读取 ", ["count"], " 个链接"]
       }
     ]
   ],
@@ -2165,8 +2138,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " link"],
-        "other": ["Tried to read ", ["count"], " links"]
+        "other": ["尝试读取 ", ["count"], " 个链接"]
       }
     ]
   ],
@@ -2177,8 +2149,7 @@
       "count",
       "plural",
       {
-        "one": ["Searched Linear issues ", ["count"], " time"],
-        "other": ["Searched Linear issues ", ["count"], " times"]
+        "other": ["已搜索 Linear issue ", ["count"], " 次"]
       }
     ]
   ],
@@ -2187,8 +2158,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Linear issues ", ["count"], " time"],
-        "other": ["Tried to search Linear issues ", ["count"], " times"]
+        "other": ["尝试搜索 Linear issue ", ["count"], " 次"]
       }
     ]
   ],
@@ -2199,8 +2169,7 @@
       "count",
       "plural",
       {
-        "one": ["Searched Slack ", ["count"], " time"],
-        "other": ["Searched Slack ", ["count"], " times"]
+        "other": ["已搜索 Slack ", ["count"], " 次"]
       }
     ]
   ],
@@ -2209,8 +2178,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Slack ", ["count"], " time"],
-        "other": ["Tried to search Slack ", ["count"], " times"]
+        "other": ["尝试搜索 Slack ", ["count"], " 次"]
       }
     ]
   ],
@@ -2221,8 +2189,7 @@
       "count",
       "plural",
       {
-        "one": ["Checked Devin Reviews ", ["count"], " time"],
-        "other": ["Checked Devin Reviews ", ["count"], " times"]
+        "other": ["已检查 Devin Review ", ["count"], " 次"]
       }
     ]
   ],
@@ -2231,8 +2198,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check Devin Reviews ", ["count"], " time"],
-        "other": ["Tried to check Devin Reviews ", ["count"], " times"]
+        "other": ["尝试检查 Devin Review ", ["count"], " 次"]
       }
     ]
   ],
@@ -2241,8 +2207,7 @@
       "count",
       "plural",
       {
-        "one": ["Started ", ["count"], " Devin Review"],
-        "other": ["Started ", ["count"], " Devin Reviews"]
+        "other": ["已启动 ", ["count"], " 个 Devin Review"]
       }
     ]
   ],
@@ -2251,8 +2216,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to start ", ["count"], " Devin Review"],
-        "other": ["Tried to start ", ["count"], " Devin Reviews"]
+        "other": ["尝试启动 ", ["count"], " 个 Devin Review"]
       }
     ]
   ],
@@ -2263,8 +2227,7 @@
       "count",
       "plural",
       {
-        "one": ["Searched Notion pages ", ["count"], " time"],
-        "other": ["Searched Notion pages ", ["count"], " times"]
+        "other": ["已搜索 Notion 页面 ", ["count"], " 次"]
       }
     ]
   ],
@@ -2273,8 +2236,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Notion pages ", ["count"], " time"],
-        "other": ["Tried to search Notion pages ", ["count"], " times"]
+        "other": ["尝试搜索 Notion 页面 ", ["count"], " 次"]
       }
     ]
   ],
@@ -3447,10 +3409,10 @@
       "count",
       "plural",
       {
-        "=1": "A subagent is still working. Keep it running and it reports back when done, or stop it too.",
+        "=1": "一个子智能体仍在工作。你可以让它继续运行，完成后它会汇报结果，也可以一并停止。",
         "other": [
           ["count"],
-          " subagents are still working. Keep them running and they report back when done, or stop them too."
+          " 个子智能体仍在工作。你可以让它们继续运行，完成后它们会汇报结果，也可以一并停止。"
         ]
       }
     ]
@@ -3687,8 +3649,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " option"],
-        "other": [["count"], " options"]
+        "other": [["count"], " 个选项"]
       }
     ]
   ],
@@ -3697,8 +3658,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " row"],
-        "other": [["count"], " rows"]
+        "other": [["count"], " 行"]
       }
     ]
   ],
@@ -3707,8 +3667,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " entry in the questionnaire"],
-        "other": [["count"], " entries in the questionnaire"]
+        "other": ["问卷中有 ", ["count"], " 个条目"]
       }
     ]
   ],
@@ -3731,8 +3690,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " PR"],
-        "other": [["count"], " PRs"]
+        "other": [["count"], " 个 PR"]
       }
     ]
   ],
@@ -3751,8 +3709,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
+        "other": [["count"], " 个会话"]
       }
     ]
   ],
@@ -3761,8 +3718,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " archived thread"],
-        "other": [["count"], " archived threads"]
+        "other": [["count"], " 个已归档会话"]
       }
     ]
   ],
@@ -3779,8 +3735,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " file changed"],
-        "other": [["count"], " files changed"]
+        "other": ["更改了 ", ["count"], " 个文件"]
       }
     ]
   ],
@@ -3799,8 +3754,7 @@
       "count",
       "plural",
       {
-        "one": ["Removed ", ["count"], " passage"],
-        "other": ["Removed ", ["count"], " passages"]
+        "other": ["已移除 ", ["count"], " 段内容"]
       }
     ]
   ],
@@ -3809,8 +3763,7 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " passage"],
-        "other": ["Updated ", ["count"], " passages"]
+        "other": ["已更新 ", ["count"], " 段内容"]
       }
     ]
   ],
@@ -3822,8 +3775,7 @@
       "count",
       "plural",
       {
-        "one": ["Created ", ["count"], " page"],
-        "other": ["Created ", ["count"], " pages"]
+        "other": ["已创建 ", ["count"], " 个页面"]
       }
     ]
   ],
@@ -3838,8 +3790,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " attendee"],
-        "other": [["count"], " attendees"]
+        "other": [["count"], " 位参与者"]
       }
     ]
   ],
@@ -3878,8 +3829,7 @@
       "count",
       "plural",
       {
-        "one": ["First ", ["count"], " lines"],
-        "other": ["First ", ["count"], " lines"]
+        "other": ["前 ", ["count"], " 行"]
       }
     ]
   ],
@@ -5561,8 +5511,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " draft"],
-        "other": [["count"], " drafts"]
+        "other": [["count"], " 个草稿"]
       }
     ]
   ],
@@ -5577,8 +5526,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " pending request"],
-        "other": [["count"], " pending requests"]
+        "other": [["count"], " 个待处理请求"]
       }
     ]
   ],
@@ -5653,8 +5601,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " console message"],
-        "other": [["count"], " console messages"]
+        "other": [["count"], " 条控制台消息"]
       }
     ]
   ],
@@ -5709,8 +5656,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " tab"],
-        "other": [["count"], " tabs"]
+        "other": [["count"], " 个标签页"]
       }
     ]
   ],
@@ -5723,8 +5669,7 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " attachment"],
-        "other": ["Sent ", ["count"], " attachments"]
+        "other": ["已发送 ", ["count"], " 个附件"]
       }
     ]
   ],
@@ -6540,8 +6485,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " message omitted"],
-        "other": [["count"], " messages omitted"]
+        "other": ["已省略 ", ["count"], " 条消息"]
       }
     ]
   ],
@@ -7401,8 +7345,7 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " earlier imported thread."],
-        "other": ["Updated ", ["count"], " earlier imported threads."]
+        "other": ["已更新 ", ["count"], " 个之前导入的会话。"]
       }
     ]
   ],
@@ -7411,8 +7354,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " archived thread is settled."],
-        "other": [["count"], " archived threads are settled."]
+        "other": [["count"], " 个已归档会话已完结。"]
       }
     ]
   ],
@@ -7421,8 +7363,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " workspace could not be imported."],
-        "other": [["count"], " workspaces could not be imported."]
+        "other": [["count"], " 个工作区无法导入。"]
       }
     ]
   ],
@@ -7431,8 +7372,7 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " imported thread"],
-        "other": ["Updated ", ["count"], " imported threads"]
+        "other": ["已更新 ", ["count"], " 个导入的会话"]
       }
     ]
   ],
@@ -7442,8 +7382,7 @@
       "count",
       "plural",
       {
-        "one": ["Stopped after importing ", ["count"], " thread"],
-        "other": ["Stopped after importing ", ["count"], " threads"]
+        "other": ["已在导入 ", ["count"], " 个会话后停止"]
       }
     ]
   ],
@@ -7466,8 +7405,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " prompt"],
-        "other": [["count"], " prompts"]
+        "other": [["count"], " 条提示"]
       }
     ]
   ],
@@ -7493,8 +7431,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " msgs"],
-        "other": [["count"], " msgs"]
+        "other": [["count"], " 条消息"]
       }
     ]
   ],
@@ -8681,8 +8618,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " earlier turn not included"],
-        "other": [["count"], " earlier turns not included"]
+        "other": ["未包含之前的 ", ["count"], " 个轮次"]
       }
     ]
   ],
@@ -8700,8 +8636,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " uncommitted file"],
-        "other": [["count"], " uncommitted files"]
+        "other": [["count"], " 个未提交的文件"]
       }
     ]
   ],
@@ -9976,8 +9911,8 @@
       "count",
       "plural",
       {
-        "=1": "Show tab",
-        "other": ["Show ", ["count"], " tabs"]
+        "=1": "显示标签页",
+        "other": ["显示 ", ["count"], " 个标签页"]
       }
     ]
   ],
@@ -11185,13 +11120,13 @@
       "count",
       "plural",
       {
-        "=0": ["“", ["title"], "” is already working on it. Open it, or start a second thread?"],
+        "=0": ["“", ["title"], "”已在处理此项。要打开它，还是开始第二个会话？"],
         "other": [
           "“",
           ["title"],
-          "” and ",
+          "”和另外 ",
           ["count"],
-          " more are already working on it. Open it, or start a second thread?"
+          " 个会话已在处理此项。要打开它，还是开始第二个会话？"
         ]
       }
     ]
@@ -11610,8 +11545,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " image"],
-        "other": [["count"], " images"]
+        "other": [["count"], " 张图片"]
       }
     ]
   ],
@@ -11803,8 +11737,7 @@
       "count",
       "plural",
       {
-        "one": ["Latest · after ", ["count"], " more turn"],
-        "other": ["Latest · after ", ["count"], " more turns"]
+        "other": ["最新 · 又过了 ", ["count"], " 个轮次后"]
       }
     ]
   ],
@@ -12045,8 +11978,7 @@
       "count",
       "plural",
       {
-        "one": ["“", ["query"], "” · ", ["count"], " match"],
-        "other": ["“", ["query"], "” · ", ["count"], " matches"]
+        "other": ["“", ["query"], "” · ", ["count"], " 个匹配"]
       }
     ]
   ],
@@ -12294,8 +12226,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " result"],
-        "other": [["count"], " results"]
+        "other": [["count"], " 个结果"]
       }
     ]
   ],
@@ -13348,8 +13279,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " earlier step"],
-        "other": [["count"], " earlier steps"]
+        "other": ["之前的 ", ["count"], " 个步骤"]
       }
     ]
   ],
@@ -13420,8 +13350,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " finding, resolved"],
-        "other": [["count"], " findings, all resolved"]
+        "other": [["count"], " 个问题，均已解决"]
       }
     ]
   ],
@@ -13430,8 +13359,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " open finding"],
-        "other": [["count"], " open findings"]
+        "other": [["count"], " 个未解决问题"]
       }
     ]
   ],
@@ -13457,8 +13385,7 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " rules file"],
-        "other": ["Read ", ["count"], " rules files"]
+        "other": ["已读取 ", ["count"], " 个规则文件"]
       }
     ]
   ],
@@ -15636,8 +15563,7 @@
       "count",
       "plural",
       {
-        "one": ["Counts cover the ", ["count"], " loaded pull request"],
-        "other": ["Counts cover the ", ["count"], " loaded pull requests"]
+        "other": ["计数涵盖已加载的 ", ["count"], " 个 PR"]
       }
     ]
   ],
@@ -15648,9 +15574,9 @@
       "checks",
       "select",
       {
-        "failing": "Checks failing",
-        "other": ["Checks ", ["checks"]],
-        "passing": "Checks passing"
+        "failing": "检查失败",
+        "other": ["检查 ", ["checks"]],
+        "passing": "检查通过"
       }
     ]
   ],
@@ -17676,8 +17602,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " unpushed commit"],
-        "other": [["count"], " unpushed commits"]
+        "other": [["count"], " 个未推送的提交"]
       }
     ]
   ],
@@ -17686,8 +17611,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " changed file"],
-        "other": [["count"], " changed files"]
+        "other": [["count"], " 个已更改的文件"]
       }
     ]
   ],
@@ -18026,8 +17950,7 @@
       "count",
       "plural",
       {
-        "one": "The bot can read 1 server.",
-        "other": ["The bot can read ", ["count"], " servers."]
+        "other": ["机器人可以读取 ", ["count"], " 个服务器。"]
       }
     ]
   ],
@@ -21498,12 +21421,7 @@
       "count",
       "plural",
       {
-        "one": ["Found ", ["count"], " ignored directory that shows up in more than one project."],
-        "other": [
-          "Found ",
-          ["count"],
-          " ignored directories that show up in more than one project."
-        ]
+        "other": ["发现 ", ["count"], " 个在多个项目中出现的被忽略目录。"]
       }
     ]
   ],
@@ -22329,26 +22247,24 @@
       "count",
       "plural",
       {
-        "one": ["Removed ", ["count"], " worktree."],
-        "other": ["Removed ", ["count"], " worktrees."]
+        "other": ["已移除 ", ["count"], " 个工作树。"]
       }
     ]
   ],
   "fe3f2613d7541a51": ["保留了 ", ["count"], " 个：", ["reasons"], "。"],
   "e4b7a74c4a832312": "无法加载工作树。请刷新重试。",
   "e69c0ccf97baae1a": [
-    "Remove ",
+    "要从 ",
+    ["name"],
+    " 移除 ",
     [
       "count",
       "plural",
       {
-        "one": [["count"], " worktree"],
-        "other": [["count"], " worktrees"]
+        "other": [["count"], " 个工作树"]
       }
     ],
-    " from ",
-    ["name"],
-    "? Branches and thread history are kept. Clean checkouts can be recreated when threads resume. Running work and local changes are always protected."
+    "吗？分支和会话历史会保留。无改动的检出可在会话恢复时重新创建。正在运行的工作和本地更改始终受到保护。"
   ],
   "9758b40ca083d035": "无法移除其余工作树。",
   "334bedce4852d6e0": "无法移除工作树。",
@@ -22364,8 +22280,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " worktree"],
-        "other": [["count"], " worktrees"]
+        "other": [["count"], " 个工作树"]
       }
     ]
   ],
@@ -22374,23 +22289,20 @@
       "count",
       "plural",
       {
-        "one": [["count"], " worktree"],
-        "other": [["count"], " worktrees"]
+        "other": [["count"], " 个工作树"]
       }
     ],
-    " · ",
-    ["size"],
-    " across ",
+    " · 已测量的 ",
     ["measured"],
-    " measured"
+    " 个共 ",
+    ["size"]
   ],
   "e1469758e4092208": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " worktree"],
-        "other": [["count"], " worktrees"]
+        "other": [["count"], " 个工作树"]
       }
     ],
     " · ",
@@ -22966,8 +22878,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " organisation"],
-        "other": [["count"], " organisations"]
+        "other": [["count"], " 个组织"]
       }
     ]
   ],
@@ -22976,8 +22887,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " organisation excluded"],
-        "other": [["count"], " organisations excluded"]
+        "other": ["已排除 ", ["count"], " 个组织"]
       }
     ]
   ],
@@ -22986,8 +22896,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " project excluded"],
-        "other": [["count"], " projects excluded"]
+        "other": ["已排除 ", ["count"], " 个项目"]
       }
     ]
   ],
@@ -23096,7 +23005,7 @@
       "count",
       "plural",
       {
-        "other": [["count"], " more tabs"]
+        "other": ["另外 ", ["count"], " 个标签页"]
       }
     ]
   ],
@@ -23642,27 +23551,27 @@
   "24b652dda26e8062": "该重置额度已被使用。",
   "a99a5c8c449b27f1": ["已存 ", ["count"], " 个 · ", ["duration"], " 后过期"],
   "533ab295cb372e63": [
+    "已存 ",
     [
       "count",
       "plural",
       {
-        "one": [["count"], " reset credit"],
-        "other": [["count"], " reset credits"]
+        "other": [["count"], " 个重置额度"]
       }
     ],
-    " banked · next expires in ",
-    ["duration"]
+    " · 下一个 ",
+    ["duration"],
+    " 后过期"
   ],
   "51fdcd157ca62b76": [
+    "已存 ",
     [
       "count",
       "plural",
       {
-        "one": [["count"], " reset credit"],
-        "other": [["count"], " reset credits"]
+        "other": [["count"], " 个重置额度"]
       }
-    ],
-    " banked"
+    ]
   ],
   "db30cb90467b0d08": [["label"], "：剩余 ", ["remaining"], "%，", ["resetsIn"]],
   "2e9a6585b67178ab": [["label"], "：剩余 ", ["remaining"], "%"],
@@ -23829,8 +23738,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " billing day returned"],
-        "other": [["count"], " billing days returned"]
+        "other": ["返回了 ", ["count"], " 个计费日"]
       }
     ]
   ],

@@ -16746,9 +16746,9 @@
       "checks",
       "select",
       {
-        "failing": "Checks failing",
+        "failing": "Checks en échec",
         "other": ["Checks ", ["checks"]],
-        "passing": "Checks passing"
+        "passing": "Checks réussis"
       }
     ]
   ],

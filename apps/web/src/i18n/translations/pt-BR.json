@@ -16724,9 +16724,9 @@
       "checks",
       "select",
       {
-        "failing": "Checks failing",
+        "failing": "Checks falhando",
         "other": ["Checks ", ["checks"]],
-        "passing": "Checks passing"
+        "passing": "Checks passando"
       }
     ]
   ],

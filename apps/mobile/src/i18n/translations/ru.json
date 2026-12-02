@@ -2318,8 +2318,10 @@
       "count",
       "plural",
       {
-        "one": ["Moved ", ["count"], " thread"],
-        "other": ["Moved ", ["count"], " threads"]
+        "few": ["Перемещено ", ["count"], " треда"],
+        "many": ["Перемещено ", ["count"], " тредов"],
+        "one": ["Перемещён ", ["count"], " тред"],
+        "other": ["Перемещено ", ["count"], " треда"]
       }
     ]
   ],
@@ -2328,8 +2330,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to move ", ["count"], " thread"],
-        "other": ["Tried to move ", ["count"], " threads"]
+        "few": ["Попытка переместить ", ["count"], " треда"],
+        "many": ["Попытка переместить ", ["count"], " тредов"],
+        "one": ["Попытка переместить ", ["count"], " тред"],
+        "other": ["Попытка переместить ", ["count"], " треда"]
       }
     ]
   ],
@@ -2338,8 +2342,10 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " thread"],
-        "other": ["Deleted ", ["count"], " threads"]
+        "few": ["Удалено ", ["count"], " треда"],
+        "many": ["Удалено ", ["count"], " тредов"],
+        "one": ["Удалён ", ["count"], " тред"],
+        "other": ["Удалено ", ["count"], " треда"]
       }
     ]
   ],
@@ -2348,8 +2354,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " thread"],
-        "other": ["Tried to delete ", ["count"], " threads"]
+        "few": ["Попытка удалить ", ["count"], " треда"],
+        "many": ["Попытка удалить ", ["count"], " тредов"],
+        "one": ["Попытка удалить ", ["count"], " тред"],
+        "other": ["Попытка удалить ", ["count"], " треда"]
       }
     ]
   ],
@@ -2358,8 +2366,10 @@
       "count",
       "plural",
       {
-        "one": ["Listed message drafts ", ["count"], " time"],
-        "other": ["Listed message drafts ", ["count"], " times"]
+        "few": ["Черновики сообщений запрошены ", ["count"], " раза"],
+        "many": ["Черновики сообщений запрошены ", ["count"], " раз"],
+        "one": ["Черновики сообщений запрошены ", ["count"], " раз"],
+        "other": ["Черновики сообщений запрошены ", ["count"], " раза"]
       }
     ]
   ],
@@ -2368,8 +2378,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to list message drafts ", ["count"], " time"],
-        "other": ["Tried to list message drafts ", ["count"], " times"]
+        "few": ["Попытка получить черновики сообщений ", ["count"], " раза"],
+        "many": ["Попытка получить черновики сообщений ", ["count"], " раз"],
+        "one": ["Попытка получить черновики сообщений ", ["count"], " раз"],
+        "other": ["Попытка получить черновики сообщений ", ["count"], " раза"]
       }
     ]
   ],
@@ -2378,8 +2390,10 @@
       "count",
       "plural",
       {
-        "one": ["Saved ", ["count"], " message draft"],
-        "other": ["Saved ", ["count"], " message drafts"]
+        "few": ["Сохранено ", ["count"], " черновика сообщений"],
+        "many": ["Сохранено ", ["count"], " черновиков сообщений"],
+        "one": ["Сохранён ", ["count"], " черновик сообщения"],
+        "other": ["Сохранено ", ["count"], " черновика сообщений"]
       }
     ]
   ],
@@ -2388,8 +2402,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to save ", ["count"], " message draft"],
-        "other": ["Tried to save ", ["count"], " message drafts"]
+        "few": ["Попытка сохранить ", ["count"], " черновика сообщений"],
+        "many": ["Попытка сохранить ", ["count"], " черновиков сообщений"],
+        "one": ["Попытка сохранить ", ["count"], " черновик сообщения"],
+        "other": ["Попытка сохранить ", ["count"], " черновика сообщений"]
       }
     ]
   ],
@@ -2398,8 +2414,10 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " message draft"],
-        "other": ["Sent ", ["count"], " message drafts"]
+        "few": ["Отправлено ", ["count"], " черновика сообщений"],
+        "many": ["Отправлено ", ["count"], " черновиков сообщений"],
+        "one": ["Отправлен ", ["count"], " черновик сообщения"],
+        "other": ["Отправлено ", ["count"], " черновика сообщений"]
       }
     ]
   ],
@@ -2408,8 +2426,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to send ", ["count"], " message draft"],
-        "other": ["Tried to send ", ["count"], " message drafts"]
+        "few": ["Попытка отправить ", ["count"], " черновика сообщений"],
+        "many": ["Попытка отправить ", ["count"], " черновиков сообщений"],
+        "one": ["Попытка отправить ", ["count"], " черновик сообщения"],
+        "other": ["Попытка отправить ", ["count"], " черновика сообщений"]
       }
     ]
   ],
@@ -2418,8 +2438,10 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " message draft"],
-        "other": ["Deleted ", ["count"], " message drafts"]
+        "few": ["Удалено ", ["count"], " черновика сообщений"],
+        "many": ["Удалено ", ["count"], " черновиков сообщений"],
+        "one": ["Удалён ", ["count"], " черновик сообщения"],
+        "other": ["Удалено ", ["count"], " черновика сообщений"]
       }
     ]
   ],
@@ -2428,8 +2450,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " message draft"],
-        "other": ["Tried to delete ", ["count"], " message drafts"]
+        "few": ["Попытка удалить ", ["count"], " черновика сообщений"],
+        "many": ["Попытка удалить ", ["count"], " черновиков сообщений"],
+        "one": ["Попытка удалить ", ["count"], " черновик сообщения"],
+        "other": ["Попытка удалить ", ["count"], " черновика сообщений"]
       }
     ]
   ],
@@ -2438,8 +2462,10 @@
       "count",
       "plural",
       {
-        "one": ["Answered ", ["count"], " approval request"],
-        "other": ["Answered ", ["count"], " approval requests"]
+        "few": ["Отвечено на ", ["count"], " запроса подтверждения"],
+        "many": ["Отвечено на ", ["count"], " запросов подтверждения"],
+        "one": ["Отвечено на ", ["count"], " запрос подтверждения"],
+        "other": ["Отвечено на ", ["count"], " запроса подтверждения"]
       }
     ]
   ],
@@ -2448,8 +2474,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to answer ", ["count"], " approval request"],
-        "other": ["Tried to answer ", ["count"], " approval requests"]
+        "few": ["Попытка ответить на ", ["count"], " запроса подтверждения"],
+        "many": ["Попытка ответить на ", ["count"], " запросов подтверждения"],
+        "one": ["Попытка ответить на ", ["count"], " запрос подтверждения"],
+        "other": ["Попытка ответить на ", ["count"], " запроса подтверждения"]
       }
     ]
   ],
@@ -2864,8 +2892,10 @@
       "count",
       "plural",
       {
-        "one": ["Linked ", ["count"], " item"],
-        "other": ["Linked ", ["count"], " items"]
+        "few": ["Привязано ", ["count"], " элемента"],
+        "many": ["Привязано ", ["count"], " элементов"],
+        "one": ["Привязан ", ["count"], " элемент"],
+        "other": ["Привязано ", ["count"], " элемента"]
       }
     ]
   ],
@@ -2874,8 +2904,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to link ", ["count"], " item"],
-        "other": ["Tried to link ", ["count"], " items"]
+        "few": ["Попытка привязать ", ["count"], " элемента"],
+        "many": ["Попытка привязать ", ["count"], " элементов"],
+        "one": ["Попытка привязать ", ["count"], " элемент"],
+        "other": ["Попытка привязать ", ["count"], " элемента"]
       }
     ]
   ],
@@ -2884,8 +2916,10 @@
       "count",
       "plural",
       {
-        "one": ["Unlinked ", ["count"], " item"],
-        "other": ["Unlinked ", ["count"], " items"]
+        "few": ["Отвязано ", ["count"], " элемента"],
+        "many": ["Отвязано ", ["count"], " элементов"],
+        "one": ["Отвязан ", ["count"], " элемент"],
+        "other": ["Отвязано ", ["count"], " элемента"]
       }
     ]
   ],
@@ -2894,8 +2928,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to unlink ", ["count"], " item"],
-        "other": ["Tried to unlink ", ["count"], " items"]
+        "few": ["Попытка отвязать ", ["count"], " элемента"],
+        "many": ["Попытка отвязать ", ["count"], " элементов"],
+        "one": ["Попытка отвязать ", ["count"], " элемент"],
+        "other": ["Попытка отвязать ", ["count"], " элемента"]
       }
     ]
   ],
@@ -2904,8 +2940,10 @@
       "count",
       "plural",
       {
-        "one": ["Watching ", ["count"], " linked item"],
-        "other": ["Watching ", ["count"], " linked items"]
+        "few": ["Отслеживается ", ["count"], " связанных элемента"],
+        "many": ["Отслеживается ", ["count"], " связанных элементов"],
+        "one": ["Отслеживается ", ["count"], " связанный элемент"],
+        "other": ["Отслеживается ", ["count"], " связанных элемента"]
       }
     ]
   ],
@@ -2914,8 +2952,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to watch ", ["count"], " linked item"],
-        "other": ["Tried to watch ", ["count"], " linked items"]
+        "few": ["Попытка отслеживать ", ["count"], " связанных элемента"],
+        "many": ["Попытка отслеживать ", ["count"], " связанных элементов"],
+        "one": ["Попытка отслеживать ", ["count"], " связанный элемент"],
+        "other": ["Попытка отслеживать ", ["count"], " связанных элемента"]
       }
     ]
   ],
@@ -2924,8 +2964,10 @@
       "count",
       "plural",
       {
-        "one": ["Stopped watching ", ["count"], " linked item"],
-        "other": ["Stopped watching ", ["count"], " linked items"]
+        "few": ["Прекращено отслеживание ", ["count"], " связанных элементов"],
+        "many": ["Прекращено отслеживание ", ["count"], " связанных элементов"],
+        "one": ["Прекращено отслеживание ", ["count"], " связанного элемента"],
+        "other": ["Прекращено отслеживание ", ["count"], " связанного элемента"]
       }
     ]
   ],
@@ -2934,8 +2976,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to stop watching ", ["count"], " linked item"],
-        "other": ["Tried to stop watching ", ["count"], " linked items"]
+        "few": ["Попытка прекратить отслеживание ", ["count"], " связанных элементов"],
+        "many": ["Попытка прекратить отслеживание ", ["count"], " связанных элементов"],
+        "one": ["Попытка прекратить отслеживание ", ["count"], " связанного элемента"],
+        "other": ["Попытка прекратить отслеживание ", ["count"], " связанного элемента"]
       }
     ]
   ],
@@ -2946,8 +2990,10 @@
       "count",
       "plural",
       {
-        "one": ["Checked linked items ", ["count"], " time"],
-        "other": ["Checked linked items ", ["count"], " times"]
+        "few": ["Связанные элементы проверены ", ["count"], " раза"],
+        "many": ["Связанные элементы проверены ", ["count"], " раз"],
+        "one": ["Связанные элементы проверены ", ["count"], " раз"],
+        "other": ["Связанные элементы проверены ", ["count"], " раза"]
       }
     ]
   ],
@@ -2956,8 +3002,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check linked items ", ["count"], " time"],
-        "other": ["Tried to check linked items ", ["count"], " times"]
+        "few": ["Попытка проверить связанные элементы ", ["count"], " раза"],
+        "many": ["Попытка проверить связанные элементы ", ["count"], " раз"],
+        "one": ["Попытка проверить связанные элементы ", ["count"], " раз"],
+        "other": ["Попытка проверить связанные элементы ", ["count"], " раза"]
       }
     ]
   ],
@@ -2966,8 +3014,10 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " Linear issue"],
-        "other": ["Read ", ["count"], " Linear issues"]
+        "few": ["Прочитано ", ["count"], " issue Linear"],
+        "many": ["Прочитано ", ["count"], " issue Linear"],
+        "one": ["Прочитан ", ["count"], " issue Linear"],
+        "other": ["Прочитано ", ["count"], " issue Linear"]
       }
     ]
   ],
@@ -2976,8 +3026,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " Linear issue"],
-        "other": ["Tried to read ", ["count"], " Linear issues"]
+        "few": ["Попытка прочитать ", ["count"], " issue Linear"],
+        "many": ["Попытка прочитать ", ["count"], " issue Linear"],
+        "one": ["Попытка прочитать ", ["count"], " issue Linear"],
+        "other": ["Попытка прочитать ", ["count"], " issue Linear"]
       }
     ]
   ],
@@ -2986,8 +3038,10 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " link"],
-        "other": ["Read ", ["count"], " links"]
+        "few": ["Прочитано ", ["count"], " ссылки"],
+        "many": ["Прочитано ", ["count"], " ссылок"],
+        "one": ["Прочитана ", ["count"], " ссылка"],
+        "other": ["Прочитано ", ["count"], " ссылки"]
       }
     ]
   ],
@@ -2996,8 +3050,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " link"],
-        "other": ["Tried to read ", ["count"], " links"]
+        "few": ["Попытка прочитать ", ["count"], " ссылки"],
+        "many": ["Попытка прочитать ", ["count"], " ссылок"],
+        "one": ["Попытка прочитать ", ["count"], " ссылку"],
+        "other": ["Попытка прочитать ", ["count"], " ссылки"]
       }
     ]
   ],
@@ -3008,8 +3064,10 @@
       "count",
       "plural",
       {
-        "one": ["Searched Linear issues ", ["count"], " time"],
-        "other": ["Searched Linear issues ", ["count"], " times"]
+        "few": ["Поиск по issue Linear выполнен ", ["count"], " раза"],
+        "many": ["Поиск по issue Linear выполнен ", ["count"], " раз"],
+        "one": ["Поиск по issue Linear выполнен ", ["count"], " раз"],
+        "other": ["Поиск по issue Linear выполнен ", ["count"], " раза"]
       }
     ]
   ],
@@ -3018,8 +3076,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Linear issues ", ["count"], " time"],
-        "other": ["Tried to search Linear issues ", ["count"], " times"]
+        "few": ["Попытка поиска по issue Linear ", ["count"], " раза"],
+        "many": ["Попытка поиска по issue Linear ", ["count"], " раз"],
+        "one": ["Попытка поиска по issue Linear ", ["count"], " раз"],
+        "other": ["Попытка поиска по issue Linear ", ["count"], " раза"]
       }
     ]
   ],
@@ -3030,8 +3090,10 @@
       "count",
       "plural",
       {
-        "one": ["Searched Slack ", ["count"], " time"],
-        "other": ["Searched Slack ", ["count"], " times"]
+        "few": ["Поиск в Slack выполнен ", ["count"], " раза"],
+        "many": ["Поиск в Slack выполнен ", ["count"], " раз"],
+        "one": ["Поиск в Slack выполнен ", ["count"], " раз"],
+        "other": ["Поиск в Slack выполнен ", ["count"], " раза"]
       }
     ]
   ],
@@ -3040,8 +3102,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Slack ", ["count"], " time"],
-        "other": ["Tried to search Slack ", ["count"], " times"]
+        "few": ["Попытка поиска в Slack ", ["count"], " раза"],
+        "many": ["Попытка поиска в Slack ", ["count"], " раз"],
+        "one": ["Попытка поиска в Slack ", ["count"], " раз"],
+        "other": ["Попытка поиска в Slack ", ["count"], " раза"]
       }
     ]
   ],
@@ -3052,8 +3116,10 @@
       "count",
       "plural",
       {
-        "one": ["Checked Devin Reviews ", ["count"], " time"],
-        "other": ["Checked Devin Reviews ", ["count"], " times"]
+        "few": ["Devin Reviews проверены ", ["count"], " раза"],
+        "many": ["Devin Reviews проверены ", ["count"], " раз"],
+        "one": ["Devin Reviews проверены ", ["count"], " раз"],
+        "other": ["Devin Reviews проверены ", ["count"], " раза"]
       }
     ]
   ],
@@ -3062,8 +3128,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check Devin Reviews ", ["count"], " time"],
-        "other": ["Tried to check Devin Reviews ", ["count"], " times"]
+        "few": ["Попытка проверить Devin Reviews: ", ["count"], " раза"],
+        "many": ["Попытка проверить Devin Reviews: ", ["count"], " раз"],
+        "one": ["Попытка проверить Devin Reviews: ", ["count"], " раз"],
+        "other": ["Попытка проверить Devin Reviews: ", ["count"], " раза"]
       }
     ]
   ],
@@ -3072,8 +3140,10 @@
       "count",
       "plural",
       {
-        "one": ["Started ", ["count"], " Devin Review"],
-        "other": ["Started ", ["count"], " Devin Reviews"]
+        "few": ["Запущено ", ["count"], " ревью Devin"],
+        "many": ["Запущено ", ["count"], " ревью Devin"],
+        "one": ["Запущено ", ["count"], " ревью Devin"],
+        "other": ["Запущено ", ["count"], " ревью Devin"]
       }
     ]
   ],
@@ -3082,8 +3152,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to start ", ["count"], " Devin Review"],
-        "other": ["Tried to start ", ["count"], " Devin Reviews"]
+        "few": ["Попытка запустить ", ["count"], " ревью Devin"],
+        "many": ["Попытка запустить ", ["count"], " ревью Devin"],
+        "one": ["Попытка запустить ", ["count"], " ревью Devin"],
+        "other": ["Попытка запустить ", ["count"], " ревью Devin"]
       }
     ]
   ],
@@ -3094,8 +3166,10 @@
       "count",
       "plural",
       {
-        "one": ["Searched Notion pages ", ["count"], " time"],
-        "other": ["Searched Notion pages ", ["count"], " times"]
+        "few": ["Поиск по страницам Notion выполнен ", ["count"], " раза"],
+        "many": ["Поиск по страницам Notion выполнен ", ["count"], " раз"],
+        "one": ["Поиск по страницам Notion выполнен ", ["count"], " раз"],
+        "other": ["Поиск по страницам Notion выполнен ", ["count"], " раза"]
       }
     ]
   ],
@@ -3104,8 +3178,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Notion pages ", ["count"], " time"],
-        "other": ["Tried to search Notion pages ", ["count"], " times"]
+        "few": ["Попытка поиска по страницам Notion ", ["count"], " раза"],
+        "many": ["Попытка поиска по страницам Notion ", ["count"], " раз"],
+        "one": ["Попытка поиска по страницам Notion ", ["count"], " раз"],
+        "other": ["Попытка поиска по страницам Notion ", ["count"], " раза"]
       }
     ]
   ],
@@ -4528,10 +4604,22 @@
       "count",
       "plural",
       {
-        "=1": "A subagent is still working. Keep it running and it reports back when done, or stop it too.",
+        "=1": "Субагент ещё работает. Оставьте его работать — он отчитается по завершении, — или остановите и его.",
+        "few": [
+          ["count"],
+          " субагента ещё работают. Оставьте их работать — они отчитаются по завершении, — или остановите и их."
+        ],
+        "many": [
+          ["count"],
+          " субагентов ещё работают. Оставьте их работать — они отчитаются по завершении, — или остановите и их."
+        ],
+        "one": [
+          ["count"],
+          " субагент ещё работает. Оставьте их работать — они отчитаются по завершении, — или остановите и их."
+        ],
         "other": [
           ["count"],
-          " subagents are still working. Keep them running and they report back when done, or stop them too."
+          " субагента ещё работают. Оставьте их работать — они отчитаются по завершении, — или остановите и их."
         ]
       }
     ]
@@ -4816,8 +4904,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " option"],
-        "other": [["count"], " options"]
+        "few": [["count"], " варианта"],
+        "many": [["count"], " вариантов"],
+        "one": [["count"], " вариант"],
+        "other": [["count"], " варианта"]
       }
     ]
   ],
@@ -4826,8 +4916,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " row"],
-        "other": [["count"], " rows"]
+        "few": [["count"], " строки"],
+        "many": [["count"], " строк"],
+        "one": [["count"], " строка"],
+        "other": [["count"], " строки"]
       }
     ]
   ],
@@ -4836,8 +4928,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " entry in the questionnaire"],
-        "other": [["count"], " entries in the questionnaire"]
+        "few": [["count"], " записи в анкете"],
+        "many": [["count"], " записей в анкете"],
+        "one": [["count"], " запись в анкете"],
+        "other": [["count"], " записи в анкете"]
       }
     ]
   ],
@@ -4860,8 +4954,10 @@
       "count",
       "plural",
       {
+        "few": [["count"], " PR"],
+        "many": [["count"], " PR"],
         "one": [["count"], " PR"],
-        "other": [["count"], " PRs"]
+        "other": [["count"], " PR"]
       }
     ]
   ],
@@ -4871,8 +4967,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " project"],
-        "other": [["count"], " projects"]
+        "few": [["count"], " проекта"],
+        "many": [["count"], " проектов"],
+        "one": [["count"], " проект"],
+        "other": [["count"], " проекта"]
       }
     ]
   ],
@@ -4881,8 +4979,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
+        "few": [["count"], " треда"],
+        "many": [["count"], " тредов"],
+        "one": [["count"], " тред"],
+        "other": [["count"], " треда"]
       }
     ]
   ],
@@ -4891,8 +4991,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " archived thread"],
-        "other": [["count"], " archived threads"]
+        "few": [["count"], " архивных треда"],
+        "many": [["count"], " архивных тредов"],
+        "one": [["count"], " архивный тред"],
+        "other": [["count"], " архивных треда"]
       }
     ]
   ],
@@ -4931,8 +5033,10 @@
       "count",
       "plural",
       {
-        "one": ["Removed ", ["count"], " passage"],
-        "other": ["Removed ", ["count"], " passages"]
+        "few": ["Удалено ", ["count"], " фрагмента"],
+        "many": ["Удалено ", ["count"], " фрагментов"],
+        "one": ["Удалён ", ["count"], " фрагмент"],
+        "other": ["Удалено ", ["count"], " фрагмента"]
       }
     ]
   ],
@@ -4941,8 +5045,10 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " passage"],
-        "other": ["Updated ", ["count"], " passages"]
+        "few": ["Обновлено ", ["count"], " фрагмента"],
+        "many": ["Обновлено ", ["count"], " фрагментов"],
+        "one": ["Обновлён ", ["count"], " фрагмент"],
+        "other": ["Обновлено ", ["count"], " фрагмента"]
       }
     ]
   ],
@@ -4954,8 +5060,10 @@
       "count",
       "plural",
       {
-        "one": ["Created ", ["count"], " page"],
-        "other": ["Created ", ["count"], " pages"]
+        "few": ["Создано ", ["count"], " страницы"],
+        "many": ["Создано ", ["count"], " страниц"],
+        "one": ["Создана ", ["count"], " страница"],
+        "other": ["Создано ", ["count"], " страницы"]
       }
     ]
   ],
@@ -4970,8 +5078,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " attendee"],
-        "other": [["count"], " attendees"]
+        "few": [["count"], " участника"],
+        "many": [["count"], " участников"],
+        "one": [["count"], " участник"],
+        "other": [["count"], " участника"]
       }
     ]
   ],
@@ -5010,8 +5120,10 @@
       "count",
       "plural",
       {
-        "one": ["First ", ["count"], " lines"],
-        "other": ["First ", ["count"], " lines"]
+        "few": ["Первые ", ["count"], " строки"],
+        "many": ["Первые ", ["count"], " строк"],
+        "one": ["Первая ", ["count"], " строка"],
+        "other": ["Первые ", ["count"], " строки"]
       }
     ]
   ],
@@ -6720,8 +6832,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " draft"],
-        "other": [["count"], " drafts"]
+        "few": [["count"], " черновика"],
+        "many": [["count"], " черновиков"],
+        "one": [["count"], " черновик"],
+        "other": [["count"], " черновика"]
       }
     ]
   ],
@@ -6736,8 +6850,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " pending request"],
-        "other": [["count"], " pending requests"]
+        "few": [["count"], " ожидающих запроса"],
+        "many": [["count"], " ожидающих запросов"],
+        "one": [["count"], " ожидающий запрос"],
+        "other": [["count"], " ожидающих запроса"]
       }
     ]
   ],
@@ -6812,8 +6928,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " console message"],
-        "other": [["count"], " console messages"]
+        "few": [["count"], " сообщения консоли"],
+        "many": [["count"], " сообщений консоли"],
+        "one": [["count"], " сообщение консоли"],
+        "other": [["count"], " сообщения консоли"]
       }
     ]
   ],
@@ -6868,8 +6986,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " tab"],
-        "other": [["count"], " tabs"]
+        "few": [["count"], " вкладки"],
+        "many": [["count"], " вкладок"],
+        "one": [["count"], " вкладка"],
+        "other": [["count"], " вкладки"]
       }
     ]
   ],
@@ -6882,8 +7002,10 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " attachment"],
-        "other": ["Sent ", ["count"], " attachments"]
+        "few": ["Отправлено ", ["count"], " вложения"],
+        "many": ["Отправлено ", ["count"], " вложений"],
+        "one": ["Отправлено ", ["count"], " вложение"],
+        "other": ["Отправлено ", ["count"], " вложения"]
       }
     ]
   ],
@@ -7354,8 +7476,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " earlier turn not included"],
-        "other": [["count"], " earlier turns not included"]
+        "few": [["count"], " более ранних хода не включены"],
+        "many": [["count"], " более ранних ходов не включены"],
+        "one": [["count"], " более ранний ход не включён"],
+        "other": [["count"], " более ранних хода не включены"]
       }
     ]
   ],
@@ -7628,11 +7752,14 @@
       "others",
       "plural",
       {
-        "=0": ["“", ["title"], "” is already working on it."],
-        "other": ["“", ["title"], "” and ", ["others"], " more are already working on it."]
+        "=0": ["«", ["title"], "» уже работает над этим."],
+        "few": ["«", ["title"], "» и ещё ", ["others"], " уже работают над этим."],
+        "many": ["«", ["title"], "» и ещё ", ["others"], " уже работают над этим."],
+        "one": ["«", ["title"], "» и ещё ", ["others"], " уже работают над этим."],
+        "other": ["«", ["title"], "» и ещё ", ["others"], " уже работают над этим."]
       }
     ],
-    " Open it, or start a second thread?"
+    " Открыть его или начать второй тред?"
   ],
   "744985ab3a0d1e4e": "Отмена",
   "84041b30b35338f4": "Начать новый тред",
@@ -9293,8 +9420,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " organisation"],
-        "other": [["count"], " organisations"]
+        "few": [["count"], " организации"],
+        "many": [["count"], " организаций"],
+        "one": [["count"], " организация"],
+        "other": [["count"], " организации"]
       }
     ]
   ],
@@ -14321,8 +14450,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " billing day returned · Source: ", ["source"]],
-        "other": [["count"], " billing days returned · Source: ", ["source"]]
+        "few": ["Получено ", ["count"], " расчётных дня · Источник: ", ["source"]],
+        "many": ["Получено ", ["count"], " расчётных дней · Источник: ", ["source"]],
+        "one": ["Получен ", ["count"], " расчётный день · Источник: ", ["source"]],
+        "other": ["Получено ", ["count"], " расчётного дня · Источник: ", ["source"]]
       }
     ]
   ],
@@ -14829,15 +14960,25 @@
       "count",
       "plural",
       {
-        "one": [
-          "Remove ",
+        "few": [
+          "Удалить ",
           ["count"],
-          " clean worktree from this machine? Branches and thread history are kept. Running work and local changes are protected."
+          " чистых рабочих дерева с этой машины? Ветки и история тредов сохранятся. Выполняющаяся работа и локальные изменения защищены."
+        ],
+        "many": [
+          "Удалить ",
+          ["count"],
+          " чистых рабочих деревьев с этой машины? Ветки и история тредов сохранятся. Выполняющаяся работа и локальные изменения защищены."
+        ],
+        "one": [
+          "Удалить ",
+          ["count"],
+          " чистое рабочее дерево с этой машины? Ветки и история тредов сохранятся. Выполняющаяся работа и локальные изменения защищены."
         ],
         "other": [
-          "Remove ",
+          "Удалить ",
           ["count"],
-          " clean worktrees from this machine? Branches and thread history are kept. Running work and local changes are protected."
+          " чистого рабочего дерева с этой машины? Ветки и история тредов сохранятся. Выполняющаяся работа и локальные изменения защищены."
         ]
       }
     ]

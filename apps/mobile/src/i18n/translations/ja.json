@@ -1790,8 +1790,7 @@
       "count",
       "plural",
       {
-        "one": ["Moved ", ["count"], " thread"],
-        "other": ["Moved ", ["count"], " threads"]
+        "other": [["count"], " 件のスレッドを移動しました"]
       }
     ]
   ],
@@ -1800,8 +1799,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to move ", ["count"], " thread"],
-        "other": ["Tried to move ", ["count"], " threads"]
+        "other": [["count"], " 件のスレッドを移動しようとしました"]
       }
     ]
   ],
@@ -1810,8 +1808,7 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " thread"],
-        "other": ["Deleted ", ["count"], " threads"]
+        "other": [["count"], " 件のスレッドを削除しました"]
       }
     ]
   ],
@@ -1820,8 +1817,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " thread"],
-        "other": ["Tried to delete ", ["count"], " threads"]
+        "other": [["count"], " 件のスレッドを削除しようとしました"]
       }
     ]
   ],
@@ -1830,8 +1826,7 @@
       "count",
       "plural",
       {
-        "one": ["Listed message drafts ", ["count"], " time"],
-        "other": ["Listed message drafts ", ["count"], " times"]
+        "other": ["メッセージの下書きを ", ["count"], " 回一覧表示しました"]
       }
     ]
   ],
@@ -1840,8 +1835,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to list message drafts ", ["count"], " time"],
-        "other": ["Tried to list message drafts ", ["count"], " times"]
+        "other": ["メッセージの下書きを ", ["count"], " 回一覧表示しようとしました"]
       }
     ]
   ],
@@ -1850,8 +1844,7 @@
       "count",
       "plural",
       {
-        "one": ["Saved ", ["count"], " message draft"],
-        "other": ["Saved ", ["count"], " message drafts"]
+        "other": [["count"], " 件のメッセージの下書きを保存しました"]
       }
     ]
   ],
@@ -1860,8 +1853,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to save ", ["count"], " message draft"],
-        "other": ["Tried to save ", ["count"], " message drafts"]
+        "other": [["count"], " 件のメッセージの下書きを保存しようとしました"]
       }
     ]
   ],
@@ -1870,8 +1862,7 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " message draft"],
-        "other": ["Sent ", ["count"], " message drafts"]
+        "other": [["count"], " 件のメッセージの下書きを送信しました"]
       }
     ]
   ],
@@ -1880,8 +1871,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to send ", ["count"], " message draft"],
-        "other": ["Tried to send ", ["count"], " message drafts"]
+        "other": [["count"], " 件のメッセージの下書きを送信しようとしました"]
       }
     ]
   ],
@@ -1890,8 +1880,7 @@
       "count",
       "plural",
       {
-        "one": ["Deleted ", ["count"], " message draft"],
-        "other": ["Deleted ", ["count"], " message drafts"]
+        "other": [["count"], " 件のメッセージの下書きを削除しました"]
       }
     ]
   ],
@@ -1900,8 +1889,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to delete ", ["count"], " message draft"],
-        "other": ["Tried to delete ", ["count"], " message drafts"]
+        "other": [["count"], " 件のメッセージの下書きを削除しようとしました"]
       }
     ]
   ],
@@ -1910,8 +1898,7 @@
       "count",
       "plural",
       {
-        "one": ["Answered ", ["count"], " approval request"],
-        "other": ["Answered ", ["count"], " approval requests"]
+        "other": [["count"], " 件の承認リクエストに回答しました"]
       }
     ]
   ],
@@ -1920,8 +1907,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to answer ", ["count"], " approval request"],
-        "other": ["Tried to answer ", ["count"], " approval requests"]
+        "other": [["count"], " 件の承認リクエストに回答しようとしました"]
       }
     ]
   ],
@@ -2106,8 +2092,7 @@
       "count",
       "plural",
       {
-        "one": ["Linked ", ["count"], " item"],
-        "other": ["Linked ", ["count"], " items"]
+        "other": [["count"], " 件の項目をリンクしました"]
       }
     ]
   ],
@@ -2116,8 +2101,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to link ", ["count"], " item"],
-        "other": ["Tried to link ", ["count"], " items"]
+        "other": [["count"], " 件の項目をリンクしようとしました"]
       }
     ]
   ],
@@ -2126,8 +2110,7 @@
       "count",
       "plural",
       {
-        "one": ["Unlinked ", ["count"], " item"],
-        "other": ["Unlinked ", ["count"], " items"]
+        "other": [["count"], " 件の項目のリンクを解除しました"]
       }
     ]
   ],
@@ -2136,8 +2119,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to unlink ", ["count"], " item"],
-        "other": ["Tried to unlink ", ["count"], " items"]
+        "other": [["count"], " 件の項目のリンクを解除しようとしました"]
       }
     ]
   ],
@@ -2146,8 +2128,7 @@
       "count",
       "plural",
       {
-        "one": ["Watching ", ["count"], " linked item"],
-        "other": ["Watching ", ["count"], " linked items"]
+        "other": [["count"], " 件のリンクされた項目を監視中"]
       }
     ]
   ],
@@ -2156,8 +2137,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to watch ", ["count"], " linked item"],
-        "other": ["Tried to watch ", ["count"], " linked items"]
+        "other": [["count"], " 件のリンクされた項目を監視しようとしました"]
       }
     ]
   ],
@@ -2166,8 +2146,7 @@
       "count",
       "plural",
       {
-        "one": ["Stopped watching ", ["count"], " linked item"],
-        "other": ["Stopped watching ", ["count"], " linked items"]
+        "other": [["count"], " 件のリンクされた項目の監視を停止しました"]
       }
     ]
   ],
@@ -2176,8 +2155,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to stop watching ", ["count"], " linked item"],
-        "other": ["Tried to stop watching ", ["count"], " linked items"]
+        "other": [["count"], " 件のリンクされた項目の監視を停止しようとしました"]
       }
     ]
   ],
@@ -2188,8 +2166,7 @@
       "count",
       "plural",
       {
-        "one": ["Checked linked items ", ["count"], " time"],
-        "other": ["Checked linked items ", ["count"], " times"]
+        "other": ["リンクされた項目を ", ["count"], " 回確認しました"]
       }
     ]
   ],
@@ -2198,8 +2175,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check linked items ", ["count"], " time"],
-        "other": ["Tried to check linked items ", ["count"], " times"]
+        "other": ["リンクされた項目を ", ["count"], " 回確認しようとしました"]
       }
     ]
   ],
@@ -2208,8 +2184,7 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " Linear issue"],
-        "other": ["Read ", ["count"], " Linear issues"]
+        "other": [["count"], " 件の Linear の Issue を読み取りました"]
       }
     ]
   ],
@@ -2218,8 +2193,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " Linear issue"],
-        "other": ["Tried to read ", ["count"], " Linear issues"]
+        "other": [["count"], " 件の Linear の Issue を読み取ろうとしました"]
       }
     ]
   ],
@@ -2228,8 +2202,7 @@
       "count",
       "plural",
       {
-        "one": ["Read ", ["count"], " link"],
-        "other": ["Read ", ["count"], " links"]
+        "other": [["count"], " 件のリンクを読み取りました"]
       }
     ]
   ],
@@ -2238,8 +2211,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to read ", ["count"], " link"],
-        "other": ["Tried to read ", ["count"], " links"]
+        "other": [["count"], " 件のリンクを読み取ろうとしました"]
       }
     ]
   ],
@@ -2250,8 +2222,7 @@
       "count",
       "plural",
       {
-        "one": ["Searched Linear issues ", ["count"], " time"],
-        "other": ["Searched Linear issues ", ["count"], " times"]
+        "other": ["Linear の Issue を ", ["count"], " 回検索しました"]
       }
     ]
   ],
@@ -2260,8 +2231,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Linear issues ", ["count"], " time"],
-        "other": ["Tried to search Linear issues ", ["count"], " times"]
+        "other": ["Linear の Issue を ", ["count"], " 回検索しようとしました"]
       }
     ]
   ],
@@ -2272,8 +2242,7 @@
       "count",
       "plural",
       {
-        "one": ["Searched Slack ", ["count"], " time"],
-        "other": ["Searched Slack ", ["count"], " times"]
+        "other": ["Slack を ", ["count"], " 回検索しました"]
       }
     ]
   ],
@@ -2282,8 +2251,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Slack ", ["count"], " time"],
-        "other": ["Tried to search Slack ", ["count"], " times"]
+        "other": ["Slack を ", ["count"], " 回検索しようとしました"]
       }
     ]
   ],
@@ -2294,8 +2262,7 @@
       "count",
       "plural",
       {
-        "one": ["Checked Devin Reviews ", ["count"], " time"],
-        "other": ["Checked Devin Reviews ", ["count"], " times"]
+        "other": ["Devin Review を ", ["count"], " 回確認しました"]
       }
     ]
   ],
@@ -2304,8 +2271,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to check Devin Reviews ", ["count"], " time"],
-        "other": ["Tried to check Devin Reviews ", ["count"], " times"]
+        "other": ["Devin Review を ", ["count"], " 回確認しようとしました"]
       }
     ]
   ],
@@ -2314,8 +2280,7 @@
       "count",
       "plural",
       {
-        "one": ["Started ", ["count"], " Devin Review"],
-        "other": ["Started ", ["count"], " Devin Reviews"]
+        "other": [["count"], " 件の Devin Review を開始しました"]
       }
     ]
   ],
@@ -2324,8 +2289,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to start ", ["count"], " Devin Review"],
-        "other": ["Tried to start ", ["count"], " Devin Reviews"]
+        "other": [["count"], " 件の Devin Review を開始しようとしました"]
       }
     ]
   ],
@@ -2336,8 +2300,7 @@
       "count",
       "plural",
       {
-        "one": ["Searched Notion pages ", ["count"], " time"],
-        "other": ["Searched Notion pages ", ["count"], " times"]
+        "other": ["Notion のページを ", ["count"], " 回検索しました"]
       }
     ]
   ],
@@ -2346,8 +2309,7 @@
       "count",
       "plural",
       {
-        "one": ["Tried to search Notion pages ", ["count"], " time"],
-        "other": ["Tried to search Notion pages ", ["count"], " times"]
+        "other": ["Notion のページを ", ["count"], " 回検索しようとしました"]
       }
     ]
   ],
@@ -3664,10 +3626,10 @@
       "count",
       "plural",
       {
-        "=1": "A subagent is still working. Keep it running and it reports back when done, or stop it too.",
+        "=1": "サブエージェントがまだ作業中です。実行を続ければ完了時に報告します。あわせて停止することもできます。",
         "other": [
           ["count"],
-          " subagents are still working. Keep them running and they report back when done, or stop them too."
+          " 個のサブエージェントがまだ作業中です。実行を続ければ完了時に報告します。あわせて停止することもできます。"
         ]
       }
     ]
@@ -3918,8 +3880,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " option"],
-        "other": [["count"], " options"]
+        "other": [["count"], " 個の選択肢"]
       }
     ]
   ],
@@ -3928,8 +3889,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " row"],
-        "other": [["count"], " rows"]
+        "other": [["count"], " 行"]
       }
     ]
   ],
@@ -3938,8 +3898,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " entry in the questionnaire"],
-        "other": [["count"], " entries in the questionnaire"]
+        "other": ["アンケート内の ", ["count"], " 件のエントリ"]
       }
     ]
   ],
@@ -3962,8 +3921,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " PR"],
-        "other": [["count"], " PRs"]
+        "other": [["count"], " 件の PR"]
       }
     ]
   ],
@@ -3973,8 +3931,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " project"],
-        "other": [["count"], " projects"]
+        "other": [["count"], " 件のプロジェクト"]
       }
     ]
   ],
@@ -3983,8 +3940,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " thread"],
-        "other": [["count"], " threads"]
+        "other": [["count"], " 件のスレッド"]
       }
     ]
   ],
@@ -3993,8 +3949,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " archived thread"],
-        "other": [["count"], " archived threads"]
+        "other": [["count"], " 件のアーカイブ済みスレッド"]
       }
     ]
   ],
@@ -4030,8 +3985,7 @@
       "count",
       "plural",
       {
-        "one": ["Removed ", ["count"], " passage"],
-        "other": ["Removed ", ["count"], " passages"]
+        "other": [["count"], " 個の段落を削除しました"]
       }
     ]
   ],
@@ -4040,8 +3994,7 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " passage"],
-        "other": ["Updated ", ["count"], " passages"]
+        "other": [["count"], " 個の段落を更新しました"]
       }
     ]
   ],
@@ -4053,8 +4006,7 @@
       "count",
       "plural",
       {
-        "one": ["Created ", ["count"], " page"],
-        "other": ["Created ", ["count"], " pages"]
+        "other": [["count"], " 件のページを作成しました"]
       }
     ]
   ],
@@ -4069,8 +4021,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " attendee"],
-        "other": [["count"], " attendees"]
+        "other": ["参加者 ", ["count"], " 人"]
       }
     ]
   ],
@@ -4109,8 +4060,7 @@
       "count",
       "plural",
       {
-        "one": ["First ", ["count"], " lines"],
-        "other": ["First ", ["count"], " lines"]
+        "other": ["先頭 ", ["count"], " 行"]
       }
     ]
   ],
@@ -5792,8 +5742,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " draft"],
-        "other": [["count"], " drafts"]
+        "other": [["count"], " 件の下書き"]
       }
     ]
   ],
@@ -5808,8 +5757,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " pending request"],
-        "other": [["count"], " pending requests"]
+        "other": [["count"], " 件の保留中のリクエスト"]
       }
     ]
   ],
@@ -5884,8 +5832,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " console message"],
-        "other": [["count"], " console messages"]
+        "other": [["count"], " 件のコンソールメッセージ"]
       }
     ]
   ],
@@ -5940,8 +5887,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " tab"],
-        "other": [["count"], " tabs"]
+        "other": [["count"], " 個のタブ"]
       }
     ]
   ],
@@ -5954,8 +5900,7 @@
       "count",
       "plural",
       {
-        "one": ["Sent ", ["count"], " attachment"],
-        "other": ["Sent ", ["count"], " attachments"]
+        "other": [["count"], " 件の添付ファイルを送信しました"]
       }
     ]
   ],
@@ -6345,8 +6290,8 @@
       "count",
       "plural",
       {
-        "=0": "clean",
-        "other": [["count"], " changed"]
+        "=0": "変更なし",
+        "other": [["count"], " 件変更"]
       }
     ]
   ],
@@ -6393,8 +6338,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " earlier turn not included"],
-        "other": [["count"], " earlier turns not included"]
+        "other": ["以前の ", ["count"], " ターンは含まれていません"]
       }
     ]
   ],
@@ -6663,11 +6607,11 @@
       "others",
       "plural",
       {
-        "=0": ["“", ["title"], "” is already working on it."],
-        "other": ["“", ["title"], "” and ", ["others"], " more are already working on it."]
+        "=0": ["「", ["title"], "」がすでに作業中です。"],
+        "other": ["「", ["title"], "」ほか ", ["others"], " 件がすでに作業中です。"]
       }
     ],
-    " Open it, or start a second thread?"
+    " それを開くか、2 つ目のスレッドを開始しますか？"
   ],
   "744985ab3a0d1e4e": "キャンセル",
   "84041b30b35338f4": "新しいスレッドを開始",
@@ -8095,8 +8039,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " organisation"],
-        "other": [["count"], " organisations"]
+        "other": [["count"], " 個の組織"]
       }
     ]
   ],
@@ -12829,8 +12772,7 @@
       "count",
       "plural",
       {
-        "one": [["count"], " billing day returned · Source: ", ["source"]],
-        "other": [["count"], " billing days returned · Source: ", ["source"]]
+        "other": [["count"], " 日分の請求データを取得 · ソース: ", ["source"]]
       }
     ]
   ],
@@ -13320,15 +13262,10 @@
       "count",
       "plural",
       {
-        "one": [
-          "Remove ",
-          ["count"],
-          " clean worktree from this machine? Branches and thread history are kept. Running work and local changes are protected."
-        ],
         "other": [
-          "Remove ",
+          "このマシンから変更のないワークツリー ",
           ["count"],
-          " clean worktrees from this machine? Branches and thread history are kept. Running work and local changes are protected."
+          " 個を削除しますか？ ブランチとスレッドの履歴は保持されます。実行中の作業とローカルの変更は保護されます。"
         ]
       }
     ]
