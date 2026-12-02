@@ -47,11 +47,11 @@ export function RepositoryOwnersAddInput(props: {
       disabled={props.owners.length >= MAX_CONTEXT_REPOSITORY_OWNERS}
       placeholder={
         props.mixed
-          ? gt("Mixed", { $context: "values differ across targets" })
-          : gt("Add an owner, e.g. acme")
+          ? gt({ context: "values differ across targets" })`Mixed`
+          : gt`Add an owner, e.g. acme`
       }
       spellCheck={false}
-      aria-label={gt("Add repository owner")}
+      aria-label={gt`Add repository owner`}
     />
   );
 }
@@ -80,24 +80,24 @@ export function RepositoryOwnersList(props: {
           <span className="min-w-0 flex-1 truncate">{owner}</span>
           <span className="flex shrink-0 items-center gap-0.5">
             <OwnerAction
-              label={gt("Move up")}
-              ariaLabel={gt("Move {owner} up", { owner })}
+              label={gt`Move up`}
+              ariaLabel={gt`Move ${{ owner }} up`}
               disabled={index === 0}
               onClick={() => move(index, -1)}
             >
               <ArrowUpIcon />
             </OwnerAction>
             <OwnerAction
-              label={gt("Move down")}
-              ariaLabel={gt("Move {owner} down", { owner })}
+              label={gt`Move down`}
+              ariaLabel={gt`Move ${{ owner }} down`}
               disabled={index === owners.length - 1}
               onClick={() => move(index, 1)}
             >
               <ArrowDownIcon />
             </OwnerAction>
             <OwnerAction
-              label={gt("Remove", { $context: "verb, removes an item from a list" })}
-              ariaLabel={gt("Remove {owner}", { owner })}
+              label={gt({ context: "verb, removes an item from a list" })`Remove`}
+              ariaLabel={gt`Remove ${{ owner }}`}
               onClick={() => onChange(owners.filter((_, other) => other !== index))}
             >
               <XIcon />

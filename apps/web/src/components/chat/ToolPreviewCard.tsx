@@ -6,7 +6,7 @@ import type {
   RecordsToolPreview,
   ToolPreview,
 } from "@t3tools/client-runtime/work-log/tool-preview";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, Var, part, plural as gtPlural } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -582,7 +582,7 @@ function PreviewBody(props: {
                 threadId: props.threadId,
                 path: preview.snapshot.screenshotPath,
               }}
-              alt={gt("Captured page screenshot")}
+              alt={gt`Captured page screenshot`}
               maxHeightRem={16}
               onImageExpand={props.onImageExpand}
             />
@@ -797,10 +797,7 @@ function PreviewBody(props: {
         <>
           {preview.query ? (
             <p className="text-muted-foreground">
-              {gt(
-                "{count, plural, one {“{query}” · {count} match} other {“{query}” · {count} matches}}",
-                { query: preview.query, count: preview.matches.length },
-              )}
+              {gt`${gtPlural({ count: preview.matches.length }, { one: part`“${{ query: preview.query }}” · ${{ count: preview.matches.length }} match`, other: part`“${{ query: preview.query }}” · ${{ count: preview.matches.length }} matches` })}`}
             </p>
           ) : null}
           <ul className="space-y-1.5">

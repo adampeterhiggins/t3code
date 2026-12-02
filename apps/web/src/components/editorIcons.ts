@@ -7,6 +7,7 @@ import { isMacPlatform, isWindowsPlatform } from "../lib/utils";
 import {
   AntigravityIcon,
   CursorIcon,
+  DevinIcon,
   FileExplorerIcon,
   FinderIcon,
   type Icon,
@@ -79,6 +80,11 @@ export function editorIconOptions(platform: string): ReadonlyArray<EditorIconOpt
     {
       Icon: AntigravityIcon,
       value: "antigravity",
+      kind: "brand",
+    },
+    {
+      Icon: DevinIcon,
+      value: "devin",
       kind: "brand",
     },
     {
@@ -157,25 +163,25 @@ export function resolveCustomEditorIconOptions(platform: string, resolve: Messag
   return [
     {
       value: "folder",
-      label: resolve(msg("Folder (default)", { $context: "custom editor icon" })),
+      label: resolve(msg({ context: "custom editor icon" })`Folder (default)`),
       Icon: FolderClosedIcon,
       kind: "generic",
     },
     {
       value: "terminal",
-      label: resolve(msg("Terminal", { $context: "custom editor icon" })),
+      label: resolve(msg({ context: "custom editor icon" })`Terminal`),
       Icon: TerminalIcon,
       kind: "generic",
     },
     {
       value: "code",
-      label: resolve(msg("Code", { $context: "custom editor icon" })),
+      label: resolve(msg({ context: "custom editor icon" })`Code`),
       Icon: CodeIcon,
       kind: "generic",
     },
     {
       value: "globe",
-      label: resolve(msg("Globe", { $context: "custom editor icon" })),
+      label: resolve(msg({ context: "custom editor icon" })`Globe`),
       Icon: GlobeIcon,
       kind: "generic",
     },

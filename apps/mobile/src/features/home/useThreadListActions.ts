@@ -248,14 +248,12 @@ function confirmThreadDeletion(
   if (!checkThreadOperationPermission(thread, actionFailureTitle("delete"))) return;
   const title = m(msg("Delete thread?"));
   const message = m(
-    msg("“{title}” will be permanently deleted, including its terminal history.", {
-      title: thread.title,
-    }),
+    msg`“${{ title: thread.title }}” will be permanently deleted, including its terminal history.`,
   );
   Dialog.confirm({
     title,
     message,
-    confirmText: m(msg("Delete", { $context: "verb, confirms deleting a thread" })),
+    confirmText: m(msg({ context: "verb, confirms deleting a thread" })`Delete`),
     destructive: true,
     onConfirm: () => {
       void executeAction("delete", thread);
@@ -752,16 +750,11 @@ export function useThreadListActions(): {
     );
     if (project === null) return;
     Dialog.confirm({
-      title: m(msg("Move to {project}?", { project: project.title })),
+      title: m(msg`Move to ${{ project: project.title }}?`),
       message: m(
-        msg(
-          "“{title}” continues in {workspaceRoot}. Its current checkout stays on disk, and linked pull requests are cleared.",
-          { title: thread.title, workspaceRoot: project.workspaceRoot },
-        ),
+        msg`“${{ title: thread.title }}” continues in ${{ workspaceRoot: project.workspaceRoot }}. Its current checkout stays on disk, and linked pull requests are cleared.`,
       ),
-      confirmText: m(
-        msg("Move", { $context: "verb, confirms moving a thread to another project" }),
-      ),
+      confirmText: m(msg({ context: "verb, confirms moving a thread to another project" })`Move`),
       onConfirm: async () => {
         if (!checkThreadOperationPermission(thread, m(msg("Could not move thread")))) return;
         selectionHaptic();
@@ -907,7 +900,7 @@ export function useThreadListActions(): {
     Dialog.prompt({
       title: m(msg("Rename thread")),
       initialValue: thread.title,
-      confirmText: m(msg("Rename", { $context: "verb, confirms renaming a thread" })),
+      confirmText: m(msg({ context: "verb, confirms renaming a thread" })`Rename`),
       onConfirm: commit,
     });
   };

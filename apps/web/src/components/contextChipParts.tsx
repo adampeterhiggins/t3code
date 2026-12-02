@@ -110,7 +110,7 @@ export function ContextChipPopover(props: {
           {...(props.state ? { state: props.state } : {})}
           icon={props.icon}
           label={props.label}
-          aria-label={gt("{label}. Show details", { label: props.accessibleLabel })}
+          aria-label={gt`${{ label: props.accessibleLabel }}. Show details`}
           copyMarkdown={props.copyMarkdown}
         />
       }
@@ -227,11 +227,7 @@ export function PullRequestChipTrigger({
     <ContextChip
       kind={kind}
       render={<button type="button" />}
-      aria-label={gt("Open {kind} {label}: {title}", {
-        kind: kindLabel,
-        label,
-        title: metadata.title,
-      })}
+      aria-label={gt`Open ${{ kind: kindLabel }} ${{ label }}: ${{ title: metadata.title }}`}
       data-markdown-copy={copyMarkdown}
       onClick={(event) => onOpen(event, metadata.url)}
       onAuxClick={(event) => onOpen(event, metadata.url)}
@@ -295,7 +291,7 @@ export function ImageChipButton({
     <ContextChip
       kind="image"
       render={<button type="button" disabled={disabled} />}
-      aria-label={gt("Image attachment, {name}, {size}", { name, size })}
+      aria-label={gt`Image attachment, ${{ name }}, ${{ size }}`}
       {...props}
     >
       {previewUrl ? (
@@ -505,7 +501,7 @@ export function UnresolvedChip(props: { label: string; tooltip: string; copyMark
       icon={<CircleDashedIcon />}
       label={props.label}
       state="unresolved"
-      aria-label={gt("Unavailable context, {label}", { label: props.label })}
+      aria-label={gt`Unavailable context, ${{ label: props.label }}`}
       data-markdown-copy={props.copyMarkdown}
       tooltip={props.tooltip}
     />

@@ -198,6 +198,8 @@ on that machine. Existing threads stay where they started. If resource checks ar
 unavailable or all eligible machines are full, choose a machine manually to continue.
 Mobile keeps its manual environment selection.
 
+Android connections follow the saved route order. Place LAN and Tailscale before T3 Connect to give direct routes time to respond before trying the relay.
+
 ### Tailscale HTTPS
 
 Join both devices to the same tailnet. In the desktop app, enable **Tailscale

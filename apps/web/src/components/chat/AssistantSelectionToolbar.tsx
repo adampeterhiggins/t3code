@@ -440,9 +440,7 @@ export function AssistantSelectionToolbar({
           size="xs"
           variant="glass"
           disabled={tooLong}
-          aria-label={
-            tooLong ? gt("Selection is too long to cite") : gt("Cite selection in composer")
-          }
+          aria-label={tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`}
           className="fixed z-50 max-w-[calc(100vw-1rem)]"
           style={{ left: selection.position.x, top: selection.position.y }}
           onPointerDown={(event) => event.preventDefault()}
@@ -457,8 +455,8 @@ export function AssistantSelectionToolbar({
         >
           <QuoteIcon aria-hidden="true" className="size-3.5" />
           {tooLong
-            ? gt("Shorten selection")
-            : gt("Cite", { $context: "verb, button that quotes the selected text" })}
+            ? gt`Shorten selection`
+            : gt({ context: "verb, button that quotes the selected text" })`Cite`}
         </Button>,
         document.body,
       )}
@@ -495,23 +493,21 @@ function RowSelectionPill({
           variant="glass"
           disabled={tooLong}
           aria-label={
-            tooLong
-              ? gt("Selection is too long to cite")
-              : gt("Cite {label} in composer", { label })
+            tooLong ? gt`Selection is too long to cite` : gt`Cite ${{ label }} in composer`
           }
           className="min-w-0"
           onClick={onCite}
         >
           <QuoteIcon aria-hidden="true" className="size-3.5" />
           <span className="truncate">
-            {tooLong ? gt("Shorten selection") : gt("Cite {label}", { label })}
+            {tooLong ? gt`Shorten selection` : gt`Cite ${{ label }}`}
           </span>
         </Button>
         <Button
           type="button"
           size="icon-xs"
           variant="glass"
-          aria-label={gt("Clear selection")}
+          aria-label={gt`Clear selection`}
           onClick={onDismiss}
         >
           <XIcon aria-hidden="true" />

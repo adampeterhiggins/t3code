@@ -156,7 +156,7 @@ Leaving reasoning level or service tier unset uses the provider's own configurat
 
 ## Quote an assistant response
 
-On web and desktop, select text within one assistant response and choose
+On web and desktop, select text in an assistant response or an expanded proposed plan and choose
 **Cite in composer**. You can add a comment about the quote and write instructions
 around it.
 
@@ -193,7 +193,7 @@ adds it to that thread's composer instead, and **Save as draft** keeps it there 
 stay where you are, and the confirmation has **Open** to go to the destination. Hovering a quote
 that came from another thread shows which thread it came from.
 
-On mobile, long-press an assistant response, adjust the text selection, and choose
+On mobile, long-press an assistant response or proposed plan, adjust the text selection, and choose
 **Cite** to insert a quote at the composer cursor. If the passage appears more than
 once in that section, choose its source occurrence. Select more surrounding text
 if a short passage appears too often. Tap a quote in a draft to add
@@ -561,6 +561,8 @@ them back.
 
 On mobile, tap a chip to inspect its content. File references open the current file; attached
 files show the copy that was attached to the message.
+
+Type `@` and part of a project name to insert its folder path. Projects on the thread's machine appear with their full paths, even outside the current workspace. This references the project folder without changing the thread's workspace; the agent's file access permissions still apply.
 
 ## Attached files
 

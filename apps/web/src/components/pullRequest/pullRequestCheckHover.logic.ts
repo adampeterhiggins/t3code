@@ -40,19 +40,14 @@ export function pullRequestCheckTiming(
   if (check.status === "pending") {
     return Number.isNaN(startedMs)
       ? null
-      : resolve(
-          msg("Running for {duration}", { duration: formatCheckDuration(nowMs - startedMs) }),
-        );
+      : resolve(msg`Running for ${{ duration: formatCheckDuration(nowMs - startedMs) }}`);
   }
   if (Number.isNaN(completedMs)) return null;
   const time = formatRelativeTimeLabel(check.completedAt ?? "", nowMs, resolve);
   return Number.isNaN(startedMs)
-    ? resolve(msg("Finished {time}", { time }))
+    ? resolve(msg`Finished ${{ time }}`)
     : resolve(
-        msg("Took {duration} · finished {time}", {
-          duration: formatCheckDuration(completedMs - startedMs),
-          time,
-        }),
+        msg`Took ${{ duration: formatCheckDuration(completedMs - startedMs) }} · finished ${{ time }}`,
       );
 }
 

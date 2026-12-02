@@ -26,7 +26,7 @@ export function ComposerStartFromButton({
             variant="ghost"
             size="icon-sm"
             className={inline ? "shrink-0" : "absolute end-2 top-2 z-10 sm:end-2.5 sm:top-2.5"}
-            aria-label={gt("Start from a pull request, branch, issue, or automation")}
+            aria-label={gt`Start from a pull request, branch, issue, or automation`}
             onClick={onStartFrom}
           />
         }
@@ -35,10 +35,8 @@ export function ComposerStartFromButton({
       </TooltipTrigger>
       <TooltipPopup>
         {startFromShortcutLabel
-          ? gt("Start from a PR, branch, issue, or automation ({shortcut})", {
-              shortcut: startFromShortcutLabel,
-            })
-          : gt("Start from a PR, branch, issue, or automation")}
+          ? gt`Start from a PR, branch, issue, or automation (${{ shortcut: startFromShortcutLabel }})`
+          : gt`Start from a PR, branch, issue, or automation`}
       </TooltipPopup>
     </Tooltip>
   );

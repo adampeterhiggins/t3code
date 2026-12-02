@@ -118,8 +118,8 @@ function GoogleFilePickerSheet(props: OpenedGoogleFilePicker & { readonly onClos
     <PickerSheet
       title={
         props.mode === "link"
-          ? gt("Link Google file, event or email")
-          : gt("Google file, event or email")
+          ? gt`Link Google file, event or email`
+          : gt`Google file, event or email`
       }
       onClose={props.onClose}
     >
@@ -132,9 +132,7 @@ function GoogleFilePickerSheet(props: OpenedGoogleFilePicker & { readonly onClos
           ) : (
             <Text className="text-center text-foreground-muted">
               {connection.error ??
-                gt(
-                  "Google is not connected on this environment. Connect it from Settings > Integrations on desktop or web.",
-                )}
+                gt`Google is not connected on this environment. Connect it from Settings > Integrations on desktop or web.`}
             </Text>
           )}
         </View>
@@ -229,7 +227,7 @@ function GoogleFileSearch(props: OpenedGoogleFilePicker & { readonly onClose: ()
           >
             <Text className={source === value ? "text-foreground" : "text-foreground-muted"}>
               {value === "all"
-                ? gt("All", { $context: "all Google sources" })
+                ? gt({ context: "all Google sources" })`All`
                 : GOOGLE_SOURCE_NAMES[value]}
             </Text>
           </Pressable>
@@ -237,15 +235,13 @@ function GoogleFileSearch(props: OpenedGoogleFilePicker & { readonly onClose: ()
       </View>
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search Google sources")}
+          accessibilityLabel={gt`Search Google sources`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
           placeholder={
-            source === "gmail"
-              ? gt("Search Gmail (from:, subject:, is:unread)")
-              : gt("Search Google")
+            source === "gmail" ? gt`Search Gmail (from:, subject:, is:unread)` : gt`Search Google`
           }
           returnKeyType="search"
           value={query}
@@ -326,7 +322,7 @@ function GoogleFileResults(props: {
                 error ? "text-center text-danger-foreground" : "text-center text-foreground-muted"
               }
             >
-              {error ?? gt("No matching files.")}
+              {error ?? gt`No matching files.`}
             </Text>
           )}
         </View>

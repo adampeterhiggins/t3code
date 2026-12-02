@@ -80,10 +80,8 @@ export function LinearAssignmentTriggerRows({
     <>
       <SettingsRow
         {...searchableSetting("linear-assignment-triggers")}
-        title={gt("Start threads from assignments")}
-        description={gt(
-          "When an issue is newly assigned to you, start a thread for it. Issues already assigned when you add a rule are skipped. Checks every 2 minutes.",
-        )}
+        title={gt`Start threads from assignments`}
+        description={gt`When an issue is newly assigned to you, start a thread for it. Issues already assigned when you add a rule are skipped. Checks every 2 minutes.`}
         control={
           <Button
             size="sm"
@@ -101,22 +99,22 @@ export function LinearAssignmentTriggerRows({
           (entry) => entry.environmentId === environmentId && entry.id === rule.projectId,
         );
         const team = filterOptions?.teams.find((entry) => entry.id === rule.teamId);
-        const teamName = rule.teamId === null ? gt("Any team") : (team?.name ?? gt("Unknown team"));
+        const teamName = rule.teamId === null ? gt`Any team` : (team?.name ?? gt`Unknown team`);
         const filters =
           rule.labelName === null
-            ? gt("{team}, any label", { team: teamName })
-            : gt("{team}, label “{label}”", { team: teamName, label: rule.labelName });
+            ? gt`${{ team: teamName }}, any label`
+            : gt`${{ team: teamName }}, label “${{ label: rule.labelName }}”`;
         return (
           <SettingsRow
             key={rule.id}
-            title={project?.title ?? gt("Missing project")}
+            title={project?.title ?? gt`Missing project`}
             description={`${filters} · ${rule.modelSelection.model}`}
             control={
               <div className="flex gap-1">
                 <Button
                   size="icon-sm"
                   variant="ghost"
-                  aria-label={gt("Edit rule")}
+                  aria-label={gt`Edit rule`}
                   disabled={!canOperate}
                   onClick={() => setEditing(rule)}
                 >
@@ -125,7 +123,7 @@ export function LinearAssignmentTriggerRows({
                 <Button
                   size="icon-sm"
                   variant="ghost"
-                  aria-label={gt("Remove rule")}
+                  aria-label={gt`Remove rule`}
                   disabled={!canOperate}
                   onClick={() => save(rules.filter((entry) => entry.id !== rule.id))}
                 >
@@ -225,10 +223,10 @@ function AssignmentTriggerDialog({
         </DialogHeader>
         <DialogPanel>
           <div className="space-y-5">
-            <Field label={gt("Project")} htmlFor="linear-trigger-project">
+            <Field label={gt`Project`} htmlFor="linear-trigger-project">
               <Select value={projectId} onValueChange={(value) => setProjectId(value ?? "")}>
                 <SelectTrigger size="sm" id="linear-trigger-project">
-                  <SelectValue placeholder={gt("Select a project")}>{project?.title}</SelectValue>
+                  <SelectValue placeholder={gt`Select a project`}>{project?.title}</SelectValue>
                 </SelectTrigger>
                 <SelectPopup>
                   {projects.map((entry) => (
@@ -240,13 +238,13 @@ function AssignmentTriggerDialog({
               </Select>
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={gt("Linear team")} htmlFor="linear-trigger-team">
+              <Field label={gt`Linear team`} htmlFor="linear-trigger-team">
                 <Select value={teamId} onValueChange={(value) => setTeamId(value ?? ANY_TEAM)}>
                   <SelectTrigger size="sm" id="linear-trigger-team">
                     <SelectValue>
                       {teamId === ANY_TEAM
-                        ? gt("Any team")
-                        : (teams.find((team) => team.id === teamId)?.name ?? gt("Unknown team"))}
+                        ? gt`Any team`
+                        : (teams.find((team) => team.id === teamId)?.name ?? gt`Unknown team`)}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectPopup>
@@ -262,20 +260,20 @@ function AssignmentTriggerDialog({
                 </Select>
               </Field>
               <Field
-                label={gt("Label", { $context: "a Linear issue label" })}
-                hint={gt("Optional")}
+                label={gt({ context: "a Linear issue label" })`Label`}
+                hint={gt`Optional`}
                 htmlFor="linear-trigger-label"
               >
                 <Input
                   id="linear-trigger-label"
                   size="sm"
-                  placeholder={gt("Any label")}
+                  placeholder={gt`Any label`}
                   value={labelName}
                   onChange={(event) => setLabelName(event.target.value)}
                 />
               </Field>
             </div>
-            <Field label={gt("Prompt")} hint={gt("Optional")} htmlFor="linear-trigger-prompt">
+            <Field label={gt`Prompt`} hint={gt`Optional`} htmlFor="linear-trigger-prompt">
               <Textarea
                 id="linear-trigger-prompt"
                 className="max-h-64 overflow-y-auto"
@@ -285,7 +283,7 @@ function AssignmentTriggerDialog({
                 onChange={(event) => setPrompt(event.target.value)}
               />
             </Field>
-            <Field label={gt("Model")}>
+            <Field label={gt`Model`}>
               <ProviderModelPicker
                 environmentId={environmentId}
                 activeInstanceId={activeInstanceId}

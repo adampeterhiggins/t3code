@@ -97,7 +97,7 @@ function StartFromPullRequestSheet(
       if (!isAtomCommandInterrupted(result)) {
         const failure = squashAtomCommandFailure(result);
         Alert.alert(
-          gt("Could not check out #{number}", { number: entry.number }),
+          gt`Could not check out #${{ number: entry.number }}`,
           failure instanceof Error ? failure.message : undefined,
         );
       }
@@ -107,10 +107,8 @@ function StartFromPullRequestSheet(
     props.onClose();
     if (!result.value.isOnPullRequestHead) {
       Alert.alert(
-        gt("Checked out, but not on the latest commits"),
-        gt(
-          "The worktree holds uncommitted work or local commits, so it stays behind the pull request.",
-        ),
+        gt`Checked out, but not on the latest commits`,
+        gt`The worktree holds uncommitted work or local commits, so it stays behind the pull request.`,
       );
     }
   };
@@ -136,15 +134,15 @@ function StartFromPullRequestSheet(
   };
 
   return (
-    <PickerSheet title={gt("Start from pull request")} onClose={props.onClose}>
+    <PickerSheet title={gt`Start from pull request`} onClose={props.onClose}>
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search pull requests")}
+          accessibilityLabel={gt`Search pull requests`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          placeholder={gt("Search open pull requests")}
+          placeholder={gt`Search open pull requests`}
           returnKeyType="search"
           value={query}
           onChangeText={setQuery}
@@ -171,8 +169,7 @@ function StartFromPullRequestSheet(
                   error ? "text-center text-danger-foreground" : "text-center text-foreground-muted"
                 }
               >
-                {error ??
-                  (trimmed ? gt("No matching pull requests.") : gt("No open pull requests."))}
+                {error ?? (trimmed ? gt`No matching pull requests.` : gt`No open pull requests.`)}
               </Text>
             )}
           </View>
@@ -184,7 +181,7 @@ function StartFromPullRequestSheet(
               accessibilityRole="button"
               accessibilityLabel={
                 inUse
-                  ? gt("#{number} {title}, in use", { number: item.number, title: item.title })
+                  ? gt`#${{ number: item.number }} ${{ title: item.title }}, in use`
                   : `#${item.number} ${item.title}`
               }
               disabled={checkingOut !== null}
@@ -197,9 +194,9 @@ function StartFromPullRequestSheet(
                 </Text>
                 <Text className="text-sm text-foreground-muted" numberOfLines={1}>
                   #{item.number}
-                  {item.isDraft ? ` · ${gt("draft", { $context: "pull request state" })}` : ""}
+                  {item.isDraft ? ` · ${gt({ context: "pull request state" })`draft`}` : ""}
                   {item.author ? ` · ${item.author.login}` : ""}
-                  {inUse ? ` · ${gt("in use", { $context: "pull request has a thread" })}` : ""}
+                  {inUse ? ` · ${gt({ context: "pull request has a thread" })`in use`}` : ""}
                 </Text>
               </View>
               {checkingOut === item.url ? <ActivityIndicator /> : null}

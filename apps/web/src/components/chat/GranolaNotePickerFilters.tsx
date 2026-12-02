@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 import { msg, T, useGT, useMessages } from "gt-react";
 import {
   ArrowDownUpIcon,
@@ -31,10 +32,10 @@ import {
 } from "./granolaNotePicker.logic";
 
 const SORT_LABELS = {
-  newest: msg("Newest", { $context: "sort order" }),
-  oldest: msg("Oldest", { $context: "sort order" }),
-  title: msg("Title A–Z", { $context: "sort order" }),
-} as const satisfies Record<GranolaNotePickerView["sort"], string>;
+  newest: msg({ context: "sort order" })`Newest`,
+  oldest: msg({ context: "sort order" })`Oldest`,
+  title: msg({ context: "sort order" })`Title A–Z`,
+} as const satisfies Record<GranolaNotePickerView["sort"], string | Msg>;
 
 const RANGE_LABELS = {
   week: msg("Last 7 days"),
@@ -75,7 +76,7 @@ function PeopleChecklist(props: {
     <MenuSearch
       items={props.people}
       getText={(person) => person.label}
-      placeholder={gt("Search people")}
+      placeholder={gt`Search people`}
     >
       {(matches, query) =>
         matches.map((person) => (
@@ -246,7 +247,7 @@ export function GranolaNotePickerFilterBar(props: {
             <FilterPill
               key={`creator:${name}`}
               icon={<NotebookPenIcon />}
-              label={gt("Notes by {name}", { name })}
+              label={gt`Notes by ${{ name }}`}
               onRemove={() =>
                 props.onChange({
                   ...view,

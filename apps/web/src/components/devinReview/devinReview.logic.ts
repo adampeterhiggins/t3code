@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 import {
   parseDevinReviewUrl,
   type DevinReviewFinding,
@@ -7,7 +8,7 @@ import {
   type DevinReviewStatus,
   type DevinReviewSummary,
 } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, part as gtPart, plural as gtPlural } from "gt-react";
 
 import { m, type MessageResolver } from "~/i18n/messages";
 
@@ -15,14 +16,14 @@ type DevinReviewBadgeVariant = "info" | "success" | "error" | "warning" | "outli
 
 const STATUS_PRESENTATION: Record<
   DevinReviewStatus,
-  { readonly label: string; readonly variant: DevinReviewBadgeVariant }
+  { readonly label: string | Msg; readonly variant: DevinReviewBadgeVariant }
 > = {
-  pending: { label: msg("Queued", { $context: "Devin review status" }), variant: "info" },
-  running: { label: msg("Reviewing", { $context: "Devin review status" }), variant: "info" },
-  completed: { label: msg("Reviewed", { $context: "Devin review status" }), variant: "success" },
-  errored: { label: msg("Failed", { $context: "Devin review status" }), variant: "error" },
-  cancelled: { label: msg("Cancelled", { $context: "Devin review status" }), variant: "outline" },
-  skipped: { label: msg("Skipped", { $context: "Devin review status" }), variant: "outline" },
+  pending: { label: msg({ context: "Devin review status" })`Queued`, variant: "info" },
+  running: { label: msg({ context: "Devin review status" })`Reviewing`, variant: "info" },
+  completed: { label: msg({ context: "Devin review status" })`Reviewed`, variant: "success" },
+  errored: { label: msg({ context: "Devin review status" })`Failed`, variant: "error" },
+  cancelled: { label: msg({ context: "Devin review status" })`Cancelled`, variant: "outline" },
+  skipped: { label: msg({ context: "Devin review status" })`Skipped`, variant: "outline" },
   none: { label: msg("Not reviewed"), variant: "outline" },
   unknown: { label: msg("Status unavailable"), variant: "outline" },
 };
@@ -52,18 +53,15 @@ export function devinReviewFindingCountLabel(
   if (total === 0) return resolve(msg("No findings"));
   if (open === 0) {
     return resolve(
-      msg(
-        "{count, plural, one {{count} finding, resolved} other {{count} findings, all resolved}}",
-      ),
-      { count: total },
+      msg`${gtPlural({ count: total }, { one: gtPart`${{ count: total }} finding, resolved`, other: gtPart`${{ count: total }} findings, all resolved` })}`,
     );
   }
-  return resolve(msg("{count, plural, one {{count} open finding} other {{count} open findings}}"), {
-    count: open,
-  });
+  return resolve(
+    msg`${gtPlural({ count: open }, { one: gtPart`${{ count: open }} open finding`, other: gtPart`${{ count: open }} open findings` })}`,
+  );
 }
 
-const PROGRESS_STEP_LABELS: Record<string, string> = {
+const PROGRESS_STEP_LABELS: Record<string, string | Msg> = {
   clone: msg("Fetched the pull request"),
   report_bugs: msg("Reported bugs"),
   dedup_bugs: msg("Consolidated findings"),
@@ -76,7 +74,7 @@ const PROGRESS_STEP_LABELS: Record<string, string> = {
   run_reviewers: msg("Ran custom reviewers"),
   merge_manager: msg("Checked merge readiness"),
   no_review_needed: msg("Decided no review was needed"),
-  finalizing: msg("Finalizing", { $context: "Devin review progress step" }),
+  finalizing: msg({ context: "Devin review progress step" })`Finalizing`,
 };
 
 /** One line of Devin's progress, as Devin's own review page words it. */
@@ -97,8 +95,7 @@ export function devinProgressStepLabel(
     case "special_files":
       return step.count
         ? resolve(
-            msg("{count, plural, one {Read {count} rules file} other {Read {count} rules files}}"),
-            { count: step.count },
+            msg`${gtPlural({ count: step.count }, { one: gtPart`Read ${{ count: step.count }} rules file`, other: gtPart`Read ${{ count: step.count }} rules files` })}`,
           )
         : resolve(msg("Found no rules files"));
   }
@@ -107,8 +104,8 @@ export function devinProgressStepLabel(
   return label === undefined ? step.tool : resolve(label);
 }
 
-const PROGRESS_STREAM_LABELS: Record<DevinReviewProgressStream["kind"], string> = {
-  review: msg("Setup", { $context: "Devin review progress stream" }),
+const PROGRESS_STREAM_LABELS: Record<DevinReviewProgressStream["kind"], string | Msg> = {
+  review: msg({ context: "Devin review progress stream" })`Setup`,
   bug_check: msg("Bug detection"),
   security: msg("Security review"),
   code_quality: msg("Code quality"),
@@ -122,10 +119,10 @@ export function devinProgressStreamLabel(
     title: resolve(PROGRESS_STREAM_LABELS[stream.kind]),
     status:
       stream.status === "running"
-        ? resolve(msg("Running", { $context: "Devin review progress stream" }))
+        ? resolve(msg({ context: "Devin review progress stream" })`Running`)
         : stream.status === "completed"
-          ? resolve(msg("Done", { $context: "Devin review progress stream" }))
-          : resolve(msg("Failed", { $context: "Devin review progress stream" })),
+          ? resolve(msg({ context: "Devin review progress stream" })`Done`)
+          : resolve(msg({ context: "Devin review progress stream" })`Failed`),
   };
 }
 
@@ -142,11 +139,11 @@ export function devinFindingLocation(
 
 const SEVERITY_ORDER: Record<DevinReviewSeverity, number> = { high: 0, medium: 1, low: 2, info: 3 };
 
-export const DEVIN_SEVERITY_LABELS: Record<DevinReviewSeverity, string> = {
-  high: msg("High", { $context: "finding severity" }),
-  medium: msg("Medium", { $context: "finding severity" }),
-  low: msg("Low", { $context: "finding severity" }),
-  info: msg("Info", { $context: "finding severity" }),
+export const DEVIN_SEVERITY_LABELS: Record<DevinReviewSeverity, string | Msg> = {
+  high: msg({ context: "finding severity" })`High`,
+  medium: msg({ context: "finding severity" })`Medium`,
+  low: msg({ context: "finding severity" })`Low`,
+  info: msg({ context: "finding severity" })`Info`,
 };
 
 export const DEVIN_SEVERITY_VARIANTS: Record<DevinReviewSeverity, DevinReviewBadgeVariant> = {
@@ -210,12 +207,12 @@ export function devinFindingStateLabel(
   finding: Pick<DevinReviewFinding, "resolved" | "outdated" | "devinState" | "source">,
   resolve: MessageResolver = m,
 ): string | null {
-  if (finding.resolved) return resolve(msg("Resolved", { $context: "review comment state" }));
-  if (finding.outdated) return resolve(msg("Outdated", { $context: "review comment state" }));
+  if (finding.resolved) return resolve(msg({ context: "review comment state" })`Resolved`);
+  if (finding.outdated) return resolve(msg({ context: "review comment state" })`Outdated`);
   if (finding.devinState === "dismissed") return resolve(msg("Dismissed by Devin"));
   if (finding.devinState === "resolved") return resolve(msg("Resolved by Devin"));
   if (finding.source === "devin") {
-    return resolve(msg("Not on GitHub", { $context: "Devin Review finding not posted to GitHub" }));
+    return resolve(msg({ context: "Devin Review finding not posted to GitHub" })`Not on GitHub`);
   }
   return null;
 }
@@ -241,7 +238,7 @@ export function devinFindingFixPrompt(
 
 const RUN_KIND_LABELS = {
   full: msg("Full review"),
-  incremental: msg("Incremental", { $context: "Devin review run kind" }),
+  incremental: msg({ context: "Devin review run kind" })`Incremental`,
 } as const;
 
 /** `Full review · completed · abc1234`, one line of a review's run history. */
@@ -277,9 +274,9 @@ export function devinReviewChipSummary(
   const findings =
     record.openFindingCount === 0
       ? resolve(msg("No open findings"))
-      : resolve(msg("{count, plural, one {{count} open finding} other {{count} open findings}}"), {
-          count: record.openFindingCount,
-        });
+      : resolve(
+          msg`${gtPlural({ count: record.openFindingCount }, { one: gtPart`${{ count: record.openFindingCount }} open finding`, other: gtPart`${{ count: record.openFindingCount }} open findings` })}`,
+        );
   const status = resolve(STATUS_PRESENTATION[record.status].label);
   return `${record.repository}#${record.number} · ${status} · ${findings}`;
 }

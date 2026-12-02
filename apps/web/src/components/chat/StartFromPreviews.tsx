@@ -130,8 +130,8 @@ function PullRequestPreviewBody(props: {
           onClick={(event) => onLinkClick(event, entry.url)}
         >
           {entry.provider === "github"
-            ? gt("Open on GitHub")
-            : gt("Open", { $context: "verb, opens the pull request in the browser" })}
+            ? gt`Open on GitHub`
+            : gt({ context: "verb, opens the pull request in the browser" })`Open`}
         </a>
       </div>
       <p className="font-medium text-foreground text-sm leading-snug text-pretty">{entry.title}</p>
@@ -159,10 +159,10 @@ function PullRequestPreviewBody(props: {
       </div>
       <div className="max-h-80 overflow-y-auto rounded-lg border border-border/70 bg-background/70 px-3 py-2.5 text-xs text-foreground">
         {detail === null ? (
-          <p className="text-muted-foreground">{detailQuery.error ?? gt("Loading description…")}</p>
+          <p className="text-muted-foreground">{detailQuery.error ?? gt`Loading description…`}</p>
         ) : (
           <PullRequestMarkdown
-            text={detail.body.trim().length > 0 ? detail.body : gt("_No description provided._")}
+            text={detail.body.trim().length > 0 ? detail.body : gt`_No description provided._`}
             cwd={detail.workspaceRoot}
             environmentId={entry.environmentId}
             threadRef={props.threadRef}
@@ -200,12 +200,12 @@ export function BranchHoverPreview(props: {
   const gt = useGT();
   const resolve = useMessages();
   const kind = branch.current
-    ? gt("Current branch")
+    ? gt`Current branch`
     : branch.isDefault
-      ? gt("Default branch")
+      ? gt`Default branch`
       : branch.isRemote
-        ? gt("Remote branch, worked on as {name}", { name: localBranchName(branch) })
-        : gt("Local branch");
+        ? gt`Remote branch, worked on as ${{ name: localBranchName(branch) }}`
+        : gt`Local branch`;
   return (
     <CursorPreviewCard trigger={props.trigger}>
       <div className="flex flex-col gap-2">
@@ -264,7 +264,7 @@ export function AutomationHoverPreview(props: {
           <span>
             {scheduleLabel(task.schedule, "locale", props.timeZone)}
             {!task.enabled ? (
-              gt(" · paused")
+              gt` · paused`
             ) : task.nextRunAt !== null ? (
               <T>
                 {" · next "}
@@ -280,8 +280,8 @@ export function AutomationHoverPreview(props: {
           <span className="break-all">{workspaceLabel(task.workspaceStrategy, resolve)}</span>
           <span>
             {task.threadId === null
-              ? gt("Starts a new thread each run")
-              : gt("Sends each run to the same thread")}
+              ? gt`Starts a new thread each run`
+              : gt`Sends each run to the same thread`}
           </span>
           <span>
             {resolve(RUN_STATUS_LABELS[task.lastRunStatus], {

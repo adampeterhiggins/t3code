@@ -76,7 +76,7 @@ export function ModelChipTrigger({
     <ContextChip
       kind="model"
       render={<button type="button" />}
-      aria-label={gt("{label}. Show details", { label: modelChipAccessibleLabel(record, m) })}
+      aria-label={gt`${{ label: modelChipAccessibleLabel(record, m) }}. Show details`}
       data-markdown-copy={copyMarkdown}
       style={{ ...accent, ...style }}
       {...(entry === null ? { state: "unresolved" as const } : {})}
@@ -143,7 +143,7 @@ export function modelChipAccessibleLabel(
 ): string {
   const traits = record.options.map((option) => `${option.label} ${option.valueLabel}`);
   const model = resolve(
-    msg("Model {model} on {instance}", { model: record.modelName, instance: record.instanceName }),
+    msg`Model ${{ model: record.modelName }} on ${{ instance: record.instanceName }}`,
   );
   return [model, ...traits].join(", ");
 }
@@ -210,11 +210,11 @@ export function ModelPreview({ record }: ModelPreviewProps) {
       <p className="border-t border-border/70 pt-2 text-muted-foreground text-xs">
         {writtenAt
           ? entry === null
-            ? gt("As written · {time} · provider not connected", { time: writtenAt })
-            : gt("As written · {time}", { time: writtenAt })
+            ? gt`As written · ${{ time: writtenAt }} · provider not connected`
+            : gt`As written · ${{ time: writtenAt }}`
           : entry === null
-            ? gt("As written · provider not connected")
-            : gt("As written")}
+            ? gt`As written · provider not connected`
+            : gt`As written`}
       </p>
     </div>
   );

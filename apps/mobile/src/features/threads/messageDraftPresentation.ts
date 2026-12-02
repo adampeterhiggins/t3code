@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react-native";
 import type { MessageDraftOrigin, MessageDraftSendMode } from "@t3tools/contracts";
 import { draftMenuLabel } from "@t3tools/client-runtime/state/send-menu";
 import { msg } from "gt-react-native";
@@ -15,12 +16,12 @@ export function defaultMessageDraftSendMode(input: {
   return input.canSteer ? input.followUpBehavior : "queue";
 }
 
-const ORIGIN_LABEL: Record<MessageDraftOrigin, string | null> = {
+const ORIGIN_LABEL: Record<MessageDraftOrigin, string | Msg | null> = {
   // Drafts saved on this phone need no provenance.
   mobile: null,
-  web: msg("Web", { $context: "where a draft was saved" }),
-  desktop: msg("Desktop", { $context: "where a draft was saved" }),
-  agent: msg("Agent", { $context: "who saved a draft" }),
+  web: msg({ context: "where a draft was saved" })`Web`,
+  desktop: msg({ context: "where a draft was saved" })`Desktop`,
+  agent: msg({ context: "who saved a draft" })`Agent`,
 };
 
 export function messageDraftRowPresentation(

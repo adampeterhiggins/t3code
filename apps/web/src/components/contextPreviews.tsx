@@ -231,7 +231,7 @@ export function PreviewAnnotationPreview(props: PreviewAnnotationPreviewProps) {
   const screenshot = props.screenshotUrl ? (
     <img
       src={props.screenshotUrl}
-      alt={gt("Annotated preview crop")}
+      alt={gt`Annotated preview crop`}
       className="max-h-64 w-full object-contain"
     />
   ) : null;
@@ -245,7 +245,7 @@ export function PreviewAnnotationPreview(props: PreviewAnnotationPreviewProps) {
         <button
           type="button"
           className="block max-h-64 w-full cursor-zoom-in overflow-hidden border-b border-border/70 bg-muted"
-          aria-label={gt("Expand annotated screenshot")}
+          aria-label={gt`Expand annotated screenshot`}
           onClick={props.onExpandScreenshot}
         >
           {screenshot}
@@ -257,7 +257,7 @@ export function PreviewAnnotationPreview(props: PreviewAnnotationPreviewProps) {
       )}
       <div className="min-w-0 px-3 py-2.5">
         <div className="text-message-foreground text-xs font-medium">
-          {record.pageTitle?.trim() || record.pageUrl || gt("Preview annotation")}
+          {record.pageTitle?.trim() || record.pageUrl || gt`Preview annotation`}
         </div>
         {record.comment ? (
           <div className="mt-1 whitespace-pre-wrap wrap-break-word text-sm">{record.comment}</div>
@@ -387,8 +387,8 @@ export function SubagentPreview(props: SubagentPreviewProps) {
     return (
       <p className="w-100 max-w-full px-3 py-2.5 text-xs text-muted-foreground">
         {owner === null
-          ? gt("Loading agent…")
-          : gt("@{handle} is no longer recorded.", { handle: record.handle })}
+          ? gt`Loading agent…`
+          : gt`@${{ handle: record.handle }} is no longer recorded.`}
       </p>
     );
   }

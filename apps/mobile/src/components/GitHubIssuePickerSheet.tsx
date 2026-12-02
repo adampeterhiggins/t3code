@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react-native";
 import { LegendList } from "@legendapp/list/react-native";
 import type {
   EnvironmentId,
@@ -44,10 +45,10 @@ import { SegmentedControl } from "./ui/SegmentedControl";
 const SEARCH_DEBOUNCE_MS = 300;
 
 const STATE_OPTIONS = [
-  { value: "open", label: msg("Open", { $context: "issue state filter" }) },
-  { value: "closed", label: msg("Closed", { $context: "issue state filter" }) },
-  { value: "all", label: msg("All", { $context: "issue state filter" }) },
-] as const satisfies ReadonlyArray<{ value: GitHubIssueStateFilter; label: string }>;
+  { value: "open", label: msg({ context: "issue state filter" })`Open` },
+  { value: "closed", label: msg({ context: "issue state filter" })`Closed` },
+  { value: "all", label: msg({ context: "issue state filter" })`All` },
+] as const satisfies ReadonlyArray<{ value: GitHubIssueStateFilter; label: string | Msg }>;
 
 /** GitHub's failures carry a reason; the host's `gh` setup deserves a clearer hint than its detail. */
 function gitHubIssueErrorMessage(
@@ -59,17 +60,12 @@ function gitHubIssueErrorMessage(
     if (error.reason === "rate-limited") return resolve(msg("GitHub is busy. Try again shortly."));
     if (error.reason === "unavailable") {
       return resolve(
-        msg("The GitHub CLI (gh) is not installed on the computer running {product}.", {
-          product: "T3 Code",
-        }),
+        msg`The GitHub CLI (gh) is not installed on the computer running ${{ product: "T3 Code" }}.`,
       );
     }
     if (error.reason === "not-authenticated") {
       return resolve(
-        msg("The GitHub CLI is not signed in. Run {command} on the computer running {product}.", {
-          command: "`gh auth login`",
-          product: "T3 Code",
-        }),
+        msg`The GitHub CLI is not signed in. Run ${{ command: "`gh auth login`" }} on the computer running ${{ product: "T3 Code" }}.`,
       );
     }
   }
@@ -287,21 +283,21 @@ function GitHubIssuePickerSheet(props: OpenedGitHubIssuePicker & { readonly onCl
     <PickerSheet
       title={
         props.mode === "link"
-          ? gt("Link GitHub issue")
+          ? gt`Link GitHub issue`
           : startFrom
-            ? gt("Start from issue")
-            : gt("GitHub issue")
+            ? gt`Start from issue`
+            : gt`GitHub issue`
       }
       onClose={props.onClose}
     >
       <View className="gap-3 px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search GitHub issues")}
+          accessibilityLabel={gt`Search GitHub issues`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          placeholder={gt("Search, or paste #123 or an issue link")}
+          placeholder={gt`Search, or paste #123 or an issue link`}
           returnKeyType="search"
           value={query}
           onChangeText={setQuery}
@@ -334,7 +330,7 @@ function GitHubIssuePickerSheet(props: OpenedGitHubIssuePicker & { readonly onCl
                   error ? "text-center text-danger-foreground" : "text-center text-foreground-muted"
                 }
               >
-                {error ?? (trimmed ? gt("No matching issues.") : gt("No issues."))}
+                {error ?? (trimmed ? gt`No matching issues.` : gt`No issues.`)}
               </Text>
             )}
           </View>
@@ -343,23 +339,15 @@ function GitHubIssuePickerSheet(props: OpenedGitHubIssuePicker & { readonly onCl
           const inUse = threadsForGitHubIssue(candidateThreads, threadLinks, item.url).length > 0;
           const issueState =
             item.state === "open"
-              ? gt("Open", { $context: "issue state" })
-              : gt("Closed", { $context: "issue state" });
+              ? gt({ context: "issue state" })`Open`
+              : gt({ context: "issue state" })`Closed`;
           return (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
                 inUse
-                  ? gt("{issue} {title}, {state}, in use", {
-                      issue: gitHubIssueLabel(item),
-                      title: item.title,
-                      state: item.state,
-                    })
-                  : gt("{issue} {title}, {state}", {
-                      issue: gitHubIssueLabel(item),
-                      title: item.title,
-                      state: item.state,
-                    })
+                  ? gt`${{ issue: gitHubIssueLabel(item) }} ${{ title: item.title }}, ${{ state: item.state }}, in use`
+                  : gt`${{ issue: gitHubIssueLabel(item) }} ${{ title: item.title }}, ${{ state: item.state }}`
               }
               disabled={attaching !== null}
               onPress={() => void pick(item)}
@@ -371,7 +359,7 @@ function GitHubIssuePickerSheet(props: OpenedGitHubIssuePicker & { readonly onCl
                 </Text>
                 <Text className="text-sm text-foreground-muted" numberOfLines={1}>
                   {gitHubIssueLabel(item)} · {issueState}
-                  {inUse ? ` · ${gt("In use")}` : ""}
+                  {inUse ? ` · ${gt`In use`}` : ""}
                 </Text>
               </View>
               {attaching === item.url ? <ActivityIndicator /> : null}

@@ -243,7 +243,7 @@ function useUploadStatusSuffix(
 ): string | null {
   const gt = useGT();
   const progress = useAttachmentUploadProgress(key, upload);
-  if (upload?.status === "failed") return gt("upload failed");
+  if (upload?.status === "failed") return gt`upload failed`;
   return progress;
 }
 
@@ -268,7 +268,7 @@ function UploadFileChip({
 }) {
   const gt = useGT();
   const suffix = useUploadStatusSuffix(uploadKey, upload);
-  return <FileChip {...props} suffix={props.unresolved ? gt("attach again") : suffix} />;
+  return <FileChip {...props} suffix={props.unresolved ? gt`attach again` : suffix} />;
 }
 
 function UnresolvedContextChip(props: { label: string }) {
@@ -276,7 +276,7 @@ function UnresolvedContextChip(props: { label: string }) {
   return (
     <UnresolvedChip
       label={props.label}
-      tooltip={gt("This context is no longer available. Remove it or attach it again.")}
+      tooltip={gt`This context is no longer available. Remove it or attach it again.`}
     />
   );
 }
@@ -309,7 +309,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
               onClick={() => actions.expandImage(record.id)}
             />
           ),
-          accessibleLabel: resolve(msg("Image attachment, {name}", { name: record.name })),
+          accessibleLabel: resolve(msg`Image attachment, ${{ name: record.name }}`),
           preview: {
             name: record.name,
             sizeBytes: record.sizeBytes,
@@ -339,10 +339,8 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
               unresolved={needsReattach}
               accessibleLabel={
                 isVideo && !needsReattach
-                  ? resolve(
-                      msg("Preview video attachment, {name}, {size}", { name: record.name, size }),
-                    )
-                  : resolve(msg("File attachment, {name}, {size}", { name: record.name, size }))
+                  ? resolve(msg`Preview video attachment, ${{ name: record.name }}, ${{ size }}`)
+                  : resolve(msg`File attachment, ${{ name: record.name }}, ${{ size }}`)
               }
               onOpen={
                 needsReattach
@@ -351,7 +349,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
               }
             />
           ),
-          accessibleLabel: resolve(msg("File attachment, {name}", { name: record.name })),
+          accessibleLabel: resolve(msg`File attachment, ${{ name: record.name }}`),
           preview: {
             name: record.name,
             sizeBytes: record.sizeBytes,
@@ -370,7 +368,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
         const expired = isTerminalContextExpired(entry.record);
         return {
           trigger: <TerminalChipTrigger label={label} expired={expired} />,
-          accessibleLabel: resolve(msg("Terminal excerpt, {label}", { label })),
+          accessibleLabel: resolve(msg`Terminal excerpt, ${{ label }}`),
           preview: {
             label,
             terminalLabel: entry.record.terminalLabel,
@@ -455,9 +453,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
               kind={kind}
               icon={isPullRequest ? <PullRequestGlyph.pullRequest /> : <MessageCircleIcon />}
               label={label}
-              aria-label={resolve(
-                msg("{label}. Show details", { label: `${kindLabel}, ${label}` }),
-              )}
+              aria-label={resolve(msg`${{ label: `${kindLabel}, ${label}` }}. Show details`)}
             />
           ),
           accessibleLabel: `${kindLabel}, ${label}`,
@@ -494,7 +490,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
               kind="mention"
               render={<button type="button" />}
               onClick={() => actions.openMention(path)}
-              aria-label={resolve(msg("Preview {path}", { path }))}
+              aria-label={resolve(msg`Preview ${{ path }}`)}
               contentEditable={false}
               spellCheck={false}
               data-composer-mention-chip="true"
@@ -537,7 +533,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
           actions.environmentId !== null && entry.record.environmentId !== actions.environmentId;
         return {
           trigger: <ThreadChipTrigger record={entry.record} unreadable={unreadable} />,
-          accessibleLabel: resolve(msg("Thread, {title}", { title: entry.record.title })),
+          accessibleLabel: resolve(msg`Thread, ${{ title: entry.record.title }}`),
           preview: { record: entry.record, unreadable },
         };
       },
@@ -547,7 +543,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
         entry.kind === "environment"
           ? {
               trigger: <EnvironmentContextChip record={entry.record} />,
-              accessibleLabel: resolve(msg("Machine, {label}", { label: entry.record.label })),
+              accessibleLabel: resolve(msg`Machine, ${{ label: entry.record.label }}`),
               preview: {},
             }
           : null,

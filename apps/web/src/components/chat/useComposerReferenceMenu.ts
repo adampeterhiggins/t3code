@@ -185,24 +185,24 @@ export function useComposerReferenceMenu(input: {
         return {
           items: linearIssueMenu.items,
           isPending: linearIssueMenu.isPending,
-          loadingText: gt("Searching Linear issues..."),
+          loadingText: gt`Searching Linear issues...`,
           emptyState:
             linearIssueMenu.error ??
             (query
-              ? gt("No Linear issue matches {query}.", { query })
-              : gt("No open Linear issues are assigned to you.")),
+              ? gt`No Linear issue matches ${{ query }}.`
+              : gt`No open Linear issues are assigned to you.`),
         };
       case "notion-pages":
         return {
           items: notionMenu.items,
           isPending: notionMenu.isPending,
-          emptyState: notionMenu.error ?? gt("No Notion pages found. Try searching by title."),
+          emptyState: notionMenu.error ?? gt`No Notion pages found. Try searching by title.`,
         };
       case "google-files":
         return {
           items: googleMenu.items,
           isPending: googleMenu.isPending,
-          emptyState: googleMenu.error ?? gt("No Google sources found. Try another search."),
+          emptyState: googleMenu.error ?? gt`No Google sources found. Try another search.`,
         };
       case "granola-notes":
         return {
@@ -210,79 +210,73 @@ export function useComposerReferenceMenu(input: {
           isPending: granolaMenu.isPending,
           emptyState:
             granolaMenu.error ??
-            gt("No meetings in the last 30 days match. Paste a note link to attach an older one."),
+            gt`No meetings in the last 30 days match. Paste a note link to attach an older one.`,
         };
       case "slack-messages":
         return {
           items: slackMenu.items,
           isPending: slackMenu.isPending,
-          loadingText: gt("Searching Slack..."),
+          loadingText: gt`Searching Slack...`,
           emptyState:
             slackMenu.error ??
-            (query
-              ? gt("No Slack message matches {query}.", { query })
-              : gt("Type a word to search Slack.")),
+            (query ? gt`No Slack message matches ${{ query }}.` : gt`Type a word to search Slack.`),
         };
       case "discord-messages":
         return {
           items: discordMenu.items,
           isPending: discordMenu.isPending,
-          loadingText: gt("Searching Discord..."),
+          loadingText: gt`Searching Discord...`,
           emptyState:
             discordMenu.error ??
             (query
-              ? gt("No Discord message matches {query}.", { query })
-              : gt("Type a word to search Discord.")),
+              ? gt`No Discord message matches ${{ query }}.`
+              : gt`Type a word to search Discord.`),
         };
       case "github-issues":
         return {
           items: githubIssueMenu.items,
           isPending: githubIssueMenu.isPending,
-          loadingText: gt("Searching GitHub issues..."),
+          loadingText: gt`Searching GitHub issues...`,
           emptyState:
             githubIssueMenu.error ??
             (query
-              ? gt("No GitHub issue matches {query}.", { query })
-              : gt("No open GitHub issues in this repository.")),
+              ? gt`No GitHub issue matches ${{ query }}.`
+              : gt`No open GitHub issues in this repository.`),
         };
       case "repositories":
         return {
           items: repositoryMenu.items,
           isPending: repositoryMenu.isPending,
-          loadingText: gt("Listing repositories..."),
+          loadingText: gt`Listing repositories...`,
           emptyState:
             repositoryMenu.owners.length === 0
-              ? gt(
-                  "Type an owner like #acme/ to list its repositories, or add repository owners in Settings.",
-                )
+              ? gt`Type an owner like #acme/ to list its repositories, or add repository owners in Settings.`
               : (repositoryMenu.error ??
-                gt("No repositories in {owners} match.", {
-                  owners: describeContextRepositoryOwners(repositoryMenu.owners, resolve),
-                })),
+                gt`No repositories in ${{ owners: describeContextRepositoryOwners(repositoryMenu.owners, resolve) }} match.`),
         };
       case "checkouts":
         return {
           items: checkoutMenu.items,
           isPending: checkoutMenu.isPending,
-          loadingText: gt("Looking up checkouts..."),
-          hint: gt("Enter references. Command-Enter also links it to the thread."),
+          loadingText: gt`Looking up checkouts...`,
+          hint: gt`Enter references. Command-Enter also links it to the thread.`,
           emptyState:
             checkoutMenu.error ??
             (query
-              ? gt("No checkout matches {query}. Paste a path to use another folder.", { query })
-              : gt("No local checkouts yet. Paste a path to add one.")),
+              ? gt`No checkout matches ${{ query }}. Paste a path to use another folder.`
+              : gt`No local checkouts yet. Paste a path to add one.`),
         };
       case "pull-requests":
         return {
           items: pullRequestMenu.items,
           isPending: pullRequestMenu.isPending,
           emptyState: !pullRequestMenu.available
-            ? gt("Pull requests are not available for this project.")
+            ? gt`Pull requests are not available for this project.`
             : pullRequestMenu.failed
-              ? gt("Pull requests could not be read for this project.")
+              ? gt`Pull requests could not be read for this project.`
               : query
-                ? gt("No pull request matches {query}.", { query })
-                : gt("No pull requests found in this repository."),
+                ? gt`No pull request matches ${{ query }}.`
+                : gt`No pull requests found in this repository.`,
         };
     }
   })();

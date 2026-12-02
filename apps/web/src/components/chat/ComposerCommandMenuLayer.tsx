@@ -105,7 +105,7 @@ export function ComposerCommandMenuLayer(props: {
       className={
         position.overPopup
           ? "pointer-events-auto fixed z-[131] flex flex-col"
-          : "pointer-events-auto fixed z-40 flex flex-col"
+          : "pointer-events-auto fixed z-50 flex flex-col"
       }
       data-composer-drawer-layer="true"
       style={{

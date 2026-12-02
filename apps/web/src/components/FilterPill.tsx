@@ -17,7 +17,7 @@ export function FilterPill(props: { icon: ReactNode; label: string; onRemove?: (
       {props.onRemove ? (
         <button
           type="button"
-          aria-label={gt("Remove {label} filter", { label: props.label })}
+          aria-label={gt`Remove ${{ label: props.label }} filter`}
           className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
           onClick={props.onRemove}
         >

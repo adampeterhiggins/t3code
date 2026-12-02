@@ -57,11 +57,7 @@ export function SlackThreadLinkRow(props: { threadRef: ScopedThreadRef; link: Sl
       linkUrl={link.url}
       icon={<SlackIcon className="size-4 shrink-0" />}
       label={link.title}
-      accessibleLabel={gt("Linked Slack thread in {channel}: {author}: {title}", {
-        channel: link.channelLabel,
-        author: link.authorName,
-        title: link.title,
-      })}
+      accessibleLabel={gt`Linked Slack thread in ${{ channel: link.channelLabel }}: ${{ author: link.authorName }}: ${{ title: link.title }}`}
       threadRef={threadRef}
       url={link.url}
       trailing={

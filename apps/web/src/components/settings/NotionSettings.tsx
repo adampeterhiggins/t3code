@@ -48,14 +48,14 @@ export function NotionSettingsSection() {
     <SettingsSection {...searchableSetting("notion")}>
       {environmentId === null ? (
         <SettingsRow
-          title={gt("Notion account")}
-          description={gt("Connect to an environment to set up Notion.")}
+          title={gt`Notion account`}
+          description={gt`Connect to an environment to set up Notion.`}
         />
       ) : (
         <NotionIntegrationRows
           key={environmentId}
           environmentId={environmentId}
-          environmentLabel={environment?.label ?? gt("this environment")}
+          environmentLabel={environment?.label ?? gt`this environment`}
         />
       )}
     </SettingsSection>
@@ -72,13 +72,11 @@ function NotionIntegrationRows(props: {
   return (
     <>
       <SettingsRow
-        title={gt("Enable Notion integration")}
-        description={gt(
-          "Attach Notion pages. Turn off to keep pasted Notion links as links without setup prompts. Your connected account is kept.",
-        )}
+        title={gt`Enable Notion integration`}
+        description={gt`Attach Notion pages. Turn off to keep pasted Notion links as links without setup prompts. Your connected account is kept.`}
         control={
           <Switch
-            aria-label={gt("Enable Notion integration")}
+            aria-label={gt`Enable Notion integration`}
             checked={enabled}
             onCheckedChange={(checked) => updateSettings({ enableNotionIntegration: checked })}
           />
@@ -93,18 +91,18 @@ function describeConnection(
   state: NotionConnectionState | null,
   gt: ReturnType<typeof useGT>,
 ): string {
-  if (state === null) return gt("Reading Notion status.");
+  if (state === null) return gt`Reading Notion status.`;
   switch (state.phase) {
     case "connected":
       return state.account
-        ? gt("Connected to {workspace}.", { workspace: state.account.workspaceName })
-        : gt("Connected.");
+        ? gt`Connected to ${{ workspace: state.account.workspaceName }}.`
+        : gt`Connected.`;
     case "waiting":
-      return gt("Approve T3 Code on Notion's page in your browser.");
+      return gt`Approve T3 Code on Notion's page in your browser.`;
     case "failed":
-      return state.message ?? gt("Notion sign-in failed.");
+      return state.message ?? gt`Notion sign-in failed.`;
     case "disconnected":
-      return gt("Attach Notion pages to messages as context for the agent.");
+      return gt`Attach Notion pages to messages as context for the agent.`;
   }
 }
 
@@ -200,10 +198,7 @@ function NotionConnectionRows({
   async function confirmDisconnect() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
       m(
-        msg(
-          "Disconnect Notion from {environment}? Pages already attached to messages stay as they are.",
-          { environment: environmentLabel },
-        ),
+        msg`Disconnect Notion from ${{ environment: environmentLabel }}? Pages already attached to messages stay as they are.`,
       ),
     );
     if (confirmed) await run(() => disconnect({ environmentId, input: {} }));
@@ -218,7 +213,7 @@ function NotionConnectionRows({
   return (
     <>
       <SettingsRow
-        title={gt("Notion account")}
+        title={gt`Notion account`}
         description={<span className={statusClass}>{status}</span>}
         control={
           state === null ? null : state.phase === "connected" ? (
@@ -281,7 +276,7 @@ function NotionConnectionRows({
                 </Button>
               ) : null}
               <Button size="sm" disabled={pending || !canConnect} onClick={connect}>
-                {state.phase === "failed" ? gt("Reconnect Notion") : gt("Connect Notion")}
+                {state.phase === "failed" ? gt`Reconnect Notion` : gt`Connect Notion`}
               </Button>
             </div>
           )
@@ -364,7 +359,7 @@ function NotionConnectionRows({
                   type="password"
                   autoComplete="off"
                   placeholder={
-                    state?.configured ? gt("Saved, enter a new one to replace it") : undefined
+                    state?.configured ? gt`Saved, enter a new one to replace it` : undefined
                   }
                   value={clientSecretDraft}
                   onChange={(event) => setClientSecretDraft(event.target.value)}
@@ -376,11 +371,8 @@ function NotionConnectionRows({
       </SettingsRow>
       {state?.phase === "waiting" ? (
         <SettingsRow
-          title={gt("Approving from another device?")}
-          description={gt(
-            "If the browser can't reach {environment}, Notion ends on a page that won't load. Paste that page's URL here.",
-            { environment: environmentLabel },
-          )}
+          title={gt`Approving from another device?`}
+          description={gt`If the browser can't reach ${{ environment: environmentLabel }}, Notion ends on a page that won't load. Paste that page's URL here.`}
           control={
             <form
               className="flex w-full gap-2 sm:w-80"
@@ -391,8 +383,8 @@ function NotionConnectionRows({
             >
               <Input
                 size="sm"
-                aria-label={gt("Redirect URL from Notion")}
-                placeholder={gt("Full redirect URL from Notion")}
+                aria-label={gt`Redirect URL from Notion`}
+                placeholder={gt`Full redirect URL from Notion`}
                 value={pastedValue}
                 onChange={(event) => setPasted({ flowId, value: event.target.value })}
               />

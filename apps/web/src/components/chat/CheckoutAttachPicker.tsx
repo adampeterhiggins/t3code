@@ -135,13 +135,13 @@ function CheckoutAttachPickerDialog(props: {
         if (!open) props.onClose();
       }}
     >
-      <CommandDialogPopup aria-label={gt("Attach checkout")} className="overflow-hidden">
+      <CommandDialogPopup aria-label={gt`Attach checkout`} className="overflow-hidden">
         <CommandPaletteContent
           inputProps={{
-            placeholder: gt("Search checkouts by name, branch, or path"),
+            placeholder: gt`Search checkouts by name, branch, or path`,
             startAddon: <LaptopIcon />,
           }}
-          footerActionLabel={gt("Attach", { $context: "verb, attaches a checkout to the message" })}
+          footerActionLabel={gt({ context: "verb, attaches a checkout to the message" })`Attach`}
           footerTrailing={
             relocateFrom === null ? (
               <Button
@@ -164,7 +164,7 @@ function CheckoutAttachPickerDialog(props: {
               </Button>
             ) : (
               <span className="text-muted-foreground text-xs">
-                {locateError ?? gt("Choose the folder this checkout moved to.")}
+                {locateError ?? gt`Choose the folder this checkout moved to.`}
               </span>
             )
           }
@@ -180,16 +180,14 @@ function CheckoutAttachPickerDialog(props: {
               aria-pressed={dirtyOnly}
               onClick={() => setDirtyOnly((value) => !value)}
             >
-              {dirtyOnly
-                ? gt("Dirty only")
-                : gt("Filter", { $context: "button that toggles a filter" })}
+              {dirtyOnly ? gt`Dirty only` : gt({ context: "button that toggles a filter" })`Filter`}
             </Button>
             <div className="flex-1" />
             <Menu>
               <MenuTrigger render={<Button type="button" size="xs" variant="ghost" />}>
                 {sort === "recent"
-                  ? gt("Recently used", { $context: "sort order" })
-                  : gt("Name", { $context: "sort order" })}
+                  ? gt({ context: "sort order" })`Recently used`
+                  : gt({ context: "sort order" })`Name`}
               </MenuTrigger>
               <MenuPopup align="end">
                 <MenuRadioGroup
@@ -209,9 +207,9 @@ function CheckoutAttachPickerDialog(props: {
           {rows.length === 0 ? (
             <div className="py-10 text-center text-muted-foreground text-sm">
               {choices.isPending
-                ? gt("Looking up checkouts…")
+                ? gt`Looking up checkouts…`
                 : (choices.error ??
-                  gt("No checkouts match. Paste a path to use a folder T3 does not already know."))}
+                  gt`No checkouts match. Paste a path to use a folder T3 does not already know.`)}
             </div>
           ) : (
             <CommandList>
@@ -244,8 +242,8 @@ function CheckoutPickerRow(props: { item: Extract<ComposerReferenceItem, { type:
     props.item.changedFiles === null
       ? ""
       : props.item.changedFiles === 0
-        ? gt("clean", { $context: "git working tree has no changes" })
-        : gt("{count} changed", { count: props.item.changedFiles });
+        ? gt({ context: "git working tree has no changes" })`clean`
+        : gt`${{ count: props.item.changedFiles }} changed`;
   return (
     <span
       className={cn(
@@ -262,8 +260,7 @@ function CheckoutPickerRow(props: { item: Extract<ComposerReferenceItem, { type:
       <span className="hidden w-32 shrink-0 items-center gap-1 truncate text-muted-foreground text-xs sm:flex">
         <GitBranchIcon className="size-3 shrink-0" />
         <span className="truncate font-mono">
-          {props.item.branch ??
-            (props.item.headSha ? props.item.headSha.slice(0, 7) : gt("unknown"))}
+          {props.item.branch ?? (props.item.headSha ? props.item.headSha.slice(0, 7) : gt`unknown`)}
         </span>
       </span>
       <span className="min-w-0 flex-1 truncate font-mono text-muted-foreground/70 text-xs">

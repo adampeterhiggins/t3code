@@ -290,7 +290,7 @@ function useTabLabel(environmentId: EnvironmentId, group: ThreadTabGroup, thread
   return (
     shell?.title ??
     group.tabs.find((tab) => tab.threadId === threadId)?.title ??
-    gt("Tab", { $context: "noun, a chat tab" })
+    gt({ context: "noun, a chat tab" })`Tab`
   );
 }
 
@@ -381,7 +381,7 @@ export function ThreadTabMenu({
           <button
             ref={setNewTabButton}
             type="button"
-            aria-label={gt("New tab")}
+            aria-label={gt`New tab`}
             aria-haspopup="menu"
             disabled={busy || Option.isNone(prepared)}
             onClick={create}
@@ -421,7 +421,7 @@ export function ThreadTabMenu({
                   <button
                     type="button"
                     tabIndex={-1}
-                    aria-label={gt("Open in split view")}
+                    aria-label={gt`Open in split view`}
                     onMouseUp={(event) => event.stopPropagation()}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -437,7 +437,7 @@ export function ThreadTabMenu({
                   <button
                     type="button"
                     tabIndex={-1}
-                    aria-label={gt("Close tab")}
+                    aria-label={gt`Close tab`}
                     disabled={busy}
                     onMouseUp={(event) => event.stopPropagation()}
                     onClick={(event) => {
@@ -537,7 +537,7 @@ function ThreadTabContextPill(props: {
                 size="compact"
                 variant="pill"
                 pressed={false}
-                aria-label={gt("Context from {label}", { label })}
+                aria-label={gt`Context from ${{ label }}`}
                 className="min-w-0"
               />
             }
@@ -887,12 +887,12 @@ export function ThreadTabContextPills({
     setLoadingId(null);
   };
   const insert = (sourceThreadId: ThreadId, title: string) =>
-    runFor(sourceThreadId, gt("Could not summarize that tab."), async () => {
+    runFor(sourceThreadId, gt`Could not summarize that tab.`, async () => {
       const summary = await loadSummary(sourceThreadId);
       onInsert(await threadTabContext.capture(sourceThreadId, title, summary));
     });
   const continueFrom = (sourceThreadId: ThreadId, title: string) =>
-    runFor(sourceThreadId, gt("Could not continue that tab."), () =>
+    runFor(sourceThreadId, gt`Could not continue that tab.`, () =>
       onContinue(sourceThreadId, title),
     );
 

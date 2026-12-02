@@ -54,7 +54,7 @@ export function SidebarResourcePill() {
           render={
             <PopoverTrigger
               render={
-                <Button size="micro" variant="outline" aria-label={gt("Resource usage")}>
+                <Button size="micro" variant="outline" aria-label={gt`Resource usage`}>
                   <MemoryStickIcon />
                   <span className="tabular-nums">{formatBytes(usage.data.rssBytes)}</span>
                 </Button>
@@ -131,7 +131,7 @@ function ResourceUsageDetails({
                 size="icon-micro"
                 variant="ghost-muted"
                 onClick={openDiagnostics}
-                aria-label={gt("Open diagnostics")}
+                aria-label={gt`Open diagnostics`}
               >
                 <GaugeIcon />
               </Button>
@@ -154,7 +154,7 @@ function ResourceUsageDetails({
       <ScrollArea scrollFade hideScrollbars className="max-h-72">
         {visible.length === 0 ? (
           <div className="px-3 py-3 text-muted-foreground">
-            {telemetry.error ?? gt("Waiting for the process monitor.")}
+            {telemetry.error ?? gt`Waiting for the process monitor.`}
           </div>
         ) : (
           <ul className="py-1">
@@ -197,9 +197,7 @@ function ResourceUsageRow({
             size="icon-tiny"
             variant="ghost-muted"
             onClick={() => onToggle(process)}
-            aria-label={
-              collapsed ? gt("Expand {label}", { label }) : gt("Collapse {label}", { label })
-            }
+            aria-label={collapsed ? gt`Expand ${{ label }}` : gt`Collapse ${{ label }}`}
           >
             <ChevronIcon />
           </Button>

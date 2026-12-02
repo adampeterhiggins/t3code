@@ -190,9 +190,9 @@ function AccountName({ account }: { readonly account: LimitAccount }) {
     return (
       <RedactedSensitiveText
         value={account.email}
-        ariaLabel={gt("Toggle account visibility")}
-        revealTooltip={gt("Click to reveal account")}
-        hideTooltip={gt("Click to hide account")}
+        ariaLabel={gt`Toggle account visibility`}
+        revealTooltip={gt`Click to reveal account`}
+        hideTooltip={gt`Click to hide account`}
         className="max-w-1/2 shrink-0 truncate"
       />
     );
@@ -301,7 +301,7 @@ function AccountRow({
   const m = useMessages();
   const own = collectLimitPools([account], now)[0];
   const window = own ? busiestPoolWindow(own) : null;
-  const name = showAccount ? (accountShortName(account) ?? gt("Default account")) : null;
+  const name = showAccount ? (accountShortName(account) ?? gt`Default account`) : null;
   return (
     <Button
       variant="ghost"
@@ -380,7 +380,7 @@ function UsagePanel({
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={gt("Refresh limits")}
+            aria-label={gt`Refresh limits`}
             aria-busy={refreshing}
             disabled={refreshing}
             onClick={onRefresh}
@@ -518,7 +518,7 @@ function FooterItem({
               <UsedPercent
                 usedPercent={window.usedPercent}
                 shownPercent={footerPercent(window, display.value)}
-                suffix={display.value === "remaining" ? gt(" left") : ""}
+                suffix={display.value === "remaining" ? gt` left` : ""}
                 className="text-foreground"
               />
               {reset ? <span className="text-muted-foreground">{reset}</span> : null}
@@ -585,7 +585,7 @@ export function UsageFooterProviderItems({ pools }: { readonly pools: readonly L
                     }
                   >
                     <span className="block truncate ps-5">
-                      {accountShortName(account) ?? gt("Default account")}
+                      {accountShortName(account) ?? gt`Default account`}
                     </span>
                   </MenuCheckboxItem>
                 ))
@@ -621,10 +621,8 @@ function UsageFooterWindowsSubmenu({ pool }: { readonly pool: LimitPool }) {
       <MenuSubTrigger>
         <span className="min-w-0 flex-1 truncate ps-5 text-muted-foreground">
           {shown.length === 0
-            ? gt("Limit: busiest")
-            : gt("Limits: {limits}", {
-                limits: shown.map((window) => poolWindowLabel(pool, window, m)).join(", "),
-              })}
+            ? gt`Limit: busiest`
+            : gt`Limits: ${{ limits: shown.map((window) => poolWindowLabel(pool, window, m)).join(", ") }}`}
         </span>
       </MenuSubTrigger>
       <MenuSubPopup>
@@ -634,7 +632,7 @@ function UsageFooterWindowsSubmenu({ pool }: { readonly pool: LimitPool }) {
             if (value === "busiest") setChosen([]);
           }}
         >
-          <RadioChoice value="busiest" label={gt("Busiest limit")} />
+          <RadioChoice value="busiest" label={gt`Busiest limit`} />
         </MenuRadioGroup>
         <MenuSeparator />
         {windows.map((window) => (
@@ -659,7 +657,7 @@ function UsageFooterCustomizeMenu({ pools }: { readonly pools: readonly LimitPoo
   return (
     <Menu>
       <MenuTrigger
-        render={<Button variant="ghost" size="icon-xs" aria-label={gt("Customize usage footer")} />}
+        render={<Button variant="ghost" size="icon-xs" aria-label={gt`Customize usage footer`} />}
       >
         <SlidersHorizontalIcon />
       </MenuTrigger>
@@ -682,8 +680,8 @@ function UsageFooterCustomizeMenu({ pools }: { readonly pools: readonly LimitPoo
                 updateUsageFooterDisplay({ accounts: value });
             }}
           >
-            <RadioChoice value="combined" label={gt("One per provider")} />
-            <RadioChoice value="separate" label={gt("One per account")} />
+            <RadioChoice value="combined" label={gt`One per provider`} />
+            <RadioChoice value="separate" label={gt`One per account`} />
           </MenuRadioGroup>
         </MenuGroup>
         <MenuSeparator />
@@ -697,8 +695,8 @@ function UsageFooterCustomizeMenu({ pools }: { readonly pools: readonly LimitPoo
               if (value === "used" || value === "remaining") updateUsageFooterDisplay({ value });
             }}
           >
-            <RadioChoice value="used" label={gt("Percent used")} />
-            <RadioChoice value="remaining" label={gt("Percent left")} />
+            <RadioChoice value="used" label={gt`Percent used`} />
+            <RadioChoice value="remaining" label={gt`Percent left`} />
           </MenuRadioGroup>
           <MenuCheckboxItem
             checked={display.showReset}
@@ -753,7 +751,7 @@ function UsageFooterBar({
   return (
     <div
       role="status"
-      aria-label={gt("Usage limits")}
+      aria-label={gt`Usage limits`}
       className="flex h-7 shrink-0 items-center border-t bg-background px-2 text-xs max-md:hidden"
     >
       <Popover
@@ -775,7 +773,7 @@ function UsageFooterBar({
         ) : (
           <PopoverTrigger
             render={
-              <Button variant="ghost" size="icon-micro" aria-label={gt("Show all usage limits")} />
+              <Button variant="ghost" size="icon-micro" aria-label={gt`Show all usage limits`} />
             }
           >
             <ChevronUpIcon />

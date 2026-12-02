@@ -145,7 +145,7 @@ export function ResponseReplyCard({
     <ResponseCard
       citation={record.citation}
       copyMarkdown={copyMarkdown}
-      label={gt("Go to the response this replies to: {label}", { label: record.label })}
+      label={gt`Go to the response this replies to: ${{ label: record.label }}`}
       title={record.subagents?.map((subagent) => subagent.title).join(", ")}
       preview={flat(record.citation.text)}
       leading={leading}
@@ -256,7 +256,7 @@ export function AssistantCitationChip({
   const sourceThread = useQuietThreadShell(
     quotedElsewhere ? scopeThreadRef(citation.environmentId, citation.threadId) : null,
   );
-  const sourceTitle = quotedElsewhere ? sourceThread?.title || gt("another thread") : null;
+  const sourceTitle = quotedElsewhere ? sourceThread?.title || gt`another thread` : null;
   const sourceLine = sourceTitle ? (
     <span className="min-w-0 truncate">
       <T>
@@ -289,7 +289,7 @@ export function AssistantCitationChip({
           <Link
             {...sourceLinkProps}
             className="inline-flex h-full min-w-0 items-center gap-[0.33em] rounded-sm text-inherit no-underline focus-visible:outline-2 focus-visible:outline-foreground"
-            aria-label={gt("View cited assistant text: {label}", { label })}
+            aria-label={gt`View cited assistant text: ${{ label }}`}
           />
         }
       >
@@ -317,7 +317,7 @@ export function AssistantCitationChip({
         kind="citation"
         icon={<QuoteIcon />}
         label={label}
-        accessibleLabel={gt("Quoted assistant text: {label}", { label })}
+        accessibleLabel={gt`Quoted assistant text: ${{ label }}`}
         copyMarkdown={serializeAssistantCitation(citation)}
       >
         <div className="flex max-h-[calc(var(--available-height)_-_1rem_-_2px)] flex-col gap-2 p-1 text-sm">
@@ -371,9 +371,7 @@ export function AssistantCitationChip({
           }}
         >
           <PopoverTrigger
-            aria-label={
-              citation.comment ? gt("Edit citation comment") : gt("Add comment to citation")
-            }
+            aria-label={citation.comment ? gt`Edit citation comment` : gt`Add comment to citation`}
             data-citation-comment-trigger="true"
             render={<ContextChipAction />}
           >
@@ -406,7 +404,7 @@ export function AssistantCitationChip({
                   : undefined
               }
               ref={commentPopupRef}
-              aria-label={gt("Edit citation comment")}
+              aria-label={gt`Edit citation comment`}
               width="md"
               padding="compact"
               onPointerDown={(event) => event.stopPropagation()}

@@ -33,21 +33,19 @@ export function UsageFooterSettingsRows() {
   const hiddenCount = display.hiddenProviders.length + display.hiddenAccounts.length;
   const providersSummary =
     pools.length === 0
-      ? gt("No limits reported")
+      ? gt`No limits reported`
       : hiddenCount === 0
-        ? gt("All shown")
-        : gt("{count} hidden", { count: hiddenCount });
+        ? gt`All shown`
+        : gt`${{ count: hiddenCount }} hidden`;
   return (
     <>
       <SettingsRow
         {...searchableSetting("usage-footer-providers")}
-        description={gt(
-          "Choose which providers, and with one entry per account which accounts, the footer and its panel show.",
-        )}
+        description={gt`Choose which providers, and with one entry per account which accounts, the footer and its panel show.`}
         resetAction={
           hiddenCount > 0 ? (
             <SettingResetButton
-              ariaLabel={gt("Reset usage footer providers to default")}
+              ariaLabel={gt`Reset usage footer providers to default`}
               onClick={() => updateUsageFooterDisplay({ hiddenProviders: [], hiddenAccounts: [] })}
             />
           ) : null
@@ -69,13 +67,11 @@ export function UsageFooterSettingsRows() {
       />
       <SettingsRow
         {...searchableSetting("usage-footer-accounts")}
-        description={gt(
-          "Pool each provider's accounts into one entry, or show every account on its own.",
-        )}
+        description={gt`Pool each provider's accounts into one entry, or show every account on its own.`}
         resetAction={
           display.accounts !== DEFAULT_USAGE_FOOTER_DISPLAY.accounts ? (
             <SettingResetButton
-              ariaLabel={gt("Reset usage footer accounts to default")}
+              ariaLabel={gt`Reset usage footer accounts to default`}
               onClick={() =>
                 updateUsageFooterDisplay({ accounts: DEFAULT_USAGE_FOOTER_DISPLAY.accounts })
               }
@@ -94,7 +90,7 @@ export function UsageFooterSettingsRows() {
               <SelectTrigger
                 size="sm"
                 className="w-full min-w-0"
-                aria-label={gt("Usage footer accounts")}
+                aria-label={gt`Usage footer accounts`}
               >
                 <SelectValue>{m(ACCOUNTS_LABELS[display.accounts])}</SelectValue>
               </SelectTrigger>
@@ -108,11 +104,11 @@ export function UsageFooterSettingsRows() {
       />
       <SettingsRow
         {...searchableSetting("usage-footer-format")}
-        description={gt("Show how much of each limit is used, or how much is left.")}
+        description={gt`Show how much of each limit is used, or how much is left.`}
         resetAction={
           display.value !== DEFAULT_USAGE_FOOTER_DISPLAY.value ? (
             <SettingResetButton
-              ariaLabel={gt("Reset usage footer format to default")}
+              ariaLabel={gt`Reset usage footer format to default`}
               onClick={() =>
                 updateUsageFooterDisplay({ value: DEFAULT_USAGE_FOOTER_DISPLAY.value })
               }
@@ -130,7 +126,7 @@ export function UsageFooterSettingsRows() {
               <SelectTrigger
                 size="sm"
                 className="w-full min-w-0"
-                aria-label={gt("Usage footer format")}
+                aria-label={gt`Usage footer format`}
               >
                 <SelectValue>{m(VALUE_LABELS[display.value])}</SelectValue>
               </SelectTrigger>
@@ -144,11 +140,11 @@ export function UsageFooterSettingsRows() {
       />
       <SettingsRow
         {...searchableSetting("usage-footer-reset")}
-        description={gt("Show the time until each limit resets.")}
+        description={gt`Show the time until each limit resets.`}
         resetAction={
           display.showReset !== DEFAULT_USAGE_FOOTER_DISPLAY.showReset ? (
             <SettingResetButton
-              ariaLabel={gt("Reset usage footer reset time to default")}
+              ariaLabel={gt`Reset usage footer reset time to default`}
               onClick={() =>
                 updateUsageFooterDisplay({ showReset: DEFAULT_USAGE_FOOTER_DISPLAY.showReset })
               }
@@ -159,17 +155,17 @@ export function UsageFooterSettingsRows() {
           <Switch
             checked={display.showReset}
             onCheckedChange={(checked) => updateUsageFooterDisplay({ showReset: Boolean(checked) })}
-            aria-label={gt("Show time to reset in the usage footer")}
+            aria-label={gt`Show time to reset in the usage footer`}
           />
         }
       />
       <SettingsRow
         {...searchableSetting("usage-footer-names")}
-        description={gt("Show each provider's name beside its icon.")}
+        description={gt`Show each provider's name beside its icon.`}
         resetAction={
           display.showNames !== DEFAULT_USAGE_FOOTER_DISPLAY.showNames ? (
             <SettingResetButton
-              ariaLabel={gt("Reset usage footer provider names to default")}
+              ariaLabel={gt`Reset usage footer provider names to default`}
               onClick={() =>
                 updateUsageFooterDisplay({ showNames: DEFAULT_USAGE_FOOTER_DISPLAY.showNames })
               }
@@ -180,7 +176,7 @@ export function UsageFooterSettingsRows() {
           <Switch
             checked={display.showNames}
             onCheckedChange={(checked) => updateUsageFooterDisplay({ showNames: Boolean(checked) })}
-            aria-label={gt("Show provider names in the usage footer")}
+            aria-label={gt`Show provider names in the usage footer`}
           />
         }
       />

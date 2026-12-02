@@ -270,22 +270,22 @@ function ToolCallPreviewContent(
     ? null
     : item?.type === "file_change" && item.runId !== null && props.onOpenTurnDiff !== undefined
       ? {
-          label: gt("Open diff"),
+          label: gt`Open diff`,
           onClick: () => props.onOpenTurnDiff?.(item.runId!, item.fileName),
         }
       : item?.type === "fork"
         ? {
-            label: gt("Open fork"),
+            label: gt`Open fork`,
             onClick: () => props.onOpenThread(item.targetThreadId),
           }
         : item?.type === "subagent" && item.childThreadId !== null
           ? {
-              label: gt("Open subagent thread"),
+              label: gt`Open subagent thread`,
               onClick: () => props.onOpenThread(item.childThreadId!),
             }
           : openThreadId
             ? {
-                label: gt("Open thread"),
+                label: gt`Open thread`,
                 onClick: () => props.onOpenThread(ThreadId.make(openThreadId)),
               }
             : null;

@@ -69,8 +69,8 @@ export function ChatWidthResizeHandles({
   const handleProps = {
     role: "separator",
     "aria-orientation": "vertical",
-    "aria-label": gt("Resize chat width"),
-    title: gt("Drag to resize, double-click to reset"),
+    "aria-label": gt`Resize chat width`,
+    title: gt`Drag to resize, double-click to reset`,
     onPointerMove,
     onPointerUp: endDrag,
     onPointerCancel: endDrag,

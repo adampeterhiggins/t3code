@@ -201,7 +201,7 @@ function ThreadAttachPickerDialog({ threadRef }: { threadRef: ScopedThreadRef })
     } catch (cause) {
       toastManager.add({
         type: "error",
-        title: gt("Could not attach that thread"),
+        title: gt`Could not attach that thread`,
         description: cause instanceof Error ? cause.message : undefined,
       });
     }
@@ -216,13 +216,13 @@ function ThreadAttachPickerDialog({ threadRef }: { threadRef: ScopedThreadRef })
         if (!open) closeThreadAttachPicker();
       }}
     >
-      <CommandDialogPopup aria-label={gt("Attach thread")} className="overflow-hidden">
+      <CommandDialogPopup aria-label={gt`Attach thread`} className="overflow-hidden">
         <CommandPaletteContent
           inputProps={{
-            placeholder: gt("Search threads by title"),
+            placeholder: gt`Search threads by title`,
             startAddon: <MessageSquareIcon />,
           }}
-          footerActionLabel={attaching ? gt("Attaching…") : gt("Attach", { $context: "verb" })}
+          footerActionLabel={attaching ? gt`Attaching…` : gt({ context: "verb" })`Attach`}
           inputAccessory={
             <ThreadAttachPickerFilterBar {...filterOptions} view={view} onChange={setView} />
           }
@@ -237,8 +237,8 @@ function ThreadAttachPickerDialog({ threadRef }: { threadRef: ScopedThreadRef })
           ) : entries.length === 0 ? (
             <div className="py-10 text-center text-muted-foreground text-sm">
               {query.trim() || view.projectIds.length > 0 || view.providerInstanceIds.length > 0
-                ? gt("No threads match these filters.")
-                : gt("No other threads to attach.")}
+                ? gt`No threads match these filters.`
+                : gt`No other threads to attach.`}
             </div>
           ) : (
             <CommandList>

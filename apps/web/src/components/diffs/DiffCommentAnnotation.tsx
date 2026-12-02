@@ -101,8 +101,8 @@ export function DiffCommentAnnotation({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const shortcutHint =
     agentAction && onComment
-      ? gt("⌘/Ctrl Enter for review, with Shift for agent")
-      : gt("⌘/Ctrl Enter to send");
+      ? gt`⌘/Ctrl Enter for review, with Shift for agent`
+      : gt`⌘/Ctrl Enter to send`;
   const [agentChoice, setAgentChoice] = useLocalStorage(
     AGENT_ACTION_CHOICE_STORAGE_KEY,
     "send",
@@ -138,7 +138,7 @@ export function DiffCommentAnnotation({
             <Button
               variant="ghost-muted"
               size="icon-xs"
-              aria-label={gt("Delete comment")}
+              aria-label={gt`Delete comment`}
               onClick={onDelete}
             >
               <Trash2 className="size-3" />
@@ -177,10 +177,8 @@ export function DiffCommentAnnotation({
         size="sm"
         value={displayedText}
         dir={textDirection(displayedText)}
-        placeholder={placeholder ?? gt("Add a comment…")}
-        aria-label={gt("Comment on lines {rangeLabel}", {
-          rangeLabel: reviewCommentRangeText(rangeLabel, messages),
-        })}
+        placeholder={placeholder ?? gt`Add a comment…`}
+        aria-label={gt`Comment on lines ${{ rangeLabel: reviewCommentRangeText(rangeLabel, messages) }}`}
         onValueChange={onTextChange ?? setLocalDraftText}
         onFocus={(event) => {
           const end = event.currentTarget.value.length;
@@ -229,7 +227,7 @@ export function DiffCommentAnnotation({
             disabled={speech?.preparing || pending || (!speech?.blocksSubmission && !trimmedText)}
             onClick={() => submit(speech, onComment)}
           >
-            {submitLabel ?? gt("Comment", { $context: "verb, submit button" })}
+            {submitLabel ?? gt({ context: "verb, submit button" })`Comment`}
           </Button>
         ) : null}
         {agentAction ? (
@@ -327,7 +325,7 @@ function AgentActionButton(props: {
             <Button
               size="icon-xs"
               variant={variant}
-              aria-label={gt("More ways to hand to the agent")}
+              aria-label={gt`More ways to hand to the agent`}
             />
           }
         >

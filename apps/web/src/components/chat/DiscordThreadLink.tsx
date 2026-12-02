@@ -63,10 +63,7 @@ export function DiscordThreadLinkRow(props: {
       linkUrl={link.url}
       icon={<DiscordIcon className="size-4 shrink-0" />}
       label={link.title}
-      accessibleLabel={gt("Linked Discord thread in {channel}: {description}", {
-        channel: link.channelLabel,
-        description,
-      })}
+      accessibleLabel={gt`Linked Discord thread in ${{ channel: link.channelLabel }}: ${{ description }}`}
       threadRef={threadRef}
       url={link.url}
       trailing={

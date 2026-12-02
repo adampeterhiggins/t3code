@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { createEnvironmentRpcCommand } from "@t3tools/client-runtime/state/runtime";
 import { WS_METHODS, type EnvironmentId, type ManagedWorktree } from "@t3tools/contracts";
-import { useGT } from "gt-react-native";
+import { useGT, part, plural as gtPlural } from "gt-react-native";
 import { useState } from "react";
 import { Alert, Linking, View } from "react-native";
 
@@ -42,22 +42,19 @@ export function WorktreeInventorySection({ environmentId }: { environmentId: Env
       setEntries(result.value.worktrees);
       setNotice(
         result.value.worktrees.length
-          ? gt("Branches and thread history are kept when you remove a worktree.")
-          : gt("No managed worktrees."),
+          ? gt`Branches and thread history are kept when you remove a worktree.`
+          : gt`No managed worktrees.`,
       );
-    } else setNotice(gt("Could not load worktrees."));
+    } else setNotice(gt`Could not load worktrees.`);
   };
   const prune = (paths: readonly string[]) =>
     Alert.alert(
-      gt("Remove worktrees?"),
-      gt(
-        "{count, plural, one {Remove {count} clean worktree from this machine? Branches and thread history are kept. Running work and local changes are protected.} other {Remove {count} clean worktrees from this machine? Branches and thread history are kept. Running work and local changes are protected.}}",
-        { count: paths.length },
-      ),
+      gt`Remove worktrees?`,
+      gt`${gtPlural({ count: paths.length }, { one: part`Remove ${{ count: paths.length }} clean worktree from this machine? Branches and thread history are kept. Running work and local changes are protected.`, other: part`Remove ${{ count: paths.length }} clean worktrees from this machine? Branches and thread history are kept. Running work and local changes are protected.` })}`,
       [
-        { text: gt("Cancel"), style: "cancel" },
+        { text: gt`Cancel`, style: "cancel" },
         {
-          text: gt("Remove"),
+          text: gt`Remove`,
           style: "destructive",
           onPress: () => {
             setBusy(true);
@@ -68,12 +65,9 @@ export function WorktreeInventorySection({ environmentId }: { environmentId: Env
                   (entry) => entry.outcome === "removed",
                 ).length;
                 setNotice(
-                  gt("Removed {removed}; kept {kept}.", {
-                    removed,
-                    kept: result.value.results.length - removed,
-                  }),
+                  gt`Removed ${{ removed }}; kept ${{ kept: result.value.results.length - removed }}.`,
                 );
-              } else setNotice(gt("Could not remove worktrees."));
+              } else setNotice(gt`Could not remove worktrees.`);
             });
           },
         },
@@ -83,13 +77,13 @@ export function WorktreeInventorySection({ environmentId }: { environmentId: Env
     (entry) => entry.dirty === false && !entry.threads.some((thread) => thread.running),
   );
   return (
-    <SettingsSection title={gt("Managed worktrees")}>
+    <SettingsSection title={gt`Managed worktrees`}>
       <Text className="p-4 text-sm text-muted-foreground">
-        {notice ?? gt("Load worktrees to review storage on this machine.")}
+        {notice ?? gt`Load worktrees to review storage on this machine.`}
       </Text>
       <SettingsActionRow
         icon="arrow.clockwise"
-        label={gt("Refresh worktrees")}
+        label={gt`Refresh worktrees`}
         disabled={busy}
         loading={busy}
         onPress={() => void refresh()}
@@ -98,7 +92,7 @@ export function WorktreeInventorySection({ environmentId }: { environmentId: Env
         <SettingsActionRow
           icon="trash"
           tone="danger"
-          label={gt("Remove clean worktrees ({count})", { count: Math.min(eligible.length, 200) })}
+          label={gt`Remove clean worktrees (${{ count: Math.min(eligible.length, 200) }})`}
           disabled={busy || !canRemove}
           onPress={() => prune(eligible.slice(0, 200).map((entry) => entry.path))}
         />
@@ -109,24 +103,24 @@ export function WorktreeInventorySection({ environmentId }: { environmentId: Env
         return (
           <View key={entry.path}>
             <Text className="px-4 pt-4 text-base text-foreground">
-              {entry.repositoryName} · {entry.branch ?? gt("Unknown branch")}
+              {entry.repositoryName} · {entry.branch ?? gt`Unknown branch`}
             </Text>
             <Text className="px-4 text-sm text-muted-foreground">
               {entry.path}
               {"\n"}
               {entry.state} ·{" "}
               {running
-                ? gt("Running (protected)")
+                ? gt`Running (protected)`
                 : entry.dirty === false
-                  ? gt("Clean", { $context: "worktree has no local changes" })
-                  : gt("Changes or status unknown (protected)")}
+                  ? gt({ context: "worktree has no local changes" })`Clean`
+                  : gt`Changes or status unknown (protected)`}
               {"\n"}
               {entry.threads.map((thread) => `${thread.title} · ${thread.state}`).join("\n")}
             </Text>
             {entry.pullRequest && (
               <SettingsActionRow
                 icon="link"
-                label={`${gt("PR #{number}", { number: entry.pullRequest.number })} · ${entry.pullRequest.state ?? gt("State not synced")}`}
+                label={`${gt`PR #${{ number: entry.pullRequest.number }}`} · ${entry.pullRequest.state ?? gt`State not synced`}`}
                 onPress={() => {
                   if (entry.pullRequest) void Linking.openURL(entry.pullRequest.url);
                 }}
@@ -136,10 +130,10 @@ export function WorktreeInventorySection({ environmentId }: { environmentId: Env
               icon="internaldrive"
               label={
                 bytes === undefined
-                  ? gt("Measure size")
+                  ? gt`Measure size`
                   : bytes === null
-                    ? gt("Size unavailable · retry")
-                    : gt("{size} MiB · refresh size", { size: (bytes / 1024 / 1024).toFixed(1) })
+                    ? gt`Size unavailable · retry`
+                    : gt`${{ size: (bytes / 1024 / 1024).toFixed(1) }} MiB · refresh size`
               }
               disabled={busy}
               onPress={() => {
@@ -156,7 +150,7 @@ export function WorktreeInventorySection({ environmentId }: { environmentId: Env
             <SettingsActionRow
               icon="trash"
               tone="danger"
-              label={gt("Remove worktree")}
+              label={gt`Remove worktree`}
               disabled={busy || !canRemove || running || entry.dirty !== false}
               onPress={() => prune([entry.path])}
             />

@@ -99,6 +99,7 @@ describe("buildHomeListFilterMenuItems", () => {
 });
 import type { EnvironmentId } from "@t3tools/contracts";
 
+import { findAppBarMenuItem } from "../../components/ui/menuActionItems";
 import type { WorkspaceEnvironment } from "../../state/workspaceModel";
 import { homeListFilterEnvironments } from "./home-list-filter-menu";
 
@@ -130,4 +131,25 @@ it("offers only switched-on environments, sorted by label", () => {
     { environmentId: "env-desk", label: "Desk", connectionState: "connected" },
     { environmentId: "env-studio", label: "Studio", connectionState: "connected" },
   ]);
+});
+
+it("filters to an environment whose ID is all instead of resetting on Android", () => {
+  const changes: (EnvironmentId | null)[] = [];
+  const items = buildHomeListFilterMenuItems({
+    environments: [{ environmentId: "all" as EnvironmentId, label: "Alpha" }],
+    projects: [],
+    selectedEnvironmentId: null,
+    selectedProjectKey: null,
+    organisationKeys: [],
+    organisations: [],
+    onToggleOrganisation: () => {},
+    onClearOrganisations: () => {},
+    pages: [],
+    availablePages: [],
+    onTogglePage: () => {},
+    onEnvironmentChange: (environmentId) => changes.push(environmentId),
+    onProjectChange: () => {},
+  });
+  findAppBarMenuItem(items, "environment:all")?.onPress();
+  expect(changes).toEqual(["all"]);
 });

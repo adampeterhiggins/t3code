@@ -1,6 +1,6 @@
 import * as DateTime from "effect/DateTime";
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import type { M } from "gt-i18n";
 import type { DocumentToolPreview, PreviewRecord, ToolPreview } from "./toolPreview.ts";
 import { forgeToolPreview } from "./forgeToolPreview.ts";
 import { historyToolPreview } from "./historyToolPreview.ts";
@@ -30,7 +30,7 @@ function notionPreview(
   tool: string,
   input: Record_,
   result: unknown,
-  resolve: MFunctionType,
+  resolve: M,
 ): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   switch (tool) {
@@ -53,19 +53,14 @@ function notionPreview(
         if (updates.length === 0) {
           return action(
             resolve(
-              msg(
-                "{count, plural, one {Removed {count} passage} other {Removed {count} passages}}",
-                { count: edits.length },
-              ),
+              msg`${gtPlural({ count: edits.length }, { one: part`Removed ${{ count: edits.length }} passage`, other: part`Removed ${{ count: edits.length }} passages` })}`,
             ),
             [],
           );
         }
         return documentPreview(updates.join("\n\n---\n\n"), {
           summary: resolve(
-            msg("{count, plural, one {Updated {count} passage} other {Updated {count} passages}}", {
-              count: updates.length,
-            }),
+            msg`${gtPlural({ count: updates.length }, { one: part`Updated ${{ count: updates.length }} passage`, other: part`Updated ${{ count: updates.length }} passages` })}`,
           ),
           link: pageLink,
         });
@@ -100,9 +95,7 @@ function notionPreview(
         }),
         {
           summary: resolve(
-            msg("{count, plural, one {Created {count} page} other {Created {count} pages}}", {
-              count: pages.length,
-            }),
+            msg`${gtPlural({ count: pages.length }, { one: part`Created ${{ count: pages.length }} page`, other: part`Created ${{ count: pages.length }} pages` })}`,
           ),
         },
       );
@@ -129,7 +122,7 @@ function notionPreview(
         rows.map((row) => columns.map((column) => cellText(row[column]) ?? "")),
         {
           summary: resolve(
-            msg("{count, plural, one {{count} row} other {{count} rows}}", { count: rows.length }),
+            msg`${gtPlural({ count: rows.length }, { one: part`${{ count: rows.length }} row`, other: part`${{ count: rows.length }} rows` })}`,
           ),
         },
       );
@@ -317,11 +310,7 @@ function eventTime(value: unknown): string | null {
   return str(value.date);
 }
 
-function calendarPreview(
-  tool: string,
-  result: unknown,
-  resolve: MFunctionType,
-): ToolPreview | null {
+function calendarPreview(tool: string, result: unknown, resolve: M): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   if (tool === "list_calendars" && Array.isArray(data?.calendars)) {
     return records(
@@ -329,9 +318,7 @@ function calendarPreview(
         key: str(calendar.id) ?? String(index),
         title: str(calendar.summary) ?? str(calendar.id) ?? resolve(msg("Calendar")),
         subtitle:
-          calendar.primary === true
-            ? resolve(msg("primary", { $context: "primary calendar" }))
-            : null,
+          calendar.primary === true ? resolve(msg({ context: "primary calendar" })`primary`) : null,
         meta: [str(calendar.timeZone), str(calendar.accessRole)].filter(
           (meta): meta is string => meta !== null,
         ),
@@ -352,15 +339,13 @@ function calendarPreview(
           title: str(event.summary) ?? resolve(msg("(No title)")),
           subtitle:
             str(event.status) === "cancelled"
-              ? resolve(msg("cancelled", { $context: "calendar event status" }))
+              ? resolve(msg({ context: "calendar event status" })`cancelled`)
               : null,
           meta: [
             start ? `${start}${end ? `–${end.slice(-5)}` : ""}` : null,
             attendees > 0
               ? resolve(
-                  msg("{count, plural, one {{count} attendee} other {{count} attendees}}", {
-                    count: attendees,
-                  }),
+                  msg`${gtPlural({ count: attendees }, { one: part`${{ count: attendees }} attendee`, other: part`${{ count: attendees }} attendees` })}`,
                 )
               : null,
           ].filter((meta): meta is string => meta !== null),
@@ -488,18 +473,14 @@ function slackPermalink(section: string): string | null {
 }
 
 /** Slack's `### Result n of m` user and channel sections and `1. #channel (C1) - type - …` lines. */
-function slackDirectoryPreview(
-  tool: string,
-  text: string | null,
-  resolve: MFunctionType,
-): ToolPreview | null {
+function slackDirectoryPreview(tool: string, text: string | null, resolve: M): ToolPreview | null {
   if (!text) return null;
   const sections = text.split(/^### Result \d+ of \d+$/m).slice(1);
   if (tool === "slack_search_users") {
     return records(
       sections.map((section, index) => ({
         key: slackField(section, "User ID") ?? String(index),
-        title: slackField(section, "Name") ?? resolve(msg("User", { $context: "Slack user" })),
+        title: slackField(section, "Name") ?? resolve(msg({ context: "Slack user" })`User`),
         subtitle: slackField(section, "Title"),
         meta: [slackField(section, "Email"), slackField(section, "Timezone")].filter(
           (meta): meta is string => meta !== null,
@@ -514,11 +495,10 @@ function slackDirectoryPreview(
     return records(
       sections.map((section, index) => ({
         key: String(index),
-        title:
-          slackField(section, "Name") ?? resolve(msg("Channel", { $context: "Slack channel" })),
+        title: slackField(section, "Name") ?? resolve(msg({ context: "Slack channel" })`Channel`),
         subtitle:
           slackField(section, "Is Archived") === "true"
-            ? resolve(msg("archived", { $context: "Slack channel state" }))
+            ? resolve(msg({ context: "Slack channel state" })`archived`)
             : null,
         meta: [
           slackField(section, "Creator")?.replace(/ \(<@[A-Z0-9]+>?\)$/, "") ?? null,
@@ -570,7 +550,7 @@ function slackUserChannelsPreview(text: string | null): ToolPreview | null {
 }
 
 /** Detailed `## Member n` sections, or concise `@handle (Display Name)` lines. */
-function slackMembersPreview(text: string | null, resolve: MFunctionType): ToolPreview | null {
+function slackMembersPreview(text: string | null, resolve: M): ToolPreview | null {
   if (!text) return null;
   const sections = text.split(/^## Member \d+$/m).slice(1);
   if (sections.length > 0) {
@@ -580,7 +560,7 @@ function slackMembersPreview(text: string | null, resolve: MFunctionType): ToolP
         title:
           slackField(section, "Real Name") ??
           slackField(section, "Display Name") ??
-          resolve(msg("Member", { $context: "Slack channel member" })),
+          resolve(msg({ context: "Slack channel member" })`Member`),
         subtitle: slackField(section, "Username"),
         meta: [slackField(section, "Email"), slackField(section, "Title")].filter(
           (meta): meta is string => meta !== null,
@@ -629,7 +609,7 @@ function slackReactionsPreview(text: string | null): ToolPreview | null {
 }
 
 /** `Found 3 custom emojis matching "x":` then `:a:, :b: (alias for :c:)`. */
-function slackEmojisPreview(text: string | null, resolve: MFunctionType): ToolPreview | null {
+function slackEmojisPreview(text: string | null, resolve: M): ToolPreview | null {
   if (!text) return null;
   const found = /^(.*):\n([\s\S]+)$/.exec(text.trim());
   if (!found) return documentPreview(text);
@@ -639,7 +619,7 @@ function slackEmojisPreview(text: string | null, resolve: MFunctionType): ToolPr
       return {
         key: alias?.[1] ?? emoji.trim(),
         title: alias?.[1] ?? emoji.trim(),
-        subtitle: alias ? resolve(msg("alias for {emoji}", { emoji: alias[2]! })) : null,
+        subtitle: alias ? resolve(msg`alias for ${{ emoji: alias[2]! }}`) : null,
         meta: [],
         url: null,
         body: null,
@@ -663,7 +643,7 @@ function slackToolPreview(
   input: Record_,
   result: unknown,
   text: string | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   // Slack's MCP wraps its text in one JSON field, named for what the tool returns.
@@ -705,11 +685,7 @@ function slackToolPreview(
   }
 }
 
-function granolaPreview(
-  text: string | null,
-  result: unknown,
-  resolve: MFunctionType,
-): ToolPreview | null {
+function granolaPreview(text: string | null, result: unknown, resolve: M): ToolPreview | null {
   if (!text) return null;
   const meetings = [...text.matchAll(/<meeting ([^>]*)>([\s\S]*?)<\/meeting>/g)];
   if (meetings.length === 0) {
@@ -760,12 +736,7 @@ function nameOf(value: unknown): string | null {
   return isRecord(value) ? (str(value.name) ?? str(value.displayName)) : str(value);
 }
 
-function linearRecord(
-  kind: string,
-  item: Record_,
-  index: number,
-  resolve: MFunctionType,
-): PreviewRecord {
+function linearRecord(kind: string, item: Record_, index: number, resolve: M): PreviewRecord {
   const base = { key: str(item.id) ?? String(index), url: str(item.url), threadId: null };
   switch (kind) {
     case "issues":
@@ -773,7 +744,7 @@ function linearRecord(
         ...base,
         title:
           [str(item.identifier) ?? str(item.id), str(item.title)].filter(Boolean).join(" ") ||
-          resolve(msg("Issue", { $context: "Linear issue" })),
+          resolve(msg({ context: "Linear issue" })`Issue`),
         subtitle: nameOf(item.status) ?? nameOf(item.state),
         meta: [
           nameOf(item.assignee),
@@ -785,7 +756,7 @@ function linearRecord(
     case "projects":
       return {
         ...base,
-        title: str(item.name) ?? resolve(msg("Project", { $context: "Linear project" })),
+        title: str(item.name) ?? resolve(msg({ context: "Linear project" })`Project`),
         subtitle: nameOf(item.status),
         meta: [
           nameOf(item.lead),
@@ -799,11 +770,9 @@ function linearRecord(
       return {
         ...base,
         title:
-          str(item.name) ??
-          str(item.displayName) ??
-          resolve(msg("User", { $context: "Linear user" })),
+          str(item.name) ?? str(item.displayName) ?? resolve(msg({ context: "Linear user" })`User`),
         subtitle:
-          item.isActive === false ? resolve(msg("inactive", { $context: "Linear user" })) : null,
+          item.isActive === false ? resolve(msg({ context: "Linear user" })`inactive`) : null,
         meta: [str(item.email), str(item.status)].filter((meta): meta is string => meta !== null),
         body: null,
       };
@@ -826,7 +795,7 @@ function linearRecord(
         title: str(item.title) ?? resolve(msg("Notification")),
         subtitle: str(item.subtitle),
         meta: [
-          item.readAt === null ? resolve(msg("unread", { $context: "notification state" })) : null,
+          item.readAt === null ? resolve(msg({ context: "notification state" })`unread`) : null,
           str(item.createdAt)?.slice(0, 16).replace("T", " ") ?? null,
         ].filter((meta): meta is string => meta !== null),
         body: null,
@@ -835,7 +804,7 @@ function linearRecord(
       return {
         ...base,
         title:
-          nameOf(item.user) ?? nameOf(item.author) ?? resolve(msg("Comment", { $context: "noun" })),
+          nameOf(item.user) ?? nameOf(item.author) ?? resolve(msg({ context: "noun" })`Comment`),
         subtitle: null,
         meta: [str(item.createdAt)?.slice(0, 16).replace("T", " ") ?? null].filter(
           (meta): meta is string => meta !== null,
@@ -846,7 +815,7 @@ function linearRecord(
       return (
         recordOf(item, index) ?? {
           ...base,
-          title: resolve(msg("Item", { $context: "generic list item" })),
+          title: resolve(msg({ context: "generic list item" })`Item`),
           subtitle: null,
           meta: [],
           body: null,
@@ -859,7 +828,7 @@ function linearPreview(
   tool: string,
   input: Record_,
   result: unknown,
-  resolve: MFunctionType,
+  resolve: M,
 ): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   if (!data) return inferredPreview(result);
@@ -930,7 +899,7 @@ export function integrationToolPreview(
   input: Record_,
   result: unknown,
   text: string | null,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ToolPreview | null {
   const name = splitIntegrationToolName(toolName);
   if (!name) return null;
@@ -947,14 +916,14 @@ export function integrationToolPreview(
  */
 export function oversizedResultPreview(
   text: string | null,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ToolPreview | null {
   const match =
     /^Error: result \(([\d,]+) characters\) exceeds maximum allowed tokens\. Output has been saved to (\S+?)\.?\n/.exec(
       text ?? "",
     );
   return match
-    ? action(resolve(msg("Result too large to show ({count} characters)", { count: match[1]! })), [
+    ? action(resolve(msg`Result too large to show (${{ count: match[1]! }} characters)`), [
         match[2]!,
       ])
     : null;
@@ -983,7 +952,7 @@ function serverToolPreview(
   input: Record_,
   result: unknown,
   text: string | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): ToolPreview | null {
   if (server === "codex_apps") {
     // Codex names connector tools `codex_apps.<app>.<tool>`; GitHub's have their own card below.
@@ -1024,7 +993,7 @@ export function agentUtilityToolPreview(
   input: Record_,
   result: unknown,
   text: string | null,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   switch (toolName) {
@@ -1061,7 +1030,7 @@ export function agentUtilityToolPreview(
       return data?.status === "async_launched"
         ? action(
             name
-              ? resolve(msg("Started the {name} workflow", { name }))
+              ? resolve(msg`Started the ${{ name }} workflow`)
               : resolve(msg("Started a workflow")),
             [str(data.summary)],
           )
@@ -1090,7 +1059,7 @@ export function agentUtilityToolPreview(
       return running
         ? action(resolve(msg("Task still running")), [
             Number.isFinite(runtime)
-              ? resolve(msg("after {seconds}s", { seconds: Math.round(runtime / 1000) }))
+              ? resolve(msg`after ${{ seconds: Math.round(runtime / 1000) }}s`)
               : null,
           ])
         : null;
@@ -1107,14 +1076,14 @@ export function agentUtilityToolPreview(
         ? records(
             todos.map((todo, index) => ({
               key: str(todo.id) ?? String(index),
-              title: str(todo.content) ?? resolve(msg("Todo", { $context: "noun, to-do item" })),
+              title: str(todo.content) ?? resolve(msg({ context: "noun, to-do item" })`Todo`),
               subtitle: todoStatus(todo.status),
               meta: [],
               url: null,
               body: null,
               threadId: null,
             })),
-            { summary: resolve(msg("{done} of {total} done", { done, total: todos.length })) },
+            { summary: resolve(msg`${{ done }} of ${{ total: todos.length }} done`) },
           )
         : null;
     }

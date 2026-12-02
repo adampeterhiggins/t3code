@@ -58,9 +58,7 @@ function makeModelChangeAvailability(
       if (canForkModel) return null;
       const reason = reasonFor(instanceId, model);
       return reason
-        ? resolve(
-            msg("{reason} Start a new thread to use this model.", { reason: reason.description }),
-          )
+        ? resolve(msg`${{ reason: reason.description }} Start a new thread to use this model.`)
         : null;
     },
     modelRequiresFork: (instanceId: ProviderInstanceId, model: string) =>

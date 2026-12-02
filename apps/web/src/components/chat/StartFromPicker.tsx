@@ -26,7 +26,7 @@ import type {
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Atom } from "effect/reactivity";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, part, plural as gtPlural } from "gt-react";
 import { CalendarClockIcon, CalendarPlusIcon, GitBranchIcon } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useState } from "react";
 
@@ -537,8 +537,8 @@ function StartFromPickerDialog(props: StartFromPickerDialogProps) {
       entries.length > 0
         ? null
         : pullRequests.isPending || searching
-          ? gt("Loading pull requests…")
-          : (pullRequests.error?.message ?? gt("No pull requests match these filters.")),
+          ? gt`Loading pull requests…`
+          : (pullRequests.error?.message ?? gt`No pull requests match these filters.`),
       <CommandGroup items={[...entries]}>
         <CommandCollection>
           {(entry: EnvironmentPullRequestEntry) => {
@@ -589,8 +589,8 @@ function StartFromPickerDialog(props: StartFromPickerDialogProps) {
       refs.length > 0
         ? null
         : branches.isPending || searching
-          ? gt("Loading branches…")
-          : (branches.error ?? gt("No branches match.")),
+          ? gt`Loading branches…`
+          : (branches.error ?? gt`No branches match.`),
       <CommandGroup items={[...refs]}>
         <CommandCollection>
           {(ref: VcsRef) => {
@@ -667,12 +667,12 @@ function StartFromPickerDialog(props: StartFromPickerDialogProps) {
       automations.length > 0
         ? null
         : tasksQuery.error !== null
-          ? gt("Could not load automations: {error}", { error: tasksQuery.error })
+          ? gt`Could not load automations: ${{ error: tasksQuery.error }}`
           : tasksQuery.data === null
-            ? gt("Loading automations…")
+            ? gt`Loading automations…`
             : trimmedQuery.length > 0
-              ? gt("No automations match.")
-              : gt("No automations in this project yet.");
+              ? gt`No automations match.`
+              : gt`No automations in this project yet.`;
     content = (
       <CommandList>
         {onNewAutomation ? (
@@ -766,10 +766,10 @@ function StartFromPickerDialog(props: StartFromPickerDialogProps) {
       issues.length > 0
         ? null
         : linearConnection.data === null
-          ? gt("Reading Linear status…")
+          ? gt`Reading Linear status…`
           : issuesQuery.isPending || searching
-            ? gt("Searching Linear…")
-            : (issuesQuery.error ?? gt("No issues match these filters.")),
+            ? gt`Searching Linear…`
+            : (issuesQuery.error ?? gt`No issues match these filters.`),
       <CommandGroup items={[...issues]}>
         <CommandCollection>
           {(issue: LinearIssueSummary) => {
@@ -821,7 +821,7 @@ function StartFromPickerDialog(props: StartFromPickerDialogProps) {
           if (!open) close();
         }}
       >
-        <CommandDialogPopup aria-label={gt("Start from")} className="overflow-hidden">
+        <CommandDialogPopup aria-label={gt`Start from`} className="overflow-hidden">
           <CommandPaletteContent
             inputProps={{ placeholder: resolve(PLACEHOLDERS[tab]), onKeyDown: onInputKeyDown }}
             inputAccessory={
@@ -861,17 +861,17 @@ function StartFromPickerDialog(props: StartFromPickerDialogProps) {
             footerActionLabel={
               tab === "automations"
                 ? highlighted === NEW_AUTOMATION_VALUE
-                  ? gt("New automation")
+                  ? gt`New automation`
                   : busy
-                    ? gt("Starting…")
-                    : gt("Run now")
+                    ? gt`Starting…`
+                    : gt`Run now`
                 : tab === "issues" || tab === "linear"
                   ? busy
-                    ? gt("Attaching…")
-                    : gt("Attach", { $context: "verb" })
+                    ? gt`Attaching…`
+                    : gt({ context: "verb" })`Attach`
                   : busy
-                    ? gt("Checking out…")
-                    : gt("Start thread")
+                    ? gt`Checking out…`
+                    : gt`Start thread`
             }
             footerTrailing={
               <span className="flex items-center gap-3">
@@ -915,13 +915,7 @@ function StartFromPickerDialog(props: StartFromPickerDialogProps) {
               </T>
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {gt(
-                "{count, plural, =0 {“{title}” is already working on it. Open it, or start a second thread?} other {“{title}” and {count} more are already working on it. Open it, or start a second thread?}}",
-                {
-                  title: newestExisting?.title ?? "",
-                  count: Math.max(0, (prompt?.threads.length ?? 1) - 1),
-                },
-              )}
+              {gt`${gtPlural({ count: Math.max(0, (prompt?.threads.length ?? 1) - 1) }, { "=0": part`“${{ title: newestExisting?.title ?? "" }}” is already working on it. Open it, or start a second thread?`, other: part`“${{ title: newestExisting?.title ?? "" }}” and ${{ count: Math.max(0, (prompt?.threads.length ?? 1) - 1) }} more are already working on it. Open it, or start a second thread?` })}`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

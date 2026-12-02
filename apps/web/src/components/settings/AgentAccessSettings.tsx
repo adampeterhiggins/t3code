@@ -147,20 +147,14 @@ export function AgentAccessSection({
       headerAction={<CreateAgentTokenDialog />}
     >
       <SettingsRow
-        title={gt("Agent MCP servers")}
-        description={gt(
-          "Agents with a token can read your projects, threads, turns, plans, diffs and pull requests. A token that can drive threads can also start and message threads as you would.",
-        )}
+        title={gt`Agent MCP servers`}
+        description={gt`Agents with a token can read your projects, threads, turns, plans, diffs and pull requests. A token that can drive threads can also start and message threads as you would.`}
       />
       {tokens.map(({ session: token, access }) => (
         <SettingsRow
           key={token.sessionId}
-          title={token.client.label ?? gt("Agent token")}
-          description={gt("{access} · Created {created} · Expires {expires}", {
-            access: access === "operate" ? gt("Reads and drives threads") : gt("Reads history"),
-            created: dateFormatter.format(new Date(token.issuedAt)),
-            expires: dateFormatter.format(new Date(token.expiresAt)),
-          })}
+          title={token.client.label ?? gt`Agent token`}
+          description={gt`${{ access: access === "operate" ? gt`Reads and drives threads` : gt`Reads history` }} · Created ${{ created: dateFormatter.format(new Date(token.issuedAt)) }} · Expires ${{ expires: dateFormatter.format(new Date(token.expiresAt)) }}`}
           control={
             <Button
               size="xs"
@@ -168,7 +162,7 @@ export function AgentAccessSection({
               disabled={revokingSessionId === token.sessionId}
               onClick={() => onRevoke(token.sessionId)}
             >
-              {revokingSessionId === token.sessionId ? gt("Revoking…") : gt("Revoke")}
+              {revokingSessionId === token.sessionId ? gt`Revoking…` : gt`Revoke`}
             </Button>
           }
         />
@@ -211,9 +205,7 @@ function CreateAgentTokenDialog() {
   const accessOption =
     ACCESS_OPTIONS.find((option) => option.access === access) ?? ACCESS_OPTIONS[0]!;
   const expiryOption = EXPIRY_OPTIONS.find((option) => option.days === expiresInDays);
-  const expiryLabel = expiryOption
-    ? m(expiryOption.label)
-    : gt("{days} days", { days: expiresInDays });
+  const expiryLabel = expiryOption ? m(expiryOption.label) : gt`${{ days: expiresInDays }} days`;
 
   return (
     <Dialog
@@ -253,7 +245,7 @@ function CreateAgentTokenDialog() {
                 <Input
                   value={label}
                   onChange={(event) => setLabel(event.target.value)}
-                  placeholder={gt("e.g. EOD brief")}
+                  placeholder={gt`e.g. EOD brief`}
                   disabled={creating}
                   autoFocus
                 />
@@ -266,7 +258,7 @@ function CreateAgentTokenDialog() {
                   value={access}
                   onValueChange={(value) => setAccess(value as AgentAccessLevel)}
                 >
-                  <SelectTrigger aria-label={gt("Access")}>
+                  <SelectTrigger aria-label={gt`Access`}>
                     <SelectValue>{m(accessOption.label)}</SelectValue>
                   </SelectTrigger>
                   <SelectPopup alignItemWithTrigger={false}>
@@ -289,7 +281,7 @@ function CreateAgentTokenDialog() {
                   value={String(expiresInDays)}
                   onValueChange={(value) => setExpiresInDays(Number(value))}
                 >
-                  <SelectTrigger aria-label={gt("Expires after")}>
+                  <SelectTrigger aria-label={gt`Expires after`}>
                     <SelectValue>{expiryLabel}</SelectValue>
                   </SelectTrigger>
                   <SelectPopup alignItemWithTrigger={false}>
@@ -310,7 +302,7 @@ function CreateAgentTokenDialog() {
                 disabled={creating || label.trim().length === 0}
                 onClick={() => void create()}
               >
-                {creating ? gt("Creating…") : gt("Create token")}
+                {creating ? gt`Creating…` : gt`Create token`}
               </Button>
             </DialogFooter>
           </>
@@ -335,9 +327,9 @@ function CreateAgentTokenDialog() {
               </DialogDescription>
             </DialogHeader>
             <DialogPanel>
-              <CopyableValue label={gt("Token")} value={created.token} what="token" />
+              <CopyableValue label={gt`Token`} value={created.token} what="token" />
               <CopyableValue
-                label={gt("Add to Claude Code")}
+                label={gt`Add to Claude Code`}
                 value={claudeMcpAddCommand(created, access)}
                 what="command"
               />

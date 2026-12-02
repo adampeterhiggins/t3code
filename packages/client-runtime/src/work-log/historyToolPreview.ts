@@ -1,5 +1,5 @@
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 import type {
   PreviewRecord,
@@ -62,7 +62,7 @@ function record(
   };
 }
 
-function threadRecord(thread: Record_, index: number, resolve: MFunctionType): PreviewRecord {
+function threadRecord(thread: Record_, index: number, resolve: M): PreviewRecord {
   return record({
     key: str(thread.threadId) ?? String(index),
     title: str(thread.title) ?? resolve(msg("Untitled thread")),
@@ -73,7 +73,9 @@ function threadRecord(thread: Record_, index: number, resolve: MFunctionType): P
       time(thread.lastActivityAt),
       thread.pullRequestCount
         ? count(thread.pullRequestCount, (n) =>
-            resolve(msg("{count, plural, one {{count} PR} other {{count} PRs}}", { count: n })),
+            resolve(
+              msg`${gtPlural({ count: n }, { one: part`${{ count: n }} PR`, other: part`${{ count: n }} PRs` })}`,
+            ),
           )
         : null,
     ]),
@@ -81,10 +83,10 @@ function threadRecord(thread: Record_, index: number, resolve: MFunctionType): P
   });
 }
 
-function messageRecord(message: Record_, index: number, resolve: MFunctionType): PreviewRecord {
+function messageRecord(message: Record_, index: number, resolve: M): PreviewRecord {
   return record({
     key: str(message.messageId) ?? String(index),
-    title: str(message.threadTitle) ?? resolve(msg("Message", { $context: "noun" })),
+    title: str(message.threadTitle) ?? resolve(msg({ context: "noun" })`Message`),
     subtitle: str(message.role),
     meta: present([time(message.createdAt)]),
     body: str(message.text) ?? str(message.snippet),
@@ -166,7 +168,7 @@ export function historyToolPreview(
   tool: string,
   input: Record_,
   result: unknown,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   if (!data) return null;
@@ -181,9 +183,7 @@ export function historyToolPreview(
             "Projects",
             count(counts.projects, (n) =>
               resolve(
-                msg("{count, plural, one {{count} project} other {{count} projects}}", {
-                  count: n,
-                }),
+                msg`${gtPlural({ count: n }, { one: part`${{ count: n }} project`, other: part`${{ count: n }} projects` })}`,
               ),
             ),
           ],
@@ -191,7 +191,7 @@ export function historyToolPreview(
             "Threads",
             count(counts.threads, (n) =>
               resolve(
-                msg("{count, plural, one {{count} thread} other {{count} threads}}", { count: n }),
+                msg`${gtPlural({ count: n }, { one: part`${{ count: n }} thread`, other: part`${{ count: n }} threads` })}`,
               ),
             ),
           ],
@@ -199,10 +199,7 @@ export function historyToolPreview(
             "Archived",
             count(counts.archivedThreads, (n) =>
               resolve(
-                msg(
-                  "{count, plural, one {{count} archived thread} other {{count} archived threads}}",
-                  { count: n },
-                ),
+                msg`${gtPlural({ count: n }, { one: part`${{ count: n }} archived thread`, other: part`${{ count: n }} archived threads` })}`,
               ),
             ),
           ],
@@ -219,7 +216,7 @@ export function historyToolPreview(
             title:
               line(entry.summary) ??
               str(entry.threadTitle) ??
-              resolve(msg("Event", { $context: "timeline entry" })),
+              resolve(msg({ context: "timeline entry" })`Event`),
             subtitle: TIMELINE_KINDS[str(entry.kind) ?? ""] ?? str(entry.kind),
             meta: present([time(entry.at), str(entry.threadTitle), str(entry.projectTitle)]),
             threadId: str(entry.threadId),
@@ -233,13 +230,11 @@ export function historyToolPreview(
         projects.map((project, index) =>
           record({
             key: str(project.projectId) ?? String(index),
-            title: str(project.title) ?? resolve(msg("Project", { $context: "noun" })),
+            title: str(project.title) ?? resolve(msg({ context: "noun" })`Project`),
             meta: present([
               count(project.threadCount, (n) =>
                 resolve(
-                  msg("{count, plural, one {{count} thread} other {{count} threads}}", {
-                    count: n,
-                  }),
+                  msg`${gtPlural({ count: n }, { one: part`${{ count: n }} thread`, other: part`${{ count: n }} threads` })}`,
                 ),
               ),
               time(project.lastActivityAt),
@@ -260,16 +255,16 @@ export function historyToolPreview(
           notes: [
             str(project.workspaceRoot),
             str(data.defaultModel)
-              ? resolve(msg("Default model: {model}", { model: str(data.defaultModel) }))
+              ? resolve(msg`Default model: ${{ model: str(data.defaultModel) }}`)
               : null,
             scripts.length > 0
               ? resolve(
-                  msg("Scripts: {scripts}", {
+                  msg`Scripts: ${{
                     scripts: scripts
                       .map((script) => str(script.name))
                       .filter(Boolean)
                       .join(", "),
-                  }),
+                  }}`,
                 )
               : null,
           ],
@@ -328,13 +323,13 @@ export function historyToolPreview(
             key: str(turn.turnId) ?? String(index),
             title:
               line(turn.prompt) ??
-              resolve(msg("Turn {number}", { number: scalarText(turn.turnCount) ?? index + 1 })),
+              resolve(msg`Turn ${{ number: scalarText(turn.turnCount) ?? index + 1 }}`),
             subtitle: str(turn.state),
             meta: present([
               typeof turn.turnCount === "number" ? `#${turn.turnCount}` : null,
               count(turn.fileCount, (n) =>
                 resolve(
-                  msg("{count, plural, one {{count} file} other {{count} files}}", { count: n }),
+                  msg`${gtPlural({ count: n }, { one: part`${{ count: n }} file`, other: part`${{ count: n }} files` })}`,
                 ),
               ),
               diffStat(turn),
@@ -350,14 +345,12 @@ export function historyToolPreview(
       const turn = isRecord(data.turn) ? data.turn : null;
       if (!turn) return null;
       return documentPreview(str(turn.response) ?? "", {
-        title: line(turn.prompt) ?? resolve(msg("Turn", { $context: "noun, one agent turn" })),
+        title: line(turn.prompt) ?? resolve(msg({ context: "noun, one agent turn" })`Turn`),
         notes: [
           str(turn.state),
           count(turn.fileCount, (n) =>
             resolve(
-              msg("{count, plural, one {{count} file changed} other {{count} files changed}}", {
-                count: n,
-              }),
+              msg`${gtPlural({ count: n }, { one: part`${{ count: n }} file changed`, other: part`${{ count: n }} files changed` })}`,
             ),
           ),
           diffStat(turn),
@@ -370,7 +363,7 @@ export function historyToolPreview(
         files.map((file, index) =>
           record({
             key: str(file.path) ?? String(index),
-            title: str(file.path) ?? resolve(msg("File", { $context: "noun" })),
+            title: str(file.path) ?? resolve(msg({ context: "noun" })`File`),
             subtitle: str(file.kind),
             meta: present([diffStat(file)]),
           }),
@@ -378,9 +371,7 @@ export function historyToolPreview(
         {
           summary:
             typeof data.fromTurnCount === "number" && typeof data.toTurnCount === "number"
-              ? resolve(
-                  msg("Turns {from} → {to}", { from: data.fromTurnCount, to: data.toTurnCount }),
-                )
+              ? resolve(msg`Turns ${{ from: data.fromTurnCount }} → ${{ to: data.toTurnCount }}`)
               : null,
           notes: [data.truncated === true ? resolve(msg("Some files were left out")) : null],
         },
@@ -420,7 +411,7 @@ export function historyToolPreview(
             title:
               str(activity.summary) ??
               str(activity.kind) ??
-              resolve(msg("Activity", { $context: "noun" })),
+              resolve(msg({ context: "noun" })`Activity`),
             subtitle: str(activity.status),
             meta: present([
               str(activity.kind)?.replaceAll("_", " ") ?? null,
@@ -451,7 +442,7 @@ export function historyToolPreview(
         plans.map((plan, index) =>
           record({
             key: str(plan.planId) ?? String(index),
-            title: str(plan.title) ?? resolve(msg("Plan", { $context: "noun" })),
+            title: str(plan.title) ?? resolve(msg({ context: "noun" })`Plan`),
             subtitle: str(plan.status),
             meta: present([str(plan.threadTitle), time(plan.updatedAt)]),
             body: str(plan.preview),
@@ -489,9 +480,9 @@ export function historyToolPreview(
           const kind = str(entry.kind) ?? "entry";
           const label =
             kind === "tool"
-              ? (str(entry.toolName) ?? resolve(msg("Tool", { $context: "thread item kind" })))
+              ? (str(entry.toolName) ?? resolve(msg({ context: "thread item kind" })`Tool`))
               : kind === "assistant"
-                ? resolve(msg("Agent", { $context: "thread message author" }))
+                ? resolve(msg({ context: "thread message author" })`Agent`)
                 : kind.charAt(0).toUpperCase() + kind.slice(1);
           return [{ key: String(index), label, text, activity: kind === "tool" }];
         }),

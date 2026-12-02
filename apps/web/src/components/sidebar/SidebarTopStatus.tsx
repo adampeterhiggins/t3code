@@ -61,7 +61,7 @@ export function resolveSidebarTopStatus(
       // No shimmer: a label that animates forever is noise in a sidebar
       // full of them (and repaints every vsync on high-refresh displays).
       return {
-        label: resolve(msg("Working", { $context: "thread status" })),
+        label: resolve(msg({ context: "thread status" })`Working`),
         icon: "working",
         className: "text-info",
       };
@@ -69,50 +69,50 @@ export function resolveSidebarTopStatus(
       // Waiting is calm background presence (post-settle background
       // roster), not active progress, so the label keeps full strength.
       return {
-        label: resolve(msg("Waiting", { $context: "thread status" })),
+        label: resolve(msg({ context: "thread status" })`Waiting`),
         icon: "waiting",
         className: "text-muted-foreground",
       };
     case "approval":
       return {
-        label: resolve(msg("Approval", { $context: "thread status, waiting for approval" })),
+        label: resolve(msg({ context: "thread status, waiting for approval" })`Approval`),
         icon: "approval",
         className: "text-warning-foreground",
       };
     case "input":
       return {
-        label: resolve(msg("Input", { $context: "thread status, waiting for user input" })),
+        label: resolve(msg({ context: "thread status, waiting for user input" })`Input`),
         icon: "input",
         className: "text-indigo-600 dark:text-indigo-300",
       };
     case "request":
       return {
-        label: resolve(msg("Request", { $context: "thread status, waiting on a request" })),
+        label: resolve(msg({ context: "thread status, waiting on a request" })`Request`),
         icon: "request",
         className: "text-guest-foreground",
       };
     case "limited":
       return {
-        label: resolve(msg("Limited", { $context: "thread status, usage limit reached" })),
+        label: resolve(msg({ context: "thread status, usage limit reached" })`Limited`),
         icon: "failed",
         className: "text-warning",
       };
     case "failed":
       return {
-        label: resolve(msg("Failed", { $context: "thread status" })),
+        label: resolve(msg({ context: "thread status" })`Failed`),
         icon: "failed",
         className: "text-error",
       };
   }
   if (isWoke)
     return {
-      label: resolve(msg("Woke", { $context: "thread status, woke from snooze" })),
+      label: resolve(msg({ context: "thread status, woke from snooze" })`Woke`),
       icon: "woke",
       className: "text-warning",
     };
   if (isUnread)
     return {
-      label: resolve(msg("Done", { $context: "thread status" })),
+      label: resolve(msg({ context: "thread status" })`Done`),
       icon: "done",
       className: "text-success",
     };

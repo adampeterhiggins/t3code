@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 /* oxlint-disable react/no-array-index-key -- Read-only preview rows can repeat identical text and have no local state. */
 import type {
   CheckoutContextRecord,
@@ -26,7 +27,7 @@ import {
   type ThreadTabSummaryRole,
 } from "@t3tools/client-runtime/thread-tab-summary";
 import { composerObjectLinkNoun } from "@t3tools/source-control-definitions/composerObjectLinks";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, part, plural as gtPlural } from "gt-react";
 import { UnlinkIcon } from "lucide-react";
 import { Fragment, type ComponentProps, type MouseEvent } from "react";
 
@@ -63,12 +64,12 @@ export function ThreadTabSummaryDetails({ summary }: { summary: string }) {
   );
 }
 
-const THREAD_TAB_SUMMARY_ROLE_LABELS: Record<ThreadTabSummaryRole, string> = {
-  user: msg("User", { $context: "speaker in a chat transcript" }),
-  assistant: msg("Agent", { $context: "speaker in a chat transcript" }),
-  reasoning: msg("Thinking", { $context: "speaker in a chat transcript" }),
-  tools: msg("Tools", { $context: "speaker in a chat transcript" }),
-  error: msg("Error", { $context: "speaker in a chat transcript" }),
+const THREAD_TAB_SUMMARY_ROLE_LABELS: Record<ThreadTabSummaryRole, string | Msg> = {
+  user: msg({ context: "speaker in a chat transcript" })`User`,
+  assistant: msg({ context: "speaker in a chat transcript" })`Agent`,
+  reasoning: msg({ context: "speaker in a chat transcript" })`Thinking`,
+  tools: msg({ context: "speaker in a chat transcript" })`Tools`,
+  error: msg({ context: "speaker in a chat transcript" })`Error`,
 };
 
 function ThreadTabSummaryChatDetails({ chat }: { chat: ThreadTabSummaryChat }) {
@@ -76,11 +77,9 @@ function ThreadTabSummaryChatDetails({ chat }: { chat: ThreadTabSummaryChat }) {
   const messages = useMessages();
   const fileCount = chat.files.length + chat.moreFiles;
   const facts = [
-    chat.latestTurn ? gt("Latest turn {turn}", { turn: chat.latestTurn }) : null,
+    chat.latestTurn ? gt`Latest turn ${{ turn: chat.latestTurn }}` : null,
     fileCount > 0
-      ? gt("{count, plural, one {{count} file changed} other {{count} files changed}}", {
-          count: fileCount,
-        })
+      ? gt`${gtPlural({ count: fileCount }, { one: part`${{ count: fileCount }} file changed`, other: part`${{ count: fileCount }} files changed` })}`
       : null,
   ].filter((fact) => fact !== null);
   // Each user message opens a turn, as in the summary.
@@ -145,10 +144,7 @@ function ThreadTabSummaryChatDetails({ chat }: { chat: ThreadTabSummaryChat }) {
               {turn.map((block, index) =>
                 block.kind === "omitted" ? (
                   <p key={index} className="col-span-2 text-center text-muted-foreground">
-                    {gt(
-                      "{count, plural, one {{count} earlier turn not included} other {{count} earlier turns not included}}",
-                      { count: block.turns },
-                    )}
+                    {gt`${gtPlural({ count: block.turns }, { one: part`${{ count: block.turns }} earlier turn not included`, other: part`${{ count: block.turns }} earlier turns not included` })}`}
                   </p>
                 ) : (
                   <Fragment key={index}>
@@ -179,7 +175,7 @@ function ThreadTabSummaryEntry({ role, text }: { role: ThreadTabSummaryRole; tex
         <ul className="flex min-w-0 flex-col gap-0.5 font-mono text-muted-foreground">
           {threadTabSummaryTools(text).map((tool, index) => (
             <li key={index} className={cn("wrap-break-word", tool.failed && "text-destructive")}>
-              {tool.failed ? gt("{tool} (failed)", { tool: tool.label }) : tool.label}
+              {tool.failed ? gt`${{ tool: tool.label }} (failed)` : tool.label}
             </li>
           ))}
         </ul>
@@ -253,7 +249,7 @@ export function LinearIssueDetails(props: {
       <IssueDetailsHeader
         summary={`${props.identifier} · ${props.stateName}`}
         url={props.url}
-        linkLabel={gt("Open in Linear")}
+        linkLabel={gt`Open in Linear`}
         onOpenLink={props.onOpenLink}
       />
       <LinearIssueMarkdown markdown={props.markdown} url={props.url} />
@@ -261,7 +257,7 @@ export function LinearIssueDetails(props: {
   );
 }
 
-const LINEAR_OBJECT_KIND_LABELS: Record<LinearObjectContextRecord["objectType"], string> = {
+const LINEAR_OBJECT_KIND_LABELS: Record<LinearObjectContextRecord["objectType"], string | Msg> = {
   project: msg("Linear project"),
   document: msg("Linear document"),
   initiative: msg("Linear initiative"),
@@ -288,7 +284,7 @@ export function LinearObjectDetails(props: {
       <IssueDetailsHeader
         summary={record.status === null ? kind : `${kind} · ${record.status}`}
         url={record.url}
-        linkLabel={gt("Open in Linear")}
+        linkLabel={gt`Open in Linear`}
         onOpenLink={props.onOpenLink}
       />
       <LinearIssueMarkdown markdown={record.markdown} url={record.url} />
@@ -305,14 +301,14 @@ export function GitHubIssueDetails(props: {
   const gt = useGT();
   const state =
     record.state === "open"
-      ? gt("Open", { $context: "issue state" })
-      : gt("Closed", { $context: "issue state" });
+      ? gt({ context: "issue state" })`Open`
+      : gt({ context: "issue state" })`Closed`;
   return (
     <div className="flex flex-col gap-2">
       <IssueDetailsHeader
         summary={`${record.repository}#${record.number} · ${state}`}
         url={record.url}
-        linkLabel={gt("Open on GitHub")}
+        linkLabel={gt`Open on GitHub`}
         onOpenLink={props.onOpenLink}
       />
       <GitHubIssueMarkdown markdown={record.markdown} />
@@ -351,7 +347,7 @@ export function GitHubRefDetails(props: {
       <IssueDetailsHeader
         summary={`${record.repository} · ${gitHubRefTypeLabel(record.refType)} ${name}`}
         url={record.url}
-        linkLabel={gt("Open on GitHub")}
+        linkLabel={gt`Open on GitHub`}
         onOpenLink={props.onOpenLink}
       />
       <IssueMarkdownBody text={record.markdown} />
@@ -371,7 +367,7 @@ export function SlackThreadDetails(props: {
   return (
     <ChatThreadDetails
       icon={<SlackIcon />}
-      linkLabel={gt("Open in Slack")}
+      linkLabel={gt`Open in Slack`}
       record={props.record}
       onOpenLink={props.onOpenLink}
       fallback={<IssueMarkdownBody text={props.record.markdown} />}
@@ -391,7 +387,7 @@ export function DiscordThreadDetails(props: {
   return (
     <ChatThreadDetails
       icon={<DiscordIcon />}
-      linkLabel={gt("Open in Discord")}
+      linkLabel={gt`Open in Discord`}
       record={props.record}
       onOpenLink={props.onOpenLink}
       fallback={<IssueMarkdownBody text={props.record.markdown} />}
@@ -435,28 +431,23 @@ export function CheckoutDetails(props: {
         <dt className="text-muted-foreground">
           <T>Branch</T>
         </dt>
-        <dd className="truncate font-mono">{record.branch ?? gt("detached HEAD")}</dd>
+        <dd className="truncate font-mono">{record.branch ?? gt`detached HEAD`}</dd>
         <dt className="text-muted-foreground">HEAD</dt>
         <dd className="truncate font-mono">
-          {record.headSha?.slice(0, 12) ?? gt("unknown", { $context: "commit hash" })}
+          {record.headSha?.slice(0, 12) ?? gt({ context: "commit hash" })`unknown`}
         </dd>
         <dt className="text-muted-foreground">
           <T>Changes</T>
         </dt>
         <dd className={record.changedFiles > 0 ? "text-warning" : undefined}>
           {record.changedFiles === 0
-            ? gt("clean", { $context: "git working tree has no changes" })
-            : gt(
-                "{count, plural, one {{count} uncommitted file} other {{count} uncommitted files}}",
-                { count: record.changedFiles },
-              )}
+            ? gt({ context: "git working tree has no changes" })`clean`
+            : gt`${gtPlural({ count: record.changedFiles }, { one: part`${{ count: record.changedFiles }} uncommitted file`, other: part`${{ count: record.changedFiles }} uncommitted files` })}`}
         </dd>
         <dt className="text-muted-foreground">
           <T>Agent</T>
         </dt>
-        <dd>
-          {record.access === "read" ? gt("Read access for this turn") : gt("Path shared only")}
-        </dd>
+        <dd>{record.access === "read" ? gt`Read access for this turn` : gt`Path shared only`}</dd>
       </dl>
     </div>
   );
@@ -502,9 +493,7 @@ export function RepositoryDetails(props: {
           {outcome.git ? (
             <p className="text-muted-foreground">
               {outcome.git.upstream && !outcome.fetched
-                ? gt("{status} (as of the last fetch)", {
-                    status: describeContextRepositoryGitStatus(outcome.git, messages),
-                  })
+                ? gt`${{ status: describeContextRepositoryGitStatus(outcome.git, messages) }} (as of the last fetch)`
                 : describeContextRepositoryGitStatus(outcome.git, messages)}
             </p>
           ) : null}
@@ -539,11 +528,11 @@ export function UnreadLinkDetails(props: {
       <IssueDetailsHeader
         summary={
           props.record.reason === "timed-out"
-            ? gt("Loading this {noun} timed out", { noun })
-            : gt("Could not read this {noun}", { noun })
+            ? gt`Loading this ${{ noun }} timed out`
+            : gt`Could not read this ${{ noun }}`
         }
         url={props.record.url}
-        linkLabel={gt("Open link")}
+        linkLabel={gt`Open link`}
         onOpenLink={props.onOpenLink}
       />
       <p className="text-xs text-muted-foreground">
@@ -582,9 +571,7 @@ export function UnreadLinkChipTrigger({
       state="invalid"
       icon={<UnlinkIcon />}
       label={record.label}
-      aria-label={gt("{label}. Show details", {
-        label: unreadLinkAccessibleLabel(record, messages),
-      })}
+      aria-label={gt`${{ label: unreadLinkAccessibleLabel(record, messages) }}. Show details`}
       {...props}
     />
   );
@@ -595,10 +582,7 @@ export function unreadLinkAccessibleLabel(
   resolve: MessageResolver = m,
 ): string {
   return resolve(
-    msg("Could not attach {noun}, {label}", {
-      noun: composerObjectLinkNoun(record.linkKind),
-      label: record.label,
-    }),
+    msg`Could not attach ${{ noun: composerObjectLinkNoun(record.linkKind) }}, ${{ label: record.label }}`,
   );
 }
 
@@ -625,7 +609,7 @@ export function GranolaNoteDetails({
       <IssueDetailsHeader
         summary={granolaMeetingDate(record.meetingAt, messages)}
         url={record.url}
-        linkLabel={gt("Open in Granola")}
+        linkLabel={gt`Open in Granola`}
         onOpenLink={onOpenLink}
       />
       <IssueMarkdownBody text={record.markdown} />
@@ -651,7 +635,7 @@ export function DevinReviewDetails({
       <IssueDetailsHeader
         summary={devinReviewChipSummary(record, messages)}
         url={record.url}
-        linkLabel={gt("Open in {product}", { product: "Devin" })}
+        linkLabel={gt`Open in ${{ product: "Devin" }}`}
         onOpenLink={onOpenLink}
       />
       <IssueMarkdownBody text={record.markdown} />
@@ -659,11 +643,11 @@ export function DevinReviewDetails({
   );
 }
 
-const SLACK_RESOURCE_SUMMARIES: Record<SlackResourceContextRecord["resourceType"], string> = {
-  canvas: msg("Canvas", { $context: "Slack resource type" }),
-  list: msg("List", { $context: "Slack resource type" }),
-  file: msg("File", { $context: "Slack resource type" }),
-  user: msg("Profile", { $context: "Slack resource type" }),
+const SLACK_RESOURCE_SUMMARIES: Record<SlackResourceContextRecord["resourceType"], string | Msg> = {
+  canvas: msg({ context: "Slack resource type" })`Canvas`,
+  list: msg({ context: "Slack resource type" })`List`,
+  file: msg({ context: "Slack resource type" })`File`,
+  user: msg({ context: "Slack resource type" })`Profile`,
 };
 
 export function SlackResourceDetails({
@@ -680,7 +664,7 @@ export function SlackResourceDetails({
       <IssueDetailsHeader
         summary={messages(SLACK_RESOURCE_SUMMARIES[record.resourceType])}
         url={record.url}
-        linkLabel={gt("Open in Slack")}
+        linkLabel={gt`Open in Slack`}
         onOpenLink={onOpenLink}
       />
       <IssueMarkdownBody text={record.markdown} />
@@ -703,9 +687,9 @@ export function PromptLinkDetails({
   return (
     <div className="flex flex-col gap-2">
       <IssueDetailsHeader
-        summary={record.target ?? gt("New thread")}
+        summary={record.target ?? gt`New thread`}
         url={record.url}
-        linkLabel={gt("Open in T3 Code")}
+        linkLabel={gt`Open in T3 Code`}
         onOpenLink={onOpenLink}
       />
       {record.prompt === null ? null : (
@@ -730,7 +714,7 @@ export function NotionPageDetails({
       <IssueDetailsHeader
         summary={record.title}
         url={record.url}
-        linkLabel={gt("Open in Notion")}
+        linkLabel={gt`Open in Notion`}
         onOpenLink={onOpenLink}
       />
       <IssueMarkdownBody text={record.markdown} />

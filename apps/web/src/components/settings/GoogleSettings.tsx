@@ -50,14 +50,14 @@ export function GoogleSettingsSection() {
     <SettingsSection {...searchableSetting("google")} icon={<GoogleIcon className="size-4" />}>
       {environmentId === null ? (
         <SettingsRow
-          title={gt("Google account")}
-          description={gt("Connect to an environment to set up Google.")}
+          title={gt`Google account`}
+          description={gt`Connect to an environment to set up Google.`}
         />
       ) : (
         <GoogleIntegrationRows
           key={environmentId}
           environmentId={environmentId}
-          environmentLabel={environment?.label ?? gt("this environment")}
+          environmentLabel={environment?.label ?? gt`this environment`}
         />
       )}
     </SettingsSection>
@@ -74,13 +74,11 @@ function GoogleIntegrationRows(props: {
   return (
     <>
       <SettingsRow
-        title={gt("Enable Google integration")}
-        description={gt(
-          "Attach Google Drive files, Calendar events and Gmail conversations. Turn off to keep pasted Google links as links without setup prompts. Your connected account is kept.",
-        )}
+        title={gt`Enable Google integration`}
+        description={gt`Attach Google Drive files, Calendar events and Gmail conversations. Turn off to keep pasted Google links as links without setup prompts. Your connected account is kept.`}
         control={
           <Switch
-            aria-label={gt("Enable Google integration")}
+            aria-label={gt`Enable Google integration`}
             checked={enabled}
             onCheckedChange={(checked) => updateSettings({ enableGoogleIntegration: checked })}
           />
@@ -95,20 +93,16 @@ function describeConnection(
   state: GoogleConnectionState | null,
   gt: ReturnType<typeof useGT>,
 ): string {
-  if (state === null) return gt("Reading Google status.");
+  if (state === null) return gt`Reading Google status.`;
   switch (state.phase) {
     case "connected":
-      return state.account
-        ? gt("Connected to {email}.", { email: state.account.email })
-        : gt("Connected.");
+      return state.account ? gt`Connected to ${{ email: state.account.email }}.` : gt`Connected.`;
     case "waiting":
-      return gt("Approve T3 Code on Google's page in your browser.");
+      return gt`Approve T3 Code on Google's page in your browser.`;
     case "failed":
-      return state.message ?? gt("Google sign-in failed.");
+      return state.message ?? gt`Google sign-in failed.`;
     case "disconnected":
-      return gt(
-        "Attach Google Drive files, Calendar events and Gmail conversations to messages as context for the agent.",
-      );
+      return gt`Attach Google Drive files, Calendar events and Gmail conversations to messages as context for the agent.`;
   }
 }
 
@@ -206,10 +200,7 @@ function GoogleConnectionRows({
   async function confirmDisconnect() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
       m(
-        msg(
-          "Disconnect Google from {environment}? Pages already attached to messages stay as they are.",
-          { environment: environmentLabel },
-        ),
+        msg`Disconnect Google from ${{ environment: environmentLabel }}? Pages already attached to messages stay as they are.`,
       ),
     );
     if (confirmed) await run(() => disconnect({ environmentId, input: {} }));
@@ -224,7 +215,7 @@ function GoogleConnectionRows({
   return (
     <>
       <SettingsRow
-        title={gt("Google account")}
+        title={gt`Google account`}
         description={<span className={statusClass}>{status}</span>}
         control={
           state === null ? null : state.phase === "connected" ? (
@@ -292,7 +283,7 @@ function GoogleConnectionRows({
                 </Button>
               ) : null}
               <Button size="sm" disabled={pending || !canConnect} onClick={connect}>
-                {state.phase === "failed" ? gt("Reconnect Google") : gt("Connect Google")}
+                {state.phase === "failed" ? gt`Reconnect Google` : gt`Connect Google`}
               </Button>
             </div>
           )
@@ -376,7 +367,7 @@ function GoogleConnectionRows({
                   type="password"
                   autoComplete="off"
                   placeholder={
-                    state?.configured ? gt("Saved, enter a new one to replace it") : undefined
+                    state?.configured ? gt`Saved, enter a new one to replace it` : undefined
                   }
                   value={clientSecretDraft}
                   onChange={(event) => setClientSecretDraft(event.target.value)}
@@ -388,11 +379,8 @@ function GoogleConnectionRows({
       </SettingsRow>
       {state?.phase === "waiting" ? (
         <SettingsRow
-          title={gt("Approving from another device?")}
-          description={gt(
-            "If the browser can't reach {environment}, Google ends on a page that won't load. Paste that page's URL here.",
-            { environment: environmentLabel },
-          )}
+          title={gt`Approving from another device?`}
+          description={gt`If the browser can't reach ${{ environment: environmentLabel }}, Google ends on a page that won't load. Paste that page's URL here.`}
           control={
             <form
               className="flex w-full gap-2 sm:w-80"
@@ -403,8 +391,8 @@ function GoogleConnectionRows({
             >
               <Input
                 size="sm"
-                aria-label={gt("Redirect URL from Google")}
-                placeholder={gt("Full redirect URL from Google")}
+                aria-label={gt`Redirect URL from Google`}
+                placeholder={gt`Full redirect URL from Google`}
                 value={pastedValue}
                 onChange={(event) => setPasted({ flowId, value: event.target.value })}
               />

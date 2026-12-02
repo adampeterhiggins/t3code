@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 /**
  * Fork: one subagent, in place in the Agents panel and as its own agent tab. Its child thread is
  * subscribed only while mounted; a nested agent's record lives on the thread that spawned it, and
@@ -130,22 +131,22 @@ import {
 } from "./agentContextMenu";
 import { continueAgentInChat, subagentContextSubject } from "./agentChatActions";
 
-const TOOL_SORT_LABELS: Record<SubagentToolCallSort, string> = {
-  newest: msg("Newest first", { $context: "sort order" }),
-  oldest: msg("Oldest first", { $context: "sort order" }),
-  duration: msg("Longest first", { $context: "sort order" }),
+const TOOL_SORT_LABELS: Record<SubagentToolCallSort, string | Msg> = {
+  newest: msg({ context: "sort order" })`Newest first`,
+  oldest: msg({ context: "sort order" })`Oldest first`,
+  duration: msg({ context: "sort order" })`Longest first`,
 };
 
-const TOOL_STATUS_LABELS: Record<SubagentToolCall["status"], string> = {
-  running: msg("Running", { $context: "tool call status" }),
-  completed: msg("Completed", { $context: "tool call status" }),
-  failed: msg("Failed", { $context: "tool call status" }),
+const TOOL_STATUS_LABELS: Record<SubagentToolCall["status"], string | Msg> = {
+  running: msg({ context: "tool call status" })`Running`,
+  completed: msg({ context: "tool call status" })`Completed`,
+  failed: msg({ context: "tool call status" })`Failed`,
 };
 
-const TRANSCRIPT_KIND_LABELS: Record<AgentTranscriptKind, string> = {
-  message: msg("Messages", { $context: "transcript filter" }),
-  reasoning: msg("Thinking", { $context: "transcript filter: model reasoning" }),
-  tool: msg("Tool calls", { $context: "transcript filter" }),
+const TRANSCRIPT_KIND_LABELS: Record<AgentTranscriptKind, string | Msg> = {
+  message: msg({ context: "transcript filter" })`Messages`,
+  reasoning: msg({ context: "transcript filter: model reasoning" })`Thinking`,
+  tool: msg({ context: "transcript filter" })`Tool calls`,
 };
 
 const NO_OPTIMISTIC_MESSAGES: [] = [];
@@ -245,7 +246,7 @@ function ClampedText(props: { text: string }) {
           className="text-2xs text-muted-foreground hover:text-foreground"
           onClick={() => setOpen(!open)}
         >
-          {open ? gt("Show less") : gt("Show all")}
+          {open ? gt`Show less` : gt`Show all`}
         </button>
       ) : null}
     </div>
@@ -303,7 +304,7 @@ function ShowingCount(props: { shown: number; total: number }) {
  */
 function CheckboxGroup<K extends string>(props: {
   label: string;
-  labels: Record<K, string>;
+  labels: Record<K, string | Msg>;
   selected: ReadonlyArray<K>;
   counts: ReadonlyMap<K, number>;
   onChange: (next: ReadonlyArray<K>) => void;
@@ -353,7 +354,7 @@ function FilterMenu(props: {
             type="button"
             size="icon-micro"
             variant={props.active ? "ghost" : "ghost-muted"}
-            aria-label={gt("Filter activity")}
+            aria-label={gt`Filter activity`}
           />
         }
       >
@@ -372,9 +373,9 @@ function ToolCallStepsToggle(props: {
   const gt = useGT();
   const label = props.chronological
     ? props.shown
-      ? gt("Hide model call steps")
-      : gt("Show model call steps")
-    : gt("Steps show when sorted by time");
+      ? gt`Hide model call steps`
+      : gt`Show model call steps`
+    : gt`Steps show when sorted by time`;
   return (
     <Tooltip>
       {/* A disabled button drops pointer events, so the span keeps the tooltip hoverable. */}
@@ -614,7 +615,7 @@ export function AgentDetailPanel(props: {
   };
   const openStartedAgent = (startedThreadId: ThreadId) => {
     const entry = children.find((candidate) => candidate.entry.childThreadId === startedThreadId);
-    openAgent({ childThreadId: startedThreadId, title: entry?.entry.title ?? gt("Agent") });
+    openAgent({ childThreadId: startedThreadId, title: entry?.entry.title ?? gt`Agent` });
   };
 
   const handle = useAgentHandle(parentRef.environmentId, subagent?.threadId ?? null, childThreadId);
@@ -622,7 +623,7 @@ export function AgentDetailPanel(props: {
     <div className="flex min-w-0">
       <Button size="xs" variant="ghost-muted" onClick={props.onBack}>
         <ChevronLeftIcon aria-hidden />
-        <span className="truncate">{props.backLabel ?? gt("Agents")}</span>
+        <span className="truncate">{props.backLabel ?? gt`Agents`}</span>
       </Button>
     </div>
   ) : null;
@@ -638,8 +639,8 @@ export function AgentDetailPanel(props: {
           </p>
           <p className="max-w-64 text-xs text-muted-foreground">
             {owner === null
-              ? gt("Loading this thread's agents…")
-              : gt("This agent is no longer recorded on this thread.")}
+              ? gt`Loading this thread's agents…`
+              : gt`This agent is no longer recorded on this thread.`}
           </p>
           {props.onBack ? null : (
             <Button size="xs" variant="ghost-muted" onClick={showAllAgents}>
@@ -724,7 +725,7 @@ export function AgentDetailPanel(props: {
               })
         }
       >
-        {history.loading ? gt("Loading earlier activity…") : gt("Load earlier activity")}
+        {history.loading ? gt`Loading earlier activity…` : gt`Load earlier activity`}
       </Button>
       {history.error ? (
         <span className="min-w-0 truncate text-2xs text-destructive-foreground">
@@ -741,8 +742,8 @@ export function AgentDetailPanel(props: {
       <div className="min-h-0 flex-1">
         <EmptyActivity>
           {live
-            ? gt("This agent's activity shows here once it starts.")
-            : gt("This provider recorded no activity for this agent.")}
+            ? gt`This agent's activity shows here once it starts.`
+            : gt`This provider recorded no activity for this agent.`}
         </EmptyActivity>
       </div>
     );
@@ -765,9 +766,9 @@ export function AgentDetailPanel(props: {
           ) : (
             <p className="px-0.5 text-xs text-muted-foreground">
               {child === null
-                ? gt("Loading tool calls…")
+                ? gt`Loading tool calls…`
                 : calls.length > 0
-                  ? gt("No tool calls match these filters.")
+                  ? gt`No tool calls match these filters.`
                   : subagentEmptyToolCallsText(
                       {
                         live,
@@ -792,12 +793,12 @@ export function AgentDetailPanel(props: {
         {loadEarlier}
         <EmptyActivity>
           {child === null
-            ? gt("Loading activity…")
+            ? gt`Loading activity…`
             : transcriptRows.length > 0
-              ? gt("Nothing in the transcript matches.")
+              ? gt`Nothing in the transcript matches.`
               : live
-                ? (subagent.progress ?? gt("Starting…"))
-                : gt("No activity recorded.")}
+                ? (subagent.progress ?? gt`Starting…`)
+                : gt`No activity recorded.`}
         </EmptyActivity>
       </div>
     );
@@ -841,7 +842,7 @@ export function AgentDetailPanel(props: {
           <h2 className="min-w-0 flex-1 truncate text-sm font-medium">{title}</h2>
           <AgentHandle handle={handle ?? subagentHandleSlug(title)} copyable />
           <ActionButton
-            label={gt("Attach to chat")}
+            label={gt`Attach to chat`}
             onClick={() =>
               void attachAgentToChat(parentRef, {
                 environmentId: parentRef.environmentId,
@@ -856,27 +857,27 @@ export function AgentDetailPanel(props: {
           {props.onOpenInTab ? (
             childThreadId === null ? null : (
               <ActionButton
-                label={gt("Open in new tab")}
+                label={gt`Open in new tab`}
                 onClick={() => props.onOpenInTab?.({ childThreadId, title })}
               >
                 <PanelRightOpenIcon />
               </ActionButton>
             )
           ) : (
-            <ActionButton label={gt("Show all agents")} onClick={showAllAgents}>
+            <ActionButton label={gt`Show all agents`} onClick={showAllAgents}>
               <BotIcon />
             </ActionButton>
           )}
           {childThreadId === null ? null : (
-            <ActionButton label={gt("Open agent thread")} onClick={() => openThread(childThreadId)}>
+            <ActionButton label={gt`Open agent thread`} onClick={() => openThread(childThreadId)}>
               <SquareArrowOutUpRightIcon />
             </ActionButton>
           )}
-          <ActionButton label={gt("Continue in chat")} onClick={continueInChat}>
+          <ActionButton label={gt`Continue in chat`} onClick={continueInChat}>
             <MessageSquarePlusIcon />
           </ActionButton>
           {canStop ? (
-            <ActionButton label={gt("Stop agent")} onClick={stop}>
+            <ActionButton label={gt`Stop agent`} onClick={stop}>
               <CircleStopIcon />
             </ActionButton>
           ) : null}
@@ -909,7 +910,7 @@ export function AgentDetailPanel(props: {
           {outcome ? (
             subject.error ? (
               <HeaderDisclosure
-                label={gt("Error", { $context: "agent outcome" })}
+                label={gt({ context: "agent outcome" })`Error`}
                 preview={outcome}
                 tone="error"
               >
@@ -917,7 +918,7 @@ export function AgentDetailPanel(props: {
               </HeaderDisclosure>
             ) : (
               <HeaderDisclosure
-                label={gt("Result", { $context: "agent outcome" })}
+                label={gt({ context: "agent outcome" })`Result`}
                 // Bounded so a long report's preview never parses more than the line can show.
                 preview={markdownPlainText(outcome.slice(0, 1_500))}
               >
@@ -934,10 +935,10 @@ export function AgentDetailPanel(props: {
           <Artifacts outputFile={runtime.outputFile} sessionUrl={runtime.runHandles?.sessionUrl} />
           {children.length > 0 ? (
             <HeaderDisclosure
-              label={gt("Agents · {count}", { count: children.length })}
+              label={gt`Agents · ${{ count: children.length }}`}
               preview={
                 childrenWorking > 0
-                  ? gt("{count} working", { count: childrenWorking })
+                  ? gt`${{ count: childrenWorking }} working`
                   : children.map(({ entry }) => entry.title).join(", ")
               }
             >
@@ -972,12 +973,12 @@ export function AgentDetailPanel(props: {
                 render={
                   <button
                     type="button"
-                    aria-label={gt("Switch between tool calls and transcript")}
+                    aria-label={gt`Switch between tool calls and transcript`}
                     className="flex h-5 shrink-0 items-center gap-1 rounded-sm px-0.5 text-3xs font-medium uppercase tracking-wider text-muted-foreground hover:bg-accent hover:text-foreground"
                   />
                 }
               >
-                {tools ? gt("Tool calls") : gt("Transcript")}
+                {tools ? gt`Tool calls` : gt`Transcript`}
                 {(tools ? calls.length : transcriptRows.length) > 0 ? (
                   <span className="font-mono tracking-normal">
                     · {tools ? calls.length : transcriptRows.length}
@@ -1006,8 +1007,8 @@ export function AgentDetailPanel(props: {
                 size="compact"
                 type="search"
                 value={query}
-                placeholder={tools ? gt("Search tool calls") : gt("Search transcript")}
-                aria-label={tools ? gt("Search tool calls") : gt("Search transcript")}
+                placeholder={tools ? gt`Search tool calls` : gt`Search transcript`}
+                aria-label={tools ? gt`Search tool calls` : gt`Search transcript`}
                 onChange={(event) => setQuery(event.target.value)}
               />
             </div>
@@ -1019,7 +1020,7 @@ export function AgentDetailPanel(props: {
               {tools ? (
                 <>
                   <CheckboxGroup
-                    label={gt("Status", { $context: "field label" })}
+                    label={gt({ context: "field label" })`Status`}
                     labels={TOOL_STATUS_LABELS}
                     selected={toolView.statuses}
                     counts={toolFacets.statuses}
@@ -1028,7 +1029,7 @@ export function AgentDetailPanel(props: {
                   />
                   <MenuSeparator />
                   <CheckboxGroup<SubagentToolKind>
-                    label={gt("Kind", { $context: "tool call kind" })}
+                    label={gt({ context: "tool call kind" })`Kind`}
                     labels={TOOL_KIND_LABELS}
                     selected={toolView.kinds}
                     counts={toolFacets.kinds}
@@ -1038,7 +1039,7 @@ export function AgentDetailPanel(props: {
                 </>
               ) : (
                 <CheckboxGroup
-                  label={gt("Show", { $context: "which transcript entries to show" })}
+                  label={gt({ context: "which transcript entries to show" })`Show`}
                   labels={TRANSCRIPT_KIND_LABELS}
                   selected={transcriptView.kinds}
                   counts={transcriptKindCounts}
@@ -1059,9 +1060,7 @@ export function AgentDetailPanel(props: {
                           ? "ghost-muted"
                           : "ghost"
                       }
-                      aria-label={gt("Sort tool calls: {sort}", {
-                        sort: resolve(TOOL_SORT_LABELS[toolView.sort]),
-                      })}
+                      aria-label={gt`Sort tool calls: ${{ sort: resolve(TOOL_SORT_LABELS[toolView.sort]) }}`}
                     />
                   }
                 >
@@ -1099,7 +1098,7 @@ export function AgentDetailPanel(props: {
                 type="button"
                 size="icon-micro"
                 variant="ghost-muted"
-                aria-label={gt("Reset activity filters")}
+                aria-label={gt`Reset activity filters`}
                 onClick={resetView}
               >
                 <XIcon />

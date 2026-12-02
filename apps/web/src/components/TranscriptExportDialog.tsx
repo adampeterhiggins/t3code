@@ -104,7 +104,7 @@ function useFullThread(threadRef: ScopedThreadRef): LoadState {
     );
   }, [threadRef]);
   if (!connected) {
-    return { status: "failed", message: gt("This thread's environment is not connected.") };
+    return { status: "failed", message: gt`This thread's environment is not connected.` };
   }
   return loaded.get(threadRef.threadId) ?? { status: "loading" };
 }
@@ -248,7 +248,7 @@ function TranscriptExportDialog({ threadRef: openedRef }: { threadRef: ScopedThr
             </DialogTitle>
             <DialogDescription>
               <span className="block truncate">
-                {[title, project?.title].filter(Boolean).join(" · ") || gt("Loading thread…")}
+                {[title, project?.title].filter(Boolean).join(" · ") || gt`Loading thread…`}
               </span>
             </DialogDescription>
           </DialogHeader>
@@ -266,7 +266,7 @@ function TranscriptExportDialog({ threadRef: openedRef }: { threadRef: ScopedThr
                   >
                     <SelectTrigger
                       size="compact"
-                      aria-label={gt("Tab to export")}
+                      aria-label={gt`Tab to export`}
                       className="w-auto min-w-0 max-w-56"
                     >
                       <span className="min-w-0 truncate">
@@ -283,7 +283,7 @@ function TranscriptExportDialog({ threadRef: openedRef }: { threadRef: ScopedThr
                   </Select>
                 ) : null}
                 <ToggleGroup
-                  aria-label={gt("Transcript detail")}
+                  aria-label={gt`Transcript detail`}
                   value={[detail]}
                   onValueChange={(next) => {
                     const value = next[0];

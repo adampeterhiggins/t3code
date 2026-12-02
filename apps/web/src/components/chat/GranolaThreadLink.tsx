@@ -59,7 +59,7 @@ export function GranolaThreadLinkRow(props: {
       linkUrl={link.url}
       icon={<GranolaIcon className="size-4 shrink-0" />}
       label={link.title}
-      accessibleLabel={gt("Linked Granola note: {title}", { title: link.title })}
+      accessibleLabel={gt`Linked Granola note: ${{ title: link.title }}`}
       threadRef={threadRef}
       url={link.url}
     >

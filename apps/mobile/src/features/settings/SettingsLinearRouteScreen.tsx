@@ -134,7 +134,7 @@ function LinearEnvironmentSection(props: {
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
         const failure = squashAtomCommandFailure(result);
-        setError(failure instanceof Error ? failure.message : gt("Linear request failed."));
+        setError(failure instanceof Error ? failure.message : gt`Linear request failed.`);
       }
       return null;
     }
@@ -143,7 +143,7 @@ function LinearEnvironmentSection(props: {
 
   async function openAuthorization(url: string) {
     if (!(await tryOpenExternalUrl(url, "linear"))) {
-      setError(gt("Could not open the browser. Try again."));
+      setError(gt`Could not open the browser. Try again.`);
     }
   }
 
@@ -162,12 +162,9 @@ function LinearEnvironmentSection(props: {
 
   function confirmDisconnect() {
     Dialog.confirm({
-      title: gt("Disconnect Linear?"),
-      message: gt(
-        "Disconnect Linear from {environment}? Issues already attached to messages stay as they are.",
-        { environment: props.environmentLabel },
-      ),
-      confirmText: gt("Disconnect"),
+      title: gt`Disconnect Linear?`,
+      message: gt`Disconnect Linear from ${{ environment: props.environmentLabel }}? Issues already attached to messages stay as they are.`,
+      confirmText: gt`Disconnect`,
       destructive: true,
       onConfirm: () => void run(() => disconnect({ environmentId, input: {} })),
     });
@@ -186,7 +183,7 @@ function LinearEnvironmentSection(props: {
         >
           {state
             ? describeConnection(state, messages)
-            : (connection.error ?? gt("Reading Linear status…"))}
+            : (connection.error ?? gt`Reading Linear status…`)}
         </Text>
         {error ? (
           <Text selectable className="text-sm text-danger-foreground">
@@ -201,11 +198,11 @@ function LinearEnvironmentSection(props: {
               <T>Paste the URL from the page that didn't load</T>
             </Text>
             <AppTextInput
-              accessibilityLabel={gt("Redirect URL from Linear")}
+              accessibilityLabel={gt`Redirect URL from Linear`}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
-              placeholder={gt("Full redirect URL from Linear")}
+              placeholder={gt`Full redirect URL from Linear`}
               returnKeyType="done"
               value={pastedValue}
               editable={!pending}
@@ -215,7 +212,7 @@ function LinearEnvironmentSection(props: {
           </View>
           <SettingsActionRow
             icon="checkmark.circle"
-            label={gt("Submit")}
+            label={gt`Submit`}
             disabled={pending || !pastedValue.trim()}
             loading={pending}
             onPress={() => void submitPasted()}
@@ -223,14 +220,14 @@ function LinearEnvironmentSection(props: {
           {authorizationUrl ? (
             <SettingsActionRow
               icon="arrow.up.right"
-              label={gt("Open Linear again")}
+              label={gt`Open Linear again`}
               disabled={pending}
               onPress={() => void openAuthorization(authorizationUrl)}
             />
           ) : null}
           <SettingsActionRow
             icon="xmark"
-            label={gt("Cancel")}
+            label={gt`Cancel`}
             tone="danger"
             disabled={pending || flowId === null}
             onPress={() => {
@@ -241,7 +238,7 @@ function LinearEnvironmentSection(props: {
       ) : state?.phase === "connected" ? (
         <SettingsActionRow
           icon="xmark.circle.fill"
-          label={gt("Disconnect")}
+          label={gt`Disconnect`}
           tone="danger"
           disabled={pending}
           loading={pending}
@@ -250,7 +247,7 @@ function LinearEnvironmentSection(props: {
       ) : state ? (
         <SettingsActionRow
           icon="link"
-          label={state.phase === "failed" ? gt("Reconnect Linear") : gt("Connect Linear")}
+          label={state.phase === "failed" ? gt`Reconnect Linear` : gt`Connect Linear`}
           disabled={pending}
           loading={pending}
           onPress={() => void connect()}
@@ -287,9 +284,9 @@ function AssignmentTriggerRows(props: {
 
   function remove(rule: LinearAssignmentTrigger) {
     Dialog.confirm({
-      title: gt("Remove rule?"),
-      message: gt("Newly assigned issues stop starting threads for this rule."),
-      confirmText: gt("Remove"),
+      title: gt`Remove rule?`,
+      message: gt`Newly assigned issues stop starting threads for this rule.`,
+      confirmText: gt`Remove`,
       destructive: true,
       onConfirm: () => {
         setPending(true);
@@ -311,10 +308,8 @@ function AssignmentTriggerRows(props: {
         </Text>
         <Text className="text-sm text-foreground-muted">
           {props.connected
-            ? gt(
-                "Issues newly assigned to you start a thread. Add or edit rules in desktop or web settings.",
-              )
-            : gt("Paused until Linear is connected.")}
+            ? gt`Issues newly assigned to you start a thread. Add or edit rules in desktop or web settings.`
+            : gt`Paused until Linear is connected.`}
         </Text>
       </View>
       {rules.map((rule) => {
@@ -327,7 +322,7 @@ function AssignmentTriggerRows(props: {
             key={rule.id}
             icon="trash"
             tone="danger"
-            label={`${gt("Remove {project}", { project: project?.title ?? gt("missing project") })}${label}`}
+            label={`${gt`Remove ${{ project: project?.title ?? gt`missing project` }}`}${label}`}
             disabled={pending || !canOperate}
             onPress={() => remove(rule)}
           />

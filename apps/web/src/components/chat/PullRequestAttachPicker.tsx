@@ -91,7 +91,7 @@ function PullRequestAttachPickerDialog(props: {
         if (!open) closePullRequestAttachPicker();
       }}
     >
-      <CommandDialogPopup aria-label={gt("Attach pull request")} className="overflow-hidden">
+      <CommandDialogPopup aria-label={gt`Attach pull request`} className="overflow-hidden">
         {commentsOf === null ? (
           <PullRequestList {...props} onPickComment={setCommentsOf} />
         ) : (
@@ -151,8 +151,8 @@ function PullRequestList(props: {
     entries.length > 0
       ? null
       : pullRequests.isPending || trimmedQuery !== debouncedQuery
-        ? gt("Loading pull requests…")
-        : (pullRequests.error?.message ?? gt("No pull requests match these filters."));
+        ? gt`Loading pull requests…`
+        : (pullRequests.error?.message ?? gt`No pull requests match these filters.`);
 
   return (
     <ContextMenu.Root
@@ -169,7 +169,7 @@ function PullRequestList(props: {
     >
       <CommandPaletteContent
         inputProps={{
-          placeholder: gt("Search pull requests by title, number, or author"),
+          placeholder: gt`Search pull requests by title, number, or author`,
           startAddon: <PullRequestGlyph.pullRequest />,
         }}
         inputAccessory={
@@ -182,7 +182,7 @@ function PullRequestList(props: {
             onChange={setView}
           />
         }
-        footerActionLabel={gt("Attach", { $context: "verb" })}
+        footerActionLabel={gt({ context: "verb" })`Attach`}
         mode="none"
         value={query}
         onValueChange={setQuery}
@@ -291,18 +291,16 @@ function PullRequestCommentList(props: {
     shown.length > 0
       ? null
       : activity.isPending
-        ? gt("Loading comments…")
+        ? gt`Loading comments…`
         : (activity.error ??
           (choices.length === 0
-            ? gt("This pull request has no comments.")
-            : gt("No comments match this search.")));
+            ? gt`This pull request has no comments.`
+            : gt`No comments match this search.`));
 
   return (
     <CommandPaletteContent
       inputProps={{
-        placeholder: gt("Search comments on #{number} by author or text", {
-          number: entry.number,
-        }),
+        placeholder: gt`Search comments on #${{ number: entry.number }} by author or text`,
         startAddon: <MessageCircleIcon />,
         onKeyDown: (event) => {
           if (event.key === "Backspace" && query.length === 0) {
@@ -311,7 +309,7 @@ function PullRequestCommentList(props: {
           }
         },
       }}
-      footerActionLabel={gt("Attach", { $context: "verb" })}
+      footerActionLabel={gt({ context: "verb" })`Attach`}
       showBackHint
       mode="none"
       value={query}

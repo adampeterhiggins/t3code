@@ -50,7 +50,7 @@ function ToolPathBreadcrumb({
         openOnHover
         delay={300}
         closeDelay={150}
-        aria-label={gt("Full path: {path}", { path: path.absolutePath })}
+        aria-label={gt`Full path: ${{ path: path.absolutePath }}`}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => event.stopPropagation()}
         render={
@@ -107,7 +107,7 @@ function ToolPathBreadcrumb({
               onClick={() => copyToClipboard(path.absolutePath, undefined)}
             >
               {isCopied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-              <span aria-live="polite">{isCopied ? gt("Copied") : gt("Copy full path")}</span>
+              <span aria-live="polite">{isCopied ? gt`Copied` : gt`Copy full path`}</span>
             </Button>
           </div>
           {error ? (
