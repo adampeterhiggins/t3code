@@ -1373,6 +1373,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) ?? threadRef)
         : resolveThreadTabTarget(threadRef, hiddenTabThreads),
     );
+  const navigateToThreadStable = useStableCallback(navigateToThread);
   // A tab picked from a list opens itself, even the tab that stands for its folded group.
   const openTab = (threadRef: ScopedThreadRef) => openThreadRoute(threadRef, threadRef);
   // New tabs join the clicked thread's group and start on its model.
@@ -1422,6 +1423,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       clearPendingFileDrop(dropId);
     }
   };
+  const handleThreadFileDropStable = useStableCallback(handleThreadFileDrop);
   const navigateToDraft = (draftId: DraftId) => {
     clearSelection();
     if (isMobile) {
@@ -1733,7 +1735,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   };
   // A group's tabs resize its row in place. Re-baseline without animating so
   // the next list change measures from where rows actually are.
-  const refreshListMotion = () => listMotionRef.current?.update(false);
+  const refreshListMotion = useStableCallback(() => listMotionRef.current?.update(false));
   // A group's tab list changed height in place (its "more" row, a limit, a new tab), so the
   // rows below glide to where it pushed them. Never mid-drag, which owns every row's position.
   const listMotionPausedRef = useRef(false);
@@ -3802,7 +3804,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         onHighlight={() => setActiveSearchResultIndex(index)}
                         onSelect={() => selectThreadSearchResult(thread)}
                         onContextMenu={handleSearchResultContextMenu}
-                        onFileDropThreads={handleThreadFileDrop}
+                        onFileDropThreads={handleThreadFileDropStable}
                       />
                     );
                   })}
@@ -4007,7 +4009,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           timestampFormat={timestampFormat}
                           onThreadClick={handleThreadClickStable}
-                          onThreadActivate={navigateToThread}
+                          onThreadActivate={navigateToThreadStable}
                           onStartRename={startThreadRename}
                           onNameTabGroup={
                             rowTabs !== undefined || tabGroupNames.has(threadKey)
@@ -4030,7 +4032,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onUnhide={attemptUnhide}
                           onUnpin={attemptUnpin}
                           onAcknowledgeWoke={acknowledgeWoke}
-                          onFileDropThreads={handleThreadFileDrop}
+                          onFileDropThreads={handleThreadFileDropStable}
                           onNewTab={
                             isCard && tabEnvironmentIds.has(thread.environmentId)
                               ? handleNewTab
@@ -4122,13 +4124,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                             renamingThreadKey === tabKey ? renamingTitle : ""
                                           }
                                           onThreadClick={handleThreadClick}
-                                          onThreadActivate={navigateToThread}
+                                          onThreadActivate={navigateToThreadStable}
                                           onStartRename={startThreadRename}
                                           onRenameTitleChange={setRenamingTitle}
                                           onCommitRename={commitThreadRename}
                                           onCancelRename={cancelThreadRename}
                                           onContextMenu={handleThreadContextMenu}
-                                          onFileDropThreads={handleThreadFileDrop}
+                                          onFileDropThreads={handleThreadFileDropStable}
                                           onCloseTab={handleCloseTab}
                                         />
                                       )}
