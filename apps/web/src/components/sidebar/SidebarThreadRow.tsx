@@ -1635,6 +1635,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       className={cn(
                         "inline-flex justify-end tabular-nums text-secondary-label transition-opacity",
                         !isWoke && "group-any-hover/sidebar-row:opacity-0",
+                        // Snooze and Settle are wider than the time, so they take its place
+                        // instead of covering the title. Hidden, it must not take their clicks.
+                        variantAction === "settle" &&
+                          showSnoozeButton &&
+                          !isWoke &&
+                          "group-any-hover/sidebar-row:pointer-events-none group-any-hover/sidebar-row:absolute group-any-hover/sidebar-row:right-0",
+                        snoozeMenuOpen && "pointer-events-none absolute right-0 opacity-0",
                       )}
                     >
                       {pendingSync ? (
@@ -1728,8 +1735,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                           <AlarmClockOffIcon className="mb-px size-3" />
                         </button>
                       )
-                    ) : !canTriageThread || !props.settlementSupported ? null : variantAction ===
-                      "unsettle" ? (
+                    ) : !canTriageThread ||
+                      (!props.settlementSupported &&
+                        (variantAction === "unsettle" ||
+                          !showSnoozeButton)) ? null : variantAction === "unsettle" ? (
                       <SharedTooltipTrigger
                         render={
                           <button
@@ -1753,18 +1762,36 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         <Undo2Icon className="mb-px size-3.5" />
                       </SharedTooltipTrigger>
                     ) : (
-                      <button
-                        type="button"
-                        aria-label={gt`Settle thread`}
-                        onClick={handleSettleClick}
-                        onPointerDown={handleActionPointerDown}
+                      <span
                         className={cn(
-                          "pointer-events-none absolute inset-y-0 right-0 inline-flex cursor-pointer items-center gap-1 rounded-md bg-transparent px-2 text-xs text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 group-any-hover/sidebar-row:pointer-events-auto group-any-hover/sidebar-row:opacity-100",
+                          "pointer-events-none absolute inset-y-0 right-0 flex items-stretch self-stretch opacity-0 transition-opacity has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 group-any-hover/sidebar-row:pointer-events-auto group-any-hover/sidebar-row:opacity-100",
                           isWoke && "static",
+                          showSnoozeButton &&
+                            "group-any-hover/sidebar-row:static has-[:focus-visible]:static",
+                          snoozeMenuOpen && "pointer-events-auto static opacity-100",
                         )}
                       >
-                        <CheckIcon className="size-3" />
-                      </button>
+                        {showSnoozeButton ? (
+                          <SnoozeMenuButton
+                            open={snoozeMenuOpen}
+                            onOpenChange={setSnoozeMenuOpen}
+                            onSnooze={handleSnoozePreset}
+                            timestampFormat={props.timestampFormat}
+                            environmentId={thread.environmentId}
+                          />
+                        ) : null}
+                        {props.settlementSupported ? (
+                          <button
+                            type="button"
+                            aria-label={gt`Settle thread`}
+                            onClick={handleSettleClick}
+                            onPointerDown={handleActionPointerDown}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-transparent px-2 text-xs text-muted-foreground hover:text-foreground"
+                          >
+                            <CheckIcon className="size-3" />
+                          </button>
+                        ) : null}
+                      </span>
                     )}
                     {jumpHintLabel ? <JumpHintBadge label={jumpHintLabel} /> : null}
                   </span>
