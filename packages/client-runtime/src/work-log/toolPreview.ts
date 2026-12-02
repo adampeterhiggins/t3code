@@ -1,3 +1,4 @@
+import type { Msg } from "gt-i18n";
 import {
   ScheduledTaskSchedule,
   type OrchestrationV2ConversationMessage,
@@ -7,8 +8,8 @@ import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 import {
   agentUtilityToolPreview,
@@ -330,12 +331,12 @@ function positiveInt(value: unknown): number | null {
 
 const MAX_THREAD_ITEMS = 4;
 
-const THREAD_ITEM_LABELS: Readonly<Record<string, string>> = {
-  user_message: msg("User", { $context: "thread message author" }),
-  assistant_message: msg("Agent", { $context: "thread message author" }),
-  reasoning: msg("Thinking", { $context: "thread item kind" }),
-  command_execution: msg("Command", { $context: "thread item kind" }),
-  file_change: msg("Edit", { $context: "noun, thread item kind" }),
+const THREAD_ITEM_LABELS: Readonly<Record<string, string | Msg>> = {
+  user_message: msg({ context: "thread message author" })`User`,
+  assistant_message: msg({ context: "thread message author" })`Agent`,
+  reasoning: msg({ context: "thread item kind" })`Thinking`,
+  command_execution: msg({ context: "thread item kind" })`Command`,
+  file_change: msg({ context: "noun, thread item kind" })`Edit`,
 };
 
 const THREAD_MESSAGE_TYPES = new Set(["user_message", "assistant_message", "reasoning"]);
@@ -370,7 +371,7 @@ function threadActivityText(type: string, item: Record_): string | null {
  */
 export function latestThreadPreviewItems(
   messages: ReadonlyArray<OrchestrationV2ConversationMessage>,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ReadonlyArray<ThreadPreviewItem> {
   const items: ThreadPreviewItem[] = [];
   for (let index = messages.length - 1; index >= 0 && items.length < MAX_THREAD_ITEMS; index--) {
@@ -382,8 +383,8 @@ export function latestThreadPreviewItems(
       key: message.id,
       label: resolve(
         message.role === "user"
-          ? msg("User", { $context: "thread message author" })
-          : msg("Agent", { $context: "thread message author" }),
+          ? msg({ context: "thread message author" })`User`
+          : msg({ context: "thread message author" })`Agent`,
       ),
       text,
       activity: false,
@@ -392,7 +393,7 @@ export function latestThreadPreviewItems(
   return items;
 }
 
-function threadPreview(result: Record_, resolve: MFunctionType): ThreadToolPreview | null {
+function threadPreview(result: Record_, resolve: M): ThreadToolPreview | null {
   const thread = isRecord(result.thread) ? result.thread : null;
   const threadId = str(thread?.threadId);
   if (!thread || !threadId) return null;
@@ -402,9 +403,7 @@ function threadPreview(result: Record_, resolve: MFunctionType): ThreadToolPrevi
     const activity = !THREAD_MESSAGE_TYPES.has(type);
     const text = activity ? threadActivityText(type, item) : str(item.text);
     if (!text) return [];
-    const label = resolve(
-      THREAD_ITEM_LABELS[type] ?? msg("Tool", { $context: "thread item kind" }),
-    );
+    const label = resolve(THREAD_ITEM_LABELS[type] ?? msg({ context: "thread item kind" })`Tool`);
     return [{ key: str(item.itemId) ?? String(index), label, text: text.trim(), activity }];
   });
   return {
@@ -433,18 +432,18 @@ function taskPreview(result: Record_, input: Record_): TaskToolPreview | null {
   };
 }
 
-function pullRequestNote(tool: string, result: Record_, resolve: MFunctionType): string | null {
+function pullRequestNote(tool: string, result: Record_, resolve: M): string | null {
   switch (tool) {
     case "link_pull_request":
       return result.alreadyLinked === true
         ? resolve(msg("Already linked"))
-        : resolve(msg("Linked", { $context: "pull request linked to thread" }));
+        : resolve(msg({ context: "pull request linked to thread" })`Linked`);
     case "unlink_pull_request":
-      return resolve(msg("Unlinked", { $context: "pull request unlinked from thread" }));
+      return resolve(msg({ context: "pull request unlinked from thread" })`Unlinked`);
     case "watch_pull_request":
       return result.wasWatching === true
         ? resolve(msg("Already watching"))
-        : resolve(msg("Watching", { $context: "pull request watch state" }));
+        : resolve(msg({ context: "pull request watch state" })`Watching`);
     case "unwatch_pull_request":
       return result.wasWatching === false
         ? resolve(msg("Was not watching"))
@@ -476,7 +475,7 @@ function pullRequestRow(
 function pullRequestPreview(
   tool: string,
   result: Record_,
-  resolve: MFunctionType,
+  resolve: M,
 ): PullRequestToolPreview | null {
   const rows = Array.isArray(result.pullRequests)
     ? result.pullRequests.filter(isRecord).map((pr) => pullRequestRow(pr, null))
@@ -502,7 +501,7 @@ function browserDetail(
   tool: string,
   input: Record_,
   result: Record_ | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): string | null {
   switch (tool) {
     case "preview_resize": {
@@ -515,7 +514,7 @@ function browserDetail(
     case "preview_select": {
       const selected = Array.isArray(result?.selected) ? result.selected : input.values;
       return Array.isArray(selected)
-        ? resolve(msg("Selected {values}", { values: selected.filter(isText).join(", ") }))
+        ? resolve(msg`Selected ${{ values: selected.filter(isText).join(", ") }}`)
         : null;
     }
     case "preview_upload": {
@@ -534,19 +533,19 @@ function browserDetail(
       return resolve(msg("Started recording"));
     case "preview_recording_stop":
       return str(result?.path)
-        ? resolve(msg("Saved {path}", { path: str(result?.path) }))
+        ? resolve(msg`Saved ${{ path: str(result?.path) }}`)
         : resolve(msg("Stopped recording"));
     case "preview_wait_for":
       return str(input.text)
-        ? resolve(msg("Waited for “{text}”", { text: str(input.text) }))
+        ? resolve(msg`Waited for “${{ text: str(input.text) }}”`)
         : str(input.urlIncludes)
-          ? resolve(msg("Waited for a URL with {text}", { text: str(input.urlIncludes) }))
+          ? resolve(msg`Waited for a URL with ${{ text: str(input.urlIncludes) }}`)
           : null;
     case "preview_scroll":
       return typeof input.deltaY === "number"
         ? input.deltaY > 0
-          ? resolve(msg("Scrolled down {pixels}px", { pixels: Math.abs(input.deltaY) }))
-          : resolve(msg("Scrolled up {pixels}px", { pixels: Math.abs(input.deltaY) }))
+          ? resolve(msg`Scrolled down ${{ pixels: Math.abs(input.deltaY) }}px`)
+          : resolve(msg`Scrolled up ${{ pixels: Math.abs(input.deltaY) }}px`)
         : null;
     default:
       return null;
@@ -557,7 +556,7 @@ function browserPreview(
   tool: string,
   input: Record_,
   result: Record_ | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): BrowserToolPreview {
   const modifiers = Array.isArray(input.modifiers) ? input.modifiers.filter(isText) : [];
   const key = str(input.key);
@@ -584,10 +583,7 @@ function browserPreview(
 }
 
 /** Server hosts list every tab in the thread, which says more than the one current page. */
-function previewTabsPreview(
-  result: Record_ | null,
-  resolve: MFunctionType,
-): RecordsToolPreview | null {
+function previewTabsPreview(result: Record_ | null, resolve: M): RecordsToolPreview | null {
   const tabs = Array.isArray(result?.tabs) ? result.tabs.filter(isRecord) : [];
   if (tabs.length === 0) return null;
   const profiles = Array.isArray(result?.profiles) ? result.profiles.filter(isRecord) : [];
@@ -597,10 +593,8 @@ function previewTabsPreview(
       title: str(tab.url) ?? resolve(msg("Blank tab")),
       subtitle: str(tab.owner),
       meta: [
-        tab.ownedByCaller === true
-          ? resolve(msg("yours", { $context: "browser tab owner" }))
-          : null,
-        tab.visible === true ? resolve(msg("visible", { $context: "browser tab state" })) : null,
+        tab.ownedByCaller === true ? resolve(msg({ context: "browser tab owner" })`yours`) : null,
+        tab.visible === true ? resolve(msg({ context: "browser tab state" })`visible`) : null,
       ].filter((fact) => fact !== null),
       url: null,
       body: null,
@@ -610,11 +604,11 @@ function previewTabsPreview(
       notes: [
         profiles.length > 0
           ? resolve(
-              msg("Profiles: {profiles}", {
+              msg`Profiles: ${{
                 profiles: profiles
                   .map((profile) => str(profile.name) ?? resolve(msg("Profile")))
                   .join(", "),
-              }),
+              }}`,
             )
           : null,
       ],
@@ -706,10 +700,7 @@ function slackConciseResults(text: string): SlackMessagesPreview["messages"] {
 }
 
 /** Concise thread reads: `THREAD: <parent>` then one `> Author: reply` line per reply. */
-function slackConciseThread(
-  text: string,
-  resolve: MFunctionType,
-): SlackMessagesPreview["messages"] {
+function slackConciseThread(text: string, resolve: M): SlackMessagesPreview["messages"] {
   const [parent = "", ...rest] = text.slice("THREAD: ".length).split(/\n(?=> )/);
   const replies = rest.flatMap((block) => {
     const reply = /^> ([^:\n]+): ([\s\S]*)$/.exec(block.trim());
@@ -724,7 +715,7 @@ function slackConciseThread(
     ...(parentText
       ? [
           {
-            author: resolve(msg("Thread", { $context: "Slack thread parent message" })),
+            author: resolve(msg({ context: "Slack thread parent message" })`Thread`),
             time: null,
             channel: null,
             url: null,
@@ -736,7 +727,7 @@ function slackConciseThread(
   ];
 }
 
-function slackPreview(text: string | null, resolve: MFunctionType): SlackMessagesPreview | null {
+function slackPreview(text: string | null, resolve: M): SlackMessagesPreview | null {
   if (!text) return null;
   if (text.startsWith("THREAD: ")) {
     const messages = slackConciseThread(text, resolve);
@@ -783,11 +774,7 @@ function questionsPreview(input: Record_, result: Record_ | null): QuestionsTool
   return shown.length > 0 ? { kind: "questions", questions: shown } : null;
 }
 
-function htmlPagePreview(
-  input: Record_,
-  result: Record_ | null,
-  resolve: MFunctionType,
-): HtmlPageToolPreview {
+function htmlPagePreview(input: Record_, result: Record_ | null, resolve: M): HtmlPageToolPreview {
   const width = positiveInt(result?.width) ?? positiveInt(input.width);
   const height = positiveInt(result?.contentHeight) ?? positiveInt(input.height);
   const appearance = str(input.appearance);
@@ -797,17 +784,11 @@ function htmlPagePreview(
     kind: "html-page",
     title: str(input.title) ?? (title || null),
     details: [
-      width && height
-        ? `${width}×${height}`
-        : height
-          ? resolve(msg("{height}px tall", { height }))
-          : null,
+      width && height ? `${width}×${height}` : height ? resolve(msg`${{ height }}px tall`) : null,
       appearance,
       consoleMessages.length > 0
         ? resolve(
-            msg("{count, plural, one {{count} console message} other {{count} console messages}}", {
-              count: consoleMessages.length,
-            }),
+            msg`${gtPlural({ count: consoleMessages.length }, { one: part`${{ count: consoleMessages.length }} console message`, other: part`${{ count: consoleMessages.length }} console messages` })}`,
           )
         : null,
     ].filter((detail) => detail !== null),
@@ -817,7 +798,7 @@ function htmlPagePreview(
 function launchedThreadPreview(
   input: Record_,
   result: Record_,
-  resolve: MFunctionType,
+  resolve: M,
 ): ThreadToolPreview | null {
   const threadId = str(result.threadId);
   if (!threadId) return null;
@@ -835,7 +816,7 @@ function launchedThreadPreview(
       ? [
           {
             key: "message",
-            label: resolve(msg("Message", { $context: "noun" })),
+            label: resolve(msg({ context: "noun" })`Message`),
             text: message.trim(),
             activity: false,
           },
@@ -845,7 +826,7 @@ function launchedThreadPreview(
   };
 }
 
-function threadListPreview(result: Record_, resolve: MFunctionType): ThreadListToolPreview | null {
+function threadListPreview(result: Record_, resolve: M): ThreadListToolPreview | null {
   if (!Array.isArray(result.threads)) return null;
   return {
     kind: "threads",
@@ -867,10 +848,7 @@ function threadListPreview(result: Record_, resolve: MFunctionType): ThreadListT
 
 const decodeSchedule = Schema.decodeUnknownOption(ScheduledTaskSchedule);
 
-function scheduledTasksPreview(
-  result: Record_,
-  resolve: MFunctionType,
-): ScheduledTasksToolPreview | null {
+function scheduledTasksPreview(result: Record_, resolve: M): ScheduledTasksToolPreview | null {
   const tasks = Array.isArray(result.tasks) ? result.tasks.filter(isRecord) : [result];
   const shown = tasks.flatMap((task) => {
     const id = str(task.scheduledTaskId);
@@ -928,7 +906,7 @@ function tabTitles(result: Record_ | null): string[] {
     : [];
 }
 
-function sourcePointLabel(value: unknown, resolve: MFunctionType): string | null {
+function sourcePointLabel(value: unknown, resolve: M): string | null {
   const point = isRecord(value) ? value : null;
   switch (point?.type) {
     case "latest_stable":
@@ -942,15 +920,15 @@ function sourcePointLabel(value: unknown, resolve: MFunctionType): string | null
   }
 }
 
-const ORGANIZE_LABELS: Readonly<Record<string, string>> = {
-  pin: msg("Pinned", { $context: "thread action result" }),
-  unpin: msg("Unpinned", { $context: "thread action result" }),
-  snooze: msg("Snoozed", { $context: "thread action result" }),
-  unsnooze: msg("Unsnoozed", { $context: "thread action result" }),
-  settle: msg("Settled", { $context: "thread action result" }),
-  unsettle: msg("Unsettled", { $context: "thread action result" }),
-  archive: msg("Archived", { $context: "thread action result" }),
-  unarchive: msg("Unarchived", { $context: "thread action result" }),
+const ORGANIZE_LABELS: Readonly<Record<string, string | Msg>> = {
+  pin: msg({ context: "thread action result" })`Pinned`,
+  unpin: msg({ context: "thread action result" })`Unpinned`,
+  snooze: msg({ context: "thread action result" })`Snoozed`,
+  unsnooze: msg({ context: "thread action result" })`Unsnoozed`,
+  settle: msg({ context: "thread action result" })`Settled`,
+  unsettle: msg({ context: "thread action result" })`Unsettled`,
+  archive: msg({ context: "thread action result" })`Archived`,
+  unarchive: msg({ context: "thread action result" })`Unarchived`,
   mark_unread: msg("Marked unread"),
   hide: msg("Hidden from the sidebar"),
   unhide: msg("Shown in the sidebar"),
@@ -961,7 +939,7 @@ const ORGANIZE_LABELS: Readonly<Record<string, string>> = {
 function organizePreview(
   input: Record_,
   result: Record_ | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): ThreadActionToolPreview | null {
   const action = str(input.action);
   if (!action) return null;
@@ -969,14 +947,14 @@ function organizePreview(
   const until = str(input.snoozedUntil);
   const headline =
     action === "move_to_group" && group
-      ? resolve(msg("Moved to “{group}”", { group }))
+      ? resolve(msg`Moved to “${{ group }}”`)
       : ORGANIZE_LABELS[action] !== undefined
         ? resolve(ORGANIZE_LABELS[action])
         : action.replaceAll("_", " ");
   return threadAction(headline, {
     threadId: str(input.threadId),
     details: [
-      action === "snooze" && until ? resolve(msg("Until {time}", { time: until })) : null,
+      action === "snooze" && until ? resolve(msg`Until ${{ time: until }}`) : null,
       result?.settlesWhenTurnEnds === true
         ? resolve(msg("Takes effect when this turn ends"))
         : null,
@@ -987,7 +965,7 @@ function organizePreview(
 function metadataUpdatePreview(
   input: Record_,
   result: Record_ | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): ThreadActionToolPreview | null {
   const action = str(input.action);
   const title = str(result?.title) ?? str(input.title);
@@ -996,9 +974,7 @@ function metadataUpdatePreview(
   switch (action) {
     case "rename":
       return threadAction(
-        title
-          ? resolve(msg("Renamed to “{title}”", { title }))
-          : resolve(msg("Renamed the thread")),
+        title ? resolve(msg`Renamed to “${{ title }}”`) : resolve(msg("Renamed the thread")),
         { threadId },
       );
     case "regenerate_title":
@@ -1010,9 +986,7 @@ function metadataUpdatePreview(
       return threadAction(
         str(pr?.repository) && positiveInt(pr?.number)
           ? resolve(
-              msg("Linked {pullRequest}", {
-                pullRequest: `${str(pr?.repository)}#${positiveInt(pr?.number)}`,
-              }),
+              msg`Linked ${{ pullRequest: `${str(pr?.repository)}#${positiveInt(pr?.number)}` }}`,
             )
           : resolve(msg("Linked a pull request")),
         { threadId },
@@ -1054,9 +1028,9 @@ function contextTransfersPreview(result: Record_): ContextTransfersToolPreview |
   };
 }
 
-const DELIVERY_LABELS: Readonly<Record<string, string>> = {
+const DELIVERY_LABELS: Readonly<Record<string, string | Msg>> = {
   started: msg("Started a run"),
-  queued: msg("Queued", { $context: "message delivery result" }),
+  queued: msg({ context: "message delivery result" })`Queued`,
   steered: msg("Steered the running turn"),
   restarted: msg("Restarted the run"),
 };
@@ -1065,7 +1039,7 @@ function t3ToolPreview(
   tool: string,
   input: Record_,
   result: Record_ | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): ToolPreview | null {
   switch (tool) {
     case "t3_thread_read":
@@ -1109,9 +1083,7 @@ function t3ToolPreview(
         status: str(result?.status),
         details: [
           resolve(
-            msg("Keep through run {run}", {
-              run: String(result?.runOrdinal ?? input.runOrdinal ?? 0),
-            }),
+            msg`Keep through run ${{ run: String(result?.runOrdinal ?? input.runOrdinal ?? 0) }}`,
           ),
           (result?.restoreFiles ?? input.restoreFiles ?? true) === false
             ? resolve(msg("Keep workspace files"))
@@ -1128,7 +1100,7 @@ function t3ToolPreview(
       if (input.modelSelection !== undefined) {
         const { model, details } = modelSelectionDetails(input.modelSelection);
         return model
-          ? threadAction(resolve(msg("Switched to {model}", { model })), {
+          ? threadAction(resolve(msg`Switched to ${{ model }}`), {
               threadId: str(input.threadId),
               details,
             })
@@ -1151,7 +1123,7 @@ function t3ToolPreview(
     case "t3_thread_fork": {
       const title = str(input.title);
       return threadAction(
-        title ? resolve(msg("Forked as “{title}”", { title })) : resolve(msg("Forked the thread")),
+        title ? resolve(msg`Forked as “${{ title }}”`) : resolve(msg("Forked the thread")),
         {
           threadId: str(result?.targetThreadId),
           details: [sourcePointLabel(input.sourcePoint, resolve)].filter(
@@ -1173,9 +1145,7 @@ function t3ToolPreview(
       const name = str(result?.name) ?? str(input.name);
       const tabs = tabTitles(result);
       return threadAction(
-        name
-          ? resolve(msg("Named the group “{name}”", { name }))
-          : resolve(msg("Cleared the group name")),
+        name ? resolve(msg`Named the group “${{ name }}”`) : resolve(msg("Cleared the group name")),
         {
           threadId: str(input.threadId),
           details: tabs.length > 0 ? [tabs.join(", ")] : [],
@@ -1187,9 +1157,7 @@ function t3ToolPreview(
       return result
         ? threadAction(
             resolve(
-              msg("{count, plural, one {{count} tab} other {{count} tabs}}", {
-                count: tabs.length,
-              }),
+              msg`${gtPlural({ count: tabs.length }, { one: part`${{ count: tabs.length }} tab`, other: part`${{ count: tabs.length }} tabs` })}`,
             ),
             {
               threadId: str(input.threadId),
@@ -1204,8 +1172,8 @@ function t3ToolPreview(
       const forked = isRecord(input.fork);
       const headline = title
         ? forked
-          ? resolve(msg("Forked into a tab “{title}”", { title }))
-          : resolve(msg("Opened a tab “{title}”", { title }))
+          ? resolve(msg`Forked into a tab “${{ title }}”`)
+          : resolve(msg`Opened a tab “${{ title }}”`)
         : forked
           ? resolve(msg("Forked into a tab"))
           : resolve(msg("Opened a tab"));
@@ -1221,9 +1189,7 @@ function t3ToolPreview(
     case "t3_thread_send_attachments": {
       const count = Array.isArray(input.attachments) ? input.attachments.length : 0;
       const label = resolve(
-        msg("{count, plural, one {Sent {count} attachment} other {Sent {count} attachments}}", {
-          count,
-        }),
+        msg`${gtPlural({ count }, { one: part`Sent ${{ count }} attachment`, other: part`Sent ${{ count }} attachments` })}`,
       );
       return {
         kind: "agent-message",
@@ -1303,7 +1269,7 @@ function withoutIdRows(preview: ToolPreview | null): ToolPreview | null {
 /** A dynamic tool call's preview, or null when the generic body says it best. */
 export function resolveToolPreview(
   item: OrchestrationV2TurnItem,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ToolPreview | null {
   if (item.type !== "dynamic_tool" || item.status === "failed") return null;
   const input = toolCallArgs(item.input);
@@ -1339,7 +1305,7 @@ function claudeToolPreview(
   item: DynamicToolItem,
   input: Record_,
   result: Record_ | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): ToolPreview | null {
   const tool = item.toolName ?? "";
   if (tool.endsWith("slack_read_thread")) return slackPreview(str(result?.messages), resolve);

@@ -16,11 +16,11 @@ export function PythonEnvironmentSettings(props: {
   const gt = useGT();
   const pathEdited = useRef(false);
   return (
-    <SettingsSection title={gt("Terminal")}>
+    <SettingsSection title={gt`Terminal`}>
       <SettingsSwitchRow
         icon="terminal"
-        label={gt("Activate Python environment")}
-        subtitle={gt("New terminals activate the project's Python environment.")}
+        label={gt`Activate Python environment`}
+        subtitle={gt`New terminals activate the project's Python environment.`}
         value={props.activate}
         disabled={props.disabled}
         onValueChange={(value) => props.onChange({ terminalActivatePythonEnvironment: value })}
@@ -36,15 +36,15 @@ export function PythonEnvironmentSettings(props: {
           </Text>
           <AppTextInput
             key={props.interpreterPath}
-            accessibilityLabel={gt("Python interpreter path")}
+            accessibilityLabel={gt`Python interpreter path`}
             onChangeText={() => {
               pathEdited.current = true;
             }}
             defaultValue={props.interpreterPath ?? ""}
             placeholder={
               props.interpreterPath === null
-                ? gt("Mixed", { $context: "settings differ across environments" })
-                : gt("{first} or {second}", { first: ".venv", second: "venv" })
+                ? gt({ context: "settings differ across environments" })`Mixed`
+                : gt`${{ first: ".venv" }} or ${{ second: "venv" }}`
             }
             editable={!props.disabled}
             autoCapitalize="none"

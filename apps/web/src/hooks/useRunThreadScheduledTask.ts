@@ -42,7 +42,7 @@ export function useRunScheduledTask() {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: m(msg("Could not run {title}", { title: task.title })),
+            title: m(msg`Could not run ${{ title: task.title }}`),
             description: result.value.task.lastRunError ?? undefined,
           }),
         );
@@ -60,7 +60,7 @@ export function useRunScheduledTask() {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: m(msg("Could not run {title}", { title: task.title })),
+          title: m(msg`Could not run ${{ title: task.title }}`),
           description: error instanceof Error ? error.message : String(error),
         }),
       );

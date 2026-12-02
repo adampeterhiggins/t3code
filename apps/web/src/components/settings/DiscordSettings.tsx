@@ -16,7 +16,7 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import { createModelSelection } from "@t3tools/shared/model";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, part, plural as gtPlural } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -67,14 +67,14 @@ export function DiscordSettingsSection() {
     <SettingsSection {...searchableSetting("discord")}>
       {environmentId === null ? (
         <SettingsRow
-          title={gt("Discord bot")}
-          description={gt("Connect to an environment to set up Discord.")}
+          title={gt`Discord bot`}
+          description={gt`Connect to an environment to set up Discord.`}
         />
       ) : (
         <DiscordIntegrationRows
           key={environmentId}
           environmentId={environmentId}
-          environmentLabel={environment?.label ?? gt("this environment")}
+          environmentLabel={environment?.label ?? gt`this environment`}
         />
       )}
     </SettingsSection>
@@ -91,13 +91,11 @@ function DiscordIntegrationRows(props: {
   return (
     <>
       <SettingsRow
-        title={gt("Enable Discord integration")}
-        description={gt(
-          "Attach Discord messages and threads. Turn off to keep pasted Discord links as links without setup prompts. Your connected bot is kept.",
-        )}
+        title={gt`Enable Discord integration`}
+        description={gt`Attach Discord messages and threads. Turn off to keep pasted Discord links as links without setup prompts. Your connected bot is kept.`}
         control={
           <Switch
-            aria-label={gt("Enable Discord integration")}
+            aria-label={gt`Enable Discord integration`}
             checked={enabled}
             onCheckedChange={(checked) => updateSettings({ enableDiscordIntegration: checked })}
           />
@@ -122,9 +120,7 @@ function describeConnection(
     case "connected":
       return state.account
         ? resolve(
-            msg("Connected as {name}. Reads servers the bot is in; never posts.", {
-              name: state.account.botName,
-            }),
+            msg`Connected as ${{ name: state.account.botName }}. Reads servers the bot is in; never posts.`,
           )
         : resolve(msg("Connected."));
     case "failed":
@@ -186,9 +182,7 @@ function DiscordConnectionRows({
   async function confirmDisconnect() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
       m(
-        msg("Disconnect Discord from {environment}? Messages already attached stay as they are.", {
-          environment: environmentLabel,
-        }),
+        msg`Disconnect Discord from ${{ environment: environmentLabel }}? Messages already attached stay as they are.`,
       ),
     );
     if (confirmed) await run(() => disconnect({ environmentId, input: {} }));
@@ -202,7 +196,7 @@ function DiscordConnectionRows({
   return (
     <>
       <SettingsRow
-        title={gt("Discord bot")}
+        title={gt`Discord bot`}
         description={<span className={statusClass}>{status}</span>}
         control={
           state?.phase === "connected" ? (
@@ -229,10 +223,8 @@ function DiscordConnectionRows({
       {state?.phase === "connected" ? <DiscordServersRow environmentId={environmentId} /> : null}
       {signedOut ? (
         <SettingsRow
-          title={gt("Bot token")}
-          description={gt(
-            "Create an application at discord.com/developers/applications. Under Bot, reset and copy the token, turn on Message Content Intent, and paste the token here. Then add the bot to each server to read.",
-          )}
+          title={gt`Bot token`}
+          description={gt`Create an application at discord.com/developers/applications. Under Bot, reset and copy the token, turn on Message Content Intent, and paste the token here. Then add the bot to each server to read.`}
           control={
             <form
               className="flex w-full flex-wrap gap-2 sm:w-auto"
@@ -245,8 +237,8 @@ function DiscordConnectionRows({
                 size="sm"
                 type="password"
                 autoComplete="off"
-                aria-label={gt("Discord bot token")}
-                placeholder={gt("Bot token")}
+                aria-label={gt`Discord bot token`}
+                placeholder={gt`Bot token`}
                 className="min-w-0 flex-1 sm:w-64"
                 value={botToken}
                 onChange={(event) => setBotToken(event.target.value)}
@@ -297,10 +289,7 @@ function DiscordServersRow({ environmentId }: { readonly environmentId: Environm
   async function confirmLeave(server: DiscordServer) {
     const confirmed = await ensureLocalApi().dialogs.confirm(
       m(
-        msg(
-          "Remove the bot from {server}? T3 Code can't read it again until you add the bot back.",
-          { server: server.name },
-        ),
+        msg`Remove the bot from ${{ server: server.name }}? T3 Code can't read it again until you add the bot back.`,
       ),
     );
     if (!confirmed) return;
@@ -319,21 +308,16 @@ function DiscordServersRow({ environmentId }: { readonly environmentId: Environm
   const description =
     error ??
     (servers.error
-      ? gt("Could not read the bot's servers.")
+      ? gt`Could not read the bot's servers.`
       : list === undefined
-        ? gt("Reading the bot's servers.")
+        ? gt`Reading the bot's servers.`
         : list.length === 0
-          ? gt("The bot isn't in any server yet. Add it to a server to attach its messages.")
-          : gt(
-              "{count, plural, one {The bot can read 1 server.} other {The bot can read {count} servers.}}",
-              {
-                count: list.length,
-              },
-            ));
+          ? gt`The bot isn't in any server yet. Add it to a server to attach its messages.`
+          : gt`${gtPlural({ count: list.length }, { one: "The bot can read 1 server.", other: part`The bot can read ${{ count: list.length }} servers.` })}`);
 
   return (
     <SettingsRow
-      title={gt("Servers")}
+      title={gt`Servers`}
       description={
         <span className={error !== null || servers.error ? "text-destructive" : undefined}>
           {description}
@@ -416,13 +400,11 @@ function DiscordMentionTriggerRows({ environmentId }: { readonly environmentId: 
   return (
     <>
       <SettingsRow
-        title={gt("Start threads from Discord mentions")}
-        description={gt(
-          "Poll once a minute for new @mentions of the bot or the user ID below. Choose a project first. Older mentions are ignored. Threads use the project's permission mode and run while this server is online.",
-        )}
+        title={gt`Start threads from Discord mentions`}
+        description={gt`Poll once a minute for new @mentions of the bot or the user ID below. Choose a project first. Older mentions are ignored. Threads use the project's permission mode and run while this server is online.`}
         control={
           <Switch
-            aria-label={gt("Start threads from Discord mentions")}
+            aria-label={gt`Start threads from Discord mentions`}
             checked={trigger.enabled}
             disabled={disabled || trigger.projectId === null}
             onCheckedChange={(enabled) => save({ enabled })}
@@ -430,8 +412,8 @@ function DiscordMentionTriggerRows({ environmentId }: { readonly environmentId: 
         }
       />
       <SettingsRow
-        title={gt("Mention project")}
-        description={gt("The project whose workspace receives the request.")}
+        title={gt`Mention project`}
+        description={gt`The project whose workspace receives the request.`}
         control={
           <Select
             value={trigger.projectId ?? "none"}
@@ -440,7 +422,7 @@ function DiscordMentionTriggerRows({ environmentId }: { readonly environmentId: 
             }
           >
             <SelectTrigger disabled={disabled}>
-              <SelectValue>{project?.title ?? gt("Choose project")}</SelectValue>
+              <SelectValue>{project?.title ?? gt`Choose project`}</SelectValue>
             </SelectTrigger>
             <SelectPopup>
               <SelectItem value="none">
@@ -456,17 +438,15 @@ function DiscordMentionTriggerRows({ environmentId }: { readonly environmentId: 
         }
       />
       <SettingsRow
-        title={gt("Mention channels")}
-        description={gt(
-          "Comma-separated channel names or IDs. Leave empty to watch every channel the bot can read.",
-        )}
+        title={gt`Mention channels`}
+        description={gt`Comma-separated channel names or IDs. Leave empty to watch every channel the bot can read.`}
         control={
           <Input
             key={trigger.channels.join(",")}
             size="sm"
-            aria-label={gt("Mention channels")}
+            aria-label={gt`Mention channels`}
             disabled={disabled}
-            placeholder={gt("All channels")}
+            placeholder={gt`All channels`}
             defaultValue={trigger.channels.join(", ")}
             onBlur={(event) =>
               save({
@@ -482,32 +462,30 @@ function DiscordMentionTriggerRows({ environmentId }: { readonly environmentId: 
         }
       />
       <SettingsRow
-        title={gt("Discord user ID to watch")}
-        description={gt(
-          "Optional. Start threads from mentions of this user instead of the bot. In Discord, turn on Developer Mode, then right-click a user and choose Copy User ID.",
-        )}
+        title={gt`Discord user ID to watch`}
+        description={gt`Optional. Start threads from mentions of this user instead of the bot. In Discord, turn on Developer Mode, then right-click a user and choose Copy User ID.`}
         control={
           <Input
             key={trigger.mentionUserId}
             size="sm"
-            aria-label={gt("Discord user ID to watch")}
+            aria-label={gt`Discord user ID to watch`}
             disabled={disabled}
             inputMode="numeric"
             maxLength={32}
-            placeholder={gt("The bot")}
+            placeholder={gt`The bot`}
             defaultValue={trigger.mentionUserId}
             onBlur={(event) => save({ mentionUserId: event.target.value.trim() })}
           />
         }
       />
       <SettingsRow
-        title={gt("Mention keyword")}
-        description={gt("Optional word or phrase that must also appear in the mention.")}
+        title={gt`Mention keyword`}
+        description={gt`Optional word or phrase that must also appear in the mention.`}
         control={
           <Input
             key={trigger.keyword}
             size="sm"
-            aria-label={gt("Mention keyword")}
+            aria-label={gt`Mention keyword`}
             disabled={disabled}
             maxLength={64}
             defaultValue={trigger.keyword}
@@ -516,13 +494,13 @@ function DiscordMentionTriggerRows({ environmentId }: { readonly environmentId: 
         }
       />
       <SettingsRow
-        title={gt("Mention prompt")}
-        description={gt("Instructions sent with the Discord thread snapshot.")}
+        title={gt`Mention prompt`}
+        description={gt`Instructions sent with the Discord thread snapshot.`}
         control={
           <Textarea
             key={trigger.prompt}
             size="sm"
-            aria-label={gt("Mention prompt")}
+            aria-label={gt`Mention prompt`}
             disabled={disabled}
             maxLength={8000}
             defaultValue={trigger.prompt}
@@ -531,11 +509,11 @@ function DiscordMentionTriggerRows({ environmentId }: { readonly environmentId: 
         }
       />
       <SettingsRow
-        title={gt("Mention model")}
+        title={gt`Mention model`}
         description={
           trigger.modelSelection === null
-            ? gt("Uses the project's default provider and model.")
-            : gt("Provider and model used for mention threads.")
+            ? gt`Uses the project's default provider and model.`
+            : gt`Provider and model used for mention threads.`
         }
         control={
           <div className="flex flex-wrap items-center gap-2">

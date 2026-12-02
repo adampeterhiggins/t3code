@@ -249,7 +249,7 @@ export function useComposerDraftActions(
           ? [
               {
                 id: "send",
-                label: m(msg("Refine", { $context: "verb, refine the plan" })),
+                label: m(msg({ context: "verb, refine the plan" })`Refine`),
                 icon: "arrow-up",
                 disabled: sendDisabled,
               },
@@ -258,7 +258,7 @@ export function useComposerDraftActions(
           : [
               {
                 id: "send",
-                label: m(msg("Implement", { $context: "verb, implement the plan" })),
+                label: m(msg({ context: "verb, implement the plan" })`Implement`),
                 icon: "arrow-up",
                 disabled: sendDisabled,
               },

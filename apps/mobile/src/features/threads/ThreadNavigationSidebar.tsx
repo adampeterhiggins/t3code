@@ -627,7 +627,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
       case "v2-snoozed-shelf":
         return (
           <ThreadListV2SectionDivider
-            label={gt("Snoozed", { $context: "thread list page" })}
+            label={gt({ context: "thread list page" })`Snoozed`}
             pane="sidebar"
             tone="snoozed"
           />
@@ -635,21 +635,21 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
       case "v2-automations-section":
         return (
           <ThreadListV2SectionDivider
-            label={gt("Automations", { $context: "thread list page" })}
+            label={gt({ context: "thread list page" })`Automations`}
             pane="sidebar"
           />
         );
       case "v2-hidden-section":
         return (
           <ThreadListV2SectionDivider
-            label={gt("Hidden", { $context: "thread list page" })}
+            label={gt({ context: "thread list page" })`Hidden`}
             pane="sidebar"
           />
         );
       case "v2-settled-shelf":
         return (
           <ThreadListV2SectionDivider
-            label={gt("Settled", { $context: "thread list page" })}
+            label={gt({ context: "thread list page" })`Settled`}
             pane="sidebar"
           />
         );
@@ -669,14 +669,14 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   };
   const header = (
     <WorkspaceListHeader
-      accessibilityLabel={gt("{appName}, Threads", { appName: "T3 Code" })}
+      accessibilityLabel={gt`${{ appName: "T3 Code" }}, Threads`}
       onOpenEnvironments={props.onOpenEnvironmentSettings}
       onOpenSettings={props.onOpenSettings}
       search={{
         value: props.searchQuery,
         onChangeText: props.onSearchQueryChange,
-        placeholder: gt("Search", { $context: "search field placeholder" }),
-        accessibilityLabel: gt("Search threads"),
+        placeholder: gt({ context: "search field placeholder" })`Search`,
+        accessibilityLabel: gt`Search threads`,
       }}
       filter={{
         customized:
@@ -727,20 +727,20 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
         }
       >
         {catalogState.isLoadingConnections
-          ? gt("Loading threads…")
+          ? gt`Loading threads…`
           : showAddEnvironment
-            ? gt("No environments connected")
+            ? gt`No environments connected`
             : props.searchQuery.trim().length > 0
               ? threadSearch.isPending
-                ? gt("Searching thread messages…")
+                ? gt`Searching thread messages…`
                 : threadSearch.failed
-                  ? gt("Couldn't search thread messages")
-                  : gt("No matching threads")
+                  ? gt`Couldn't search thread messages`
+                  : gt`No matching threads`
               : !isDefaultThreadListPages(pages)
-                ? gt("Nothing to show in the picked pages")
+                ? gt`Nothing to show in the picked pages`
                 : selectedProjectScope !== null
-                  ? gt("No threads in {project}", { project: selectedProjectScope.title })
-                  : gt("No threads yet")}
+                  ? gt`No threads in ${{ project: selectedProjectScope.title }}`
+                  : gt`No threads yet`}
       </Text>
       {showAddEnvironment ? (
         <View className={Platform.OS === "android" ? "self-center" : "px-2"}>
@@ -748,7 +748,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             tone="primary"
             size="compact"
             icon="plus"
-            label={gt("Add environment")}
+            label={gt`Add environment`}
             onPress={props.onOpenEnvironmentSettings}
           />
         </View>

@@ -10,7 +10,7 @@ import type {
 } from "@t3tools/contracts";
 import { isWindowsAbsolutePath } from "@t3tools/shared/path";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 import * as DateTime from "effect/DateTime";
 import { copySorted } from "@t3tools/shared/Array";
 import {
@@ -281,15 +281,12 @@ type RawToolCall = Omit<
 >;
 
 /** A tool item's call as recorded, with paths and commands still absolute. */
-function rawToolCallFromItem(
-  item: OrchestrationV2TurnItem,
-  resolve: MFunctionType,
-): RawToolCall | null {
+function rawToolCallFromItem(item: OrchestrationV2TurnItem, resolve: M): RawToolCall | null {
   const title = item.title?.trim() || null;
   switch (item.type) {
     case "command_execution":
       return {
-        title: title ?? resolve(msg("Command", { $context: "noun, a shell command tool call" })),
+        title: title ?? resolve(msg({ context: "noun, a shell command tool call" })`Command`),
         detail: commandDisplayText(item.input).trim() || null,
         kind: "command",
         exitCode: item.exitCode ?? null,
@@ -301,8 +298,8 @@ function rawToolCallFromItem(
         title:
           title ??
           (many
-            ? resolve(msg("Changed {count} files", { count: item.changes!.length }))
-            : resolve(msg("Edit", { $context: "noun, a file edit tool call" }))),
+            ? resolve(msg`Changed ${{ count: item.changes!.length }} files`)
+            : resolve(msg({ context: "noun, a file edit tool call" })`Edit`)),
         detail: item.fileName,
         kind: "edit",
         exitCode: null,
@@ -310,17 +307,14 @@ function rawToolCallFromItem(
           fileChangePreviewText(item) ??
           (item.additions !== undefined || item.deletions !== undefined
             ? resolve(
-                msg("+{additions}, −{deletions} lines", {
-                  additions: item.additions ?? 0,
-                  deletions: item.deletions ?? 0,
-                }),
+                msg`+${{ additions: item.additions ?? 0 }}, −${{ deletions: item.deletions ?? 0 }} lines`,
               )
             : null),
       };
     }
     case "file_search":
       return {
-        title: title ?? resolve(msg("Search", { $context: "noun, a file search tool call" })),
+        title: title ?? resolve(msg({ context: "noun, a file search tool call" })`Search`),
         detail: textOrNull(item.pattern),
         kind: "search",
         exitCode: null,
@@ -355,7 +349,7 @@ function rawToolCallFromItem(
               ? (textOrNull(input?.url) ?? textOrNull(input?.query))
               : (path ?? null);
       return {
-        title: title ?? item.toolName ?? resolve(msg("Tool", { $context: "a tool call" })),
+        title: title ?? item.toolName ?? resolve(msg({ context: "a tool call" })`Tool`),
         detail: kind === "command" && detail ? commandDisplayText(detail) : detail,
         kind,
         exitCode: null,
@@ -529,7 +523,7 @@ function toolCallFromItem(
   };
 }
 
-function rawToolCalls(items: ReadonlyArray<OrchestrationV2TurnItem>, resolve: MFunctionType) {
+function rawToolCalls(items: ReadonlyArray<OrchestrationV2TurnItem>, resolve: M) {
   const calls: Array<{ readonly item: OrchestrationV2TurnItem; readonly raw: RawToolCall }> = [];
   for (const item of items) {
     const raw = rawToolCallFromItem(item, resolve);
@@ -546,7 +540,7 @@ function rawToolCalls(items: ReadonlyArray<OrchestrationV2TurnItem>, resolve: MF
 export function deriveSubagentToolCalls(
   items: ReadonlyArray<OrchestrationV2TurnItem>,
   workspaceRoot?: string | null,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ReadonlyArray<SubagentToolCall> {
   const calls = rawToolCalls(items, resolve);
   const sibling = subagentSiblingCheckout(
@@ -591,7 +585,7 @@ export function subagentEmptyToolCallsText(
     readonly reportedToolUses: number | undefined;
     readonly progress: string | null;
   },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   const unreported = input.recordedItems === 0 || (input.reportedToolUses ?? 0) > 0;
   if (!unreported) {
@@ -607,7 +601,7 @@ export function subagentEmptyToolCallsText(
 export function latestSubagentToolCall(
   items: ReadonlyArray<OrchestrationV2TurnItem>,
   workspaceRoot?: string | null,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): SubagentToolCall | null {
   const calls = rawToolCalls(items, resolve);
   const latest = calls.at(-1);

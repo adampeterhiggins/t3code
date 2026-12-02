@@ -48,14 +48,14 @@ export function LinearSettingsSection() {
     <SettingsSection {...searchableSetting("linear")}>
       {environmentId === null ? (
         <SettingsRow
-          title={gt("Linear account")}
-          description={gt("Connect to an environment to set up Linear.")}
+          title={gt`Linear account`}
+          description={gt`Connect to an environment to set up Linear.`}
         />
       ) : (
         <LinearConnectionRows
           key={environmentId}
           environmentId={environmentId}
-          environmentLabel={environment?.label ?? gt("this environment")}
+          environmentLabel={environment?.label ?? gt`this environment`}
         />
       )}
       <LinearLinkTargetSetting />
@@ -78,11 +78,11 @@ function LinearLinkTargetSetting() {
   return (
     <SettingsRow
       {...searchableSetting("linear-link-target")}
-      description={gt("Where Open in Linear goes. Like other links follows Open links in above.")}
+      description={gt`Where Open in Linear goes. Like other links follows Open links in above.`}
       resetAction={
         linkTarget !== DEFAULT_LINEAR_LINK_TARGET ? (
           <SettingResetButton
-            ariaLabel={gt("Reset Linear links to default")}
+            ariaLabel={gt`Reset Linear links to default`}
             onClick={() => updateSettings({ linearLinkTarget: DEFAULT_LINEAR_LINK_TARGET })}
           />
         ) : null
@@ -96,11 +96,7 @@ function LinearLinkTargetSetting() {
             }
           }}
         >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-40"
-            aria-label={gt("Open Linear links in")}
-          >
+          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Open Linear links in`}>
             <SelectValue>{m(LINEAR_LINK_TARGET_LABELS[linkTarget])}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -122,22 +118,18 @@ function describeConnection(
   state: LinearConnectionState | null,
   gt: ReturnType<typeof useGT>,
 ): string {
-  if (state === null) return gt("Reading Linear status.");
+  if (state === null) return gt`Reading Linear status.`;
   switch (state.phase) {
     case "connected":
       return state.account
-        ? gt("Connected as {name} ({email}) in {workspace}.", {
-            name: state.account.name,
-            email: state.account.email,
-            workspace: state.account.workspaceName,
-          })
-        : gt("Connected.");
+        ? gt`Connected as ${{ name: state.account.name }} (${{ email: state.account.email }}) in ${{ workspace: state.account.workspaceName }}.`
+        : gt`Connected.`;
     case "waiting":
-      return gt("Approve T3 Code on Linear's page in your browser.");
+      return gt`Approve T3 Code on Linear's page in your browser.`;
     case "failed":
-      return state.message ?? gt("Linear sign-in failed.");
+      return state.message ?? gt`Linear sign-in failed.`;
     case "disconnected":
-      return gt("Attach Linear issues to messages as context for the agent.");
+      return gt`Attach Linear issues to messages as context for the agent.`;
   }
 }
 
@@ -213,10 +205,7 @@ function LinearConnectionRows({
   async function confirmDisconnect() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
       resolveNow(
-        msg(
-          "Disconnect Linear from {environment}? Issues already attached to messages stay as they are.",
-          { environment: environmentLabel },
-        ),
+        msg`Disconnect Linear from ${{ environment: environmentLabel }}? Issues already attached to messages stay as they are.`,
       ),
     );
     if (confirmed) await run(() => disconnect({ environmentId, input: {} }));
@@ -228,7 +217,7 @@ function LinearConnectionRows({
   return (
     <>
       <SettingsRow
-        title={gt("Linear account")}
+        title={gt`Linear account`}
         description={<span className={statusClass}>{status}</span>}
         control={
           state === null ? null : state.phase === "connected" ? (
@@ -272,18 +261,15 @@ function LinearConnectionRows({
             </div>
           ) : (
             <Button size="sm" disabled={pending} onClick={connect}>
-              {state.phase === "failed" ? gt("Reconnect Linear") : gt("Connect Linear")}
+              {state.phase === "failed" ? gt`Reconnect Linear` : gt`Connect Linear`}
             </Button>
           )
         }
       />
       {state?.phase === "waiting" ? (
         <SettingsRow
-          title={gt("Approving from another device?")}
-          description={gt(
-            "If the browser can't reach {environment}, Linear ends on a page that won't load. Paste that page's URL here.",
-            { environment: environmentLabel },
-          )}
+          title={gt`Approving from another device?`}
+          description={gt`If the browser can't reach ${{ environment: environmentLabel }}, Linear ends on a page that won't load. Paste that page's URL here.`}
           control={
             <form
               className="flex w-full gap-2 sm:w-80"
@@ -294,8 +280,8 @@ function LinearConnectionRows({
             >
               <Input
                 size="sm"
-                aria-label={gt("Redirect URL from Linear")}
-                placeholder={gt("Full redirect URL from Linear")}
+                aria-label={gt`Redirect URL from Linear`}
+                placeholder={gt`Full redirect URL from Linear`}
                 value={pastedValue}
                 onChange={(event) => setPasted({ flowId, value: event.target.value })}
               />

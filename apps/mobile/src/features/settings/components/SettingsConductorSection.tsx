@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react-native";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import {
   isAtomCommandInterrupted,
@@ -29,8 +30,8 @@ import { SettingsSection } from "./SettingsSection";
 
 const TARGET_OPTIONS = [
   { value: "local", label: msg("Only me") },
-  { value: "shared", label: msg("Repository", { $context: "settings stored in the repository" }) },
-] as const satisfies ReadonlyArray<{ value: ConductorEditTarget; label: string }>;
+  { value: "shared", label: msg({ context: "settings stored in the repository" })`Repository` },
+] as const satisfies ReadonlyArray<{ value: ConductorEditTarget; label: string | Msg }>;
 
 /**
  * The project's Conductor settings, edited in the checkout on `project`'s
@@ -87,8 +88,8 @@ export function SettingsConductorSection(props: {
           contents = updateConductorSettingsToml(currentRaw, patch);
         } catch {
           Alert.alert(
-            gt("Could not update {file}", { file: label }),
-            gt("The file is not valid TOML. Fix it by hand first."),
+            gt`Could not update ${{ file: label }}`,
+            gt`The file is not valid TOML. Fix it by hand first.`,
           );
           return;
         }
@@ -101,7 +102,7 @@ export function SettingsConductorSection(props: {
         } else if (!isAtomCommandInterrupted(result)) {
           const error = squashAtomCommandFailure(result);
           Alert.alert(
-            gt("Could not save {file}", { file: label }),
+            gt`Could not save ${{ file: label }}`,
             error instanceof Error ? error.message : undefined,
           );
         }
@@ -110,7 +111,7 @@ export function SettingsConductorSection(props: {
       // A failed save must not stall the ones queued after it.
       .catch((error: unknown) => {
         Alert.alert(
-          gt("Could not save {file}", { file: label }),
+          gt`Could not save ${{ file: label }}`,
           error instanceof Error ? error.message : undefined,
         );
       });
@@ -153,44 +154,42 @@ export function SettingsConductorSection(props: {
         ))}
       </View>
       <ConductorField
-        title={gt("Setup script")}
-        description={gt("Runs in each new worktree after it is created.")}
-        resetLabel={gt("Remove setup script from {file}", { file: model.targetLabel })}
+        title={gt`Setup script`}
+        description={gt`Runs in each new worktree after it is created.`}
+        resetLabel={gt`Remove setup script from ${{ file: model.targetLabel }}`}
         field={model.setup}
         disabled={disabled}
         onCommit={(next) => save({ setup: next })}
         onReset={() => save({ setup: null })}
       />
       <ConductorField
-        title={gt("Archive script")}
-        description={gt("Runs in a worktree just before T3 Code removes it.")}
-        resetLabel={gt("Remove archive script from {file}", { file: model.targetLabel })}
+        title={gt`Archive script`}
+        description={gt`Runs in a worktree just before T3 Code removes it.`}
+        resetLabel={gt`Remove archive script from ${{ file: model.targetLabel }}`}
         field={model.archive}
         disabled={disabled}
         onCommit={(next) => save({ archive: next })}
         onReset={() => save({ archive: null })}
       />
       <ConductorField
-        title={gt("Files to copy")}
-        description={gt(
-          "Gitignored files matching these patterns are copied from the checkout into each new worktree. One .gitignore pattern per line.",
-        )}
-        resetLabel={gt("Remove files to copy from {file}", { file: model.targetLabel })}
+        title={gt`Files to copy`}
+        description={gt`Gitignored files matching these patterns are copied from the checkout into each new worktree. One .gitignore pattern per line.`}
+        resetLabel={gt`Remove files to copy from ${{ file: model.targetLabel }}`}
         field={model.filesToCopy}
         disabled={disabled || model.filesToCopy.lockedByWorktreeInclude}
         onCommit={(next) => save({ fileIncludeGlobs: next })}
         onReset={() => save({ fileIncludeGlobs: null })}
       />
       <ConductorField
-        title={gt("Environment variables")}
-        description={gt("Passed to the setup, archive, and run scripts, one KEY=value per line.")}
-        resetLabel={gt("Remove environment variables from {file}", { file: model.targetLabel })}
+        title={gt`Environment variables`}
+        description={gt`Passed to the setup, archive, and run scripts, one KEY=value per line.`}
+        resetLabel={gt`Remove environment variables from ${{ file: model.targetLabel }}`}
         field={model.environment}
         disabled={disabled}
         onCommit={(next) => {
           const parsed = parseConductorEnvironmentLines(next);
           if (typeof parsed === "string") {
-            Alert.alert(gt("Environment variables not saved"), parsed);
+            Alert.alert(gt`Environment variables not saved`, parsed);
             return;
           }
           save({ environment: parsed });

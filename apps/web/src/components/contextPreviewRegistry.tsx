@@ -273,7 +273,7 @@ export function buttonContextChip<K extends KnownComposerContextKind>(
         kind={input.kind}
         icon={input.icon}
         label={input.label}
-        aria-label={resolve(msg("{label}. Show details", { label: accessibleLabel }))}
+        aria-label={resolve(msg`${{ label: accessibleLabel }}. Show details`)}
         copyMarkdown={input.copyMarkdown}
       />
     ),

@@ -183,10 +183,7 @@ export function useSidebarTabs(
         type: "info",
         title: m(msg("Tab order set to Manual")),
         description: m(
-          msg("Was {order}, {direction}.", {
-            order: m(SIDEBAR_TAB_SORT_ORDER_LABELS[tabSortOrder]),
-            direction: sidebarTabSortDirectionLabel(tabSortOrder, tabSortDirection).toLowerCase(),
-          }),
+          msg`Was ${{ order: m(SIDEBAR_TAB_SORT_ORDER_LABELS[tabSortOrder]) }}, ${{ direction: sidebarTabSortDirectionLabel(tabSortOrder, tabSortDirection).toLowerCase() }}.`,
         ),
         actionProps: {
           children: m(msg("Undo")),

@@ -5,7 +5,7 @@ import {
   webUrlParts,
   type WebToolView,
 } from "@t3tools/client-runtime/work-log/web-tool";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, Var, part, plural as gtPlural } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -156,7 +156,7 @@ function FetchDetail(props: {
           <Answer
             text={view.answer}
             cwd={props.cwd}
-            label={view.prompt !== undefined ? gt("Show full answer") : gt("Show more")}
+            label={view.prompt !== undefined ? gt`Show full answer` : gt`Show more`}
           />
         </div>
       ) : null}
@@ -196,7 +196,7 @@ function ResultList({
                   threadRef={threadRef}
                   className="block truncate font-medium text-foreground"
                 >
-                  {result.title?.trim() || host || result.url || gt("Search result")}
+                  {result.title?.trim() || host || result.url || gt`Search result`}
                 </ExternalLink>
                 {location !== undefined ? (
                   <div className="truncate text-muted-foreground">{location}</div>
@@ -245,16 +245,14 @@ function SearchDetail(props: {
           </span>
           {view.results.length > 0 ? (
             <span className="shrink-0 text-muted-foreground">
-              {gt("{count, plural, one {{count} result} other {{count} results}}", {
-                count: view.results.length,
-              })}
+              {gt`${gtPlural({ count: view.results.length }, { one: part`${{ count: view.results.length }} result`, other: part`${{ count: view.results.length }} results` })}`}
             </span>
           ) : null}
         </div>
       ) : null}
       {view.results.length > 0 ? <ResultList view={view} threadRef={props.threadRef} /> : null}
       {view.answer !== undefined ? (
-        <Answer text={view.answer} cwd={props.cwd} label={gt("Show more")} />
+        <Answer text={view.answer} cwd={props.cwd} label={gt`Show more`} />
       ) : null}
     </div>
   );

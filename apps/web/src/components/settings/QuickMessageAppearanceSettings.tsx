@@ -23,9 +23,9 @@ const SOURCES = {
 } as const;
 const APPEARANCES = {
   app: msg("Same as app"),
-  system: msg("System", { $context: "appearance follows the operating system" }),
-  light: msg("Light", { $context: "light appearance" }),
-  dark: msg("Dark", { $context: "dark appearance" }),
+  system: msg({ context: "appearance follows the operating system" })`System`,
+  light: msg({ context: "light appearance" })`Light`,
+  dark: msg({ context: "dark appearance" })`Dark`,
 } as const;
 
 export function QuickMessageAppearanceSettings() {
@@ -80,20 +80,20 @@ export function QuickMessageAppearanceSettings() {
     ...(!["light", "dark", "system", ...themes.map((theme) => theme.id)].includes(
       settings.quickMessageTheme,
     )
-      ? [{ value: settings.quickMessageTheme, label: gt("Unavailable theme (following app)") }]
+      ? [{ value: settings.quickMessageTheme, label: gt`Unavailable theme (following app)` }]
       : []),
   ];
   return (
-    <SettingsSection {...searchableSetting("quick-message-appearance")} title={gt("Quick message")}>
+    <SettingsSection {...searchableSetting("quick-message-appearance")} title={gt`Quick message`}>
       <SettingsRow
-        title={gt("Theme source")}
-        description={gt("Only affects the floating quick message window.")}
+        title={gt`Theme source`}
+        description={gt`Only affects the floating quick message window.`}
         status={error ?? undefined}
         resetAction={
           settings.quickMessageThemeSource !== "app" ? (
             <SettingResetButton
-              ariaLabel={gt("Reset quick message appearance to default")}
-              tooltip={gt("Follow app theme")}
+              ariaLabel={gt`Reset quick message appearance to default`}
+              tooltip={gt`Follow app theme`}
               onClick={() => save({ quickMessageThemeSource: "app" })}
             />
           ) : undefined
@@ -118,7 +118,7 @@ export function QuickMessageAppearanceSettings() {
       />
       {settings.quickMessageThemeSource === "theme" && (
         <SettingsRow
-          title={gt("Theme")}
+          title={gt`Theme`}
           control={
             <Select
               items={themeItems}
@@ -145,8 +145,8 @@ export function QuickMessageAppearanceSettings() {
       )}
       {settings.quickMessageThemeSource !== "app" && (
         <SettingsRow
-          title={gt("Appearance")}
-          description={gt("Themes with only one appearance keep their supported mode.")}
+          title={gt`Appearance`}
+          description={gt`Themes with only one appearance keep their supported mode.`}
           control={
             <Select
               value={settings.quickMessageAppearance}
@@ -168,8 +168,8 @@ export function QuickMessageAppearanceSettings() {
       )}
       {settings.quickMessageThemeSource === "adapt" && (
         <SettingsRow
-          title={gt("Extra contrast")}
-          description={gt("Add to the app’s text and border contrast, up to 200%.")}
+          title={gt`Extra contrast`}
+          description={gt`Add to the app’s text and border contrast, up to 200%.`}
           control={
             <div className="flex w-full items-center gap-3 sm:w-52">
               <output
@@ -180,7 +180,7 @@ export function QuickMessageAppearanceSettings() {
               </output>
               <input
                 id="quick-message-extra-contrast"
-                aria-label={gt("Quick message extra contrast")}
+                aria-label={gt`Quick message extra contrast`}
                 className="settings-slider min-w-0 flex-1"
                 type="range"
                 min={0}
@@ -224,7 +224,7 @@ export function QuickMessageAppearanceSettings() {
         >
           <div
             className="quick-message-theme-preview-composer rounded-3xl border p-4 shadow-lg"
-            aria-label={gt("Quick message theme preview")}
+            aria-label={gt`Quick message theme preview`}
           >
             <div className="flex items-center justify-between text-xs">
               <span>t3code⌄</span>

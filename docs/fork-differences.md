@@ -382,8 +382,8 @@ an edit's stored diff, bounded, where upstream withholds it there too. Claude's 
 success message, so the fork builds a Claude edit's diff and line counts from the tool's input
 (`claudeFileChangeDiff`), where upstream stores the message as the diff. Codex sends a new or deleted
 file as raw contents and an update as bare hunks; the fork stores every change in the item as one
-unified patch with line counts (`codexFileChangeDiff`), where upstream kept the first change's raw
-text. A file read shows the file itself, syntax-highlighted on web and desktop and numbered from
+unified patch with line counts (`codexFileChangeDiff`). Large edits keep their line counts when
+the patch exceeds the preview limit. A file read shows the file itself, syntax-highlighted on web and desktop and numbered from
 the line the read started at, instead of the JSON, wrapper tags or line-number prefixes each
 provider reports it in (`turnItemReadFile`, [`ReadFileView.tsx`](../apps/web/src/components/chat/ReadFileView.tsx)),
 and an image read shows the image in its hover card as well as its expanded row;
@@ -2153,9 +2153,9 @@ Code: `keepBackgroundWork` on `run.interrupt` in
 and the Stop handlers in [`ChatView.tsx`](../apps/web/src/components/ChatView.tsx) and
 [`ThreadRouteScreen.tsx`](../apps/mobile/src/features/threads/ThreadRouteScreen.tsx).
 
-## Threads move between projects
+## Fork-specific thread moves between projects
 
-An existing conversation can move into another registered project on the same environment. Users
+The fork extends same-machine workspace moves with worktree and pull request destinations, continuation prompts, and an agent tool. An existing conversation can move into another registered project on the same environment. Users
 pick **Move to project** from a thread's menu in the sidebar, the chat header, or a mobile thread
 row, and confirm; agents use `t3_thread_move`. The move keeps the thread, its history, and its
 sidebar group, switches to the destination's main checkout, and clears the old project's branch
@@ -2175,7 +2175,7 @@ Code: [thread tools](../apps/server/src/mcp/toolkits/thread/tools.ts),
 [Orchestrator.ts](../apps/server/src/orchestration-v2/Orchestrator.ts),
 [threadActionMenu.logic.ts](../apps/web/src/components/threadActionMenu.logic.ts),
 [thread-list-v2-items.tsx](../apps/mobile/src/features/threads/thread-list-v2-items.tsx).
-User guide: [Start without a project](user/thread-sidebar.md#start-without-a-project).
+User guide: [Move a thread on the same machine](user/thread-sidebar.md#move-a-thread-on-the-same-machine).
 
 ## Agents move their thread between worktrees
 

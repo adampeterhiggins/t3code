@@ -189,7 +189,7 @@ export async function attachAgentToChat(
 
 export function copyAgentHandle(handle: string): void {
   void writeTextToClipboard(`@${handle}`).then(
-    () => toastManager.add({ type: "success", title: m(msg("Copied @{handle}"), { handle }) }),
+    () => toastManager.add({ type: "success", title: m(msg`Copied @${{ handle }}`) }),
     () => toastManager.add({ type: "error", title: m(msg("Could not copy the handle")) }),
   );
 }

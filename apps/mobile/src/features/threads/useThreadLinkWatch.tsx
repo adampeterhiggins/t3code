@@ -46,8 +46,8 @@ export function useThreadLinkWatch(input: {
     if (result._tag !== "Failure") return;
     const error = squashAtomCommandFailure(result);
     Alert.alert(
-      watching ? gt("Could not stop watching") : gt("Could not watch for changes"),
-      error instanceof Error && error.message.trim() ? error.message : gt("Try again."),
+      watching ? gt`Could not stop watching` : gt`Could not watch for changes`,
+      error instanceof Error && error.message.trim() ? error.message : gt`Try again.`,
     );
   };
 
@@ -58,7 +58,7 @@ export function useThreadLinkWatch(input: {
         ? [
             {
               id: WATCH_ACTION,
-              title: watching ? gt("Stop watching") : gt("Watch for changes"),
+              title: watching ? gt`Stop watching` : gt`Watch for changes`,
               image: watching ? "eye.slash" : "eye",
             },
           ]

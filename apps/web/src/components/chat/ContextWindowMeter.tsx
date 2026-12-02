@@ -6,7 +6,7 @@ import {
   formatContextWindowCompactionMessage,
   formatContextWindowCost,
 } from "./ContextWindowMeter.logic";
-import { T, useGT, useLocale, useMessages } from "gt-react";
+import { T, useGT, useLocale, useMessages, plural as gtPlural } from "gt-react";
 import { Minimize2Icon } from "lucide-react";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import type { ThreadUsageSummary } from "@t3tools/client-runtime/thread-usage";
@@ -73,10 +73,8 @@ export function ContextWindowMeter(props: {
             className="size-7"
             aria-label={
               usage.maxTokens !== null && usedPercentage
-                ? gt("Context window {percentage} used", { percentage: usedPercentage })
-                : gt("Context window {tokens} tokens used", {
-                    tokens: formatContextWindowTokens(usage.usedTokens),
-                  })
+                ? gt`Context window ${{ percentage: usedPercentage }} used`
+                : gt`Context window ${{ tokens: formatContextWindowTokens(usage.usedTokens) }} tokens used`
             }
           >
             <span className="relative flex size-5 items-center justify-center">
@@ -146,7 +144,7 @@ export function ContextWindowMeter(props: {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(normalizedPercentage)}
-              aria-label={gt("Context window usage")}
+              aria-label={gt`Context window usage`}
             >
               <div
                 className="h-full rounded-full transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none"
@@ -166,25 +164,20 @@ export function ContextWindowMeter(props: {
           ) : null}
           {threadUsage?.mainTokens != null ? (
             <MeterRow
-              label={gt("Thread tokens")}
-              detail={gt("{input} in · {output} out", {
-                input: formatContextWindowTokens(threadUsage.mainInputTokens),
-                output: formatContextWindowTokens(threadUsage.mainOutputTokens),
-              })}
+              label={gt`Thread tokens`}
+              detail={gt`${{ input: formatContextWindowTokens(threadUsage.mainInputTokens) }} in · ${{ output: formatContextWindowTokens(threadUsage.mainOutputTokens) }} out`}
               value={`${formatContextWindowTokens(threadUsage.mainTokens)}${threadUsage.mainPartial ? "+" : ""}`}
             />
           ) : null}
           {threadUsage?.subagentTokens != null ? (
             <MeterRow
-              label={gt("{count, plural, =1 {Subagent} other {Subagents}}", {
-                count: threadUsage.subagentsWithUsage,
-              })}
+              label={gt`${gtPlural({ count: threadUsage.subagentsWithUsage }, { "=1": "Subagent", other: "Subagents" })}`}
               value={formatContextWindowTokens(threadUsage.subagentTokens)}
             />
           ) : null}
           {costs.length > 0 ? (
             <MeterRow
-              label={gt("Reported cost")}
+              label={gt`Reported cost`}
               value={costs.map(formatContextWindowCost).join(" · ")}
             />
           ) : null}

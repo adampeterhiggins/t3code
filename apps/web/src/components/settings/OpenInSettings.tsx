@@ -42,12 +42,12 @@ export function OpenInSettings() {
   // Commands are machine-specific; select one environment before editing them.
   const disabled = targets.length !== 1 || scope.kind === "project" || scope.kind === "checkout";
   const options: { id: FileOpenTarget; label: string }[] = [
-    { id: "t3", label: gt("T3 file viewer") },
+    { id: "t3", label: gt`T3 file viewer` },
     ...EDITORS.filter((editor) =>
       environment?.serverConfig?.availableEditors.includes(editor.id),
     ).map((editor) => ({
       id: editor.id,
-      label: editor.id === "file-manager" ? gt("System default application") : editor.label,
+      label: editor.id === "file-manager" ? gt`System default application` : editor.label,
     })),
     ...settings.customEditors.map((editor) => ({ id: editor.id, label: editor.label })),
   ];
@@ -74,7 +74,7 @@ export function OpenInSettings() {
     >
       <SelectTrigger aria-label={name}>
         <SelectValue>
-          {options.find((option) => option.id === value)?.label ?? gt("Unavailable application")}
+          {options.find((option) => option.id === value)?.label ?? gt`Unavailable application`}
         </SelectValue>
       </SelectTrigger>
       <SelectPopup>
@@ -110,12 +110,10 @@ export function OpenInSettings() {
     if (editingId === id) resetForm();
   }
   return (
-    <SettingsSection id="open-in" title={gt("Open in")}>
+    <SettingsSection id="open-in" title={gt`Open in`}>
       <SettingsRow
-        title={gt("Workspace Open button")}
-        description={gt(
-          "Choose what the Open button and its shortcut use. Last used remembers your most recent pick on each device.",
-        )}
+        title={gt`Workspace Open button`}
+        description={gt`Choose what the Open button and its shortcut use. Last used remembers your most recent pick on each device.`}
         control={
           <Select
             value={settings.workspaceOpenDefault ?? "last-used"}
@@ -126,12 +124,12 @@ export function OpenInSettings() {
               if (option) update({ workspaceOpenDefault: option.id });
             }}
           >
-            <SelectTrigger aria-label={gt("Workspace Open button application")}>
+            <SelectTrigger aria-label={gt`Workspace Open button application`}>
               <SelectValue>
                 {settings.workspaceOpenDefault === null
-                  ? gt("Last used")
+                  ? gt`Last used`
                   : (workspaceOptions.find((option) => option.id === settings.workspaceOpenDefault)
-                      ?.label ?? gt("Unavailable application"))}
+                      ?.label ?? gt`Unavailable application`)}
               </SelectValue>
             </SelectTrigger>
             <SelectPopup>
@@ -148,21 +146,17 @@ export function OpenInSettings() {
         }
       />
       <SettingsRow
-        title={gt("File links")}
-        description={gt(
-          "Choose what opens when you click a file link in chat. Applications run on the environment hosting the file.",
-        )}
+        title={gt`File links`}
+        description={gt`Choose what opens when you click a file link in chat. Applications run on the environment hosting the file.`}
         control={picker(
           settings.fileOpenDefault,
           (fileOpenDefault) => update({ fileOpenDefault }),
-          gt("Default file application"),
+          gt`Default file application`,
         )}
       />
       <SettingsRow
-        title={gt("File extensions")}
-        description={gt(
-          "Override the default for extensions such as .md. Remove a rule to use the default again.",
-        )}
+        title={gt`File extensions`}
+        description={gt`Override the default for extensions such as .md. Remove a rule to use the default again.`}
       >
         <div className="space-y-2">
           {settings.fileOpenRules.map((rule, index) => (
@@ -170,13 +164,13 @@ export function OpenInSettings() {
               <span className="flex-1 text-sm">
                 {rule.extension} →{" "}
                 {options.find((option) => option.id === rule.target)?.label ??
-                  gt("Unavailable application")}
+                  gt`Unavailable application`}
               </span>
               <Button
                 size="xs"
                 variant="outline"
                 disabled={disabled}
-                aria-label={gt("Remove {extension} rule", { extension: rule.extension })}
+                aria-label={gt`Remove ${{ extension: rule.extension }} rule`}
                 onClick={() =>
                   update({ fileOpenRules: settings.fileOpenRules.filter((_, i) => i !== index) })
                 }
@@ -187,13 +181,13 @@ export function OpenInSettings() {
           ))}
           <div className="grid gap-2 sm:grid-cols-[8rem_1fr_auto]">
             <Input
-              aria-label={gt("File extension")}
+              aria-label={gt`File extension`}
               placeholder=".md"
               value={extension}
               disabled={disabled}
               onChange={(event) => setExtension(event.target.value)}
             />
-            {picker(ruleTarget, setRuleTarget, gt("Extension application"))}
+            {picker(ruleTarget, setRuleTarget, gt`Extension application`)}
             <Button
               size="sm"
               variant="outline"
@@ -215,13 +209,11 @@ export function OpenInSettings() {
         </div>
       </SettingsRow>
       <SettingsRow
-        title={gt("Custom applications")}
+        title={gt`Custom applications`}
         description={
           disabled
-            ? gt("Select a single environment to configure applications.")
-            : gt(
-                "Enter an executable and arguments, one per line; the file path is appended. For Typora on macOS, use command open with arguments -a and Typora. Run in my shell allows aliases and shell functions.",
-              )
+            ? gt`Select a single environment to configure applications.`
+            : gt`Enter an executable and arguments, one per line; the file path is appended. For Typora on macOS, use command open with arguments -a and Typora. Run in my shell allows aliases and shell functions.`
         }
       >
         <div className="space-y-2">
@@ -239,10 +231,7 @@ export function OpenInSettings() {
                 />
                 <span className="flex-1 text-sm">
                   {editor.runInShell
-                    ? gt("{name} · {command} (shell)", {
-                        name: editor.label,
-                        command: editor.command,
-                      })
+                    ? gt`${{ name: editor.label }} · ${{ command: editor.command }} (shell)`
                     : `${editor.label} · ${editor.command}`}
                 </span>
                 <Button
@@ -264,7 +253,7 @@ export function OpenInSettings() {
                   size="xs"
                   variant="outline"
                   disabled={disabled}
-                  aria-label={gt("Remove {name}", { name: editor.label })}
+                  aria-label={gt`Remove ${{ name: editor.label }}`}
                   onClick={() => removeEditor(editor.id)}
                 >
                   <T context="verb, removes an application">Remove</T>
@@ -284,7 +273,7 @@ export function OpenInSettings() {
                 if (option) setIcon(option.value);
               }}
             >
-              <SelectTrigger aria-label={gt("Application icon")}>
+              <SelectTrigger aria-label={gt`Application icon`}>
                 <SelectValue>
                   <span className="flex items-center gap-2">
                     <selectedIcon.Icon
@@ -319,7 +308,7 @@ export function OpenInSettings() {
             </Select>
           </div>
           <Input
-            aria-label={gt("Application name")}
+            aria-label={gt`Application name`}
             // oxlint-disable-next-line t3code/no-untranslated-copy -- application name
             placeholder="Typora"
             value={label}
@@ -327,14 +316,14 @@ export function OpenInSettings() {
             onChange={(event) => setLabel(event.target.value)}
           />
           <Input
-            aria-label={gt("Application command")}
+            aria-label={gt`Application command`}
             placeholder="open"
             value={command}
             disabled={disabled}
             onChange={(event) => setCommand(event.target.value)}
           />
           <Textarea
-            aria-label={gt("Application arguments")}
+            aria-label={gt`Application arguments`}
             // oxlint-disable-next-line t3code/no-untranslated-copy -- command-line arguments
             placeholder={"-a\nTypora"}
             value={args}

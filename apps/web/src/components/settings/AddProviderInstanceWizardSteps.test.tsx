@@ -4,9 +4,19 @@ import { describe, expect, it, vi } from "vite-plus/test";
 // Called as a plain function below, outside any render, so GT's hooks have no provider.
 vi.mock("gt-react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("gt-react")>();
-  const resolve = (text: string, values: Record<string, unknown> = {}) =>
-    actual.gtFallback(actual.decodeMsg(text), { ...values, $locale: "en" });
-  return { ...actual, useGT: () => resolve, useMessages: () => resolve };
+  return {
+    ...actual,
+    useGT:
+      () =>
+      (
+        strings: TemplateStringsArray,
+        ...values: Parameters<ReturnType<typeof actual.useGT>> extends [unknown, ...infer R]
+          ? R
+          : never[]
+      ) =>
+        actual.mFallback(actual.msg(strings, ...values)),
+    useMessages: () => actual.mFallback,
+  };
 });
 
 import { WizardSteps } from "../ui/wizard";

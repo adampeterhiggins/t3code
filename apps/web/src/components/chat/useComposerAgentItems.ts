@@ -67,7 +67,7 @@ export function useComposerAgentItems(
       .map((entry) => ({ entry, ownerTitle: null })),
     ...others.map((entry) => ({
       entry,
-      ownerTitle: titles.get(entry.ownerThreadId) ?? gt("another thread"),
+      ownerTitle: titles.get(entry.ownerThreadId) ?? gt`another thread`,
     })),
   ].map(({ entry, ownerTitle }): ComposerCommandItem => ({
     id: `subagent:${entry.key}`,

@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 import type {
   EnvironmentId,
   LinearFilterOptions,
@@ -88,30 +89,30 @@ export function useLinearIssuePickerView(environmentId: EnvironmentId): PickerVi
   );
 }
 
-const PRIORITIES: ReadonlyArray<{ value: number; label: string }> = [
-  { value: 1, label: msg("Urgent", { $context: "Linear issue priority" }) },
-  { value: 2, label: msg("High", { $context: "Linear issue priority" }) },
-  { value: 3, label: msg("Medium", { $context: "Linear issue priority" }) },
-  { value: 4, label: msg("Low", { $context: "Linear issue priority" }) },
-  { value: 0, label: msg("No priority", { $context: "Linear issue priority" }) },
+const PRIORITIES: ReadonlyArray<{ value: number; label: string | Msg }> = [
+  { value: 1, label: msg({ context: "Linear issue priority" })`Urgent` },
+  { value: 2, label: msg({ context: "Linear issue priority" })`High` },
+  { value: 3, label: msg({ context: "Linear issue priority" })`Medium` },
+  { value: 4, label: msg({ context: "Linear issue priority" })`Low` },
+  { value: 0, label: msg({ context: "Linear issue priority" })`No priority` },
 ];
 
-const STATE_TYPE_LABELS: Readonly<Record<string, string>> = {
-  triage: msg("Triage", { $context: "Linear issue status group" }),
-  backlog: msg("Backlog", { $context: "Linear issue status group" }),
-  unstarted: msg("Todo", { $context: "Linear issue status group" }),
-  started: msg("In progress", { $context: "Linear issue status group" }),
-  completed: msg("Done", { $context: "Linear issue status group" }),
-  canceled: msg("Canceled", { $context: "Linear issue status group" }),
+const STATE_TYPE_LABELS: Readonly<Record<string, string | Msg>> = {
+  triage: msg({ context: "Linear issue status group" })`Triage`,
+  backlog: msg({ context: "Linear issue status group" })`Backlog`,
+  unstarted: msg({ context: "Linear issue status group" })`Todo`,
+  started: msg({ context: "Linear issue status group" })`In progress`,
+  completed: msg({ context: "Linear issue status group" })`Done`,
+  canceled: msg({ context: "Linear issue status group" })`Canceled`,
 };
 
-const SORT_LABELS: Readonly<Record<LinearIssueSort["field"], string>> = {
-  updated: msg("Updated", { $context: "sort by date updated" }),
-  created: msg("Created", { $context: "sort by date created" }),
-  priority: msg("Priority", { $context: "sort by priority" }),
-  dueDate: msg("Due date", { $context: "sort by due date" }),
-  status: msg("Status", { $context: "sort by status" }),
-  title: msg("Title", { $context: "sort by title" }),
+const SORT_LABELS: Readonly<Record<LinearIssueSort["field"], string | Msg>> = {
+  updated: msg({ context: "sort by date updated" })`Updated`,
+  created: msg({ context: "sort by date created" })`Created`,
+  priority: msg({ context: "sort by priority" })`Priority`,
+  dueDate: msg({ context: "sort by due date" })`Due date`,
+  status: msg({ context: "sort by status" })`Status`,
+  title: msg({ context: "sort by title" })`Title`,
 };
 
 function toggle<T>(values: ReadonlyArray<T>, value: T, checked: boolean): T[] {
@@ -158,6 +159,7 @@ export function LinearIssueFilterBar(props: {
   const { filters, sort } = view;
   const gt = useGT();
   const resolve = useMessages();
+  const noOptionsLabel = gt`No options`;
   const [menuOpen, setMenuOpen] = useState(false);
   const setFilters = (patch: Partial<LinearIssueFilters>) =>
     props.onChange({ ...view, filters: { ...filters, ...patch } });
@@ -172,7 +174,7 @@ export function LinearIssueFilterBar(props: {
     }
     return (
       <MenuItem disabled>
-        {props.optionsError !== null ? gt("Could not load filters") : emptyLabel}
+        {props.optionsError !== null ? gt`Could not load filters` : emptyLabel}
       </MenuItem>
     );
   };
@@ -200,7 +202,7 @@ export function LinearIssueFilterBar(props: {
     placeholder: string,
     entries: ReadonlyArray<{ value: T; label: string }>,
     selection: Selection<T>,
-    emptyLabel = gt("No options"),
+    emptyLabel = noOptionsLabel,
   ) =>
     entries.length === 0 ? (
       unavailableOptions(emptyLabel)
@@ -214,7 +216,7 @@ export function LinearIssueFilterBar(props: {
     placeholder: string,
     entries: ReadonlyArray<{ value: T; label: string; groupKey: string; groupLabel: string }>,
     selection: Selection<T>,
-    emptyLabel = gt("No options"),
+    emptyLabel = noOptionsLabel,
   ) =>
     entries.length === 0 ? (
       unavailableOptions(emptyLabel)
@@ -236,8 +238,8 @@ export function LinearIssueFilterBar(props: {
 
   const narrowed = options === null ? null : narrowLinearFilterOptions(options, filters);
   const users = [
-    { value: "me", label: gt("Me", { $context: "assignee filter: the current user" }) },
-    { value: "none", label: gt("Unassigned") },
+    { value: "me", label: gt({ context: "assignee filter: the current user" })`Me` },
+    { value: "none", label: gt`Unassigned` },
     ...(options?.users ?? [])
       .filter((user) => !user.isMe)
       .map((user) => ({ value: user.id, label: user.name })),
@@ -252,7 +254,7 @@ export function LinearIssueFilterBar(props: {
     label: project.name,
   });
   const projects = [
-    { value: "none", label: gt("No project") },
+    { value: "none", label: gt`No project` },
     ...(narrowed?.projects ?? []).map(projectEntry),
   ];
   const milestones = (options?.projects ?? []).flatMap((project) => project.milestones);
@@ -296,37 +298,37 @@ export function LinearIssueFilterBar(props: {
   const dimensions: ReadonlyArray<FilterDimension> = [
     {
       id: "assignee",
-      label: gt("Assignee"),
+      label: gt`Assignee`,
       items: (
         <>
-          {options === null ? unavailableOptions(gt("No assignees")) : null}
-          {checkboxes(gt("Search people"), users, assignees)}
+          {options === null ? unavailableOptions(gt`No assignees`) : null}
+          {checkboxes(gt`Search people`, users, assignees)}
         </>
       ),
     },
     {
       id: "team",
-      label: gt("Team"),
-      items: checkboxes(gt("Search teams"), teams, pickedTeams, gt("No teams")),
+      label: gt`Team`,
+      items: checkboxes(gt`Search teams`, teams, pickedTeams, gt`No teams`),
     },
     {
       id: "project",
-      label: gt("Project", { $context: "field label" }),
+      label: gt({ context: "field label" })`Project`,
       items: (
         <>
-          {options === null ? unavailableOptions(gt("No projects")) : null}
-          {checkboxes(gt("Search projects"), projects, pickedProjects)}
+          {options === null ? unavailableOptions(gt`No projects`) : null}
+          {checkboxes(gt`Search projects`, projects, pickedProjects)}
         </>
       ),
     },
     {
       id: "milestone",
-      label: gt("Milestone"),
+      label: gt`Milestone`,
       items:
         (narrowed?.milestoneGroups.length ?? 0) === 0
-          ? unavailableOptions(gt("No milestones"))
+          ? unavailableOptions(gt`No milestones`)
           : groupedCheckboxes(
-              gt("Search milestones"),
+              gt`Search milestones`,
               narrowed!.milestoneGroups.flatMap(({ project, milestones }) =>
                 milestones.map((m) => ({
                   value: m.id,
@@ -340,10 +342,10 @@ export function LinearIssueFilterBar(props: {
     },
     {
       id: "status",
-      label: gt("Status", { $context: "field label" }),
+      label: gt({ context: "field label" })`Status`,
       items: (
         <>
-          {groupedCheckboxes(gt("Search statuses"), states, pickedStates, gt("No statuses"))}
+          {groupedCheckboxes(gt`Search statuses`, states, pickedStates, gt`No statuses`)}
           <MenuSeparator />
           <MenuCheckboxItem
             checked={filters.includeClosed}
@@ -357,13 +359,13 @@ export function LinearIssueFilterBar(props: {
     },
     {
       id: "priority",
-      label: gt("Priority", { $context: "field label" }),
-      items: checkboxes(gt("Search priorities"), priorities, pickedPriorities),
+      label: gt({ context: "field label" })`Priority`,
+      items: checkboxes(gt`Search priorities`, priorities, pickedPriorities),
     },
     {
       id: "label",
-      label: gt("Label", { $context: "field label, a Linear issue label" }),
-      items: checkboxes(gt("Search labels"), labels, pickedLabels, gt("No labels")),
+      label: gt({ context: "field label, a Linear issue label" })`Label`,
+      items: checkboxes(gt`Search labels`, labels, pickedLabels, gt`No labels`),
     },
   ];
   const shownDimensions = dimensions.map((dimension) =>
@@ -383,7 +385,7 @@ export function LinearIssueFilterBar(props: {
   );
 
   const labelOf = <T,>(entries: ReadonlyArray<{ value: T; label: string }>, value: T) =>
-    entries.find((entry) => entry.value === value)?.label ?? gt("Unknown");
+    entries.find((entry) => entry.value === value)?.label ?? gt`Unknown`;
   const dimensionLabel = (id: string) =>
     dimensions.find((dimension) => dimension.id === id)?.label ?? id;
   // One pill per picked value, in menu order, named "Dimension: value".
@@ -396,10 +398,7 @@ export function LinearIssueFilterBar(props: {
     picked.selected.map((value) => ({
       key: `${dimension}:${String(value)}`,
       icon,
-      label: gt("{dimension}: {value}", {
-        dimension: dimensionLabel(dimension),
-        value: nameOf(value),
-      }),
+      label: gt`${{ dimension: dimensionLabel(dimension) }}: ${{ value: nameOf(value) }}`,
       remove: () => picked.onToggle(value, false),
     }));
   const applied: AppliedFilter[] = [
@@ -408,7 +407,7 @@ export function LinearIssueFilterBar(props: {
       pickedTeams,
       "team",
       <UsersIcon />,
-      (id) => allTeams.find((team) => team.id === id)?.key ?? gt("Unknown"),
+      (id) => allTeams.find((team) => team.id === id)?.key ?? gt`Unknown`,
     ),
     ...pills(pickedProjects, "project", <BoxIcon />, (id) =>
       labelOf([projects[0]!, ...(options?.projects ?? []).map(projectEntry)], id),
@@ -417,7 +416,7 @@ export function LinearIssueFilterBar(props: {
       pickedMilestones,
       "milestone",
       <FlagIcon />,
-      (id) => milestones.find((m) => m.id === id)?.name ?? gt("Unknown"),
+      (id) => milestones.find((m) => m.id === id)?.name ?? gt`Unknown`,
     ),
     ...pills(pickedStates, "status", <CircleDotIcon />, (name) => name),
     ...(filters.includeClosed && filters.stateNames.length === 0
@@ -425,7 +424,7 @@ export function LinearIssueFilterBar(props: {
           {
             key: "includeClosed",
             icon: <CircleDotIcon />,
-            label: gt("Status: Any"),
+            label: gt`Status: Any`,
             remove: () => setFilters({ includeClosed: false }),
           },
         ]
@@ -474,7 +473,7 @@ export function LinearIssueFilterBar(props: {
             <MenuTrigger render={<Button type="button" size="xs" variant="ghost" />}>
               <ArrowDownUpIcon />
               {props.searching && sort.field !== "updated" && sort.field !== "created"
-                ? gt("Relevance", { $context: "sort order" })
+                ? gt({ context: "sort order" })`Relevance`
                 : `${resolve(SORT_LABELS[sort.field])} ${sort.direction === "desc" ? "↓" : "↑"}`}
             </MenuTrigger>
             <MenuPopup align="end">
@@ -537,7 +536,7 @@ export function LinearIssueFilterBar(props: {
             disabled={props.optionsPending}
             onClick={props.onRetryOptions}
           >
-            {props.optionsPending ? gt("Retrying…") : gt("Retry")}
+            {props.optionsPending ? gt`Retrying…` : gt`Retry`}
           </Button>
         </div>
       ) : null}

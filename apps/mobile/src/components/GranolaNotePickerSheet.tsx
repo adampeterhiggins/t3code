@@ -133,7 +133,7 @@ function GranolaNotePickerSheet(props: OpenedGranolaNotePicker & { readonly onCl
   const phase = connection.data?.phase;
   return (
     <PickerSheet
-      title={props.mode === "link" ? gt("Link Granola note") : gt("Granola note")}
+      title={props.mode === "link" ? gt`Link Granola note` : gt`Granola note`}
       onClose={props.onClose}
     >
       {phase === "connected" ? (
@@ -145,9 +145,7 @@ function GranolaNotePickerSheet(props: OpenedGranolaNotePicker & { readonly onCl
           ) : (
             <Text className="text-center text-foreground-muted">
               {connection.error ??
-                gt(
-                  "Granola is not connected on this environment. Connect it from Settings > Integrations on desktop or web.",
-                )}
+                gt`Granola is not connected on this environment. Connect it from Settings > Integrations on desktop or web.`}
             </Text>
           )}
         </View>
@@ -232,12 +230,12 @@ function GranolaNoteSearch(props: OpenedGranolaNotePicker & { readonly onClose: 
     <View className="flex-1">
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search Granola notes")}
+          accessibilityLabel={gt`Search Granola notes`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          placeholder={gt("Search meetings or paste a Granola link")}
+          placeholder={gt`Search meetings or paste a Granola link`}
           returnKeyType="search"
           value={query}
           onChangeText={setQuery}
@@ -304,9 +302,7 @@ function GranolaNoteResults(props: {
               }
             >
               {error ??
-                (props.query
-                  ? gt("No matching meetings.")
-                  : gt("No meetings in the last 30 days."))}
+                (props.query ? gt`No matching meetings.` : gt`No meetings in the last 30 days.`)}
             </Text>
           )}
         </View>

@@ -116,7 +116,7 @@ function StartFromAutomationSheet(
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
         Dialog.alert(
-          gt("Could not run {title}", { title: task.title }),
+          gt`Could not run ${{ title: task.title }}`,
           String(squashAtomCommandFailure(result)),
         );
       }
@@ -126,7 +126,7 @@ function StartFromAutomationSheet(
     const threadId = result.value.threadId;
     if (threadId === null) {
       Dialog.alert(
-        gt("Could not run {title}", { title: task.title }),
+        gt`Could not run ${{ title: task.title }}`,
         result.value.task.lastRunError ?? undefined,
       );
       return;
@@ -143,14 +143,14 @@ function StartFromAutomationSheet(
   };
 
   return (
-    <PickerSheet title={gt("Start from automation")} onClose={props.onClose}>
+    <PickerSheet title={gt`Start from automation`} onClose={props.onClose}>
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search automations")}
+          accessibilityLabel={gt`Search automations`}
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          placeholder={gt("Search automations")}
+          placeholder={gt`Search automations`}
           returnKeyType="search"
           value={query}
           onChangeText={setQuery}
@@ -169,7 +169,7 @@ function StartFromAutomationSheet(
         ListHeaderComponent={
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={gt("New automation from draft")}
+            accessibilityLabel={gt`New automation from draft`}
             disabled={!canEdit || running !== null}
             onPress={newFromDraft}
             className="flex-row items-center gap-3 px-4 py-3 active:bg-subtle disabled:opacity-60"
@@ -195,8 +195,8 @@ function StartFromAutomationSheet(
               >
                 {list.error ??
                   (query.trim()
-                    ? gt("No matching automations.")
-                    : gt("No automations in this project yet."))}
+                    ? gt`No matching automations.`
+                    : gt`No automations in this project yet.`)}
               </Text>
             )}
           </View>
@@ -205,8 +205,8 @@ function StartFromAutomationSheet(
           const blocker = automationRunBlocker(item, messages);
           const status = [
             describeSchedule(item, undefined, messages, locale),
-            item.enabled ? null : gt("paused", { $context: "automation status" }),
-            item.lastRunStatus === "failed" ? gt("last run failed") : null,
+            item.enabled ? null : gt({ context: "automation status" })`paused`,
+            item.lastRunStatus === "failed" ? gt`last run failed` : null,
           ]
             .filter(Boolean)
             .join(" · ");
@@ -214,7 +214,7 @@ function StartFromAutomationSheet(
             <View className="flex-row items-center">
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={gt("Run {title} now", { title: item.title })}
+                accessibilityLabel={gt`Run ${{ title: item.title }} now`}
                 accessibilityHint={blocker ?? undefined}
                 disabled={!canRun || running !== null || blocker !== null}
                 onPress={() => void run(item)}
@@ -232,7 +232,7 @@ function StartFromAutomationSheet(
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={gt("Edit {title}", { title: item.title })}
+                accessibilityLabel={gt`Edit ${{ title: item.title }}`}
                 disabled={!canEdit || running !== null}
                 onPress={() =>
                   openEditor(

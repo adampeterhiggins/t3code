@@ -86,7 +86,7 @@ export function useIntegrationCommandPaletteActions(
       kind: "action",
       value: "action:attach-linear-issue",
       searchTerms: ["linear", "issue", "ticket", "attach", "context"],
-      title: gt("Attach Linear issue"),
+      title: gt`Attach Linear issue`,
       icon: <LinearIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         openLinearIssuePicker(composerThreadRef);
@@ -97,7 +97,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:attach-notion-page",
         searchTerms: ["notion", "page", "document", "attach", "context"],
-        title: gt("Attach Notion page"),
+        title: gt`Attach Notion page`,
         icon: <NotionIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openNotionPagePicker(composerThreadRef);
@@ -118,7 +118,7 @@ export function useIntegrationCommandPaletteActions(
           "attach",
           "context",
         ],
-        title: gt("Attach Google file, event or email"),
+        title: gt`Attach Google file, event or email`,
         icon: <GoogleIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openGoogleFilePicker(composerThreadRef);
@@ -130,7 +130,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:attach-granola-note",
         searchTerms: ["granola", "meeting", "notes", "transcript", "call", "attach", "context"],
-        title: gt("Attach Granola note"),
+        title: gt`Attach Granola note`,
         icon: <GranolaIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openGranolaNotePicker(composerThreadRef);
@@ -142,7 +142,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:attach-slack-message",
         searchTerms: ["slack", "message", "thread", "conversation", "attach", "context"],
-        title: gt("Attach Slack message"),
+        title: gt`Attach Slack message`,
         icon: <SlackIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openSlackMessagePicker(composerThreadRef);
@@ -154,7 +154,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:attach-discord-message",
         searchTerms: ["discord", "message", "thread", "conversation", "attach", "context"],
-        title: gt("Attach Discord message"),
+        title: gt`Attach Discord message`,
         icon: <DiscordIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openDiscordMessagePicker(composerThreadRef);
@@ -166,7 +166,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:attach-github-issue",
         searchTerms: ["github", "issue", "ticket", "attach", "context"],
-        title: gt("Attach GitHub issue"),
+        title: gt`Attach GitHub issue`,
         icon: <GitHubIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openGitHubIssuePicker(composerThreadRef);
@@ -178,8 +178,8 @@ export function useIntegrationCommandPaletteActions(
           value: "action:link-github-issue",
           searchTerms: ["github", "issue", "ticket", "link", "thread"],
           title: activeGitHubIssueLink
-            ? gt("Change linked GitHub issue (#{number})", { number: activeGitHubIssueLink.number })
-            : gt("Link GitHub issue"),
+            ? gt`Change linked GitHub issue (#${{ number: activeGitHubIssueLink.number }})`
+            : gt`Link GitHub issue`,
           icon: <GitHubIcon className={ITEM_ICON_CLASS} />,
           run: async () => {
             openGitHubIssuePicker(composerThreadRef, "link");
@@ -193,7 +193,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:unlink-github-issue",
         searchTerms: ["github", "issue", "ticket", "unlink", "remove"],
-        title: gt("Unlink GitHub issue #{number}", { number: activeGitHubIssueLink.number }),
+        title: gt`Unlink GitHub issue #${{ number: activeGitHubIssueLink.number }}`,
         icon: <GitHubIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           await unlinkGitHubIssue(composerThreadRef);
@@ -206,10 +206,8 @@ export function useIntegrationCommandPaletteActions(
         value: "action:link-linear-issue",
         searchTerms: ["linear", "issue", "ticket", "link", "thread"],
         title: activeLinearLink
-          ? gt("Change linked Linear issue ({identifier})", {
-              identifier: activeLinearLink.identifier,
-            })
-          : gt("Link Linear issue"),
+          ? gt`Change linked Linear issue (${{ identifier: activeLinearLink.identifier }})`
+          : gt`Link Linear issue`,
         icon: <LinearIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openLinearIssuePicker(composerThreadRef, "link");
@@ -220,9 +218,7 @@ export function useIntegrationCommandPaletteActions(
           kind: "action",
           value: "action:unlink-linear-issue",
           searchTerms: ["linear", "issue", "ticket", "unlink", "remove"],
-          title: gt("Unlink Linear issue {identifier}", {
-            identifier: activeLinearLink.identifier,
-          }),
+          title: gt`Unlink Linear issue ${{ identifier: activeLinearLink.identifier }}`,
           icon: <LinearIcon className={ITEM_ICON_CLASS} />,
           run: async () => {
             await unlinkLinearIssue(composerThreadRef);
@@ -236,8 +232,8 @@ export function useIntegrationCommandPaletteActions(
         value: "action:link-slack-thread",
         searchTerms: ["slack", "thread", "conversation", "link"],
         title: activeSlackLink
-          ? gt("Change linked Slack thread ({channel})", { channel: activeSlackLink.channelLabel })
-          : gt("Link Slack thread"),
+          ? gt`Change linked Slack thread (${{ channel: activeSlackLink.channelLabel }})`
+          : gt`Link Slack thread`,
         icon: <SlackIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openSlackMessagePicker(composerThreadRef, "link");
@@ -250,7 +246,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:unlink-slack-thread",
         searchTerms: ["slack", "thread", "conversation", "unlink", "remove"],
-        title: gt("Unlink Slack thread in {channel}", { channel: activeSlackLink.channelLabel }),
+        title: gt`Unlink Slack thread in ${{ channel: activeSlackLink.channelLabel }}`,
         icon: <SlackIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           await unlinkSlackThread(composerThreadRef);
@@ -263,10 +259,8 @@ export function useIntegrationCommandPaletteActions(
         value: "action:link-discord-thread",
         searchTerms: ["discord", "thread", "conversation", "link"],
         title: activeDiscordLink
-          ? gt("Change linked Discord thread ({channel})", {
-              channel: activeDiscordLink.channelLabel,
-            })
-          : gt("Link Discord thread"),
+          ? gt`Change linked Discord thread (${{ channel: activeDiscordLink.channelLabel }})`
+          : gt`Link Discord thread`,
         icon: <DiscordIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openDiscordMessagePicker(composerThreadRef, "link");
@@ -279,9 +273,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:unlink-discord-thread",
         searchTerms: ["discord", "thread", "conversation", "unlink", "remove"],
-        title: gt("Unlink Discord thread in {channel}", {
-          channel: activeDiscordLink.channelLabel,
-        }),
+        title: gt`Unlink Discord thread in ${{ channel: activeDiscordLink.channelLabel }}`,
         icon: <DiscordIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           await unlinkDiscordThread(composerThreadRef);
@@ -294,8 +286,8 @@ export function useIntegrationCommandPaletteActions(
         value: "action:link-notion-page",
         searchTerms: ["notion", "page", "document", "link"],
         title: activeNotionLink
-          ? gt("Change linked Notion page ({title})", { title: activeNotionLink.title })
-          : gt("Link Notion page"),
+          ? gt`Change linked Notion page (${{ title: activeNotionLink.title }})`
+          : gt`Link Notion page`,
         icon: <NotionIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openNotionPagePicker(composerThreadRef, "link");
@@ -308,8 +300,8 @@ export function useIntegrationCommandPaletteActions(
         value: "action:link-google-file",
         searchTerms: ["google", "gmail", "email", "calendar", "page", "document", "link"],
         title: activeGoogleLink
-          ? gt("Change linked Google source ({title})", { title: activeGoogleLink.title })
-          : gt("Link Google file, event or email"),
+          ? gt`Change linked Google source (${{ title: activeGoogleLink.title }})`
+          : gt`Link Google file, event or email`,
         icon: <GoogleIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openGoogleFilePicker(composerThreadRef, "link");
@@ -321,7 +313,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:unlink-notion-page",
         searchTerms: ["notion", "page", "document", "unlink", "remove"],
-        title: gt("Unlink Notion page {title}", { title: activeNotionLink.title }),
+        title: gt`Unlink Notion page ${{ title: activeNotionLink.title }}`,
         icon: <NotionIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           await unlinkNotionPage(composerThreadRef);
@@ -342,7 +334,7 @@ export function useIntegrationCommandPaletteActions(
           "unlink",
           "remove",
         ],
-        title: gt("Unlink Google source {title}", { title: activeGoogleLink.title }),
+        title: gt`Unlink Google source ${{ title: activeGoogleLink.title }}`,
         icon: <GoogleIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           await unlinkGoogleFile(composerThreadRef);
@@ -355,8 +347,8 @@ export function useIntegrationCommandPaletteActions(
         value: "action:link-granola-note",
         searchTerms: ["granola", "meeting", "notes", "link"],
         title: activeGranolaLink
-          ? gt("Change linked Granola note ({title})", { title: activeGranolaLink.title })
-          : gt("Link Granola note"),
+          ? gt`Change linked Granola note (${{ title: activeGranolaLink.title }})`
+          : gt`Link Granola note`,
         icon: <GranolaIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           openGranolaNotePicker(composerThreadRef, "link");
@@ -368,7 +360,7 @@ export function useIntegrationCommandPaletteActions(
         kind: "action",
         value: "action:unlink-granola-note",
         searchTerms: ["granola", "meeting", "notes", "unlink", "remove"],
-        title: gt("Unlink Granola note {title}", { title: activeGranolaLink.title }),
+        title: gt`Unlink Granola note ${{ title: activeGranolaLink.title }}`,
         icon: <GranolaIcon className={ITEM_ICON_CLASS} />,
         run: async () => {
           await unlinkGranolaNote(composerThreadRef);

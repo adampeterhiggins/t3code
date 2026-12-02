@@ -188,7 +188,7 @@ function useFetchedTurnItem(
         item !== wireItem
           ? null
           : detail.data?.item === null
-            ? gt("Output is no longer available.")
+            ? gt`Output is no longer available.`
             : detail.error,
       empty: fetches && item !== wireItem,
     },
@@ -218,7 +218,7 @@ function ToolOutputImages(
       key={resource.index}
       environmentId={props.environmentId}
       resource={resource}
-      alt={gt("Tool output image")}
+      alt={gt`Tool output image`}
       maxHeightRem={16}
       onImageExpand={props.onImageExpand}
     />

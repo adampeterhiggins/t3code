@@ -68,7 +68,7 @@ export function SidebarAttentionInbox() {
   const [open, setOpen] = useState(false);
   const gt = useGT();
   if (entries.length === 0 && !open) return null;
-  const label = gt("Needs attention ({count})", { count: entries.length });
+  const label = gt`Needs attention (${{ count: entries.length }})`;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -85,7 +85,7 @@ export function SidebarAttentionInbox() {
           </span>
         ) : null}
       </div>
-      <PopoverPopup align="start" width="md" padding="compact" aria-label={gt("Needs attention")}>
+      <PopoverPopup align="start" width="md" padding="compact" aria-label={gt`Needs attention`}>
         <AttentionInboxList entries={entries} onOpenEntry={() => setOpen(false)} />
       </PopoverPopup>
     </Popover>
@@ -162,8 +162,8 @@ function AttentionInboxList(props: {
                     size="icon-xs"
                     variant="ghost-muted"
                     className="mr-1 shrink-0"
-                    aria-label={gt("Mark {title} as read", { title: entry.thread.title })}
-                    title={gt("Mark as read")}
+                    aria-label={gt`Mark ${{ title: entry.thread.title }} as read`}
+                    title={gt`Mark as read`}
                     onClick={() => markThreadVisited(entry.key, new Date().toISOString())}
                   >
                     <CheckIcon />

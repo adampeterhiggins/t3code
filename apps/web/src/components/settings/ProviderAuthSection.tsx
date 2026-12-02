@@ -55,10 +55,10 @@ const PHASE_LABELS: Record<ProviderAuthState["phase"], string> = {
  */
 export function ProviderAuthSection(props: ProviderAuthSectionProps) {
   const gt = useGT();
-  const providerName = props.provider?.displayName ?? gt("This provider");
+  const providerName = props.provider?.displayName ?? gt`This provider`;
   return (
     <section
-      aria-label={gt("{provider} sign-in", { provider: providerName })}
+      aria-label={gt`${{ provider: providerName }} sign-in`}
       className="@container/setup divide-y divide-border/50 text-xs"
     >
       {!props.enabled ? (
@@ -110,7 +110,7 @@ function ProviderAuthActions({
 > & { readonly provider: ServerProvider }) {
   const gt = useGT();
   const m = useMessages();
-  const providerName = provider.displayName ?? gt("This provider");
+  const providerName = provider.displayName ?? gt`This provider`;
   const methods = provider.setup?.authMethods ?? [];
   const target = { environmentId, input: { instanceId } };
   const authQuery = useEnvironmentQuery(serverEnvironment.providerAuthState(target));
@@ -135,13 +135,13 @@ function ProviderAuthActions({
   const inputPrompt = auth?.phase === "waiting" ? auth.inputPrompt : undefined;
   const authStatusMessage =
     auth === null
-      ? gt("Reading sign-in status.")
+      ? gt`Reading sign-in status.`
       : authActive || auth.phase === "failed" || auth.phase === "cancelled"
         ? (auth.message ?? m(PHASE_LABELS[auth.phase]))
         : authenticated
           ? provider.auth.label
-            ? gt("Signed in: {label}.", { label: provider.auth.label })
-            : gt("Signed in.")
+            ? gt`Signed in: ${{ label: provider.auth.label }}.`
+            : gt`Signed in.`
           : (auth.message ?? m(PHASE_LABELS.idle));
   const actionsDisabled = pendingLabel !== null || authQuery.error !== null;
   // Same default as the server: the first sign-in flow, else the first method.
@@ -161,13 +161,13 @@ function ProviderAuthActions({
       ? (recordedMethod.credentialLabel ?? recordedMethod.label)
       : (recordedMethod?.label ??
         (provider.auth.external === true
-          ? (provider.auth.label ?? gt("External credential"))
+          ? (provider.auth.label ?? gt`External credential`)
           : provider.auth.type === "apiKey" || provider.auth.type === "api_key"
             ? (methods.find((method) => method.kind === "paste-credential")?.credentialLabel ??
-              gt("API key"))
+              gt`API key`)
             : provider.auth.type === "bedrock" || provider.auth.type === "amazonBedrock"
-              ? (provider.auth.label ?? gt("External sign-in"))
-              : gt("Account sign-in")));
+              ? (provider.auth.label ?? gt`External sign-in`)
+              : gt`Account sign-in`));
   const showSignOut =
     !authActive &&
     authenticated &&
@@ -266,10 +266,7 @@ function ProviderAuthActions({
   async function signOut() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
       resolveNow(
-        msg(
-          "Sign out of {provider} on {environment}? Stored credentials are removed; running threads are unaffected.",
-          { provider: providerName, environment: environmentLabel },
-        ),
+        msg`Sign out of ${{ provider: providerName }} on ${{ environment: environmentLabel }}? Stored credentials are removed; running threads are unaffected.`,
       ),
     );
     if (confirmed) {
@@ -302,7 +299,7 @@ function ProviderAuthActions({
               <T>Open sign-in page</T>
             </Button>
             <Button size="sm" variant="ghost" onClick={() => void copySignInLink()}>
-              {copiedFlowId === auth?.flowId ? gt("Link copied") : gt("Copy sign-in link")}
+              {copiedFlowId === auth?.flowId ? gt`Link copied` : gt`Copy sign-in link`}
             </Button>
           </div>
         ) : null}
@@ -401,7 +398,7 @@ function ProviderAuthActions({
         onValueChange={(value) => setSelectedMethodId(value)}
         disabled={actionsDisabled || !enabled}
       >
-        <SelectTrigger size="sm" className="w-fit min-w-48" aria-label={gt("Sign-in method")}>
+        <SelectTrigger size="sm" className="w-fit min-w-48" aria-label={gt`Sign-in method`}>
           <SelectValue>{selectedMethod.label}</SelectValue>
         </SelectTrigger>
         <SelectPopup alignItemWithTrigger={false}>
@@ -447,7 +444,7 @@ function ProviderAuthActions({
             type="password"
             autoComplete="off"
             spellCheck={false}
-            placeholder={selectedMethod.credentialPlaceholder ?? gt("Paste key")}
+            placeholder={selectedMethod.credentialPlaceholder ?? gt`Paste key`}
             value={credentialDrafts[selectedMethod.id] ?? ""}
             maxLength={16_384}
             disabled={actionsDisabled || !enabled}
@@ -520,7 +517,7 @@ function ProviderAuthActions({
   return (
     <div className="divide-y divide-border/50">
       <SettingsRow
-        title={gt("{provider} sign-in", { provider: providerName })}
+        title={gt`${{ provider: providerName }} sign-in`}
         className="@max-lg/setup:[&>div:first-child]:flex @max-lg/setup:[&>div:first-child]:items-stretch @max-lg/setup:[&>div:first-child]:gap-3"
         status={statusContent}
         control={flowControls ?? undefined}
@@ -530,7 +527,7 @@ function ProviderAuthActions({
 
       {!authActive && !authenticated && selectedMethod ? (
         <SettingsRow
-          title={methods.length > 1 ? gt("Sign-in method") : selectedMethod.label}
+          title={methods.length > 1 ? gt`Sign-in method` : selectedMethod.label}
           className="@max-lg/setup:[&>div:first-child]:flex @max-lg/setup:[&>div:first-child]:items-stretch @max-lg/setup:[&>div:first-child]:gap-3"
           description={selectedMethod.description}
           control={
@@ -548,11 +545,11 @@ function ProviderAuthActions({
 
       {!authActive && authenticated ? (
         <SettingsRow
-          title={gt("Sign-in method")}
+          title={gt`Sign-in method`}
           description={signedInMethodLabel}
           status={
             provider.auth.external === true
-              ? gt("This credential is managed outside T3 Code. Remove it there to sign out.")
+              ? gt`This credential is managed outside T3 Code. Remove it there to sign out.`
               : undefined
           }
         />

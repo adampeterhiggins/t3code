@@ -108,6 +108,7 @@ export function resolveCitationPhase(input: {
   if (
     !input.segments &&
     source.kind !== "sent-message" &&
+    source.kind !== "proposed-plan" &&
     (source.kind !== "message" || source.message.role !== "assistant")
   )
     return { _tag: "failed" };
@@ -151,7 +152,8 @@ export function citedThreadSnapshot(input: {
       ? item.id === sourceId ||
         ((item.type === "assistant_message" || item.type === "user_message") &&
           item.messageId === sourceId)
-      : ((item.type === "assistant_message" || item.type === "user_message") &&
+      : (item.type === "proposed_plan" && item.id === input.messageId) ||
+        ((item.type === "assistant_message" || item.type === "user_message") &&
           item.messageId === input.messageId) ||
         (item.type === "dynamic_tool" &&
           item.id === input.messageId &&

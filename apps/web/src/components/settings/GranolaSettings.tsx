@@ -41,14 +41,14 @@ export function GranolaSettingsSection() {
     <SettingsSection {...searchableSetting("granola")}>
       {environmentId === null ? (
         <SettingsRow
-          title={gt("Granola account")}
-          description={gt("Connect to an environment to set up Granola.")}
+          title={gt`Granola account`}
+          description={gt`Connect to an environment to set up Granola.`}
         />
       ) : (
         <GranolaIntegrationRows
           key={environmentId}
           environmentId={environmentId}
-          environmentLabel={environment?.label ?? gt("this environment")}
+          environmentLabel={environment?.label ?? gt`this environment`}
         />
       )}
     </SettingsSection>
@@ -65,13 +65,11 @@ function GranolaIntegrationRows(props: {
   return (
     <>
       <SettingsRow
-        title={gt("Enable Granola integration")}
-        description={gt(
-          "Attach Granola meeting notes. Turn off to keep pasted Granola links as links without setup prompts. Your connected account is kept.",
-        )}
+        title={gt`Enable Granola integration`}
+        description={gt`Attach Granola meeting notes. Turn off to keep pasted Granola links as links without setup prompts. Your connected account is kept.`}
         control={
           <Switch
-            aria-label={gt("Enable Granola integration")}
+            aria-label={gt`Enable Granola integration`}
             checked={enabled}
             onCheckedChange={(checked) => updateSettings({ enableGranolaIntegration: checked })}
           />
@@ -83,17 +81,14 @@ function GranolaIntegrationRows(props: {
 }
 
 function describeConnection(state: GranolaConnectionState | null, gt: ReturnType<typeof useGT>) {
-  if (state === null) return gt("Reading Granola status.");
+  if (state === null) return gt`Reading Granola status.`;
   switch (state.phase) {
     case "connected":
       return state.account
         ? state.account.workspaceName
-          ? gt("Connected as {email} ({workspace}).", {
-              email: state.account.email,
-              workspace: state.account.workspaceName,
-            })
-          : gt("Connected as {email}.", { email: state.account.email })
-        : gt("Connected.");
+          ? gt`Connected as ${{ email: state.account.email }} (${{ workspace: state.account.workspaceName }}).`
+          : gt`Connected as ${{ email: state.account.email }}.`
+        : gt`Connected.`;
     case "waiting":
       return (
         <T>
@@ -105,9 +100,9 @@ function describeConnection(state: GranolaConnectionState | null, gt: ReturnType
         </T>
       );
     case "failed":
-      return state.message ?? gt("Granola sign-in failed.");
+      return state.message ?? gt`Granola sign-in failed.`;
     case "disconnected":
-      return gt("Attach meeting notes to messages as context for the agent.");
+      return gt`Attach meeting notes to messages as context for the agent.`;
   }
 }
 
@@ -170,10 +165,7 @@ function GranolaConnectionRow({
   async function confirmDisconnect() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
       m(
-        msg(
-          "Disconnect Granola from {environment}? Notes already attached to messages stay as they are.",
-          { environment: environmentLabel },
-        ),
+        msg`Disconnect Granola from ${{ environment: environmentLabel }}? Notes already attached to messages stay as they are.`,
       ),
     );
     if (confirmed) await run(() => disconnect({ environmentId, input: {} }));
@@ -184,7 +176,7 @@ function GranolaConnectionRow({
 
   return (
     <SettingsRow
-      title={gt("Granola account")}
+      title={gt`Granola account`}
       description={<span className={statusClass}>{status}</span>}
       control={
         state === null ? null : state.phase === "connected" ? (
@@ -228,7 +220,7 @@ function GranolaConnectionRow({
           </div>
         ) : (
           <Button size="sm" disabled={pending} onClick={connect}>
-            {state.phase === "failed" ? gt("Reconnect Granola") : gt("Connect Granola")}
+            {state.phase === "failed" ? gt`Reconnect Granola` : gt`Connect Granola`}
           </Button>
         )
       }

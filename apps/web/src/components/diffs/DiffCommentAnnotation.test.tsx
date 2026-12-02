@@ -2,15 +2,23 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-vi.mock("gt-react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("gt-react")>()),
-  useGT:
-    () =>
-    (text: string, values: Record<string, unknown> = {}) =>
-      text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key])),
-  useMessages: () => (text: string) => text,
-  T: ({ children }: { children: ReactNode }) => children,
-}));
+vi.mock("gt-react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("gt-react")>();
+  const translate = (strings: TemplateStringsArray, ...values: unknown[]) =>
+    actual.mFallback(actual.msg(strings, ...(values as never[])));
+  return {
+    ...actual,
+    // Supports both gt`text` and gt({ context })`text`.
+    useGT:
+      () =>
+      (first: TemplateStringsArray | object, ...values: unknown[]) =>
+        Array.isArray(first)
+          ? translate(first as unknown as TemplateStringsArray, ...values)
+          : (strings: TemplateStringsArray, ...rest: unknown[]) => translate(strings, ...rest),
+    useMessages: () => actual.mFallback,
+    T: ({ children }: { children: ReactNode }) => children,
+  };
+});
 
 import { DiffCommentAnnotation } from "./DiffCommentAnnotation";
 

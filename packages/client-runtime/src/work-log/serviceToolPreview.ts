@@ -1,5 +1,5 @@
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 import type { PreviewRecord, PullRequestToolPreview, ToolPreview } from "./toolPreview.ts";
 import {
@@ -46,7 +46,7 @@ function postHogPreview(
   input: Record_,
   result: unknown,
   text: string | null,
-  resolve: MFunctionType,
+  resolve: M,
 ): ToolPreview | null {
   const command = str(input.command);
   const parsed = command ? parsePostHogCommand(command) : null;
@@ -67,7 +67,7 @@ function postHogPreview(
       summary: sql,
       notes: [
         resolve(
-          msg("{count, plural, one {{count} row} other {{count} rows}}", { count: rows.length }),
+          msg`${gtPlural({ count: rows.length }, { one: part`${{ count: rows.length }} row`, other: part`${{ count: rows.length }} rows` })}`,
         ),
       ],
     });
@@ -102,12 +102,11 @@ function postHogPreview(
       return records(
         list.filter(isRecord).map((flag, index) => ({
           key: String(flag.id ?? index),
-          title:
-            str(flag.name) ?? str(flag.key) ?? resolve(msg("Flag", { $context: "feature flag" })),
+          title: str(flag.name) ?? str(flag.key) ?? resolve(msg({ context: "feature flag" })`Flag`),
           subtitle:
             flag.active === false
-              ? resolve(msg("inactive", { $context: "feature flag state" }))
-              : resolve(msg("active", { $context: "feature flag state" })),
+              ? resolve(msg({ context: "feature flag state" })`inactive`)
+              : resolve(msg({ context: "feature flag state" })`active`),
           meta: [str(flag.key), flagRollout(flag)].filter((meta): meta is string => meta !== null),
           url: null,
           body: null,
@@ -120,7 +119,7 @@ function postHogPreview(
   return inferredPreview(result, tool) ?? (text ? documentPreview(text, { summary: tool }) : null);
 }
 
-function runRecord(run: Record_, index: number, resolve: MFunctionType): PreviewRecord {
+function runRecord(run: Record_, index: number, resolve: M): PreviewRecord {
   const extra = isRecord(run.extra) ? run.extra : null;
   const params = isRecord(extra?.invocation_params) ? extra.invocation_params : null;
   const start = str(run.start_time);
@@ -128,16 +127,16 @@ function runRecord(run: Record_, index: number, resolve: MFunctionType): Preview
   const seconds = start && end ? (Date.parse(end) - Date.parse(start)) / 1000 : null;
   return {
     key: str(run.id) ?? String(index),
-    title: str(run.name) ?? resolve(msg("Run", { $context: "noun, LangSmith run" })),
+    title: str(run.name) ?? resolve(msg({ context: "noun, LangSmith run" })`Run`),
     subtitle:
       str(run.status) ??
-      (str(run.error) ? resolve(msg("error", { $context: "LangSmith run status" })) : null),
+      (str(run.error) ? resolve(msg({ context: "LangSmith run status" })`error`) : null),
     meta: [
       str(run.run_type),
       str(params?.model) ?? str(params?.model_name),
       seconds !== null && Number.isFinite(seconds) ? `${seconds.toFixed(1)}s` : null,
       typeof run.total_tokens === "number"
-        ? resolve(msg("{count} tokens", { count: run.total_tokens }))
+        ? resolve(msg`${{ count: run.total_tokens }} tokens`)
         : null,
       start?.slice(0, 19).replace("T", " ") ?? null,
     ].filter((meta): meta is string => meta !== null),
@@ -147,11 +146,7 @@ function runRecord(run: Record_, index: number, resolve: MFunctionType): Preview
   };
 }
 
-function langSmithPreview(
-  input: Record_,
-  result: unknown,
-  resolve: MFunctionType,
-): ToolPreview | null {
+function langSmithPreview(input: Record_, result: unknown, resolve: M): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   if (!data) return null;
   const runs = Array.isArray(data.runs) ? data.runs.filter(isRecord) : [];
@@ -210,7 +205,7 @@ function gmailPreview(
   tool: string,
   input: Record_,
   result: unknown,
-  resolve: MFunctionType,
+  resolve: M,
 ): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   // A search that matched nothing returns `{}`.
@@ -227,8 +222,7 @@ function gmailPreview(
       return {
         key: str(thread.id) ?? String(index),
         title: header(first, "Subject") ?? str(thread.snippet) ?? resolve(msg("(No subject)")),
-        subtitle:
-          messages.length > 1 ? resolve(msg("{count} messages", { count: messages.length })) : null,
+        subtitle: messages.length > 1 ? resolve(msg`${{ count: messages.length }} messages`) : null,
         meta: [header(first, "From") ?? str(first.sender), header(first, "Date")].filter(
           (meta): meta is string => meta !== null,
         ),
@@ -278,7 +272,7 @@ export function serviceToolPreview(
   input: Record_,
   result: unknown,
   text: string | null,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ToolPreview | null {
   if (server.startsWith("posthog") && tool === "exec")
     return postHogPreview(input, result, text, resolve);

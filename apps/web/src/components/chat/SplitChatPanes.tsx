@@ -80,7 +80,7 @@ function SplitPane({
             render={
               <button
                 type="button"
-                aria-label={gt("Swap panes")}
+                aria-label={gt`Swap panes`}
                 className={cn(
                   "group/split-handle absolute top-0 left-1/2 z-50 flex h-3 w-14 -translate-x-1/2 touch-none items-center justify-center rounded-b-md [-webkit-app-region:no-drag] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   drag?.fromKey === paneKey ? "cursor-grabbing" : "cursor-grab",
@@ -155,7 +155,7 @@ function SplitDivider({ containerRef }: { containerRef: RefObject<HTMLDivElement
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label={gt("Resize split panes")}
+        aria-label={gt`Resize split panes`}
         className="group absolute inset-y-0 -inset-x-1 cursor-col-resize touch-none select-none [-webkit-app-region:no-drag]"
         onDoubleClick={() => useSplitViewStore.getState().resize(0.5)}
         {...handlers}

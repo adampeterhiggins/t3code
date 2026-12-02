@@ -67,10 +67,10 @@ export function SettingsProjectThreadGroupSection(props: {
   };
 
   return (
-    <SettingsSection title={gt("Thread group")}>
+    <SettingsSection title={gt`Thread group`}>
       <SettingsChoiceRow
-        label={gt("None", { $context: "no thread group" })}
-        description={gt("New threads start outside any group.")}
+        label={gt({ context: "no thread group" })`None`}
+        description={gt`New threads start outside any group.`}
         selected={current === null}
         separated={false}
         disabled={pending}
@@ -80,7 +80,7 @@ export function SettingsProjectThreadGroupSection(props: {
         <SettingsChoiceRow
           key={name}
           label={name}
-          description={gt("New threads in this project join this group.")}
+          description={gt`New threads in this project join this group.`}
           selected={current === name}
           separated
           disabled={pending}

@@ -178,15 +178,15 @@ function LinearIssuePickerDialog(props: {
 
   const status =
     connection.data === null
-      ? gt("Reading Linear status…")
+      ? gt`Reading Linear status…`
       : !connected
         ? null
         : issuesQuery.error !== null && issues.length === 0
           ? issuesQuery.error
           : issues.length === 0
             ? searching
-              ? gt("Searching Linear…")
-              : gt("No issues match these filters.")
+              ? gt`Searching Linear…`
+              : gt`No issues match these filters.`
             : null;
 
   return (
@@ -197,23 +197,23 @@ function LinearIssuePickerDialog(props: {
       }}
     >
       <CommandDialogPopup
-        aria-label={mode === "link" ? gt("Link Linear issue") : gt("Attach Linear issue")}
+        aria-label={mode === "link" ? gt`Link Linear issue` : gt`Attach Linear issue`}
         className="overflow-hidden"
       >
         {connected || connection.data === null ? (
           <CommandPaletteContent
             inputProps={{
-              placeholder: gt("Search Linear issues, or paste ENG-123 or an issue link"),
+              placeholder: gt`Search Linear issues, or paste ENG-123 or an issue link`,
               startAddon: <LinearIcon />,
             }}
             footerActionLabel={
               mode === "link"
                 ? attaching
-                  ? gt("Linking…")
-                  : gt("Link", { $context: "verb, links an issue to the thread" })
+                  ? gt`Linking…`
+                  : gt({ context: "verb, links an issue to the thread" })`Link`
                 : attaching
-                  ? gt("Attaching…")
-                  : gt("Attach", { $context: "verb, attaches an issue to the message" })
+                  ? gt`Attaching…`
+                  : gt({ context: "verb, attaches an issue to the message" })`Attach`
             }
             inputAccessory={
               <LinearIssueFilterBar
@@ -257,7 +257,7 @@ function LinearIssuePickerDialog(props: {
                               </span>
                               {/* Fixed widths so assignee and status line up down the list. */}
                               <span className="w-28 shrink-0 truncate text-muted-foreground/70 text-xs">
-                                {issue.assigneeName ?? gt("Unassigned")}
+                                {issue.assigneeName ?? gt`Unassigned`}
                               </span>
                               <span className="w-24 shrink-0 truncate text-muted-foreground/70 text-xs">
                                 {issue.stateName}
@@ -276,8 +276,8 @@ function LinearIssuePickerDialog(props: {
           <div className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm">
             <p className="text-muted-foreground">
               {mode === "link"
-                ? gt("Connect a Linear account to link an issue to this thread.")
-                : gt("Connect a Linear account to attach issues to messages.")}
+                ? gt`Connect a Linear account to link an issue to this thread.`
+                : gt`Connect a Linear account to attach issues to messages.`}
             </p>
             <Button
               size="sm"

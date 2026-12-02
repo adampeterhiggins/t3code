@@ -1,4 +1,4 @@
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages, part, plural as gtPlural } from "gt-react-native";
 import { Pressable, ScrollView } from "react-native";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { ListFilterMenu } from "../layout/workspace/ListFilterMenu";
@@ -46,13 +46,13 @@ export function ThreadListFilters(
       contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 2, paddingBottom: 10, gap: 8 }}
     >
       <ListFilterMenu
-        label={selectedEnvironment?.label ?? gt("All environments")}
-        accessibilityLabel={gt("Filter threads by environment")}
+        label={selectedEnvironment?.label ?? gt`All environments`}
+        accessibilityLabel={gt`Filter threads by environment`}
         active={selectedEnvironment !== undefined}
         actions={[
           {
             id: "all",
-            title: gt("All environments"),
+            title: gt`All environments`,
             state: props.selectedEnvironmentId === null ? "on" : "off",
           },
           ...props.environments.map((environment) => ({
@@ -75,13 +75,13 @@ export function ThreadListFilters(
         }}
       />
       <ListFilterMenu
-        label={selectedProject?.label ?? gt("All projects")}
-        accessibilityLabel={gt("Filter threads by project")}
+        label={selectedProject?.label ?? gt`All projects`}
+        accessibilityLabel={gt`Filter threads by project`}
         active={selectedProject !== undefined}
         actions={[
           {
             id: "all",
-            title: gt("All projects"),
+            title: gt`All projects`,
             state: props.selectedProjectKey === null ? "on" : "off",
           },
           ...props.projects.map((project) => ({
@@ -104,24 +104,20 @@ export function ThreadListFilters(
         <ListFilterMenu
           label={
             props.organisationKeys.length === 0
-              ? gt("All organisations")
+              ? gt`All organisations`
               : props.organisationKeys.length === 1
                 ? (props.organisations.find(
                     (organisation) => organisation.key === props.organisationKeys[0],
                   )?.label ??
-                  gt("{count, plural, one {{count} organisation} other {{count} organisations}}", {
-                    count: 1,
-                  }))
-                : gt("{count, plural, one {{count} organisation} other {{count} organisations}}", {
-                    count: props.organisationKeys.length,
-                  })
+                  gt`${gtPlural({ count: 1 }, { one: part`${{ count: 1 }} organisation`, other: part`${{ count: 1 }} organisations` })}`)
+                : gt`${gtPlural({ count: props.organisationKeys.length }, { one: part`${{ count: props.organisationKeys.length }} organisation`, other: part`${{ count: props.organisationKeys.length }} organisations` })}`
           }
-          accessibilityLabel={gt("Filter threads by organisation")}
+          accessibilityLabel={gt`Filter threads by organisation`}
           active={props.organisationKeys.length > 0}
           actions={[
             {
               id: "all",
-              title: gt("All organisations"),
+              title: gt`All organisations`,
               state: props.organisationKeys.length === 0 ? "on" : "off",
             },
             ...props.organisations.map((organisation) => ({
@@ -144,8 +140,8 @@ export function ThreadListFilters(
         />
       ) : null}
       <ListFilterMenu
-        label={gt("Show", { $context: "filter menu for which thread pages are listed" })}
-        accessibilityLabel={gt("Choose which thread pages to show")}
+        label={gt({ context: "filter menu for which thread pages are listed" })`Show`}
+        accessibilityLabel={gt`Choose which thread pages to show`}
         active={!isDefaultThreadListPages(props.pages)}
         actions={[
           ...props.availablePages.map((page) => ({
@@ -156,7 +152,7 @@ export function ThreadListFilters(
             ),
             state: props.pages.includes(page) ? ("on" as const) : ("off" as const),
           })),
-          ...(props.onCreateGroup ? [{ id: "new-group", title: gt("New group…") }] : []),
+          ...(props.onCreateGroup ? [{ id: "new-group", title: gt`New group…` }] : []),
         ]}
         onSelect={(id) => {
           if (id === "new-group") props.onCreateGroup?.();
@@ -169,7 +165,7 @@ export function ThreadListFilters(
       {props.selectedEnvironmentId !== null || props.selectedProjectKey !== null ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={gt("Reset thread filters")}
+          accessibilityLabel={gt`Reset thread filters`}
           className="h-8 w-8 items-center justify-center"
           onPress={() => {
             props.onEnvironmentChange(null);

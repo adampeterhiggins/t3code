@@ -26,7 +26,7 @@ import {
   type SidebarTabSortOrder,
 } from "@t3tools/contracts/settings";
 
-import { useGT, useMessages } from "gt-react";
+import { useGT, useMessages, part, plural as gtPlural } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
 import { ChevronUpIcon, TerminalIcon, XIcon } from "lucide-react";
 import {
@@ -267,7 +267,7 @@ function SidebarTabPreviewList(props: {
           <li key={threadKey} className="list-none">
             <ContextPreviewHover
               kind="thread"
-              accessibleLabel={gt("Thread, {title}", { title: thread.title })}
+              accessibleLabel={gt`Thread, ${{ title: thread.title }}`}
               preview={{
                 record: {
                   environmentId: thread.environmentId,
@@ -495,7 +495,7 @@ export function SidebarTabOverflowRow(props: {
             <div className="p-1">
               <SidebarTabPreviewList
                 tabs={hidden}
-                label={gt("{count, plural, other {{count} more tabs}}", { count: hidden.length })}
+                label={gt`${gtPlural({ count: hidden.length }, { other: part`${{ count: hidden.length }} more tabs` })}`}
                 testId="sidebar-tab-overflow-preview"
                 providerEntriesByEnvironment={providerEntriesByEnvironment}
                 tabSortOrder={props.tabSortOrder}
@@ -617,7 +617,7 @@ export const SidebarTabRow = memo(function SidebarTabRow(props: {
     >
       <ContextPreviewHover
         kind="thread"
-        accessibleLabel={gt("Thread, {title}", { title: thread.title })}
+        accessibleLabel={gt`Thread, ${{ title: thread.title }}`}
         preview={{
           record: { environmentId: thread.environmentId, threadId: thread.id, title: thread.title },
         }}
@@ -721,7 +721,7 @@ export const SidebarTabRow = memo(function SidebarTabRow(props: {
               </span>
               <button
                 type="button"
-                aria-label={gt("Close tab")}
+                aria-label={gt`Close tab`}
                 onClick={(event) => {
                   event.preventDefault();
                   event.stopPropagation();

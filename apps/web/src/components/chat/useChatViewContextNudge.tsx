@@ -64,7 +64,7 @@ export function useChatViewContextNudge(input: {
       variant: "info",
       compact: true,
       icon: <GaugeIcon />,
-      title: gt("Context {percent}% full", { percent: contextNudgePercent }),
+      title: gt`Context ${{ percent: contextNudgePercent }}% full`,
       actions:
         contextNudgeCanCompact || contextNudgeCanContinue ? (
           <>
@@ -89,7 +89,7 @@ export function useChatViewContextNudge(input: {
             ) : null}
           </>
         ) : null,
-      dismissLabel: gt("Dismiss context notice"),
+      dismissLabel: gt`Dismiss context notice`,
       onDismiss: () => setContextNudgeDismissed(true),
     };
   })() as ComposerBannerStackItem | null;

@@ -8,7 +8,7 @@ import {
   SidebarThreadView,
   type SidebarThreadViews,
 } from "@t3tools/contracts/settings";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
 import { useThreadActions } from "../../hooks/useThreadActions";
@@ -42,7 +42,7 @@ type ThreadViewCategory = keyof SidebarThreadViews;
 const BUILT_IN_GROUPS: ReadonlyArray<{
   readonly title: string;
   readonly Icon: typeof EllipsisIcon;
-  readonly views: ReadonlyArray<readonly [ThreadViewCategory, string]>;
+  readonly views: ReadonlyArray<readonly [ThreadViewCategory, string | Msg]>;
   /** Offers the Settled threads choice that `automationsShowSettled` stores. */
   readonly settledChoice?: true;
 }> = [
@@ -58,23 +58,23 @@ const BUILT_IN_GROUPS: ReadonlyArray<{
   {
     ...BUILT_IN_PAGES.automations,
     title: BUILT_IN_PAGES.automations.label,
-    views: [["automations", msg("Rows", { $context: "sidebar thread rows" })]],
+    views: [["automations", msg({ context: "sidebar thread rows" })`Rows`]],
     settledChoice: true,
   },
   {
     ...BUILT_IN_PAGES.snoozed,
     title: BUILT_IN_PAGES.snoozed.label,
-    views: [["snoozed", msg("Rows", { $context: "sidebar thread rows" })]],
+    views: [["snoozed", msg({ context: "sidebar thread rows" })`Rows`]],
   },
   {
     ...BUILT_IN_PAGES.hidden,
     title: BUILT_IN_PAGES.hidden.label,
-    views: [["hidden", msg("Rows", { $context: "sidebar thread rows" })]],
+    views: [["hidden", msg({ context: "sidebar thread rows" })`Rows`]],
   },
   {
     ...BUILT_IN_PAGES.settled,
     title: BUILT_IN_PAGES.settled.label,
-    views: [["settled", msg("Rows", { $context: "sidebar thread rows" })]],
+    views: [["settled", msg({ context: "sidebar thread rows" })`Rows`]],
   },
 ];
 
@@ -106,7 +106,7 @@ function BuiltInThreadGroupRows() {
         resetAction={
           isDefault ? undefined : (
             <SettingResetButton
-              ariaLabel={gt("Reset {page} rows to default", { page: title })}
+              ariaLabel={gt`Reset ${{ page: title }} rows to default`}
               onClick={() => setViews(defaults)}
             />
           )
@@ -118,7 +118,7 @@ function BuiltInThreadGroupRows() {
                 <Button
                   variant="ghost-muted"
                   size="icon-sm"
-                  aria-label={gt("Options for {name}", { name: title })}
+                  aria-label={gt`Options for ${{ name: title }}`}
                 />
               }
             >
@@ -233,8 +233,8 @@ export function ThreadGroupSettingsSection() {
       <BuiltInThreadGroupRows />
       {names.length === 0 ? (
         <SettingsRow
-          title={gt("No groups yet")}
-          description={gt("Groups file threads away from your live list.")}
+          title={gt`No groups yet`}
+          description={gt`Groups file threads away from your live list.`}
         />
       ) : null}
       {names.map((name) => {
@@ -258,7 +258,7 @@ export function ThreadGroupSettingsSection() {
                     <Button
                       variant="ghost-muted"
                       size="icon-sm"
-                      aria-label={gt("Options for {name}", { name })}
+                      aria-label={gt`Options for ${{ name }}`}
                     />
                   }
                 >

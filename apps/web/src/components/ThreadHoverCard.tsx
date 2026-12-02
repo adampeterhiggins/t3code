@@ -14,7 +14,7 @@ import {
   GitBranchIcon,
   TerminalIcon,
 } from "lucide-react";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages, Var, part, plural as gtPlural } from "gt-react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { useComposerDraftActiveModelSelection } from "~/composerDraftStore";
@@ -103,9 +103,7 @@ export function ThreadPreview(props: ThreadPreviewProps) {
   if (props.unreadable) {
     return (
       <p className="px-1 py-2 text-xs">
-        {gt(
-          "On another machine, so this machine's agent can't read it. Remove it or switch back to send.",
-        )}
+        {gt`On another machine, so this machine's agent can't read it. Remove it or switch back to send.`}
       </p>
     );
   }
@@ -255,7 +253,11 @@ function LiveThreadPreview(props: ThreadPreviewProps & { shell: EnvironmentThrea
       footer={
         supportsMultiplePullRequests && thread.pullRequests.length > 0 ? (
           <div className="border-t border-border/60 pt-2 pl-0.5 text-muted-foreground">
-            <ThreadPullRequestsMiniList pullRequests={thread.pullRequests} />
+            <ThreadPullRequestsMiniList
+              environmentId={thread.environmentId}
+              projectId={thread.projectId}
+              pullRequests={thread.pullRequests}
+            />
           </div>
         ) : null
       }
@@ -334,10 +336,7 @@ function LiveThreadPreview(props: ThreadPreviewProps & { shell: EnvironmentThrea
             />
           }
         >
-          {gt(
-            "{count, plural, one {{count} terminal process running} other {{count} terminal processes running}}",
-            { count: runningTerminalIds.length },
-          )}
+          {gt`${gtPlural({ count: runningTerminalIds.length }, { one: part`${{ count: runningTerminalIds.length }} terminal process running`, other: part`${{ count: runningTerminalIds.length }} terminal processes running` })}`}
         </PreviewLine>
       ) : null}
       {thread.runtime?.lastError ? (
@@ -350,8 +349,8 @@ function LiveThreadPreview(props: ThreadPreviewProps & { shell: EnvironmentThrea
           <CircleAlertIcon className="size-3 shrink-0 stroke-current" />
           <div className="min-w-0 truncate">
             {thread.runtime.lastErrorClass === "usage_limit"
-              ? gt("Usage limit reached")
-              : gt("Error occurred")}
+              ? gt`Usage limit reached`
+              : gt`Error occurred`}
           </div>
         </div>
       ) : null}

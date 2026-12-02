@@ -90,7 +90,7 @@ function ConductorSettingsSection({
       } catch {
         toastManager.add({
           type: "error",
-          title: m(msg("Could not update {file}", { file: label })),
+          title: m(msg`Could not update ${{ file: label }}`),
           description: m(msg("The file is not valid TOML. Fix it by hand first.")),
         });
         return;
@@ -109,7 +109,7 @@ function ConductorSettingsSection({
         const error = squashAtomCommandFailure(result);
         toastManager.add({
           type: "error",
-          title: m(msg("Could not save {file}", { file: label })),
+          title: m(msg`Could not save ${{ file: label }}`),
           description: error instanceof Error ? error.message : undefined,
         });
       }
@@ -119,7 +119,7 @@ function ConductorSettingsSection({
       clearProjectFileQueryData(environmentId, cwd, path);
       toastManager.add({
         type: "error",
-        title: m(msg("Could not save {file}", { file: label })),
+        title: m(msg`Could not save ${{ file: label }}`),
         description: error instanceof Error ? error.message : undefined,
       });
     });
@@ -135,16 +135,16 @@ function ConductorSettingsSection({
     field.isSet ? (
       <SettingResetButton
         ariaLabel={ariaLabel}
-        tooltip={gt("Remove from {file}", { file: targetLabel })}
+        tooltip={gt`Remove from ${{ file: targetLabel }}`}
         disabled={disabled}
         onClick={() => save(patch)}
       />
     ) : null;
 
   return (
-    <SettingsSection id="project-conductor" title={gt("Conductor")}>
+    <SettingsSection id="project-conductor" title={gt`Conductor`}>
       <SettingsRow
-        title={gt("Save changes to")}
+        title={gt`Save changes to`}
         description={
           <T>
             New worktrees copy these files and run these scripts.{" "}
@@ -155,7 +155,7 @@ function ConductorSettingsSection({
         }
         control={
           <ToggleGroup
-            aria-label={gt("Conductor settings file")}
+            aria-label={gt`Conductor settings file`}
             value={[target]}
             onValueChange={(next) => {
               const value = next[0];
@@ -174,29 +174,27 @@ function ConductorSettingsSection({
       {model.targetInvalid ? (
         <SettingsRow
           className="text-warning"
-          title={gt("{file} is invalid", { file: targetLabel })}
-          description={gt(
-            "It is not valid TOML, so it is ignored and cannot be edited here. Fix it in an editor.",
-          )}
+          title={gt`${{ file: targetLabel }} is invalid`}
+          description={gt`It is not valid TOML, so it is ignored and cannot be edited here. Fix it in an editor.`}
         />
       ) : null}
       {model.otherInvalidFiles.map((path) => (
         <SettingsRow
           key={path}
           className="text-warning"
-          title={gt("{file} is invalid", { file: path })}
-          description={gt("It fails to parse, so new worktrees ignore it.")}
+          title={gt`${{ file: path }} is invalid`}
+          description={gt`It fails to parse, so new worktrees ignore it.`}
         />
       ))}
 
       <SettingsRow
-        title={gt("Setup script")}
-        description={gt("Runs in each new worktree after it is created.")}
+        title={gt`Setup script`}
+        description={gt`Runs in each new worktree after it is created.`}
         status={<FieldStatus field={model.setup} />}
-        resetAction={resetButton(gt("Reset setup script to default"), model.setup, { setup: null })}
+        resetAction={resetButton(gt`Reset setup script to default`, model.setup, { setup: null })}
       >
         <ScriptField
-          ariaLabel={gt("Setup script")}
+          ariaLabel={gt`Setup script`}
           field={model.setup}
           disabled={disabled}
           onCommit={(next) => save({ setup: next })}
@@ -204,15 +202,15 @@ function ConductorSettingsSection({
       </SettingsRow>
 
       <SettingsRow
-        title={gt("Archive script")}
-        description={gt("Runs in a worktree just before T3 Code removes it.")}
+        title={gt`Archive script`}
+        description={gt`Runs in a worktree just before T3 Code removes it.`}
         status={<FieldStatus field={model.archive} />}
-        resetAction={resetButton(gt("Reset archive script to default"), model.archive, {
+        resetAction={resetButton(gt`Reset archive script to default`, model.archive, {
           archive: null,
         })}
       >
         <ScriptField
-          ariaLabel={gt("Archive script")}
+          ariaLabel={gt`Archive script`}
           field={model.archive}
           disabled={disabled}
           onCommit={(next) => save({ archive: next })}
@@ -220,17 +218,15 @@ function ConductorSettingsSection({
       </SettingsRow>
 
       <SettingsRow
-        title={gt("Files to copy")}
-        description={gt(
-          "Gitignored files matching these patterns are copied from this checkout into each new worktree. Uses .gitignore syntax, one pattern per line.",
-        )}
+        title={gt`Files to copy`}
+        description={gt`Gitignored files matching these patterns are copied from this checkout into each new worktree. Uses .gitignore syntax, one pattern per line.`}
         status={<FieldStatus field={model.filesToCopy} />}
-        resetAction={resetButton(gt("Reset files to copy to default"), model.filesToCopy, {
+        resetAction={resetButton(gt`Reset files to copy to default`, model.filesToCopy, {
           fileIncludeGlobs: null,
         })}
       >
         <ScriptField
-          ariaLabel={gt("Files to copy")}
+          ariaLabel={gt`Files to copy`}
           field={model.filesToCopy}
           disabled={disabled || model.filesToCopy.lockedByWorktreeInclude}
           onCommit={(next) => save({ fileIncludeGlobs: next })}
@@ -238,7 +234,7 @@ function ConductorSettingsSection({
       </SettingsRow>
 
       <SettingsRow
-        title={gt("Environment variables")}
+        title={gt`Environment variables`}
         description={
           <T>
             Passed to the setup, archive, and run scripts, one <code>KEY=value</code> per line,
@@ -247,12 +243,12 @@ function ConductorSettingsSection({
           </T>
         }
         status={<FieldStatus field={model.environment} />}
-        resetAction={resetButton(gt("Reset environment variables to default"), model.environment, {
+        resetAction={resetButton(gt`Reset environment variables to default`, model.environment, {
           environment: null,
         })}
       >
         <ScriptField
-          ariaLabel={gt("Environment variables")}
+          ariaLabel={gt`Environment variables`}
           field={model.environment}
           disabled={disabled}
           onCommit={(next) => {

@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 import { ArrowDownUpIcon, CalendarIcon, FileIcon, ListFilterIcon, UserIcon } from "lucide-react";
 import type { EnvironmentId, GoogleCalendarSummary } from "@t3tools/contracts";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
@@ -48,10 +49,10 @@ const RANGE_LABELS = {
 } as const satisfies Record<Range, string>;
 
 const SORT_LABELS = {
-  newest: msg("Recently modified", { $context: "sort order" }),
-  oldest: msg("Least recently modified", { $context: "sort order" }),
-  title: msg("Title A–Z", { $context: "sort order" }),
-} as const satisfies Record<Sort, string>;
+  newest: msg({ context: "sort order" })`Recently modified`,
+  oldest: msg({ context: "sort order" })`Least recently modified`,
+  title: msg({ context: "sort order" })`Title A–Z`,
+} as const satisfies Record<Sort, string | Msg>;
 
 type ChecklistNoun = "types" | "senders" | "organizers" | "owners";
 
@@ -143,7 +144,7 @@ function defaultCalendarIds(calendars: ReadonlyArray<GoogleCalendarSummary>): st
 }
 
 function calendarLabel(calendar: GoogleCalendarSummary, resolve: MessageResolver) {
-  return calendar.primary ? resolve(msg("{name} (you)", { name: calendar.name })) : calendar.name;
+  return calendar.primary ? resolve(msg`${{ name: calendar.name }} (you)`) : calendar.name;
 }
 
 /**
@@ -203,8 +204,8 @@ function CalendarChecklist(props: {
       <MenuSearchInput
         autoFocus
         value={value}
-        placeholder={gt("Search calendars or people")}
-        aria-label={gt("Search calendars or people")}
+        placeholder={gt`Search calendars or people`}
+        aria-label={gt`Search calendars or people`}
         onChange={(event) => setValue(event.currentTarget.value)}
       />
       {matches.map((calendar) => (
@@ -250,7 +251,7 @@ function CalendarChecklist(props: {
               </MenuItem>
             ) : people.length === 0 && !addable ? (
               <MenuItem disabled>
-                {directory.error ?? gt("No one matches. Type an email instead.")}
+                {directory.error ?? gt`No one matches. Type an email instead.`}
               </MenuItem>
             ) : null}
           </MenuGroup>
@@ -353,10 +354,10 @@ export function GoogleFilePickerFilterBar(props: {
             <MenuSub>
               <MenuSubTrigger>
                 {source === "gmail"
-                  ? gt("Sender")
+                  ? gt`Sender`
                   : source === "calendar"
-                    ? gt("Organizer")
-                    : gt("Owner")}
+                    ? gt`Organizer`
+                    : gt`Owner`}
               </MenuSubTrigger>
               <MenuSubPopup>
                 <Checklist
@@ -475,10 +476,10 @@ export function GoogleFilePickerFilterBar(props: {
               icon={<UserIcon />}
               label={
                 source === "gmail"
-                  ? gt("Sent by {owner}", { owner })
+                  ? gt`Sent by ${{ owner }}`
                   : source === "calendar"
-                    ? gt("Organized by {owner}", { owner })
-                    : gt("Owned by {owner}", { owner })
+                    ? gt`Organized by ${{ owner }}`
+                    : gt`Owned by ${{ owner }}`
               }
               onRemove={() =>
                 props.onChange({ ...view, owners: view.owners.filter((entry) => entry !== owner) })

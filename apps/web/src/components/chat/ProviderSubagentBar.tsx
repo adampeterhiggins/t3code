@@ -47,7 +47,7 @@ export function ProviderSubagentBar(props: {
       actions={
         <>
           <span role="status" className="sr-only">
-            {gt("{model} subagent: {status}", { model: modelDescription, status: announcement })}
+            {gt`${{ model: modelDescription }} subagent: ${{ status: announcement }}`}
           </span>
           <span className="shrink-0 text-muted-foreground @max-[640px]/composer-surface:sr-only">
             <T>Runs on its own</T>
@@ -59,7 +59,7 @@ export function ProviderSubagentBar(props: {
                   <Button
                     size="icon-sm"
                     variant="ghost"
-                    aria-label={gt("Attach to parent chat")}
+                    aria-label={gt`Attach to parent chat`}
                     onClick={props.onAttachToParent}
                   />
                 }

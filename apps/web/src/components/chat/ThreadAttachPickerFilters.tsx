@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 import type { ProjectId, ProviderInstanceId } from "@t3tools/contracts";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { ArrowDownUpIcon, BotIcon, FolderIcon, ListFilterIcon } from "lucide-react";
@@ -26,10 +27,10 @@ import {
 
 const SORT_LABELS = {
   updated: msg("Recently updated"),
-  newest: msg("Newest", { $context: "sort order, newest first" }),
-  oldest: msg("Oldest", { $context: "sort order, oldest first" }),
+  newest: msg({ context: "sort order, newest first" })`Newest`,
+  oldest: msg({ context: "sort order, oldest first" })`Oldest`,
   title: msg("Title A–Z"),
-} as const satisfies Record<ThreadAttachPickerView["sort"], string>;
+} as const satisfies Record<ThreadAttachPickerView["sort"], string | Msg>;
 
 type Choice<T extends string> = {
   readonly value: T;
@@ -124,8 +125,8 @@ export function ThreadAttachPickerFilterBar(props: {
                 <ChoiceChecklist
                   choices={props.projects}
                   selected={view.projectIds}
-                  placeholder={gt("Search projects")}
-                  empty={gt("No projects in these threads")}
+                  placeholder={gt`Search projects`}
+                  empty={gt`No projects in these threads`}
                   onChange={(projectIds) => props.onChange({ ...view, projectIds })}
                   onOnly={(projectId) => pickOnly({ ...view, projectIds: [projectId] })}
                 />
@@ -139,8 +140,8 @@ export function ThreadAttachPickerFilterBar(props: {
                 <ChoiceChecklist
                   choices={props.providers}
                   selected={view.providerInstanceIds}
-                  placeholder={gt("Search providers")}
-                  empty={gt("No providers in these threads")}
+                  placeholder={gt`Search providers`}
+                  empty={gt`No providers in these threads`}
                   onChange={(providerInstanceIds) =>
                     props.onChange({ ...view, providerInstanceIds })
                   }

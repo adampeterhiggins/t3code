@@ -16,7 +16,6 @@ export function useComposerAttachControls(
     | "githubIssueCwd"
     | "keybindings"
     | "terminalOpen"
-    | "focusComposer"
   > & {
     showComposerAttachAction: boolean;
     onPickFolder?: (() => void) | undefined;
@@ -36,7 +35,6 @@ export function useComposerAttachControls(
     githubIssueCwd,
     keybindings,
     terminalOpen,
-    focusComposer,
     showComposerAttachAction,
     onPickFolder,
     addComposerAttachments,
@@ -70,9 +68,7 @@ export function useComposerAttachControls(
         // Inserting a chip refocuses the editor after the draft renders;
         // focusing synchronously here would report the editor's stale text
         // over the prompt that was just written.
-        void addComposerAttachments(files).then((inserted) => {
-          if (!inserted) focusComposer();
-        });
+        void addComposerAttachments(files);
       }}
     />
   ) : null;

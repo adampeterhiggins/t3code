@@ -122,10 +122,10 @@ export function usageLimitRecoveryBannerItem(
   const resetDescription =
     formattedTime !== null
       ? resumesUpcoming
-        ? resolve(msg("Resumes {time}", { time: formattedTime }))
+        ? resolve(msg`Resumes ${{ time: formattedTime }}`)
         : resetPassed
-          ? resolve(msg("Reset {time}", { time: formattedTime }))
-          : resolve(msg("Resets {time}", { time: formattedTime }))
+          ? resolve(msg`Reset ${{ time: formattedTime }}`)
+          : resolve(msg`Resets ${{ time: formattedTime }}`)
       : resolve(msg("Reset time unavailable; retry manually"));
   return {
     id: `usage-limit-recovery:${runId}`,
@@ -246,12 +246,12 @@ function RecoveryActions({
       {canSchedule && (!resetPassed || onResumeNow === null || scheduled) ? (
         <Button size="xs" variant="ghost" disabled={pending} onClick={() => toggle("resume")}>
           {pendingAction === "resume"
-            ? gt("Saving...")
+            ? gt`Saving...`
             : scheduled
-              ? gt("Cancel auto-resume")
+              ? gt`Cancel auto-resume`
               : resetPassed && !onResumeNow
-                ? gt("Resume now")
-                : gt("Resume at reset")}
+                ? gt`Resume now`
+                : gt`Resume at reset`}
         </Button>
       ) : null}
       {canSchedule ? (
@@ -262,10 +262,10 @@ function RecoveryActions({
           onClick={() => toggle("snooze")}
         >
           {pendingAction === "snooze"
-            ? gt("Saving...")
+            ? gt`Saving...`
             : snoozed
-              ? gt("Wake now")
-              : gt("Snooze until reset")}
+              ? gt`Wake now`
+              : gt`Snooze until reset`}
         </Button>
       ) : null}
       {continueElsewhere ? (

@@ -130,7 +130,7 @@ function loadingLinkDecorations(doc: ProseMirrorNode, urls: ReadonlySet<string>)
           dom.contentEditable = "false";
           const root = createRoot(dom);
           // A separate root outside GT's provider, so the label resolves here.
-          const label = m(msg("Attaching {noun}", { noun: composerObjectLinkNoun(link.kind) }));
+          const label = m(msg`Attaching ${{ noun: composerObjectLinkNoun(link.kind) }}`);
           root.render(<LoadingLinkChip link={link} label={label} />);
           chipRoots.set(dom, root);
           return dom;

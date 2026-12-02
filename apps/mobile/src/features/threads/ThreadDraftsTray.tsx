@@ -1,5 +1,5 @@
 import type { MessageDraft, MessageDraftSendMode } from "@t3tools/contracts";
-import { useGT, useMessages } from "gt-react-native";
+import { useGT, useMessages, part, plural as gtPlural } from "gt-react-native";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -27,16 +27,16 @@ export function ThreadDraftsTray(props: {
   if (props.drafts.length === 0) return null;
   const sendLabel =
     props.sendMode === "auto"
-      ? gt("Send", { $context: "verb, sends a draft" })
+      ? gt({ context: "verb, sends a draft" })`Send`
       : props.sendMode === "queue"
-        ? gt("Queue", { $context: "verb, queues a draft" })
-        : gt("Steer now");
+        ? gt({ context: "verb, queues a draft" })`Queue`
+        : gt`Steer now`;
   const sendDraftLabel = (title: string) =>
     props.sendMode === "auto"
-      ? gt("Send draft {title}", { title })
+      ? gt`Send draft ${{ title }}`
       : props.sendMode === "queue"
-        ? gt("Queue draft {title}", { title })
-        : gt("Steer now draft {title}", { title });
+        ? gt`Queue draft ${{ title }}`
+        : gt`Steer now draft ${{ title }}`;
   const act = (draft: MessageDraft, action: DraftRowAction) => {
     if (action === "open") props.onOpen(draft);
     else if (action === "send") props.onSend(draft, props.sendMode);
@@ -56,12 +56,12 @@ export function ThreadDraftsTray(props: {
           return (
             <Menu
               key={draft.id}
-              accessibilityLabel={gt("Actions for draft {title}", { title: row.title })}
+              accessibilityLabel={gt`Actions for draft ${{ title: row.title }}`}
               shouldOpenOnLongPress
               actions={[
                 {
                   id: "open",
-                  title: gt("Open", { $context: "verb, opens a draft" }),
+                  title: gt({ context: "verb, opens a draft" })`Open`,
                   image: Platform.OS === "ios" ? "pencil" : "edit",
                 },
                 {
@@ -73,12 +73,12 @@ export function ThreadDraftsTray(props: {
                   ? [
                       {
                         id: "steer",
-                        title: gt("Steer now"),
+                        title: gt`Steer now`,
                         image: Platform.OS === "ios" ? "arrow.turn.left.up" : "arrow_upward",
                       },
                     ]
                   : []),
-                { id: "delete", title: gt("Delete"), attributes: { destructive: true } },
+                { id: "delete", title: gt`Delete`, attributes: { destructive: true } },
               ]}
               onPressAction={({ nativeEvent }) => {
                 if (!props.disabled) act(draft, nativeEvent.event as DraftRowAction);
@@ -86,8 +86,8 @@ export function ThreadDraftsTray(props: {
             >
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={gt("Draft: {title}", { title: row.title })}
-                accessibilityHint={gt("Opens this draft in the composer")}
+                accessibilityLabel={gt`Draft: ${{ title: row.title }}`}
+                accessibilityHint={gt`Opens this draft in the composer`}
                 disabled={props.disabled}
                 onPress={() => act(draft, "open")}
                 className={
@@ -106,10 +106,7 @@ export function ThreadDraftsTray(props: {
                 </Text>
                 {row.attachmentCount > 0 ? (
                   <View
-                    accessibilityLabel={gt(
-                      "{count, plural, one {{count} attachment} other {{count} attachments}}",
-                      { count: row.attachmentCount },
-                    )}
+                    accessibilityLabel={gt`${gtPlural({ count: row.attachmentCount }, { one: part`${{ count: row.attachmentCount }} attachment`, other: part`${{ count: row.attachmentCount }} attachments` })}`}
                     className="flex-row items-center gap-0.5"
                   >
                     <SymbolView

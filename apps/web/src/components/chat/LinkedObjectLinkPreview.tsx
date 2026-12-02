@@ -328,7 +328,7 @@ export function LinkedObjectLinkPreview(props: {
             {record === null ? (
               <div
                 role="status"
-                aria-label={gt("Loading preview")}
+                aria-label={gt`Loading preview`}
                 className="flex flex-col gap-2 py-1"
               >
                 <Skeleton className="h-4 w-2/3" />

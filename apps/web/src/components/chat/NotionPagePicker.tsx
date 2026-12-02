@@ -124,11 +124,11 @@ function NotionPagePickerDialog({
     connection.error ??
     result.error ??
     (connection.data === null
-      ? gt("Reading Notion status…")
+      ? gt`Reading Notion status…`
       : result.isPending || settled !== query.trim()
-        ? gt("Searching Notion…")
+        ? gt`Searching Notion…`
         : pages.length === 0
-          ? gt("No pages found. Share pages with the Notion connection to see them here.")
+          ? gt`No pages found. Share pages with the Notion connection to see them here.`
           : null);
   if (!notionEnabled) return null;
   return (
@@ -139,23 +139,23 @@ function NotionPagePickerDialog({
       }}
     >
       <CommandDialogPopup
-        aria-label={mode === "link" ? gt("Link Notion page") : gt("Attach Notion page")}
+        aria-label={mode === "link" ? gt`Link Notion page` : gt`Attach Notion page`}
         className="overflow-hidden"
       >
         {connected || connection.data === null ? (
           <CommandPaletteContent
             inputProps={{
-              placeholder: gt("Search Notion pages or paste a page link"),
+              placeholder: gt`Search Notion pages or paste a page link`,
               startAddon: <NotionIcon />,
             }}
             footerActionLabel={
               mode === "link"
                 ? attaching
-                  ? gt("Linking…")
-                  : gt("Link page")
+                  ? gt`Linking…`
+                  : gt`Link page`
                 : attaching
-                  ? gt("Attaching…")
-                  : gt("Attach page")
+                  ? gt`Attaching…`
+                  : gt`Attach page`
             }
             mode="none"
             value={query}
@@ -199,8 +199,8 @@ function NotionPagePickerDialog({
           <div className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm">
             <p className="text-muted-foreground">
               {mode === "link"
-                ? gt("Connect Notion to link a page selected during sign-in.")
-                : gt("Connect Notion to attach pages selected during sign-in.")}
+                ? gt`Connect Notion to link a page selected during sign-in.`
+                : gt`Connect Notion to attach pages selected during sign-in.`}
             </p>
             <Button
               size="sm"

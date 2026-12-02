@@ -76,7 +76,7 @@ export function ThreadLinks(props: { threadRef: ScopedThreadRef; projectId: Proj
     addOptions.push({
       key: "linear",
       icon: <LinearIcon />,
-      label: gt("Linear issue…"),
+      label: gt`Linear issue…`,
       open: () => openLinearIssuePicker(threadRef, "link"),
     });
   }
@@ -84,7 +84,7 @@ export function ThreadLinks(props: { threadRef: ScopedThreadRef; projectId: Proj
     addOptions.push({
       key: "github",
       icon: <GitHubIcon />,
-      label: gt("GitHub issue…"),
+      label: gt`GitHub issue…`,
       open: () => openGitHubIssuePicker(threadRef, "link"),
     });
   }
@@ -92,7 +92,7 @@ export function ThreadLinks(props: { threadRef: ScopedThreadRef; projectId: Proj
     addOptions.push({
       key: "slack",
       icon: <SlackIcon />,
-      label: gt("Slack thread…"),
+      label: gt`Slack thread…`,
       open: () => openSlackMessagePicker(threadRef, "link"),
     });
   }
@@ -100,7 +100,7 @@ export function ThreadLinks(props: { threadRef: ScopedThreadRef; projectId: Proj
     addOptions.push({
       key: "discord",
       icon: <DiscordIcon />,
-      label: gt("Discord thread…"),
+      label: gt`Discord thread…`,
       open: () => openDiscordMessagePicker(threadRef, "link"),
     });
   }
@@ -108,7 +108,7 @@ export function ThreadLinks(props: { threadRef: ScopedThreadRef; projectId: Proj
     addOptions.push({
       key: "notion",
       icon: <NotionIcon />,
-      label: gt("Notion page…"),
+      label: gt`Notion page…`,
       open: () => openNotionPagePicker(threadRef, "link"),
     });
   }
@@ -116,7 +116,7 @@ export function ThreadLinks(props: { threadRef: ScopedThreadRef; projectId: Proj
     addOptions.push({
       key: "google",
       icon: <GoogleIcon />,
-      label: gt("Google page…"),
+      label: gt`Google page…`,
       open: () => openGoogleFilePicker(threadRef, "link"),
     });
   }
@@ -124,7 +124,7 @@ export function ThreadLinks(props: { threadRef: ScopedThreadRef; projectId: Proj
     addOptions.push({
       key: "granola",
       icon: <GranolaIcon />,
-      label: gt("Granola note…"),
+      label: gt`Granola note…`,
       open: () => openGranolaNotePicker(threadRef, "link"),
     });
   }
@@ -135,18 +135,13 @@ export function ThreadLinks(props: { threadRef: ScopedThreadRef; projectId: Proj
   return (
     <ThreadDetailsSection
       headingId="thread-details-links-heading"
-      title={gt("Links", { $context: "section heading, links attached to a thread" })}
+      title={gt({ context: "section heading, links attached to a thread" })`Links`}
       actions={
         addOptions.length > 0 ? (
           <Menu>
             <MenuTrigger
               render={
-                <Button
-                  type="button"
-                  size="icon-xs"
-                  variant="ghost"
-                  aria-label={gt("Add a link")}
-                />
+                <Button type="button" size="icon-xs" variant="ghost" aria-label={gt`Add a link`} />
               }
             >
               <PlusIcon />

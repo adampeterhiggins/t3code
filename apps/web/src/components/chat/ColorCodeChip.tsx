@@ -22,12 +22,12 @@ export function ColorCodeChip({ code }: { code: string }) {
   const gt = useGT();
   return (
     <HoverPopover
-      accessibleLabel={gt("Colour {code}", { code })}
+      accessibleLabel={gt`Colour ${{ code }}`}
       trigger={
         <ContextChip
           kind="color"
           render={<button type="button" />}
-          aria-label={gt("Colour {code}. Show swatch", { code })}
+          aria-label={gt`Colour ${{ code }}. Show swatch`}
           data-markdown-copy={code}
           style={{ "--context-chip-accent": code } as CSSProperties}
         >
@@ -74,7 +74,7 @@ export function ColorCodePreview({ code }: { code: string }) {
           <div key={label} className="contents">
             <dt className="text-muted-foreground">{label}</dt>
             <dd className="font-mono">{value}</dd>
-            <MessageCopyButton text={value} label={gt("Copy {label}", { label })} variant="ghost" />
+            <MessageCopyButton text={value} label={gt`Copy ${{ label }}`} variant="ghost" />
           </div>
         ))}
       </dl>

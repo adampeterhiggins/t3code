@@ -14,7 +14,7 @@ import type {
 } from "@t3tools/contracts";
 import { createModelSelection } from "@t3tools/shared/model";
 import * as Option from "effect/Option";
-import { T, useGT } from "gt-react";
+import { T, useGT, part, plural as gtPlural } from "gt-react";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -174,8 +174,8 @@ function TabCountToggle({
       type="button"
       aria-label={
         open
-          ? gt("Hide tabs")
-          : gt("{count, plural, =1 {Show tab} other {Show {count} tabs}}", { count })
+          ? gt`Hide tabs`
+          : gt`${gtPlural({ count }, { "=1": "Show tab", other: part`Show ${{ count }} tabs` })}`
       }
       aria-expanded={open}
       onPointerDown={(event) => event.preventDefault()}
@@ -279,7 +279,7 @@ export function CitationDestinationPicker({
       name: resolved ? getTriggerDisplayModelName(resolved, entry?.driverKind) : selection.model,
     };
   };
-  const projectTitle = newThreadProject?.title ?? gt("Unknown project");
+  const projectTitle = newThreadProject?.title ?? gt`Unknown project`;
 
   const groups = open
     ? groupCitationDestinations({ threads, memberships, environmentId, currentThreadId })
@@ -419,7 +419,7 @@ export function CitationDestinationPicker({
             />
           ) : null}
           <span className="shrink-0 text-xs tabular-nums text-secondary-label">
-            {group.current ? gt("This thread") : threadTimeLabel(newest)}
+            {group.current ? gt`This thread` : threadTimeLabel(newest)}
           </span>
           {only && !groupOpen && isPicked(only) ? <SelectedMark /> : null}
         </CommandItem>
@@ -493,27 +493,19 @@ export function CitationDestinationPicker({
       <>
         <MessageSquareIcon aria-hidden="true" />
         <span className="truncate">
-          {destination.kind === "here"
-            ? gt("This thread")
-            : destination.title || gt("Untitled thread")}
+          {destination.kind === "here" ? gt`This thread` : destination.title || gt`Untitled thread`}
         </span>
       </>
     );
   };
   const label =
     destination.kind === "here"
-      ? gt("This thread")
+      ? gt`This thread`
       : destination.kind === "new-thread"
-        ? gt("New thread in {project} with {model}", {
-            project: projectTitle,
-            model: newThreadModel.name,
-          })
+        ? gt`New thread in ${{ project: projectTitle }} with ${{ model: newThreadModel.name }}`
         : destination.kind === "new-tab"
-          ? gt("New tab in {thread} with {model}", {
-              thread: destination.title,
-              model: modelLabel(destination.modelSelection).name,
-            })
-          : destination.title || gt("Untitled thread");
+          ? gt`New tab in ${{ thread: destination.title }} with ${{ model: modelLabel(destination.modelSelection).name }}`
+          : destination.title || gt`Untitled thread`;
 
   return (
     <Popover
@@ -524,7 +516,7 @@ export function CitationDestinationPicker({
       }}
     >
       <PopoverTrigger
-        aria-label={gt("Send citation to: {destination}", { destination: label })}
+        aria-label={gt`Send citation to: ${{ destination: label }}`}
         render={<Button variant="ghost" size="xs" className="min-w-0 max-w-72" />}
       >
         {triggerBody()}
@@ -537,7 +529,7 @@ export function CitationDestinationPicker({
           align="start"
           width="lg"
           padding="none"
-          aria-label={gt("Choose where the citation goes")}
+          aria-label={gt`Choose where the citation goes`}
           finalFocus={() => {
             if (!returnFocusToPanel.current) return true;
             returnFocusToPanel.current = false;
@@ -551,9 +543,9 @@ export function CitationDestinationPicker({
                 mode="none"
                 value={query}
                 onValueChange={setQuery}
-                aria-label={gt("Choose where the citation goes")}
+                aria-label={gt`Choose where the citation goes`}
               >
-                <CommandInput placeholder={gt("Search threads and tabs...")} />
+                <CommandInput placeholder={gt`Search threads and tabs...`} />
                 <CommandList className="flex max-h-96 flex-col">
                   <div className="min-h-0 overflow-y-auto">
                     {search.length > 0 ? (
@@ -626,9 +618,9 @@ export function CitationDestinationPicker({
                 mode="none"
                 value={query}
                 onValueChange={setQuery}
-                aria-label={gt("Choose the new thread's project")}
+                aria-label={gt`Choose the new thread's project`}
               >
-                <CommandInput placeholder={gt("Search projects...")} />
+                <CommandInput placeholder={gt`Search projects...`} />
                 <CommandList className="max-h-72 overflow-y-auto">
                   <CommandItem value="back" onClick={() => showPage("destinations")}>
                     <ChevronLeftIcon aria-hidden className="size-4 shrink-0" />

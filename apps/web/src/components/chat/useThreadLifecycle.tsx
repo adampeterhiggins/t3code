@@ -60,6 +60,7 @@ import {
 import { useAcknowledgeThreadWoke, useThreadActions } from "../../hooks/useThreadActions";
 import { settleAndAdvance } from "../../settleAndAdvance";
 import { type ChatShortcutCommands } from "./useChatShortcuts";
+import { TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR } from "./composerFocusRedirect";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import {
   scopedThreadKey,
@@ -766,7 +767,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         title,
         timeout: 5000,
         actionProps: {
-          children: m(msg("Open", { $context: "verb, opens the thread" })),
+          children: m(msg({ context: "verb, opens the thread" })`Open`),
           onClick: () => {
             void navigate({
               to: "/$environmentId/$threadId",
@@ -949,7 +950,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
             {
               kind: "thread",
               threadId: tab.threadId,
-              title: m(msg("a new tab in {title}", { title: destination.title })),
+              title: m(msg`a new tab in ${{ title: destination.title }}`),
             },
             action,
             text,
@@ -981,7 +982,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         appendCitationToPrompt(store.getComposerDraft(targetRef)?.prompt ?? "", text),
       );
       announceCitationDelivered(
-        m(msg("Added to the composer in {title}", { title: targetTitle })),
+        m(msg`Added to the composer in ${{ title: targetTitle }}`),
         targetRef,
       );
       return true;
@@ -996,10 +997,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       });
       if (saved === null) return false;
       prepared.drop(true);
-      announceCitationDelivered(
-        m(msg("Saved as a draft in {title}", { title: targetTitle })),
-        targetRef,
-      );
+      announceCitationDelivered(m(msg`Saved as a draft in ${{ title: targetTitle }}`), targetRef);
       return true;
     }
     const target = readThreadShell(targetRef);
@@ -1027,7 +1025,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: m(msg("Could not send to {target}", { target: targetTitle })),
+            title: m(msg`Could not send to ${{ target: targetTitle }}`),
             description: thrownErrorMessage(error, m) ?? undefined,
           }),
         );
@@ -1037,8 +1035,8 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     prepared.drop(true);
     announceCitationDelivered(
       dispatchMode === "queue"
-        ? m(msg("Queued in {title}", { title: targetTitle }))
-        : m(msg("Sent to {title}", { title: targetTitle })),
+        ? m(msg`Queued in ${{ title: targetTitle }}`)
+        : m(msg`Sent to ${{ title: targetTitle }}`),
       targetRef,
     );
     return true;
@@ -1107,11 +1105,11 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         icon={<AlarmClockIcon />}
         label={
           snoozeWake
-            ? gt("Snoozed, {remaining} left", { remaining: snoozeWake })
-            : gt("Snoozed", { $context: "thread status" })
+            ? gt`Snoozed, ${{ remaining: snoozeWake }} left`
+            : gt({ context: "thread status" })`Snoozed`
         }
         clockMinute={nowMinute}
-        actionLabel={isUnsnoozing ? gt("Waking...") : gt("Wake now")}
+        actionLabel={isUnsnoozing ? gt`Waking...` : gt`Wake now`}
         actionDisabled={!canTriageThread || isUnsnoozing}
         onAction={() => void handleUnsnoozeActiveThreadStable()}
       />
@@ -1121,19 +1119,19 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       icon={<CheckCircle2Icon />}
       label={
         settledAt
-          ? gt("Settled {time}", { time: formatRelativeTimeLabel(settledAt, undefined, messages) })
-          : gt("Settled", { $context: "thread status" })
+          ? gt`Settled ${{ time: formatRelativeTimeLabel(settledAt, undefined, messages) }}`
+          : gt({ context: "thread status" })`Settled`
       }
       clockMinute={nowMinute}
-      actionLabel={isUnsettling ? gt("Un-settling...") : gt("Un-settle")}
+      actionLabel={isUnsettling ? gt`Un-settling...` : gt`Un-settle`}
       actionDisabled={!canTriageThread || isUnsettling}
       onAction={() => void handleUnsettleActiveThreadStable()}
     />
   ) : activeThreadWokeVisible ? (
     <ThreadStatusLine
       icon={<AlarmClockIcon />}
-      label={gt("Woke from snooze")}
-      actionLabel={gt("Dismiss")}
+      label={gt`Woke from snooze`}
+      actionLabel={gt`Dismiss`}
       onAction={acknowledgeActiveThreadWokeStable}
     />
   ) : null;
@@ -1151,6 +1149,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     };
   const shortcuts = {
     "thread.settle": ({ event }) => {
+      if (document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null) return false;
       if (!threadTriagePermitted(environmentId)) return false;
       // A held key would toggle back on every repeat; act on the first press only.
       if (event.repeat || !activeThreadShell || !activeThreadRef || !serverConfigLoaded) return;
@@ -1164,6 +1163,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       );
     },
     "thread.pin": ({ event }) => {
+      if (document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null) return false;
       // An open project list pins its highlighted project with this key instead.
       if (
         event.target instanceof Element &&
@@ -1182,6 +1182,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       );
     },
     "thread.regenerateTitle": ({ event }) => {
+      if (document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null) return false;
       if (!readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) return false;
       if (event.repeat || !activeThreadShell || !activeThreadRef || !serverConfigLoaded) return;
       if (activeThreadShell.titleRegeneration != null) return;

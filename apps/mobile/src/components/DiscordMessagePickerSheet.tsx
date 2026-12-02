@@ -112,7 +112,7 @@ function DiscordMessagePickerSheet(
   const phase = connection.data?.phase;
   return (
     <PickerSheet
-      title={props.mode === "link" ? gt("Link Discord thread") : gt("Discord message")}
+      title={props.mode === "link" ? gt`Link Discord thread` : gt`Discord message`}
       onClose={props.onClose}
     >
       {phase === "connected" ? (
@@ -124,9 +124,7 @@ function DiscordMessagePickerSheet(
           ) : (
             <Text className="text-center text-foreground-muted">
               {connection.error ??
-                gt(
-                  "Discord is not connected on this environment. Connect it from Settings > Integrations on desktop or web.",
-                )}
+                gt`Discord is not connected on this environment. Connect it from Settings > Integrations on desktop or web.`}
             </Text>
           )}
         </View>
@@ -225,12 +223,12 @@ function DiscordMessageSearch(
     <View className="flex-1">
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search Discord messages")}
+          accessibilityLabel={gt`Search Discord messages`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          placeholder={gt("Search Discord")}
+          placeholder={gt`Search Discord`}
           returnKeyType="search"
           value={query}
           onChangeText={setQuery}
@@ -308,7 +306,7 @@ function DiscordMessageResults(props: {
                 error ? "text-center text-danger-foreground" : "text-center text-foreground-muted"
               }
             >
-              {error ?? gt("No matching messages.")}
+              {error ?? gt`No matching messages.`}
             </Text>
           )}
         </View>
@@ -316,11 +314,7 @@ function DiscordMessageResults(props: {
       renderItem={({ item }) => (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={gt("{author} in {channel}: {text}", {
-            author: item.authorName,
-            channel: item.channelLabel,
-            text: item.text,
-          })}
+          accessibilityLabel={gt`${{ author: item.authorName }} in ${{ channel: item.channelLabel }}: ${{ text: item.text }}`}
           disabled={props.attaching !== null}
           onPress={() => props.onPick(item)}
           className="flex-row items-center gap-3 px-4 py-3 active:bg-subtle disabled:opacity-60"

@@ -104,7 +104,7 @@ function ThreadGroupEditor(props: {
   const save = () => {
     const trimmed = name.trim();
     if (trimmed.length === 0) {
-      setError(gt("Group name cannot be empty."));
+      setError(gt`Group name cannot be empty.`);
       return;
     }
     props.onFinish({ name: trimmed, style });
@@ -123,20 +123,20 @@ function ThreadGroupEditor(props: {
         >
           <View className="flex-row items-center gap-3">
             <ThreadGroupIcon
-              name={name.trim() || gt("Group", { $context: "default thread group name" })}
+              name={name.trim() || gt({ context: "default thread group name" })`Group`}
               style={style}
               size={22}
               fallbackTintClassName="accent-icon-muted"
             />
             <AppText accessibilityRole="header" className="text-xl font-t3-semibold">
-              {props.initial === null ? gt("New group") : gt("Edit group")}
+              {props.initial === null ? gt`New group` : gt`Edit group`}
             </AppText>
           </View>
           <TextInput
-            accessibilityLabel={gt("Group name")}
+            accessibilityLabel={gt`Group name`}
             autoFocus={props.initial === null}
             className="min-h-12 rounded-xl bg-subtle px-3 text-base text-foreground"
-            placeholder={gt("Group name")}
+            placeholder={gt`Group name`}
             returnKeyType="done"
             value={name}
             onChangeText={(value) => {
@@ -151,7 +151,7 @@ function ThreadGroupEditor(props: {
             </AppText>
             <View className="flex-row flex-wrap gap-2">
               <IconChoice
-                label={gt("No icon")}
+                label={gt`No icon`}
                 selected={style.icon == null}
                 onPress={() => {
                   const { icon: _icon, ...rest } = style;
@@ -168,7 +168,7 @@ function ThreadGroupEditor(props: {
               {/* A Lucide or monogram icon set on web stays selectable as-is. */}
               {initialIcon !== null && initialIcon.kind !== "emoji" ? (
                 <IconChoice
-                  label={gt("Current icon")}
+                  label={gt`Current icon`}
                   selected={style.icon === initialIcon}
                   onPress={() => setStyle({ ...style, icon: initialIcon })}
                 >
@@ -201,7 +201,7 @@ function ThreadGroupEditor(props: {
             <View className="flex-row flex-wrap gap-2">
               <Pressable
                 accessibilityRole="radio"
-                accessibilityLabel={gt("No accent")}
+                accessibilityLabel={gt`No accent`}
                 accessibilityState={{ checked: style.accent === undefined }}
                 className={cn(
                   "size-8 items-center justify-center rounded-full border border-border",
@@ -232,7 +232,7 @@ function ThreadGroupEditor(props: {
               <T>Also show its threads in Threads, Snoozed and Settled</T>
             </AppText>
             <ThemedSwitch
-              accessibilityLabel={gt("Also show its threads in Threads, Snoozed and Settled")}
+              accessibilityLabel={gt`Also show its threads in Threads, Snoozed and Settled`}
               value={style.showInThreads === true}
               onValueChange={(checked) => {
                 const { showInThreads: _showInThreads, ...rest } = style;
@@ -245,7 +245,7 @@ function ThreadGroupEditor(props: {
               <T>Show settled threads</T>
             </AppText>
             <ThemedSwitch
-              accessibilityLabel={gt("Show settled threads")}
+              accessibilityLabel={gt`Show settled threads`}
               value={style.showSettled !== false}
               onValueChange={(checked) => {
                 const { showSettled: _showSettled, ...rest } = style;
@@ -262,7 +262,7 @@ function ThreadGroupEditor(props: {
             {props.initial !== null ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityHint={gt("Removes the group and moves its threads out of it.")}
+                accessibilityHint={gt`Removes the group and moves its threads out of it.`}
                 className="mr-auto min-h-12 justify-center"
                 onPress={() => props.onFinish("delete")}
               >
@@ -287,8 +287,8 @@ function ThreadGroupEditor(props: {
             >
               <AppText>
                 {props.initial === null
-                  ? gt("Create", { $context: "verb, creates a group" })
-                  : gt("Save", { $context: "verb" })}
+                  ? gt({ context: "verb, creates a group" })`Create`
+                  : gt({ context: "verb" })`Save`}
               </AppText>
             </Pressable>
           </View>

@@ -65,7 +65,7 @@ export function LinearThreadLinkRow(props: { threadRef: ScopedThreadRef; link: L
       linkUrl={link.url}
       icon={<LinearIcon className="size-4 shrink-0" />}
       label={`${identifier} ${title}`}
-      accessibleLabel={gt("Linked Linear issue {identifier}: {title}", { identifier, title })}
+      accessibleLabel={gt`Linked Linear issue ${{ identifier }}: ${{ title }}`}
       threadRef={threadRef}
       url={url}
       trailing={

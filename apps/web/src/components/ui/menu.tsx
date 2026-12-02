@@ -114,7 +114,12 @@ function MenuSearchInput({
           unstyled
           onKeyDown={(event) => {
             // Menu typeahead would otherwise take the letters; arrows still reach the items.
-            if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Escape") {
+            const { key, shiftKey, ctrlKey, altKey, metaKey } = event;
+            const emptyHorizontal =
+              (key === "ArrowLeft" || key === "ArrowRight") &&
+              !(shiftKey || ctrlKey || altKey || metaKey) &&
+              event.currentTarget.value === "";
+            if (!emptyHorizontal && key !== "ArrowDown" && key !== "ArrowUp" && key !== "Escape") {
               event.stopPropagation();
             }
             onKeyDown?.(event);
@@ -169,7 +174,7 @@ function MenuLoadingItem({ children }: { children?: React.ReactNode }) {
   return (
     <MenuItem disabled>
       <Spinner size="sm" tone="muted" aria-hidden role={undefined} aria-label={undefined} />
-      <span role="status">{children === undefined ? gt("Loading…") : children}</span>
+      <span role="status">{children === undefined ? gt`Loading…` : children}</span>
     </MenuItem>
   );
 }
@@ -432,7 +437,7 @@ function MenuSearch<T>({
   const gt = useGT();
   const [value, setValue] = useState("");
   if (items.length <= MENU_SEARCH_THRESHOLD) return children(items, "");
-  const placeholder = placeholderProp ?? gt("Search…");
+  const placeholder = placeholderProp ?? gt`Search…`;
   const query = normalizeMenuSearch(value);
   const matches =
     query.length === 0
@@ -448,7 +453,7 @@ function MenuSearch<T>({
         onChange={(event) => setValue(event.currentTarget.value)}
       />
       {matches.length === 0 ? (
-        <MenuItem disabled>{gt("No matches")}</MenuItem>
+        <MenuItem disabled>{gt`No matches`}</MenuItem>
       ) : (
         children(matches, query)
       )}

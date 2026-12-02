@@ -33,7 +33,7 @@ import {
   SearchIcon,
   Trash2Icon,
 } from "lucide-react";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, part, plural as gtPlural, type Msg } from "gt-react";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { connectionAtomRuntime } from "../../connection/runtime";
@@ -111,56 +111,56 @@ const MEASURE_CONCURRENCY = 4;
 const DATE_FORMATS_STORAGE_KEY = "t3.settings.worktreeInventory.dateFormats";
 
 const STATE_OPTIONS = [
-  { value: "all", label: msg("All", { $context: "worktree filter" }), Icon: LayersIcon },
+  { value: "all", label: msg({ context: "worktree filter" })`All`, Icon: LayersIcon },
   {
     value: "active",
-    label: msg("Active", { $context: "worktree thread state" }),
+    label: msg({ context: "worktree thread state" })`Active`,
     Icon: CircleDotIcon,
   },
   {
     value: "settled",
-    label: msg("Settled", { $context: "worktree thread state" }),
+    label: msg({ context: "worktree thread state" })`Settled`,
     Icon: CircleCheckIcon,
   },
   {
     value: "archived",
-    label: msg("Archived", { $context: "worktree thread state" }),
+    label: msg({ context: "worktree thread state" })`Archived`,
     Icon: ArchiveIcon,
   },
   { value: "none", label: msg("No thread"), Icon: CircleDashedIcon },
 ] as const satisfies ReadonlyArray<PullRequestFilterOption<WorktreeFilters["state"]>>;
 
 const CHECKOUT_OPTIONS = [
-  { value: "all", label: msg("All", { $context: "worktree filter" }), Icon: LayersIcon },
+  { value: "all", label: msg({ context: "worktree filter" })`All`, Icon: LayersIcon },
   {
     value: "clean",
-    label: msg("Clean", { $context: "git checkout with no local changes" }),
+    label: msg({ context: "git checkout with no local changes" })`Clean`,
     Icon: CircleCheckIcon,
   },
   { value: "dirty", label: msg("Local changes"), Icon: PenLineIcon },
   {
     value: "running",
-    label: msg("Running", { $context: "worktree has running work" }),
+    label: msg({ context: "worktree has running work" })`Running`,
     Icon: LoaderIcon,
   },
   { value: "unknown", label: msg("Unreadable"), Icon: EyeOffIcon },
 ] as const satisfies ReadonlyArray<PullRequestFilterOption<WorktreeFilters["checkout"]>>;
 
 const PULL_REQUEST_OPTIONS = [
-  { value: "all", label: msg("All", { $context: "worktree filter" }), Icon: LayersIcon },
+  { value: "all", label: msg({ context: "worktree filter" })`All`, Icon: LayersIcon },
   {
     value: "open",
-    label: msg("Open", { $context: "pull request state" }),
+    label: msg({ context: "pull request state" })`Open`,
     Icon: PullRequestGlyph.pullRequest,
   },
   {
     value: "merged",
-    label: msg("Merged", { $context: "pull request state" }),
+    label: msg({ context: "pull request state" })`Merged`,
     Icon: PullRequestGlyph.merged,
   },
   {
     value: "closed",
-    label: msg("Closed", { $context: "pull request state" }),
+    label: msg({ context: "pull request state" })`Closed`,
     Icon: PullRequestGlyph.closed,
   },
   { value: "unsynced", label: msg("Not synced"), Icon: PullRequestGlyph.pullRequest },
@@ -174,9 +174,9 @@ const STATE_DOT: Record<ManagedWorktree["state"], string> = {
   none: "border border-muted-foreground/60",
 };
 
-const DATE_FORMAT_LABELS: Record<WorktreeDateFormat, string> = {
-  relative: msg("Relative", { $context: "date format, such as 5m ago" }),
-  date: msg("Date", { $context: "date format" }),
+const DATE_FORMAT_LABELS: Record<WorktreeDateFormat, string | Msg> = {
+  relative: msg({ context: "date format, such as 5m ago" })`Relative`,
+  date: msg({ context: "date format" })`Date`,
   datetime: msg("Date and time"),
 };
 const DATE_COLUMN_WIDTH: Record<WorktreeDateFormat, string> = {
@@ -227,10 +227,7 @@ function PullRequestCell({ pullRequest }: { pullRequest: ManagedWorktree["pullRe
       href={pullRequest.url}
       target="_blank"
       rel="noreferrer"
-      aria-label={gt("Pull request {number}, {state}", {
-        number: pullRequest.number,
-        state: presentation ? messages(presentation.label).toLowerCase() : gt("state not synced"),
-      })}
+      aria-label={gt`Pull request ${{ number: pullRequest.number }}, ${{ state: presentation ? messages(presentation.label).toLowerCase() : gt`state not synced` }}`}
       className="inline-flex items-center gap-1 tabular-nums hover:underline"
     >
       <Icon
@@ -298,7 +295,7 @@ function DateFormatMenu({
   return (
     <Menu>
       <MenuTrigger
-        aria-label={column === "created" ? gt("Created format") : gt("Updated format")}
+        aria-label={column === "created" ? gt`Created format` : gt`Updated format`}
         render={<Button size="icon-micro" variant="ghost-muted" />}
       >
         <ChevronDownIcon />
@@ -337,7 +334,7 @@ function WorktreeFiltersMenu({
   const gt = useGT();
   const messages = useMessages();
   const projectOptions: ReadonlyArray<PullRequestFilterOption<string>> = [
-    { value: "all", label: gt("All projects"), Icon: LayersIcon },
+    { value: "all", label: gt`All projects`, Icon: LayersIcon },
     ...[...new Set(worktrees.map((entry) => entry.repositoryName))]
       .toSorted((left, right) => left.localeCompare(right))
       .map((name) => ({ value: name, label: name, Icon: FolderIcon })),
@@ -358,21 +355,21 @@ function WorktreeFiltersMenu({
       </MenuTrigger>
       <MenuPopup align="end" side="bottom">
         <PullRequestFilterRadioSubmenu
-          label={gt("State", { $context: "worktree thread state" })}
+          label={gt({ context: "worktree thread state" })`State`}
           value={filters.state}
           options={resolveFilterOptions(STATE_OPTIONS, messages)}
           counts={countWorktreeFacet(worktrees, "state")}
           onChange={(state) => onFilters({ ...filters, state })}
         />
         <PullRequestFilterRadioSubmenu
-          label={gt("Checkout", { $context: "noun, a git working copy" })}
+          label={gt({ context: "noun, a git working copy" })`Checkout`}
           value={filters.checkout}
           options={resolveFilterOptions(CHECKOUT_OPTIONS, messages)}
           counts={countWorktreeFacet(worktrees, "checkout")}
           onChange={(checkout) => onFilters({ ...filters, checkout })}
         />
         <PullRequestFilterRadioSubmenu
-          label={gt("Pull request")}
+          label={gt`Pull request`}
           value={filters.pullRequest}
           options={resolveFilterOptions(PULL_REQUEST_OPTIONS, messages)}
           counts={countWorktreeFacet(worktrees, "pullRequest")}
@@ -380,7 +377,7 @@ function WorktreeFiltersMenu({
         />
         <MenuSeparator />
         <PullRequestFilterRadioSubmenu
-          label={gt("Project")}
+          label={gt`Project`}
           value={filters.project}
           options={projectOptions}
           counts={countWorktreeFacet(worktrees, "project")}
@@ -400,8 +397,8 @@ function AppliedWorktreeFilters({
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const pill = <Key extends keyof WorktreeFilters>(
-    key: Key,
+  const pill = (
+    key: keyof WorktreeFilters,
     options: ReadonlyArray<PullRequestFilterOption<string>>,
     prefix?: string,
   ) => {
@@ -412,13 +409,12 @@ function AppliedWorktreeFilters({
       label: value,
       Icon: FolderIcon,
     };
+    const label = messages(option.label);
     return (
       <FilterPill
         key={key}
         icon={<PullRequestFilterOptionIcon option={option} />}
-        label={
-          prefix ? gt("{label}: {value}", { label: prefix, value: option.label }) : option.label
-        }
+        label={prefix ? gt`${{ label: prefix }}: ${{ value: label }}` : label}
         onRemove={() => onFilters({ ...filters, [key]: "all" })}
       />
     );
@@ -428,9 +424,9 @@ function AppliedWorktreeFilters({
     pill(
       "checkout",
       resolveFilterOptions(CHECKOUT_OPTIONS, messages),
-      gt("Checkout", { $context: "noun, a git working copy" }),
+      gt({ context: "noun, a git working copy" })`Checkout`,
     ),
-    pill("pullRequest", resolveFilterOptions(PULL_REQUEST_OPTIONS, messages), gt("Pull request")),
+    pill("pullRequest", resolveFilterOptions(PULL_REQUEST_OPTIONS, messages), gt`Pull request`),
     pill("project", []),
   ].filter((entry) => entry !== null);
   if (pills.length === 0) return null;
@@ -442,34 +438,34 @@ const SORT_OPTIONS = [
   { value: "updated:asc", label: msg("Least recently updated"), Icon: HistoryIcon },
   {
     value: "created:desc",
-    label: msg("Newest", { $context: "sort order" }),
+    label: msg({ context: "sort order" })`Newest`,
     Icon: CalendarArrowDownIcon,
   },
   {
     value: "created:asc",
-    label: msg("Oldest", { $context: "sort order" }),
+    label: msg({ context: "sort order" })`Oldest`,
     Icon: CalendarArrowUpIcon,
   },
-  { value: "size:desc", label: msg("Largest", { $context: "sort order" }), Icon: Maximize2Icon },
-  { value: "size:asc", label: msg("Smallest", { $context: "sort order" }), Icon: Minimize2Icon },
+  { value: "size:desc", label: msg({ context: "sort order" })`Largest`, Icon: Maximize2Icon },
+  { value: "size:asc", label: msg({ context: "sort order" })`Smallest`, Icon: Minimize2Icon },
   {
     value: "project:asc",
-    label: msg("Project", { $context: "sort by project" }),
+    label: msg({ context: "sort by project" })`Project`,
     Icon: FolderIcon,
   },
   {
     value: "worktree:asc",
-    label: msg("Branch", { $context: "sort by branch" }),
+    label: msg({ context: "sort by branch" })`Branch`,
     Icon: GitBranchIcon,
   },
   {
     value: "state:desc",
-    label: msg("State", { $context: "sort by worktree thread state" }),
+    label: msg({ context: "sort by worktree thread state" })`State`,
     Icon: CircleDotIcon,
   },
   {
     value: "checkout:desc",
-    label: msg("Checkout", { $context: "sort by git checkout status" }),
+    label: msg({ context: "sort by git checkout status" })`Checkout`,
     Icon: CircleCheckIcon,
   },
 ] as const satisfies ReadonlyArray<
@@ -538,7 +534,7 @@ function SizeControl({
     <Button
       size="micro"
       variant="ghost-muted"
-      aria-label={bytes === null ? gt("Size unavailable. Measure again") : undefined}
+      aria-label={bytes === null ? gt`Size unavailable. Measure again` : undefined}
       onClick={onMeasure}
     >
       {bytes === null ? <T>Retry</T> : <T context="verb, measures disk usage">Measure</T>}
@@ -554,13 +550,11 @@ function removalNotice(
   const refused = results.filter((entry) => entry.outcome !== "removed");
   const reasons = [...new Set(refused.map((entry) => entry.outcome.replaceAll("_", " ")))];
   const removedText = resolve(
-    msg("{count, plural, one {Removed {count} worktree.} other {Removed {count} worktrees.}}", {
-      count: removed,
-    }),
+    msg`${gtPlural({ count: removed }, { one: part`Removed ${{ count: removed }} worktree.`, other: part`Removed ${{ count: removed }} worktrees.` })}`,
   );
   if (refused.length === 0) return removedText;
   const keptText = resolve(
-    msg("Kept {count}: {reasons}.", { count: refused.length, reasons: reasons.join(", ") }),
+    msg`Kept ${{ count: refused.length }}: ${{ reasons: reasons.join(", ") }}.`,
   );
   return `${removedText} ${keptText}`;
 }
@@ -665,10 +659,7 @@ function WorktreesOnEnvironment({
 
   const prune = async (paths: readonly string[]) => {
     const message = m(
-      msg(
-        "Remove {count, plural, one {{count} worktree} other {{count} worktrees}} from {name}? Branches and thread history are kept. Clean checkouts can be recreated when threads resume. Running work and local changes are always protected.",
-        { count: paths.length, name },
-      ),
+      msg`Remove ${gtPlural({ count: paths.length }, { one: part`${{ count: paths.length }} worktree`, other: part`${{ count: paths.length }} worktrees` })} from ${{ name }}? Branches and thread history are kept. Clean checkouts can be recreated when threads resume. Running work and local changes are always protected.`,
     );
     const confirmed = await (requestConfirmDialog(message, { variant: "destructive" }) ??
       Promise.resolve(window.confirm(message)));
@@ -720,22 +711,10 @@ function WorktreesOnEnvironment({
           <h3 className="mr-auto text-sm font-medium">{name}</h3>
           <span className="text-xs text-muted-foreground tabular-nums">
             {measured.length === 0
-              ? gt("{count, plural, one {{count} worktree} other {{count} worktrees}}", {
-                  count: worktrees.length,
-                })
+              ? gt`${gtPlural({ count: worktrees.length }, { one: part`${{ count: worktrees.length }} worktree`, other: part`${{ count: worktrees.length }} worktrees` })}`
               : measured.length < worktrees.length
-                ? gt(
-                    "{count, plural, one {{count} worktree} other {{count} worktrees}} · {size} across {measured} measured",
-                    {
-                      count: worktrees.length,
-                      size: formatBytes(measuredBytes),
-                      measured: measured.length,
-                    },
-                  )
-                : gt("{count, plural, one {{count} worktree} other {{count} worktrees}} · {size}", {
-                    count: worktrees.length,
-                    size: formatBytes(measuredBytes),
-                  })}
+                ? gt`${gtPlural({ count: worktrees.length }, { one: part`${{ count: worktrees.length }} worktree`, other: part`${{ count: worktrees.length }} worktrees` })} · ${{ size: formatBytes(measuredBytes) }} across ${{ measured: measured.length }} measured`
+                : gt`${gtPlural({ count: worktrees.length }, { one: part`${{ count: worktrees.length }} worktree`, other: part`${{ count: worktrees.length }} worktrees` })} · ${{ size: formatBytes(measuredBytes) }}`}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -747,15 +726,15 @@ function WorktreesOnEnvironment({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
-              placeholder={gt("Search branches, paths, threads")}
-              aria-label={gt("Search worktrees")}
+              placeholder={gt`Search branches, paths, threads`}
+              aria-label={gt`Search worktrees`}
             />
           </InputGroup>
           {narrow ? (
             <PullRequestCompactFilterMenu
-              label={gt("Sort worktrees")}
+              label={gt`Sort worktrees`}
               triggerIcon={<ArrowDownUpIcon aria-hidden className="size-4" />}
-              triggerLabel={gt("Sort", { $context: "verb, sort a list" })}
+              triggerLabel={gt({ context: "verb, sort a list" })`Sort`}
               outlined
               value={`${sort.column}:${sort.direction}`}
               options={resolveFilterOptions(SORT_OPTIONS, messages)}
@@ -786,7 +765,7 @@ function WorktreesOnEnvironment({
           <Button
             size="icon"
             variant="outline"
-            aria-label={gt("Refresh worktrees")}
+            aria-label={gt`Refresh worktrees`}
             disabled={busy}
             onClick={() => void refresh()}
           >
@@ -803,11 +782,8 @@ function WorktreesOnEnvironment({
           <div className="flex items-center gap-2 rounded-lg bg-secondary px-2.5 py-1.5 text-xs">
             <span className="mr-auto font-medium">
               {selectedBytes > 0
-                ? gt("{count} selected · frees {size}", {
-                    count: selectedVisible.length,
-                    size: formatBytes(selectedBytes),
-                  })
-                : gt("{count} selected", { count: selectedVisible.length })}
+                ? gt`${{ count: selectedVisible.length }} selected · frees ${{ size: formatBytes(selectedBytes) }}`
+                : gt`${{ count: selectedVisible.length }} selected`}
             </span>
             <Button size="xs" variant="ghost" onClick={() => setSelected(new Set())}>
               <T context="verb, clears the selection">Clear</T>
@@ -859,7 +835,7 @@ function WorktreesOnEnvironment({
                 >
                   <Checkbox
                     className="mt-0.5"
-                    aria-label={gt("Select {name}", { name: entry.branch ?? entry.path })}
+                    aria-label={gt`Select ${{ name: entry.branch ?? entry.path }}`}
                     checked={safe && selected.has(entry.path)}
                     disabled={busy || !canRemove || !safe}
                     onCheckedChange={(checked) => toggleOne(entry.path, checked)}
@@ -903,7 +879,7 @@ function WorktreesOnEnvironment({
                       <Button
                         size="icon-xs"
                         variant="ghost-destructive"
-                        aria-label={gt("Remove {name}", { name: entry.branch ?? entry.path })}
+                        aria-label={gt`Remove ${{ name: entry.branch ?? entry.path }}`}
                         disabled={busy}
                         onClick={() => void prune([entry.path])}
                       >
@@ -935,7 +911,7 @@ function WorktreesOnEnvironment({
               <TableHead>
                 <Checkbox
                   className="ml-1 sm:ml-2"
-                  aria-label={gt("Select all removable worktrees shown")}
+                  aria-label={gt`Select all removable worktrees shown`}
                   checked={allSelected}
                   indeterminate={selectedVisible.length > 0 && !allSelected}
                   disabled={busy || !canRemove || removable.length === 0}
@@ -1007,7 +983,7 @@ function WorktreesOnEnvironment({
                     <TableCell>
                       <Checkbox
                         className="ml-1 sm:ml-2"
-                        aria-label={gt("Select {name}", { name: entry.branch ?? entry.path })}
+                        aria-label={gt`Select ${{ name: entry.branch ?? entry.path }}`}
                         checked={safe && selected.has(entry.path)}
                         disabled={busy || !canRemove || !safe}
                         onCheckedChange={(checked) => toggleOne(entry.path, checked)}
@@ -1072,7 +1048,7 @@ function WorktreesOnEnvironment({
                           <Button
                             size="icon-xs"
                             variant="ghost-destructive"
-                            aria-label={gt("Remove {name}", { name: entry.branch ?? entry.path })}
+                            aria-label={gt`Remove ${{ name: entry.branch ?? entry.path }}`}
                             disabled={busy}
                             onClick={() => void prune([entry.path])}
                           >
@@ -1104,7 +1080,7 @@ export function WorktreeInventorySection() {
   const { connectedEnvironments } = useSettingsScope();
   const gt = useGT();
   return (
-    <SettingsSection id="storage-worktree-inventory" title={gt("Managed worktrees")}>
+    <SettingsSection id="storage-worktree-inventory" title={gt`Managed worktrees`}>
       <p className="px-3 pt-3 text-xs text-muted-foreground sm:px-4">
         <T>
           Review worktrees on each selected machine. Sizes are measured on demand. Removal keeps

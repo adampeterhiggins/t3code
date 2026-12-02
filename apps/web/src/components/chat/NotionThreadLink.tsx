@@ -56,7 +56,7 @@ export function NotionThreadLinkRow(props: { threadRef: ScopedThreadRef; link: N
       linkUrl={link.url}
       icon={<NotionIcon className="size-4 shrink-0" />}
       label={link.title}
-      accessibleLabel={gt("Linked Notion page: {title}", { title: link.title })}
+      accessibleLabel={gt`Linked Notion page: ${{ title: link.title }}`}
       threadRef={threadRef}
       url={link.url}
     >

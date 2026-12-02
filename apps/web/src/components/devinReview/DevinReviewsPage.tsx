@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { devinReviewContextRecord } from "@t3tools/client-runtime/state/devinReview";
 import type {
@@ -49,10 +50,10 @@ import {
 } from "./devinReview.logic";
 
 const INVOLVEMENT_OPTIONS = [
-  { value: "all", label: msg("All", { $context: "pull request involvement filter" }) },
-  { value: "authored", label: msg("Authored", { $context: "pull request involvement filter" }) },
-  { value: "reviewing", label: msg("Reviewing", { $context: "pull request involvement filter" }) },
-] as const satisfies ReadonlyArray<{ value: DevinReviewInvolvement; label: string }>;
+  { value: "all", label: msg({ context: "pull request involvement filter" })`All` },
+  { value: "authored", label: msg({ context: "pull request involvement filter" })`Authored` },
+  { value: "reviewing", label: msg({ context: "pull request involvement filter" })`Reviewing` },
+] as const satisfies ReadonlyArray<{ value: DevinReviewInvolvement; label: string | Msg }>;
 
 /** Open pull requests with their Devin Review status and findings, for the primary environment. */
 export function DevinReviewsPage() {
@@ -80,14 +81,14 @@ export function DevinReviewsPage() {
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
       <div className="flex min-h-0 flex-1">
         <section
-          {...workspaceAreaProps("devin-reviews", 1, gt("Devin Reviews"))}
+          {...workspaceAreaProps("devin-reviews", 1, gt`Devin Reviews`)}
           className={cn(
             "flex min-h-0 min-w-0 flex-col bg-background",
             search.selected ? "hidden md:flex md:w-96 md:flex-none md:border-e" : "flex-1",
           )}
         >
           <WorkspacePageHeader electron={isElectron} reserveNativeControls={!search.selected}>
-            <WorkspaceBreadcrumb ariaLabel={gt("Devin Reviews breadcrumb")}>
+            <WorkspaceBreadcrumb ariaLabel={gt`Devin Reviews breadcrumb`}>
               <WorkspaceBreadcrumbItem>
                 <button
                   type="button"
@@ -113,7 +114,7 @@ export function DevinReviewsPage() {
             <Button
               size="icon-sm"
               variant="ghost"
-              aria-label={gt("Refresh Devin reviews")}
+              aria-label={gt`Refresh Devin reviews`}
               disabled={list.isPending || environmentId === null}
               onClick={list.refresh}
             >
@@ -122,7 +123,7 @@ export function DevinReviewsPage() {
           </WorkspacePageHeader>
           <div className="flex shrink-0 items-center gap-2 px-4 pb-3">
             <ToggleGroup
-              aria-label={gt("Filter by involvement")}
+              aria-label={gt`Filter by involvement`}
               variant="segmented"
               value={[involvement]}
               onValueChange={(next) => {
@@ -179,15 +180,12 @@ function DevinReviewList(props: {
   const messages = useMessages();
   if (props.environmentId === null) {
     return (
-      <ListMessage
-        title={gt("No environment")}
-        description={gt("Connect to an environment first.")}
-      />
+      <ListMessage title={gt`No environment`} description={gt`Connect to an environment first.`} />
     );
   }
   if (props.reviews === null) {
     if (props.error !== null) {
-      return <ListMessage title={gt("Couldn't list reviews")} description={props.error} />;
+      return <ListMessage title={gt`Couldn't list reviews`} description={props.error} />;
     }
     return (
       <p className="px-2 py-4 text-sm text-muted-foreground">
@@ -198,19 +196,19 @@ function DevinReviewList(props: {
   if (props.reviews.length === 0) {
     return (
       <ListMessage
-        title={gt("No open pull requests")}
+        title={gt`No open pull requests`}
         description={
           props.involvement === "authored"
-            ? gt("You have no open pull requests.")
+            ? gt`You have no open pull requests.`
             : props.involvement === "reviewing"
-              ? gt("Nobody has asked you to review an open pull request.")
-              : gt("You have no open pull requests you authored or were asked to review.")
+              ? gt`Nobody has asked you to review an open pull request.`
+              : gt`You have no open pull requests you authored or were asked to review.`
         }
       />
     );
   }
   return (
-    <ul className="flex flex-col gap-0.5" aria-label={gt("Pull requests")}>
+    <ul className="flex flex-col gap-0.5" aria-label={gt`Pull requests`}>
       {props.reviews.map((review) => {
         const status = devinReviewStatusPresentation(review, messages);
         const selected = review.reviewUrl === props.selectedUrl;
@@ -305,23 +303,23 @@ function DevinReviewDetail(props: {
 
   return (
     <section
-      {...workspaceAreaProps("devin-review", 2, gt("Devin Review"))}
+      {...workspaceAreaProps("devin-review", 2, gt`Devin Review`)}
       className="flex min-h-0 min-w-0 flex-1 flex-col bg-background"
     >
       <WorkspacePageHeader electron={isElectron}>
         <Button
           size="icon-sm"
           variant="ghost"
-          aria-label={gt("Back to the list")}
+          aria-label={gt`Back to the list`}
           className="md:hidden"
           onClick={props.onBack}
         >
           <ArrowLeftIcon />
         </Button>
-        <WorkspaceBreadcrumb ariaLabel={gt("Devin Review breadcrumb")} className="min-w-0">
+        <WorkspaceBreadcrumb ariaLabel={gt`Devin Review breadcrumb`} className="min-w-0">
           <WorkspaceBreadcrumbItem current className="min-w-0">
             <h2 className="truncate">
-              {shown ? `${shown.repository}#${shown.number}` : gt("Devin Review")}
+              {shown ? `${shown.repository}#${shown.number}` : gt`Devin Review`}
             </h2>
           </WorkspaceBreadcrumbItem>
         </WorkspaceBreadcrumb>
@@ -368,7 +366,7 @@ function useOpenReviewThread(environmentId: EnvironmentId) {
     if (project === null) {
       toastManager.add({
         type: "info",
-        title: m(msg("No project for {repository}"), { repository }),
+        title: m(msg`No project for ${{ repository }}`),
         description: m(msg("Add the repository as a project to send its review to an agent.")),
       });
       return;

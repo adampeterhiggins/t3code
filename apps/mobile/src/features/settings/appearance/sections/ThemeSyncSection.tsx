@@ -13,12 +13,12 @@ export function ThemeSyncSection() {
   const enabled = AsyncResult.isSuccess(preferences) && preferences.value.themeSyncEnabled === true;
 
   return (
-    <SettingsSection title={gt("Devices")}>
+    <SettingsSection title={gt`Devices`}>
       <SettingsSwitchRow
         disabled={!AsyncResult.isSuccess(preferences)}
         icon="laptopcomputer"
-        label={gt("Sync theme across devices")}
-        subtitle={gt("Use the same light and dark themes on every device that turns this on.")}
+        label={gt`Sync theme across devices`}
+        subtitle={gt`Use the same light and dark themes on every device that turns this on.`}
         value={enabled}
         onValueChange={setThemeSyncEnabled}
       />
