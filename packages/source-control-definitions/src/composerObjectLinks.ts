@@ -91,7 +91,9 @@ export type ComposerObjectLink =
       readonly url: string;
       readonly nameWithOwner: string;
       readonly remoteUrl: string;
-    };
+    }
+  /** Any other public page. Only a paste attaches one, so typing a link never fetches it. */
+  | { readonly kind: "web-page"; readonly url: string };
 
 const URL_PATTERN = /https?:\/\/[^\s<>"'`]+/giu;
 const LEADING_URL = /^https?:\/\/[^\s<>"'`]+/iu;
@@ -278,6 +280,43 @@ function isGitHubHost(hostname: string): boolean {
   );
 }
 
+const WEB_PAGE_URL_MAX_CHARS = 2_048;
+/** More web links than this in one paste is a list, not a few links to attach. */
+const MAX_PASTED_WEB_PAGES = 5;
+const LOCAL_HOST_SUFFIXES = [".localhost", ".local", ".lan", ".internal", ".home.arpa", ".ts.net"];
+
+/**
+ * Hosts only this machine or its network reach. The server refuses every private address; this
+ * only keeps the obvious ones from flashing a loading chip before they fall back to text.
+ */
+function isLocalWebHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/u, "");
+  return (
+    host === "localhost" ||
+    !host.includes(".") ||
+    host.includes(":") ||
+    /^[\d.]+$/u.test(host) ||
+    LOCAL_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix))
+  );
+}
+
+/** What one pasted URL names: an object the composer knows, else a public web page. */
+export function parsePastedComposerObjectLink(url: string): ComposerObjectLink | null {
+  const link = parseComposerObjectLink(url);
+  if (link !== null || url.length > WEB_PAGE_URL_MAX_CHARS) return link;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+  if (parsed.username !== "" || parsed.password !== "" || isLocalWebHost(parsed.hostname)) {
+    return null;
+  }
+  return { kind: "web-page", url };
+}
+
 /** What one URL names, or null for an ordinary link. */
 export function parseComposerObjectLink(url: string): ComposerObjectLink | null {
   let parsed: URL;
@@ -386,6 +425,7 @@ export function objectLinkLabel(url: string): string | null {
     case "slack-channel":
     case "discord-message":
     case "prompt-link":
+    case "web-page":
       return null;
     case "repository":
       return link.nameWithOwner;
@@ -449,6 +489,7 @@ const OBJECT_LINK_NOUNS: Record<ComposerObjectLink["kind"], string> = {
   "github-ref": "GitHub release, branch, tag, commit, file, or Actions run",
   "prompt-link": "T3 Code prompt link",
   repository: "repository",
+  "web-page": "web page",
 };
 
 /** What an attachable link points at, as a sentence names it: "Linear issue". */
@@ -462,16 +503,18 @@ export function composerObjectLinkNoun(kind: string): string {
 export function composerObjectLinkChipLabel(
   link: Pick<ComposerObjectLink, "kind" | "url">,
 ): string {
+  if (link.kind === "web-page") return new URL(link.url).hostname.replace(/^www\./u, "");
   const noun = composerObjectLinkNoun(link.kind);
   return objectLinkLabel(link.url) ?? `${noun.charAt(0).toUpperCase()}${noun.slice(1)}`;
 }
 
 /**
  * Every attachable link in `text`, in order, with where it sits. A link in markdown code is code,
- * not a reference, so it is left out.
+ * not a reference, so it is left out. `parse` decides which links attach.
  */
 export function findComposerObjectLinks(
   text: string,
+  parse: (url: string) => ComposerObjectLink | null = parseComposerObjectLink,
 ): ReadonlyArray<{ readonly link: ComposerObjectLink; readonly index: number }> {
   const found: Array<{ link: ComposerObjectLink; index: number }> = [];
   const code = markdownCodeRanges(text);
@@ -480,7 +523,7 @@ export function findComposerObjectLinks(
     if (text.slice(match.index - 2, match.index) === "](") continue;
     if (isInRanges(code, match.index)) continue;
     const url = match[0].replace(TRAILING_PUNCTUATION, "");
-    const link = parseComposerObjectLink(url);
+    const link = parse(url);
     if (link !== null) found.push({ link, index: match.index });
   }
   return found;
@@ -534,7 +577,8 @@ export function findTypedComposerObjectLink(
 /**
  * The attachable links a paste of `pastedText` at `pasteStart` put in `prompt`, with where each
  * sits in the prompt. A link the paste landed inside markdown code is left out, as is one the
- * pasted text itself wraps in code.
+ * pasted text itself wraps in code. Web pages attach too, unless the paste holds so many that it
+ * reads as a list of links.
  */
 export function findPastedComposerObjectLinks(
   prompt: string,
@@ -542,7 +586,10 @@ export function findPastedComposerObjectLinks(
   pasteStart: number,
 ): ReadonlyArray<{ readonly link: ComposerObjectLink; readonly index: number }> {
   const code = markdownCodeRanges(prompt);
-  return findComposerObjectLinks(pastedText)
+  const found = findComposerObjectLinks(pastedText, parsePastedComposerObjectLink);
+  const webPages = found.filter(({ link }) => link.kind === "web-page").length;
+  return found
+    .filter(({ link }) => link.kind !== "web-page" || webPages <= MAX_PASTED_WEB_PAGES)
     .map(({ link, index }) => ({ link, index: pasteStart + index }))
     .filter(({ link, index }) => !(prompt.startsWith(link.url, index) && isInRanges(code, index)));
 }

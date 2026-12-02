@@ -28,6 +28,8 @@ import type {
   SlackThreadContext,
   SlackThreadContextRecord,
   UnreadLinkContextRecord,
+  WebPageContext,
+  WebPageContextRecord,
 } from "@t3tools/contracts";
 
 import {
@@ -342,6 +344,20 @@ export function promptLinkContextRecord(link: {
 }
 
 /** A link the composer tried to attach and could not read: its chip says so, and keeps the link. */
+/** Fork: a pasted web page. Keyed by its URL, so pasting it twice keeps one record. */
+export function webPageContextRecord(page: WebPageContext): WebPageContextRecord {
+  return {
+    version: 1,
+    kind: "web-page",
+    contextId: toKindScopedComposerContextId("web-page", page.url),
+    label: sanitizeComposerContextLabel(page.title, "web-page"),
+    url: page.url.slice(0, 2_048),
+    title: page.title.slice(0, 2_048),
+    description: page.description?.slice(0, 2_048) ?? null,
+    siteName: page.siteName?.slice(0, 2_048) ?? null,
+  };
+}
+
 export function unreadLinkContextRecord(
   link: Pick<ComposerObjectLink, "kind" | "url">,
   reason: UnreadLinkContextRecord["reason"],

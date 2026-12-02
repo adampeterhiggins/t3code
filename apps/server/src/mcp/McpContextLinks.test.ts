@@ -14,6 +14,8 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import * as DevinReviews from "../devinReview/DevinReviews.ts";
+import * as WebPages from "../webPage/WebPages.ts";
+import { WebPageError } from "@t3tools/contracts";
 import * as DiscordApi from "../discord/DiscordApi.ts";
 import * as GitHubIssues from "../githubIssues/GitHubIssues.ts";
 import * as LinearApi from "../linear/LinearApi.ts";
@@ -168,6 +170,19 @@ const layer = (settings: Parameters<typeof ServerSettings.layerTest>[0] = {}) =>
             });
           },
         }),
+        Layer.mock(WebPages.WebPages, {
+          get: ({ url }) =>
+            url.startsWith("https://gone.example")
+              ? Effect.fail(new WebPageError({ reason: "unreadable", detail: "It answered 404." }))
+              : url.startsWith("https://intranet.example")
+                ? Effect.fail(new WebPageError({ reason: "not-public", detail: "private" }))
+                : Effect.succeed({
+                    url,
+                    title: "Vite migration",
+                    description: null,
+                    siteName: "Vite",
+                  }),
+        }),
         ServerSettings.layerTest(settings),
       ),
     ),
@@ -309,6 +324,7 @@ it.effect("passes on why an integration could not read a link", () =>
             Layer.mock(GranolaApi.GranolaApi, {}),
             Layer.mock(GitHubIssues.GitHubIssues, {}),
             Layer.mock(DevinReviews.DevinReviews, {}),
+            Layer.mock(WebPages.WebPages, {}),
             ServerSettings.layerTest(),
           ),
         ),
@@ -319,8 +335,8 @@ it.effect("passes on why an integration could not read a link", () =>
 
 it.effect("rejects links it cannot attach", () =>
   Effect.gen(function* () {
-    const ordinary = yield* Effect.flip(attach("", ["https://example.com/page"]));
-    assert.include(ordinary.message, "is not a link T3 Code can attach");
+    const local = yield* Effect.flip(attach("", ["http://localhost:3000/page"]));
+    assert.include(local.message, "is not a link T3 Code can attach");
     const pullRequest = yield* Effect.flip(attach("", ["https://github.com/acme/app/pull/7"]));
     assert.include(pullRequest.message, "Pull request links cannot be attached");
   }).pipe(Effect.provide(layer())),
@@ -385,4 +401,31 @@ it.effect("honors the environment's Google off switch for agents", () =>
     const error = yield* read(GOOGLE_URL).pipe(Effect.flip);
     assert.include(error.message, "turned off");
   }).pipe(Effect.provide(layer({ enableGoogleIntegration: false }))),
+);
+
+it.effect("attaches a public web page as its chip, and keeps private and local ones out", () =>
+  Effect.gen(function* () {
+    const page = "https://vite.dev/guide/migration";
+    const result = yield* attach(`Follow ${page}`, [page]);
+    assert.match(result.text, /^Follow \[Vite migration\]\(t3-context:\/\/v1\/web-page\//u);
+    assert.deepStrictEqual(
+      result.context?.records.map((record) => record.kind),
+      ["web-page"],
+    );
+
+    const local = yield* Effect.flip(attach("", ["http://localhost:5173/settings"]));
+    assert.include(local.message, "local and private addresses stay in the message text");
+    const privateHost = yield* Effect.flip(attach("", ["https://intranet.example/wiki"]));
+    assert.include(privateHost.message, "private network");
+    const gone = yield* Effect.flip(attach("", ["https://gone.example/a"]));
+    assert.include(gone.message, "It answered 404.");
+    const many = yield* Effect.flip(
+      attach(
+        "",
+        Array.from({ length: 6 }, (_, index) => `https://example.com/${index}`),
+      ),
+    );
+    assert.include(many.message, "at most 5 web pages");
+    assert.include((yield* Effect.flip(read(page))).message, "fetch it yourself");
+  }).pipe(Effect.provide(layer())),
 );

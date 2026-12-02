@@ -150,6 +150,9 @@ export function useLinkedObjectRecord(
         return { available: true, record: repositoryContextRecord(link), failed: false };
       case "prompt-link":
         return { available: true, record: promptLinkContextRecord(link), failed: false };
+      // Links in messages never parse as web pages; only a paste attaches one.
+      case "web-page":
+        return { available: false, record: null, failed: false };
       case "linear-issue":
         return {
           available: true,

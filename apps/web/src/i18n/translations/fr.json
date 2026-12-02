@@ -16051,5 +16051,7 @@
   "fe58cbefbe807434": "Réessayez ou supprimez les téléversements de fichiers échoués avant de mettre ce prompt de côté",
   "987dc6b9898eff50": "Exécution du workflow",
   "cc33fdbe7deb587e": "Sélectionnez d’abord une exécution",
-  "845c5d64893a2cd1": "Lit son historique de sessions, ainsi que sa connexion pour demander à xAI vos crédits."
+  "845c5d64893a2cd1": "Lit son historique de sessions, ainsi que sa connexion pour demander à xAI vos crédits.",
+  "8d1026c44d597485": "L’agent reçoit le lien, le titre et la description, pas la page.",
+  "4d6e61d68fad191d": "Page web"
 }

@@ -1624,6 +1624,17 @@ away meanwhile stays as text. Paste-as-text (`Cmd+Shift+V`)
 skips it, and typing never retries a link the draft already converted or tried, so undo and a
 deleted chip stick. Mobile does not convert links.
 
+Any other public `http(s)` link that is pasted (not typed) becomes a web page chip labelled with
+the page's title. The server reads the page's `<head>` for its title, description, and site name,
+following up to five redirects, and refuses private and local addresses, so a `localhost`, LAN,
+or tailnet link stays text
+([`WebPages.ts`](../apps/server/src/webPage/WebPages.ts)). Hovering the chip shows the title and
+description; the agent receives the link with them, not the page. A paste with more than five such
+links leaves them as text. Agents attach web pages the same way through `contextLinks` on
+`t3_thread_send` and `t3_thread_launch` (at most five per message, and never a
+private address); `read_context_link` refuses them, since an agent's own fetch reads more
+([`McpContextLinks.ts`](../apps/server/src/mcp/McpContextLinks.ts)).
+
 A bare link of one of those kinds that is still a link when the message renders, in any message on
 web, desktop, or mobile, shows its short name instead of the URL: `owner/repo#162` for a pull
 request or GitHub issue (with `L4-L14` appended for a link to lines), `ENG-123` for a Linear issue,

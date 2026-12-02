@@ -26,6 +26,8 @@ import { granolaNoteContextRecord } from "@t3tools/client-runtime/state/granola"
 import { granolaEnvironment } from "~/state/granola";
 import { devinReviewContextRecord } from "@t3tools/client-runtime/state/devinReview";
 import { devinReviewEnvironment } from "~/state/devinReview";
+import { webPageContextRecord } from "@t3tools/client-runtime/state/webPage";
+import { webPageEnvironment } from "~/state/webPage";
 import {
   discordThreadContextRecord,
   slackResourceContextRecord,
@@ -303,6 +305,17 @@ function slackImageAttachment(
   };
 }
 
+function isWebPageNotPublic(failure: unknown): boolean {
+  return (
+    typeof failure === "object" &&
+    failure !== null &&
+    "_tag" in failure &&
+    failure._tag === "WebPageError" &&
+    "reason" in failure &&
+    failure.reason === "not-public"
+  );
+}
+
 export interface ResolvedComposerObjectLink {
   readonly reference: ComposerContextReference;
   /** Stores the payload behind the chip. Call it once the reference is in the prompt. */
@@ -337,6 +350,7 @@ export function useResolveComposerObjectLink(input: {
   const getDevinReview = useAtomCommand(devinReviewEnvironment.getReview, {
     reportFailure: false,
   });
+  const getWebPage = useAtomCommand(webPageEnvironment.getPage, { reportFailure: false });
   const getPullRequest = useAtomQueryRunner(pullRequestEnvironment.detail, {
     reportFailure: false,
   });
@@ -413,6 +427,21 @@ export function useResolveComposerObjectLink(input: {
           return "unreadable";
         }
         const record = devinReviewContextRecord(result.value);
+        return {
+          reference: { kind: record.kind, contextId: record.contextId, label: record.label },
+          commit: () => useIssueContextStore.getState().upsert(threadRef.threadId, record),
+        };
+      }
+      case "web-page": {
+        const result = await getWebPage({ environmentId, input: { url: link.url } });
+        if (result._tag === "Failure") {
+          // A page only this machine's network reaches stays an ordinary link.
+          const failure = isAtomCommandInterrupted(result)
+            ? null
+            : squashAtomCommandFailure(result);
+          return isWebPageNotPublic(failure) ? "skipped" : "unreadable";
+        }
+        const record = webPageContextRecord(result.value);
         return {
           reference: { kind: record.kind, contextId: record.contextId, label: record.label },
           commit: () => useIssueContextStore.getState().upsert(threadRef.threadId, record),

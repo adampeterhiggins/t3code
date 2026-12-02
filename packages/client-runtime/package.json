@@ -699,6 +699,10 @@
       "types": "./src/state/granola.ts",
       "default": "./src/state/granola.ts"
     },
+    "./state/webPage": {
+      "types": "./src/state/webPage.ts",
+      "default": "./src/state/webPage.ts"
+    },
     "./state/notion": {
       "types": "./src/state/notion.ts",
       "default": "./src/state/notion.ts"
