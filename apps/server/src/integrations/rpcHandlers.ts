@@ -23,6 +23,7 @@ import * as GitHubIssues from "../githubIssues/GitHubIssues.ts";
 import * as DevinReviewAuth from "../devinReview/DevinReviewAuth.ts";
 import * as DevinReviews from "../devinReview/DevinReviews.ts";
 import * as GitHubIssueThreadLinks from "../githubIssues/GitHubIssueThreadLinks.ts";
+import * as WebPages from "../webPage/WebPages.ts";
 
 export const makeIntegrationRpcHandlers = Effect.fn("IntegrationRpc.handlers")(function* () {
   const linearAuth = yield* LinearAuth.LinearAuth;
@@ -48,6 +49,7 @@ export const makeIntegrationRpcHandlers = Effect.fn("IntegrationRpc.handlers")(f
   const devinReviewAuth = yield* DevinReviewAuth.DevinReviewAuth;
   const devinReviews = yield* DevinReviews.DevinReviews;
   const githubIssueThreadLinks = yield* GitHubIssueThreadLinks.GitHubIssueThreadLinks;
+  const webPages = yield* WebPages.WebPages;
   return IntegrationRpcGroup.of({
     [INTEGRATION_WS_METHODS.linearSubscribeState]: (_input) => linearAuth.state,
     [INTEGRATION_WS_METHODS.linearStartLogin]: (_input) => linearAuth.startLogin,
@@ -137,6 +139,7 @@ export const makeIntegrationRpcHandlers = Effect.fn("IntegrationRpc.handlers")(f
     [INTEGRATION_WS_METHODS.devinReviewSubscribeProgress]: (input) => devinReviews.progress(input),
     [INTEGRATION_WS_METHODS.devinReviewGet]: (input) => devinReviews.get(input),
     [INTEGRATION_WS_METHODS.devinReviewTrigger]: (input) => devinReviews.trigger(input),
+    [INTEGRATION_WS_METHODS.webPageGet]: (input) => webPages.get(input),
     [INTEGRATION_WS_METHODS.threadLinkWatchesSubscribe]: (_input) => threadLinkWatches.watches,
     [INTEGRATION_WS_METHODS.threadLinkWatchSet]: (input) => threadLinkWatches.set(input),
     [INTEGRATION_WS_METHODS.githubIssuesList]: (input) => githubIssues.listIssues(input),

@@ -14,6 +14,7 @@ import type {
   SlackResourceContextRecord,
   SlackThreadContextRecord,
   UnreadLinkContextRecord,
+  WebPageContextRecord,
 } from "@t3tools/contracts";
 import {
   contextRepositoryOutcomeLabel,
@@ -697,6 +698,34 @@ export function PromptLinkDetails({
           {record.prompt}
         </div>
       )}
+    </div>
+  );
+}
+
+/** A pasted web page: what its `<head>` said when attached. */
+export function WebPageDetails({
+  record,
+  onOpenLink,
+}: {
+  record: Pick<WebPageContextRecord, "url" | "title" | "description" | "siteName">;
+  onOpenLink: (event: MouseEvent<HTMLElement>, url: string) => void;
+}) {
+  const gt = useGT();
+  return (
+    <div className="flex flex-col gap-2">
+      <IssueDetailsHeader
+        summary={record.siteName ?? new URL(record.url).hostname.replace(/^www\./u, "")}
+        url={record.url}
+        linkLabel={gt`Open link`}
+        onOpenLink={onOpenLink}
+      />
+      <p className="text-sm font-medium text-foreground">{record.title}</p>
+      {record.description === null ? null : (
+        <p className="line-clamp-6 text-xs text-muted-foreground">{record.description}</p>
+      )}
+      <p className="text-xs text-muted-foreground">
+        <T>The agent receives the link, title and description, not the page.</T>
+      </p>
     </div>
   );
 }

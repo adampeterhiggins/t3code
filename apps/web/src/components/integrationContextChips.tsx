@@ -61,6 +61,8 @@ export function issueDraftContextRecord(record: IssueContextRecord): Integration
       return { kind: "granola-note", record };
     case "devin-review":
       return { kind: "devin-review", record };
+    case "web-page":
+      return { kind: "web-page", record };
     case "linear-issue":
       return { kind: "linear-issue", record };
     case "linear-object":
@@ -160,6 +162,7 @@ export const integrationComposerContextHandlers: {
   "google-file": linkedObjectHandler("google-file"),
   "granola-note": linkedObjectHandler("granola-note"),
   "devin-review": linkedObjectHandler("devin-review"),
+  "web-page": linkedObjectHandler("web-page"),
   subagent: {
     chip: (entry, { resolve }) =>
       entry.kind === "subagent"
@@ -268,6 +271,7 @@ export const integrationUserMessageChips: {
   "google-file": linkedObjectUserMessageChip("google-file"),
   "granola-note": linkedObjectUserMessageChip("granola-note"),
   "devin-review": linkedObjectUserMessageChip("devin-review"),
+  "web-page": linkedObjectUserMessageChip("web-page"),
   subagent: (record, context) =>
     record.kind === "subagent"
       ? {

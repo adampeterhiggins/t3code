@@ -12,7 +12,7 @@ import {
   type ResolvedPos,
   type Schema,
 } from "@tiptap/pm/model";
-import { Bold } from "@tiptap/extension-bold";
+import { Bold, starInputRegex as boldStarInputRegex } from "@tiptap/extension-bold";
 import { Code } from "@tiptap/extension-code";
 import { Blockquote } from "@tiptap/extension-blockquote";
 import { Italic, starInputRegex } from "@tiptap/extension-italic";
@@ -410,7 +410,7 @@ function withoutOpenersInCode(rules: InputRule[] | undefined): InputRule[] {
 export const ComposerEmphasisExtensions = [
   Bold.extend({
     addInputRules() {
-      return withoutOpenersInCode(this.parent?.());
+      return [markInputRuleOutsideCode(boldStarInputRegex, this.type)];
     },
   }),
   ComposerItalicExtension.extend({

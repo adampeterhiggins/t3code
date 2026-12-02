@@ -159,6 +159,7 @@ export function LinearIssueFilterBar(props: {
   const { filters, sort } = view;
   const gt = useGT();
   const resolve = useMessages();
+  const noOptionsLabel = gt`No options`;
   const [menuOpen, setMenuOpen] = useState(false);
   const setFilters = (patch: Partial<LinearIssueFilters>) =>
     props.onChange({ ...view, filters: { ...filters, ...patch } });
@@ -201,7 +202,7 @@ export function LinearIssueFilterBar(props: {
     placeholder: string,
     entries: ReadonlyArray<{ value: T; label: string }>,
     selection: Selection<T>,
-    emptyLabel = gt`No options`,
+    emptyLabel = noOptionsLabel,
   ) =>
     entries.length === 0 ? (
       unavailableOptions(emptyLabel)
@@ -215,7 +216,7 @@ export function LinearIssueFilterBar(props: {
     placeholder: string,
     entries: ReadonlyArray<{ value: T; label: string; groupKey: string; groupLabel: string }>,
     selection: Selection<T>,
-    emptyLabel = gt`No options`,
+    emptyLabel = noOptionsLabel,
   ) =>
     entries.length === 0 ? (
       unavailableOptions(emptyLabel)

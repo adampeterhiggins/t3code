@@ -188,6 +188,15 @@ const knownRecords: Record<(typeof COMPOSER_CONTEXT_KINDS)[number], Record<strin
     openFindingCount: 1,
     markdown: "# Devin Review: acme/api#42\n\n1 open finding.",
   },
+  "web-page": {
+    ...base,
+    kind: "web-page",
+    label: "Effect documentation",
+    url: "https://effect.website/docs",
+    title: "Effect documentation",
+    description: "Build production-ready TypeScript applications.",
+    siteName: "Effect",
+  },
   "slack-thread": {
     ...base,
     kind: "slack-thread",

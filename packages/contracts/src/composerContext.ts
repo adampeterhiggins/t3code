@@ -575,6 +575,20 @@ export const DevinReviewContextRecord = Schema.Struct({
 });
 export type DevinReviewContextRecord = typeof DevinReviewContextRecord.Type;
 
+/**
+ * Fork: an ordinary web page pasted into a message, with what its `<head>` said when the chip
+ * was inserted. The agent receives the link and that description, not the page.
+ */
+export const WebPageContextRecord = Schema.Struct({
+  ...recordBase,
+  kind: Schema.Literal("web-page"),
+  url: ShortString,
+  title: ShortString,
+  description: NullableShortString,
+  siteName: NullableShortString,
+});
+export type WebPageContextRecord = typeof WebPageContextRecord.Type;
+
 /** Must match `PROMPT_LINK_MAX_PROMPT_LENGTH` in `@t3tools/shared/promptLinks`. */
 const PROMPT_LINK_PROMPT_MAX_CHARS = 8_000;
 
@@ -688,6 +702,7 @@ const KnownComposerContextRecordGroupB = Schema.Union([
   ModelContextRecord,
   LinearObjectContextRecord,
   DevinReviewContextRecord,
+  WebPageContextRecord,
 ]);
 export const KnownComposerContextRecord = Schema.Union([
   KnownComposerContextRecordGroupA,

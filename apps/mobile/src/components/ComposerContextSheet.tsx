@@ -796,6 +796,37 @@ export function ComposerContextSheet(props: {
                 ) : null}
               </View>
             ) : null}
+            {record.kind === "web-page" ? (
+              <View className="gap-3">
+                <View className="gap-1">
+                  <Text selectable className="text-lg font-t3-semibold text-foreground">
+                    {record.title}
+                  </Text>
+                  {record.siteName === null ? null : (
+                    <Text className="text-sm text-foreground-muted">{record.siteName}</Text>
+                  )}
+                </View>
+                {/^https?:\/\//i.test(record.url) ? (
+                  <Pressable
+                    accessibilityRole="link"
+                    onPress={() => {
+                      void tryOpenExternalUrl(record.url, "markdown-link").then((opened) => {
+                        if (!opened)
+                          Dialog.alert(gt`Could not open the link`, gt`Try again later.`);
+                      });
+                    }}
+                    className="rounded-xl bg-subtle p-4"
+                  >
+                    <Text className="text-foreground">{gt`Open link`}</Text>
+                  </Pressable>
+                ) : null}
+                {record.description === null ? null : (
+                  <Text selectable className="text-sm text-foreground">
+                    {record.description}
+                  </Text>
+                )}
+              </View>
+            ) : null}
             {record.kind === "unread-link" ? (
               <View className="gap-3">
                 <View className="gap-1">

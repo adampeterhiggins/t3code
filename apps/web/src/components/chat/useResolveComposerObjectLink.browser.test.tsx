@@ -1,10 +1,14 @@
-import { parseComposerObjectLink } from "@t3tools/source-control-definitions/composerObjectLinks";
+import {
+  parseComposerObjectLink,
+  parsePastedComposerObjectLink,
+} from "@t3tools/source-control-definitions/composerObjectLinks";
 import {
   EnvironmentId,
   ThreadId,
   type GranolaNoteContext,
   type NotionPageContext,
   type SlackThreadContext,
+  WebPageError,
 } from "@t3tools/contracts";
 import { Cause } from "effect";
 import { useLayoutEffect } from "react";
@@ -21,6 +25,7 @@ const mocks = vi.hoisted(() => ({
   addImages: vi.fn(),
   getNotionPage: vi.fn(),
   getGranolaNote: vi.fn(),
+  getWebPage: vi.fn(),
   getPullRequest: vi.fn(),
   getPullRequestActivity: vi.fn(),
   getFreshPullRequestActivity: vi.fn(),
@@ -61,6 +66,7 @@ vi.mock("~/state/google", () => ({ googleEnvironment: { getFile: "google" } }));
 vi.mock("~/state/notion", () => ({ notionEnvironment: { getPage: "notion" } }));
 vi.mock("~/state/granola", () => ({ granolaEnvironment: { getNote: "granola" } }));
 vi.mock("~/state/devinReview", () => ({ devinReviewEnvironment: { getReview: "devinReview" } }));
+vi.mock("~/state/webPage", () => ({ webPageEnvironment: { getPage: "webPage" } }));
 vi.mock("~/state/pullRequests", () => ({
   pullRequestEnvironment: { detail: "detail", activity: "activity" },
 }));
@@ -76,7 +82,9 @@ vi.mock("~/state/use-atom-command", () => ({
             ? mocks.getNotionPage
             : command === "granola"
               ? mocks.getGranolaNote
-              : vi.fn(),
+              : command === "webPage"
+                ? mocks.getWebPage
+                : vi.fn(),
 }));
 vi.mock("~/state/use-atom-query-runner", () => ({
   useAtomQueryRunner: (family: string, options?: { readonly refresh?: boolean }) =>
@@ -172,6 +180,46 @@ function setup() {
   }
   return { Probe, resolveLink: (...args: Parameters<Resolver>) => current(...args) };
 }
+
+describe("Web page attachments", () => {
+  const pageUrl = "https://effect.website/docs";
+  const pageLink = parsePastedComposerObjectLink(pageUrl)!;
+
+  it("attaches a public page's title and description", async () => {
+    const { Probe, resolveLink } = setup();
+    await using _screen = await render(<Probe />);
+    mocks.getWebPage.mockResolvedValue({
+      _tag: "Success",
+      value: { url: pageUrl, title: "Effect docs", description: "Learn Effect.", siteName: null },
+    });
+
+    const attached = resolvedChip(await resolveLink(pageLink));
+    expect(attached?.reference).toMatchObject({ kind: "web-page", label: "Effect docs" });
+    attached!.commit();
+    expect(mocks.upsert).toHaveBeenCalledWith(
+      threadRef.threadId,
+      expect.objectContaining({ kind: "web-page", url: pageUrl, description: "Learn Effect." }),
+    );
+  });
+
+  it("keeps a page the server will not fetch as text, and one it could not read as a broken chip", async () => {
+    const { Probe, resolveLink } = setup();
+    await using _screen = await render(<Probe />);
+    mocks.getWebPage.mockResolvedValue({
+      _tag: "Failure",
+      cause: Cause.fail(new WebPageError({ reason: "not-public", detail: "private" })),
+    });
+    expect(await resolveLink(pageLink)).toBe("skipped");
+
+    mocks.getWebPage.mockResolvedValue({
+      _tag: "Failure",
+      cause: Cause.fail(new WebPageError({ reason: "unreadable", detail: "404" })),
+    });
+    expect(await resolveLink(pageLink)).toBe("unreadable");
+    expect(mocks.upsert).not.toHaveBeenCalled();
+    expect(mocks.toast).not.toHaveBeenCalled();
+  });
+});
 
 describe("Slack link attachments", () => {
   it("keeps repeated links as text without requesting Slack or showing setup prompts when disabled", async () => {

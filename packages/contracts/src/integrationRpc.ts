@@ -2,6 +2,7 @@ import * as Schema from "effect/Schema";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import { EnvironmentAuthorizationError } from "./auth.ts";
+import { WebPageContext, WebPageError, WebPageGetInput } from "./webPage.ts";
 import {
   LinearCancelLoginInput,
   LinearCompleteLoginInput,
@@ -224,6 +225,7 @@ export const INTEGRATION_WS_METHODS = {
   devinReviewSubscribeProgress: "devinReview.subscribeProgress",
   devinReviewGet: "devinReview.get",
   devinReviewTrigger: "devinReview.trigger",
+  webPageGet: "webPage.get",
   threadLinkWatchesSubscribe: "threadLinkWatches.subscribe",
   threadLinkWatchSet: "threadLinkWatches.set",
 
@@ -804,6 +806,12 @@ const WsDevinReviewTriggerRpc = Rpc.make(INTEGRATION_WS_METHODS.devinReviewTrigg
   success: DevinReviewSummary,
   error: DevinReviewRpcError,
 });
+/** The title and description of a public web page, for a pasted link's chip. */
+const WsWebPageGetRpc = Rpc.make(INTEGRATION_WS_METHODS.webPageGet, {
+  payload: WebPageGetInput,
+  success: WebPageContext,
+  error: Schema.Union([WebPageError, EnvironmentAuthorizationError]),
+});
 
 export const IntegrationRpcGroup = RpcGroup.make(
   WsLinearSubscribeStateRpc,
@@ -887,6 +895,7 @@ export const IntegrationRpcGroup = RpcGroup.make(
   WsDevinReviewSubscribeProgressRpc,
   WsDevinReviewGetRpc,
   WsDevinReviewTriggerRpc,
+  WsWebPageGetRpc,
   WsThreadLinkWatchesSubscribeRpc,
   WsThreadLinkWatchSetRpc,
   WsGitHubIssuesListRpc,

@@ -2,7 +2,7 @@ import {
   findPastedComposerObjectLinks,
   findTypedComposerObjectLink,
   type ComposerObjectLink,
-  parseComposerObjectLink,
+  parsePastedComposerObjectLink,
 } from "@t3tools/source-control-definitions/composerObjectLinks";
 
 import {
@@ -199,7 +199,7 @@ export function useComposerObjectLinks({
     unreadLinkActionsRef.current = {
       // Starts from the link its broken chip holds, or the link itself if it is still text.
       retry: (record) => {
-        const link = parseComposerObjectLink(record.url);
+        const link = parsePastedComposerObjectLink(record.url);
         if (link === null) return;
         convertObjectLinks([{ link, index: unreadLinkChipToText(record) ?? 0 }]);
       },

@@ -105,6 +105,7 @@ import * as DiscordThreadLinks from "./discord/DiscordThreadLinks.ts";
 import * as GitHubIssues from "./githubIssues/GitHubIssues.ts";
 import * as DevinReviewAuth from "./devinReview/DevinReviewAuth.ts";
 import * as DevinReviews from "./devinReview/DevinReviews.ts";
+import * as WebPages from "./webPage/WebPages.ts";
 import * as GitHubIssueThreadLinks from "./githubIssues/GitHubIssueThreadLinks.ts";
 import * as MessageDrafts from "./messageDrafts/MessageDrafts.ts";
 import * as EventNdjsonLogger from "./provider/EventNdjsonLogger.ts";
@@ -952,6 +953,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
           Layer.provideMerge(DevinReviewAuth.layer),
           Layer.provide(GitHubCli.layer),
         ),
+        WebPages.layer,
       ),
     ),
     Layer.provideMerge(MessageDrafts.layer),

@@ -13,6 +13,7 @@ import type {
   GitHubRefContextRecord,
   UnreadLinkContextRecord,
   ModelContextRecord,
+  WebPageContextRecord,
   LinearIssueContextRecord,
   LinearObjectContextRecord,
   DiscordThreadContextRecord,
@@ -42,7 +43,8 @@ export type IssueContextRecord =
   | PromptLinkContextRecord
   | GitHubRefContextRecord
   | UnreadLinkContextRecord
-  | ModelContextRecord;
+  | ModelContextRecord
+  | WebPageContextRecord;
 
 const EMPTY: ReadonlyArray<IssueContextRecord> = [];
 

@@ -2,11 +2,13 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   findComposerObjectLinks,
+  composerObjectLinkChipLabel,
   findPastedComposerObjectLinks,
   findTypedComposerObjectLink,
   locateComposerObjectLink,
   objectLinkLabel,
   parseComposerObjectLink,
+  parsePastedComposerObjectLink,
 } from "./composerObjectLinks.ts";
 
 describe("parseComposerObjectLink", () => {
@@ -342,6 +344,55 @@ describe("findPastedComposerObjectLinks", () => {
   it("skips a link pasted into existing code", () => {
     expect(findPastedComposerObjectLinks(`Run \`${url}\``, url, 5)).toEqual([]);
     expect(findPastedComposerObjectLinks(`\`\`\`\n${url}\n\`\`\``, url, 4)).toEqual([]);
+  });
+
+  it("attaches any other public link as a web page", () => {
+    const page = "https://effect.website/docs/getting-started";
+    expect(findPastedComposerObjectLinks(`See ${page}.`, `${page}.`, 4)).toEqual([
+      { link: { kind: "web-page", url: page }, index: 4 },
+    ]);
+  });
+
+  it("leaves web pages as text when a paste holds a list of them", () => {
+    const pages = Array.from({ length: 6 }, (_, i) => `https://example.com/${i}`);
+    const pasted = [...pages, url].join("\n");
+    expect(findPastedComposerObjectLinks(pasted, pasted, 0).map(({ link }) => link.kind)).toEqual([
+      "pull-request",
+    ]);
+  });
+});
+
+describe("parsePastedComposerObjectLink", () => {
+  it("prefers what the link names over a web page", () => {
+    expect(parsePastedComposerObjectLink("https://github.com/acme/api/pull/7")?.kind).toBe(
+      "pull-request",
+    );
+  });
+
+  it("does not turn typed links into web pages", () => {
+    expect(parseComposerObjectLink("https://example.com/post")).toBeNull();
+    expect(findTypedComposerObjectLink("https://example.com/post ", 25)).toBeNull();
+  });
+
+  it("keeps local and private hosts as text", () => {
+    for (const local of [
+      "http://localhost:3000/",
+      "http://app.localhost/",
+      "http://printer.local/",
+      "http://192.168.1.10/",
+      "http://[::1]:8080/",
+      "http://intranet/",
+      "https://box.tail1234.ts.net/",
+      "https://user:secret@example.com/",
+    ]) {
+      expect(parsePastedComposerObjectLink(local), local).toBeNull();
+    }
+  });
+
+  it("labels a loading web page with its host", () => {
+    expect(
+      composerObjectLinkChipLabel({ kind: "web-page", url: "https://www.example.com/a/b" }),
+    ).toBe("example.com");
   });
 });
 
