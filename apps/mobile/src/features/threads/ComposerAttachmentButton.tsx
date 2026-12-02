@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
 import { msg, useGT, useMessages } from "gt-react-native";
 import { Pressable } from "react-native";
@@ -6,51 +7,59 @@ import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSi
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
 
-const PHOTOS_ACTION: MenuAction = { id: "photos", title: msg("Photo Library"), image: "photo" };
-const FILES_ACTION: MenuAction = { id: "files", title: msg("Choose Files"), image: "folder" };
-const LINEAR_ACTION: MenuAction = {
+const PHOTOS_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
+  id: "photos",
+  title: msg("Photo Library"),
+  image: "photo",
+};
+const FILES_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
+  id: "files",
+  title: msg("Choose Files"),
+  image: "folder",
+};
+const LINEAR_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   id: "linear",
-  title: msg("{product} issue", { product: "Linear" }),
+  title: msg`${{ product: "Linear" }} issue`,
   image: "ticket",
 };
-const GITHUB_ISSUE_ACTION: MenuAction = {
+const GITHUB_ISSUE_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   id: "github-issue",
-  title: msg("{product} issue", { product: "GitHub" }),
+  title: msg`${{ product: "GitHub" }} issue`,
   image: "smallcircle.filled.circle",
 };
-const NOTION_ACTION: MenuAction = {
+const NOTION_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   id: "notion",
-  title: msg("{product} page", { product: "Notion" }),
+  title: msg`${{ product: "Notion" }} page`,
   image: "doc.text",
 };
-const GOOGLE_ACTION: MenuAction = {
+const GOOGLE_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   id: "google",
-  title: msg("{product} file, event or email", { product: "Google" }),
+  title: msg`${{ product: "Google" }} file, event or email`,
   image: "doc.text",
 };
-const GRANOLA_ACTION: MenuAction = {
+const GRANOLA_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   id: "granola",
-  title: msg("{product} note", { product: "Granola" }),
+  title: msg`${{ product: "Granola" }} note`,
   image: "waveform",
 };
-const SLACK_ACTION: MenuAction = {
+const SLACK_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   id: "slack",
-  title: msg("{product} message", { product: "Slack" }),
+  title: msg`${{ product: "Slack" }} message`,
   image: "number",
 };
-const DISCORD_ACTION: MenuAction = {
+const DISCORD_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   id: "discord",
-  title: msg("{product} message", { product: "Discord" }),
+  title: msg`${{ product: "Discord" }} message`,
   image: "bubble.left.and.bubble.right",
 };
-const CHECKOUT_ACTION: MenuAction = {
+const CHECKOUT_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   id: "checkout",
-  title: msg("Checkout", { $context: "attach a local checkout of a repository" }),
+  title: msg({ context: "attach a local checkout of a repository" })`Checkout`,
   image: "laptopcomputer",
 };
-const REPOSITORY_ACTION: MenuAction = {
+const REPOSITORY_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   id: "repository",
-  title: msg("Repository", { $context: "attach a repository" }),
+  title: msg({ context: "attach a repository" })`Repository`,
   image: "arrow.triangle.branch",
 };
 
@@ -97,7 +106,7 @@ export function ComposerAttachmentButton(props: {
   const usesMenu = !props.disabled && actions.length > 1;
   const button = (
     <Pressable
-      accessibilityLabel={gt("Add attachment")}
+      accessibilityLabel={gt`Add attachment`}
       accessibilityRole="button"
       accessibilityState={{ disabled: props.disabled }}
       className="size-[44px] shrink-0 items-center justify-center rounded-full active:opacity-70 disabled:opacity-50"
@@ -121,7 +130,7 @@ export function ComposerAttachmentButton(props: {
   return (
     <Menu
       accessible
-      accessibilityLabel={gt("Add attachment")}
+      accessibilityLabel={gt`Add attachment`}
       accessibilityRole="button"
       actions={actions.map((action) => ({ ...action, title: m(action.title) }))}
       onPressAction={({ nativeEvent }) => {

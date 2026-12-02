@@ -1,5 +1,5 @@
 import type { ChatThreadMessage } from "@t3tools/contracts";
-import { useGT } from "gt-react";
+import { useGT, part, plural as gtPlural } from "gt-react";
 import { ArrowUpRightIcon, FileIcon } from "lucide-react";
 import { useState, type MouseEvent, type ReactNode } from "react";
 
@@ -36,10 +36,10 @@ export function ChatThreadDetails(props: {
         {props.icon}
         <span className="text-sm font-semibold">
           {record.scope === "thread"
-            ? gt("Thread", { $context: "chat thread" })
+            ? gt({ context: "chat thread" })`Thread`
             : record.scope === "channel"
-              ? gt("Channel", { $context: "chat channel" })
-              : gt("Message", { $context: "chat message" })}
+              ? gt({ context: "chat channel" })`Channel`
+              : gt({ context: "chat message" })`Message`}
         </span>
         <span className="min-w-0 truncate text-xs text-muted-foreground">
           {record.channelLabel}
@@ -80,9 +80,7 @@ function ChatThreadMessages(props: {
                 key="replies"
                 className="flex items-center gap-2.5 px-2 pt-2 pb-1 text-xs text-muted-foreground after:h-px after:flex-1 after:bg-border"
               >
-                {gt("{count, plural, one {{count} reply} other {{count} replies}}", {
-                  count: row.count,
-                })}
+                {gt`${gtPlural({ count: row.count }, { one: part`${{ count: row.count }} reply`, other: part`${{ count: row.count }} replies` })}`}
               </div>
             );
           case "omitted":
@@ -91,10 +89,7 @@ function ChatThreadMessages(props: {
                 key={`omitted-${row.from}`}
                 className="py-0.5 pr-2 pl-12.5 text-2xs text-muted-foreground italic"
               >
-                {gt(
-                  "{count, plural, one {{count} message omitted} other {{count} messages omitted}}",
-                  { count: row.count },
-                )}
+                {gt`${gtPlural({ count: row.count }, { one: part`${{ count: row.count }} message omitted`, other: part`${{ count: row.count }} messages omitted` })}`}
               </p>
             );
           case "message": {

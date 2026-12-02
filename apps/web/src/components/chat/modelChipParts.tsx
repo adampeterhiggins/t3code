@@ -23,10 +23,10 @@ export function ModelTraitGlyphs(props: { model: ServerProviderModel | null }) {
   return (
     <span className="flex items-center gap-1">
       <span className="flex size-3 shrink-0">
-        {effort ? <BrainIcon aria-label={gt("Effort levels")} className="size-3" /> : null}
+        {effort ? <BrainIcon aria-label={gt`Effort levels`} className="size-3" /> : null}
       </span>
       <span className="flex size-3 shrink-0">
-        {fast ? <ZapIcon aria-label={gt("Fast mode")} className="size-3 fill-current" /> : null}
+        {fast ? <ZapIcon aria-label={gt`Fast mode`} className="size-3 fill-current" /> : null}
       </span>
     </span>
   );

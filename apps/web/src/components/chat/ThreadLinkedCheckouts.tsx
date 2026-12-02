@@ -47,13 +47,13 @@ export function ThreadLinkedCheckouts(props: { environmentId: EnvironmentId; thr
   return (
     <ThreadDetailsSection
       headingId="thread-details-checkouts-heading"
-      title={gt("Linked checkouts")}
+      title={gt`Linked checkouts`}
       actions={
         <Button
           type="button"
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("Link a checkout")}
+          aria-label={gt`Link a checkout`}
           onClick={() => openCheckoutAttachPicker(threadRef)}
         >
           <PlusIcon />
@@ -66,13 +66,13 @@ export function ThreadLinkedCheckouts(props: { environmentId: EnvironmentId; thr
             checkoutPathsEqual(candidate.path, link.path),
           );
           const missing = entry !== undefined && !entry.exists;
-          const branch = entry?.branch ?? gt("detached HEAD");
+          const branch = entry?.branch ?? gt`detached HEAD`;
           const detail =
             missing || entry === undefined
               ? link.path
               : entry.changedFiles > 0
-                ? gt("{branch} · {count} changed", { branch, count: entry.changedFiles })
-                : gt("{branch} · clean", { branch });
+                ? gt`${{ branch }} · ${{ count: entry.changedFiles }} changed`
+                : gt`${{ branch }} · clean`;
           return (
             <div key={link.path} className="group flex items-start gap-2 rounded-md px-1.5 py-1">
               <FolderIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
@@ -115,7 +115,7 @@ export function ThreadLinkedCheckouts(props: { environmentId: EnvironmentId; thr
                     type="button"
                     size="icon-xs"
                     variant="ghost"
-                    aria-label={gt("Open {name}", { name: link.name })}
+                    aria-label={gt`Open ${{ name: link.name }}`}
                     onClick={() => void openInEditor(link.path)}
                   >
                     <SquareArrowOutUpRightIcon />
@@ -124,7 +124,7 @@ export function ThreadLinkedCheckouts(props: { environmentId: EnvironmentId; thr
                     type="button"
                     size="icon-xs"
                     variant="ghost"
-                    aria-label={gt("Unlink {name}", { name: link.name })}
+                    aria-label={gt`Unlink ${{ name: link.name }}`}
                     onClick={() =>
                       void unlink({
                         environmentId: props.environmentId,

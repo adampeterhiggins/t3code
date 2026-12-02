@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 /**
  * Fork: pieces of the agent tab and the agents list rows. The tool call row
  * is shaped like the chat's tool rows (hover previews the whole call, click
@@ -57,10 +58,10 @@ import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "../ui/preview
 import { TOOL_KIND_ICONS } from "./agentToolKinds";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
-const TOOL_STATUS_LABELS: Record<SubagentToolCall["status"], string> = {
-  running: msg("running", { $context: "tool call status" }),
-  completed: msg("completed", { $context: "tool call status" }),
-  failed: msg("failed", { $context: "tool call status" }),
+const TOOL_STATUS_LABELS: Record<SubagentToolCall["status"], string | Msg> = {
+  running: msg({ context: "tool call status" })`running`,
+  completed: msg({ context: "tool call status" })`completed`,
+  failed: msg({ context: "tool call status" })`failed`,
 };
 
 function rowKeyToggle(toggle: () => void) {
@@ -178,7 +179,7 @@ const ToolCallRow = memo(function ToolCallRow(props: {
       role="button"
       tabIndex={0}
       aria-expanded={onActivate ? undefined : expanded}
-      aria-label={failed ? gt("{title}, failed", { title: call.title }) : call.title}
+      aria-label={failed ? gt`${{ title: call.title }}, failed` : call.title}
       onClick={(event: MouseEvent) => {
         // An outer clickable surface (the agent preview) must not also handle it.
         if (onActivate) event.stopPropagation();
@@ -304,27 +305,21 @@ function StepUsageTooltip(props: { usage: OrchestrationV2ModelCallUsage; summary
       : null;
   const rows: Array<readonly [string, string]> = [];
   if (usage.inputTokens !== undefined) {
-    rows.push([gt("Input", { $context: "input tokens" }), exact(usage.inputTokens)]);
+    rows.push([gt({ context: "input tokens" })`Input`, exact(usage.inputTokens)]);
   }
   if (usage.cachedInputTokens !== undefined) {
     rows.push([
-      gt("Cached", { $context: "cached input tokens" }),
+      gt({ context: "cached input tokens" })`Cached`,
       cachedShare === null
         ? exact(usage.cachedInputTokens)
-        : gt("{tokens} ({share}% of input)", {
-            tokens: exact(usage.cachedInputTokens),
-            share: cachedShare,
-          }),
+        : gt`${{ tokens: exact(usage.cachedInputTokens) }} (${{ share: cachedShare }}% of input)`,
     ]);
   }
   if (usage.outputTokens !== undefined) {
-    rows.push([gt("Output", { $context: "output tokens" }), exact(usage.outputTokens)]);
+    rows.push([gt({ context: "output tokens" })`Output`, exact(usage.outputTokens)]);
   }
   if (usage.reasoningOutputTokens !== undefined) {
-    rows.push([
-      gt("Reasoning", { $context: "reasoning tokens" }),
-      exact(usage.reasoningOutputTokens),
-    ]);
+    rows.push([gt({ context: "reasoning tokens" })`Reasoning`, exact(usage.reasoningOutputTokens)]);
   }
   return (
     <Tooltip>
@@ -426,33 +421,33 @@ export function AgentUsageFooter(props: {
   const breakdown: Array<readonly [string, string]> = [];
   if (usage) {
     breakdown.push([
-      gt("Total", { $context: "total tokens" }),
+      gt({ context: "total tokens" })`Total`,
       formatSubagentTokenCount(usage.totalTokens),
     ]);
     if (usage.inputTokens !== undefined)
       breakdown.push([
-        gt("Input", { $context: "input tokens" }),
+        gt({ context: "input tokens" })`Input`,
         formatSubagentTokenCount(usage.inputTokens),
       ]);
     if (usage.cachedInputTokens !== undefined)
       breakdown.push([
-        gt("Cached", { $context: "cached input tokens" }),
+        gt({ context: "cached input tokens" })`Cached`,
         formatSubagentTokenCount(usage.cachedInputTokens),
       ]);
     if (usage.outputTokens !== undefined)
       breakdown.push([
-        gt("Output", { $context: "output tokens" }),
+        gt({ context: "output tokens" })`Output`,
         formatSubagentTokenCount(usage.outputTokens),
       ]);
     if (usage.reasoningOutputTokens !== undefined)
       breakdown.push([
-        gt("Reasoning", { $context: "reasoning tokens" }),
+        gt({ context: "reasoning tokens" })`Reasoning`,
         formatSubagentTokenCount(usage.reasoningOutputTokens),
       ]);
-    if (usage.toolUses !== undefined) breakdown.push([gt("Tool calls"), String(usage.toolUses)]);
+    if (usage.toolUses !== undefined) breakdown.push([gt`Tool calls`, String(usage.toolUses)]);
     if (usage.durationMs !== undefined)
       breakdown.push([
-        gt("Duration", { $context: "how long the agent ran" }),
+        gt({ context: "how long the agent ran" })`Duration`,
         formatDuration(usage.durationMs),
       ]);
   }
@@ -469,38 +464,35 @@ export function AgentUsageFooter(props: {
         {usage?.inputTokens !== undefined ? (
           <UsageStat
             icon={ArrowDownIcon}
-            label={gt("Input tokens · {count}", { count: exact(usage.inputTokens) })}
+            label={gt`Input tokens · ${{ count: exact(usage.inputTokens) }}`}
             value={formatSubagentTokenCount(usage.inputTokens)}
           />
         ) : null}
         {cachedShare !== null && usage?.cachedInputTokens !== undefined ? (
           <UsageStat
             icon={DatabaseIcon}
-            label={gt("Cached input · {count} ({share}% of input)", {
-              count: exact(usage.cachedInputTokens),
-              share: cachedShare,
-            })}
+            label={gt`Cached input · ${{ count: exact(usage.cachedInputTokens) }} (${{ share: cachedShare }}% of input)`}
             value={`${cachedShare}%`}
           />
         ) : null}
         {usage?.outputTokens !== undefined ? (
           <UsageStat
             icon={ArrowUpIcon}
-            label={gt("Output tokens · {count}", { count: exact(usage.outputTokens) })}
+            label={gt`Output tokens · ${{ count: exact(usage.outputTokens) }}`}
             value={formatSubagentTokenCount(usage.outputTokens)}
           />
         ) : null}
         {usage?.reasoningOutputTokens !== undefined ? (
           <UsageStat
             icon={BrainIcon}
-            label={gt("Reasoning tokens · {count}", { count: exact(usage.reasoningOutputTokens) })}
+            label={gt`Reasoning tokens · ${{ count: exact(usage.reasoningOutputTokens) }}`}
             value={formatSubagentTokenCount(usage.reasoningOutputTokens)}
           />
         ) : null}
         {usage?.toolUses !== undefined ? (
           <UsageStat
             icon={WrenchIcon}
-            label={gt("Tool calls · {count}", { count: usage.toolUses })}
+            label={gt`Tool calls · ${{ count: usage.toolUses }}`}
             value={String(usage.toolUses)}
           />
         ) : null}

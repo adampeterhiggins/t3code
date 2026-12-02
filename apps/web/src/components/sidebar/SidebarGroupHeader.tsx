@@ -47,7 +47,7 @@ export function SidebarGroupHeader(props: {
       </button>
       <button
         type="button"
-        aria-label={gt("Edit group {name}", { name: props.name })}
+        aria-label={gt`Edit group ${{ name: props.name }}`}
         className="invisible shrink-0 cursor-pointer rounded-sm p-0.5 text-muted-foreground outline-none group-hover/group-header:visible hover:text-foreground focus-visible:visible focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         onClick={() => props.onEdit(props.name)}
       >

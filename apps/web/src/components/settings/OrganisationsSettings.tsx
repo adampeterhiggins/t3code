@@ -33,7 +33,7 @@ export function OrganisationsSettings() {
 
   return (
     <SettingsPageContainer>
-      <SettingsSection id="organisations" title={gt("Organisations")}>
+      <SettingsSection id="organisations" title={gt`Organisations`}>
         {options.length === 0 ? (
           <p className="px-3 py-2 text-sm text-muted-foreground sm:px-4">
             <T>
@@ -90,9 +90,7 @@ function OrganisationRow(props: {
       resetAction={
         option.organisation ? (
           <SettingResetButton
-            ariaLabel={gt("Reset {organisation} name and icon to default", {
-              organisation: option.label,
-            })}
+            ariaLabel={gt`Reset ${{ organisation: option.label }} name and icon to default`}
             onClick={() => props.onSave({})}
           />
         ) : null
@@ -103,7 +101,7 @@ function OrganisationRow(props: {
             key={`${option.key}:${current.name ?? ""}`}
             size="sm"
             className="w-full sm:w-48"
-            aria-label={gt("{organisation} display name", { organisation: option.defaultLabel })}
+            aria-label={gt`${{ organisation: option.defaultLabel }} display name`}
             placeholder={option.defaultLabel}
             defaultValue={current.name ?? ""}
             onBlur={(event) => saveName(event.currentTarget.value)}
@@ -116,9 +114,7 @@ function OrganisationRow(props: {
               size="sm"
               variant="outline"
               type="button"
-              aria-label={gt("Use the GitHub avatar for {organisation}", {
-                organisation: option.label,
-              })}
+              aria-label={gt`Use the GitHub avatar for ${{ organisation: option.label }}`}
               onClick={() => save({ icon: undefined })}
             >
               <T>Use GitHub avatar</T>
@@ -128,7 +124,7 @@ function OrganisationRow(props: {
             size="sm"
             variant="outline"
             type="button"
-            aria-label={gt("Choose an icon for {organisation}", { organisation: option.label })}
+            aria-label={gt`Choose an icon for ${{ organisation: option.label }}`}
             onClick={() => setIconPickerOpen(true)}
           >
             <T>Choose icon</T>
@@ -138,7 +134,7 @@ function OrganisationRow(props: {
               <ProjectIconPickerDialog
                 current={current.icon ?? null}
                 projectName={option.label}
-                title={gt("Choose organisation icon")}
+                title={gt`Choose organisation icon`}
                 open
                 onOpenChange={setIconPickerOpen}
                 onSelect={(icon) => save({ icon })}

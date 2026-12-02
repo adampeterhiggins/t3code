@@ -48,11 +48,11 @@ const SUBMIT_CHOICE_STORAGE_KEY = "t3code:citation-comment-submit:v1";
 function submitChoices(resolve: MessageResolver): SubmitChoices {
   return {
     send: {
-      label: resolve(msg("Send", { $context: "verb, sends the quote" })),
+      label: resolve(msg({ context: "verb, sends the quote" })`Send`),
       description: resolve(msg("Send this quote now, apart from the composer")),
     },
     save: {
-      label: resolve(msg("Save", { $context: "verb, saves the comment" })),
+      label: resolve(msg({ context: "verb, saves the comment" })`Save`),
       description: resolve(msg("Keep writing in the composer")),
     },
   };
@@ -121,7 +121,7 @@ function elsewhereChoices(
   queues: boolean,
   resolve: MessageResolver,
 ): { choices: SubmitChoices; draft: DraftChoice | null } {
-  const save = resolve(msg("Save", { $context: "verb, saves the comment" }));
+  const save = resolve(msg({ context: "verb, saves the comment" })`Save`);
   if (destination.kind === "new-thread") {
     return {
       choices: {
@@ -143,7 +143,7 @@ function elsewhereChoices(
       choices: {
         send: {
           label: resolve(msg("Start tab")),
-          description: resolve(msg("Start a new tab in {title}", { title: destination.title })),
+          description: resolve(msg`Start a new tab in ${{ title: destination.title }}`),
         },
         save: {
           label: save,
@@ -160,21 +160,21 @@ function elsewhereChoices(
       send: queues
         ? {
             label: resolve(msg("Add to queue")),
-            description: resolve(msg("Send to {title} after its current turn", { title })),
+            description: resolve(msg`Send to ${{ title }} after its current turn`),
           }
         : {
-            label: resolve(msg("Send", { $context: "verb, sends the quote" })),
-            description: resolve(msg("Send this quote to {title} now", { title })),
+            label: resolve(msg({ context: "verb, sends the quote" })`Send`),
+            description: resolve(msg`Send this quote to ${{ title }} now`),
           },
       save: {
         label: save,
-        description: resolve(msg("Add it to {title}''s composer to keep writing there", { title })),
+        description: resolve(msg`Add it to ${{ title }}''s composer to keep writing there`),
         contextMenuLabel: resolve(msg("Save to its composer")),
       },
     },
     draft: {
       label: resolve(msg("Save as draft")),
-      description: resolve(msg("Keep the message in {title} to send later", { title })),
+      description: resolve(msg`Keep the message in ${{ title }} to send later`),
     },
   };
 }
@@ -350,19 +350,13 @@ export function AssistantCitationCommentEditor({
           return true;
         },
         inputRef,
-        ariaLabel: gt("Comment on selected text"),
+        ariaLabel: gt`Comment on selected text`,
         ariaDescription:
           enterChoice === "send"
-            ? gt(
-                "Enter to save and {action}; Command/Ctrl+Enter to save the citation comment; Shift+Enter for a new line.",
-                { action: sendVerb },
-              )
-            : gt(
-                "Enter to save the citation comment; Command/Ctrl+Enter to save and {action}; Shift+Enter for a new line.",
-                { action: sendVerb },
-              ),
+            ? gt`Enter to save and ${{ action: sendVerb }}; Command/Ctrl+Enter to save the citation comment; Shift+Enter for a new line.`
+            : gt`Enter to save the citation comment; Command/Ctrl+Enter to save and ${{ action: sendVerb }}; Shift+Enter for a new line.`,
         invalid: commentTooLong,
-        placeholder: gt("Add an optional comment..."),
+        placeholder: gt`Add an optional comment...`,
       })}
       {commentTooLong ? (
         <p role="status" className="pt-1 text-xs text-destructive">
@@ -417,8 +411,8 @@ export function AssistantCitationCommentEditor({
             onClick={submit}
           >
             {commentTooLong
-              ? gt("Shorten comment")
-              : gt("Save", { $context: "verb, saves the comment" })}
+              ? gt`Shorten comment`
+              : gt({ context: "verb, saves the comment" })`Save`}
           </Button>
         )}
       </div>
@@ -456,7 +450,7 @@ function SubmitChoiceButton(props: {
         },
         {
           id: "save",
-          label: choices.save.contextMenuLabel ?? gt("Save to composer"),
+          label: choices.save.contextMenuLabel ?? gt`Save to composer`,
           icon: "check",
         },
         ...(draftChoice ? [{ id: "draft", label: draftChoice.label, icon: "file-text" }] : []),
@@ -474,13 +468,13 @@ function SubmitChoiceButton(props: {
         onPointerDown={(event) => event.preventDefault()}
         onClick={() => props.onRun(props.choice)}
       >
-        {props.disabled ? gt("Shorten comment") : choices[props.choice].label}
+        {props.disabled ? gt`Shorten comment` : choices[props.choice].label}
       </Button>
       <GroupSeparator />
       <Menu>
         <MenuTrigger
           disabled={props.disabled}
-          render={<Button size="icon-xs" aria-label={gt("More ways to finish the comment")} />}
+          render={<Button size="icon-xs" aria-label={gt`More ways to finish the comment`} />}
         >
           <ChevronDownIcon aria-hidden="true" />
         </MenuTrigger>

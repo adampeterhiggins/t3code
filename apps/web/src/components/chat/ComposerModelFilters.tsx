@@ -20,7 +20,7 @@ export function ComposerModelFilters(props: {
   return (
     <div
       role="group"
-      aria-label={gt("Filter models by provider")}
+      aria-label={gt`Filter models by provider`}
       className="flex gap-1 overflow-x-auto px-3 pt-1.5 [scrollbar-width:none]"
     >
       <Button

@@ -20,7 +20,7 @@ export function SidebarRenameInput(props: {
       autoFocus
       value={props.value}
       dir="auto"
-      aria-label={gt("Thread title")}
+      aria-label={gt`Thread title`}
       onChange={(event) => props.onChange(event.target.value)}
       onFocus={(event) => event.currentTarget.select()}
       onKeyDown={(event) => {

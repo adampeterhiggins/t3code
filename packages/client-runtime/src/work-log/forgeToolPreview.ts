@@ -1,5 +1,5 @@
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 import type { PreviewRecord, ThreadActionToolPreview, ToolPreview } from "./toolPreview.ts";
 import {
@@ -68,7 +68,7 @@ function actionLabel(tool: string): string {
     : humanKey(tool);
 }
 
-function entryRecord(entry: Record_, index: number, resolve: MFunctionType): PreviewRecord {
+function entryRecord(entry: Record_, index: number, resolve: M): PreviewRecord {
   const number = typeof entry.number === "number" ? `Q${entry.number + 1}` : null;
   const options = Array.isArray(entry.response_options) ? entry.response_options.length : 0;
   const rowsCount = Array.isArray(entry.matrix_rows) ? entry.matrix_rows.length : 0;
@@ -79,7 +79,7 @@ function entryRecord(entry: Record_, index: number, resolve: MFunctionType): Pre
       str(entry.text) ??
       str(entry.question_text) ??
       str(entry.name) ??
-      resolve(msg("Entry", { $context: "questionnaire entry" })),
+      resolve(msg({ context: "questionnaire entry" })`Entry`),
     subtitle:
       (str(entry.entry_type) ?? str(entry.question_type_code) ?? str(entry.response_type))
         ?.replace(/EntryType$/, "")
@@ -88,14 +88,12 @@ function entryRecord(entry: Record_, index: number, resolve: MFunctionType): Pre
       number,
       options > 0
         ? resolve(
-            msg("{count, plural, one {{count} option} other {{count} options}}", {
-              count: options,
-            }),
+            msg`${gtPlural({ count: options }, { one: part`${{ count: options }} option`, other: part`${{ count: options }} options` })}`,
           )
         : null,
       rowsCount > 0
         ? resolve(
-            msg("{count, plural, one {{count} row} other {{count} rows}}", { count: rowsCount }),
+            msg`${gtPlural({ count: rowsCount }, { one: part`${{ count: rowsCount }} row`, other: part`${{ count: rowsCount }} rows` })}`,
           )
         : null,
     ].filter((meta): meta is string => meta !== null),
@@ -109,7 +107,7 @@ function questionnairePreview(
   tool: string,
   input: Record_,
   data: Record_,
-  resolve: MFunctionType,
+  resolve: M,
 ): ToolPreview | null {
   const questionnaire = isRecord(data.questionnaire) ? data.questionnaire : data;
   const entries = Array.isArray(questionnaire.entries)
@@ -124,17 +122,14 @@ function questionnairePreview(
       notes: [
         changed ? `“${changed}”` : null,
         resolve(
-          msg(
-            "{count, plural, one {{count} entry in the questionnaire} other {{count} entries in the questionnaire}}",
-            { count: entries.length },
-          ),
+          msg`${gtPlural({ count: entries.length }, { one: part`${{ count: entries.length }} entry in the questionnaire`, other: part`${{ count: entries.length }} entries in the questionnaire` })}`,
         ),
       ],
     },
   );
 }
 
-function projectPreview(data: Record_, resolve: MFunctionType): ToolPreview | null {
+function projectPreview(data: Record_, resolve: M): ToolPreview | null {
   const project = isRecord(data.project) ? data.project : null;
   if (!project) {
     const error = str(data.error);
@@ -168,7 +163,7 @@ function projectPreview(data: Record_, resolve: MFunctionType): ToolPreview | nu
       title:
         str(project.name) ??
         str(surveys[0]?.name) ??
-        resolve(msg("Project", { $context: "Forge project" })),
+        resolve(msg({ context: "Forge project" })`Project`),
     },
   );
 }
@@ -178,7 +173,7 @@ export function forgeToolPreview(
   tool: string,
   input: Record_,
   result: unknown,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ToolPreview | null {
   const inner = unwrap(result);
   if (typeof inner === "string") {
@@ -192,11 +187,11 @@ export function forgeToolPreview(
       return records(
         inner.filter(isRecord).map((account, index) => ({
           key: str(account.account_id) ?? String(index),
-          title: str(account.name) ?? resolve(msg("Account", { $context: "Forge account" })),
+          title: str(account.name) ?? resolve(msg({ context: "Forge account" })`Account`),
           subtitle: str(account.status),
           meta:
             typeof account.markup === "number" && account.markup > 0
-              ? [resolve(msg("markup {markup}", { markup: account.markup }))]
+              ? [resolve(msg`markup ${{ markup: account.markup }}`)]
               : [],
           url: null,
           body: null,
@@ -278,7 +273,7 @@ export function forgeToolPreview(
           key: str(item.order_id) ?? String(index),
           title:
             str(item.order_description) ??
-            resolve(msg("Order {number}", { number: String(item.order_number ?? index) })),
+            resolve(msg`Order ${{ number: String(item.order_number ?? index) }}`),
           subtitle: str(item.status),
           meta: [
             typeof item.cpi === "number" ? `CPI ${item.cpi}` : null,
@@ -316,11 +311,11 @@ export function forgeToolPreview(
           title: str(target.label) ?? resolve(msg("Quota")),
           subtitle:
             target.enabled === false
-              ? resolve(msg("disabled", { $context: "quota target state" }))
+              ? resolve(msg({ context: "quota target state" })`disabled`)
               : null,
           meta: [
             str(target.group_label),
-            resolve(msg("current {value}", { value: scalarText(target.current_value) ?? "-" })),
+            resolve(msg`current ${{ value: scalarText(target.current_value) ?? "-" }}`),
           ].filter((meta): meta is string => meta !== null),
           url: null,
           body: null,
@@ -335,7 +330,7 @@ export function forgeToolPreview(
         status: str(data.status),
         details: [
           typeof data.weights_calculated === "number"
-            ? resolve(msg("{count} respondents weighted", { count: data.weights_calculated }))
+            ? resolve(msg`${{ count: data.weights_calculated }} respondents weighted`)
             : null,
           str(data.error),
         ],
@@ -350,7 +345,7 @@ export function forgeToolPreview(
           ["Account id", data.account_id],
         ]),
         {
-          title: str(data.name) ?? resolve(msg("Account", { $context: "Forge account" })),
+          title: str(data.name) ?? resolve(msg({ context: "Forge account" })`Account`),
           notes: [str(data.error)],
         },
       );

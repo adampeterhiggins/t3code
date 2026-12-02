@@ -210,7 +210,7 @@ function TerminalExcerptPreview({
             [
               {
                 id: "copy",
-                label: m(msg("Copy", { $context: "menu item, copies the terminal selection" })),
+                label: m(msg({ context: "menu item, copies the terminal selection" })`Copy`),
                 disabled: selection.length === 0,
               },
               { id: "select-all", label: m(msg("Select all")) },
@@ -269,13 +269,13 @@ function TerminalExcerptPreview({
         </span>
         <span className="ml-auto shrink-0 text-secondary-label text-xs">
           {lineStart === lineEnd
-            ? gt("Line {lineStart}", { lineStart })
-            : gt("Lines {lineStart}–{lineEnd}", { lineStart, lineEnd })}
+            ? gt`Line ${{ lineStart }}`
+            : gt`Lines ${{ lineStart }}–${{ lineEnd }}`}
         </span>
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("Copy selection, or the whole excerpt")}
+          aria-label={gt`Copy selection, or the whole excerpt`}
           onClick={() => {
             const selection = surfaceRef.current?.getSelection() ?? "";
             copyToClipboard(selection.length > 0 ? selection : text, undefined);
@@ -339,8 +339,8 @@ export function TerminalChipTrigger({
       label={label}
       aria-label={
         expired
-          ? gt("Terminal excerpt, {label}, expired. Show details", { label })
-          : gt("Terminal excerpt, {label}. Show details", { label })
+          ? gt`Terminal excerpt, ${{ label }}, expired. Show details`
+          : gt`Terminal excerpt, ${{ label }}. Show details`
       }
       data-terminal-context-expired={expired ? "true" : undefined}
       copyMarkdown={copyMarkdown}

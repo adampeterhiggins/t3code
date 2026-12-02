@@ -10,7 +10,7 @@ import {
   looksLikeCheckoutPath,
   rankCheckoutCandidates,
 } from "@t3tools/shared/checkouts";
-import { msg, useGT } from "gt-react-native";
+import { msg, useGT, part, plural as gtPlural } from "gt-react-native";
 import { useState, type ReactNode } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -69,8 +69,8 @@ function CheckoutPickerSheet(props: OpenedCheckoutPicker & { readonly onClose: (
     })),
     environmentLabel: (id) =>
       id === props.environmentId
-        ? (config?.environment.label ?? gt("This environment"))
-        : gt("Another environment"),
+        ? (config?.environment.label ?? gt`This environment`)
+        : gt`Another environment`,
   }).filter((candidate) => candidate.selectable);
   const ranked = rankCheckoutCandidates(
     candidates,
@@ -139,15 +139,15 @@ function CheckoutPickerSheet(props: OpenedCheckoutPicker & { readonly onClose: (
   };
 
   return (
-    <PickerSheet title={gt("Attach checkout")} onClose={props.onClose}>
+    <PickerSheet title={gt`Attach checkout`} onClose={props.onClose}>
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search checkouts")}
+          accessibilityLabel={gt`Search checkouts`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          placeholder={gt("Search by name or paste a path")}
+          placeholder={gt`Search by name or paste a path`}
           value={query}
           onChangeText={setQuery}
         />
@@ -166,8 +166,8 @@ function CheckoutPickerSheet(props: OpenedCheckoutPicker & { readonly onClose: (
           <View className="items-center p-6">
             <Text className="text-center text-foreground-muted">
               {pasted
-                ? gt("Press return to use that path.")
-                : gt("No local checkouts yet. Paste a path to use a folder.")}
+                ? gt`Press return to use that path.`
+                : gt`No local checkouts yet. Paste a path to use a folder.`}
             </Text>
           </View>
         }
@@ -178,14 +178,11 @@ function CheckoutPickerSheet(props: OpenedCheckoutPicker & { readonly onClose: (
           const status =
             entry === undefined
               ? item.path
-              : gt("{branch} · {count, plural, =0 {clean} other {{count} changed}}", {
-                  branch: entry.branch ?? gt("detached", { $context: "git HEAD with no branch" }),
-                  count: entry.changedFiles,
-                });
+              : gt`${{ branch: entry.branch ?? gt({ context: "git HEAD with no branch" })`detached` }} · ${gtPlural({ count: entry.changedFiles }, { "=0": "clean", other: part`${{ count: entry.changedFiles }} changed` })}`;
           return (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={gt("Attach {name}", { name: item.name })}
+              accessibilityLabel={gt`Attach ${{ name: item.name }}`}
               onPress={() => attach(item.path, item.name)}
               className="gap-0.5 px-4 py-3 active:bg-subtle"
             >

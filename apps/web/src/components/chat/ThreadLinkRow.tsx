@@ -79,7 +79,7 @@ export function ThreadLinkRow(props: {
                   part="row"
                   aria-label={
                     watching
-                      ? gt("{label}. Watching for changes", { label: props.accessibleLabel })
+                      ? gt`${{ label: props.accessibleLabel }}. Watching for changes`
                       : props.accessibleLabel
                   }
                 />

@@ -1,13 +1,11 @@
-import { useGT } from "gt-react";
+import { useGT, part, plural as gtPlural } from "gt-react";
 import { Columns2Icon, FileTextIcon } from "lucide-react";
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 export function SidebarSavedDraftsIndicator({ savedDraftCount }: { savedDraftCount: number }) {
   const gt = useGT();
-  const savedDraftsLabel = gt("{count, plural, one {{count} draft} other {{count} drafts}}", {
-    count: savedDraftCount,
-  });
+  const savedDraftsLabel = gt`${gtPlural({ count: savedDraftCount }, { one: part`${{ count: savedDraftCount }} draft`, other: part`${{ count: savedDraftCount }} drafts` })}`;
   return savedDraftCount > 0 ? (
     <Tooltip>
       <TooltipTrigger
@@ -32,7 +30,7 @@ export function SidebarSplitIndicator() {
   return (
     <span
       role="img"
-      aria-label={gt("Shown side by side")}
+      aria-label={gt`Shown side by side`}
       className="inline-flex shrink-0 items-center text-muted-foreground"
     >
       <Columns2Icon className="size-3.5" />

@@ -146,10 +146,10 @@ export function ThreadTabs({
   const canLinkGitHubIssue = gitHubIssueCwd !== null && gitHub.canLink;
   const linkActions = [
     ...(linear.canLink
-      ? [{ id: LINK_LINEAR_ACTION, title: gt("Link Linear issue"), image: "link" }]
+      ? [{ id: LINK_LINEAR_ACTION, title: gt`Link Linear issue`, image: "link" }]
       : []),
     ...(canLinkGitHubIssue
-      ? [{ id: LINK_GITHUB_ACTION, title: gt("Link GitHub issue"), image: "link" }]
+      ? [{ id: LINK_GITHUB_ACTION, title: gt`Link GitHub issue`, image: "link" }]
       : []),
     ...slackNotion.menuActions,
   ];
@@ -191,7 +191,7 @@ export function ThreadTabs({
     });
   };
   const create = async () => {
-    await runBusyTabAction(setBusy, gt("Could not create tab"), async () => {
+    await runBusyTabAction(setBusy, gt`Could not create tab`, async () => {
       const next = ThreadId.make(uuidv4());
       await runtime.runPromise(
         createThreadTab(prepared.value, threadId, {
@@ -204,7 +204,7 @@ export function ThreadTabs({
     });
   };
   const handOff = async (option: ModelOption) => {
-    await runBusyTabAction(setBusy, gt("Could not hand off"), async () => {
+    await runBusyTabAction(setBusy, gt`Could not hand off`, async () => {
       const next = ThreadId.make(uuidv4());
       // A native fork carries the conversation itself; with no finished response to fork
       // from, the new tab starts with a summary of this one.
@@ -261,7 +261,7 @@ export function ThreadTabs({
   // place, on the sibling's own model and with this tab's draft. This tab is archived, so it can
   // be reopened.
   const continueFrom = async (sourceThreadId: ThreadId, sourceTitle: string) => {
-    await runBusyTabAction(setBusy, gt("Could not continue that chat"), async () => {
+    await runBusyTabAction(setBusy, gt`Could not continue that chat`, async () => {
       const next = ThreadId.make(uuidv4());
       await runtime.runPromise(
         forkThreadTabFromRun(prepared.value, threadId, {
@@ -291,8 +291,8 @@ export function ThreadTabs({
     if (!next) return;
     if (working) {
       Dialog.alert(
-        gt("Could not close tab"),
-        gt("This tab is working. Interrupt it first, then try again."),
+        gt`Could not close tab`,
+        gt`This tab is working. Interrupt it first, then try again.`,
       );
       return;
     }
@@ -300,7 +300,7 @@ export function ThreadTabs({
       const result = await archive({ environmentId, input: { threadId } });
       if (result._tag === "Failure") {
         const error = Cause.squash(result.cause);
-        Dialog.alert(gt("Could not close tab"), error instanceof Error ? error.message : undefined);
+        Dialog.alert(gt`Could not close tab`, error instanceof Error ? error.message : undefined);
         return;
       }
       refreshArchivedThreadsForEnvironment(environmentId);
@@ -315,26 +315,23 @@ export function ThreadTabs({
       if (result._tag === "Failure") {
         const error = Cause.squash(result.cause);
         Dialog.alert(
-          gt("Could not restart agent session"),
+          gt`Could not restart agent session`,
           error instanceof Error ? error.message : undefined,
         );
         return;
       }
-      Dialog.alert(
-        gt("Agent session will restart"),
-        gt("Your next message starts a fresh session."),
-      );
+      Dialog.alert(gt`Agent session will restart`, gt`Your next message starts a fresh session.`);
     });
   };
   const onMenuAction = (id: string) => {
     if (id === NEW_TAB_ACTION) void create();
     else if (id === "tab:name-group" && canNameGroup)
       Dialog.prompt({
-        title: gt("Name thread group (blank uses tab title)"),
+        title: gt`Name thread group (blank uses tab title)`,
         initialValue: group.name ?? "",
-        confirmText: gt("Save", { $context: "verb" }),
+        confirmText: gt({ context: "verb" })`Save`,
         onConfirm: (value) => {
-          void runBusyTabAction(setBusy, gt("Could not name thread group"), async () => {
+          void runBusyTabAction(setBusy, gt`Could not name thread group`, async () => {
             setGroup(
               await runtime.runPromise(
                 setThreadTabGroupName(prepared.value, threadId, value.trim() || null),
@@ -363,7 +360,7 @@ export function ThreadTabs({
   };
   const toggle = (sourceId: ThreadId) => {
     if (!selected.includes(sourceId) && selected.length >= 8) {
-      Dialog.alert(gt("Select up to eight chats for context."));
+      Dialog.alert(gt`Select up to eight chats for context.`);
       return;
     }
     const next = selected.includes(sourceId)
@@ -379,7 +376,7 @@ export function ThreadTabs({
         {group.tabs.length <= 1 && !group.name ? (
           // A lone tab would repeat the thread title, so the switcher is just a "new tab" action.
           <Pressable
-            accessibilityLabel={gt("New tab")}
+            accessibilityLabel={gt`New tab`}
             accessibilityRole="button"
             disabled={busy}
             onPress={() => void create()}
@@ -394,8 +391,8 @@ export function ThreadTabs({
           <Menu
             accessible
             accessibilityRole="button"
-            accessibilityLabel={gt("Chat tab: {title}", { title: group.name ?? title })}
-            title={gt("Tabs")}
+            accessibilityLabel={gt`Chat tab: ${{ title: group.name ?? title }}`}
+            title={gt`Tabs`}
             // Long titles shrink so the linked issue beside the switcher stays visible.
             style={{ flexShrink: 1, minWidth: 0 }}
             actions={[
@@ -404,21 +401,21 @@ export function ThreadTabs({
                 title: tab.threadId === threadId ? title : tab.title,
                 state: tab.threadId === threadId ? ("on" as const) : ("off" as const),
               })),
-              { id: NEW_TAB_ACTION, title: gt("New tab"), image: "plus" },
+              { id: NEW_TAB_ACTION, title: gt`New tab`, image: "plus" },
               ...(canNameGroup
-                ? [{ id: "tab:name-group", title: gt("Name thread group…"), image: "pencil" }]
+                ? [{ id: "tab:name-group", title: gt`Name thread group…`, image: "pencil" }]
                 : []),
-              { id: CLOSE_TAB_ACTION, title: gt("Close tab"), image: "xmark" },
+              { id: CLOSE_TAB_ACTION, title: gt`Close tab`, image: "xmark" },
               {
                 id: RESTART_SESSION_ACTION,
-                title: gt("Restart agent session"),
+                title: gt`Restart agent session`,
                 image: "arrow.clockwise",
               },
               ...(linkActions.length > 0
                 ? [
                     {
                       id: "tab:link",
-                      title: gt("Link", { $context: "verb, links an issue or message" }),
+                      title: gt({ context: "verb, links an issue or message" })`Link`,
                       image: "link",
                       subactions: linkActions,
                     },
@@ -428,7 +425,7 @@ export function ThreadTabs({
             onPressAction={({ nativeEvent }) => onMenuAction(nativeEvent.event)}
           >
             <Pressable
-              accessibilityLabel={gt("Chat tab: {title}", { title: group.name ?? title })}
+              accessibilityLabel={gt`Chat tab: ${{ title: group.name ?? title }}`}
               accessibilityRole="button"
               disabled={busy}
               className="min-w-0 shrink flex-row items-center gap-1.5 self-start rounded-full bg-subtle px-3 py-1.5 active:opacity-70 disabled:opacity-50"
@@ -445,8 +442,8 @@ export function ThreadTabs({
           <Menu
             accessible
             accessibilityRole="button"
-            accessibilityLabel={gt("Hand off to another model")}
-            title={gt("Continue in a new tab with")}
+            accessibilityLabel={gt`Hand off to another model`}
+            title={gt`Continue in a new tab with`}
             actions={handOffModels.map((group) => ({
               id: `tab:hand-off-provider:${group.providerKey}`,
               title: group.providerLabel,
@@ -463,7 +460,7 @@ export function ThreadTabs({
             onPressAction={({ nativeEvent }) => onMenuAction(nativeEvent.event)}
           >
             <Pressable
-              accessibilityLabel={gt("Hand off to another model")}
+              accessibilityLabel={gt`Hand off to another model`}
               accessibilityRole="button"
               disabled={busy}
               className="shrink-0 flex-row items-center gap-1.5 self-start rounded-full bg-subtle px-3 py-1.5 active:opacity-70 disabled:opacity-50"
@@ -491,13 +488,13 @@ export function ThreadTabs({
           <Menu
             accessible
             accessibilityRole="button"
-            accessibilityLabel={gt("Link", { $context: "verb, links an issue or message" })}
-            title={gt("Link", { $context: "verb, links an issue or message" })}
+            accessibilityLabel={gt({ context: "verb, links an issue or message" })`Link`}
+            title={gt({ context: "verb, links an issue or message" })`Link`}
             actions={linkActions}
             onPressAction={({ nativeEvent }) => onMenuAction(nativeEvent.event)}
           >
             <Pressable
-              accessibilityLabel={gt("Link", { $context: "verb, links an issue or message" })}
+              accessibilityLabel={gt({ context: "verb, links an issue or message" })`Link`}
               accessibilityRole="button"
               disabled={busy}
               className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-subtle px-3 py-1.5 active:opacity-70 disabled:opacity-50"
@@ -541,17 +538,17 @@ export function ThreadTabs({
                 key={tab.threadId}
                 accessible
                 accessibilityRole="button"
-                accessibilityLabel={gt("Context from {title}", { title: tab.title })}
+                accessibilityLabel={gt`Context from ${{ title: tab.title }}`}
                 title={tab.title}
                 actions={[
                   {
                     id: `${CONTINUE_PREFIX}${tab.threadId}`,
-                    title: gt("Continue this conversation"),
+                    title: gt`Continue this conversation`,
                     image: "arrow.triangle.branch",
                   },
                   {
                     id: `${INCLUDE_PREFIX}${tab.threadId}`,
-                    title: gt("Include summary"),
+                    title: gt`Include summary`,
                     image: "paperclip",
                     state: selected.includes(tab.threadId) ? ("on" as const) : ("off" as const),
                   },

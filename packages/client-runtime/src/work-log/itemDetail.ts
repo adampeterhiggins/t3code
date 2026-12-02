@@ -24,8 +24,8 @@ import {
 import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import { replaceThreadLinks, threadLinkCandidates } from "@t3tools/shared/threadLinks";
 import * as DateTime from "effect/DateTime";
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part as gtPart, plural as gtPlural } from "gt-i18n";
+import type { M } from "gt-i18n";
 import { webToolView } from "./webTool.ts";
 
 const MAX_TEXT_BLOCK_DEPTH = 4;
@@ -224,7 +224,7 @@ export function toolArgumentLanguage(
 }
 
 // Strings match whole so numbers inside them are skipped. Scan only parsed JSON: every string closes.
-const JSON_STRING_OR_NUMBER = /"(?:[^"\\]|\\.)*"|(-?\d+(?:\.\d+)?)(?:[eE][+-]?\d+)?/g;
+const JSON_TOKEN = /("(?:[^"\\]|\\.)*")(\s*:)?|[{}[\]]|(-?\d+(?:\.\d+)?)(?:[eE][+-]?\d+)?/g;
 
 /** Normalizes a decimal to `<sign><digits>e<exponent>` so `1.50` and `15e-1` compare equal. */
 function decimalKey(number: string): string {
@@ -237,9 +237,18 @@ function decimalKey(number: string): string {
   return `${sign}${digits.slice(0, end)}e${Number(exponent) - fraction.length + digits.length - end}`;
 }
 
-/** Keep raw JSON when numbers are unsafe integers or parsing would change their value. */
-function hasLossyJsonNumber(json: string): boolean {
-  for (const [token, mantissa] of json.matchAll(JSON_STRING_OR_NUMBER)) {
+/** Keep raw JSON when parsing would drop a repeated key or change a number's value. */
+function hasLossyJson(json: string): boolean {
+  const objectKeys: Array<Set<unknown> | null> = [];
+  for (const [token, string, colon, mantissa] of json.matchAll(JSON_TOKEN)) {
+    if (token === "{" || token === "[") objectKeys.push(token === "{" ? new Set() : null);
+    else if (token === "}" || token === "]") objectKeys.pop();
+    else if (string !== undefined && colon !== undefined) {
+      const keys = objectKeys.at(-1);
+      const key = parseJson(string);
+      if (keys?.has(key)) return true;
+      keys?.add(key);
+    }
     if (mantissa === undefined) continue;
     const value = Number(token);
     if (
@@ -263,7 +272,7 @@ function prettyJsonText(text: string): string {
   if (!/^[[{]/.test(trimmed)) return text;
   const parsed = parseJson(trimmed);
   const whole = withoutTransportKeys(parsed);
-  if (parsed !== undefined && hasLossyJsonNumber(trimmed)) return text;
+  if (parsed !== undefined && hasLossyJson(trimmed)) return text;
   if (parsed !== undefined && whole === undefined) return "";
   if (isRecord(whole)) {
     const values = Object.values(whole);
@@ -283,7 +292,7 @@ function prettyJsonText(text: string): string {
   if (whole !== undefined) return JSON.stringify(whole, null, 2);
   const lines = trimmed.split("\n").filter((line) => line.trim());
   const documents = lines.map((line) => parseJson(line.trim()));
-  if (documents.some((document) => document === undefined) || hasLossyJsonNumber(trimmed)) {
+  if (documents.some((document) => document === undefined) || hasLossyJson(trimmed)) {
     return text;
   }
   return documents.map((document) => JSON.stringify(document, null, 2)).join("\n\n");
@@ -441,24 +450,19 @@ function readStartLine(input: Record<string, unknown>): number | null {
 }
 
 /** Fork: a file read's line range from its tool input: `Lines 10–49`, `From line 10`, `First 40 lines`. */
-export function toolReadRangeLabel(
-  input: unknown,
-  resolve: MFunctionType = mFallback,
-): string | null {
+export function toolReadRangeLabel(input: unknown, resolve: M = mFallback): string | null {
   if (!isRecord(input)) return null;
   const start = readStartLine(input);
   const end = positiveInteger(input.end_line ?? input.endLine);
   const limit = positiveInteger(input.limit);
-  if (start !== null && end !== null) return resolve(msg("Lines {start}–{end}", { start, end }));
+  if (start !== null && end !== null) return resolve(msg`Lines ${{ start }}–${{ end }}`);
   if (start !== null && limit !== null) {
-    return resolve(msg("Lines {start}–{end}", { start, end: start + limit - 1 }));
+    return resolve(msg`Lines ${{ start }}–${{ end: start + limit - 1 }}`);
   }
-  if (start !== null) return resolve(msg("From line {start}", { start }));
+  if (start !== null) return resolve(msg`From line ${{ start }}`);
   if (limit !== null) {
     return resolve(
-      msg("{count, plural, one {First {count} lines} other {First {count} lines}}", {
-        count: limit,
-      }),
+      msg`${gtPlural({ count: limit }, { one: gtPart`First ${{ count: limit }} lines`, other: gtPart`First ${{ count: limit }} lines` })}`,
     );
   }
   return null;

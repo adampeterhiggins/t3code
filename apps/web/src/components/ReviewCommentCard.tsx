@@ -25,10 +25,10 @@ function hostLinkLabel(url: string, resolve: MessageResolver): string {
   try {
     hostname = new URL(url).hostname.replace(/^www\./u, "");
   } catch {
-    return resolve(msg("Open", { $context: "verb, opens a link" }));
+    return resolve(msg({ context: "verb, opens a link" })`Open`);
   }
   const host = KNOWN_HOST_NAMES[hostname] ?? hostname;
-  return resolve(msg("View on {host}", { host }));
+  return resolve(msg`View on ${{ host }}`);
 }
 
 function splitPath(path: string): { directory: string; name: string } {

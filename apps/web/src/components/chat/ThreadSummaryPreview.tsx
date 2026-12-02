@@ -1,7 +1,7 @@
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { msg, T, useGT, Var } from "gt-react";
+import { msg, T, useGT, Var, part, plural as gtPlural } from "gt-react";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { m } from "~/i18n/messages";
@@ -72,9 +72,7 @@ export function ThreadSummaryPreview(props: {
     project?.title ?? null,
     providerLabel,
     content && content.files.length > 0
-      ? gt("{count, plural, one {{count} file changed} other {{count} files changed}}", {
-          count: content.files.length + content.moreFiles,
-        })
+      ? gt`${gtPlural({ count: content.files.length + content.moreFiles }, { one: part`${{ count: content.files.length + content.moreFiles }} file changed`, other: part`${{ count: content.files.length + content.moreFiles }} files changed` })}`
       : null,
   ].filter((fact) => fact !== null);
   return (
@@ -100,7 +98,7 @@ export function ThreadSummaryPreview(props: {
             </p>
           ) : null}
           {content.opening !== null ? (
-            <SummaryPreviewSection label={gt("Started with")}>
+            <SummaryPreviewSection label={gt`Started with`}>
               <p className="line-clamp-3 whitespace-pre-line wrap-break-word">{content.opening}</p>
             </SummaryPreviewSection>
           ) : null}
@@ -108,11 +106,8 @@ export function ThreadSummaryPreview(props: {
             <SummaryPreviewSection
               label={
                 content.earlierTurns > 0
-                  ? gt(
-                      "{count, plural, one {Latest · after {count} more turn} other {Latest · after {count} more turns}}",
-                      { count: content.earlierTurns },
-                    )
-                  : gt("Latest", { $context: "the most recent exchange in a thread" })
+                  ? gt`${gtPlural({ count: content.earlierTurns }, { one: part`Latest · after ${{ count: content.earlierTurns }} more turn`, other: part`Latest · after ${{ count: content.earlierTurns }} more turns` })}`
+                  : gt({ context: "the most recent exchange in a thread" })`Latest`
               }
             >
               <p className="line-clamp-2 whitespace-pre-line wrap-break-word">
@@ -121,20 +116,17 @@ export function ThreadSummaryPreview(props: {
             </SummaryPreviewSection>
           ) : null}
           {content.latestAssistant !== null ? (
-            <SummaryPreviewSection label={gt("Agent replied")}>
+            <SummaryPreviewSection label={gt`Agent replied`}>
               <p className="line-clamp-4 whitespace-pre-line wrap-break-word text-muted-foreground">
                 {content.latestAssistant}
               </p>
             </SummaryPreviewSection>
           ) : null}
           {content.files.length > 0 ? (
-            <SummaryPreviewSection label={gt("Files changed")}>
+            <SummaryPreviewSection label={gt`Files changed`}>
               <p className="line-clamp-2 wrap-break-word font-mono text-muted-foreground">
                 {content.moreFiles > 0
-                  ? gt("{files}, +{count} more", {
-                      files: content.files.map((file) => file.split("/").at(-1)).join(", "),
-                      count: content.moreFiles,
-                    })
+                  ? gt`${{ files: content.files.map((file) => file.split("/").at(-1)).join(", ") }}, +${{ count: content.moreFiles }} more`
                   : content.files.map((file) => file.split("/").at(-1)).join(", ")}
               </p>
             </SummaryPreviewSection>
@@ -145,8 +137,8 @@ export function ThreadSummaryPreview(props: {
           {preview && "error" in preview
             ? preview.error
             : loadSummary === null
-              ? gt("Connect to preview this thread.")
-              : gt("Summarizing…")}
+              ? gt`Connect to preview this thread.`
+              : gt`Summarizing…`}
         </p>
       )}
     </div>

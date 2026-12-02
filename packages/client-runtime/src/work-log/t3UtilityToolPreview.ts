@@ -1,5 +1,5 @@
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 import type {
   PreviewRecord,
@@ -54,7 +54,7 @@ function rows(pairs: ReadonlyArray<readonly [string, unknown]>): Array<readonly 
   });
 }
 
-function projectCard(project: Record_, resolve: MFunctionType): ToolPreview {
+function projectCard(project: Record_, resolve: M): ToolPreview {
   const scripts = Array.isArray(project.scripts) ? project.scripts.filter(isRecord) : [];
   const model = isRecord(project.defaultModelSelection)
     ? str(project.defaultModelSelection.model)
@@ -74,7 +74,7 @@ function projectCard(project: Record_, resolve: MFunctionType): ToolPreview {
       ["Deleted", str(project.deletedAt) ? "yes" : null],
     ]),
     {
-      title: str(project.title) ?? resolve(msg("Project", { $context: "noun" })),
+      title: str(project.title) ?? resolve(msg({ context: "noun" })`Project`),
       notes: [str(project.commitError)],
     },
   );
@@ -106,10 +106,7 @@ function threadLinkRecord(source: string, link: Record_): PreviewRecord {
 // The card names a few models per provider; the count says how many there are.
 const MAX_CAPABILITY_MODELS = 4;
 
-function capabilitiesPreview(
-  data: Record_,
-  resolve: MFunctionType,
-): ProviderCapabilitiesToolPreview {
+function capabilitiesPreview(data: Record_, resolve: M): ProviderCapabilitiesToolPreview {
   const inheritedId = str(data.inheritedProviderInstanceId);
   const inheritedModel = str(data.inheritedModel);
   const rawProviders = Array.isArray(data.providers) ? data.providers.filter(isRecord) : [];
@@ -163,7 +160,7 @@ export function t3UtilityToolPreview(
   tool: string,
   input: Record_,
   result: unknown,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   switch (tool) {
@@ -175,7 +172,7 @@ export function t3UtilityToolPreview(
         status: str(data?.lastRunStatus),
         details: [
           typeof data?.runCount === "number"
-            ? resolve(msg("Run {number}", { number: data.runCount }))
+            ? resolve(msg`Run ${{ number: data.runCount }}`)
             : null,
         ],
         threadId: str(data?.threadId),
@@ -193,7 +190,7 @@ export function t3UtilityToolPreview(
       const outcome = str(data?.status);
       return action(
         str(input.label)
-          ? resolve(msg("Asked for “{label}”", { label: str(input.label) }))
+          ? resolve(msg`Asked for “${{ label: str(input.label) }}”`)
           : resolve(msg("Asked for “a secret”")),
         {
           status: outcome === "saved" ? "completed" : outcome,
@@ -204,9 +201,7 @@ export function t3UtilityToolPreview(
     case "t3_approval_respond":
       return action(
         resolve(
-          msg("Answered an approval: {decision}", {
-            decision: humanKey(str(input.decision) ?? "responded").toLowerCase(),
-          }),
+          msg`Answered an approval: ${{ decision: humanKey(str(input.decision) ?? "responded").toLowerCase() }}`,
         ),
         {
           threadId: str(input.threadId),
@@ -235,9 +230,7 @@ export function t3UtilityToolPreview(
         }),
         {
           summary: resolve(
-            msg("{count, plural, one {{count} draft} other {{count} drafts}}", {
-              count: drafts.length,
-            }),
+            msg`${gtPlural({ count: drafts.length }, { one: part`${{ count: drafts.length }} draft`, other: part`${{ count: drafts.length }} drafts` })}`,
           ),
         },
       );
@@ -265,7 +258,7 @@ export function t3UtilityToolPreview(
             body: text.trim() === title ? null : text,
           });
         }),
-        { summary: resolve(msg("{count} queued", { count: items.length })) },
+        { summary: resolve(msg`${{ count: items.length }} queued`) },
       );
     }
     case "t3_queue_read":
@@ -291,12 +284,7 @@ export function t3UtilityToolPreview(
         ids.length === 0
           ? resolve(msg("No pending requests"))
           : resolve(
-              msg(
-                "{count, plural, one {{count} pending request} other {{count} pending requests}}",
-                {
-                  count: ids.length,
-                },
-              ),
+              msg`${gtPlural({ count: ids.length }, { one: part`${{ count: ids.length }} pending request`, other: part`${{ count: ids.length }} pending requests` })}`,
             ),
         {
           threadId: str(input.threadId),
@@ -335,17 +323,12 @@ export function t3UtilityToolPreview(
     }
     case "t3_attachment_prepare_upload": {
       const upload = isRecord(input.upload) ? input.upload : {};
-      return action(
-        resolve(msg("Prepared an upload: {name}", { name: str(upload.name) ?? "file" })),
-        {
-          details: [
-            str(upload.mimeType),
-            typeof upload.sizeBytes === "number"
-              ? `${Math.round(upload.sizeBytes / 1024)} KB`
-              : null,
-          ],
-        },
-      );
+      return action(resolve(msg`Prepared an upload: ${{ name: str(upload.name) ?? "file" }}`), {
+        details: [
+          str(upload.mimeType),
+          typeof upload.sizeBytes === "number" ? `${Math.round(upload.sizeBytes / 1024)} KB` : null,
+        ],
+      });
     }
     case "t3_attachment_discard":
       return action(resolve(msg("Discarded an attachment")));
@@ -358,16 +341,14 @@ export function t3UtilityToolPreview(
             key: `${str(device.hostId) ?? ""}:${str(device.id) ?? index}`,
             title: str(device.name) ?? resolve(msg("Device")),
             subtitle: open.some((entry) => entry.deviceId === device.id)
-              ? resolve(msg("open", { $context: "device state" }))
+              ? resolve(msg({ context: "device state" })`open`)
               : device.booted === true
-                ? resolve(msg("booted", { $context: "device state" }))
+                ? resolve(msg({ context: "device state" })`booted`)
                 : null,
             meta: present([
               str(device.platform),
               str(device.version),
-              device.physical === true
-                ? resolve(msg("physical", { $context: "device kind" }))
-                : null,
+              device.physical === true ? resolve(msg({ context: "device kind" })`physical`) : null,
             ]),
           }),
         ),
@@ -380,10 +361,10 @@ export function t3UtilityToolPreview(
       return action(
         tool === "device_open"
           ? str(device?.name)
-            ? resolve(msg("Opened {device}", { device: str(device?.name) }))
+            ? resolve(msg`Opened ${{ device: str(device?.name) }}`)
             : resolve(msg("Opened a device"))
           : str(device?.name)
-            ? resolve(msg("Captured {device}", { device: str(device?.name) }))
+            ? resolve(msg`Captured ${{ device: str(device?.name) }}`)
             : resolve(msg("Captured a device")),
         {
           details: [
@@ -440,9 +421,9 @@ export function t3UtilityToolPreview(
             title: str(nav.title) ?? str(nav.url) ?? resolve(msg("Preview tab")),
             subtitle:
               str(nav._tag) === "LoadFailed"
-                ? resolve(msg("failed", { $context: "preview tab state" }))
+                ? resolve(msg({ context: "preview tab state" })`failed`)
                 : str(nav._tag) === "Loading"
-                  ? resolve(msg("loading", { $context: "preview tab state" }))
+                  ? resolve(msg({ context: "preview tab state" })`loading`)
                   : null,
             meta: present([str(nav.url)]),
             threadId: str(session.threadId),
@@ -458,7 +439,7 @@ export function t3UtilityToolPreview(
         projects.map((project, index) =>
           record({
             key: str(project.id) ?? String(index),
-            title: str(project.title) ?? resolve(msg("Project", { $context: "noun" })),
+            title: str(project.title) ?? resolve(msg({ context: "noun" })`Project`),
             meta: present([
               isRecord(project.defaultModelSelection)
                 ? str(project.defaultModelSelection.model)
@@ -479,9 +460,7 @@ export function t3UtilityToolPreview(
       return action(
         (str(repository?.nameWithOwner) ?? str(input.repository))
           ? resolve(
-              msg("Cloned {repository}", {
-                repository: str(repository?.nameWithOwner) ?? str(input.repository),
-              }),
+              msg`Cloned ${{ repository: str(repository?.nameWithOwner) ?? str(input.repository) }}`,
             )
           : resolve(msg("Cloned a repository")),
         {
@@ -495,32 +474,26 @@ export function t3UtilityToolPreview(
       return action(
         (data?.created === true
           ? resolve(
-              msg("Created worktree {branch}", {
-                branch: str(data?.branch) ?? str(input.branch) ?? "",
-              }),
+              msg`Created worktree ${{ branch: str(data?.branch) ?? str(input.branch) ?? "" }}`,
             )
           : resolve(
-              msg("Moved to worktree {branch}", {
-                branch: str(data?.branch) ?? str(input.branch) ?? "",
-              }),
+              msg`Moved to worktree ${{ branch: str(data?.branch) ?? str(input.branch) ?? "" }}`,
             )
         ).trim(),
         {
           details: [
             str(data?.worktreePath),
-            str(data?.baseRef) ? resolve(msg("from {ref}", { ref: str(data?.baseRef) })) : null,
+            str(data?.baseRef) ? resolve(msg`from ${{ ref: str(data?.baseRef) }}`) : null,
             str(setup.status) === "started"
               ? str(setup.scriptName)
-                ? resolve(msg("Setup: {script}", { script: str(setup.scriptName) }))
+                ? resolve(msg`Setup: ${{ script: str(setup.scriptName) }}`)
                 : resolve(msg("Setup: running"))
               : str(setup.status) === "failed"
-                ? resolve(msg("Setup failed: {detail}", { detail: str(setup.detail) ?? "" }))
+                ? resolve(msg`Setup failed: ${{ detail: str(setup.detail) ?? "" }}`)
                 : null,
             str(continuation.status) === "scheduled"
               ? resolve(
-                  msg("Continuing ({delivery})", {
-                    delivery: str(continuation.delivery) ?? "scheduled",
-                  }),
+                  msg`Continuing (${{ delivery: str(continuation.delivery) ?? "scheduled" }})`,
                 )
               : null,
           ],
@@ -531,7 +504,7 @@ export function t3UtilityToolPreview(
       return data
         ? action(
             data.attached === true
-              ? resolve(msg("On worktree {branch}", { branch: str(data.branch) ?? "" })).trim()
+              ? resolve(msg`On worktree ${{ branch: str(data.branch) ?? "" }}`).trim()
               : resolve(msg("In the project root")),
             {
               details: [str(data.worktreePath) ?? str(data.projectWorkspaceRoot)],
@@ -544,9 +517,7 @@ export function t3UtilityToolPreview(
       if (!link) return null;
       return records([threadLinkRecord(tool === "link_linear_issue" ? "linear" : "github", link)], {
         notes: [
-          str(data?.replacedUrl)
-            ? resolve(msg("Replaced {url}", { url: str(data?.replacedUrl) }))
-            : null,
+          str(data?.replacedUrl) ? resolve(msg`Replaced ${{ url: str(data?.replacedUrl) }}`) : null,
         ],
       });
     }
@@ -574,16 +545,16 @@ export function t3UtilityToolPreview(
         refs.map((ref, index) =>
           record({
             key: str(ref.name) ?? String(index),
-            title: str(ref.name) ?? resolve(msg("Branch", { $context: "git branch" })),
+            title: str(ref.name) ?? resolve(msg({ context: "git branch" })`Branch`),
             subtitle:
               ref.current === true
-                ? resolve(msg("current", { $context: "git branch" }))
+                ? resolve(msg({ context: "git branch" })`current`)
                 : ref.isDefault === true
-                  ? resolve(msg("default", { $context: "git branch" }))
+                  ? resolve(msg({ context: "git branch" })`default`)
                   : null,
             meta: present([
               ref.isRemote === true
-                ? (str(ref.remoteName) ?? resolve(msg("remote", { $context: "git branch" })))
+                ? (str(ref.remoteName) ?? resolve(msg({ context: "git branch" })`remote`))
                 : null,
             ]),
             body: str(ref.worktreePath),
@@ -592,7 +563,7 @@ export function t3UtilityToolPreview(
         {
           notes: [
             typeof data?.totalCount === "number"
-              ? resolve(msg("{count} branches", { count: data.totalCount }))
+              ? resolve(msg`${{ count: data.totalCount }} branches`)
               : null,
           ],
         },

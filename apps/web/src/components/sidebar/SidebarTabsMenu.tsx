@@ -75,7 +75,7 @@ export function SidebarTabsMenu(props: {
       : [...TAB_LIMIT_CHOICES, props.limit].toSorted((left, right) => left - right);
   const gt = useGT();
   const messages = useMessages();
-  const toggleLabel = props.shown ? gt("Hide tabs") : gt("Show tabs");
+  const toggleLabel = props.shown ? gt`Hide tabs` : gt`Show tabs`;
   // A context menu, so the trigger owns right-click and the context-menu key while a plain
   // click stays the toggle. The popup parts are the same as any other menu's.
   return (
@@ -86,11 +86,8 @@ export function SidebarTabsMenu(props: {
             label={toggleLabel}
             tooltip={
               props.shortcutLabel
-                ? gt("{label} ({shortcut}). Right-click for options", {
-                    label: toggleLabel,
-                    shortcut: props.shortcutLabel,
-                  })
-                : gt("{label}. Right-click for options", { label: toggleLabel })
+                ? gt`${{ label: toggleLabel }} (${{ shortcut: props.shortcutLabel }}). Right-click for options`
+                : gt`${{ label: toggleLabel }}. Right-click for options`
             }
             aria-pressed={props.shown}
             isActive={props.shown}

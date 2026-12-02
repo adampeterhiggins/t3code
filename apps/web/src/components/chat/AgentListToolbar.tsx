@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 import {
   DEFAULT_AGENT_LIST_VIEW,
   type AgentListSort,
@@ -22,19 +23,19 @@ import {
   MenuTrigger,
 } from "../ui/menu";
 
-const STATUS_LABELS: Record<AgentStatusFilter, string> = {
-  working: msg("Working", { $context: "agent status" }),
-  idle: msg("Idle", { $context: "agent status" }),
-  done: msg("Completed", { $context: "agent status" }),
-  failed: msg("Failed", { $context: "agent status" }),
-  stopped: msg("Stopped", { $context: "agent status" }),
+const STATUS_LABELS: Record<AgentStatusFilter, string | Msg> = {
+  working: msg({ context: "agent status" })`Working`,
+  idle: msg({ context: "agent status" })`Idle`,
+  done: msg({ context: "agent status" })`Completed`,
+  failed: msg({ context: "agent status" })`Failed`,
+  stopped: msg({ context: "agent status" })`Stopped`,
 };
 
-const SORT_LABELS: Record<AgentListSort, string> = {
+const SORT_LABELS: Record<AgentListSort, string | Msg> = {
   spawn: msg("Spawn order"),
-  status: msg("Status", { $context: "sort agents by status" }),
-  tokens: msg("Tokens", { $context: "sort agents by token usage" }),
-  duration: msg("Duration", { $context: "sort agents by duration" }),
+  status: msg({ context: "sort agents by status" })`Status`,
+  tokens: msg({ context: "sort agents by token usage" })`Tokens`,
+  duration: msg({ context: "sort agents by duration" })`Duration`,
 };
 
 /**
@@ -69,8 +70,8 @@ export function AgentListToolbar(props: {
           size="compact"
           type="search"
           value={view.query}
-          placeholder={gt("Search agents")}
-          aria-label={gt("Search agents")}
+          placeholder={gt`Search agents`}
+          aria-label={gt`Search agents`}
           onChange={(event) => props.onChange({ ...view, query: event.target.value })}
           className="min-w-0 flex-1"
         />
@@ -81,7 +82,7 @@ export function AgentListToolbar(props: {
                 type="button"
                 size="xs"
                 variant={view.statuses.length > 0 ? "outline" : "ghost"}
-                aria-label={gt("Filter agents by status")}
+                aria-label={gt`Filter agents by status`}
               />
             }
           >
@@ -123,7 +124,7 @@ export function AgentListToolbar(props: {
                 type="button"
                 size="xs"
                 variant="ghost"
-                aria-label={gt("Sort agents: {sort}", { sort: m(SORT_LABELS[view.sort]) })}
+                aria-label={gt`Sort agents: ${{ sort: m(SORT_LABELS[view.sort]) }}`}
               />
             }
           >
@@ -147,7 +148,7 @@ export function AgentListToolbar(props: {
             type="button"
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={gt("Reset agent filters")}
+            aria-label={gt`Reset agent filters`}
             onClick={() => props.onChange(DEFAULT_AGENT_LIST_VIEW)}
           >
             <XIcon />

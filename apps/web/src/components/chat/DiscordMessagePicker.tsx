@@ -214,15 +214,15 @@ function DiscordMessagePickerDialog(props: {
 
   const status =
     connection.data === null
-      ? gt("Reading Discord status…")
+      ? gt`Reading Discord status…`
       : query.trim().length === 0
-        ? gt("Search messages in every server the bot is in.")
+        ? gt`Search messages in every server the bot is in.`
         : messagesQuery.error !== null && messages.length === 0
           ? messagesQuery.error
           : messages.length === 0
             ? searching
-              ? gt("Searching Discord…")
-              : gt("No messages match.")
+              ? gt`Searching Discord…`
+              : gt`No messages match.`
             : null;
 
   if (!discordEnabled) return null;
@@ -234,7 +234,7 @@ function DiscordMessagePickerDialog(props: {
       }}
     >
       <CommandDialogPopup
-        aria-label={mode === "link" ? gt("Link Discord thread") : gt("Attach Discord message")}
+        aria-label={mode === "link" ? gt`Link Discord thread` : gt`Attach Discord message`}
         className="overflow-hidden"
       >
         {connected || connection.data === null ? (
@@ -253,17 +253,17 @@ function DiscordMessagePickerDialog(props: {
           >
             <CommandPaletteContent
               inputProps={{
-                placeholder: gt("Search Discord messages"),
+                placeholder: gt`Search Discord messages`,
                 startAddon: <DiscordIcon />,
               }}
               footerActionLabel={
                 mode === "link"
                   ? attaching
-                    ? gt("Linking…")
-                    : gt("Link thread")
+                    ? gt`Linking…`
+                    : gt`Link thread`
                   : attaching
-                    ? gt("Attaching…")
-                    : gt("Attach thread")
+                    ? gt`Attaching…`
+                    : gt`Attach thread`
               }
               mode="none"
               value={query}
@@ -309,12 +309,8 @@ function DiscordMessagePickerDialog(props: {
           <div className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm">
             <p className="text-muted-foreground">
               {mode === "link"
-                ? gt(
-                    "Connect Discord to link a thread. T3 Code reads it through your bot and never posts.",
-                  )
-                : gt(
-                    "Connect Discord to attach messages. T3 Code reads them through your bot and never posts.",
-                  )}
+                ? gt`Connect Discord to link a thread. T3 Code reads it through your bot and never posts.`
+                : gt`Connect Discord to attach messages. T3 Code reads them through your bot and never posts.`}
             </p>
             <Button
               size="sm"

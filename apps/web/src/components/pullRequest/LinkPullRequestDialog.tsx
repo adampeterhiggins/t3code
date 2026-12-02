@@ -10,6 +10,7 @@ import {
   threadPullRequestKeyOf,
   visibleThreadPullRequests,
 } from "@t3tools/client-runtime/thread-pull-requests";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useAtomValue } from "@effect/atom-react";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { type ReactNode, useRef, useState } from "react";
@@ -22,6 +23,7 @@ import { usePullRequestLinking } from "~/hooks/usePullRequestLinking";
 import { usePullRequestList } from "~/state/pullRequests";
 import { useDebouncedValue } from "~/state/queries";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { registerThreadOverlay } from "../chat/threadOverlayRetention";
 import { Atom } from "effect/reactivity";
 import { CommandPaletteContent } from "../CommandPaletteContent";
 import {
@@ -50,8 +52,17 @@ const linkPullRequestDialogThreadAtom = Atom.make<ScopedThreadRef | null>(null).
   Atom.withLabel("pull-requests:link-dialog-thread"),
 );
 
+registerThreadOverlay((threadKey) => {
+  const current = appAtomRegistry.get(linkPullRequestDialogThreadAtom);
+  if (current !== null && scopedThreadKey(current) !== threadKey) {
+    appAtomRegistry.set(linkPullRequestDialogThreadAtom, null);
+  }
+});
+
 export function openLinkPullRequestDialog(threadRef: ScopedThreadRef): void {
-  appAtomRegistry.set(linkPullRequestDialogThreadAtom, threadRef);
+  const current = appAtomRegistry.get(linkPullRequestDialogThreadAtom);
+  if (current !== null && scopedThreadKey(current) === scopedThreadKey(threadRef)) return;
+  appAtomRegistry.set(linkPullRequestDialogThreadAtom, { ...threadRef });
 }
 
 /** Mounted once per chat view; shows the picker for whichever thread asked for it. */
@@ -62,7 +73,12 @@ export function LinkPullRequestDialogHost() {
   return (
     <LinkPullRequestPicker
       threadRef={threadRef}
-      onClose={() => appAtomRegistry.set(linkPullRequestDialogThreadAtom, null)}
+      onClose={() => {
+        // A submit that settles after its thread was left must not close a reopened dialog.
+        if (appAtomRegistry.get(linkPullRequestDialogThreadAtom) === threadRef) {
+          appAtomRegistry.set(linkPullRequestDialogThreadAtom, null);
+        }
+      }}
     />
   );
 }
@@ -74,10 +90,10 @@ function applyLabel(
   const linkCount = plan.link.length;
   const unlinkCount = plan.unlink.length;
   if (linkCount > 0 && unlinkCount > 0) {
-    return resolve(msg("Link {linkCount} · Unlink {unlinkCount}", { linkCount, unlinkCount }));
+    return resolve(msg`Link ${{ linkCount }} · Unlink ${{ unlinkCount }}`);
   }
-  if (linkCount > 0) return resolve(msg("Link {count}", { count: linkCount }));
-  if (unlinkCount > 0) return resolve(msg("Unlink {count}", { count: unlinkCount }));
+  if (linkCount > 0) return resolve(msg`Link ${{ count: linkCount }}`);
+  if (unlinkCount > 0) return resolve(msg`Unlink ${{ count: unlinkCount }}`);
   return resolve(msg("No changes"));
 }
 
@@ -268,7 +284,7 @@ function LinkPullRequestPicker({
     } catch (error) {
       submittingRef.current = false;
       setPending(false);
-      setApplyError(error instanceof Error ? error.message : gt("Could not update the links."));
+      setApplyError(error instanceof Error ? error.message : gt`Could not update the links.`);
       return;
     }
     submittingRef.current = false;
@@ -282,10 +298,10 @@ function LinkPullRequestPicker({
       : pasted !== null && "error" in pasted
         ? pasted.error
         : targets.length === 0
-          ? gt("Paste a pull request URL or enter 123 / #123.")
+          ? gt`Paste a pull request URL or enter 123 / #123.`
           : pullRequests.isPending || trimmedQuery !== debouncedQuery
-            ? gt("Loading pull requests…")
-            : (pullRequests.error?.message ?? gt("No pull requests match these filters."));
+            ? gt`Loading pull requests…`
+            : (pullRequests.error?.message ?? gt`No pull requests match these filters.`);
 
   const renderRow = (
     candidate: LinkCandidate,
@@ -325,10 +341,10 @@ function LinkPullRequestPicker({
         if (!open && !pending) onClose();
       }}
     >
-      <CommandDialogPopup aria-label={gt("Link pull requests")} className="overflow-hidden">
+      <CommandDialogPopup aria-label={gt`Link pull requests`} className="overflow-hidden">
         <CommandPaletteContent
           inputProps={{
-            placeholder: gt("Search pull requests, or paste a URL or #123"),
+            placeholder: gt`Search pull requests, or paste a URL or #123`,
             startAddon: <PullRequestGlyph.link />,
             readOnly: pending,
             onKeyDown: (event) => {
@@ -365,7 +381,7 @@ function LinkPullRequestPicker({
               />
             ) : null
           }
-          footerActionLabel={gt("Select", { $context: "verb, toggles the highlighted row" })}
+          footerActionLabel={gt({ context: "verb, toggles the highlighted row" })`Select`}
           footerTrailing={
             <span className="flex items-center gap-3">
               {applyError !== null ? (
@@ -376,7 +392,7 @@ function LinkPullRequestPicker({
                 <Kbd>Enter</Kbd>
               </KbdGroup>
               <Button size="xs" disabled={pending || !hasChanges} onClick={() => void apply()}>
-                {pending ? gt("Saving…") : applyLabel(plan, messages)}
+                {pending ? gt`Saving…` : applyLabel(plan, messages)}
               </Button>
             </span>
           }
@@ -438,7 +454,7 @@ function LinkPullRequestPicker({
                         entryCandidate(entry),
                         <span className="w-24 shrink-0 truncate text-end text-muted-foreground/70 text-xs">
                           {entry.headBranch === thread?.branch
-                            ? gt("this branch")
+                            ? gt`this branch`
                             : (entry.author?.login ?? "")}
                         </span>,
                         <presentation.Icon

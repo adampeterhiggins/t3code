@@ -173,13 +173,13 @@ function GranolaNotePickerDialog({
     connection.error ??
     result.error ??
     (connection.data === null
-      ? gt("Reading Granola status…")
+      ? gt`Reading Granola status…`
       : result.isPending && notes.length === 0
-        ? gt("Loading meetings…")
+        ? gt`Loading meetings…`
         : notes.length === 0
           ? filtered && (loaded?.length ?? 0) > 0
-            ? gt("No meetings match these filters.")
-            : gt("No meetings in the last 30 days match. Paste a note link to attach an older one.")
+            ? gt`No meetings match these filters.`
+            : gt`No meetings in the last 30 days match. Paste a note link to attach an older one.`
           : null);
   if (!granolaEnabled) return null;
   return (
@@ -190,23 +190,23 @@ function GranolaNotePickerDialog({
       }}
     >
       <CommandDialogPopup
-        aria-label={mode === "link" ? gt("Link Granola note") : gt("Attach Granola note")}
+        aria-label={mode === "link" ? gt`Link Granola note` : gt`Attach Granola note`}
         className="overflow-hidden"
       >
         {connected || connection.data === null ? (
           <CommandPaletteContent
             inputProps={{
-              placeholder: gt("Search recent meetings or paste a note link"),
+              placeholder: gt`Search recent meetings or paste a note link`,
               startAddon: <GranolaIcon />,
             }}
             footerActionLabel={
               mode === "link"
                 ? attaching
-                  ? gt("Linking…")
-                  : gt("Link note")
+                  ? gt`Linking…`
+                  : gt`Link note`
                 : attaching
-                  ? gt("Attaching…")
-                  : gt("Attach note")
+                  ? gt`Attaching…`
+                  : gt`Attach note`
             }
             inputAccessory={
               <GranolaNotePickerFilterBar
@@ -269,8 +269,8 @@ function GranolaNotePickerDialog({
           <div className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm">
             <p className="text-muted-foreground">
               {mode === "link"
-                ? gt("Connect Granola to link a meeting note.")
-                : gt("Connect Granola to attach meeting notes.")}
+                ? gt`Connect Granola to link a meeting note.`
+                : gt`Connect Granola to attach meeting notes.`}
             </p>
             <Button
               size="sm"
@@ -310,7 +310,7 @@ function GranolaNotePreview({
       {note.participants.length > 0 ? (
         <p className="text-muted-foreground">
           {note.participants
-            .map((name) => (name === note.creator ? gt("{name} (note taker)", { name }) : name))
+            .map((name) => (name === note.creator ? gt`${{ name }} (note taker)` : name))
             .join(", ")}
         </p>
       ) : null}
@@ -319,7 +319,7 @@ function GranolaNotePreview({
           <GranolaNoteDetails record={full.data} onOpenLink={onOpenLink} />
         </div>
       ) : (
-        <p className="text-muted-foreground">{full.error ?? gt("Loading summary…")}</p>
+        <p className="text-muted-foreground">{full.error ?? gt`Loading summary…`}</p>
       )}
     </div>
   );

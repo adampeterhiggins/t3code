@@ -72,11 +72,7 @@ export function GitHubIssueThreadLinkRow(props: {
       linkUrl={link.url}
       icon={<GitHubIcon className="size-4 shrink-0" />}
       label={`#${link.number} ${title}`}
-      accessibleLabel={gt("Linked GitHub issue {repository}#{number}: {title}", {
-        repository: link.repository,
-        number: link.number,
-        title,
-      })}
+      accessibleLabel={gt`Linked GitHub issue ${{ repository: link.repository }}#${{ number: link.number }}: ${{ title }}`}
       threadRef={threadRef}
       url={url}
       trailing={

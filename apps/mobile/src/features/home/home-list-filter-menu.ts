@@ -73,10 +73,10 @@ export function buildHomeListFilterMenuItems(
 
   items.push({
     id: "environment",
-    title: resolve(msg("Environment", { $context: "filter menu heading" })),
+    title: resolve(msg({ context: "filter menu heading" })`Environment`),
     items: [
       {
-        id: "environment:all",
+        id: "all-environments",
         title: resolve(msg("All environments")),
         subtitle: resolve(msg("Show threads from every environment")),
         selected: props.selectedEnvironmentId === null,
@@ -94,7 +94,7 @@ export function buildHomeListFilterMenuItems(
   if (props.organisations.length > 0) {
     items.push({
       id: "organisations",
-      title: resolve(msg("Organisations", { $context: "filter menu heading" })),
+      title: resolve(msg({ context: "filter menu heading" })`Organisations`),
       items: [
         {
           id: "organisation:all",
@@ -116,7 +116,7 @@ export function buildHomeListFilterMenuItems(
   if (props.projects.length > 0) {
     items.push({
       id: "project",
-      title: resolve(msg("Project", { $context: "filter menu heading" })),
+      title: resolve(msg({ context: "filter menu heading" })`Project`),
       items: [
         {
           id: "project:all",
@@ -138,7 +138,7 @@ export function buildHomeListFilterMenuItems(
   // Multi-select: each page toggles; the last selected page stays on.
   items.push({
     id: "show",
-    title: resolve(msg("Show", { $context: "filter menu for which thread pages are listed" })),
+    title: resolve(msg({ context: "filter menu for which thread pages are listed" })`Show`),
     items: [
       ...props.availablePages.map((page) => ({
         id: `page:${page}`,

@@ -68,14 +68,14 @@ export function SlackSettingsSection() {
     <SettingsSection {...searchableSetting("slack")}>
       {environmentId === null ? (
         <SettingsRow
-          title={gt("Slack account")}
-          description={gt("Connect to an environment to set up Slack.")}
+          title={gt`Slack account`}
+          description={gt`Connect to an environment to set up Slack.`}
         />
       ) : (
         <SlackIntegrationRows
           key={environmentId}
           environmentId={environmentId}
-          environmentLabel={environment?.label ?? gt("this environment")}
+          environmentLabel={environment?.label ?? gt`this environment`}
         />
       )}
     </SettingsSection>
@@ -92,13 +92,11 @@ function SlackIntegrationRows(props: {
   return (
     <>
       <SettingsRow
-        title={gt("Enable Slack integration")}
-        description={gt(
-          "Attach Slack messages and threads. Turn off to keep pasted Slack links as links without setup prompts. Your connected account is kept.",
-        )}
+        title={gt`Enable Slack integration`}
+        description={gt`Attach Slack messages and threads. Turn off to keep pasted Slack links as links without setup prompts. Your connected account is kept.`}
         control={
           <Switch
-            aria-label={gt("Enable Slack integration")}
+            aria-label={gt`Enable Slack integration`}
             checked={enabled}
             onCheckedChange={(checked) => updateSettings({ enableSlackIntegration: checked })}
           />
@@ -118,21 +116,18 @@ function describeConnection(
   state: SlackConnectionState | null,
   gt: ReturnType<typeof useGT>,
 ): string {
-  if (state === null) return gt("Reading Slack status.");
+  if (state === null) return gt`Reading Slack status.`;
   switch (state.phase) {
     case "connected":
       return state.account
-        ? gt("Connected as {user} in {team}. Reads as you; never posts.", {
-            user: state.account.userName,
-            team: state.account.teamName,
-          })
-        : gt("Connected.");
+        ? gt`Connected as ${{ user: state.account.userName }} in ${{ team: state.account.teamName }}. Reads as you; never posts.`
+        : gt`Connected.`;
     case "waiting":
-      return gt("Approve T3 Code on Slack's page in your browser.");
+      return gt`Approve T3 Code on Slack's page in your browser.`;
     case "failed":
-      return state.message ?? gt("Slack sign-in failed.");
+      return state.message ?? gt`Slack sign-in failed.`;
     case "disconnected":
-      return gt("Attach Slack messages and threads to messages as context for the agent.");
+      return gt`Attach Slack messages and threads to messages as context for the agent.`;
   }
 }
 
@@ -209,9 +204,7 @@ function SlackConnectionRows({
   async function confirmDisconnect() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
       m(
-        msg("Disconnect Slack from {environment}? Messages already attached stay as they are.", {
-          environment: environmentLabel,
-        }),
+        msg`Disconnect Slack from ${{ environment: environmentLabel }}? Messages already attached stay as they are.`,
       ),
     );
     if (confirmed) await run(() => disconnect({ environmentId, input: {} }));
@@ -224,7 +217,7 @@ function SlackConnectionRows({
   return (
     <>
       <SettingsRow
-        title={gt("Slack account")}
+        title={gt`Slack account`}
         description={<span className={statusClass}>{status}</span>}
         control={
           state === null ? null : state.phase === "connected" ? (
@@ -268,23 +261,21 @@ function SlackConnectionRows({
             </div>
           ) : (
             <Button size="sm" disabled={pending || clientId.length === 0} onClick={connect}>
-              {state.phase === "failed" ? gt("Reconnect Slack") : gt("Connect Slack")}
+              {state.phase === "failed" ? gt`Reconnect Slack` : gt`Connect Slack`}
             </Button>
           )
         }
       />
       {signedOut ? (
         <SettingsRow
-          title={gt("Slack app")}
-          description={gt(
-            "Slack signs in through an app in your own workspace. At api.slack.com/apps, choose Create New App → From a manifest, paste the copied manifest, then enter the app's Client ID here.",
-          )}
+          title={gt`Slack app`}
+          description={gt`Slack signs in through an app in your own workspace. At api.slack.com/apps, choose Create New App → From a manifest, paste the copied manifest, then enter the app's Client ID here.`}
           control={
             <div className="flex w-full flex-wrap gap-2 sm:w-auto">
               <Input
                 size="sm"
-                aria-label={gt("Slack app client ID")}
-                placeholder={gt("Client ID, e.g. 1234567890.1234567890")}
+                aria-label={gt`Slack app client ID`}
+                placeholder={gt`Client ID, e.g. 1234567890.1234567890`}
                 className="min-w-0 flex-1 sm:w-64"
                 value={clientIdDraft ?? state?.clientId ?? ""}
                 onChange={(event) => setClientIdDraft(event.target.value)}
@@ -320,11 +311,8 @@ function SlackConnectionRows({
       ) : null}
       {state?.phase === "waiting" ? (
         <SettingsRow
-          title={gt("Approving from another device?")}
-          description={gt(
-            "If the browser can't reach {environment}, Slack ends on a page that won't load. Paste that page's URL here.",
-            { environment: environmentLabel },
-          )}
+          title={gt`Approving from another device?`}
+          description={gt`If the browser can't reach ${{ environment: environmentLabel }}, Slack ends on a page that won't load. Paste that page's URL here.`}
           control={
             <form
               className="flex w-full gap-2 sm:w-80"
@@ -335,8 +323,8 @@ function SlackConnectionRows({
             >
               <Input
                 size="sm"
-                aria-label={gt("Redirect URL from Slack")}
-                placeholder={gt("Full redirect URL from Slack")}
+                aria-label={gt`Redirect URL from Slack`}
+                placeholder={gt`Full redirect URL from Slack`}
                 value={pastedValue}
                 onChange={(event) => setPasted({ flowId, value: event.target.value })}
               />
@@ -388,13 +376,11 @@ function SlackMentionTriggerRows({ environmentId }: { readonly environmentId: En
   return (
     <>
       <SettingsRow
-        title={gt("Start threads from Slack mentions")}
-        description={gt(
-          "Poll once a minute for new @mentions of the connected account. Choose channels and a project first. Older mentions are ignored. Threads use the project's permission mode and run while this server is online.",
-        )}
+        title={gt`Start threads from Slack mentions`}
+        description={gt`Poll once a minute for new @mentions of the connected account. Choose channels and a project first. Older mentions are ignored. Threads use the project's permission mode and run while this server is online.`}
         control={
           <Switch
-            aria-label={gt("Start threads from Slack mentions")}
+            aria-label={gt`Start threads from Slack mentions`}
             checked={trigger.enabled}
             disabled={
               disabled ||
@@ -406,8 +392,8 @@ function SlackMentionTriggerRows({ environmentId }: { readonly environmentId: En
         }
       />
       <SettingsRow
-        title={gt("Mention project")}
-        description={gt("The project whose workspace receives the request.")}
+        title={gt`Mention project`}
+        description={gt`The project whose workspace receives the request.`}
         control={
           <Select
             value={trigger.projectId ?? "none"}
@@ -416,7 +402,7 @@ function SlackMentionTriggerRows({ environmentId }: { readonly environmentId: En
             }
           >
             <SelectTrigger disabled={disabled}>
-              <SelectValue>{project?.title ?? gt("Choose project")}</SelectValue>
+              <SelectValue>{project?.title ?? gt`Choose project`}</SelectValue>
             </SelectTrigger>
             <SelectPopup>
               <SelectItem value="none">
@@ -432,15 +418,13 @@ function SlackMentionTriggerRows({ environmentId }: { readonly environmentId: En
         }
       />
       <SettingsRow
-        title={gt("Mention channels")}
-        description={gt(
-          "Comma-separated channel names or IDs. Only channels your account can read are included.",
-        )}
+        title={gt`Mention channels`}
+        description={gt`Comma-separated channel names or IDs. Only channels your account can read are included.`}
         control={
           <Input
             key={trigger.channels.join(",")}
             size="sm"
-            aria-label={gt("Mention channels")}
+            aria-label={gt`Mention channels`}
             disabled={disabled}
             defaultValue={trigger.channels.join(", ")}
             onBlur={(event) =>
@@ -457,13 +441,11 @@ function SlackMentionTriggerRows({ environmentId }: { readonly environmentId: En
         }
       />
       <SettingsRow
-        title={gt("Include direct messages")}
-        description={gt(
-          "Also include @mentions in direct and group messages. Ordinary messages without an @mention do not start threads.",
-        )}
+        title={gt`Include direct messages`}
+        description={gt`Also include @mentions in direct and group messages. Ordinary messages without an @mention do not start threads.`}
         control={
           <Switch
-            aria-label={gt("Include direct messages in mention trigger")}
+            aria-label={gt`Include direct messages in mention trigger`}
             disabled={disabled}
             checked={trigger.includeDirectMessages}
             onCheckedChange={(includeDirectMessages) => save({ includeDirectMessages })}
@@ -471,13 +453,13 @@ function SlackMentionTriggerRows({ environmentId }: { readonly environmentId: En
         }
       />
       <SettingsRow
-        title={gt("Mention keyword")}
-        description={gt("Optional word or phrase that must also appear in the mention.")}
+        title={gt`Mention keyword`}
+        description={gt`Optional word or phrase that must also appear in the mention.`}
         control={
           <Input
             key={trigger.keyword}
             size="sm"
-            aria-label={gt("Mention keyword")}
+            aria-label={gt`Mention keyword`}
             disabled={disabled}
             maxLength={64}
             defaultValue={trigger.keyword}
@@ -486,13 +468,13 @@ function SlackMentionTriggerRows({ environmentId }: { readonly environmentId: En
         }
       />
       <SettingsRow
-        title={gt("Mention prompt")}
-        description={gt("Instructions sent with the Slack thread snapshot.")}
+        title={gt`Mention prompt`}
+        description={gt`Instructions sent with the Slack thread snapshot.`}
         control={
           <Textarea
             key={trigger.prompt}
             size="sm"
-            aria-label={gt("Mention prompt")}
+            aria-label={gt`Mention prompt`}
             disabled={disabled}
             maxLength={8000}
             defaultValue={trigger.prompt}
@@ -501,11 +483,11 @@ function SlackMentionTriggerRows({ environmentId }: { readonly environmentId: En
         }
       />
       <SettingsRow
-        title={gt("Mention model")}
+        title={gt`Mention model`}
         description={
           trigger.modelSelection === null
-            ? gt("Uses the project's default provider and model.")
-            : gt("Provider and model used for mention threads.")
+            ? gt`Uses the project's default provider and model.`
+            : gt`Provider and model used for mention threads.`
         }
         control={
           <div className="flex flex-wrap items-center gap-2">

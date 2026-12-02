@@ -4,7 +4,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { ContextRepositoryClone } from "@t3tools/contracts";
-import { msg, useGT, useMessages } from "gt-react";
+import { msg, useGT, useMessages, part as gtPart, plural as gtPlural } from "gt-react";
 import { useState } from "react";
 
 import { requestConfirmDialog } from "../../confirmDialog";
@@ -24,20 +24,15 @@ function cloneSummary(clone: ContextRepositoryClone, resolve: MessageResolver) {
     git === null
       ? null
       : [
-          git.branch ?? resolve(msg("detached", { $context: "git HEAD not on a branch" })),
+          git.branch ?? resolve(msg({ context: "git HEAD not on a branch" })`detached`),
           git.ahead > 0
             ? resolve(
-                msg(
-                  "{count, plural, one {{count} unpushed commit} other {{count} unpushed commits}}",
-                  { count: git.ahead },
-                ),
+                msg`${gtPlural({ count: git.ahead }, { one: gtPart`${{ count: git.ahead }} unpushed commit`, other: gtPart`${{ count: git.ahead }} unpushed commits` })}`,
               )
             : null,
           git.changedFiles > 0
             ? resolve(
-                msg("{count, plural, one {{count} changed file} other {{count} changed files}}", {
-                  count: git.changedFiles,
-                }),
+                msg`${gtPlural({ count: git.changedFiles }, { one: gtPart`${{ count: git.changedFiles }} changed file`, other: gtPart`${{ count: git.changedFiles }} changed files` })}`,
               )
             : null,
         ]
@@ -54,29 +49,20 @@ function removeConfirmation(path: string, clone: ContextRepositoryClone): string
   const ahead = clone.git?.ahead ?? 0;
   if (changed > 0 && ahead > 0) {
     return m(
-      msg(
-        "Remove {path}?\nIts {changed, plural, one {{changed} changed file} other {{changed} changed files}} and {ahead, plural, one {{ahead} unpushed commit} other {{ahead} unpushed commits}} will be lost.",
-        { path, changed, ahead },
-      ),
+      msg`Remove ${{ path }}?\nIts {changed, plural, one {${{ changed }} changed file} other {${{ changed }} changed files}} and {ahead, plural, one {${{ ahead }} unpushed commit} other {${{ ahead }} unpushed commits}} will be lost.`,
     );
   }
   if (changed > 0) {
     return m(
-      msg(
-        "Remove {path}?\nIts {changed, plural, one {{changed} changed file} other {{changed} changed files}} will be lost.",
-        { path, changed },
-      ),
+      msg`Remove ${{ path }}?\nIts {changed, plural, one {${{ changed }} changed file} other {${{ changed }} changed files}} will be lost.`,
     );
   }
   if (ahead > 0) {
     return m(
-      msg(
-        "Remove {path}?\nIts {ahead, plural, one {{ahead} unpushed commit} other {{ahead} unpushed commits}} will be lost.",
-        { path, ahead },
-      ),
+      msg`Remove ${{ path }}?\nIts {ahead, plural, one {${{ ahead }} unpushed commit} other {${{ ahead }} unpushed commits}} will be lost.`,
     );
   }
-  return m(msg("Remove {path}?", { path }));
+  return m(msg`Remove ${{ path }}?`);
 }
 
 function ProjectContextRepositories({
@@ -110,10 +96,7 @@ function ProjectContextRepositories({
   const directory = query.data?.directory ?? ".context";
   const location = showLocation
     ? member.environmentLabel
-      ? gt("{path} on {environment}", {
-          path: member.workspaceRoot,
-          environment: member.environmentLabel,
-        })
+      ? gt`${{ path: member.workspaceRoot }} on ${{ environment: member.environmentLabel }}`
       : member.workspaceRoot
     : null;
 
@@ -133,7 +116,7 @@ function ProjectContextRepositories({
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
       toastManager.add({
         type: "error",
-        title: m(msg("Could not remove {path}", { path })),
+        title: m(msg`Could not remove ${{ path }}`),
         description: String(squashAtomCommandFailure(result)),
       });
     }
@@ -142,10 +125,8 @@ function ProjectContextRepositories({
   if (query.error !== null) {
     return (
       <SettingsRow
-        title={location ?? gt("Context repositories")}
-        description={gt("Could not list context repositories: {error}", {
-          error: String(query.error),
-        })}
+        title={location ?? gt`Context repositories`}
+        description={gt`Could not list context repositories: ${{ error: String(query.error) }}`}
       />
     );
   }
@@ -153,8 +134,8 @@ function ProjectContextRepositories({
   if (query.data.clones.length === 0) {
     return (
       <SettingsRow
-        title={location ?? gt("No context repositories")}
-        description={gt("No repositories are cloned into {directory}/.", { directory })}
+        title={location ?? gt`No context repositories`}
+        description={gt`No repositories are cloned into ${{ directory }}/.`}
       />
     );
   }
@@ -174,13 +155,13 @@ function ProjectContextRepositories({
           variant="destructive-outline"
           disabled={!supported || !canWrite || removing !== null}
           title={
-            supported ? undefined : gt("Update this environment to remove context repositories.")
+            supported ? undefined : gt`Update this environment to remove context repositories.`
           }
           onClick={() => void confirmRemove(clone)}
         >
           {removing === clone.directoryName
-            ? gt("Removing…")
-            : gt("Remove", { $context: "verb, deletes a cloned repository" })}
+            ? gt`Removing…`
+            : gt({ context: "verb, deletes a cloned repository" })`Remove`}
         </Button>
       }
     />
@@ -199,7 +180,7 @@ export function ContextRepositoriesSection({
   const gt = useGT();
   if (members.length === 0) return null;
   return (
-    <SettingsSection id="storage-context-repositories" title={gt("Context repositories")}>
+    <SettingsSection id="storage-context-repositories" title={gt`Context repositories`}>
       {members.map((member) => (
         <ProjectContextRepositories
           key={member.physicalProjectKey}

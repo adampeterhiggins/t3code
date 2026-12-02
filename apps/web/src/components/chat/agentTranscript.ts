@@ -139,9 +139,11 @@ function eventRow(
     createdAt,
     label:
       item.type === "subagent"
-        ? resolve(msg("Started agent: {title}"), {
-            title: title ?? (item.prompt.trim().split("\n")[0] || resolve(msg("Agent"))),
-          })
+        ? resolve(
+            msg`Started agent: ${{
+              title: title ?? (item.prompt.trim().split("\n")[0] || resolve(msg("Agent"))),
+            }}`,
+          )
         : (title ?? item.type.replaceAll("_", " ")),
     detail: null,
     tone: "info",
@@ -198,7 +200,7 @@ function entryRow(
         kind: "notice",
         id: entry.id,
         createdAt: entry.createdAt,
-        label: resolve(msg("Rendered: {title}"), { title: entry.htmlRender.title }),
+        label: resolve(msg`Rendered: ${{ title: entry.htmlRender.title }}`),
         detail: null,
         tone: "info",
         childThreadId: null,

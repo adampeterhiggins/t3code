@@ -69,10 +69,10 @@ function EmptyProjectFilePicker() {
   const gt = useGT();
   return (
     <CommandPaletteContent
-      aria-label={gt("File picker")}
-      escapeLabel={gt("Back", { $context: "button, leaves the file picker" })}
-      footerActionLabel={gt("Open file")}
-      inputProps={{ disabled: true, placeholder: gt("Search files…") }}
+      aria-label={gt`File picker`}
+      escapeLabel={gt({ context: "button, leaves the file picker" })`Back`}
+      footerActionLabel={gt`Open file`}
+      inputProps={{ disabled: true, placeholder: gt`Search files…` }}
       mode="none"
       testId="project-file-picker"
       value=""
@@ -135,11 +135,11 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
 
   return (
     <CommandPaletteContent
-      aria-label={gt("File picker")}
+      aria-label={gt`File picker`}
       autoHighlight="always"
-      escapeLabel={gt("Back", { $context: "button, leaves the file picker" })}
-      footerActionLabel={gt("Open file")}
-      inputProps={{ placeholder: gt("Search files, or type > for commands…") }}
+      escapeLabel={gt({ context: "button, leaves the file picker" })`Back`}
+      footerActionLabel={gt`Open file`}
+      inputProps={{ placeholder: gt`Search files, or type > for commands…` }}
       mode="none"
       items={items.map((item) => item.value)}
       onItemHighlighted={(value) => {

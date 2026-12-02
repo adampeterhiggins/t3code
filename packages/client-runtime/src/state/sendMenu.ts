@@ -1,5 +1,5 @@
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 import type { ActiveTurnComposerAction } from "./composerDispatch.ts";
 
@@ -46,7 +46,7 @@ export interface ComposerSendMenuInput {
 
 const DRAFT_LABEL_MAX = 48;
 
-export function draftMenuLabel(text: string, resolve: MFunctionType = mFallback): string {
+export function draftMenuLabel(text: string, resolve: M = mFallback): string {
   const firstLine = text.trim().split("\n")[0]?.trim() ?? "";
   if (firstLine.length === 0) return resolve(msg("Untitled draft"));
   return firstLine.length > DRAFT_LABEL_MAX
@@ -67,7 +67,7 @@ function item(
   };
 }
 
-export function saveDraftMenuItem(resolve: MFunctionType = mFallback): ComposerSendMenuItem {
+export function saveDraftMenuItem(resolve: M = mFallback): ComposerSendMenuItem {
   return item({ type: "save-draft" }, resolve(msg("Save as draft")), { icon: "file-text" });
 }
 
@@ -76,7 +76,7 @@ export const SAVE_DRAFT_MENU_ITEM = saveDraftMenuItem();
 
 export function resolveComposerSendMenu(
   input: ComposerSendMenuInput,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): ComposerSendMenuItem[] {
   const sendState = input.sendDisabled ? { disabled: true } : {};
   if (input.isEditingQueuedMessage) {
@@ -112,7 +112,7 @@ export function resolveComposerSendMenu(
   const items: ComposerSendMenuItem[] = [];
   if (input.running && input.canSteer) {
     items.push(
-      item({ type: "queue" }, resolve(msg("Queue", { $context: "verb, queue a message" })), {
+      item({ type: "queue" }, resolve(msg({ context: "verb, queue a message" })`Queue`), {
         checked: input.activeTurnDefault === "queue",
         ...sendState,
       }),
@@ -126,8 +126,8 @@ export function resolveComposerSendMenu(
       item(
         { type: input.running ? "queue" : "send" },
         input.running
-          ? resolve(msg("Queue", { $context: "verb, queue a message" }))
-          : resolve(msg("Send", { $context: "verb, send a message" })),
+          ? resolve(msg({ context: "verb, queue a message" })`Queue`)
+          : resolve(msg({ context: "verb, send a message" })`Send`),
         { icon: input.running ? "list-plus" : "arrow-up", ...sendState },
       ),
     );
@@ -145,7 +145,7 @@ export function resolveComposerSendMenu(
     if (draftItems.length > 0) {
       items.push({
         id: "open-draft",
-        label: resolve(msg("Open draft ({count})", { count: draftItems.length })),
+        label: resolve(msg`Open draft (${{ count: draftItems.length }})`),
         icon: "pencil",
         children: draftItems,
       });

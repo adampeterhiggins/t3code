@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react-native";
 import {
   resolveProviderSkillSourceKind,
   type ProviderSkillSourceKind,
@@ -132,10 +133,10 @@ interface ComposerCommandPopoverProps {
 }
 
 const PATH_TAB_OPTIONS = [
-  { value: "files", label: msg("Files", { $context: "composer @ menu tab" }) },
-  { value: "chats", label: msg("Chats", { $context: "composer @ menu tab" }) },
-  { value: "agents", label: msg("Agents", { $context: "composer @ menu tab" }) },
-] as const satisfies ReadonlyArray<{ value: ComposerPathTab; label: string }>;
+  { value: "files", label: msg({ context: "composer @ menu tab" })`Files` },
+  { value: "chats", label: msg({ context: "composer @ menu tab" })`Chats` },
+  { value: "agents", label: msg({ context: "composer @ menu tab" })`Agents` },
+] as const satisfies ReadonlyArray<{ value: ComposerPathTab; label: string | Msg }>;
 const PATH_TAB_OPTIONS_WITHOUT_AGENTS = PATH_TAB_OPTIONS.filter(
   (option) => option.value !== "agents",
 );
@@ -197,7 +198,7 @@ function groupLabel(
 ): string | null {
   switch (triggerKind) {
     case "pull-request":
-      return resolve(msg("References", { $context: "composer # menu heading" }));
+      return resolve(msg({ context: "composer # menu heading" })`References`);
     case "slash-command":
       return resolve(msg("Commands"));
     case "skill":
@@ -267,9 +268,7 @@ const AgentCommandRow = memo(function AgentCommandRow(props: {
     provider ? resolveProviderInstanceDisplayName(provider) : null,
     formatSubagentModelLabel(agent.model, agent.effort),
     elapsedMs ? formatDuration(elapsedMs) : null,
-    agent.usage
-      ? gt("{count} tokens", { count: formatSubagentTokenCount(agent.usage.totalTokens) })
-      : null,
+    agent.usage ? gt`${{ count: formatSubagentTokenCount(agent.usage.totalTokens) }} tokens` : null,
   ].filter((part) => part !== null);
   return (
     <Pressable

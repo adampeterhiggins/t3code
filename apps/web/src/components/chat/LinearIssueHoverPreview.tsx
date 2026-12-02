@@ -33,7 +33,7 @@ function LinearIssuePreviewBody(props: { environmentId: EnvironmentId; issueId: 
   const openLinearLink = useLinearLinkClickHandler(keepAnchorDefault);
   const detail = issue.data;
   if (detail === null) {
-    return <p className="text-muted-foreground">{issue.error ?? gt("Loading issue…")}</p>;
+    return <p className="text-muted-foreground">{issue.error ?? gt`Loading issue…`}</p>;
   }
   return (
     <div className="flex flex-col gap-2">

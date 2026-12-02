@@ -619,21 +619,21 @@ export function HomeScreen(props: HomeScreenProps) {
     if (item.type === "v2-snoozed-shelf") {
       return (
         <ThreadListV2SectionDivider
-          label={gt("Snoozed", { $context: "thread list page" })}
+          label={gt({ context: "thread list page" })`Snoozed`}
           tone="snoozed"
         />
       );
     }
     if (item.type === "v2-automations-section") {
       return (
-        <ThreadListV2SectionDivider label={gt("Automations", { $context: "thread list page" })} />
+        <ThreadListV2SectionDivider label={gt({ context: "thread list page" })`Automations`} />
       );
     }
     if (item.type === "v2-hidden-section") {
-      return <ThreadListV2SectionDivider label={gt("Hidden", { $context: "thread list page" })} />;
+      return <ThreadListV2SectionDivider label={gt({ context: "thread list page" })`Hidden`} />;
     }
     if (item.type === "v2-settled-shelf") {
-      return <ThreadListV2SectionDivider label={gt("Settled", { $context: "thread list page" })} />;
+      return <ThreadListV2SectionDivider label={gt({ context: "thread list page" })`Settled`} />;
     }
     const thread = item.item.thread;
     const rowPermissions =
@@ -788,12 +788,12 @@ export function HomeScreen(props: HomeScreenProps) {
               <EmptyState
                 title={emptyState.title}
                 detail={emptyState.detail}
-                actionLabel={emptyState.showsAddEnvironment ? gt("Add environment") : undefined}
+                actionLabel={emptyState.showsAddEnvironment ? gt`Add environment` : undefined}
                 onAction={emptyState.showsAddEnvironment ? props.onAddConnection : undefined}
                 action={
                   Platform.OS === "android" && emptyState.showsAddEnvironment ? (
                     <FloatingActionButton
-                      label={gt("Add environment")}
+                      label={gt`Add environment`}
                       icon="plus"
                       variant="extended"
                       tone="primary"
@@ -847,46 +847,44 @@ export function HomeScreen(props: HomeScreenProps) {
   const v2ListEmpty =
     hasSearchQuery && threadSearch.isPending ? (
       <EmptyState
-        title={gt("Searching thread messages…")}
-        detail={gt('Looking for "{query}" in messages.', { query: props.searchQuery })}
+        title={gt`Searching thread messages…`}
+        detail={gt`Looking for "${{ query: props.searchQuery }}" in messages.`}
         variant={Platform.OS === "android" ? "plain" : undefined}
       />
     ) : hasSearchQuery && threadSearch.failed ? (
       <EmptyState
-        title={gt("Search failed")}
-        detail={gt('Couldn\'t search messages for "{query}". Change the search to try again.', {
-          query: props.searchQuery,
-        })}
+        title={gt`Search failed`}
+        detail={gt`Couldn't search messages for "${{ query: props.searchQuery }}". Change the search to try again.`}
         variant={Platform.OS === "android" ? "plain" : undefined}
       />
     ) : hasSearchQuery ? (
       <EmptyState
-        title={gt("No results")}
-        detail={gt('No threads matching "{query}".', { query: props.searchQuery })}
+        title={gt`No results`}
+        detail={gt`No threads matching "${{ query: props.searchQuery }}".`}
         variant={Platform.OS === "android" ? "plain" : undefined}
       />
     ) : !isDefaultThreadListPages(props.pages) ? (
       <EmptyState
-        title={gt("Nothing to show")}
-        detail={gt("No threads in the pages picked in the filter menu.")}
+        title={gt`Nothing to show`}
+        detail={gt`No threads in the pages picked in the filter menu.`}
         variant={Platform.OS === "android" ? "plain" : undefined}
       />
     ) : v2ScopedProjectGroup !== null ? (
       <EmptyState
-        title={gt("No threads in {name}", { name: v2ScopedProjectGroup.title })}
-        detail={gt("Choose another project or create a new task.")}
+        title={gt`No threads in ${{ name: v2ScopedProjectGroup.title }}`}
+        detail={gt`Choose another project or create a new task.`}
         variant={Platform.OS === "android" ? "plain" : undefined}
       />
     ) : selectedEnvironmentLabel ? (
       <EmptyState
-        title={gt("No threads in {name}", { name: selectedEnvironmentLabel })}
-        detail={gt("Choose another environment or create a new task.")}
+        title={gt`No threads in ${{ name: selectedEnvironmentLabel }}`}
+        detail={gt`Choose another environment or create a new task.`}
         variant={Platform.OS === "android" ? "plain" : undefined}
       />
     ) : (
       <EmptyState
-        title={gt("No threads yet")}
-        detail={gt("Create a task to start a new coding session.")}
+        title={gt`No threads yet`}
+        detail={gt`Create a task to start a new coding session.`}
         variant={Platform.OS === "android" ? "plain" : undefined}
       />
     );

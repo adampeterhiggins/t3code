@@ -32,12 +32,12 @@ export function PythonEnvironmentSettings() {
         serverScoped
         settingKeys={["terminalActivatePythonEnvironment"]}
         {...searchableSetting("terminal-activate-python-environment")}
-        description={gt("New terminals activate the project's Python environment.")}
+        description={gt`New terminals activate the project's Python environment.`}
         resetAction={
           settings.terminalActivatePythonEnvironment !==
           DEFAULT_SERVER_SETTINGS.terminalActivatePythonEnvironment ? (
             <SettingResetButton
-              ariaLabel={gt("Reset activate Python environment in terminals to default")}
+              ariaLabel={gt`Reset activate Python environment in terminals to default`}
               onClick={() =>
                 updateSettings({
                   terminalActivatePythonEnvironment:
@@ -54,7 +54,7 @@ export function PythonEnvironmentSettings() {
             onCheckedChange={(checked) =>
               updateSettings({ terminalActivatePythonEnvironment: Boolean(checked) })
             }
-            aria-label={gt("Activate Python environment in new terminals")}
+            aria-label={gt`Activate Python environment in new terminals`}
           />
         }
       />
@@ -62,14 +62,12 @@ export function PythonEnvironmentSettings() {
         <SettingsRow
           serverScoped
           settingKeys={["pythonInterpreterPath"]}
-          title={gt("Python interpreter path")}
-          description={gt(
-            "An interpreter or environment folder, such as .venv/bin/python or ~/miniconda3/envs/app. Relative paths start at the terminal's folder. Leave empty to use the repository's t3.json, or find .venv or venv.",
-          )}
+          title={gt`Python interpreter path`}
+          description={gt`An interpreter or environment folder, such as .venv/bin/python or ~/miniconda3/envs/app. Relative paths start at the terminal's folder. Leave empty to use the repository's t3.json, or find .venv or venv.`}
           resetAction={
             pathMixed || settings.pythonInterpreterPath !== null ? (
               <SettingResetButton
-                ariaLabel={gt("Reset Python interpreter path to default")}
+                ariaLabel={gt`Reset Python interpreter path to default`}
                 onClick={() => updateSettings({ pythonInterpreterPath: null })}
               />
             ) : null
@@ -77,7 +75,7 @@ export function PythonEnvironmentSettings() {
           control={
             <Input
               key={`${scopeKey}:${pathMixed}:${interpreterPath}`}
-              aria-label={gt("Python interpreter path")}
+              aria-label={gt`Python interpreter path`}
               autoCapitalize="none"
               spellCheck={false}
               onChange={() => {
@@ -85,8 +83,8 @@ export function PythonEnvironmentSettings() {
               }}
               placeholder={
                 pathMixed
-                  ? gt("Mixed", { $context: "values differ across targets" })
-                  : gt(".venv or venv")
+                  ? gt({ context: "values differ across targets" })`Mixed`
+                  : gt`.venv or venv`
               }
               defaultValue={pathMixed ? "" : interpreterPath}
               onBlur={(event) => {

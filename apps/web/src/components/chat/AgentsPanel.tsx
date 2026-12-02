@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 /**
  * Fork: the Agents right-panel, a thread's whole subagent fleet. Only working rows on screen (or
  * an open preview) subscribe to a child thread, and elapsed timers write to the DOM, so a large
@@ -50,13 +51,13 @@ const PAGE_SIZE = 50;
 const STATUS_COUNTS: ReadonlyArray<{
   readonly filter: AgentStatusFilter;
   readonly status: RuntimeSubagent["status"];
-  readonly label: string;
+  readonly label: string | Msg;
 }> = [
-  { filter: "working", status: "running", label: msg("Working", { $context: "agent status" }) },
-  { filter: "idle", status: "idle", label: msg("Idle", { $context: "agent status" }) },
-  { filter: "done", status: "completed", label: msg("Completed", { $context: "agent status" }) },
-  { filter: "failed", status: "failed", label: msg("Failed", { $context: "agent status" }) },
-  { filter: "stopped", status: "cancelled", label: msg("Stopped", { $context: "agent status" }) },
+  { filter: "working", status: "running", label: msg({ context: "agent status" })`Working` },
+  { filter: "idle", status: "idle", label: msg({ context: "agent status" })`Idle` },
+  { filter: "done", status: "completed", label: msg({ context: "agent status" })`Completed` },
+  { filter: "failed", status: "failed", label: msg({ context: "agent status" })`Failed` },
+  { filter: "stopped", status: "cancelled", label: msg({ context: "agent status" })`Stopped` },
 ];
 
 function StatusCount(props: { status: RuntimeSubagent["status"]; count: number; label: string }) {
@@ -81,7 +82,7 @@ function RowDetailsToggle() {
   const show = useAgentListViewStore((state) => state.showRowDetails);
   const setShow = useAgentListViewStore((state) => state.setShowRowDetails);
   const gt = useGT();
-  const label = show ? gt("Hide agent details") : gt("Show agent details");
+  const label = show ? gt`Hide agent details` : gt`Show agent details`;
   return (
     <Tooltip>
       <TooltipTrigger
@@ -184,8 +185,8 @@ export function AgentsPanel(props: AgentsPanelProps) {
       workspaceRoot={props.workspaceRoot}
       backLabel={
         previous === null
-          ? gt("Agents")
-          : formatSubagentDisplayTitle(previousShell?.title ?? gt("Agent"))
+          ? gt`Agents`
+          : formatSubagentDisplayTitle(previousShell?.title ?? gt`Agent`)
       }
       onBack={() => useAgentDrillStore.getState().back(threadKey)}
       onOpenInTab={(agent) => useRightPanelStore.getState().openAgent(threadRef, agent)}
@@ -235,7 +236,7 @@ function AgentFleetList(props: AgentsPanelProps) {
             type="button"
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={gt("Show in Lineage")}
+            aria-label={gt`Show in Lineage`}
             onClick={props.onShowLineage}
           />
         }
@@ -253,7 +254,7 @@ function AgentFleetList(props: AgentsPanelProps) {
       <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
         <BotIcon aria-hidden className="size-6 text-muted-foreground/60" />
         <p className="text-sm font-medium">
-          {projection === null ? gt("Loading agents…") : gt("No agents yet")}
+          {projection === null ? gt`Loading agents…` : gt`No agents yet`}
         </p>
         {projection !== null ? (
           <p className="max-w-56 text-xs text-muted-foreground">

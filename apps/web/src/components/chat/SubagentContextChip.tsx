@@ -70,8 +70,7 @@ export function subagentChipAccessibleLabel(
   record: Pick<SubagentChipRecord, "handle" | "title">,
   resolve: MessageResolver = m,
 ): string {
-  return resolve(msg("Agent @{handle}, {title}. Show in Agents panel"), {
-    handle: record.handle,
-    title: record.title,
-  });
+  return resolve(
+    msg`Agent @${{ handle: record.handle }}, ${{ title: record.title }}. Show in Agents panel`,
+  );
 }

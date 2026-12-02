@@ -47,6 +47,23 @@ function sortNativeStackMembers(members: ThreadPullRequestLink[]) {
   );
 }
 
+function linkedAtMs(link: ThreadPullRequestLink): number {
+  const ms = Date.parse(link.linkedAt);
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
+function maxTimestamp(
+  layers: ReadonlyArray<ThreadPullRequestLink>,
+  read: (link: ThreadPullRequestLink) => number,
+): number {
+  let max = Number.NEGATIVE_INFINITY;
+  for (const link of layers) {
+    const value = read(link);
+    if (value > max) max = value;
+  }
+  return max;
+}
+
 export type ThreadCurrentPullRequest =
   | { readonly kind: "single"; readonly link: ThreadPullRequestLink }
   | {
@@ -55,7 +72,8 @@ export type ThreadCurrentPullRequest =
       readonly top: ThreadPullRequestLink;
     };
 
-function layersFromTop(chain: ThreadPullRequestChain): Array<ThreadPullRequestLink> {
+function layersFromTop(chain: ThreadPullRequestChain): ReadonlyArray<ThreadPullRequestLink> {
+  if (chain.layers.length <= 1) return chain.layers;
   // `.sort()` on a fresh array, not `.toSorted()`: this runs on Hermes, which has no ES2023
   // array methods, and a TypeError here is fatal on every mobile launch that renders a stack.
   return chain.layers
@@ -147,9 +165,21 @@ export function makeThreadPullRequests(
     return threadPullRequestKeyOf(left) === threadPullRequestKeyOf(right);
   }
 
-  // Clients re-derive chains for every link on each render, and normalizing parses the
-  // link's URL. Links are immutable and keep their identity until they change.
+  // Clients re-derive chains and badges on each render, and normalizing parses the
+  // link's URL. Both links and their arrays keep identity until a link changes.
   const normalizedKeys = new WeakMap<ThreadPullRequestKeySource, ThreadPullRequestKey>();
+  const chainsByLinks = new WeakMap<
+    ReadonlyArray<ThreadPullRequestLink>,
+    ReadonlyArray<ThreadPullRequestChain>
+  >();
+  const currentByLinks = new WeakMap<
+    ReadonlyArray<ThreadPullRequestLink>,
+    ThreadCurrentPullRequest | null
+  >();
+  const badgeByLinks = new WeakMap<
+    ReadonlyArray<ThreadPullRequestLink>,
+    ThreadPullRequestBadge | null
+  >();
 
   function normalizedKeyOf(key: ThreadPullRequestKeySource): ThreadPullRequestKey {
     let normalized = normalizedKeys.get(key);
@@ -168,24 +198,39 @@ export function makeThreadPullRequests(
   function resolveThreadCurrentPullRequest(
     links: ReadonlyArray<ThreadPullRequestLink>,
   ): ThreadCurrentPullRequest | null {
+    if (currentByLinks.has(links)) return currentByLinks.get(links)!;
+    const result = computeThreadCurrentPullRequest(links);
+    currentByLinks.set(links, result);
+    return result;
+  }
+
+  function computeThreadCurrentPullRequest(
+    links: ReadonlyArray<ThreadPullRequestLink>,
+  ): ThreadCurrentPullRequest | null {
     const visible = visibleThreadPullRequests(links);
     if (visible.length === 0) return null;
     const open = visible.filter(isOpen);
     if (open.length === 1) return { kind: "single", link: open[0]! };
-    const chains = resolveThreadPullRequestChains(visible);
+    const chains = resolveThreadPullRequestChains(links);
     if (open.length > 1) {
-      const openChains = chains
-        .map((chain) => layersFromTop(chain).filter(isOpen))
-        .filter((layers) => layers.length > 0);
+      const openChains: Array<ReadonlyArray<ThreadPullRequestLink>> = [];
+      for (const chain of chains) {
+        const openLayers = layersFromTop(chain).filter(isOpen);
+        if (openLayers.length > 0) openChains.push(openLayers);
+      }
       const ordered =
         openChains.length === 1
           ? openChains[0]!
           : openChains
-              .map((layers) => ({
+              .map((layers, index) => ({
                 layers,
-                newestLinkedAt: Math.max(...layers.map((link) => Date.parse(link.linkedAt))),
+                index,
+                newestLinkedAt: maxTimestamp(layers, linkedAtMs),
               }))
-              .sort((left, right) => right.newestLinkedAt - left.newestLinkedAt)
+              .sort(
+                (left, right) =>
+                  right.newestLinkedAt - left.newestLinkedAt || left.index - right.index,
+              )
               .flatMap((chain) => chain.layers);
       return { kind: "stack", open: ordered, top: ordered[0]! };
     }
@@ -216,6 +261,8 @@ export function makeThreadPullRequests(
   function resolveThreadPullRequestChains(
     links: ReadonlyArray<ThreadPullRequestLink>,
   ): ReadonlyArray<ThreadPullRequestChain> {
+    const cached = chainsByLinks.get(links);
+    if (cached !== undefined) return cached;
     const visible = visibleThreadPullRequests(links);
     const chains: Array<ThreadPullRequestChain> = [];
     const placed = new Set<string>();
@@ -235,7 +282,10 @@ export function makeThreadPullRequests(
       chains.push({ kind: "native", layers: members, depths: members.map((_, index) => index) });
     }
 
-    const remaining = visible.filter((link) => !placed.has(threadPullRequestKeyOf(link)));
+    const remaining =
+      placed.size === 0
+        ? visible
+        : visible.filter((link) => !placed.has(threadPullRequestKeyOf(link)));
     const branchKey = (link: ThreadPullRequestLink, branch: string) => {
       const key = normalizedKeyOf(link);
       return `${key.host}/${key.repository}:${branch}`;
@@ -286,27 +336,55 @@ export function makeThreadPullRequests(
         chains.push({ kind: "derived", layers: [link], depths: [0] });
       }
     }
+    chainsByLinks.set(links, chains);
     return chains;
   }
 
   function resolveThreadPullRequestBadge(
     pullRequests: ReadonlyArray<ThreadPullRequestLink> | undefined,
+    status?: (link: ThreadPullRequestLink) => {
+      readonly state: NonNullable<ThreadPullRequestLink["snapshot"]>["state"];
+      readonly isDraft?: boolean | undefined;
+    } | null,
   ): ThreadPullRequestBadge | null {
-    const visible = visibleThreadPullRequests(pullRequests ?? []);
+    if (pullRequests === undefined || pullRequests.length === 0) return null;
+    // A caller-supplied status reads live state, so only the snapshot-based badge is cacheable.
+    if (status !== undefined) return computeThreadPullRequestBadge(pullRequests, status);
+    if (badgeByLinks.has(pullRequests)) return badgeByLinks.get(pullRequests)!;
+    const badge = computeThreadPullRequestBadge(pullRequests, (link) => link.snapshot);
+    badgeByLinks.set(pullRequests, badge);
+    return badge;
+  }
+
+  function computeThreadPullRequestBadge(
+    pullRequests: ReadonlyArray<ThreadPullRequestLink>,
+    status: (link: ThreadPullRequestLink) => {
+      readonly state: NonNullable<ThreadPullRequestLink["snapshot"]>["state"];
+      readonly isDraft?: boolean | undefined;
+    } | null,
+  ): ThreadPullRequestBadge | null {
+    const visible = visibleThreadPullRequests(pullRequests);
     if (visible.length === 0) return null;
-    const states = visible.map((link) => link.snapshot?.state ?? "open");
-    const state = visible.every((link) => link.snapshot?.state === "open" && link.snapshot.isDraft)
+    let allDraft = true;
+    let hasOpen = false;
+    let allMerged = true;
+    for (const link of visible) {
+      const entry = status(link);
+      const linkState = entry?.state ?? "open";
+      if (linkState !== "open" || entry?.isDraft !== true) allDraft = false;
+      if (linkState === "open") hasOpen = true;
+      if (linkState !== "merged") allMerged = false;
+    }
+    const state: ThreadPullRequestBadge["state"] = allDraft
       ? "draft"
-      : states.includes("open")
+      : hasOpen
         ? "open"
-        : states.every((entry) => entry === "merged")
+        : allMerged
           ? "merged"
           : "closed";
-    const chains = resolveThreadPullRequestChains(visible);
-    if (visible.length > 1 && chains.length === 1) {
-      return { kind: "stack", layers: visible.length, state };
-    }
-    return { kind: "pull-request", others: visible.length - 1, state };
+    return visible.length > 1 && resolveThreadPullRequestChains(pullRequests).length === 1
+      ? { kind: "stack", layers: visible.length, state }
+      : { kind: "pull-request", others: visible.length - 1, state };
   }
 
   /** Older V2 event payloads stored one link; an explicit empty array means it was unlinked. */
@@ -328,6 +406,22 @@ export function makeThreadPullRequests(
             stack: null,
           },
         ];
+  }
+
+  /** Unlinking the branch's own pull request leaves a tombstone, so it no longer stands in. */
+  function isThreadPullRequestDismissed(
+    links: ReadonlyArray<ThreadPullRequestLink>,
+    url: string,
+  ): boolean {
+    const tombstones = links.filter((link) => link.source === "stack-dismissed");
+    if (tombstones.length === 0) return false;
+    const parsed = parse(url);
+    const target = url.toLowerCase();
+    return tombstones.some(
+      (link) =>
+        link.url.toLowerCase() === target ||
+        (parsed !== null && threadPullRequestKeysEqual(link, parsed)),
+    );
   }
 
   function applyThreadPullRequestLinkUpdate(
@@ -412,9 +506,16 @@ export function makeThreadPullRequests(
    * linked first. Native stacks keep the host's order and are not re-derived. A fresh update
    * anywhere floats that whole tree, and within a tree the newer branch is listed first.
    */
+  const listLinesByLinks = new WeakMap<
+    ReadonlyArray<ThreadPullRequestLink>,
+    ReadonlyArray<PullRequestListLine>
+  >();
+
   function pullRequestListLines(
     links: ReadonlyArray<ThreadPullRequestLink>,
   ): ReadonlyArray<PullRequestListLine> {
+    const cached = listLinesByLinks.get(links);
+    if (cached !== undefined) return cached;
     const visible = visibleThreadPullRequests(links);
     const parentOf = new Map<string, string | null>();
     const kindOf = new Map<string, ThreadPullRequestChain["kind"]>();
@@ -504,6 +605,7 @@ export function makeThreadPullRequests(
         size === null ? null : { kind: root.kind, size },
       );
     }
+    listLinesByLinks.set(links, lines);
     return lines;
   }
 
@@ -518,6 +620,7 @@ export function makeThreadPullRequests(
     resolveThreadPullRequestChains,
     resolveThreadPullRequestBadge,
     threadPullRequestsOf,
+    isThreadPullRequestDismissed,
     applyThreadPullRequestLinkUpdate,
   };
 }

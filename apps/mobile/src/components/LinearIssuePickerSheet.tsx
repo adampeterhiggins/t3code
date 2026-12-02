@@ -154,10 +154,10 @@ function LinearIssuePickerSheet(props: OpenedLinearIssuePicker & { readonly onCl
     <PickerSheet
       title={
         props.mode === "link"
-          ? gt("Link Linear issue")
+          ? gt`Link Linear issue`
           : props.startFrom
-            ? gt("Start from issue")
-            : gt("Linear issue")
+            ? gt`Start from issue`
+            : gt`Linear issue`
       }
       onClose={props.onClose}
     >
@@ -169,7 +169,7 @@ function LinearIssuePickerSheet(props: OpenedLinearIssuePicker & { readonly onCl
             <ActivityIndicator />
           ) : (
             <Text className="text-center text-foreground-muted">
-              {connection.error ?? gt("Linear is not connected. Connect it in Settings > Linear.")}
+              {connection.error ?? gt`Linear is not connected. Connect it in Settings > Linear.`}
             </Text>
           )}
         </View>
@@ -305,12 +305,12 @@ function LinearIssueSearch(props: OpenedLinearIssuePicker & { readonly onClose: 
     <View className="flex-1">
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search Linear issues")}
+          accessibilityLabel={gt`Search Linear issues`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          placeholder={gt("Search, or paste ENG-123 or an issue link")}
+          placeholder={gt`Search, or paste ENG-123 or an issue link`}
           returnKeyType="search"
           value={query}
           onChangeText={setQuery}
@@ -345,7 +345,7 @@ function LinearIssueSearch(props: OpenedLinearIssuePicker & { readonly onClose: 
                 }
               >
                 {error ??
-                  (trimmed ? gt("No matching issues.") : gt("No open issues are assigned to you."))}
+                  (trimmed ? gt`No matching issues.` : gt`No open issues are assigned to you.`)}
               </Text>
             )}
           </View>

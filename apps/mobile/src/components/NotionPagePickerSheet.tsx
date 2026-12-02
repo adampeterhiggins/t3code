@@ -109,7 +109,7 @@ function NotionPagePickerSheet(props: OpenedNotionPagePicker & { readonly onClos
   const phase = connection.data?.phase;
   return (
     <PickerSheet
-      title={props.mode === "link" ? gt("Link Notion page") : gt("Notion page")}
+      title={props.mode === "link" ? gt`Link Notion page` : gt`Notion page`}
       onClose={props.onClose}
     >
       {phase === "connected" ? (
@@ -121,9 +121,7 @@ function NotionPagePickerSheet(props: OpenedNotionPagePicker & { readonly onClos
           ) : (
             <Text className="text-center text-foreground-muted">
               {connection.error ??
-                gt(
-                  "Notion is not connected on this environment. Connect it from Settings > Integrations on desktop or web.",
-                )}
+                gt`Notion is not connected on this environment. Connect it from Settings > Integrations on desktop or web.`}
             </Text>
           )}
         </View>
@@ -208,12 +206,12 @@ function NotionPageSearch(props: OpenedNotionPagePicker & { readonly onClose: ()
     <View className="flex-1">
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search Notion pages")}
+          accessibilityLabel={gt`Search Notion pages`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          placeholder={gt("Search Notion")}
+          placeholder={gt`Search Notion`}
           returnKeyType="search"
           value={query}
           onChangeText={setQuery}
@@ -291,7 +289,7 @@ function NotionPageResults(props: {
                 error ? "text-center text-danger-foreground" : "text-center text-foreground-muted"
               }
             >
-              {error ?? gt("No matching pages.")}
+              {error ?? gt`No matching pages.`}
             </Text>
           )}
         </View>

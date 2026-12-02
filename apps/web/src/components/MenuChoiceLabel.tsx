@@ -44,12 +44,12 @@ export function MenuChoiceLabel(props: {
         <HighlightedSearchText text={props.label} query={props.query ?? ""} />
       </span>
       <ChoiceActionButton
-        label={gt("Only", { $context: "filter to only this choice" })}
+        label={gt({ context: "filter to only this choice" })`Only`}
         onClick={props.onOnly}
       />
       {props.onExclude ? (
         <ChoiceActionButton
-          label={gt("Exclude", { $context: "filter out this choice" })}
+          label={gt({ context: "filter out this choice" })`Exclude`}
           onClick={props.onExclude}
         />
       ) : null}

@@ -62,9 +62,7 @@ export const ProviderAccountPicker = memo(function ProviderAccountPicker(props: 
         <TooltipTrigger
           render={
             <span
-              aria-label={gt("Account: {account}, locked for this thread", {
-                account: triggerLabel,
-              })}
+              aria-label={gt`Account: ${{ account: triggerLabel }}, locked for this thread`}
               data-account-locked="true"
               data-chat-provider-account-picker="true"
               tabIndex={-1}
@@ -75,7 +73,7 @@ export const ProviderAccountPicker = memo(function ProviderAccountPicker(props: 
           {triggerContent}
         </TooltipTrigger>
         <TooltipPopup side="top">
-          {gt("Account: {account} (locked for this thread)", { account: triggerLabel })}
+          {gt`Account: ${{ account: triggerLabel }} (locked for this thread)`}
         </TooltipPopup>
       </Tooltip>
     );
@@ -90,7 +88,7 @@ export const ProviderAccountPicker = memo(function ProviderAccountPicker(props: 
               render={
                 <button
                   type="button"
-                  aria-label={gt("Account: {account}", { account: triggerLabel })}
+                  aria-label={gt`Account: ${{ account: triggerLabel }}`}
                   data-chat-provider-account-picker="true"
                   disabled={props.disabled}
                   className={cn(
@@ -107,10 +105,8 @@ export const ProviderAccountPicker = memo(function ProviderAccountPicker(props: 
         </TooltipTrigger>
         <TooltipPopup side="top">
           {forksToOtherAccounts
-            ? gt("Account: {account}. Another account opens in a new tab.", {
-                account: triggerLabel,
-              })
-            : gt("Account: {account}", { account: triggerLabel })}
+            ? gt`Account: ${{ account: triggerLabel }}. Another account opens in a new tab.`
+            : gt`Account: ${{ account: triggerLabel }}`}
         </TooltipPopup>
       </Tooltip>
       <MenuPopup side="top" align="start" {...composerFloatingLayerProps}>

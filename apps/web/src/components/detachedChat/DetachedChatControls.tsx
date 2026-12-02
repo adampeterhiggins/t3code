@@ -33,7 +33,7 @@ export function DetachedChatHeaderActions(props: { readonly threadRef: ScopedThr
     <div className="ml-auto flex shrink-0 items-center gap-1">
       {threadRef ? (
         <DetachedHeaderIconButton
-          label={gt("New quick message")}
+          label={gt`New quick message`}
           onClick={() => {
             void startDetachedFreshComposer().then(() => focusDetachedComposerInput(document));
           }}
@@ -43,7 +43,7 @@ export function DetachedChatHeaderActions(props: { readonly threadRef: ScopedThr
       ) : null}
       {threadRef ? (
         <DetachedHeaderIconButton
-          label={gt("Open in main window")}
+          label={gt`Open in main window`}
           onClick={() => {
             void openExpandedThreadInMain(threadRef, {
               open: (request) => window.desktopBridge?.openMainDestination?.(request),
@@ -57,7 +57,7 @@ export function DetachedChatHeaderActions(props: { readonly threadRef: ScopedThr
         </DetachedHeaderIconButton>
       ) : null}
       <DetachedHeaderIconButton
-        label={gt("Hide", { $context: "hide the window" })}
+        label={gt({ context: "hide the window" })`Hide`}
         onClick={dismissDetachedChat}
       >
         <XIcon />

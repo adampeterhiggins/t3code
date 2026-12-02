@@ -104,11 +104,11 @@ function ThreadGroupDialog(props: { initial: ThreadGroupDraft | null }) {
           }}
         >
           <DialogHeader>
-            <DialogTitle>{editing ? gt("Edit group") : gt("New group")}</DialogTitle>
+            <DialogTitle>{editing ? gt`Edit group` : gt`New group`}</DialogTitle>
             <DialogDescription>
               {editing
-                ? gt("Renaming moves every thread in the group along with it.")
-                : gt("Pick the group under Show in the sidebar filters to see it.")}
+                ? gt`Renaming moves every thread in the group along with it.`
+                : gt`Pick the group under Show in the sidebar filters to see it.`}
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
@@ -122,7 +122,7 @@ function ThreadGroupDialog(props: { initial: ThreadGroupDraft | null }) {
                   autoFocus
                   value={name}
                   onChange={(event) => setName(event.currentTarget.value)}
-                  placeholder={gt("Research", { $context: "example thread group name" })}
+                  placeholder={gt({ context: "example thread group name" })`Research`}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -153,7 +153,7 @@ function ThreadGroupDialog(props: { initial: ThreadGroupDraft | null }) {
                 <div className="flex flex-wrap gap-1">
                   <button
                     type="button"
-                    aria-label={gt("No accent")}
+                    aria-label={gt`No accent`}
                     aria-pressed={style.accent === undefined}
                     className={cn(
                       "flex size-6 items-center justify-center rounded-full border border-transparent outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
@@ -252,7 +252,7 @@ function ThreadGroupDialog(props: { initial: ThreadGroupDraft | null }) {
               <T>Cancel</T>
             </Button>
             <Button type="submit" disabled={trimmed.length === 0}>
-              {editing ? gt("Save") : gt("Create group")}
+              {editing ? gt`Save` : gt`Create group`}
             </Button>
           </DialogFooter>
         </form>
@@ -261,7 +261,7 @@ function ThreadGroupDialog(props: { initial: ThreadGroupDraft | null }) {
         <Suspense fallback={null}>
           <ProjectIconPickerDialog
             current={style.icon ?? null}
-            projectName={trimmed || gt("Group", { $context: "fallback thread group name" })}
+            projectName={trimmed || gt({ context: "fallback thread group name" })`Group`}
             open={iconPickerOpen}
             onOpenChange={setIconPickerOpen}
             onSelect={(icon) => {

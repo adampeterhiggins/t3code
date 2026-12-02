@@ -1,4 +1,4 @@
-import { msg } from "gt-react-native";
+import { msg, part, plural as gtPlural } from "gt-react-native";
 import { Alert } from "react-native";
 
 import { m } from "../i18n/messages";
@@ -15,12 +15,9 @@ export function confirmOpenExistingThread<T extends { readonly title: string }>(
   if (newest === undefined) return Promise.resolve("start");
   return new Promise((resolve) => {
     Alert.alert(
-      m(msg("{subject} already has a thread", { subject })),
+      m(msg`${{ subject }} already has a thread`),
       m(
-        msg(
-          "{others, plural, =0 {“{title}” is already working on it.} other {“{title}” and {others} more are already working on it.}} Open it, or start a second thread?",
-          { title: newest.title, others: threads.length - 1 },
-        ),
+        msg`${gtPlural({ others: threads.length - 1 }, { "=0": part`“${{ title: newest.title }}” is already working on it.`, other: part`“${{ title: newest.title }}” and ${{ others: threads.length - 1 }} more are already working on it.` })} Open it, or start a second thread?`,
       ),
       [
         { text: m(msg("Cancel")), style: "cancel", onPress: () => resolve("cancel") },

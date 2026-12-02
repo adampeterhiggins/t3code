@@ -139,7 +139,7 @@ export function composerThreadReferenceItems(
       label: thread.title,
       description:
         projectTitles.get(thread.projectId) ??
-        (input.resolve ?? m)(msg("Thread", { $context: "noun, a chat thread" })),
+        (input.resolve ?? m)(msg({ context: "noun, a chat thread" })`Thread`),
       parentThreadId: groupIdByThreadId.get(thread.id) ?? null,
       parentThreadTitle: parentByThreadId.get(thread.id)?.title ?? null,
     }));

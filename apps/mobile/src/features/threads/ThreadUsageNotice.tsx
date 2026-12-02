@@ -68,18 +68,16 @@ export function ThreadUsageNotice(props: {
     <View className="gap-2 px-4 pb-2">
       <Text
         className="text-xs text-foreground-muted"
-        accessibilityLabel={gt("Reported thread usage")}
+        accessibilityLabel={gt`Reported thread usage`}
       >
         {usage.mainTokens !== null
-          ? gt("Thread tokens {tokens}", {
-              tokens: `${usage.mainTokens.toLocaleString()}${usage.mainPartial ? "+" : ""}`,
-            })
+          ? gt`Thread tokens ${{ tokens: `${usage.mainTokens.toLocaleString()}${usage.mainPartial ? "+" : ""}` }}`
           : ""}
         {usage.subagentTokens !== null
-          ? ` · ${gt("Subagents {tokens}", { tokens: usage.subagentTokens.toLocaleString() })}`
+          ? ` · ${gt`Subagents ${{ tokens: usage.subagentTokens.toLocaleString() }}`}`
           : ""}
         {usage.costs.length > 0
-          ? ` · ${gt("Reported cost {cost}", { cost: formatReportedThreadCost(usage.costs) })}`
+          ? ` · ${gt`Reported cost ${{ cost: formatReportedThreadCost(usage.costs) }}`}`
           : ""}
       </Text>
       {nearFull ? (
@@ -92,7 +90,7 @@ export function ThreadUsageNotice(props: {
           {props.canCompact && !draft.text.trim() && draft.attachments.length === 0 ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={gt("Insert compact command")}
+              accessibilityLabel={gt`Insert compact command`}
               onPress={props.onInsertCompact}
               hitSlop={8}
             >
@@ -103,7 +101,7 @@ export function ThreadUsageNotice(props: {
           ) : null}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={gt("Dismiss context notice")}
+            accessibilityLabel={gt`Dismiss context notice`}
             onPress={() => setDismissedThread(props.threadId)}
             hitSlop={8}
           >

@@ -139,7 +139,7 @@ function RepositoryPickerSheet(props: OpenedRepositoryPicker & { readonly onClos
   const workspaceNote = (remoteUrl: string) => {
     const clone = clones ? findContextRepositoryClone(clones.clones, remoteUrl) : null;
     if (!clone || !clones) return null;
-    const location = gt("In {path}", { path: `${clones.directory}/${clone.directoryName}` });
+    const location = gt`In ${{ path: `${clones.directory}/${clone.directoryName}` }}`;
     return clone.git
       ? `${location} · ${describeContextRepositoryGitStatus(clone.git, resolve)}`
       : location;
@@ -149,31 +149,25 @@ function RepositoryPickerSheet(props: OpenedRepositoryPicker & { readonly onClos
     rows.length > 0
       ? null
       : owners.length === 0
-        ? gt(
-            "Type an owner followed by a slash, like acme/, or paste a repository URL. Repository owners can be set in Settings > General on desktop or web.",
-          )
+        ? gt`Type an owner followed by a slash, like acme/, or paste a repository URL. Repository owners can be set in Settings > General on desktop or web.`
         : list.isPending || ownersKey !== settledOwnersKey
           ? null
           : (list.error ??
-            gt("No repositories in {owners} match.", {
-              owners: describeContextRepositoryOwners(owners, resolve),
-            }));
+            gt`No repositories in ${{ owners: describeContextRepositoryOwners(owners, resolve) }} match.`);
 
   return (
-    <PickerSheet title={gt("Attach repository")} onClose={props.onClose}>
+    <PickerSheet title={gt`Attach repository`} onClose={props.onClose}>
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search repositories")}
+          accessibilityLabel={gt`Search repositories`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
           placeholder={
             defaultOwners.length > 0
-              ? gt("Search {owners}, type another-org/, or paste a URL", {
-                  owners: describeContextRepositoryOwners(defaultOwners, resolve),
-                })
-              : gt("Type an owner like acme/, or paste a URL")
+              ? gt`Search ${{ owners: describeContextRepositoryOwners(defaultOwners, resolve) }}, type another-org/, or paste a URL`
+              : gt`Type an owner like acme/, or paste a URL`
           }
           returnKeyType="search"
           value={query}
@@ -205,7 +199,7 @@ function RepositoryPickerSheet(props: OpenedRepositoryPicker & { readonly onClos
           return (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={gt("Attach {name}", { name: item.nameWithOwner })}
+              accessibilityLabel={gt`Attach ${{ name: item.nameWithOwner }}`}
               onPress={() => attach(item)}
               className="gap-0.5 px-4 py-3 active:bg-subtle"
             >
@@ -213,7 +207,7 @@ function RepositoryPickerSheet(props: OpenedRepositoryPicker & { readonly onClos
                 {item.label}
                 {item.isPrivate ? (
                   <Text className="text-foreground-muted">
-                    {` · ${gt("private", { $context: "repository visibility" })}`}
+                    {` · ${gt({ context: "repository visibility" })`private`}`}
                   </Text>
                 ) : null}
               </Text>

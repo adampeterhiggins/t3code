@@ -147,7 +147,7 @@ function reportUnreadableGranolaLink(failure: unknown) {
     description: unavailable
       ? m(msg("The agent gets the link instead. Connect Granola in Settings → Integrations."))
       : failure instanceof Error
-        ? m(msg("The agent gets the link instead. {error}"), { error: failure.message })
+        ? m(msg`The agent gets the link instead. ${{ error: failure.message }}`)
         : m(msg("The agent gets the link instead.")),
   });
 }
@@ -158,7 +158,7 @@ function reportUnreadableDevinReviewLink(failure: unknown) {
     title: m(msg("Could not attach that Devin Review")),
     description:
       failure instanceof Error
-        ? m(msg("The agent gets the link instead. {error}"), { error: failure.message })
+        ? m(msg`The agent gets the link instead. ${{ error: failure.message }}`)
         : m(msg("The agent gets the link instead.")),
   });
 }
@@ -182,7 +182,7 @@ function reportUnreadableNotionLink(
       title: m(msg("Could not attach that Notion page")),
       description:
         failure instanceof Error
-          ? m(msg("The agent gets the link instead. {error}"), { error: failure.message })
+          ? m(msg`The agent gets the link instead. ${{ error: failure.message }}`)
           : m(
               msg(
                 "The agent gets the link instead. Check the Notion connection in Settings → Integrations.",
@@ -237,7 +237,7 @@ function reportUnreadableGoogleLink(
       title: m(msg("Could not attach that Google page")),
       description:
         failure instanceof Error
-          ? m(msg("The agent gets the link instead. {error}"), { error: failure.message })
+          ? m(msg`The agent gets the link instead. ${{ error: failure.message }}`)
           : m(
               msg(
                 "The agent gets the link instead. Check the Google connection in Settings → Integrations.",

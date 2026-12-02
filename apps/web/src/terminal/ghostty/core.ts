@@ -1020,8 +1020,9 @@ export class GhosttyTerminalCore {
     };
   }
 
-  selectionText(): string {
-    return this.formatSelection(SELECTION_FORMAT.plain);
+  /** With `unwrap` off, each soft-wrapped row is its own line. */
+  selectionText({ unwrap = true }: { unwrap?: boolean } = {}): string {
+    return this.formatSelection(SELECTION_FORMAT.plain, unwrap);
   }
 
   /** The selection as text with SGR sequences, keeping its colors and styles. */
@@ -1029,13 +1030,13 @@ export class GhosttyTerminalCore {
     return this.formatSelection(SELECTION_FORMAT.vt);
   }
 
-  private formatSelection(emit: number): string {
+  private formatSelection(emit: number, unwrap = true): string {
     this.ensureActive();
     const options = this.runtime.alloc(SELECTION_FORMAT_OPTIONS_SIZE);
     const optionsView = this.runtime.view(options, SELECTION_FORMAT_OPTIONS_SIZE);
     optionsView.setUint32(0, SELECTION_FORMAT_OPTIONS_SIZE, true);
     optionsView.setUint32(4, emit, true);
-    optionsView.setUint8(8, 1);
+    optionsView.setUint8(8, unwrap ? 1 : 0);
     optionsView.setUint8(9, 1);
     optionsView.setUint32(12, 0, true);
     const written = this.runtime.call("ghostty_wasm_alloc_usize");

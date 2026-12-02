@@ -268,19 +268,19 @@ function SlackMessagePickerDialog(props: {
 
   const status =
     connection.data === null
-      ? gt("Reading Slack status…")
+      ? gt`Reading Slack status…`
       : suggesting
         ? suggestedThreads.length > 0
           ? null
           : suggestionsQuery.isPending
-            ? gt("Loading suggestions…")
-            : gt("Search Slack. Try in:#channel, from:@name, or a phrase.")
+            ? gt`Loading suggestions…`
+            : gt`Search Slack. Try in:#channel, from:@name, or a phrase.`
         : messagesQuery.error !== null && messages.length === 0
           ? messagesQuery.error
           : messages.length === 0
             ? searching
-              ? gt("Searching Slack…")
-              : gt("No messages match.")
+              ? gt`Searching Slack…`
+              : gt`No messages match.`
             : null;
 
   if (!slackEnabled) return null;
@@ -292,7 +292,7 @@ function SlackMessagePickerDialog(props: {
       }}
     >
       <CommandDialogPopup
-        aria-label={mode === "link" ? gt("Link Slack thread") : gt("Attach Slack message")}
+        aria-label={mode === "link" ? gt`Link Slack thread` : gt`Attach Slack message`}
         className="overflow-hidden"
       >
         {connected || connection.data === null ? (
@@ -313,10 +313,10 @@ function SlackMessagePickerDialog(props: {
               inputProps={{
                 placeholder:
                   scope === null
-                    ? gt("Search Slack messages")
+                    ? gt`Search Slack messages`
                     : scope.kind === "channel"
-                      ? gt("Search messages in {label}", { label: scope.label })
-                      : gt("Search messages from {label}", { label: scope.label }),
+                      ? gt`Search messages in ${{ label: scope.label }}`
+                      : gt`Search messages from ${{ label: scope.label }}`,
                 startAddon: <SlackIcon />,
                 onKeyDown: (event) => {
                   if (event.key === "Backspace" && query.length === 0 && scope !== null) {
@@ -332,8 +332,8 @@ function SlackMessagePickerDialog(props: {
                       icon={<ScopeIcon scope={scope} />}
                       label={
                         scope.kind === "channel"
-                          ? gt("In {label}", { label: scope.label })
-                          : gt("From {label}", { label: scope.label })
+                          ? gt`In ${{ label: scope.label }}`
+                          : gt`From ${{ label: scope.label }}`
                       }
                       onRemove={() => setScope(null)}
                     />
@@ -360,11 +360,11 @@ function SlackMessagePickerDialog(props: {
               footerActionLabel={
                 mode === "link"
                   ? attaching
-                    ? gt("Linking…")
-                    : gt("Link thread")
+                    ? gt`Linking…`
+                    : gt`Link thread`
                   : attaching
-                    ? gt("Attaching…")
-                    : gt("Attach thread")
+                    ? gt`Attaching…`
+                    : gt`Attach thread`
               }
               mode="none"
               value={query}
@@ -419,10 +419,8 @@ function SlackMessagePickerDialog(props: {
           <div className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm">
             <p className="text-muted-foreground">
               {mode === "link"
-                ? gt("Connect Slack to link a thread. T3 Code reads it as you and never posts.")
-                : gt(
-                    "Connect Slack to attach messages. T3 Code reads them as you and never posts.",
-                  )}
+                ? gt`Connect Slack to link a thread. T3 Code reads it as you and never posts.`
+                : gt`Connect Slack to attach messages. T3 Code reads them as you and never posts.`}
             </p>
             <Button
               size="sm"

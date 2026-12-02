@@ -209,7 +209,7 @@ export function AgentPreviewContent(props: {
     },
     m,
   );
-  const branchLabel = m(msg("Branch", { $context: "field label" }));
+  const branchLabel = m(msg({ context: "field label" })`Branch`);
   return (
     <div className="flex cursor-pointer flex-col" onClick={() => props.onOpen()}>
       <div className="flex flex-col gap-0.5 border-b border-border/60 px-3 pt-2.5 pb-2">
@@ -264,12 +264,12 @@ export function AgentPreviewContent(props: {
       </div>
       <div className="flex flex-col gap-2.5 px-2.5 py-2">
         {live && agent.progress ? (
-          <PreviewSection title={gt("Now", { $context: "what the agent is doing right now" })}>
+          <PreviewSection title={gt({ context: "what the agent is doing right now" })`Now`}>
             <p className="px-0.5 text-xs text-muted-foreground">{agent.progress}</p>
           </PreviewSection>
         ) : null}
         {prompt ? (
-          <PreviewSection title={gt("Prompt", { $context: "noun, the agent's task prompt" })}>
+          <PreviewSection title={gt({ context: "noun, the agent's task prompt" })`Prompt`}>
             <p className="line-clamp-3 whitespace-pre-wrap break-words px-0.5 text-xs leading-relaxed text-foreground/85">
               {prompt}
             </p>
@@ -279,8 +279,8 @@ export function AgentPreviewContent(props: {
           <PreviewSection
             title={
               agent.error
-                ? gt("Error", { $context: "agent outcome" })
-                : gt("Result", { $context: "agent outcome" })
+                ? gt({ context: "agent outcome" })`Error`
+                : gt({ context: "agent outcome" })`Result`
             }
           >
             <p
@@ -382,10 +382,7 @@ export function AgentRow(props: {
               previewActions.current?.close();
               props.onContextMenu(event, entry);
             }}
-            aria-label={gt("{title}, {status}. Show details", {
-              title: entry.title,
-              status: m(STATUS_VISUALS[agent.status].label),
-            })}
+            aria-label={gt`${{ title: entry.title }}, ${{ status: m(STATUS_VISUALS[agent.status].label) }}. Show details`}
             className={cn(
               "flex w-full flex-col rounded-md px-1.5 text-left hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
               row.context && "opacity-60",
@@ -451,7 +448,7 @@ export function AgentRow(props: {
         ) : resultLine ? (
           <span className="flex h-5 min-w-0 items-center gap-1 ps-3.5 text-muted-foreground">
             <CornerDownRightIcon
-              aria-label={gt("Result", { $context: "agent outcome" })}
+              aria-label={gt({ context: "agent outcome" })`Result`}
               className="size-3 shrink-0 opacity-70"
             />
             <span className="min-w-0 truncate text-2xs">{resultLine}</span>

@@ -13,7 +13,7 @@ import type {
   EnvironmentId,
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages, Var, part, plural as gtPlural } from "gt-react";
 import {
   ActivityIcon,
   ChevronRightIcon,
@@ -149,7 +149,7 @@ export function DevinReviewToolbar(props: {
         const failure = squashAtomCommandFailure(result);
         toastManager.add({
           type: "error",
-          title: gt("Couldn't start the review"),
+          title: gt`Couldn't start the review`,
           description: devinReviewErrorCopy(
             failure,
             failure instanceof Error ? failure.message : null,
@@ -160,7 +160,7 @@ export function DevinReviewToolbar(props: {
       return;
     }
     devinStatus.refresh();
-    toastManager.add({ type: "success", title: gt("Devin is reviewing the pull request") });
+    toastManager.add({ type: "success", title: gt`Devin is reviewing the pull request` });
     review.refresh();
     props.onTriggered?.();
   };
@@ -175,11 +175,7 @@ export function DevinReviewToolbar(props: {
       {connection?.phase === "connected" && canTrigger ? (
         <IconAction
           label={
-            inFlight
-              ? gt("Devin is reviewing")
-              : triggering
-                ? gt("Starting review…")
-                : gt("Run review")
+            inFlight ? gt`Devin is reviewing` : triggering ? gt`Starting review…` : gt`Run review`
           }
           disabled={triggering || inFlight}
           onClick={() => void runReview()}
@@ -189,7 +185,7 @@ export function DevinReviewToolbar(props: {
       ) : null}
       {onAttach ? (
         <IconAction
-          label={gt("Attach review to message")}
+          label={gt`Attach review to message`}
           disabled={data === null}
           onClick={() => {
             if (data !== null) onAttach(data);
@@ -200,7 +196,7 @@ export function DevinReviewToolbar(props: {
       ) : null}
       {reviewUrl ? (
         <IconAction
-          label={gt("Open in {product}", { product: "Devin" })}
+          label={gt`Open in ${{ product: "Devin" }}`}
           render={<a href={reviewUrl} target="_blank" rel="noreferrer" />}
           onClick={(event) => openLink(event, reviewUrl)}
         >
@@ -209,14 +205,14 @@ export function DevinReviewToolbar(props: {
       ) : null}
       {pullRequestUrl ? (
         <IconAction
-          label={gt("Open pull request")}
+          label={gt`Open pull request`}
           render={<a href={pullRequestUrl} target="_blank" rel="noreferrer" />}
           onClick={(event) => openLink(event, pullRequestUrl)}
         >
           <ExternalLinkIcon />
         </IconAction>
       ) : null}
-      <IconAction label={gt("Refresh review")} disabled={review.isPending} onClick={review.refresh}>
+      <IconAction label={gt`Refresh review`} disabled={review.isPending} onClick={review.refresh}>
         <RefreshIcon size="sm" refreshing={review.isPending} />
       </IconAction>
     </div>
@@ -293,11 +289,11 @@ export function DevinReviewContent(props: {
 
   return (
     <div className="flex min-w-0 flex-col">
-      <section aria-label={gt("Devin Review status")} className="px-4 pt-2.5 pb-1">
+      <section aria-label={gt`Devin Review status`} className="px-4 pt-2.5 pb-1">
         {props.showTitle && shown ? (
           <p className="pb-2 text-sm font-medium text-foreground">{shown.title}</p>
         ) : null}
-        <MetaRow icon={<ActivityIcon className="size-3.5" />} label={gt("Status")}>
+        <MetaRow icon={<ActivityIcon className="size-3.5" />} label={gt`Status`}>
           {status ? (
             <Badge size="sm" variant={status.variant}>
               {status.label}
@@ -308,13 +304,13 @@ export function DevinReviewContent(props: {
             </span>
           )}
         </MetaRow>
-        <MetaRow icon={<CircleDotIcon className="size-3.5" />} label={gt("Findings")}>
+        <MetaRow icon={<CircleDotIcon className="size-3.5" />} label={gt`Findings`}>
           {shown
             ? devinReviewFindingCountLabel(shown.openFindingCount, shown.findingCount, messages)
             : "…"}
         </MetaRow>
         {latestRun ? (
-          <MetaRow icon={<HistoryIcon className="size-3.5" />} label={gt("Last run")}>
+          <MetaRow icon={<HistoryIcon className="size-3.5" />} label={gt`Last run`}>
             <span className="text-muted-foreground">
               {devinReviewRunLabel(latestRun, messages)} ·{" "}
               <RelativeTime timestamp={latestRun.createdAt} />
@@ -350,13 +346,13 @@ export function DevinReviewContent(props: {
         >
           {review.error !== null
             ? devinReviewErrorCopy(review.failure, review.error, messages)
-            : gt("Reading findings…")}
+            : gt`Reading findings…`}
         </p>
       ) : (
         <DevinReviewSections
           context={data}
           onOpenLink={openLink}
-          addLabel={props.addFindingLabel ?? gt("Add to composer")}
+          addLabel={props.addFindingLabel ?? gt`Add to composer`}
           {...(onAddFinding ? { onAddFinding: (finding) => onAddFinding(data, finding) } : {})}
           {...(onFixFinding ? { onFix: (prompt) => onFixFinding(data, prompt) } : {})}
         />
@@ -392,7 +388,7 @@ function DevinReviewProgress(props: {
   if (progress == null) return null;
   const parallel = progress.streams.length > 1 || progress.streams[0]?.kind !== "review";
   return (
-    <Section title={gt("Progress", { $context: "Devin review progress" })}>
+    <Section title={gt({ context: "Devin review progress" })`Progress`}>
       {progress.status === "not_started" ? (
         <p className="text-xs text-muted-foreground">
           <T>Waiting for Devin to start the review…</T>
@@ -441,9 +437,7 @@ function DevinReviewProgressStreamView(props: {
         <ol className="flex flex-col gap-0.5 text-xs text-muted-foreground">
           {stream.omittedSteps > 0 ? (
             <li>
-              {gt("{count, plural, one {{count} earlier step} other {{count} earlier steps}}", {
-                count: stream.omittedSteps,
-              })}
+              {gt`${gtPlural({ count: stream.omittedSteps }, { one: part`${{ count: stream.omittedSteps }} earlier step`, other: part`${{ count: stream.omittedSteps }} earlier steps` })}`}
             </li>
           ) : null}
           {stream.steps.length === 0 && running ? (
@@ -500,32 +494,28 @@ function DevinReviewSections(props: {
   return (
     <>
       {walkthrough.length > 0 ? (
-        <Section title={gt("Walkthrough")}>
+        <Section title={gt`Walkthrough`}>
           <DevinReviewWalkthrough sections={walkthrough} />
         </Section>
       ) : null}
       <Section
-        title={
-          open.length > 0 ? gt("Findings · {count} open", { count: open.length }) : gt("Findings")
-        }
+        title={open.length > 0 ? gt`Findings · ${{ count: open.length }} open` : gt`Findings`}
       >
         {open.length > 0 ? (
           <div className="flex flex-col gap-2">{open.map(card)}</div>
         ) : (
           <p className="text-xs text-muted-foreground">
-            {closed.length > 0
-              ? gt("No open findings.")
-              : gt("Devin left no findings on this change.")}
+            {closed.length > 0 ? gt`No open findings.` : gt`Devin left no findings on this change.`}
           </p>
         )}
       </Section>
       {closed.length > 0 ? (
-        <Section title={gt("Closed · {count}", { count: closed.length })} defaultOpen={false}>
+        <Section title={gt`Closed · ${{ count: closed.length }}`} defaultOpen={false}>
           <div className="flex flex-col gap-2">{closed.map(card)}</div>
         </Section>
       ) : null}
       {runs.length > 0 ? (
-        <Section title={gt("Review runs · {count}", { count: runs.length })} defaultOpen={false}>
+        <Section title={gt`Review runs · ${{ count: runs.length }}`} defaultOpen={false}>
           <DevinReviewRuns runs={runs} />
         </Section>
       ) : null}

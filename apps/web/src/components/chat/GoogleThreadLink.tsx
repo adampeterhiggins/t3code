@@ -56,7 +56,7 @@ export function GoogleThreadLinkRow(props: { threadRef: ScopedThreadRef; link: G
       linkUrl={link.url}
       icon={<GoogleSourceIcon fileType={link.fileType} className="size-4 shrink-0" />}
       label={link.title}
-      accessibleLabel={gt("Linked Google file, event or email: {title}", { title: link.title })}
+      accessibleLabel={gt`Linked Google file, event or email: ${{ title: link.title }}`}
       threadRef={threadRef}
       url={link.url}
     >

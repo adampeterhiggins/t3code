@@ -47,7 +47,7 @@ export function GoogleCalendarWeekStrip(props: {
           type="button"
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("Previous week")}
+          aria-label={gt`Previous week`}
           onClick={() => props.onWeekStartChange(addDays(props.weekStart, -7))}
         >
           <ChevronLeftIcon />
@@ -56,7 +56,7 @@ export function GoogleCalendarWeekStrip(props: {
           type="button"
           size="icon-xs"
           variant="ghost"
-          aria-label={gt("Next week")}
+          aria-label={gt`Next week`}
           onClick={() => props.onWeekStartChange(addDays(props.weekStart, 7))}
         >
           <ChevronRightIcon />
@@ -72,17 +72,13 @@ export function GoogleCalendarWeekStrip(props: {
               key={day}
               type="button"
               aria-pressed={selected}
-              aria-label={gt(
-                "{date}, {count, plural, one {{count} event} other {{count} events}}",
-                {
-                  date: date.toLocaleDateString(undefined, {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                  }),
-                  count,
-                },
-              )}
+              aria-label={gt`${{
+                date: date.toLocaleDateString(undefined, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                }),
+              }}, {count, plural, one {${{ count }} event} other {${{ count }} events}}`}
               className={cn(
                 "flex cursor-pointer flex-col items-center gap-0.5 rounded-md py-1 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                 selected && "bg-accent text-accent-foreground",

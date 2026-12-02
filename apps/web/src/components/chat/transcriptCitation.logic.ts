@@ -187,7 +187,8 @@ export function citationRowIndex(
     return rows.findIndex(
       (row) =>
         (row.kind === "message" && row.message.id === citation.messageId) ||
-        (row.kind === "sent-message" && row.id === citation.messageId),
+        ((row.kind === "sent-message" || row.kind === "proposed-plan") &&
+          row.id === citation.messageId),
     );
   }
   for (const segment of citation.segments) {

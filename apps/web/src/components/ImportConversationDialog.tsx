@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
 import {
   scopedProjectKey,
@@ -32,7 +33,7 @@ import {
   LayersIcon,
   ListFilterIcon,
 } from "lucide-react";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, part as gtPart, plural as gtPlural } from "gt-react";
 import { useEffect, useRef, useState, type ElementType } from "react";
 
 import { m } from "~/i18n/messages";
@@ -132,7 +133,7 @@ function ImportConversationDialog({
     value: selectedKey,
     onChange: setChosenKey,
     options: [
-      { value: ALL_PROJECTS, label: gt("All projects"), Icon: LayersIcon },
+      { value: ALL_PROJECTS, label: gt`All projects`, Icon: LayersIcon },
       ...projects.map((candidate) => ({
         value: scopedProjectKey(scopeProjectRef(candidate.environmentId, candidate.id)),
         label: candidate.title,
@@ -190,8 +191,8 @@ const PROVIDER_LABEL: Record<AgentSessionSummary["provider"], string> = {
 const SOURCES = ["all", "claudeAgent", "codex", "conductor"] as const;
 type ImportSource = (typeof SOURCES)[number];
 
-const SOURCE_LABEL: Record<ImportSource, string> = {
-  all: msg("All", { $context: "all import sources" }),
+const SOURCE_LABEL: Record<ImportSource, string | Msg> = {
+  all: msg({ context: "all import sources" })`All`,
   claudeAgent: "Claude Code",
   codex: "Codex",
   conductor: "Conductor",
@@ -279,28 +280,19 @@ function conductorImportToast(input: {
   const refreshed =
     input.refreshedThreads > 0
       ? m(
-          msg(
-            "{count, plural, one {Updated {count} earlier imported thread.} other {Updated {count} earlier imported threads.}}",
-            { count: input.refreshedThreads },
-          ),
+          msg`${gtPlural({ count: input.refreshedThreads }, { one: gtPart`Updated ${{ count: input.refreshedThreads }} earlier imported thread.`, other: gtPart`Updated ${{ count: input.refreshedThreads }} earlier imported threads.` })}`,
         )
       : null;
   const settled =
     input.settledThreads > 0
       ? m(
-          msg(
-            "{count, plural, one {{count} archived thread is settled.} other {{count} archived threads are settled.}}",
-            { count: input.settledThreads },
-          ),
+          msg`${gtPlural({ count: input.settledThreads }, { one: gtPart`${{ count: input.settledThreads }} archived thread is settled.`, other: gtPart`${{ count: input.settledThreads }} archived threads are settled.` })}`,
         )
       : null;
   const failed =
     input.failed > 0
       ? m(
-          msg(
-            "{count, plural, one {{count} workspace could not be imported.} other {{count} workspaces could not be imported.}}",
-            { count: input.failed },
-          ),
+          msg`${gtPlural({ count: input.failed }, { one: gtPart`${{ count: input.failed }} workspace could not be imported.`, other: gtPart`${{ count: input.failed }} workspaces could not be imported.` })}`,
         )
       : null;
   const description = [
@@ -317,10 +309,7 @@ function conductorImportToast(input: {
       title:
         input.refreshedThreads > 0
           ? m(
-              msg(
-                "{count, plural, one {Updated {count} imported thread} other {Updated {count} imported threads}}",
-                { count: input.refreshedThreads },
-              ),
+              msg`${gtPlural({ count: input.refreshedThreads }, { one: gtPart`Updated ${{ count: input.refreshedThreads }} imported thread`, other: gtPart`Updated ${{ count: input.refreshedThreads }} imported threads` })}`,
             )
           : m(msg("Conductor threads are already imported")),
       description: undefined,
@@ -335,17 +324,12 @@ function conductorImportToast(input: {
           : "success",
     title: input.stopped
       ? m(
-          msg(
-            "{count, plural, one {Stopped after importing {count} thread} other {Stopped after importing {count} threads}}",
-            { count: input.importedThreads },
-          ),
+          msg`${gtPlural({ count: input.importedThreads }, { one: gtPart`Stopped after importing ${{ count: input.importedThreads }} thread`, other: gtPart`Stopped after importing ${{ count: input.importedThreads }} threads` })}`,
         )
       : input.failed > 0 && input.importedThreads === 0
         ? m(msg("Could not import Conductor threads"))
         : m(
-            msg("{count, plural, one {Imported {count} thread} other {Imported {count} threads}}", {
-              count: input.importedThreads,
-            }),
+            msg`${gtPlural({ count: input.importedThreads }, { one: gtPart`Imported ${{ count: input.importedThreads }} thread`, other: gtPart`Imported ${{ count: input.importedThreads }} threads` })}`,
           ),
     description: description === "" ? undefined : description,
   };
@@ -384,7 +368,7 @@ function TabCount({ workspace }: { workspace: ConductorWorkspaceSummary }) {
   return (
     <Tooltip>
       <TooltipTrigger render={<span className="underline decoration-dotted underline-offset-2" />}>
-        {gt("{count, plural, one {{count} tab} other {{count} tabs}}", { count: tabs })}
+        {gt`${gtPlural({ count: tabs }, { one: gtPart`${{ count: tabs }} tab`, other: gtPart`${{ count: tabs }} tabs` })}`}
       </TooltipTrigger>
       <TooltipPopup align="start">
         <ul className="flex max-w-80 flex-col gap-1">
@@ -398,9 +382,7 @@ function TabCount({ workspace }: { workspace: ConductorWorkspaceSummary }) {
               />
               <span className="min-w-0 flex-1 truncate">{tab.title}</span>
               <span className="shrink-0 text-muted-foreground">
-                {gt("{count, plural, one {{count} prompt} other {{count} prompts}}", {
-                  count: tab.messageCount,
-                })}
+                {gt`${gtPlural({ count: tab.messageCount }, { one: gtPart`${{ count: tab.messageCount }} prompt`, other: gtPart`${{ count: tab.messageCount }} prompts` })}`}
               </span>
             </li>
           ))}
@@ -799,13 +781,13 @@ function ImportConversationList({
           </MenuTrigger>
           <MenuPopup align="start" side="bottom">
             <PullRequestFilterRadioSubmenu
-              label={gt("Project", { $context: "filter" })}
+              label={gt({ context: "filter" })`Project`}
               value={projectFilter.value}
               options={projectFilter.options}
               onChange={projectFilter.onChange}
             />
             <PullRequestFilterRadioSubmenu
-              label={gt("Source", { $context: "where a conversation comes from" })}
+              label={gt({ context: "where a conversation comes from" })`Source`}
               value={source}
               options={sourceOptions}
               optionsPending={listings.some(
@@ -820,8 +802,8 @@ function ImportConversationList({
             size="sm"
             type="search"
             value={query}
-            placeholder={gt("Search by title, prompt, or conversation ID")}
-            aria-label={gt("Search conversations and workspaces")}
+            placeholder={gt`Search by title, prompt, or conversation ID`}
+            aria-label={gt`Search conversations and workspaces`}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
@@ -870,9 +852,7 @@ function ImportConversationList({
                 void importAll();
               }}
             >
-              {importingAll
-                ? gt("Stop", { $context: "stop importing" })
-                : gt("Import all Conductor")}
+              {importingAll ? gt({ context: "stop importing" })`Stop` : gt`Import all Conductor`}
             </Button>
           </div>
         </div>
@@ -888,22 +868,17 @@ function ImportConversationList({
       ) : visibleRows.length === 0 ? (
         <div className="flex h-40 items-center justify-center px-6 text-center text-muted-foreground text-sm">
           {needle !== ""
-            ? gt("Nothing matches “{query}”.", { query: query.trim() })
+            ? gt`Nothing matches “${{ query: query.trim() }}”.`
             : source === "conductor"
-              ? gt("No active Conductor workspaces found.")
+              ? gt`No active Conductor workspaces found.`
               : source === "all"
-                ? gt("Nothing to import.")
-                : gt("No {source} conversations found.", {
-                    source: messages(SOURCE_LABEL[source]),
-                  })}
+                ? gt`Nothing to import.`
+                : gt`No ${{ source: messages(SOURCE_LABEL[source]) }} conversations found.`}
         </div>
       ) : (
         <div>
           <div className="max-h-[28rem] overflow-y-auto rounded-xl border border-border/70">
-            <Table
-              className="table-fixed"
-              aria-label={gt("Conversations and workspaces to import")}
-            >
+            <Table className="table-fixed" aria-label={gt`Conversations and workspaces to import`}>
               <colgroup>
                 <col />
                 <col className="w-28" />
@@ -916,7 +891,7 @@ function ImportConversationList({
                 <TableRow>
                   <TableHead aria-sort={ariaSort(sort, "name")}>
                     <SortHeader
-                      label={gt("Name", { $context: "column header" })}
+                      label={gt({ context: "column header" })`Name`}
                       column="name"
                       sort={sort}
                       onSort={setSort}
@@ -924,7 +899,7 @@ function ImportConversationList({
                   </TableHead>
                   <TableHead aria-sort={ariaSort(sort, "workspace")}>
                     <SortHeader
-                      label={gt("Workspace", { $context: "column header" })}
+                      label={gt({ context: "column header" })`Workspace`}
                       column="workspace"
                       sort={sort}
                       onSort={setSort}
@@ -933,7 +908,7 @@ function ImportConversationList({
                   {showProject ? (
                     <TableHead aria-sort={ariaSort(sort, "project")}>
                       <SortHeader
-                        label={gt("Project", { $context: "column header" })}
+                        label={gt({ context: "column header" })`Project`}
                         column="project"
                         sort={sort}
                         onSort={setSort}
@@ -942,7 +917,7 @@ function ImportConversationList({
                   ) : null}
                   <TableHead aria-sort={ariaSort(sort, "source")}>
                     <SortHeader
-                      label={gt("Source", { $context: "column header" })}
+                      label={gt({ context: "column header" })`Source`}
                       column="source"
                       sort={sort}
                       onSort={setSort}
@@ -950,7 +925,7 @@ function ImportConversationList({
                   </TableHead>
                   <TableHead aria-sort={ariaSort(sort, "updated")} className="text-right">
                     <SortHeader
-                      label={gt("Updated", { $context: "column header" })}
+                      label={gt({ context: "column header" })`Updated`}
                       column="updated"
                       sort={sort}
                       onSort={setSort}
@@ -1024,7 +999,7 @@ function ImportConversationList({
                             >
                               {row.workspace.name}
                             </TooltipTrigger>
-                            <TooltipPopup>{row.workspace.branch ?? gt("No branch")}</TooltipPopup>
+                            <TooltipPopup>{row.workspace.branch ?? gt`No branch`}</TooltipPopup>
                           </Tooltip>
                         ) : (
                           <div className="text-muted-foreground/50">
@@ -1043,9 +1018,7 @@ function ImportConversationList({
                         <div className="truncate text-muted-foreground">
                           {rowSource(row)} ·{" "}
                           {row.kind === "session" ? (
-                            gt("{count, plural, one {{count} msgs} other {{count} msgs}}", {
-                              count: row.session.messageCount,
-                            })
+                            gt`${gtPlural({ count: row.session.messageCount }, { one: gtPart`${{ count: row.session.messageCount }} msgs`, other: gtPart`${{ count: row.session.messageCount }} msgs` })}`
                           ) : (
                             <TabCount workspace={row.workspace} />
                           )}
@@ -1067,8 +1040,8 @@ function ImportConversationList({
                                 disabled={pendingKey !== null}
                                 aria-label={
                                   imported
-                                    ? gt("Open {title}", { title: rowTitle(row) })
-                                    : gt("Import {title}", { title: rowTitle(row) })
+                                    ? gt`Open ${{ title: rowTitle(row) }}`
+                                    : gt`Import ${{ title: rowTitle(row) }}`
                                 }
                                 onClick={(event) => {
                                   event.stopPropagation();
@@ -1086,7 +1059,7 @@ function ImportConversationList({
                             )}
                           </TooltipTrigger>
                           <TooltipPopup>
-                            {imported ? gt("Open thread") : gt("Import", { $context: "verb" })}
+                            {imported ? gt`Open thread` : gt({ context: "verb" })`Import`}
                           </TooltipPopup>
                         </Tooltip>
                       </TableCell>

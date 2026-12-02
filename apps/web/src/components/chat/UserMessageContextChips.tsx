@@ -152,7 +152,7 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
           <ContextChip
             kind="mention"
             render={<button type="button" />}
-            aria-label={context.m(msg("Preview {name}", { name: record.path }))}
+            aria-label={context.m(msg`Preview ${{ name: record.path }}`)}
             data-markdown-copy={context.copyMarkdown}
             onClick={() => {
               if (row.threadRef) useRightPanelStore.getState().openFile(row.threadRef, record.path);
@@ -193,7 +193,7 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
       record.kind === "thread"
         ? {
             trigger: <ThreadChipTrigger record={record} copyMarkdown={context.copyMarkdown} />,
-            accessibleLabel: context.m(msg("Thread, {title}", { title: record.title })),
+            accessibleLabel: context.m(msg`Thread, ${{ title: record.title }}`),
             preview: { record },
           }
         : null,
@@ -238,7 +238,7 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
             onClick={() => context.onExpandImage(attachment)}
           />
         ),
-        accessibleLabel: context.m(msg("Image attachment, {name}", { name: record.name })),
+        accessibleLabel: context.m(msg`Image attachment, ${{ name: record.name }}`),
         preview: {
           name: record.name,
           sizeBytes: record.sizeBytes,
@@ -269,8 +269,8 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
             }
             accessibleLabel={
               isVideo
-                ? context.m(msg("Video attachment, {label}, {size}", { label: record.name, size }))
-                : context.m(msg("File attachment, {label}, {size}", { label: record.name, size }))
+                ? context.m(msg`Video attachment, ${{ label: record.name }}, ${{ size }}`)
+                : context.m(msg`File attachment, ${{ label: record.name }}, ${{ size }}`)
             }
             copyMarkdown={context.copyMarkdown}
             onOpen={() =>
@@ -279,7 +279,7 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
             tooltip={`${label}\n${size}`}
           />
         ),
-        accessibleLabel: context.m(msg("File attachment, {name}", { name: record.name })),
+        accessibleLabel: context.m(msg`File attachment, ${{ name: record.name }}`),
         preview: { name: record.name, sizeBytes: record.sizeBytes, mimeType: record.mimeType },
       };
     }),
@@ -293,7 +293,7 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
           <span data-markdown-copy={context.copyMarkdown}>
             <ContextPreviewHover
               kind="terminal"
-              accessibleLabel={context.m(msg("Terminal excerpt, {label}", { label }))}
+              accessibleLabel={context.m(msg`Terminal excerpt, ${{ label }}`)}
               preview={{
                 label,
                 terminalLabel: record.terminalLabel,
@@ -376,13 +376,9 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
       };
       const accessibleLabel = record.pullRequest
         ? context.m(
-            msg("{kind}, {label}, {title}", {
-              kind: kindLabel,
-              label,
-              title: record.pullRequest.title,
-            }),
+            msg`${{ kind: kindLabel }}, ${{ label }}, ${{ title: record.pullRequest.title }}`,
           )
-        : context.m(msg("{kind}, {label}", { kind: kindLabel, label }));
+        : context.m(msg`${{ kind: kindLabel }}, ${{ label }}`);
       if (isPullRequest && record.pullRequest !== undefined) {
         return {
           trigger: (
@@ -405,7 +401,7 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
             kind={kind}
             icon={isPullRequest ? <PullRequestGlyph.pullRequest /> : <MessageCircleIcon />}
             label={label}
-            aria-label={context.m(msg("{label}. Show details", { label: accessibleLabel }))}
+            aria-label={context.m(msg`${{ label: accessibleLabel }}. Show details`)}
             copyMarkdown={context.copyMarkdown}
           />
         ),

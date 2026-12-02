@@ -29,19 +29,19 @@ export function ToolPathText(props: {
       <Text
         key={`${path.absolutePath}:${occurrence}`}
         accessibilityRole="button"
-        accessibilityLabel={gt("Full path: {path}", { path: path.absolutePath })}
-        accessibilityHint={gt("Shows the full path with a copy action.")}
+        accessibilityLabel={gt`Full path: ${{ path: path.absolutePath }}`}
+        accessibilityHint={gt`Shows the full path with a copy action.`}
         className="font-t3-mono text-xs"
         onPress={(event) => {
           event.stopPropagation();
-          Alert.alert(path.project ?? gt("Full file path"), path.absolutePath, [
-            { text: gt("Close"), style: "cancel" },
+          Alert.alert(path.project ?? gt`Full file path`, path.absolutePath, [
+            { text: gt`Close`, style: "cancel" },
             {
-              text: gt("Copy full path"),
+              text: gt`Copy full path`,
               onPress: () => {
                 void tryCopyTextWithHaptic(path.absolutePath, { target: "full file path" }).then(
                   (copied) => {
-                    if (!copied) Alert.alert(gt("Could not copy"), gt("Try again."));
+                    if (!copied) Alert.alert(gt`Could not copy`, gt`Try again.`);
                   },
                 );
               },

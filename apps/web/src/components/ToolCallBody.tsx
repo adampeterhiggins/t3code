@@ -60,7 +60,7 @@ function ToolDiff(props: { patch: string; files: ReadonlyArray<FileDiffMetadata>
   return (
     <DiffWorkerPoolProvider>
       <div
-        aria-label={gt("Edit diff", { $context: "diff of a file edit" })}
+        aria-label={gt({ context: "diff of a file edit" })`Edit diff`}
         className="overflow-hidden rounded-md border"
       >
         {props.files.map((file) => (

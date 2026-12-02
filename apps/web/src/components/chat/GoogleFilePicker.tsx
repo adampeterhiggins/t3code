@@ -240,17 +240,17 @@ function GoogleFilePickerDialog({
     connection.error ??
     result.error ??
     (connection.data === null
-      ? gt("Reading Google status…")
+      ? gt`Reading Google status…`
       : result.isPending || settled !== query.trim()
-        ? gt("Searching Google…")
+        ? gt`Searching Google…`
         : files.length === 0 || (source === "calendar" && days.length === 0)
           ? view !== DEFAULT_GOOGLE_FILE_PICKER_VIEWS[source] && (loaded?.length ?? 0) > 0
-            ? gt("Nothing matches these filters.")
+            ? gt`Nothing matches these filters.`
             : browsingWeek
               ? selectedDay === null
-                ? gt("No events this week.")
-                : gt("No events on {day}.", { day: dayHeading(selectedDay, openedAt, resolve) })
-              : gt("No matching sources. Search or paste a Google link.")
+                ? gt`No events this week.`
+                : gt`No events on ${{ day: dayHeading(selectedDay, openedAt, resolve) }}.`
+              : gt`No matching sources. Search or paste a Google link.`
           : null);
   if (!googleEnabled) return null;
   return (
@@ -263,8 +263,8 @@ function GoogleFilePickerDialog({
       <CommandDialogPopup
         aria-label={
           mode === "link"
-            ? gt("Link Google file, event or email")
-            : gt("Attach Google file, event or email")
+            ? gt`Link Google file, event or email`
+            : gt`Attach Google file, event or email`
         }
         className="overflow-hidden"
       >
@@ -273,18 +273,18 @@ function GoogleFilePickerDialog({
             inputProps={{
               placeholder:
                 source === "gmail"
-                  ? gt("Search Gmail (from:, subject:, is:unread) or paste a conversation link")
-                  : gt("Search Google or paste a source link"),
+                  ? gt`Search Gmail (from:, subject:, is:unread) or paste a conversation link`
+                  : gt`Search Google or paste a source link`,
               startAddon: <GoogleIcon />,
             }}
             footerActionLabel={
               mode === "link"
                 ? attaching
-                  ? gt("Linking…")
-                  : gt("Link source")
+                  ? gt`Linking…`
+                  : gt`Link source`
                 : attaching
-                  ? gt("Attaching…")
-                  : gt("Attach source")
+                  ? gt`Attaching…`
+                  : gt`Attach source`
             }
             inputAccessory={
               <>
@@ -358,10 +358,8 @@ function GoogleFilePickerDialog({
             {result.data?.hasMore ? (
               <p className="px-4 py-2 text-xs text-muted-foreground">
                 {source === "calendar"
-                  ? gt(
-                      "Showing the first events from each calendar. Search by title to narrow the results.",
-                    )
-                  : gt("Showing the first 30 files. Search by title to narrow the results.")}
+                  ? gt`Showing the first events from each calendar. Search by title to narrow the results.`
+                  : gt`Showing the first 30 files. Search by title to narrow the results.`}
               </p>
             ) : null}
           </CommandPaletteContent>
@@ -369,10 +367,8 @@ function GoogleFilePickerDialog({
           <div className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm">
             <p className="text-muted-foreground">
               {mode === "link"
-                ? gt("Connect Google to link a Drive file, Calendar event or Gmail conversation.")
-                : gt(
-                    "Connect Google to attach Drive files, Calendar events and Gmail conversations.",
-                  )}
+                ? gt`Connect Google to link a Drive file, Calendar event or Gmail conversation.`
+                : gt`Connect Google to attach Drive files, Calendar events and Gmail conversations.`}
             </p>
             <Button
               size="sm"

@@ -39,8 +39,8 @@ import { leaveSettingsPage } from "./settings-navigation";
 import { workspaceHasColumns } from "../layout/workspace/workspace-selection-store";
 
 const APPEARANCE_OPTIONS = [
-  { value: "light", label: msg("Light", { $context: "theme appearance" }) },
-  { value: "dark", label: msg("Dark", { $context: "theme appearance" }) },
+  { value: "light", label: msg({ context: "theme appearance" })`Light` },
+  { value: "dark", label: msg({ context: "theme appearance" })`Dark` },
 ] as const;
 
 const CANVAS_PRESETS: Readonly<Record<MobileThemeAppearance, ReadonlyArray<string>>> = {
@@ -75,7 +75,7 @@ function ColorField(props: {
           style={valid ? { backgroundColor: props.value } : undefined}
         />
         <AppTextInput
-          accessibilityLabel={gt("{color} hex color", { color: props.label })}
+          accessibilityLabel={gt`${{ color: props.label }} hex color`}
           autoCapitalize="none"
           autoCorrect={false}
           className="min-h-11 min-w-0 flex-1 rounded-xl border-continuous bg-card px-3 text-base text-foreground"
@@ -191,7 +191,7 @@ export function SettingsThemeEditorRouteScreen({
     );
     setPending(false);
     if (failures.length === environmentIds.length) {
-      Dialog.alert(gt("Could not save theme"), failures.join("\n\n"));
+      Dialog.alert(gt`Could not save theme`, failures.join("\n\n"));
       return;
     }
     leave();
@@ -200,12 +200,9 @@ export function SettingsThemeEditorRouteScreen({
   const remove = () => {
     if (existing === null) return;
     Dialog.confirm({
-      title: gt("Delete theme"),
-      message: gt(
-        "{name} will no longer be available on any device connected to these environments. Devices using it keep a copy.",
-        { name: existing.name },
-      ),
-      confirmText: gt("Delete theme"),
+      title: gt`Delete theme`,
+      message: gt`${{ name: existing.name }} will no longer be available on any device connected to these environments. Devices using it keep a copy.`,
+      confirmText: gt`Delete theme`,
       destructive: true,
       onConfirm: () => {
         void (async () => {
@@ -215,7 +212,7 @@ export function SettingsThemeEditorRouteScreen({
           );
           setPending(false);
           if (failures.length > 0) {
-            Dialog.alert(gt("Could not delete theme"), failures.join("\n\n"));
+            Dialog.alert(gt`Could not delete theme`, failures.join("\n\n"));
             return;
           }
           leave();
@@ -225,7 +222,7 @@ export function SettingsThemeEditorRouteScreen({
   };
 
   return (
-    <SettingsScreen title={existing === null ? gt("Create theme") : gt("Edit theme")}>
+    <SettingsScreen title={existing === null ? gt`Create theme` : gt`Edit theme`}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
@@ -263,16 +260,16 @@ export function SettingsThemeEditorRouteScreen({
           )}
         </View>
 
-        <SettingsSection title={gt("Theme")}>
+        <SettingsSection title={gt`Theme`}>
           <View className="gap-3 p-4">
             <Text className="text-sm font-t3-medium text-foreground-muted">
               <T>Name</T>
             </Text>
             <AppTextInput
-              accessibilityLabel={gt("Theme name")}
+              accessibilityLabel={gt`Theme name`}
               className="min-h-11 rounded-xl border-continuous bg-card px-3 text-base text-foreground"
               maxLength={48}
-              placeholder={gt("My theme")}
+              placeholder={gt`My theme`}
               returnKeyType="done"
               value={name}
               onChangeText={setName}
@@ -295,23 +292,21 @@ export function SettingsThemeEditorRouteScreen({
         </SettingsSection>
 
         <SettingsSection
-          title={gt("Colors")}
+          title={gt`Colors`}
           {...(hasTunedColors
             ? {
-                footer: gt(
-                  "Changing a color rebuilds this theme from its background and accent, replacing colors fine-tuned on desktop.",
-                ),
+                footer: gt`Changing a color rebuilds this theme from its background and accent, replacing colors fine-tuned on desktop.`,
               }
             : {})}
         >
           <ColorField
-            label={gt("Background", { $context: "theme color" })}
+            label={gt({ context: "theme color" })`Background`}
             presets={CANVAS_PRESETS[previewAppearance]}
             value={canvas}
             onChange={setCanvas}
           />
           <ColorField
-            label={gt("Accent", { $context: "theme color" })}
+            label={gt({ context: "theme color" })`Accent`}
             presets={ACCENT_PRESETS}
             value={accent}
             onChange={setAccent}
@@ -319,11 +314,11 @@ export function SettingsThemeEditorRouteScreen({
         </SettingsSection>
 
         <SettingsSection
-          footer={gt("Saved themes are shared with every device connected to your environments.")}
+          footer={gt`Saved themes are shared with every device connected to your environments.`}
         >
           <SettingsActionRow
             icon="checkmark.circle"
-            label={existing === null ? gt("Create theme") : gt("Save theme")}
+            label={existing === null ? gt`Create theme` : gt`Save theme`}
             disabled={!valid || pending || environmentIds.length === 0}
             loading={pending}
             onPress={() => void save()}
@@ -331,7 +326,7 @@ export function SettingsThemeEditorRouteScreen({
           {existing !== null ? (
             <SettingsActionRow
               icon="trash"
-              label={gt("Delete theme")}
+              label={gt`Delete theme`}
               tone="danger"
               disabled={pending}
               onPress={remove}

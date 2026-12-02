@@ -22,7 +22,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, part as gtPart, plural as gtPlural } from "gt-react";
 import { type MouseEvent as ReactMouseEvent, type ReactNode, useRef, useState } from "react";
 
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
@@ -89,10 +89,10 @@ function scopeSummary(
   resolve: MessageResolver,
 ): string {
   if (picked.length === 1) return picked[0]!;
-  if (picked.length > 1) return resolve(msg("{count} selected", { count: picked.length }));
-  if (excluded.length === 1) return resolve(msg("Not {name}", { name: excluded[0]! }));
-  if (excluded.length > 1) return resolve(msg("{count} excluded", { count: excluded.length }));
-  return resolve(msg("All", { $context: "no filter applied" }));
+  if (picked.length > 1) return resolve(msg`${{ count: picked.length }} selected`);
+  if (excluded.length === 1) return resolve(msg`Not ${{ name: excluded[0]! }}`);
+  if (excluded.length > 1) return resolve(msg`${{ count: excluded.length }} excluded`);
+  return resolve(msg({ context: "no filter applied" })`All`);
 }
 
 /** Rows kept in the hover preview before the rest collapse to a count. */
@@ -236,7 +236,7 @@ function SidebarProjectFilter(props: {
         <MenuSearch
           items={projects}
           getText={(project) => project.displayName}
-          placeholder={gt("Search projects")}
+          placeholder={gt`Search projects`}
         >
           {(visible, query) => (
             <>
@@ -307,7 +307,7 @@ function SidebarProjectFilter(props: {
                           variant="ghost-muted"
                           tabIndex={-1}
                           aria-hidden="true"
-                          title={gt("Project settings for {name}", { name: project.displayName })}
+                          title={gt`Project settings for ${{ name: project.displayName }}`}
                           onPointerDown={(event) => event.stopPropagation()}
                           onClick={(event) => props.onProjectSettings(event, project)}
                         >
@@ -362,7 +362,7 @@ function SidebarOrganisationFilter(props: {
         <MenuSearch
           items={props.organisations}
           getText={(option) => option.label}
-          placeholder={gt("Search organisations")}
+          placeholder={gt`Search organisations`}
         >
           {(visible, query) => (
             <>
@@ -508,7 +508,7 @@ function SidebarFilterPreview(props: {
     <div className="flex max-h-80 flex-col gap-2.5 overflow-y-auto p-2.5">
       {pagesFiltered ? (
         <FilterPreviewSection
-          label={gt("Show", { $context: "filter for which thread lists to show" })}
+          label={gt({ context: "filter for which thread lists to show" })`Show`}
         >
           {visiblePages.map((page) => (
             <FilterPreviewName
@@ -516,7 +516,7 @@ function SidebarFilterPreview(props: {
               icon={<SidebarPageIcon page={page} groupStyles={props.groupStyles} />}
               label={
                 props.excludedPages.length > 0
-                  ? gt("Not {name}", { name: pageLabel(page) })
+                  ? gt`Not ${{ name: pageLabel(page) }}`
                   : pageLabel(page)
               }
             />
@@ -525,26 +525,24 @@ function SidebarFilterPreview(props: {
         </FilterPreviewSection>
       ) : null}
       {organisations.length > 0 ? (
-        <FilterPreviewSection label={gt("Organisations")}>
+        <FilterPreviewSection label={gt`Organisations`}>
           {visibleOrganisations.map(({ choice: option, excluded }) => (
             <FilterPreviewName
               key={option.key}
               icon={<OrganisationIcon option={option} />}
-              label={excluded ? gt("Not {name}", { name: option.label }) : option.label}
+              label={excluded ? gt`Not ${{ name: option.label }}` : option.label}
             />
           ))}
           <FilterPreviewMore count={organisations.length - visibleOrganisations.length} />
         </FilterPreviewSection>
       ) : null}
       {projects.length > 0 ? (
-        <FilterPreviewSection label={gt("Projects")}>
+        <FilterPreviewSection label={gt`Projects`}>
           {visibleProjects.map(({ choice: project, excluded }) => (
             <FilterPreviewName
               key={project.projectKey}
               icon={<ProjectFavicon project={project} className="size-3.5" />}
-              label={
-                excluded ? gt("Not {name}", { name: project.displayName }) : project.displayName
-              }
+              label={excluded ? gt`Not ${{ name: project.displayName }}` : project.displayName}
             />
           ))}
           <FilterPreviewMore count={projects.length - visibleProjects.length} />
@@ -590,34 +588,24 @@ export function SidebarFilterMenu(props: {
   const pageLabel = sidebarPageLabeler(useMessages());
   const organisationScope = () =>
     props.scopedOrganisationKeys.length > 0
-      ? gt("{count, plural, one {{count} organisation} other {{count} organisations}}", {
-          count: props.scopedOrganisationKeys.length,
-        })
-      : gt(
-          "{count, plural, one {{count} organisation excluded} other {{count} organisations excluded}}",
-          { count: props.excludedOrganisationKeys.length },
-        );
+      ? gt`${gtPlural({ count: props.scopedOrganisationKeys.length }, { one: gtPart`${{ count: props.scopedOrganisationKeys.length }} organisation`, other: gtPart`${{ count: props.scopedOrganisationKeys.length }} organisations` })}`
+      : gt`${gtPlural({ count: props.excludedOrganisationKeys.length }, { one: gtPart`${{ count: props.excludedOrganisationKeys.length }} organisation excluded`, other: gtPart`${{ count: props.excludedOrganisationKeys.length }} organisations excluded` })}`;
   const projectScope = () =>
     props.scopedProjectKeys.length > 0
-      ? gt("{count, plural, one {{count} project} other {{count} projects}}", {
-          count: props.scopedProjectKeys.length,
-        })
-      : gt("{count, plural, one {{count} project excluded} other {{count} projects excluded}}", {
-          count: props.excludedProjectKeys.length,
-        });
+      ? gt`${gtPlural({ count: props.scopedProjectKeys.length }, { one: gtPart`${{ count: props.scopedProjectKeys.length }} project`, other: gtPart`${{ count: props.scopedProjectKeys.length }} projects` })}`
+      : gt`${gtPlural({ count: props.excludedProjectKeys.length }, { one: gtPart`${{ count: props.excludedProjectKeys.length }} project excluded`, other: gtPart`${{ count: props.excludedProjectKeys.length }} projects excluded` })}`;
   const summary = [
     pagesFiltered
       ? props.excludedPages.length > 0
-        ? gt("Showing all but {pages}", { pages: props.excludedPages.map(pageLabel).join(", ") })
-        : gt("Showing {pages}", { pages: props.pages.map(pageLabel).join(", ") })
+        ? gt`Showing all but ${{ pages: props.excludedPages.map(pageLabel).join(", ") }}`
+        : gt`Showing ${{ pages: props.pages.map(pageLabel).join(", ") }}`
       : null,
     organisationsFiltered ? organisationScope() : null,
     projectsFiltered ? projectScope() : null,
   ]
     .filter((part) => part !== null)
     .join(" · ");
-  const label =
-    activeCount > 0 ? gt("Filter threads ({summary})", { summary }) : gt("Filter threads");
+  const label = activeCount > 0 ? gt`Filter threads (${{ summary }})` : gt`Filter threads`;
   const menuOpenRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   // "Only" settles the filter, so it also closes the menu.
@@ -639,7 +627,7 @@ export function SidebarFilterMenu(props: {
   const button = (
     <SidebarHeaderIconButton
       label={label}
-      tooltip={activeCount > 0 ? false : gt("Filter threads")}
+      tooltip={activeCount > 0 ? false : gt`Filter threads`}
       isActive={activeCount > 0}
     />
   );
@@ -795,8 +783,8 @@ function SidebarFilterPill(props: {
         type="button"
         aria-label={
           props.excluded
-            ? gt("Remove Not {label} filter", { label: props.label })
-            : gt("Remove {label} filter", { label: props.label })
+            ? gt`Remove Not ${{ label: props.label }} filter`
+            : gt`Remove ${{ label: props.label }} filter`
         }
         className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
         onClick={props.onRemove}
@@ -858,7 +846,7 @@ export function SidebarFilterPills(props: {
       {searchQuery ? (
         <SidebarFilterPill
           icon={<SearchIcon className="size-3.5" />}
-          label={gt("Search: {query}", { query: searchQuery })}
+          label={gt`Search: ${{ query: searchQuery }}`}
           onRemove={props.onClearSearch}
         />
       ) : null}

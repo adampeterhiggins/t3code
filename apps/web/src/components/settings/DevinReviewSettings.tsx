@@ -41,14 +41,14 @@ export function DevinReviewSettingsSection() {
     <SettingsSection {...searchableSetting("devin-review")}>
       {environmentId === null ? (
         <SettingsRow
-          title={gt("Devin Review")}
-          description={gt("Connect to an environment to set up Devin Review.")}
+          title={gt`Devin Review`}
+          description={gt`Connect to an environment to set up Devin Review.`}
         />
       ) : (
         <DevinReviewConnectionRows
           key={environmentId}
           environmentId={environmentId}
-          environmentLabel={environment?.label ?? gt("this environment")}
+          environmentLabel={environment?.label ?? gt`this environment`}
         />
       )}
     </SettingsSection>
@@ -66,24 +66,15 @@ function describeConnection(
       if (account === null) return resolve(msg("Connected."));
       if (account.method === "service-key") {
         return resolve(
-          msg(
-            "Connected to {org} with a service user key. Shows review status and can start reviews.",
-          ),
-          { org: account.orgId },
+          msg`Connected to ${{ org: account.orgId }} with a service user key. Shows review status and can start reviews.`,
         );
       }
       return account.userName
         ? resolve(
-            msg(
-              "Signed in to Devin as {user} ({org}), using the Devin CLI's login on this environment. Shows review status and can start reviews.",
-            ),
-            { user: account.userName, org: account.orgId },
+            msg`Signed in to Devin as ${{ user: account.userName }} (${{ org: account.orgId }}), using the Devin CLI's login on this environment. Shows review status and can start reviews.`,
           )
         : resolve(
-            msg(
-              "Signed in to Devin ({org}), using the Devin CLI's login on this environment. Shows review status and can start reviews.",
-            ),
-            { org: account.orgId },
+            msg`Signed in to Devin (${{ org: account.orgId }}), using the Devin CLI's login on this environment. Shows review status and can start reviews.`,
           );
     }
     case "waiting":
@@ -139,7 +130,7 @@ function DevinReviewConnectionRows({
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result)) {
         const failure = squashAtomCommandFailure(result);
-        setError(failure instanceof Error ? failure.message : gt("Devin request failed."));
+        setError(failure instanceof Error ? failure.message : gt`Devin request failed.`);
       }
       return;
     }
@@ -156,15 +147,13 @@ function DevinReviewConnectionRows({
     setPending(false);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
       const failure = squashAtomCommandFailure(result);
-      setError(failure instanceof Error ? failure.message : gt("Devin request failed."));
+      setError(failure instanceof Error ? failure.message : gt`Devin request failed.`);
     }
   }
 
   async function confirmDisconnect() {
     const confirmed = await ensureLocalApi().dialogs.confirm(
-      gt("Disconnect Devin from {environment}? Findings stay readable from GitHub.", {
-        environment: environmentLabel,
-      }),
+      gt`Disconnect Devin from ${{ environment: environmentLabel }}? Findings stay readable from GitHub.`,
     );
     if (!confirmed || pendingRef.current) return;
     pendingRef.current = true;
@@ -175,7 +164,7 @@ function DevinReviewConnectionRows({
     setPending(false);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
       const failure = squashAtomCommandFailure(result);
-      setError(failure instanceof Error ? failure.message : gt("Devin request failed."));
+      setError(failure instanceof Error ? failure.message : gt`Devin request failed.`);
     }
   }
 
@@ -186,7 +175,7 @@ function DevinReviewConnectionRows({
   return (
     <>
       <SettingsRow
-        title={gt("Devin Review")}
+        title={gt`Devin Review`}
         description={<span className={statusClass}>{status}</span>}
         control={
           state?.phase === "connected" ? (
@@ -237,11 +226,8 @@ function DevinReviewConnectionRows({
       />
       {signedOut && showKeyForm ? (
         <SettingsRow
-          title={gt("Service user key")}
-          description={gt(
-            "In Devin, create a service user with the {view} permission (add {manual} to start reviews), then paste its {prefix} key and your organization ID ({org}).",
-            { view: "ViewReview", manual: "UseReviewManual", prefix: "cog_", org: "org-…" },
-          )}
+          title={gt`Service user key`}
+          description={gt`In Devin, create a service user with the ${{ view: "ViewReview" }} permission (add ${{ manual: "UseReviewManual" }} to start reviews), then paste its ${{ prefix: "cog_" }} key and your organization ID (${{ org: "org-…" }}).`}
         >
           <form
             className="mt-3 flex w-full flex-wrap gap-2"
@@ -254,7 +240,7 @@ function DevinReviewConnectionRows({
               size="sm"
               type="password"
               autoComplete="off"
-              aria-label={gt("Devin service user key")}
+              aria-label={gt`Devin service user key`}
               placeholder="cog_…"
               className="min-w-0 flex-1 sm:w-56"
               value={apiKey}
@@ -263,7 +249,7 @@ function DevinReviewConnectionRows({
             <Input
               size="sm"
               autoComplete="off"
-              aria-label={gt("Devin organization ID")}
+              aria-label={gt`Devin organization ID`}
               placeholder="org-…"
               className="min-w-0 flex-1 sm:w-40"
               value={orgId}

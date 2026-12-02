@@ -60,9 +60,7 @@ export function QuickMessageSettingsRow() {
       const conflict = snapShotKeybindingConflict(next, keybindings);
       if (conflict) {
         setError(
-          resolveNow(
-            msg("{command} already uses this shortcut.", { command: commandLabel(conflict) }),
-          ),
+          resolveNow(msg`${{ command: commandLabel(conflict) }} already uses this shortcut.`),
         );
         return;
       }
@@ -80,9 +78,7 @@ export function QuickMessageSettingsRow() {
   return (
     <SettingsRow
       {...searchableSetting("quick-message")}
-      description={gt(
-        "Press a shortcut in any app to open a floating composer that starts a new thread.",
-      )}
+      description={gt`Press a shortcut in any app to open a floating composer that starts a new thread.`}
       status={message ? <span className="text-destructive">{message}</span> : undefined}
       control={
         <div className="flex items-center gap-2">
@@ -90,7 +86,7 @@ export function QuickMessageSettingsRow() {
           <Switch
             checked={enabled}
             onCheckedChange={(checked) => save({ quickMessageEnabled: Boolean(checked) })}
-            aria-label={gt("Quick message")}
+            aria-label={gt`Quick message`}
           />
         </div>
       }
@@ -104,14 +100,14 @@ const NEW_DRAFT_AFTER_OPTIONS = [
   { value: "5", minutes: 5, label: msg("After 5 minutes") },
   { value: "15", minutes: 15, label: msg("After 15 minutes") },
   { value: "60", minutes: 60, label: msg("After 1 hour") },
-  { value: "never", minutes: null, label: msg("Never", { $context: "never start a new draft" }) },
+  { value: "never", minutes: null, label: msg({ context: "never start a new draft" })`Never` },
 ] as const;
 
 function newDraftAfterLabel(minutes: number | null, resolve: MessageResolver): string {
   const option = NEW_DRAFT_AFTER_OPTIONS.find((candidate) => candidate.minutes === minutes);
   return option
     ? resolve(option.label)
-    : resolve(msg("After {minutes} minutes", { minutes: String(minutes) }));
+    : resolve(msg`After ${{ minutes: String(minutes) }} minutes`);
 }
 
 export function QuickMessageNewDraftSettingsRow() {
@@ -126,13 +122,11 @@ export function QuickMessageNewDraftSettingsRow() {
   return (
     <SettingsRow
       {...searchableSetting("quick-message-new-draft")}
-      description={gt(
-        "How long the floating window stays hidden before the shortcut opens a new draft instead of the last one. Open in main always starts a new draft.",
-      )}
+      description={gt`How long the floating window stays hidden before the shortcut opens a new draft instead of the last one. Open in main always starts a new draft.`}
       resetAction={
         minutes !== defaultMinutes ? (
           <SettingResetButton
-            ariaLabel={gt("Reset new draft timing to default")}
+            ariaLabel={gt`Reset new draft timing to default`}
             onClick={() =>
               void updateClientSettings({ quickMessageNewDraftAfterMinutes: defaultMinutes })
             }
@@ -148,7 +142,7 @@ export function QuickMessageNewDraftSettingsRow() {
               void updateClientSettings({ quickMessageNewDraftAfterMinutes: option.minutes });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Start a new draft")}>
+          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Start a new draft`}>
             <SelectValue>{newDraftAfterLabel(minutes, m)}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>

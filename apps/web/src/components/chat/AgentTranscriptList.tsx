@@ -142,7 +142,7 @@ function ToolRow({ row }: { row: Extract<AgentTranscriptRow, { kind: "tool" }> }
   );
   const line = (
     <WorkLogRow
-      aria-label={failed ? gt("{label}, failed", { label: row.label }) : row.label}
+      aria-label={failed ? gt`${{ label: row.label }}, failed` : row.label}
       {...(projectedItem
         ? {
             role: "button",

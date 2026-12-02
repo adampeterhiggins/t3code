@@ -112,7 +112,7 @@ export function useComposerCheckoutItems(
             {
               environmentId,
               environmentLabel:
-                configs.get(environmentId)?.environment.label ?? gt("This environment"),
+                configs.get(environmentId)?.environment.label ?? gt`This environment`,
               selectable: pastedEntry?.exists === true,
               path: pastedEntry?.path ?? pasted,
               name: pastedEntry?.name ?? pasted,

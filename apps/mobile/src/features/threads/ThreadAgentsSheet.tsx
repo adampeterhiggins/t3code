@@ -166,7 +166,7 @@ export function ThreadAgentsSheet({ route }: StaticScreenProps<AgentsTarget>) {
 
   return (
     <View collapsable={false} className="flex-1 bg-sheet">
-      <SheetHeader title={gt("Agents")} onClose={() => navigation.goBack()} />
+      <SheetHeader title={gt`Agents`} onClose={() => navigation.goBack()} />
       <ScreenContent>{content}</ScreenContent>
     </View>
   );
@@ -210,14 +210,10 @@ function AgentRow(props: {
       <Pressable
         accessibilityHint={
           subagent.remoteChild !== undefined
-            ? gt("Runs on {label}. Connect to it to open its thread.", {
-                label: subagent.remoteChild.label,
-              })
+            ? gt`Runs on ${{ label: subagent.remoteChild.label }}. Connect to it to open its thread.`
             : reference
-              ? gt(
-                  "Provider-managed agent. Its work appears in the transcript. Long press for actions.",
-                )
-              : gt("Provider-managed agent. Its work appears in the transcript.")
+              ? gt`Provider-managed agent. Its work appears in the transcript. Long press for actions.`
+              : gt`Provider-managed agent. Its work appears in the transcript.`
         }
       >
         {row}
@@ -228,11 +224,9 @@ function AgentRow(props: {
         accessibilityHint={
           target.linked === undefined
             ? reference
-              ? gt("Opens this agent's thread. Long press for actions.")
-              : gt("Opens this agent's thread")
-            : gt("Opens a read-only view of this agent's thread on {label}", {
-                label: target.linked.label,
-              })
+              ? gt`Opens this agent's thread. Long press for actions.`
+              : gt`Opens this agent's thread`
+            : gt`Opens a read-only view of this agent's thread on ${{ label: target.linked.label }}`
         }
         onPress={() => props.onOpen(target, subagent.title)}
         className="min-w-0 flex-1 active:opacity-70"
@@ -242,9 +236,9 @@ function AgentRow(props: {
     );
 
   const actions = [
-    { id: "attach", title: gt("Attach to chat") },
-    { id: "copy-handle", title: gt("Copy handle") },
-    ...(target === null ? [] : [{ id: "open", title: gt("Open agent") }]),
+    { id: "attach", title: gt`Attach to chat` },
+    { id: "copy-handle", title: gt`Copy handle` },
+    ...(target === null ? [] : [{ id: "open", title: gt`Open agent` }]),
   ];
   return (
     <View className="flex-row items-center">

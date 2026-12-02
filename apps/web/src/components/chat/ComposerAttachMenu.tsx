@@ -78,7 +78,7 @@ export const ComposerAttachMenu = memo(function ComposerAttachMenu(props: {
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={gt("Attach", { $context: "verb, attach to message" })}
+            aria-label={gt({ context: "verb, attach to message" })`Attach`}
           />
         }
       >

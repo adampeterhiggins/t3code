@@ -134,16 +134,16 @@ export function useComposerPathMenu(
       emptyStateText:
         isPathTrigger && pathTab === "agents"
           ? pathTriggerQuery
-            ? gt("No agent matches {query}.", { query: pathTriggerQuery })
-            : gt("This thread has no agents.")
+            ? gt`No agent matches ${{ query: pathTriggerQuery }}.`
+            : gt`This thread has no agents.`
           : isPathTrigger && pathTab === "models"
             ? pathTriggerQuery
-              ? gt("No model matches {query}.", { query: pathTriggerQuery })
-              : gt("No models available.")
+              ? gt`No model matches ${{ query: pathTriggerQuery }}.`
+              : gt`No models available.`
             : isPathTrigger && pathTab === "chats"
               ? pathTriggerQuery
-                ? gt("No chat matches {query}.", { query: pathTriggerQuery })
-                : gt("No other chats yet.")
+                ? gt`No chat matches ${{ query: pathTriggerQuery }}.`
+                : gt`No other chats yet.`
               : emptyState,
       ...(isPathTrigger
         ? {

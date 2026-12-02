@@ -1,3 +1,4 @@
+import type { Msg } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -55,10 +56,10 @@ import { SourceTabs } from "./SourceTabs";
 const SEARCH_DEBOUNCE_MS = 300;
 const EMPTY_ISSUES: ReadonlyArray<GitHubIssueSummary> = [];
 
-const STATE_OPTIONS: ReadonlyArray<{ id: GitHubIssueStateFilter; label: string }> = [
-  { id: "open", label: msg("Open", { $context: "GitHub issue state filter" }) },
-  { id: "closed", label: msg("Closed", { $context: "GitHub issue state filter" }) },
-  { id: "all", label: msg("All", { $context: "GitHub issue state filter" }) },
+const STATE_OPTIONS: ReadonlyArray<{ id: GitHubIssueStateFilter; label: string | Msg }> = [
+  { id: "open", label: msg({ context: "GitHub issue state filter" })`Open` },
+  { id: "closed", label: msg({ context: "GitHub issue state filter" })`Closed` },
+  { id: "all", label: msg({ context: "GitHub issue state filter" })`All` },
 ];
 
 type GitHubIssuePickerMode = "attach" | "link";
@@ -175,8 +176,8 @@ export function useGitHubIssueList(input: {
     issues.length > 0
       ? null
       : searching
-        ? gt("Searching GitHub issues…")
-        : (issuesQuery.error ?? gt("No issues match."));
+        ? gt`Searching GitHub issues…`
+        : (issuesQuery.error ?? gt`No issues match.`);
   return { issues, status };
 }
 
@@ -312,22 +313,22 @@ function GitHubIssuePickerDialog(props: {
       }}
     >
       <CommandDialogPopup
-        aria-label={mode === "link" ? gt("Link GitHub issue") : gt("Attach GitHub issue")}
+        aria-label={mode === "link" ? gt`Link GitHub issue` : gt`Attach GitHub issue`}
         className="overflow-hidden"
       >
         <CommandPaletteContent
           inputProps={{
-            placeholder: gt("Search GitHub issues, or paste #123 or an issue link"),
+            placeholder: gt`Search GitHub issues, or paste #123 or an issue link`,
             startAddon: <GitHubIcon />,
           }}
           footerActionLabel={
             mode === "link"
               ? attaching
-                ? gt("Linking…")
-                : gt("Link", { $context: "verb, links an issue to the thread" })
+                ? gt`Linking…`
+                : gt({ context: "verb, links an issue to the thread" })`Link`
               : attaching
-                ? gt("Attaching…")
-                : gt("Attach", { $context: "verb, attaches an issue to the message" })
+                ? gt`Attaching…`
+                : gt({ context: "verb, attaches an issue to the message" })`Attach`
           }
           inputAccessory={<GitHubIssueStateTabs state={state} onChange={setState} />}
           mode="none"

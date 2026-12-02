@@ -1,4 +1,14 @@
-import { msg, T, useGT, useMessages, Var } from "gt-react-native";
+import type { Msg } from "gt-react-native";
+import {
+  msg,
+  T,
+  useGT,
+  useMessages,
+  Var,
+  select,
+  part as gtPart,
+  plural as gtPlural,
+} from "gt-react-native";
 
 import { Button } from "./ui/Button";
 import * as Dialog from "./ui/Dialog";
@@ -48,28 +58,28 @@ import { useAppearancePreferences } from "../features/settings/appearance/Appear
 import { getMobileTerminalTheme } from "../features/terminal/terminalTheme";
 
 const LINEAR_OBJECT_TYPE_LABELS = {
-  project: msg("Project", { $context: "Linear object type" }),
-  document: msg("Document", { $context: "Linear object type" }),
-  initiative: msg("Initiative", { $context: "Linear object type" }),
+  project: msg({ context: "Linear object type" })`Project`,
+  document: msg({ context: "Linear object type" })`Document`,
+  initiative: msg({ context: "Linear object type" })`Initiative`,
 } as const;
 
 const GITHUB_REF_TYPE_LABELS = {
-  release: msg("Release", { $context: "GitHub ref type" }),
-  tag: msg("Tag", { $context: "GitHub ref type" }),
-  branch: msg("Branch", { $context: "GitHub ref type" }),
-  commit: msg("Commit", { $context: "GitHub ref type" }),
-  file: msg("File", { $context: "GitHub ref type" }),
+  release: msg({ context: "GitHub ref type" })`Release`,
+  tag: msg({ context: "GitHub ref type" })`Tag`,
+  branch: msg({ context: "GitHub ref type" })`Branch`,
+  commit: msg({ context: "GitHub ref type" })`Commit`,
+  file: msg({ context: "GitHub ref type" })`File`,
   "workflow-run": msg("Workflow run"),
   "workflow-job": msg("Workflow job"),
 } as const;
 
 const THREAD_TAB_SUMMARY_ROLE_LABELS = {
-  user: msg("User", { $context: "message author role" }),
-  assistant: msg("Agent", { $context: "message author role" }),
-  reasoning: msg("Thinking", { $context: "message author role" }),
-  tools: msg("Tools", { $context: "message author role" }),
-  error: msg("Error", { $context: "message author role" }),
-} as const satisfies Record<ThreadTabSummaryRole, string>;
+  user: msg({ context: "message author role" })`User`,
+  assistant: msg({ context: "message author role" })`Agent`,
+  reasoning: msg({ context: "message author role" })`Thinking`,
+  tools: msg({ context: "message author role" })`Tools`,
+  error: msg({ context: "message author role" })`Error`,
+} as const satisfies Record<ThreadTabSummaryRole, string | Msg>;
 
 /* oxlint-disable react/no-array-index-key -- Captured summaries are immutable text snapshots without entry IDs. */
 function ThreadTabSummaryFields(props: { summary: string }) {
@@ -77,16 +87,14 @@ function ThreadTabSummaryFields(props: { summary: string }) {
   const m = useMessages();
   const { monoFontFamily } = useAppearancePreferences();
   const chats = (() => parseThreadTabSummary(props.summary))();
-  if (chats === null) return <ContextField label={gt("Summary")} value={props.summary} />;
+  if (chats === null) return <ContextField label={gt`Summary`} value={props.summary} />;
   return chats.map((chat, chatIndex) => {
     const fileCount = chat.files.length + chat.moreFiles;
     const facts = [
       chats.length > 1 ? chat.title : null,
-      chat.latestTurn ? gt("Latest turn {turn}", { turn: chat.latestTurn }) : null,
+      chat.latestTurn ? gt`Latest turn ${{ turn: chat.latestTurn }}` : null,
       fileCount > 0
-        ? gt("{count, plural, one {{count} file changed} other {{count} files changed}}", {
-            count: fileCount,
-          })
+        ? gt`${gtPlural({ count: fileCount }, { one: gtPart`${{ count: fileCount }} file changed`, other: gtPart`${{ count: fileCount }} files changed` })}`
         : null,
     ].filter((fact) => fact !== null);
     return (
@@ -95,30 +103,25 @@ function ThreadTabSummaryFields(props: { summary: string }) {
           <Text className="text-sm text-foreground-muted">{facts.join(" · ")}</Text>
         ) : null}
         <ContextField
-          label={gt("Files changed")}
+          label={gt`Files changed`}
           code
           value={
             chat.files.length > 0
               ? [
                   ...chat.files,
-                  ...(chat.moreFiles > 0
-                    ? [gt("…and {count} more", { count: chat.moreFiles })]
-                    : []),
+                  ...(chat.moreFiles > 0 ? [gt`…and ${{ count: chat.moreFiles }} more`] : []),
                 ].join("\n")
               : null
           }
         />
-        <ContextField label={gt("Latest plan")} value={chat.plan} />
+        <ContextField label={gt`Latest plan`} value={chat.plan} />
         {chat.blocks.length === 0 ? (
-          <Text className="text-sm text-foreground-muted">{gt("No messages yet.")}</Text>
+          <Text className="text-sm text-foreground-muted">{gt`No messages yet.`}</Text>
         ) : null}
         {chat.blocks.map((block, index) =>
           block.kind === "omitted" ? (
             <Text key={index} className="text-center text-sm text-foreground-muted">
-              {gt(
-                "{count, plural, one {{count} earlier turn not included} other {{count} earlier turns not included}}",
-                { count: block.turns },
-              )}
+              {gt`${gtPlural({ count: block.turns }, { one: gtPart`${{ count: block.turns }} earlier turn not included`, other: gtPart`${{ count: block.turns }} earlier turns not included` })}`}
             </Text>
           ) : (
             <View
@@ -143,7 +146,7 @@ function ThreadTabSummaryFields(props: { summary: string }) {
                     }
                     style={{ fontFamily: monoFontFamily }}
                   >
-                    {tool.failed ? gt("{label} (failed)", { label: tool.label }) : tool.label}
+                    {tool.failed ? gt`${{ label: tool.label }} (failed)` : tool.label}
                   </Text>
                 ))
               ) : (
@@ -222,7 +225,7 @@ function ContextSource(props: { source: ElementContextSource | null }) {
     : null;
   return (
     <ContextField
-      label={gt("Source", { $context: "where an element is defined in source code" })}
+      label={gt({ context: "where an element is defined in source code" })`Source`}
       value={[source.functionName, location].filter(Boolean).join("\n")}
       code
     />
@@ -413,12 +416,12 @@ export function ComposerContextSheet(props: {
                   <ContextField
                     label={`#${record.pullRequest.number} · ${
                       record.pullRequest.isDraft
-                        ? gt("draft", { $context: "pull request state" })
+                        ? gt({ context: "pull request state" })`draft`
                         : record.pullRequest.state === "open"
-                          ? gt("open", { $context: "pull request state" })
+                          ? gt({ context: "pull request state" })`open`
                           : record.pullRequest.state === "closed"
-                            ? gt("closed", { $context: "pull request state" })
-                            : gt("merged", { $context: "pull request state" })
+                            ? gt({ context: "pull request state" })`closed`
+                            : gt({ context: "pull request state" })`merged`
                     }`}
                     value={`${record.pullRequest.title}\n${record.pullRequest.headBranch} → ${record.pullRequest.baseBranch}`}
                   />
@@ -440,17 +443,17 @@ export function ComposerContextSheet(props: {
             {record.kind === "preview-annotation" ? (
               <>
                 <ContextField
-                  label={gt("Page", { $context: "web page" })}
+                  label={gt({ context: "web page" })`Page`}
                   value={record.pageTitle ?? record.pageUrl}
                 />
-                <ContextField label={gt("URL")} value={record.pageUrl} />
-                <ContextField label={gt("Comment", { $context: "noun" })} value={record.comment} />
+                <ContextField label={gt`URL`} value={record.pageUrl} />
+                <ContextField label={gt({ context: "noun" })`Comment`} value={record.comment} />
                 <ContextField
-                  label={gt("Selection", { $context: "selected part of a web page" })}
+                  label={gt({ context: "selected part of a web page" })`Selection`}
                   value={record.targetSummary}
                 />
                 <ContextField
-                  label={gt("Requested changes")}
+                  label={gt`Requested changes`}
                   value={record.styleChanges.join("\n")}
                 />
                 {record.elements?.map(
@@ -460,23 +463,23 @@ export function ComposerContextSheet(props: {
                       className="gap-3"
                     >
                       <ContextField
-                        label={gt("Element", { $context: "HTML element on a web page" })}
+                        label={gt({ context: "HTML element on a web page" })`Element`}
                         value={element.componentName ?? element.tagName}
                       />
                       <ContextField
-                        label={gt("Selector", { $context: "CSS selector" })}
+                        label={gt({ context: "CSS selector" })`Selector`}
                         value={element.selector}
                         code
                       />
                       <ContextSource source={element.source} />
                       <ContextField
-                        label={gt("HTML")}
+                        label={gt`HTML`}
                         value={element.htmlPreview}
                         code
                         language="html"
                       />
                       <ContextField
-                        label={gt("Styles", { $context: "CSS styles" })}
+                        label={gt({ context: "CSS styles" })`Styles`}
                         value={element.styles}
                         code
                         language="css"
@@ -488,20 +491,20 @@ export function ComposerContextSheet(props: {
             ) : null}
             {record.kind === "element" ? (
               <>
-                <ContextField label={gt("Page", { $context: "web page" })} value={record.pageUrl} />
+                <ContextField label={gt({ context: "web page" })`Page`} value={record.pageUrl} />
                 <ContextField
-                  label={gt("Element", { $context: "HTML element on a web page" })}
+                  label={gt({ context: "HTML element on a web page" })`Element`}
                   value={record.componentName ?? record.tagName}
                 />
                 <ContextField
-                  label={gt("Selector", { $context: "CSS selector" })}
+                  label={gt({ context: "CSS selector" })`Selector`}
                   value={record.selector}
                   code
                 />
                 <ContextSource source={record.source} />
-                <ContextField label={gt("HTML")} value={record.htmlPreview} code language="html" />
+                <ContextField label={gt`HTML`} value={record.htmlPreview} code language="html" />
                 <ContextField
-                  label={gt("Styles", { $context: "CSS styles" })}
+                  label={gt({ context: "CSS styles" })`Styles`}
                   value={record.styles}
                   code
                   language="css"
@@ -525,16 +528,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "linear").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "Linear" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "Linear" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open in {product}", { product: "Linear" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open in ${{ product: "Linear" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -561,16 +562,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "linear").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "Linear" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "Linear" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open in {product}", { product: "Linear" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open in ${{ product: "Linear" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -588,8 +587,8 @@ export function ComposerContextSheet(props: {
                   <Text className="text-sm text-foreground-muted">
                     {record.repository}#{record.number} ·{" "}
                     {record.state === "open"
-                      ? gt("Open", { $context: "issue state" })
-                      : gt("Closed", { $context: "issue state" })}
+                      ? gt({ context: "issue state" })`Open`
+                      : gt({ context: "issue state" })`Closed`}
                   </Text>
                 </View>
                 {/^https?:\/\//i.test(record.url) ? (
@@ -599,16 +598,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "github-issue").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "GitHub" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "GitHub" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open on {product}", { product: "GitHub" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open on ${{ product: "GitHub" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -637,16 +634,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "markdown-link").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "GitHub" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "GitHub" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open on {product}", { product: "GitHub" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open on ${{ product: "GitHub" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -669,16 +664,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "markdown-link").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "Notion" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "Notion" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open in {product}", { product: "Notion" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open in ${{ product: "Notion" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {record.block?.text ? (
@@ -715,16 +708,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "markdown-link").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "Google" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "Google" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open in {product}", { product: "Google" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open in ${{ product: "Google" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -752,16 +743,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "markdown-link").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "Granola" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "Granola" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open in {product}", { product: "Granola" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open in ${{ product: "Granola" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -787,16 +776,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "markdown-link").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "Devin" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "Devin" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open in {product}", { product: "Devin" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open in ${{ product: "Devin" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -809,7 +796,7 @@ export function ComposerContextSheet(props: {
               <View className="gap-3">
                 <View className="gap-1">
                   <Text selectable className="text-lg font-t3-semibold text-foreground">
-                    {gt("{product} prompt link", { product: "T3 Code" })}
+                    {gt`${{ product: "T3 Code" }} prompt link`}
                   </Text>
                   {record.target ? (
                     <Text className="text-sm text-foreground-muted">{record.target}</Text>
@@ -839,12 +826,12 @@ export function ComposerContextSheet(props: {
                     onPress={() => {
                       void tryOpenExternalUrl(record.url, "markdown-link").then((opened) => {
                         if (!opened)
-                          Dialog.alert(gt("Could not open the link"), gt("Try again later."));
+                          Dialog.alert(gt`Could not open the link`, gt`Try again later.`);
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">{gt("Open link")}</Text>
+                    <Text className="text-foreground">{gt`Open link`}</Text>
                   </Pressable>
                 ) : null}
                 {record.description === null ? null : (
@@ -859,12 +846,8 @@ export function ComposerContextSheet(props: {
                 <View className="gap-1">
                   <Text selectable className="text-lg font-t3-semibold text-foreground">
                     {record.reason === "timed-out"
-                      ? gt("Loading this {noun} timed out", {
-                          noun: composerObjectLinkNoun(record.linkKind),
-                        })
-                      : gt("Could not read this {noun}", {
-                          noun: composerObjectLinkNoun(record.linkKind),
-                        })}
+                      ? gt`Loading this ${{ noun: composerObjectLinkNoun(record.linkKind) }} timed out`
+                      : gt`Could not read this ${{ noun: composerObjectLinkNoun(record.linkKind) }}`}
                   </Text>
                   <Text className="text-sm text-foreground-muted">
                     <T>The agent receives the link, not its contents.</T>
@@ -876,12 +859,12 @@ export function ComposerContextSheet(props: {
                     onPress={() => {
                       void tryOpenExternalUrl(record.url, "markdown-link").then((opened) => {
                         if (!opened)
-                          Dialog.alert(gt("Could not open the link"), gt("Try again later."));
+                          Dialog.alert(gt`Could not open the link`, gt`Try again later.`);
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">{gt("Open link")}</Text>
+                    <Text className="text-foreground">{gt`Open link`}</Text>
                   </Pressable>
                 ) : null}
                 <Text selectable className="text-sm text-foreground">
@@ -911,16 +894,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "slack").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "Slack" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "Slack" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open in {product}", { product: "Slack" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open in ${{ product: "Slack" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -941,16 +922,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "slack").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "Slack" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "Slack" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open in {product}", { product: "Slack" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open in ${{ product: "Slack" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -979,16 +958,14 @@ export function ComposerContextSheet(props: {
                       void tryOpenExternalUrl(record.url, "discord").then((opened) => {
                         if (!opened)
                           Dialog.alert(
-                            gt("Could not open {product}", { product: "Discord" }),
-                            gt("Try again later."),
+                            gt`Could not open ${{ product: "Discord" }}`,
+                            gt`Try again later.`,
                           );
                       });
                     }}
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">
-                      {gt("Open in {product}", { product: "Discord" })}
-                    </Text>
+                    <Text className="text-foreground">{gt`Open in ${{ product: "Discord" }}`}</Text>
                   </Pressable>
                 ) : null}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
@@ -999,7 +976,7 @@ export function ComposerContextSheet(props: {
             ) : null}
             {record.kind === "thread-tab" ? (
               <View className="gap-3">
-                <ContextField label={gt("Chat", { $context: "noun" })} value={record.title} />
+                <ContextField label={gt({ context: "noun" })`Chat`} value={record.title} />
                 {/* What the agent receives in place of the other chat, laid out by turn. */}
                 <ThreadTabSummaryFields summary={record.summary} />
               </View>
@@ -1007,25 +984,22 @@ export function ComposerContextSheet(props: {
             {record.kind === "repository" ? (
               <View className="gap-3">
                 <ContextField
-                  label={gt("Repository", { $context: "noun" })}
+                  label={gt({ context: "noun" })`Repository`}
                   value={record.nameWithOwner}
                 />
                 <ContextField
-                  label={gt("Remote", { $context: "git remote URL" })}
+                  label={gt({ context: "git remote URL" })`Remote`}
                   value={record.remoteUrl}
                 />
                 <ContextField
-                  label={gt("Clone", { $context: "noun, cloning a repository" })}
+                  label={gt({ context: "noun, cloning a repository" })`Clone`}
                   value={
                     record.outcome
                       ? contextRepositoryOutcomeLabel(record.outcome, m)
-                      : gt(
-                          "Cloned into the workspace's context folder as {directory} when sent, unless it is already there.",
-                          { directory: record.directoryName },
-                        )
+                      : gt`Cloned into the workspace's context folder as ${{ directory: record.directoryName }} when sent, unless it is already there.`
                   }
                 />
-                <ContextField label={gt("Detail")} value={record.outcome?.detail} />
+                <ContextField label={gt`Detail`} value={record.outcome?.detail} />
                 <ContextField
                   // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
                   label="Git"
@@ -1039,23 +1013,19 @@ export function ComposerContextSheet(props: {
             ) : null}
             {record.kind === "image" ? (
               <ContextField
-                label={gt("File", { $context: "noun" })}
+                label={gt({ context: "noun" })`File`}
                 value={`${record.mimeType} · ${formatAttachmentSize(record.sizeBytes, m)}`}
               />
             ) : null}
             {record.kind === "mention" ? (
-              <ContextField
-                label={gt("Path", { $context: "file path" })}
-                value={record.path}
-                code
-              />
+              <ContextField label={gt({ context: "file path" })`Path`} value={record.path} code />
             ) : null}
             {record.kind === "thread" ? (
               <View className="gap-3">
-                <ContextField label={gt("Thread", { $context: "noun" })} value={record.title} />
+                <ContextField label={gt({ context: "noun" })`Thread`} value={record.title} />
                 {props.onOpenThread ? (
                   <Button
-                    label={gt("Open thread")}
+                    label={gt`Open thread`}
                     tone="secondary"
                     onPress={() =>
                       props.onOpenThread?.({
@@ -1071,15 +1041,15 @@ export function ComposerContextSheet(props: {
             {record.kind === "subagent" ? (
               <View className="gap-3">
                 <ContextField
-                  label={gt("Agent", { $context: "noun" })}
+                  label={gt({ context: "noun" })`Agent`}
                   value={`@${record.handle}`}
                   code
                 />
-                <ContextField label={gt("Title", { $context: "noun" })} value={record.title} />
-                <ContextField label={gt("Status when referenced")} value={record.status} />
+                <ContextField label={gt({ context: "noun" })`Title`} value={record.title} />
+                <ContextField label={gt`Status when referenced`} value={record.status} />
                 {/* Exactly what the agent receives about the referenced agent. */}
-                <ContextField label={gt("Task", { $context: "noun" })} value={record.prompt} />
-                <ContextField label={gt("Result", { $context: "noun" })} value={record.result} />
+                <ContextField label={gt({ context: "noun" })`Task`} value={record.prompt} />
+                <ContextField label={gt({ context: "noun" })`Result`} value={record.result} />
                 {props.onOpenThread && record.childThreadId !== null ? (
                   <Pressable
                     accessibilityRole="button"
@@ -1092,7 +1062,7 @@ export function ComposerContextSheet(props: {
                     }
                     className="rounded-xl bg-subtle p-4"
                   >
-                    <Text className="text-foreground">{gt("Open agent")}</Text>
+                    <Text className="text-foreground">{gt`Open agent`}</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -1100,47 +1070,42 @@ export function ComposerContextSheet(props: {
             {record.kind === "model" ? (
               <View className="gap-3">
                 <ContextField
-                  label={gt("Model", { $context: "AI model" })}
+                  label={gt({ context: "AI model" })`Model`}
                   value={`${record.modelName} (${record.model})`}
                 />
                 <ContextField
-                  label={gt("Provider", { $context: "AI provider" })}
+                  label={gt({ context: "AI provider" })`Provider`}
                   value={`${record.instanceName} · ${record.providerInstanceId}`}
                 />
                 <ContextField
-                  label={gt("Traits", { $context: "model options" })}
+                  label={gt({ context: "model options" })`Traits`}
                   value={
                     record.options.length > 0
                       ? record.options
                           .map((option) => `${option.label}: ${option.valueLabel}`)
                           .join("\n")
-                      : gt("None set; uses the model's defaults.")
+                      : gt`None set; uses the model's defaults.`
                   }
                 />
                 <ContextField
-                  label={gt("Written", { $context: "time a note was written" })}
+                  label={gt({ context: "time a note was written" })`Written`}
                   value={new Date(record.writtenAt).toLocaleString()}
                 />
               </View>
             ) : null}
             {record.kind === "environment" ? (
-              <ContextField label={gt("Machine", { $context: "computer" })} value={record.label} />
+              <ContextField label={gt({ context: "computer" })`Machine`} value={record.label} />
             ) : null}
             {record.kind === "skill" ? (
               <View className="gap-3">
+                <ContextField label={gt({ context: "agent skill" })`Skill`} value={record.name} />
                 <ContextField
-                  label={gt("Skill", { $context: "agent skill" })}
-                  value={record.name}
-                />
-                <ContextField
-                  label={gt("Description")}
-                  value={
-                    props.skillDescription ?? gt("No description is available for this skill.")
-                  }
+                  label={gt`Description`}
+                  value={props.skillDescription ?? gt`No description is available for this skill.`}
                 />
                 {props.onOpenSkill ? (
                   <Button
-                    label={gt("View instructions")}
+                    label={gt`View instructions`}
                     tone="secondary"
                     onPress={props.onOpenSkill}
                     fullWidth
@@ -1172,27 +1137,35 @@ export function ComposerContextSheet(props: {
               props.onClose();
               void openPullRequest(pullRequestUrl).catch(() =>
                 Dialog.alert(
-                  gt(
-                    "Could not open {term, select, mr {merge request} cr {change request} other {pull request}}",
+                  gt`Could not open ${select(
                     { term },
-                  ),
-                  gt("Try again when connected."),
+                    {
+                      mr: "merge request",
+                      cr: "change request",
+                      other: "pull request",
+                    },
+                  )}`,
+                  gt`Try again when connected.`,
                 ),
               );
             }}
             className="rounded-xl bg-subtle p-4"
           >
             <Text className="text-foreground">
-              {gt(
-                "Open {term, select, mr {merge request} cr {change request} other {pull request}}",
+              {gt`Open ${select(
                 { term },
-              )}
+                {
+                  mr: "merge request",
+                  cr: "change request",
+                  other: "pull request",
+                },
+              )}`}
             </Text>
           </Pressable>
         ) : null}
         {props.onOpenAttachment ? (
           <Button
-            label={gt("Open attachment")}
+            label={gt`Open attachment`}
             tone="secondary"
             onPress={props.onOpenAttachment}
             fullWidth
@@ -1200,10 +1173,14 @@ export function ComposerContextSheet(props: {
         ) : null}
         {props.onOpenPullRequest && !pullRequestUrl ? (
           <Button
-            label={gt(
-              "Open {term, select, mr {merge request} cr {change request} other {pull request}}",
+            label={gt`Open ${select(
               { term },
-            )}
+              {
+                mr: "merge request",
+                cr: "change request",
+                other: "pull request",
+              },
+            )}`}
             tone="secondary"
             onPress={props.onOpenPullRequest}
             fullWidth
@@ -1211,7 +1188,7 @@ export function ComposerContextSheet(props: {
         ) : null}
         {props.onRemove ? (
           <Button
-            label={gt("Remove from draft")}
+            label={gt`Remove from draft`}
             tone="secondary"
             onPress={props.onRemove}
             fullWidth

@@ -53,7 +53,7 @@ export function ThreadChipTrigger({
           draggable={false}
         />
       }
-      aria-label={gt("Thread, {title}", { title })}
+      aria-label={gt`Thread, ${{ title }}`}
       data-markdown-copy={copyMarkdown}
       className="no-underline"
       {...props}

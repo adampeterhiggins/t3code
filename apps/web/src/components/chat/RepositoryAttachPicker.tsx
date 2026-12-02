@@ -130,7 +130,7 @@ function OpenRepositoryButton(props: { threadRef: ScopedThreadRef; url: string }
             <Button
               size="icon-xs"
               variant="ghost-muted"
-              aria-label={gt("Open repository")}
+              aria-label={gt`Open repository`}
               render={<a href={props.url} target="_blank" rel="noreferrer" />}
               // Keep focus in the search box, and do not attach the row.
               onMouseDown={(event) => event.preventDefault()}
@@ -207,11 +207,8 @@ function RepositoryAttachPickerDialog(props: {
     return (
       <span className="shrink-0 truncate text-muted-foreground/70 text-xs">
         {clone.git
-          ? gt("In {path} · {status}", {
-              path: `${directory}/${clone.directoryName}`,
-              status: describeContextRepositoryGitStatus(clone.git, messages),
-            })
-          : gt("In {path}", { path: `${directory}/${clone.directoryName}` })}
+          ? gt`In ${{ path: `${directory}/${clone.directoryName}` }} · ${{ status: describeContextRepositoryGitStatus(clone.git, messages) }}`
+          : gt`In ${{ path: `${directory}/${clone.directoryName}` }}`}
       </span>
     );
   };
@@ -224,8 +221,8 @@ function RepositoryAttachPickerDialog(props: {
       ? listQuery.error
       : shown.length === 0 && !pastedEntry
         ? listQuery.isPending || ownersKey !== debouncedOwnersKey
-          ? gt("Listing {owners}'s repositories…", { owners: ownersLabel })
-          : gt("No repositories in {owners} match.", { owners: ownersLabel })
+          ? gt`Listing ${{ owners: ownersLabel }}'s repositories…`
+          : gt`No repositories in ${{ owners: ownersLabel }} match.`
         : null;
 
   return (
@@ -235,18 +232,16 @@ function RepositoryAttachPickerDialog(props: {
         if (!open) onClose();
       }}
     >
-      <CommandDialogPopup aria-label={gt("Attach repository")} className="overflow-hidden">
+      <CommandDialogPopup aria-label={gt`Attach repository`} className="overflow-hidden">
         <CommandPaletteContent
           inputProps={{
             placeholder:
               defaultOwners.length > 0
-                ? gt("Search {owners}, type another-org/, or paste a repository URL", {
-                    owners: describeContextRepositoryOwners(defaultOwners, messages),
-                  })
-                : gt("Type an owner like acme/, or paste a repository URL"),
+                ? gt`Search ${{ owners: describeContextRepositoryOwners(defaultOwners, messages) }}, type another-org/, or paste a repository URL`
+                : gt`Type an owner like acme/, or paste a repository URL`,
             startAddon: <FolderGit2Icon />,
           }}
-          footerActionLabel={gt("Attach", { $context: "verb" })}
+          footerActionLabel={gt({ context: "verb" })`Attach`}
           mode="none"
           value={query}
           onValueChange={setQuery}
@@ -317,12 +312,12 @@ function RepositoryAttachPickerDialog(props: {
                       <span className="group/row flex min-w-0 flex-1 items-center gap-2">
                         {candidate.isPrivate ? (
                           <LockIcon
-                            aria-label={gt("Private", { $context: "repository visibility" })}
+                            aria-label={gt({ context: "repository visibility" })`Private`}
                             className="size-3 shrink-0 text-muted-foreground/70"
                           />
                         ) : (
                           <LockOpenIcon
-                            aria-label={gt("Public", { $context: "repository visibility" })}
+                            aria-label={gt({ context: "repository visibility" })`Public`}
                             className="size-3 shrink-0 text-muted-foreground/70"
                           />
                         )}

@@ -7,7 +7,7 @@ import type {
   MessageDraftSendMode,
   ScopedThreadRef,
 } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useMessages, part, plural as gtPlural } from "gt-react";
 import {
   ArrowUpIcon,
   BotIcon,
@@ -104,20 +104,20 @@ export function ThreadDraftsTray(props: {
     const api = readLocalApi();
     if (!api || busyDraftId !== null) return;
     const items: ContextMenuItem<DraftRowAction>[] = [
-      { id: "open", label: gt("Open in composer"), icon: "pencil", disabled: !canOpen },
+      { id: "open", label: gt`Open in composer`, icon: "pencil", disabled: !canOpen },
       // While a turn takes steering, both follow-ups are offered, as on the send button.
       ...(canSteerNow
         ? [
             {
               id: "queue" as const,
-              label: gt("Queue", { $context: "verb, queue the draft as a follow-up" }),
+              label: gt({ context: "verb, queue the draft as a follow-up" })`Queue`,
               icon: "list-plus",
               checked: defaultSendMode === "queue",
               disabled: !canSend,
             },
             {
               id: "steer" as const,
-              label: gt("Steer now"),
+              label: gt`Steer now`,
               icon: "corner-up-right",
               checked: defaultSendMode === "steer",
               disabled: !canSend,
@@ -128,15 +128,15 @@ export function ThreadDraftsTray(props: {
               id: "send" as const,
               label:
                 defaultSendMode === "queue"
-                  ? gt("Queue", { $context: "verb, queue the draft as a follow-up" })
-                  : gt("Send", { $context: "verb, send the draft" }),
+                  ? gt({ context: "verb, queue the draft as a follow-up" })`Queue`
+                  : gt({ context: "verb, send the draft" })`Send`,
               icon: defaultSendMode === "queue" ? "list-plus" : "arrow-up",
               disabled: !canSend,
             },
           ]),
       {
         id: "delete",
-        label: gt("Delete draft"),
+        label: gt`Delete draft`,
         icon: "trash",
         destructive: true,
         separatorBefore: true,
@@ -151,14 +151,12 @@ export function ThreadDraftsTray(props: {
     <ComposerBanner.Attachment>
       <ComposerBanner.Root
         role="region"
-        aria-label={gt("{count, plural, one {{count} draft} other {{count} drafts}}", {
-          count: drafts.length,
-        })}
+        aria-label={gt`${gtPlural({ count: drafts.length }, { one: part`${{ count: drafts.length }} draft`, other: part`${{ count: drafts.length }} drafts` })}`}
         className="relative z-0"
       >
         <ComposerBanner.Row
           render={<button type="button" />}
-          aria-label={expanded ? gt("Collapse drafts") : gt("Expand drafts")}
+          aria-label={expanded ? gt`Collapse drafts` : gt`Expand drafts`}
           aria-expanded={expanded}
           aria-controls={listId}
           onPointerDown={(event) => event.preventDefault()}
@@ -200,19 +198,13 @@ export function ThreadDraftsTray(props: {
                     <ComposerBanner.Content className="text-foreground/80">
                       {imageCount > 0 ? (
                         <ImageIcon
-                          aria-label={gt(
-                            "{count, plural, one {{count} image} other {{count} images}}",
-                            { count: imageCount },
-                          )}
+                          aria-label={gt`${gtPlural({ count: imageCount }, { one: part`${{ count: imageCount }} image`, other: part`${{ count: imageCount }} images` })}`}
                           className="size-3 shrink-0 text-muted-foreground"
                         />
                       ) : null}
                       {fileCount > 0 ? (
                         <PaperclipIcon
-                          aria-label={gt(
-                            "{count, plural, one {{count} file} other {{count} files}}",
-                            { count: fileCount },
-                          )}
+                          aria-label={gt`${gtPlural({ count: fileCount }, { one: part`${{ count: fileCount }} file`, other: part`${{ count: fileCount }} files` })}`}
                           className="size-3 shrink-0 text-muted-foreground"
                         />
                       ) : null}
@@ -266,7 +258,7 @@ export function ThreadDraftsTray(props: {
                         )}
                       </Button>
                       <ComposerBanner.Dismiss
-                        aria-label={gt("Delete draft")}
+                        aria-label={gt`Delete draft`}
                         disabled={busy || !canDelete}
                         onClick={() => void run(draft, "delete")}
                       />

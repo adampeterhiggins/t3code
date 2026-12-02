@@ -113,7 +113,7 @@ function SlackMessagePickerSheet(
   const phase = connection.data?.phase;
   return (
     <PickerSheet
-      title={props.mode === "link" ? gt("Link Slack thread") : gt("Slack message")}
+      title={props.mode === "link" ? gt`Link Slack thread` : gt`Slack message`}
       onClose={props.onClose}
     >
       {phase === "connected" ? (
@@ -125,9 +125,7 @@ function SlackMessagePickerSheet(
           ) : (
             <Text className="text-center text-foreground-muted">
               {connection.error ??
-                gt(
-                  "Slack is not connected on this environment. Connect it from Settings > Integrations on desktop or web.",
-                )}
+                gt`Slack is not connected on this environment. Connect it from Settings > Integrations on desktop or web.`}
             </Text>
           )}
         </View>
@@ -232,14 +230,12 @@ function SlackMessageSearch(props: OpenedSlackMessagePicker & { readonly onClose
     <View className="flex-1">
       <View className="px-4 pb-3">
         <AppTextInput
-          accessibilityLabel={gt("Search Slack messages")}
+          accessibilityLabel={gt`Search Slack messages`}
           autoFocus
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          placeholder={
-            scope === null ? gt("Search Slack") : gt("Search {scope}", { scope: scope.label })
-          }
+          placeholder={scope === null ? gt`Search Slack` : gt`Search ${{ scope: scope.label }}`}
           returnKeyType="search"
           value={query}
           onChangeText={setQuery}
@@ -264,11 +260,11 @@ function SlackMessageSearch(props: OpenedSlackMessagePicker & { readonly onClose
                 accessibilityLabel={
                   selected
                     ? option.kind === "channel"
-                      ? gt("Stop searching in {label}", { label: option.label })
-                      : gt("Stop searching from {label}", { label: option.label })
+                      ? gt`Stop searching in ${{ label: option.label }}`
+                      : gt`Stop searching from ${{ label: option.label }}`
                     : option.kind === "channel"
-                      ? gt("Search in {label}", { label: option.label })
-                      : gt("Search from {label}", { label: option.label })
+                      ? gt`Search in ${{ label: option.label }}`
+                      : gt`Search from ${{ label: option.label }}`
                 }
                 onPress={() => setScope(selected ? null : option)}
               />
@@ -286,7 +282,7 @@ function SlackMessageSearch(props: OpenedSlackMessagePicker & { readonly onClose
         />
       ) : !trimmed && suggestedThreads.length > 0 ? (
         <SlackMessageList
-          header={gt("Threads you posted in")}
+          header={gt`Threads you posted in`}
           messages={suggestedThreads}
           pending={false}
           error={null}
@@ -382,7 +378,7 @@ function SlackMessageList(props: {
                 error ? "text-center text-danger-foreground" : "text-center text-foreground-muted"
               }
             >
-              {error ?? gt("No matching messages.")}
+              {error ?? gt`No matching messages.`}
             </Text>
           )}
         </View>
@@ -390,11 +386,7 @@ function SlackMessageList(props: {
       renderItem={({ item }) => (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={gt("{author} in {channel}: {text}", {
-            author: item.authorName,
-            channel: item.channelLabel,
-            text: item.text,
-          })}
+          accessibilityLabel={gt`${{ author: item.authorName }} in ${{ channel: item.channelLabel }}: ${{ text: item.text }}`}
           disabled={props.attaching !== null}
           onPress={() => props.onPick(item)}
           className="flex-row items-center gap-3 px-4 py-3 active:bg-subtle disabled:opacity-60"
