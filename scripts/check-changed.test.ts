@@ -23,6 +23,7 @@ import {
   ignoredCheckInputs,
   runSteps,
   splitTests,
+  testsTheForkChanges,
   type Step,
 } from "./check-changed.ts";
 import { decide, readWorkspace } from "../.github/scripts/ci-changes.cjs";
@@ -143,6 +144,37 @@ describe("check:changed", () => {
       );
     }),
   );
+
+  it("keeps an upstream sync's tests only where the fork also changes the test or its neighbor", () => {
+    assert.deepStrictEqual(
+      testsTheForkChanges(
+        [
+          // Upstream changed this test; the fork changed the source beside it.
+          "apps/web/src/components/Sidebar.browser.test.tsx",
+          "apps/web/src/components/Sidebar.logic.test.ts",
+          // The fork changed the test itself.
+          "apps/server/src/ws.test.ts",
+          // Windows separators from path.join.
+          "apps\\server\\src\\provider\\Kiro.test.ts",
+          // Nothing the fork changed: identical to upstream.
+          "apps/server/src/terminal/Manager.test.ts",
+          "apps/web/src/components/SidebarChrome.test.tsx",
+        ],
+        [
+          "apps/web/src/components/Sidebar.tsx",
+          "apps/server/src/ws.test.ts",
+          "apps/server/src/provider/Kiro.ts",
+          "docs/fork-differences.md",
+        ],
+      ),
+      [
+        "apps/web/src/components/Sidebar.browser.test.tsx",
+        "apps/web/src/components/Sidebar.logic.test.ts",
+        "apps/server/src/ws.test.ts",
+        "apps\\server\\src\\provider\\Kiro.test.ts",
+      ],
+    );
+  });
 
   it("runs the .github/scripts node:test files with node --test, not vitest", () => {
     assert.deepStrictEqual(
