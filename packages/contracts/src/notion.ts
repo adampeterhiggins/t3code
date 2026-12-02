@@ -70,10 +70,22 @@ export const NotionLinkedBlock = Schema.Struct({
   text: Schema.String.check(Schema.isMaxLength(2048)),
 });
 export type NotionLinkedBlock = typeof NotionLinkedBlock.Type;
+/** The open comment thread a pasted comment link's `?d=<discussion id>` points at. */
+export const NotionLinkedDiscussion = Schema.Struct({
+  id: Schema.String,
+  comments: Schema.Array(
+    Schema.Struct({
+      author: Schema.String.check(Schema.isMaxLength(256)),
+      text: Schema.String.check(Schema.isMaxLength(2048)),
+    }),
+  ).check(Schema.isMaxLength(100)),
+});
+export type NotionLinkedDiscussion = typeof NotionLinkedDiscussion.Type;
 export const NotionPageContext = Schema.Struct({
   ...NotionPageSummary.fields,
   markdown: Schema.String.check(Schema.isMaxLength(NOTION_PAGE_MARKDOWN_MAX_CHARS)),
   block: Schema.optional(NotionLinkedBlock),
+  discussion: Schema.optional(NotionLinkedDiscussion),
 });
 export type NotionPageContext = typeof NotionPageContext.Type;
 /**
@@ -166,4 +178,11 @@ export function parseNotionBlockId(value: string): string | null {
   if (parseNotionPageId(value) === null) return null;
   const block = parseNotionUrl(value)?.hash.slice(1) ?? "";
   return NOTION_UUID.test(block) ? hyphenateNotionId(block) : null;
+}
+
+/** The comment thread a Notion comment link points at (`…-<page id>?d=<discussion id>`), or null. */
+export function parseNotionDiscussionId(value: string): string | null {
+  if (parseNotionPageId(value) === null) return null;
+  const discussion = parseNotionUrl(value)?.searchParams.get("d") ?? "";
+  return NOTION_UUID.test(discussion) ? hyphenateNotionId(discussion) : null;
 }
