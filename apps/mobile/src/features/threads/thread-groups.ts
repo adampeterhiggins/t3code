@@ -3,17 +3,15 @@ import type { ThreadGroup, ThreadGroups } from "@t3tools/contracts/settings";
 const NO_GROUPS: ThreadGroups = {};
 
 /**
- * Registered thread groups (name → icon and accent) are a shared server
- * setting written to every connected environment, so reading merges them: a
- * group looks the same whichever server its threads are on. The first
- * environment to register a group wins, so drift between servers never flips
- * a group's look. Mirrors web's useThreadGroupStyles.
+ * Groups are a shared setting written to every environment, so reading merges them. The first
+ * environment to hold a group wins, so drift between servers never flips a group's look.
  */
 export function mergeThreadGroups(perEnvironment: Iterable<ThreadGroups>): ThreadGroups {
-  let merged = NO_GROUPS;
-  for (const own of perEnvironment) {
-    if (Object.keys(own).length > 0) merged = { ...own, ...merged };
-  }
+  const held = [...perEnvironment].filter((own) => Object.keys(own).length > 0);
+  if (held.length === 0) return NO_GROUPS;
+  const merged: Record<string, ThreadGroup> = {};
+  // Assigning last-first lets earlier environments win while keeping the old key order.
+  for (const own of held.reverse()) Object.assign(merged, own);
   return merged;
 }
 

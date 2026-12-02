@@ -6,6 +6,7 @@ export function useChatViewSplitPane() {
   const splitPaneFocus = useSplitPaneFocus();
   const unfocusedSplitPane = splitPaneFocus === "unfocused";
   const unfocusedSplitPaneRef = useRef(unfocusedSplitPane);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mirrors focus into a ref read by DOM listeners and timers outside render.
   useLayoutEffect(() => {
     unfocusedSplitPaneRef.current = unfocusedSplitPane;
   }, [unfocusedSplitPane]);

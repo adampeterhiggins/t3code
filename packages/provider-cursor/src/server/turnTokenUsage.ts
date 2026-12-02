@@ -8,11 +8,8 @@ function count(value: unknown): number | undefined {
 }
 
 /**
- * Normalizes Cursor's streamed turn usage or a finished run's `result.usage`. One Cursor run is one
- * provider turn, and the SDK sums usage across the run's model calls. Cursor's
- * `inputTokens` excludes cache reads and writes (`totalTokens` is input +
- * cacheRead + cacheWrite + output), so they are added back to match T3's
- * input-includes-cache convention.
+ * Cursor's `inputTokens` excludes cache reads and writes (`totalTokens` is input + cacheRead +
+ * cacheWrite + output), so they are added back to match T3's input-includes-cache convention.
  */
 export function normalizeCursorTurnTokenUsage(
   usage: { readonly [K in keyof TokenUsage]?: TokenUsage[K] | undefined } | undefined,

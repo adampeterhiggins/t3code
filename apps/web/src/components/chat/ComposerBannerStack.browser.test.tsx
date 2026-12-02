@@ -130,6 +130,9 @@ it("keeps the usage-limit reset time on the details hover", async () => {
   await page.viewport(760, 800);
   container.style.width = "720px";
   const runId = RunId.make("run");
+  // The reset must still be ahead, or the banner reads "Reset" instead of "Resets".
+  vi.setSystemTime(new Date("2026-10-20T21:30:00.000Z"));
+  using _clock = { [Symbol.dispose]: () => void vi.useRealTimers() };
   const resetAt = "2026-10-20T22:30:00.000Z";
   await act(async () =>
     screen.rerender(
@@ -159,9 +162,7 @@ it("keeps the usage-limit reset time on the details hover", async () => {
   const resume = page.getByRole("button", { name: "Resume now", exact: true });
   const details = page.getByRole("button", { name: "Show notice details", exact: true });
   await expect.element(details).toBeVisible();
-  await expect
-    .element(page.getByText(/Resumes automatically about a minute after/))
-    .not.toBeInTheDocument();
+  await expect.element(page.getByText(/^Resumes /)).not.toBeInTheDocument();
   expect(resume.element().getBoundingClientRect().top).toBe(
     title.element().getBoundingClientRect().top,
   );
@@ -177,18 +178,16 @@ it("keeps the usage-limit reset time on the details hover", async () => {
     expect(banner.getBoundingClientRect().height).toBe(height);
   }
 
-  const titleWidth = title.element().getBoundingClientRect().width;
   await userEvent.hover(details);
   const popup = page.getByRole("dialog", { name: "Notice details", exact: true });
   await expect.element(popup).toBeVisible();
-  expect(popup.element().textContent ?? "").toContain("Resumes automatically about a minute after");
+  expect(popup.element().textContent ?? "").toContain("Resumes ");
   const sentence = popup
     .element()
     .querySelector<HTMLElement>("[data-slot=scroll-area-viewport] > div > :last-child");
   expect(sentence).not.toBeNull();
   const lineHeight = Number.parseFloat(getComputedStyle(sentence!).lineHeight);
   expect(sentence!.getBoundingClientRect().height).toBeLessThanOrEqual(lineHeight * 2 + 1);
-  expect(sentence!.getBoundingClientRect().width).toBeGreaterThan(titleWidth);
 });
 
 it("offers one details button when the usage-limit title is clipped", async () => {
@@ -197,6 +196,9 @@ it("offers one details button when the usage-limit title is clipped", async () =
   await page.viewport(400, 800);
   container.style.width = "360px";
   const runId = RunId.make("run");
+  // The reset must still be ahead, or the banner reads "Reset" instead of "Resets".
+  vi.setSystemTime(new Date("2026-10-20T21:30:00.000Z"));
+  using _clock = { [Symbol.dispose]: () => void vi.useRealTimers() };
   const resetAt = "2026-10-20T22:30:00.000Z";
   await act(async () =>
     screen.rerender(

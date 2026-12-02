@@ -3,11 +3,9 @@ import * as Schema from "effect/Schema";
 import { NonNegativeInt, PositiveInt, TrimmedNonEmptyString } from "./baseSchemas.ts";
 
 /**
- * Context repositories: other repositories cloned into a workspace's context
- * directory (`.context/` by default) so an agent can read their source. A
- * message carries them as `repository` context records; the server clones
- * whatever is missing before the turn starts and writes the outcome back onto
- * the record, so the chip and the agent both see what happened.
+ * Repositories cloned into a workspace's context directory so an agent can read
+ * them. The server clones missing ones before the turn and writes the outcome
+ * back onto the context record, so the chip and the agent both see it.
  */
 
 export const CONTEXT_REPOSITORY_DETAIL_MAX_CHARS = 2_000;
@@ -37,11 +35,8 @@ export const ContextRepositoryGitStatus = Schema.Struct({
 export type ContextRepositoryGitStatus = typeof ContextRepositoryGitStatus.Type;
 
 /**
- * What the server did for one attached repository before the turn:
- * - `cloned`: it was missing and is now cloned.
- * - `present`: a clone of the same remote was already there and was left alone.
- * - `conflict`: the folder exists but is not a clone of this remote; untouched.
- * - `failed`: the clone was attempted and failed.
+ * `present`: a clone of the same remote already existed and was left alone.
+ * `conflict`: the folder exists but is not a clone of this remote; untouched.
  */
 export const ContextRepositoryOutcomeStatus = Schema.Literals([
   "cloned",

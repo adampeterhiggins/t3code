@@ -2,12 +2,9 @@ import type { ThreadId, TurnItemId } from "@t3tools/contracts";
 import { create } from "zustand";
 
 /**
- * Fork: which agent the Agents panel has drilled into, per thread. The stack
- * holds fleet entry keys (`AgentFleetEntry.key`) from the fleet list inward:
- * an agent, then an agent it spawned, and so on. A key is the agent's child
- * thread id, or `subagent:<id>` for an agent recorded before its thread exists.
- * Empty shows the fleet list. Session-only, so it survives switching right-panel
- * tabs but resets on reload.
+ * Fork: the Agents panel's drill path per thread, as `AgentFleetEntry.key`s from the fleet list
+ * inward; empty shows the list. Session-only, so it survives switching right-panel tabs but
+ * resets on reload.
  */
 export type AgentDrillStack = ReadonlyArray<string>;
 

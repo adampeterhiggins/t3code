@@ -39,6 +39,7 @@ export function useChatViewIntegrationShortcuts(input: {
   const composerFocusRequested = useSplitViewStore(
     (state) => state.composerFocusKey === routeThreadKey,
   );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- moves DOM focus to this pane's composer once it is the focused pane.
   useEffect(() => {
     if (!composerFocusRequested || unfocusedSplitPane) return;
     useSplitViewStore.getState().clearComposerFocus();
@@ -56,6 +57,7 @@ export function useChatViewIntegrationShortcuts(input: {
       threadTabGroup ? threadTabGroup.tabs.map((tab) => tab.threadId) : null,
     );
   });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes the focused pane to split-view actions from other surfaces.
   useEffect(() => {
     if (unfocusedSplitPane) return;
     return subscribeSplitViewAction(handleSplitViewAction);

@@ -2,7 +2,7 @@ import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
+import { page } from "vite-plus/test/browser";
 
 const linking = vi.hoisted(() => ({
   changeLink: vi.fn<(...args: unknown[]) => Promise<void>>(),
@@ -135,8 +135,8 @@ it("shows the number error in the UI language when the thread has no repository"
     }),
   );
 
-  await page.getByRole("textbox").fill("123");
-  await userEvent.keyboard("{Enter}");
+  // The fork's picker is a combobox that validates as you type.
+  await page.getByRole("combobox").fill("123");
 
   await expect
     .element(

@@ -1,5 +1,3 @@
-import { renderToStaticMarkup } from "react-dom/server";
-import { ProviderDriverKind } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 // Agent rows reach the diff worker through their hover preview, which needs a browser.

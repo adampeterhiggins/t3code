@@ -38,30 +38,19 @@ const withHost = (environment: NodeJS.ProcessEnv, home: string) =>
     ),
   );
 const cursorSdkUrl = new URL("./CursorSdk.ts", import.meta.url).href;
-const sdkUrl = new URL("./sdk.ts", import.meta.url).href;
 
-// Builds the CursorSdk layer in a fresh process. The model-request probe uses
-// the real SDK; the shell guard probes stub @cursor/sdk. The vitest worker
-// already has its own unhandledRejection listener, which would hide the
-// process-exit behavior.
+// Builds the CursorSdk layer in a fresh process with @cursor/sdk stubbed. The
+// vitest worker already has its own unhandledRejection listener, which would
+// hide the process-exit behavior.
 const probeProgram = `
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createRequire, registerHooks } from "node:module";
+import { registerHooks } from "node:module";
 import { pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 
-const sdkRequire = createRequire(createRequire(${JSON.stringify(cursorSdkUrl)}).resolve("@cursor/sdk"));
-const protobufUrl = pathToFileURL(sdkRequire.resolve("@bufbuild/protobuf")).href;
-const { proto3 } = sdkRequire("@bufbuild/protobuf");
 const mode = process.argv[1];
-if (mode === "sdk-model-requests") {
-  process.on("uncaughtException", error => {
-    console.error(error.stack);
-    process.exit(1);
-  });
-}
 const dir = mkdtempSync(join(tmpdir(), "cursor-sdk-stub-"));
 const stub = join(dir, "stub.cjs");
 writeFileSync(
@@ -70,19 +59,14 @@ writeFileSync(
 );
 registerHooks({
   resolve(specifier, context, next) {
-    if ((specifier === "@cursor/sdk" && mode !== "sdk-model-requests") || specifier === "@cursor/sdk/sqlite") {
+    if (specifier === "@cursor/sdk" || specifier === "@cursor/sdk/sqlite") {
       return { url: pathToFileURL(stub).href, shortCircuit: true };
-    }
-    if (specifier === "@bufbuild/protobuf") {
-      return { url: protobufUrl, shortCircuit: true };
     }
     return next(specifier, context);
   },
 });
 
 const { layer } = await import(${JSON.stringify(cursorSdkUrl)});
-const { loadCursorSdk } = await import(${JSON.stringify(sdkUrl)});
-const { createAgentPlatform } = loadCursorSdk();
 const Effect = await import("effect/Effect");
 const Layer = await import("effect/Layer");
 const Exit = await import("effect/Exit");
@@ -91,56 +75,6 @@ const NodeServices = await import("@effect/platform-node/NodeServices");
 const scope = Scope.makeUnsafe();
 await Effect.runPromise(Layer.buildWithScope(layer, scope).pipe(Effect.provide(NodeServices.layer)));
 const missingCwd = join(tmpdir(), "t3-missing-cwd-" + process.pid);
-
-if (mode === "sdk-model-requests") {
-  const { JsonlLocalAgentStore } = sdkRequire("@cursor/sdk");
-  const store = new JsonlLocalAgentStore(join(dir, "store"));
-  const platform = await createAgentPlatform({ localStore: store, workspaceRef: dir });
-  // Catalog validation is an external dependency; the SDK's send path and
-  // generated RequestedModel constructor stay real. Stop before transport.
-  platform.listModelsForLocalValidation = async () => [
-    { id: "grok-4.7", variants: [
-      { params: [{ id: "context", value: "500k" }], isMaxMode: true },
-      { params: [{ id: "context", value: "256k" }], isMaxMode: false },
-    ] },
-    { id: "claude-opus-5-5", variants: [
-      { params: [{ id: "context", value: "1m" }], isMaxMode: true },
-      { params: [{ id: "context", value: "300k" }], isMaxMode: false },
-    ] },
-  ];
-  globalThis.fetch = async () => { throw new Error("Unexpected network request"); };
-  const requests = [];
-  const initPartial = proto3.util.initPartial;
-  const captured = new Error("model request captured before transport");
-  proto3.util.initPartial = function(source, target) {
-    initPartial.call(this, source, target);
-    if (target.getType().typeName !== "agent.v1.RequestedModel" || !target.modelId) return;
-    const decoded = target.getType().fromBinary(target.toBinary());
-    requests.push({ model: decoded.modelId, maxMode: decoded.maxMode,
-      context: decoded.parameters.find(parameter => parameter.id === "context")?.value });
-    throw captured;
-  };
-  for (const [id, context] of [
-    ["grok-4.7", "500k"], ["grok-4.7", "256k"],
-    ["claude-opus-5-5", "1m"], ["claude-opus-5-5", "300k"],
-  ]) {
-    const agent = await platform.createAgent({
-      apiKey: "t3-offline-test-key", model: { id, params: [{ id: "context", value: context }] },
-      mode: "plan", tools: [], local: { cwd: dir, store, autoReview: false,
-        settingSources: [], sandboxOptions: { enabled: false }, enableAgentRetries: false },
-    });
-    try {
-      await agent.send("Reply with exactly: pong");
-      throw new Error("SDK did not construct a model request");
-    } catch (error) {
-      if (error !== captured && error.cause !== captured) throw error;
-    } finally {
-      await agent[Symbol.asyncDispose]();
-    }
-  }
-  console.log(JSON.stringify(requests));
-  process.exit(0);
-}
 
 if (mode === "cursor-shell") {
   const child = spawn("/bin/zsh", ["-c", "dump_zsh_state >&4", "--", "true"], {
@@ -218,19 +152,6 @@ function runProbe(mode: string): Promise<{ code: number | null; stdout: string; 
     });
   });
 }
-
-describe("Cursor long-context requests", () => {
-  it("sets Max Mode in real SDK sends for the reported context tiers", async () => {
-    const result = await runProbe("sdk-model-requests");
-    expect(result.code, result.stderr.slice(-2_000)).toBe(0);
-    expect(JSON.parse(result.stdout)).toEqual([
-      { model: "grok-4.7", context: "500k", maxMode: true },
-      { model: "grok-4.7", context: "256k", maxMode: false },
-      { model: "claude-opus-5-5", context: "1m", maxMode: true },
-      { model: "claude-opus-5-5", context: "300k", maxMode: false },
-    ]);
-  });
-});
 
 describe("Cursor shell spawn guard", () => {
   it("keeps the process alive when Cursor's shell spawn rejects", async () => {

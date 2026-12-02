@@ -14,11 +14,9 @@ interface ComposerSubmitRequestState {
 }
 
 /**
- * One-shot asks, from outside a composer, to send what its draft holds. Writing to a draft and
- * pressing send are both the reader's to do from the composer; this lets a surface beside it,
- * such as a pull request's "Send to agent", press send for them through the composer's own path,
- * so queueing, validation and attachments behave exactly as they would for Enter. Saving as a
- * draft goes the same way, so it uploads and records context exactly as the composer's own save.
+ * One-shot asks from outside a composer (e.g. a PR's "Send to agent") to send or save its draft.
+ * The composer does the work through its own path, so queueing, validation, attachments and
+ * context behave exactly as they would for Enter or its own save.
  */
 export const useComposerSubmitRequestStore = create<ComposerSubmitRequestState>((set, get) => ({
   pending: new Map(),

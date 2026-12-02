@@ -1,11 +1,6 @@
 /**
- * Account is a separate composer dimension from model.
- *
- * The model picker lists one row per `(driverKind, slug)`. Choosing a model
- * resolves an instance for that driver; switching accounts happens in the
- * account picker when more than one enabled instance shares the driver.
- *
- * @module providerAccountSelection
+ * Account is a separate composer dimension from model: the model picker lists one row per
+ * `(driverKind, slug)`, and the account picker switches between enabled instances of a driver.
  */
 import {
   defaultInstanceIdForDriver,

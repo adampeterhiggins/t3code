@@ -22,12 +22,9 @@ export interface ObjectLinkDrafts {
 }
 
 /**
- * Where a link's chip goes once its object loads, which can be long after the paste.
- * - `editor`: the text it was pasted into is still on screen.
- * - `stored-draft`: it was pasted into the composer draft, which is no longer the one on screen
- *   (another thread is open, a question took over the composer, the composer unmounted). The
- *   draft still holds the link, so the chip goes there.
- * - `drop`: it was pasted into a question's answer that has since closed.
+ * The object can load long after the paste. `stored-draft`: the pasted-into composer draft is no
+ * longer on screen but still holds the link. `drop`: it was pasted into a question's answer that
+ * has since closed.
  */
 export function objectLinkChipDestination(
   started: ObjectLinkDrafts,

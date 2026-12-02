@@ -21,6 +21,7 @@ export function useChatViewTabs(
     splitPaneFocus === null ? openThreadTabId : null,
     threadTabGroup,
   );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records tab recency whenever the focused pane shows a tab, however it was routed there.
   useEffect(() => {
     if (openThreadTabId === null || unfocusedSplitPane) return;
     useThreadTabRecencyStore.getState().markOpened(scopeThreadRef(environmentId, openThreadTabId));

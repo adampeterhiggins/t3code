@@ -22,13 +22,9 @@ export interface DevinUsageReadResult {
 }
 
 /**
- * Reads per-request usage from Devin's `sessions.db`, which holds every CLI
- * session including the ones T3 drives over ACP.
- *
- * Each assistant message records its own request metrics, and `input_tokens`
- * already excludes cache reads. Forked sessions copy nodes, so the same
- * message appears in many rows; its `message_id` identifies it once. Only the
- * usage fields are extracted in SQL so large tool outputs never reach JS.
+ * `input_tokens` already excludes cache reads. Forked sessions copy nodes, so
+ * one message appears in many rows; dedupe by `message_id`. Usage fields are
+ * extracted in SQL so large tool outputs never reach JS.
  */
 export async function readDevinUsage(root: string, sinceMs: number): Promise<DevinUsageReadResult> {
   const path = NodePath.join(root, "sessions.db");

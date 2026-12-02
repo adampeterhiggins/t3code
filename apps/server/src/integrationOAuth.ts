@@ -1,12 +1,9 @@
 import * as Option from "effect/Option";
 
 /**
- * Where an integration's OAuth redirect lands. By default that is a fixed
- * loopback port, which only a browser on the server's machine can reach. A
- * server reachable over https (Tailscale, a tunnel) can instead register
- * `<origin>/oauth/<integration>/callback` with the provider and name that URI
- * in an environment variable; the main HTTP server then receives the redirect
- * from any device. The provider must allow this URI on the OAuth app.
+ * The loopback default only works from a browser on the server's machine. An
+ * https-reachable server can name `<origin>/oauth/<integration>/callback` in an
+ * env var so any device can finish OAuth; the provider's app must allow it.
  */
 export type IntegrationRedirect =
   | { readonly _tag: "Loopback"; readonly uri: string }

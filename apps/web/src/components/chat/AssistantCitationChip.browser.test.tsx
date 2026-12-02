@@ -44,14 +44,16 @@ const preparedConnection = vi.hoisted(() => ({
   environmentId: "environment",
   label: "environment",
 }));
-vi.mock(import("../../state/session"), async (importOriginal) => ({
-  ...(await importOriginal()),
-  useEnvironmentScope: () => true,
-  usePreparedConnection: ((environmentId: string | null) =>
-    environmentId === preparedConnection.environmentId
-      ? Option.some(preparedConnection)
-      : Option.none()) as never,
-}));
+vi.mock(import("../../state/session"), async (importOriginal) => {
+  // One Option, as the real atom-backed hook keeps: a fresh one each render reruns its effects.
+  const prepared = Option.some(preparedConnection);
+  return {
+    ...(await importOriginal()),
+    useEnvironmentScope: () => true,
+    usePreparedConnection: ((environmentId: string | null) =>
+      environmentId === preparedConnection.environmentId ? prepared : Option.none()) as never,
+  };
+});
 vi.mock(import("../../state/environments"), async (importOriginal) => ({
   ...(await importOriginal()),
   useEnvironment: ((environmentId: string | null) =>

@@ -39,11 +39,6 @@ const watchKey = (watch: ThreadLinkWatches.StoredLinkWatch) =>
   `${watch.threadId} ${watch.kind} ${watch.startedAt}`;
 
 /**
- * Wakes a thread's agent when a link it watches (`watch_thread_link`) changes: new or edited
- * messages in a Slack or Discord thread, a Linear or GitHub issue's status, assignee, title, or
- * content, or an edited Notion page or Granola note. Like the pull request watch, the server
- * reads each link on a schedule and the thread is woken only when something changed.
- *
  * Changes are held while the thread is running and arrive as one wake after it finishes, so a
  * busy thread is not queued a wake per read. Archiving, deleting, or unlinking ends a watch, as
  * does a closed issue or the wake limit.
@@ -56,7 +51,7 @@ export class ThreadLinkWatchReactor extends Context.Service<
   }
 >()("t3/threadLinkWatch/ThreadLinkWatchReactor") {}
 
-/** @public Service construction is part of the canonical Effect module API. */
+/** @public */
 export const make = Effect.gen(function* () {
   const engine = yield* Orchestrator.OrchestratorV2;
   const watches = yield* ThreadLinkWatches.ThreadLinkWatches;

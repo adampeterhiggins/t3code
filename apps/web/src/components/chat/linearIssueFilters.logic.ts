@@ -9,11 +9,9 @@ export interface MilestoneGroup {
 }
 
 /**
- * The team, project, and milestone choices the other applied filters leave possible. The options
- * cover the whole workspace and issues arrive server-filtered and capped, so this narrows only
- * where the options themselves say what can match: projects belong to teams, milestones to
- * projects. Assignees, statuses (deduped by name across teams), priorities, and labels are not
- * narrowed. A picked value the other filters rule out stays listed so it can be unpicked.
+ * Issues arrive server-filtered and capped, so this narrows only where the options themselves
+ * say what can match: projects belong to teams, milestones to projects. A picked value the other
+ * filters rule out stays listed so it can be unpicked.
  */
 export function narrowLinearFilterOptions(
   options: LinearFilterOptions,

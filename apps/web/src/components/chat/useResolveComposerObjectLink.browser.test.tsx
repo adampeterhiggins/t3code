@@ -428,7 +428,7 @@ describe("pull request comment links", () => {
       ...target,
       input: { ...target.input, allowStale: false },
     });
-    expect(attached?.reference.label).toBe("page.tsx L12");
+    expect(attached?.reference.label).toBe("#42 page.tsx L12");
   });
 
   it("keeps a link to a comment the host does not have as text", async () => {
