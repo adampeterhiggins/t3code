@@ -6,7 +6,7 @@ import type {
   ScopedThreadRef,
   VcsRef,
 } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import { GitBranchIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
@@ -184,7 +184,7 @@ function branchCheckoutLabel(
     return resolve(msg("Checked out in the project folder"));
   }
   if (branch.worktreePath !== null) {
-    return resolve(msg("Checked out in {path}"), { path: branch.worktreePath });
+    return resolve(msg`Checked out in ${{ path: branch.worktreePath }}`);
   }
   return resolve(msg("Starts in a new worktree"));
 }
@@ -231,19 +231,18 @@ function workspaceLabel(
 ): string {
   if (strategy.type === "root") return resolve(msg("Runs in the project checkout"));
   if (strategy.type === "existing_worktree") {
-    return resolve(msg("Runs in {path}"), { path: strategy.worktreePath });
+    return resolve(msg`Runs in ${{ path: strategy.worktreePath }}`);
   }
-  return resolve(msg("Runs in a new worktree from {ref}"), {
-    ref: `${strategy.startFromOrigin ? "origin/" : ""}${strategy.baseRef}`,
-  });
+  const ref = `${strategy.startFromOrigin ? "origin/" : ""}${strategy.baseRef}`;
+  return resolve(msg`Runs in a new worktree from ${{ ref }}`);
 }
 
-/** `{time}` is the last run's relative time, empty when there is none. */
-const RUN_STATUS_LABELS: Record<ScheduledTask["lastRunStatus"], string> = {
-  never: msg("Never run"),
-  running: msg("Running now"),
-  succeeded: msg("Last run succeeded {time}"),
-  failed: msg("Last run failed {time}"),
+/** `time` is the last run's relative time, empty when there is none. */
+const RUN_STATUS_LABELS: Record<ScheduledTask["lastRunStatus"], (time: string) => string | Msg> = {
+  never: () => msg("Never run"),
+  running: () => msg("Running now"),
+  succeeded: (time) => msg`Last run succeeded ${{ time }}`,
+  failed: (time) => msg`Last run failed ${{ time }}`,
 };
 
 /** Hover card for an automation row: what running it would do, and how it last went. */
@@ -284,9 +283,11 @@ export function AutomationHoverPreview(props: {
               : gt`Sends each run to the same thread`}
           </span>
           <span>
-            {resolve(RUN_STATUS_LABELS[task.lastRunStatus], {
-              time: task.lastRunAt === null ? "" : formatRelativeTimeLabel(task.lastRunAt),
-            }).trim()}
+            {resolve(
+              RUN_STATUS_LABELS[task.lastRunStatus](
+                task.lastRunAt === null ? "" : formatRelativeTimeLabel(task.lastRunAt),
+              ),
+            ).trim()}
           </span>
           {task.lastRunError ? <span className="text-destructive">{task.lastRunError}</span> : null}
           {blocker ? <span>{blocker}</span> : null}

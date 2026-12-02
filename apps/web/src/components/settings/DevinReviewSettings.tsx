@@ -66,24 +66,15 @@ function describeConnection(
       if (account === null) return resolve(msg("Connected."));
       if (account.method === "service-key") {
         return resolve(
-          msg(
-            "Connected to {org} with a service user key. Shows review status and can start reviews.",
-          ),
-          { org: account.orgId },
+          msg`Connected to ${{ org: account.orgId }} with a service user key. Shows review status and can start reviews.`,
         );
       }
       return account.userName
         ? resolve(
-            msg(
-              "Signed in to Devin as {user} ({org}), using the Devin CLI's login on this environment. Shows review status and can start reviews.",
-            ),
-            { user: account.userName, org: account.orgId },
+            msg`Signed in to Devin as ${{ user: account.userName }} (${{ org: account.orgId }}), using the Devin CLI's login on this environment. Shows review status and can start reviews.`,
           )
         : resolve(
-            msg(
-              "Signed in to Devin ({org}), using the Devin CLI's login on this environment. Shows review status and can start reviews.",
-            ),
-            { org: account.orgId },
+            msg`Signed in to Devin (${{ org: account.orgId }}), using the Devin CLI's login on this environment. Shows review status and can start reviews.`,
           );
     }
     case "waiting":

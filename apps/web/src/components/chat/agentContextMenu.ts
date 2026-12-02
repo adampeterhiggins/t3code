@@ -117,7 +117,7 @@ export function useAgentContextMenu(
           : [
               {
                 id: "copy-handle" as const,
-                label: m(msg("Copy @{handle}"), { handle: record.handle }),
+                label: m(msg`Copy @${{ handle: record.handle }}`),
               },
             ]),
         ...(childThreadId === null

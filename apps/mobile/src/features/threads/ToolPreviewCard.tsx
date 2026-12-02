@@ -184,7 +184,7 @@ function scheduleText(schedule: ScheduledTaskSchedule, resolve: MessageResolver 
       : weekdays.length === 5 && weekdays.every((day) => day >= 1 && day <= 5)
         ? resolve(msg("Weekdays"))
         : weekdays.map((day) => resolve(WEEKDAYS[day]!)).join(", ");
-  return resolve(msg("{days} at {time}"), { days, time: schedule.timeOfDay });
+  return resolve(msg`${{ days }} at ${{ time: schedule.timeOfDay }}`);
 }
 
 function Muted(props: { readonly children: string; readonly className?: string }) {

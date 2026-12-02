@@ -957,8 +957,9 @@ it("updates the lineage row icon, badge, and hover card when a delegated child s
 
   await userEvent.hover(previousRow);
   await vi.waitFor(() => {
-    const popup = document.querySelector('[data-slot="tooltip-popup"]');
-    expect(popup?.textContent).toContain("4 Neon · Gemini 2");
-    expect(popup?.querySelector('svg[viewBox="0 0 128 128"] image')).not.toBeNull();
+    // The fork's agent preview card replaces upstream's lineage tooltip; it names the provider
+    // in text rather than with an icon.
+    const popup = document.querySelector('[data-slot="preview-card-popup"]');
+    expect(popup?.textContent).toContain("Gemini 2 · 4 Neon");
   });
 });

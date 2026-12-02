@@ -85,13 +85,13 @@ export function devinProgressStepLabel(
   const detail = step.detail ?? "";
   switch (step.tool) {
     case "Read":
-      return detail ? resolve(msg("Read {path}"), { path: detail }) : resolve(msg("Read a file"));
+      return detail ? resolve(msg`Read ${{ path: detail }}`) : resolve(msg("Read a file"));
     case "bash":
-      return resolve(msg("Ran {command}"), { command: detail });
+      return resolve(msg`Ran ${{ command: detail }}`);
     case "grep":
-      return resolve(msg("Searched for “{pattern}”"), { pattern: detail });
+      return resolve(msg`Searched for “${{ pattern: detail }}”`);
     case "glob":
-      return resolve(msg("Found files matching {pattern}"), { pattern: detail });
+      return resolve(msg`Found files matching ${{ pattern: detail }}`);
     case "special_files":
       return step.count
         ? resolve(
@@ -356,10 +356,7 @@ export function devinReviewErrorCopy(
   switch (reason) {
     case "github":
       return resolve(
-        msg(
-          "Couldn't read pull requests from GitHub. Sign in to the GitHub CLI on this environment ({command}), then refresh.",
-        ),
-        { command: "gh auth login" },
+        msg`Couldn't read pull requests from GitHub. Sign in to the GitHub CLI on this environment (${{ command: "gh auth login" }}), then refresh.`,
       );
     case "revoked":
       return resolve(

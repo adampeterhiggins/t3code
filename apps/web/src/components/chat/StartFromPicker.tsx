@@ -256,7 +256,7 @@ function useApplyStartFrom(props: {
             const failure = squashAtomCommandFailure(result);
             toastManager.add({
               type: "error",
-              title: m(msg("Could not check out #{number}"), { number: pick.number }),
+              title: m(msg`Could not check out #${{ number: pick.number }}`),
               description: failure instanceof Error ? failure.message : undefined,
             });
           }

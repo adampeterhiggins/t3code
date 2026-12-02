@@ -77,11 +77,9 @@ function describeConnection(state: LinearConnectionState, resolve: MessageResolv
   switch (state.phase) {
     case "connected":
       return state.account
-        ? resolve(msg("Connected as {name} ({email}) in {workspace}."), {
-            name: state.account.name,
-            email: state.account.email,
-            workspace: state.account.workspaceName,
-          })
+        ? resolve(
+            msg`Connected as ${{ name: state.account.name }} (${{ email: state.account.email }}) in ${{ workspace: state.account.workspaceName }}.`,
+          )
         : resolve(msg("Connected."));
     case "waiting":
       return resolve(

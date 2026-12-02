@@ -366,7 +366,7 @@ function useOpenReviewThread(environmentId: EnvironmentId) {
     if (project === null) {
       toastManager.add({
         type: "info",
-        title: m(msg("No project for {repository}"), { repository }),
+        title: m(msg`No project for ${{ repository }}`),
         description: m(msg("Add the repository as a project to send its review to an agent.")),
       });
       return;

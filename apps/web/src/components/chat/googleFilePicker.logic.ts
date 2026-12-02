@@ -222,9 +222,9 @@ export function dayHeading(day: string, now: number, resolve: MessageResolver = 
     ...(date.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
   });
   const relative = {
-    [localDayKey(today)]: msg("Today · {date}"),
-    [localDayKey(addDays(today, 1))]: msg("Tomorrow · {date}"),
-    [localDayKey(addDays(today, -1))]: msg("Yesterday · {date}"),
+    [localDayKey(today)]: () => msg`Today · ${{ date: label }}`,
+    [localDayKey(addDays(today, 1))]: () => msg`Tomorrow · ${{ date: label }}`,
+    [localDayKey(addDays(today, -1))]: () => msg`Yesterday · ${{ date: label }}`,
   }[day];
-  return relative ? resolve(relative, { date: label }) : label;
+  return relative ? resolve(relative()) : label;
 }
