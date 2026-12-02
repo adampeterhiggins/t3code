@@ -21,6 +21,8 @@ Without this setting, approval uses the existing local callback. If that page ca
 ## Attach pages
 
 - Paste a `notion.so`, `notion.com`, or `notion.site` page link into the composer on web or desktop. A readable page becomes a chip. A page that isn't shared with your connection becomes a broken-link chip, and a notice offers **Open in Notion**: add the connection from the page's **•••** menu → **Connections**, then choose **Retry** on the notice or the chip.
+- A link to a comment (**Copy link to comment** in Notion) also brings the comment thread it points at, as long as the thread is unresolved and your connection has the **Read comments** capability. Without it, you get the page alone.
+- A database link copied while a row is open in a side peek attaches that row, not the database.
 - Choose **Notion page** from the paperclip picker, then search by title or paste a page link.
 - Type `#` and choose the **Notion** tab, which appears once connected.
 - Run **Attach Notion page** from the command palette on web or desktop.

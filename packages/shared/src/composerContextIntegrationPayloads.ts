@@ -32,6 +32,14 @@ export function formatIntegrationContextPayload(record: IntegrationContextRecord
         `notion page: ${record.title}`,
         `url: ${record.url}`,
         ...(record.block ? [`linked block: ${record.block.text || record.block.id}`] : []),
+        ...(record.discussion
+          ? [
+              "linked comment thread:",
+              ...record.discussion.comments.map((comment) =>
+                indent(`${comment.author}: ${comment.text}`),
+              ),
+            ]
+          : []),
         record.markdown,
       ].join("\n");
     case "slack-resource":

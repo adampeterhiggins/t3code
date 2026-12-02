@@ -2,6 +2,7 @@ import {
   NotionError,
   NOTION_PAGE_MARKDOWN_MAX_CHARS,
   parseNotionBlockId,
+  parseNotionDiscussionId,
   parseNotionPageId,
   type NotionGetPageInput,
   type NotionPageContext,
@@ -54,6 +55,15 @@ const blockText = (block: typeof Block.Type) => {
   const text = decodeBlockText(block[type]);
   return text._tag === "Some" ? text.value.rich_text.map((part) => part.plain_text).join("") : "";
 };
+const Comments = Schema.Struct({
+  results: Schema.Array(
+    Schema.Struct({
+      discussion_id: Schema.String,
+      rich_text: Schema.Array(RichText),
+      display_name: Schema.optional(Schema.Struct({ resolved_name: Schema.NullOr(Schema.String) })),
+    }),
+  ),
+});
 const plainText = (text: ReadonlyArray<typeof RichText.Type> | undefined) =>
   text?.map((part) => part.plain_text).join("") ?? "";
 const pageTitle = (page: typeof Page.Type) =>
@@ -237,6 +247,25 @@ export const make = Effect.gen(function* () {
               }),
             ),
           };
+    const discussionId = found.kind === "page" ? parseNotionDiscussionId(input.id) : null;
+    // Resolved threads, and connections without the Read comments capability, leave just the page.
+    const comments =
+      discussionId === null
+        ? []
+        : yield* request(`comments?block_id=${block?.id ?? id}&page_size=100`, Comments).pipe(
+            Effect.map((list) =>
+              list.results
+                .filter((comment) => comment.discussion_id === discussionId)
+                .map((comment) => ({
+                  author: (comment.display_name?.resolved_name || "Someone").slice(0, 256),
+                  text: plainText(comment.rich_text).slice(0, 2048),
+                })),
+            ),
+            Effect.catchTags({
+              NotionError: (error) =>
+                error.reason === "not-found" ? Effect.succeed([]) : Effect.fail(error),
+            }),
+          );
     const note = "\n\n[Notion page content is incomplete or truncated.]";
     const incomplete =
       content.truncated || content.markdown.length > NOTION_PAGE_MARKDOWN_MAX_CHARS;
@@ -247,6 +276,9 @@ export const make = Effect.gen(function* () {
       ...(block === undefined
         ? {}
         : { url: `${pageSummary.url.split("#")[0]}#${block.id.replaceAll("-", "")}`, block }),
+      ...(discussionId === null || comments.length === 0
+        ? {}
+        : { discussion: { id: discussionId, comments } }),
       markdown: incomplete
         ? content.markdown.slice(0, NOTION_PAGE_MARKDOWN_MAX_CHARS - note.length) + note
         : content.markdown,
