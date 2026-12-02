@@ -62,6 +62,7 @@ import {
 import { readEnvironmentScope, useEnvironmentScope } from "../state/session";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useThreadRunningTerminalIds } from "../state/terminalSessions";
+import { useThreadMessageDrafts } from "../state/messageDrafts";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
 import { useThreadSelectionStore } from "../threadSelectionStore";
 import { readLocalApi } from "../localApi";
@@ -87,6 +88,7 @@ vi.mock("../state/session", { spy: true });
 vi.mock("../state/use-orchestration-command", { spy: true });
 vi.mock("../localApi", { spy: true });
 vi.mock("../state/terminalSessions", { spy: true });
+vi.mock("../state/messageDrafts", { spy: true });
 vi.mock(import("../state/server"), async (original) => {
   const { Atom } = await import("effect/reactivity");
   const { compileResolvedKeybindingsConfig } = await import("@t3tools/shared/keybindings");
@@ -1051,6 +1053,7 @@ function overflowingParts(card: HTMLElement) {
 describe("sidebar thread card layout", () => {
   const states = ["plain", "long", "linked", "working", "pinned"] as const;
   const RUNNING_TERMINALS = ["term-1"];
+  const SAVED_DRAFTS = [{}, {}] as unknown as ReturnType<typeof useThreadMessageDrafts>;
   // Heights per thread state, in the order above, including the li's py-0.5.
   it.each([
     { name: "default", layout: {}, heights: [82, 82, 82, 82, 82] },
@@ -1349,6 +1352,11 @@ describe("sidebar thread card layout", () => {
       threadId === ThreadId.make("thread-linked") ? RUNNING_TERMINALS : [],
     );
     stack.defer(() => vi.mocked(useThreadRunningTerminalIds).mockRestore());
+    // Fork-only badges ride the card's last line instead of adding one.
+    vi.mocked(useThreadMessageDrafts).mockImplementation((ref) =>
+      ref?.threadId === ThreadId.make("thread-linked") ? SAVED_DRAFTS : [],
+    );
+    stack.defer(() => vi.mocked(useThreadMessageDrafts).mockRestore());
     // A server config is what lets rows show linked pull requests and issues.
     const serverConfig = {
       environment: { capabilities: {} },
