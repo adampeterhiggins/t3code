@@ -73,7 +73,12 @@ export function LinkPullRequestDialogHost() {
   return (
     <LinkPullRequestPicker
       threadRef={threadRef}
-      onClose={() => appAtomRegistry.set(linkPullRequestDialogThreadAtom, null)}
+      onClose={() => {
+        // A submit that settles after its thread was left must not close a reopened dialog.
+        if (appAtomRegistry.get(linkPullRequestDialogThreadAtom) === threadRef) {
+          appAtomRegistry.set(linkPullRequestDialogThreadAtom, null);
+        }
+      }}
     />
   );
 }

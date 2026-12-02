@@ -151,7 +151,7 @@ it("shows the number error in the UI language when the thread has no repository"
 
 it("closes when leaving its thread, drops unsaved input, and ignores a left thread's settling submit", async () => {
   await using dialog = await openDialog();
-  const dialogPopup = page.getByRole("dialog", { name: "Link pull request" });
+  const dialogPopup = page.getByRole("dialog", { name: "Link pull requests" });
   const threadA = {
     environmentId: EnvironmentId.make("environment"),
     threadId: ThreadId.make("thread"),
@@ -178,7 +178,8 @@ it("closes when leaving its thread, drops unsaved input, and ignores a left thre
   linking.changeLink.mockReturnValueOnce(pending.promise);
   await act(() => openLinkPullRequestDialog(threadA));
   await dialog.input.fill(PR_URL);
-  await userEvent.keyboard("{Enter}");
+  await page.getByRole("option", { name: /#7/ }).click();
+  await act(() => dialog.input.element().dispatchEvent(enterEvent()));
   await vi.waitFor(() => expect(linking.changeLink).toHaveBeenCalledOnce());
 
   await act(() => retainThreadOverlaysForThread(scopedThreadKey(threadB)));
@@ -197,7 +198,8 @@ it("closes when leaving its thread, drops unsaved input, and ignores a left thre
   const sameThreadPending = Promise.withResolvers<void>();
   linking.changeLink.mockReturnValueOnce(sameThreadPending.promise);
   await dialog.input.fill(PR_URL);
-  await userEvent.keyboard("{Enter}");
+  await page.getByRole("option", { name: /#7/ }).click();
+  await act(() => dialog.input.element().dispatchEvent(enterEvent()));
   await vi.waitFor(() => expect(linking.changeLink).toHaveBeenCalledTimes(2));
 
   await act(() => openLinkPullRequestDialog(threadA));
