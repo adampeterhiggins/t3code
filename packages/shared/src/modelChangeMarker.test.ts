@@ -341,7 +341,7 @@ describe("account change labels", () => {
   it("humanizes a secondary account that still carries the brand name", () => {
     expect(
       providerAccountLabel(
-        [{ instanceId: personal, driver: cursor, displayName: "Cursor" }],
+        [{ instanceId: personal, driver: cursor, displayName: "Grok Build" }],
         personal,
       ),
     ).toBe("Cursor Personal");

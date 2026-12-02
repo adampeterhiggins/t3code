@@ -14,11 +14,15 @@ const NO_GROUPS: ThreadGroups = {};
 export function useThreadGroups() {
   const serverConfigs = useAtomValue(environmentServerConfigsAtom);
   const updateSettings = useUpdatePrimarySettings();
+  const held = [...serverConfigs.values()]
+    .map((config) => config.settings.threadGroups)
+    .filter((own) => Object.keys(own).length > 0);
   let groups: ThreadGroups = NO_GROUPS;
-  for (const config of serverConfigs.values()) {
-    const own = config.settings.threadGroups;
-    // The first environment to hold a group wins, so drift never flips a group's look.
-    if (Object.keys(own).length > 0) groups = { ...own, ...groups };
+  if (held.length > 0) {
+    const merged: Record<string, ThreadGroup> = {};
+    // Last-first, so the first environment to hold a group wins and drift never flips its look.
+    for (const own of held.reverse()) Object.assign(merged, own);
+    groups = merged;
   }
 
   /** Saves a group, renaming its entry when `from` names another one. */

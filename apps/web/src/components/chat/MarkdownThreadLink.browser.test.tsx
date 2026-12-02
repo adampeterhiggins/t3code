@@ -237,7 +237,16 @@ it("reads through the link when a disconnected machine's thread is only cached h
   const { registry } = setup();
   using _registry = { [Symbol.dispose]: () => registry.dispose() };
   state.linked = new Map([["saved-vm", "fs-17"]]);
-  state.cached = { id: ThreadId.make("there"), title: "Cached title", projectId: null };
+  state.cached = {
+    id: ThreadId.make("there"),
+    title: "Cached title",
+    projectId: null,
+    lineage: {
+      rootThreadId: ThreadId.make("there"),
+      parentThreadId: null,
+      relationshipToParent: null,
+    },
+  };
   const environmentId = EnvironmentId.make("environment");
   const link = { environmentId: EnvironmentId.make("saved-vm"), threadId: ThreadId.make("there") };
   await using screen = await render(

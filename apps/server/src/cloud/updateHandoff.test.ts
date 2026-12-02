@@ -26,7 +26,7 @@ it("ignores a stale desktop update marker", () => {
   const runtime = runtimeDir();
   const marker = NodePath.join(runtime, DESKTOP_UPDATE_RESTART_MARKER_FILE);
   NodeFS.writeFileSync(marker, "");
-  const stale = new Date(Date.now() - 5 * 60_000);
+  const stale = new Date(0);
   NodeFS.utimesSync(marker, stale, stale);
   expect(updateRestartPendingSync(NodePath.dirname(runtime))).toBe(false);
 });

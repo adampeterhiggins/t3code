@@ -1,13 +1,6 @@
 /**
- * Python environment activation for new terminals, the equivalent of VS
- * Code's `python.terminal.activateEnvironment` with
- * `python.defaultInterpreterPath`.
- *
- * The activation command is typed into the shell rather than injected as
- * environment variables, so it runs after the user's rc files and survives
- * ones that rebuild PATH.
- *
- * @module pythonEnvironment
+ * The activation command is typed into the shell rather than injected as environment variables,
+ * so it runs after the user's rc files and survives ones that rebuild PATH.
  */
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -70,13 +63,9 @@ function shellSyntax(shell: string): ShellSyntax | null {
 }
 
 /**
- * The line to type into a freshly started `shell` to activate a Python
- * environment, or null when there is none or the shell is unsupported.
- *
- * `interpreterPath` names an interpreter or an environment directory; empty
- * looks for a `.venv` or `venv` in `cwd`. Conda environments (those with a
- * `conda-meta` directory) use `conda activate`, which needs the shell hook
- * `conda init` installs. Anything else runs the environment's activate script.
+ * Null when there is no environment or the shell is unsupported. Empty `interpreterPath` looks
+ * for `.venv` or `venv` in `cwd`. Conda environments (`conda-meta`) use `conda activate`, which
+ * needs the hook `conda init` installs.
  */
 export const findPythonEnvironmentActivation = Effect.fn(
   "terminal.findPythonEnvironmentActivation",

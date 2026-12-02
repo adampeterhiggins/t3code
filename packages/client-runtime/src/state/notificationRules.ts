@@ -39,11 +39,9 @@ export function pickThreadNotification(
 }
 
 /**
- * What the server's pull request watches have woken the agent about, as
- * stable tokens: failed checks on a head commit, a merge conflict, and
- * requested changes. A token missing from the previous read is news. A
- * conflict that clears and comes back is news again; the same check failing
- * again on the same commit is not.
+ * Stable tokens for what PR watches woke the agent about. A token missing from
+ * the previous read is news: a conflict that clears and returns is news again;
+ * the same check failing again on the same commit is not.
  */
 export function pullRequestWatchNews(
   links: ReadonlyArray<ThreadPullRequestLink>,

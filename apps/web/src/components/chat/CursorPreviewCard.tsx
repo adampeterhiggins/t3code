@@ -66,11 +66,9 @@ export function useCursorAnchor() {
 }
 
 /**
- * Hover card for a picker row. It opens where the cursor rested and stays put. It closes when the
- * pointer leaves the row and card, on any key or press outside the card, or when the list
- * scrolls, but not while scrolling the card itself. `children` mount only while the card is
- * open, so a body that fetches its detail does not fetch for every row a user scans past.
- * `suppressed` keeps it shut, such as while the trigger's own menu is open.
+ * Opens where the cursor rested; closes on leave, any key, an outside press, or list scroll (not
+ * card scroll). `children` mount only while open, so a fetching body does not fetch for every row
+ * a user scans past. `suppressed` keeps it shut, e.g. while the trigger's own menu is open.
  */
 export function CursorPreviewCard(props: {
   trigger: ReactElement;
@@ -84,6 +82,7 @@ export function CursorPreviewCard(props: {
   const cursorAnchor = useCursorAnchor();
   const popupRef = useRef<HTMLDivElement>(null);
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- window key, press and scroll listeners that close the open card.
   useEffect(() => {
     if (!open) return;
     const insideCard = (event: Event) =>

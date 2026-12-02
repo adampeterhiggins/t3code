@@ -1,9 +1,8 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { EnvironmentId, ThreadId, type ThreadTabGroup } from "@t3tools/contracts";
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
+import { expect, it } from "vite-plus/test";
 
+import { render } from "../../../test/render";
 import { selectThreadRightPanelState, useRightPanelStore } from "../../rightPanelStore";
 import { useRightPanelFollowsTabSwitch } from "./ThreadTabs";
 
@@ -16,18 +15,21 @@ const group = {
   tabs: [first, second].map((threadId) => ({ threadId, title: threadId })),
 } as unknown as ThreadTabGroup;
 
-let root: Root | null = null;
-
 function Probe(props: { threadId: ThreadId; group: ThreadTabGroup | null }) {
   useRightPanelFollowsTabSwitch(environmentId, props.threadId, props.group);
   return null;
 }
 
-function show(threadId: ThreadId, tabGroup: ThreadTabGroup | null) {
-  act(() => {
-    root ??= createRoot(document.createElement("div"));
-    root.render(<Probe threadId={threadId} group={tabGroup} />);
-  });
+async function renderProbe() {
+  useRightPanelStore.setState({ byThreadKey: {}, userActionRevisionByThreadKey: {} });
+  // Leaving the tab group forgets it, so no switch carries over from a previous test.
+  // The hook reads only the right-panel store, so it needs no router.
+  const screen = await render(<Probe threadId={unrelated} group={null} />, { router: false });
+  return {
+    show: (threadId: ThreadId, tabGroup: ThreadTabGroup | null) =>
+      screen.rerender(<Probe threadId={threadId} group={tabGroup} />),
+    [Symbol.asyncDispose]: () => screen[Symbol.asyncDispose](),
+  };
 }
 
 const isOpen = (threadId: ThreadId) =>
@@ -36,36 +38,26 @@ const isOpen = (threadId: ThreadId) =>
     scopeThreadRef(environmentId, threadId),
   ).isOpen;
 
-beforeEach(() => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  useRightPanelStore.setState({ byThreadKey: {}, userActionRevisionByThreadKey: {} });
-  // Leaving the tab group forgets it, so no switch carries over from a previous test.
-  show(unrelated, null);
-});
-
-afterEach(() => {
-  act(() => root?.unmount());
-  root = null;
-  vi.unstubAllGlobals();
-});
-
-it("keeps the right panel open when switching to a sibling tab", () => {
+it("keeps the right panel open when switching to a sibling tab", async () => {
+  await using probe = await renderProbe();
   useRightPanelStore.getState().open(scopeThreadRef(environmentId, first), "diff");
-  show(first, group);
-  show(second, group);
+  await probe.show(first, group);
+  await probe.show(second, group);
   expect(isOpen(second)).toBe(true);
 });
 
-it("keeps the right panel closed when switching to a sibling tab", () => {
+it("keeps the right panel closed when switching to a sibling tab", async () => {
+  await using probe = await renderProbe();
   useRightPanelStore.getState().open(scopeThreadRef(environmentId, second), "diff");
-  show(first, group);
-  show(second, group);
+  await probe.show(first, group);
+  await probe.show(second, group);
   expect(isOpen(second)).toBe(false);
 });
 
-it("leaves threads outside the tab group alone", () => {
+it("leaves threads outside the tab group alone", async () => {
+  await using probe = await renderProbe();
   useRightPanelStore.getState().open(scopeThreadRef(environmentId, first), "diff");
-  show(first, group);
-  show(unrelated, null);
+  await probe.show(first, group);
+  await probe.show(unrelated, null);
   expect(isOpen(unrelated)).toBe(false);
 });

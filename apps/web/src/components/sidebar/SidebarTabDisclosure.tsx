@@ -137,6 +137,7 @@ export function SidebarDisclosure(props: {
   const ref = useRef<HTMLDivElement>(null);
   const animationRef = useRef<Animation | null>(null);
   const settledOpenRef = useRef(open);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- runs the DOM height animation and unmounts once it finishes.
   useLayoutEffect(() => {
     const node = ref.current;
     if (settledOpenRef.current === open || node === null) return;
@@ -158,6 +159,7 @@ export function SidebarDisclosure(props: {
         once: true,
       });
   }, [open, onSettled]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- cancels a running DOM animation on unmount.
   useEffect(() => () => animationRef.current?.cancel(), []);
   if (!mounted) return null;
   return (

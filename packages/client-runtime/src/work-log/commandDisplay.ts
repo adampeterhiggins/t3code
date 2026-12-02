@@ -82,15 +82,9 @@ export function formatToolTextForWorkspace(
 }
 
 /**
- * Formats a shell command for display in a thread whose commands start in
- * `workspaceRoot`. Agents often prefix commands with `cd <workspace> &&` and
- * spell out absolute paths even though the shell already starts there; both
- * bury the part of the command that matters.
- *
- * The result means the same thing when run from the workspace: a `cd` to the
- * workspace is dropped, and workspace paths become relative. Rewriting stops at
- * the first `cd` elsewhere, since relative paths after it would resolve against
- * a different directory.
+ * Drops a `cd` to the workspace and relativizes workspace paths, keeping the
+ * command's meaning when run from the workspace. Rewriting stops at the first
+ * `cd` elsewhere, since relative paths after it would resolve differently.
  */
 export function formatCommandForWorkspace(
   command: string,

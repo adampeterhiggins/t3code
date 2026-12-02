@@ -18,7 +18,9 @@ import { readPreparedConnection } from "../../state/session";
  */
 export function useHiddenTabThreads(threads: ReadonlyArray<EnvironmentThreadShell>) {
   const [nameRevision, setNameRevision] = useState(0);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the tab group-name store; a rename refetches memberships.
   useEffect(() => subscribeThreadTabGroupNames(() => setNameRevision((value) => value + 1)), []);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- window focus listener; refocus refetches memberships another client may have changed.
   useEffect(() => {
     const refresh = () => setNameRevision((value) => value + 1);
     window.addEventListener("focus", refresh);
@@ -37,6 +39,7 @@ export function useHiddenTabThreads(threads: ReadonlyArray<EnvironmentThreadShel
       .map((environment) => environment.environmentId),
   );
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fetches tab memberships from each connected server; stale responses are dropped on cleanup.
   useEffect(() => {
     if (!threadIds) return;
     let active = true;

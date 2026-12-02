@@ -43,7 +43,7 @@ function formatWorkEntry(entry: WorkLogEntry): string {
   if (entry.command) {
     line += ` ${inlineCode(entry.command)}`;
   } else if (entry.detail && !entry.detail.includes("\n") && entry.detail.length <= 200) {
-    line += ` — ${entry.detail}`;
+    line += ` (${entry.detail})`;
   }
   if (entry.changedFiles && entry.changedFiles.length > 0) {
     line += `: ${entry.changedFiles.map(inlineCode).join(", ")}`;

@@ -24,18 +24,9 @@ import type {
 } from "./tools.ts";
 
 /**
- * SQL behind the query toolkit. Everything reads the orchestration V2
- * projections the app renders from (plus `projection_projects`, which is still
- * the live project store), so what an agent sees matches what the user saw.
- * The V1 thread and turn projection tables stopped updating at
- * the V2 cutover and are never read here.
- *
- * Mapping from the V1 shapes the tools kept: a turn is a V2 run (`turnId` is
- * the run id), an activity is a turn item other than a message or reasoning,
- * and a turn's `turnCount` is its checkpoint's `app_run_ordinal`, which is what
- * CheckpointDiffQuery diffs by. Deleted threads and projects never appear, and
- * subagent threads are left out of unscoped lists the way the sidebar hides
- * them. Times are ISO UTC strings, which compare correctly as text.
+ * Reads only V2 projections (plus `projection_projects`); V1 thread/turn tables
+ * stopped updating at the cutover. A turn is a V2 run, and `turnCount` is the
+ * checkpoint's `app_run_ordinal`, which CheckpointDiffQuery diffs by.
  */
 
 export type Order = "asc" | "desc";

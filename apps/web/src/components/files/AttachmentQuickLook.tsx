@@ -21,6 +21,7 @@ const FRAME_CLASS = "max-h-72 overflow-hidden rounded-t-lg border-b border-borde
 export function AttachmentQuickLookPreview(props: { file: Blob; name: string; mimeType: string }) {
   const { file, name, mimeType } = props;
   const [loaded, setLoaded] = useState<{ file: Blob; look: AttachmentQuickLook | null }>();
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the Blob's opening bytes asynchronously; a stale read is dropped.
   useEffect(() => {
     let cancelled = false;
     const complete = file.size <= QUICK_LOOK_BYTES;

@@ -68,12 +68,9 @@ type Entry =
   | { readonly kind: "tool" | "error"; readonly label: string };
 
 /**
- * A bounded, extractive handoff of another chat: dialogue plus compact traces of reasoning,
- * tool calls, errors, changed files and the latest plan. The source chat remains the authority,
- * so when the budget runs out the oldest turns go first; the opening request always stays.
- *
- * The web attach picker parses this text for its preview (`parseThreadSummaryPreview` in
- * `apps/web/src/components/chat/threadAttachPickerSummary.ts`), so keep the line prefixes stable.
+ * Over budget, the oldest turns go first; the opening request always stays.
+ * The web attach picker parses this text (`parseThreadSummaryPreview` in
+ * `apps/web/src/components/chat/threadAttachPickerSummary.ts`): keep line prefixes stable.
  */
 export function summarizeSiblingChat(source: SiblingChatSource): string {
   const root = source.worktreePath;

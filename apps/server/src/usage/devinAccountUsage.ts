@@ -1,13 +1,7 @@
 // @effect-diagnostics globalDate:off -- API date values are normalized to calendar-day labels.
 /**
- * Pure parsing helpers for Devin's organization consumption endpoint.
- *
- * The API reports account billing units (ACUs), not model tokens. The payload
- * shape is decoded with an Effect Schema so raw API responses stay out of the
- * usage contract; malformed rows and fields are dropped rather than failing
- * the whole response.
- *
- * @module devinAccountUsage
+ * Devin's consumption endpoint reports billing units (ACUs), not model tokens. Malformed rows and
+ * fields are dropped rather than failing the whole response.
  */
 import { UsageDay, type UsageAccountConsumptionDay } from "@t3tools/contracts";
 import * as Option from "effect/Option";

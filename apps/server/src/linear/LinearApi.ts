@@ -331,7 +331,7 @@ export class LinearApi extends Context.Service<
   }
 >()("t3/linear/LinearApi") {}
 
-/** @public Service construction is part of the canonical Effect module API. */
+/** @public */
 export const make = Effect.gen(function* () {
   const auth = yield* LinearAuth;
   const services = Context.make(HttpClient.HttpClient, yield* HttpClient.HttpClient);

@@ -1,15 +1,7 @@
 // @effect-diagnostics nodeBuiltinImport:off - plain Node script that agents run by hand.
 /**
- * Builds a mock of a T3 Code feature from the web app's real components and
- * stylesheet, for html_preview and html_render. The mock file default-exports
- * a React component and imports app code through `~/`, for example
- * `import { Button } from "~/components/ui/button"`. It can live anywhere,
- * such as a scratch directory outside the worktree.
- *
- *   node apps/web/scripts/render-mock.ts <mock.tsx>
- *
- * Writes `<mock>.js`, `<mock>.css`, and `<mock>.html` next to the mock and
- * prints the page. The page links the bundle by absolute path, and html_render
+ * Usage: `node apps/web/scripts/render-mock.ts <mock.tsx>`. The mock default-exports a component
+ * and imports app code through `~/`. The page links the bundle by absolute path and html_render
  * inlines it, so the page passed to the tool stays a few lines long.
  */
 import * as NodeFSP from "node:fs/promises";

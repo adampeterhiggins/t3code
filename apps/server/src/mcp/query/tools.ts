@@ -8,11 +8,9 @@ import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
 
 /**
- * The read-only history toolkit served at `/mcp/query`. Every tool is a
- * query: nothing here dispatches a command or touches a workspace. Lists are
- * small pages with opaque cursors, newest first unless `order` says otherwise,
- * and long text is cut with `truncated: true` plus the `get_*` call that
- * returns the rest.
+ * Read-only: nothing here dispatches a command or touches a workspace. Lists
+ * are small cursor pages, newest first unless `order` says otherwise; long text
+ * is cut with `truncated: true` plus the `get_*` call that returns the rest.
  */
 
 export class QueryToolError extends Schema.TaggedError<QueryToolError>()("QueryToolError", {

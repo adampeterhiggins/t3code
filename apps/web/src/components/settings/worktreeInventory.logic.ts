@@ -186,6 +186,7 @@ export function formatWorktreeDate(
   timestampFormat: TimestampFormat,
   nowMs: number,
 ): string {
+  // oxlint-disable-next-line t3code/no-em-dash-copy -- empty table cell placeholder, not prose
   if (!value) return "—";
   const iso = DateTime.formatIso(value);
   switch (format) {

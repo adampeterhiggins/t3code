@@ -15,7 +15,9 @@ import { useWorkspaceState } from "../../state/workspace";
 
 export function useHiddenTabThreads(threads: ReadonlyArray<EnvironmentThreadShell>) {
   const [nameRevision, setNameRevision] = useState(0);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the tab group-name store; a rename refetches memberships.
   useEffect(() => subscribeThreadTabGroupNames(() => setNameRevision((value) => value + 1)), []);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- AppState listener; foregrounding refetches memberships another client may have changed.
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") setNameRevision((value) => value + 1);
@@ -39,6 +41,7 @@ export function useHiddenTabThreads(threads: ReadonlyArray<EnvironmentThreadShel
     [environments],
   );
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fetches tab memberships from each connected server; stale responses are dropped on cleanup.
   useEffect(() => {
     if (!threadIds) return;
     let active = true;
@@ -74,6 +77,7 @@ export function useHiddenTabThreads(threads: ReadonlyArray<EnvironmentThreadShel
     return () => {
       active = false;
     };
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A renamed group or a foregrounded app refetches memberships another client may have changed.
   }, [environments, threadIds, nameRevision]);
 
   const hidden = useMemo(

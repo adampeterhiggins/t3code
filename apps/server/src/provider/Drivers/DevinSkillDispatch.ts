@@ -1,21 +1,7 @@
 /**
- * DevinSkillDispatch — turns `$skill` mentions in a composer prompt into the
- * `@skills:name` invocation Devin actually runs.
- *
- * The composer inserts `$name` for every provider. Devin does not parse that
- * token; Devin's documented user-side invocation is `@skills:<name>` (see
- * docs.devin.ai/product-guides/skills). Unlike Claude Code — which requires a
- * slash command as the first character of the last text block — Devin accepts
- * the mention inline, so dispatch is a plain token substitution and the text
- * around it survives untouched.
- *
- * The same token shape the composer and timeline chips recognise
- * (`packages/shared/src/composerInlineTokens.ts`) is reused here, so a
- * rendered chip and a dispatched skill are always the same set. Unknown dollar
- * tokens stay literal: a `$HOME` in prose must not become a command, and a
- * token glued to other text (`5$implement`) is not a mention.
- *
- * @module provider/Drivers/DevinSkillDispatch
+ * Devin ignores the composer's `$name` token and runs `@skills:<name>` inline
+ * (docs.devin.ai/product-guides/skills). The pattern matches the composer chips'
+ * (`packages/shared/src/composerInlineTokens.ts`) so chips and dispatch agree.
  */
 
 const SKILL_MENTION_PATTERN =
@@ -29,12 +15,8 @@ export interface DevinSkillDispatch {
 }
 
 /**
- * Rewrite every known `$skill` mention in `prompt` to `@skills:<name>`,
- * preserving surrounding text and trailing arguments. Returns `undefined`
- * when no known skill is mentioned, in which case the prompt goes out
- * unchanged. Mentions that do not match a discovered skill stay literal: a
- * `$HOME` in prose must not become a command, and a path-like token is never
- * inferred to be a skill.
+ * Returns `undefined` when no known skill is mentioned. Unknown mentions stay
+ * literal: a `$HOME` in prose must not become a command.
  */
 export function planDevinSkillDispatch(
   prompt: string,

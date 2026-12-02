@@ -8,12 +8,9 @@ import * as Schema from "effect/Schema";
 import * as PlatformError from "effect/PlatformError";
 
 /**
- * Cursor's credential store resolves `auth.json` from `homedir()` on macOS and
- * `$XDG_CONFIG_HOME` on Linux — it never consults `CURSOR_CONFIG_DIR`, so a
- * config-dir override alone cannot isolate logins. The working mechanism is a
- * per-instance shadow HOME: `.cursor` is a real private directory while every
- * other home entry symlinks back to the real one, keeping the agent's own
- * tools (git, ssh, shells) transparent.
+ * Cursor resolves `auth.json` from `homedir()` (macOS) or `$XDG_CONFIG_HOME`
+ * (Linux), never `CURSOR_CONFIG_DIR`, so logins are isolated with a shadow HOME
+ * whose other entries symlink back to the real home for git, ssh and shells.
  */
 
 // `.cursor` holds auth.json, cli-config.json, and session history on every
@@ -164,17 +161,9 @@ export const materializeCursorShadowHome = Effect.fn("materializeCursorShadowHom
 });
 
 /**
- * Merge the instance's `homePath` into the spawned environment as a shadow
- * `HOME`. Cursor's login, config, sessions, and usage-limit credentials then
- * all resolve inside the instance directory. A configured `homePath` wins
- * over an inherited `HOME` value.
- *
- * `XDG_CONFIG_HOME` and `USERPROFILE` follow the shadow home too: Linux reads
- * `auth.json` from `$XDG_CONFIG_HOME`, and leaving the host value in place
- * would share that login. `AGENT_CLI_CREDENTIAL_STORE=file` is defaulted on so
- * `cursor-agent login` writes `auth.json` under the shadow home; the shared
- * macOS keychain entry would otherwise remain reachable through the symlinked
- * `~/Library`. An explicit credential store on the instance still wins.
+ * `XDG_CONFIG_HOME` follows the shadow HOME or Linux would share the host login.
+ * `AGENT_CLI_CREDENTIAL_STORE=file` defaults on because the macOS keychain entry
+ * stays reachable through the symlinked `~/Library`; an explicit store wins.
  */
 export const makeCursorEnvironment = Effect.fn("makeCursorEnvironment")(function* (
   config: Pick<CursorSettings, "homePath">,
