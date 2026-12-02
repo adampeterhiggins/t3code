@@ -1507,6 +1507,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const statusInSlot = timeInStatusSlot || props.layout.hidden.some((token) => token.id === "time");
   const topTokens = tokensFor("top").filter((token) => token !== slotTime);
   // The pin sits after a leading project icon, where it sat before the line could be arranged.
+  // Fork-only badges have no line token, so a card ends whichever line it draws last with them.
+  const cardBadges =
+    variant === "card" ? (
+      <>
+        {tabCountBadge}
+        {props.inSplit && !unifyTabs ? <SidebarSplitIndicator /> : null}
+        {savedDraftsIndicator}
+      </>
+    ) : null;
   const metaLine = bottomFolds ? null : (
     <div
       className={cn(
@@ -1520,6 +1529,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
     >
       {renderLine(tokensFor("bottom"))}
+      {cardBadges}
     </div>
   );
   const titleLineItems = renderLine(tokensFor("middle"));
@@ -1874,6 +1884,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   {renderLine(topTokens)}
                   {agentIndicator}
                   {hostPressureIcon}
+                  {bottomFolds ? cardBadges : null}
                 </div>
                 {/* The pin stays outside the status and hover-action swap. */}
                 {sortable?.isDragging ? (
@@ -2021,13 +2032,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 </SidebarDisclosure>
               )}
               {metaLine}
-              {tabCountBadge || props.inSplit || savedDraftCount > 0 ? (
-                <div className="flex min-w-0 items-center gap-1.5">
-                  {tabCountBadge}
-                  {props.inSplit && !unifyTabs ? <SidebarSplitIndicator /> : null}
-                  {savedDraftsIndicator}
-                </div>
-              ) : null}
             </div>
           </div>
         }
