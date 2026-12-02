@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { parseNotionBlockId, parseNotionPageId } from "./notion.ts";
+import { parseNotionBlockId, parseNotionDiscussionId, parseNotionPageId } from "./notion.ts";
 const id = "914a8531-daa8-4753-aacd-f01274df8ec5";
 describe("Notion page references", () => {
   it("normalizes IDs and private or published page links", () => {
@@ -38,5 +38,33 @@ describe("Notion page references", () => {
       id,
     ])
       expect(parseNotionBlockId(value)).toBeNull();
+  });
+  it("reads the comment thread a link points at", () => {
+    const link =
+      "https://app.notion.com/p/Rendered-questionnaire-in-Postgres-proposal-42999cd1efb7810187dac8715fdc7b03?d=42999cd1efb7806e9e19001c981d0639&c=42999cd1efb780219b5b001d8159697b&source=copy_link#42999cd1efb7815a9dd1e8b78b182994";
+    expect(parseNotionPageId(link)).toBe("42999cd1-efb7-8101-87da-c8715fdc7b03");
+    expect(parseNotionBlockId(link)).toBe("42999cd1-efb7-815a-9dd1-e8b78b182994");
+    expect(parseNotionDiscussionId(link)).toBe("42999cd1-efb7-806e-9e19-001c981d0639");
+    for (const value of [
+      `https://www.notion.so/acme/Design-${id.replaceAll("-", "")}?d=nope`,
+      `https://www.notion.so/acme/Design-${id.replaceAll("-", "")}`,
+      `https://evil.test/${id}?d=${id}`,
+    ])
+      expect(parseNotionDiscussionId(value)).toBeNull();
+  });
+  it("reads the row a database peek link opens", () => {
+    const database = "b86b869f6c8340a898606fa4a21406b2";
+    const view = "f2c64efa0fc04c4a9e9df85cc495fffa";
+    const link = `https://www.notion.so/acme/${database}?v=${view}&p=${id.replaceAll("-", "")}&pm=s`;
+    expect(parseNotionPageId(link)).toBe(id);
+    expect(parseNotionPageId(`https://www.notion.so/acme/${database}?v=${view}`)).toBe(
+      "b86b869f-6c83-40a8-9860-6fa4a21406b2",
+    );
+    expect(parseNotionPageId(`https://www.notion.so/acme/${database}?p=nope`)).toBe(
+      "b86b869f-6c83-40a8-9860-6fa4a21406b2",
+    );
+    expect(parseNotionBlockId(`${link}#2e0043798baf4ca5931fba9b654e6fa1`)).toBe(
+      "2e004379-8baf-4ca5-931f-ba9b654e6fa1",
+    );
   });
 });

@@ -674,6 +674,20 @@ export function ComposerContextSheet(props: {
                     <Text className="text-foreground">{gt`Open in ${{ product: "Notion" }}`}</Text>
                   </Pressable>
                 ) : null}
+                {record.block?.text ? (
+                  <Text
+                    selectable
+                    className="border-l-2 border-border pl-3 text-sm text-foreground-muted"
+                  >
+                    {record.block.text}
+                  </Text>
+                ) : null}
+                {record.discussion?.comments.map((comment, index) => (
+                  // oxlint-disable-next-line react/no-array-index-key -- comments carry no id of their own
+                  <Text key={index} selectable className="text-sm text-foreground">
+                    <Text className="font-t3-semibold">{comment.author}</Text> {comment.text}
+                  </Text>
+                ))}
                 {/* Plain text like the other captured context here: exactly what the agent received. */}
                 <Text selectable className="text-sm text-foreground">
                   {record.markdown}

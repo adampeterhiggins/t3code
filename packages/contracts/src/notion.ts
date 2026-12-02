@@ -70,10 +70,22 @@ export const NotionLinkedBlock = Schema.Struct({
   text: Schema.String.check(Schema.isMaxLength(2048)),
 });
 export type NotionLinkedBlock = typeof NotionLinkedBlock.Type;
+/** The open comment thread a pasted comment link's `?d=<discussion id>` points at. */
+export const NotionLinkedDiscussion = Schema.Struct({
+  id: Schema.String,
+  comments: Schema.Array(
+    Schema.Struct({
+      author: Schema.String.check(Schema.isMaxLength(256)),
+      text: Schema.String.check(Schema.isMaxLength(2048)),
+    }),
+  ).check(Schema.isMaxLength(100)),
+});
+export type NotionLinkedDiscussion = typeof NotionLinkedDiscussion.Type;
 export const NotionPageContext = Schema.Struct({
   ...NotionPageSummary.fields,
   markdown: Schema.String.check(Schema.isMaxLength(NOTION_PAGE_MARKDOWN_MAX_CHARS)),
   block: Schema.optional(NotionLinkedBlock),
+  discussion: Schema.optional(NotionLinkedDiscussion),
 });
 export type NotionPageContext = typeof NotionPageContext.Type;
 /**
@@ -146,12 +158,17 @@ function parseNotionUrl(value: string): URL | null {
     : null;
 }
 
-/** Notion page URLs end in a UUID, with or without a title slug and UUID hyphens. */
+/**
+ * Notion page URLs end in a UUID, with or without a title slug and UUID hyphens. A database link
+ * with `?p=<page id>` shows that row in a peek, so the row is what the link names.
+ */
 export function parseNotionPageId(value: string): string | null {
   let id = value;
   if (!NOTION_UUID.test(id)) {
     const url = parseNotionUrl(value);
     if (url === null) return null;
+    const peek = url.searchParams.get("p") ?? "";
+    if (NOTION_UUID.test(peek)) return hyphenateNotionId(peek);
     const segment = url.pathname.split("/").findLast(Boolean) ?? "";
     id =
       segment.match(
@@ -166,4 +183,11 @@ export function parseNotionBlockId(value: string): string | null {
   if (parseNotionPageId(value) === null) return null;
   const block = parseNotionUrl(value)?.hash.slice(1) ?? "";
   return NOTION_UUID.test(block) ? hyphenateNotionId(block) : null;
+}
+
+/** The comment thread a Notion comment link points at (`…-<page id>?d=<discussion id>`), or null. */
+export function parseNotionDiscussionId(value: string): string | null {
+  if (parseNotionPageId(value) === null) return null;
+  const discussion = parseNotionUrl(value)?.searchParams.get("d") ?? "";
+  return NOTION_UUID.test(discussion) ? hyphenateNotionId(discussion) : null;
 }

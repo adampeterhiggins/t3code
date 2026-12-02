@@ -746,6 +746,21 @@ export function NotionPageDetails({
         linkLabel={gt`Open in Notion`}
         onOpenLink={onOpenLink}
       />
+      {record.block || record.discussion ? (
+        <div className="flex flex-col gap-1.5 rounded-md bg-warning/12 px-2 py-1.5 text-xs">
+          {record.block?.text ? (
+            <p className="line-clamp-3 border-l-2 border-border pl-2 text-muted-foreground">
+              {record.block.text}
+            </p>
+          ) : null}
+          {record.discussion?.comments.map((comment, index) => (
+            // oxlint-disable-next-line react/no-array-index-key -- comments carry no id of their own
+            <p key={index} className="whitespace-pre-wrap break-words">
+              <span className="font-bold">{comment.author}</span> <span>{comment.text}</span>
+            </p>
+          ))}
+        </div>
+      ) : null}
       <IssueMarkdownBody text={record.markdown} />
     </div>
   );

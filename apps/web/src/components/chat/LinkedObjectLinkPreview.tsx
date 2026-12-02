@@ -94,7 +94,7 @@ export function useLinkedObjectRecord(
   );
   const notion = useEnvironmentQuery(
     open && notionEnabled && link.kind === "notion-page"
-      ? notionEnvironment.page({ environmentId, input: { id: link.pageId } })
+      ? notionEnvironment.page({ environmentId, input: { id: link.url } })
       : null,
   );
   const google = useEnvironmentQuery(

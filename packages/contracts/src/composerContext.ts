@@ -23,7 +23,11 @@ import { LINEAR_ISSUE_MARKDOWN_MAX_CHARS, LinearObjectType } from "./linear.ts";
 import { ProviderInstanceId } from "./providerInstance.ts";
 import { GRANOLA_NOTE_MARKDOWN_MAX_CHARS } from "./granola.ts";
 import { DEVIN_REVIEW_MARKDOWN_MAX_CHARS, DevinReviewStatus } from "./devinReview.ts";
-import { NOTION_PAGE_MARKDOWN_MAX_CHARS, NotionLinkedBlock } from "./notion.ts";
+import {
+  NOTION_PAGE_MARKDOWN_MAX_CHARS,
+  NotionLinkedBlock,
+  NotionLinkedDiscussion,
+} from "./notion.ts";
 import { GOOGLE_FILE_MARKDOWN_MAX_CHARS } from "./google.ts";
 import {
   SLACK_RESOURCE_MARKDOWN_MAX_CHARS,
@@ -528,6 +532,7 @@ export const NotionPageContextRecord = Schema.Struct({
   url: ShortString,
   markdown: BoundedString(NOTION_PAGE_MARKDOWN_MAX_CHARS),
   block: Schema.optional(NotionLinkedBlock),
+  discussion: Schema.optional(NotionLinkedDiscussion),
 });
 export type NotionPageContextRecord = typeof NotionPageContextRecord.Type;
 export const GoogleFileContextRecord = Schema.Struct({
