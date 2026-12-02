@@ -1,13 +1,12 @@
-import { EnvironmentId, type SlackThreadContext } from "@t3tools/contracts";
+import { EnvironmentId, type NotionPageContext, type SlackThreadContext } from "@t3tools/contracts";
 import { parseComposerObjectLink } from "@t3tools/source-control-definitions/composerObjectLinks";
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 const mocks = vi.hoisted(() => ({
   slackEnabled: true,
   slackReads: [] as unknown[],
+  notionReads: [] as unknown[],
 }));
 
 const url = "https://acme.slack.com/archives/C04ABCD12/p1727779620000100";
@@ -36,6 +35,21 @@ const thread: SlackThreadContext = {
   ],
 };
 
+const notionUrl =
+  "https://app.notion.com/p/Design-914a8531daa84753aacdf01274df8ec5?d=42999cd1efb7806e9e19001c981d0639&c=42999cd1efb780219b5b001d8159697b#2e0043798baf4ca5931fba9b654e6fa1";
+const notionPage: NotionPageContext = {
+  id: "914a8531-daa8-4753-aacd-f01274df8ec5",
+  url: notionUrl,
+  updatedAt: "2026-12-01T00:00:00.000Z",
+  title: "Design",
+  markdown: "# Design",
+  block: { id: "2e004379-8baf-4ca5-931f-ba9b654e6fa1", text: "Store questionnaires as JSONB" },
+  discussion: {
+    id: "42999cd1-efb7-806e-9e19-001c981d0639",
+    comments: [{ author: "Ada", text: "Should this be a table instead?" }],
+  },
+};
+
 vi.mock("~/hooks/useSettings", async (importOriginal) => ({
   ...(await importOriginal<typeof import("~/hooks/useSettings")>()),
   useEnvironmentSettings: (
@@ -58,10 +72,19 @@ vi.mock("~/state/slack", async (importOriginal) => ({
     },
   },
 }));
+vi.mock("~/state/notion", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/state/notion")>()),
+  notionEnvironment: {
+    page: (args: unknown) => {
+      mocks.notionReads.push(args);
+      return "notion-page";
+    },
+  },
+}));
 vi.mock("~/state/query", async (importOriginal) => ({
   ...(await importOriginal<typeof import("~/state/query")>()),
   useEnvironmentQuery: (atom: unknown) => ({
-    data: atom === "slack-thread" ? thread : null,
+    data: atom === "slack-thread" ? thread : atom === "notion-page" ? notionPage : null,
     error: null,
   }),
 }));
@@ -70,45 +93,30 @@ vi.mock("~/browser/useOpenLink", async (importOriginal) => ({
   useLinkClickHandler: () => () => {},
 }));
 
+import { render } from "../../../test/render";
 import { LinkedObjectLinkPreview, isPreviewableObjectLink } from "./LinkedObjectLinkPreview";
 
-let root: Root;
-let container: HTMLDivElement;
-
-async function renderLink() {
-  const objectLink = parseComposerObjectLink(url);
-  if (!isPreviewableObjectLink(objectLink)) throw new Error("expected a Slack message link");
-  await act(async () => {
-    root.render(
-      <div style={{ padding: 200 }}>
-        <LinkedObjectLinkPreview
-          link={<a href={url}>the deploy thread</a>}
-          objectLink={objectLink}
-          environmentId={EnvironmentId.make("test-environment")}
-          threadRef={null}
-        />
-      </div>,
-    );
-  });
-}
-
-beforeEach(() => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", false);
-  mocks.slackEnabled = true;
+function renderLink(href = url, label = "the deploy thread") {
+  const objectLink = parseComposerObjectLink(href);
+  if (!isPreviewableObjectLink(objectLink)) throw new Error("expected a previewable link");
   mocks.slackReads = [];
-  container = document.createElement("div");
-  document.body.append(container);
-  root = createRoot(container);
-});
-
-afterEach(async () => {
-  await act(async () => root.unmount());
-  container.remove();
-});
+  mocks.notionReads = [];
+  return render(
+    <div style={{ padding: 200 }}>
+      <LinkedObjectLinkPreview
+        link={<a href={href}>{label}</a>}
+        objectLink={objectLink}
+        environmentId={EnvironmentId.make("test-environment")}
+        threadRef={null}
+      />
+    </div>,
+  );
+}
 
 describe("LinkedObjectLinkPreview", () => {
   it("reads the Slack thread on hover and shows the card its chip would show", async () => {
-    await renderLink();
+    mocks.slackEnabled = true;
+    await using _screen = await renderLink();
     expect(mocks.slackReads).toEqual([]);
 
     await userEvent.hover(page.getByRole("link", { name: "the deploy thread" }));
@@ -124,11 +132,21 @@ describe("LinkedObjectLinkPreview", () => {
 
   it("shows the link's URL without reading Slack when the integration is off", async () => {
     mocks.slackEnabled = false;
-    await renderLink();
+    await using _screen = await renderLink();
 
     await userEvent.hover(page.getByRole("link", { name: "the deploy thread" }));
 
     await expect.element(page.getByText(url, { exact: true })).toBeInTheDocument();
     expect(mocks.slackReads).toEqual([]);
+  });
+
+  it("shows the block and comment thread a Notion comment link points at", async () => {
+    await using _screen = await renderLink(notionUrl, "the comment");
+
+    await userEvent.hover(page.getByRole("link", { name: "the comment" }));
+
+    await expect.element(page.getByText("Store questionnaires as JSONB")).toBeInTheDocument();
+    await expect.element(page.getByText("Should this be a table instead?")).toBeInTheDocument();
+    expect(mocks.notionReads).toContainEqual(expect.objectContaining({ input: { id: notionUrl } }));
   });
 });

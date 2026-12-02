@@ -52,4 +52,19 @@ describe("Notion page references", () => {
     ])
       expect(parseNotionDiscussionId(value)).toBeNull();
   });
+  it("reads the row a database peek link opens", () => {
+    const database = "b86b869f6c8340a898606fa4a21406b2";
+    const view = "f2c64efa0fc04c4a9e9df85cc495fffa";
+    const link = `https://www.notion.so/acme/${database}?v=${view}&p=${id.replaceAll("-", "")}&pm=s`;
+    expect(parseNotionPageId(link)).toBe(id);
+    expect(parseNotionPageId(`https://www.notion.so/acme/${database}?v=${view}`)).toBe(
+      "b86b869f-6c83-40a8-9860-6fa4a21406b2",
+    );
+    expect(parseNotionPageId(`https://www.notion.so/acme/${database}?p=nope`)).toBe(
+      "b86b869f-6c83-40a8-9860-6fa4a21406b2",
+    );
+    expect(parseNotionBlockId(`${link}#2e0043798baf4ca5931fba9b654e6fa1`)).toBe(
+      "2e004379-8baf-4ca5-931f-ba9b654e6fa1",
+    );
+  });
 });

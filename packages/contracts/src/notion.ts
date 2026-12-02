@@ -158,12 +158,17 @@ function parseNotionUrl(value: string): URL | null {
     : null;
 }
 
-/** Notion page URLs end in a UUID, with or without a title slug and UUID hyphens. */
+/**
+ * Notion page URLs end in a UUID, with or without a title slug and UUID hyphens. A database link
+ * with `?p=<page id>` shows that row in a peek, so the row is what the link names.
+ */
 export function parseNotionPageId(value: string): string | null {
   let id = value;
   if (!NOTION_UUID.test(id)) {
     const url = parseNotionUrl(value);
     if (url === null) return null;
+    const peek = url.searchParams.get("p") ?? "";
+    if (NOTION_UUID.test(peek)) return hyphenateNotionId(peek);
     const segment = url.pathname.split("/").findLast(Boolean) ?? "";
     id =
       segment.match(
