@@ -2487,28 +2487,6 @@
   "c2f0e285ba21bf0f": "Stäng svävande förhandsvisning",
   "2f38f2e60ed18790": "{count, plural, =1 {Visa webbläsaren} one {Visa {count} webbläsarflik} other {Visa {count} webbläsarflikar}}",
   "50abaf3c0482c1fb": "Följ och styr webbläsarflikar som är öppna i den här tråden",
-  "a210f8081a5d0e42": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "singular": "En flik öppen",
-        "other": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "k": "_gt_value_3",
-              "v": "v"
-            },
-            " flikar öppna"
-          ]
-        }
-      },
-      "t": "p"
-    }
-  },
   "4d1f68ef069c7a0b": "Ny flik",
   "9c149c8c50e58e4c": "Uppdatera miljöer",
   "d81626aad3a95cb2": "Logga in på ditt T3-konto för att konfigurera {product}.",
@@ -2720,28 +2698,6 @@
   "2301668017451371": "Ansluter till enheten...",
   "763b01de7b957db6": "{count, plural, =1 {Visa enheten} one {Visa {count} enhet} other {Visa {count} enheter}}",
   "1fce83f5af71f632": "Följ och styr enheter som är öppna i den här tråden",
-  "459a156e0efc23f2": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "singular": "En enhet öppen",
-        "other": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "k": "_gt_value_3",
-              "v": "v"
-            },
-            " enheter öppna"
-          ]
-        }
-      },
-      "t": "p"
-    }
-  },
   "9ecbf9cadd5bbf7f": "Krascher vid start",
   "0bab38399ee6746c": "Kraschloggen är inte tillgänglig",
   "be735b872d5ac200": "Poster om krascher vid start sparas bara i App Store- och TestFlight-versioner.",
@@ -5614,7 +5570,6 @@
   "d506b798402041ab": "Skicka nu",
   "deaff1b0957e5fea": "Kunde inte förbereda flikkontext",
   "9a62f694ba5c35c5": "Öppnar tråden…",
-  "bb24a2960c689a20": "Tråden är inte tillgänglig i den aktuella mobilögonblicksbilden.",
   "1244372d65d2d3df": "Återanslut innan du inkluderar kontext från en annan flik.",
   "41ca8f475c481866": "Subagent till {title}",
   "f3e00e6c416eab38": "Från {origin}",
@@ -6193,7 +6148,6 @@
   "ea4beda46b22b8b0": "Bearbetade token",
   "212d974007cacf3f": "* om det debiterades till fullt API-pris",
   "45340a7dc1f89d51": "{count, plural, one {Över {sessions} session} other {Över {sessions} sessioner}}",
-  "2a57181a9d128463": "{share} av kostnaden · {tokens} token",
   "d8a6a99fbdda0d3e": "{share} av token · {cost}",
   "19a3f4f2ba09e787": "Totalt",
   "fcc03ac164ca00af": "{tokens} per aktiv timme",
@@ -6222,7 +6176,6 @@
   "acdde9c11660b3e7": "{cost} premium",
   "52eb4ae22e3de46b": "Per modell",
   "0f806caee7d50d39": "{share} av token · inga kända priser",
-  "fa8c94215417c702": "inga kända priser · {tokens} token",
   "77798cfa0f392e89": "Utan pris",
   "f30304fd4a9a2e57": "Valfri ACU-data för kontot är inte konfigurerad på servern.",
   "0e4cf8bd998f8dfe": "Den konfigurerade nyckeln för {product} kan inte läsa organisationens förbrukning.",
@@ -6759,5 +6712,65 @@
   "ad208e3e32c85029": "Dölj alla",
   "3328503592789bed": "Zen",
   "856812e7e1fc445e": "Verktygsanrop i chatten",
-  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid."
+  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
+  "be8cbe3b104ce8c6": {
+    "t": "Branch",
+    "i": 1,
+    "d": {
+      "b": {
+        "singular": "En flik öppen",
+        "other": {
+          "t": "C2",
+          "i": 2,
+          "c": [
+            {
+              "i": 3,
+              "k": "_gt_value_3",
+              "v": "v"
+            },
+            " flikar öppna"
+          ]
+        }
+      },
+      "t": "b"
+    }
+  },
+  "bf40ed08f61a3624": {
+    "t": "Branch",
+    "i": 1,
+    "d": {
+      "b": {
+        "singular": "En enhet öppen",
+        "other": {
+          "t": "C2",
+          "i": 2,
+          "c": [
+            {
+              "i": 3,
+              "k": "_gt_value_3",
+              "v": "v"
+            },
+            " enheter öppna"
+          ]
+        }
+      },
+      "t": "b"
+    }
+  },
+  "a315f1af55e1949b": "Kommentarerna kunde inte läsas in.",
+  "0c15d90f20cb2f51": "Läser in överhoppad aktivitet…",
+  "65ae00fc71156f86": "Läs in överhoppad aktivitet",
+  "8b07116d3502d01d": "Miljön är inte tillagd",
+  "01b15b01b63e66c4": "Lägg till den för att öppna tråden.",
+  "8a9fd44539c96376": "{environment} är avstängd",
+  "cc4f72bc59354e2e": "Tråden hittades inte",
+  "ef9ea9003dc0a8db": "Slå på den för att öppna tråden.",
+  "7016fc23e61e3575": "Den kan vara borttagen eller inte finnas på {environment}.",
+  "1acc1aa4f6d58bd2": "Slå på",
+  "64f95b70a04aef95": "Ansluter till {environment}",
+  "d1c609a7014144ce": "Kan inte nå {environment}",
+  "e23ad820b25becae": "Tråden öppnas när anslutningen är klar.",
+  "c8d660336f72b272": "Försöker igen…",
+  "1f72a25fddc7ab59": "{share} av kostnaden · {tokens} token",
+  "dcd7939cdfa2b1d1": "inga kända priser · {tokens} token"
 }

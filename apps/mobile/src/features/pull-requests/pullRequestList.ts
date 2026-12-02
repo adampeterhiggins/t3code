@@ -394,7 +394,7 @@ export function toggledPullRequestLabels(selected: readonly string[], label: str
 export function pullRequestLabelColors(
   labels: readonly { readonly name: string; readonly color: string | null }[],
 ): Readonly<Record<string, string>> {
-  const colors: Record<string, string> = {};
+  const colors: Record<string, string> = Object.create(null);
   for (const label of labels) {
     const key = label.name.toLowerCase();
     const color = pullRequestLabelColor(label.color);
@@ -414,7 +414,7 @@ function pullRequestListPredicate(
 ) {
   const normalize = (value: string) => value.toLowerCase();
   const parsed = parsePullRequestQuery(query);
-  const words = parsed.text.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = parsed.text.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean);
   const filters = { ...controls.filters, ...parsed.filters };
   return (entry: ScopedPullRequestListEntry) => {
     if (controls.state !== "all" && entry.state !== controls.state) return false;
@@ -445,7 +445,9 @@ function pullRequestListPredicate(
     if (filters.excludedLabels?.some((label) => labels.has(normalize(label)))) return false;
     if (words.length && localSearchHosts.has(viewerKey)) {
       const text =
-        `${entry.repository} #${entry.number} ${entry.title} ${entry.author?.login ?? ""} ${entry.headBranch} ${entry.baseBranch} ${entry.labels.map((label) => label.name).join(" ")}`.toLowerCase();
+        `${entry.repository} #${entry.number} ${entry.title} ${entry.author?.login ?? ""} ${entry.headBranch} ${entry.baseBranch} ${entry.labels.map((label) => label.name).join(" ")}`
+          .normalize("NFC")
+          .toLowerCase();
       if (!words.every((word) => text.includes(word))) return false;
     }
     return true;

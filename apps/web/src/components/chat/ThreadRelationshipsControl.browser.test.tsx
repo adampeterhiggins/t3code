@@ -13,7 +13,7 @@ import {
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
 import { expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
+import { commands, page, userEvent } from "vite-plus/test/browser";
 
 vi.mock(import("../ThreadHoverCard"), async (original) => ({
   ...(await original()),
@@ -68,6 +68,7 @@ vi.mock(import("@effect/atom-react"), async (original) => ({
 
 vi.mock(import("../../state/entities"), async (original) => ({
   ...(await original()),
+  useReopenedRemoteTasks: () => new Set(),
   useQuietThreadShell: ((ref: { environmentId: EnvironmentId; threadId: ThreadId } | null) =>
     ref ? (state.remoteShells.get(`${ref.environmentId}/${ref.threadId}`) ?? null) : null) as never,
   useThreadProjection: ((ref: { threadId: ThreadId } | null) => {
@@ -121,6 +122,7 @@ import { isMacPlatform } from "../../lib/utils";
 import { selectThreadRightPanelState, useRightPanelStore } from "../../rightPanelStore";
 import { makeThreadFixture, makeThreadProjectionFixture } from "../../test-fixtures";
 import { ScrollArea } from "../ui/scroll-area";
+import { SharedTooltipProvider } from "../ui/shared-tooltip";
 import { ToastProvider } from "../ui/toast";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 
@@ -754,22 +756,26 @@ it("shares the hover delay between adjacent lineage rows", async () => {
     },
   ];
   await using screen = await render(
-    <ThreadRelationshipsPanel
-      environmentId={environmentId}
-      threadId={threadId}
-      showLineage
-      showSideChats={false}
-    />,
+    <SharedTooltipProvider>
+      <ThreadRelationshipsPanel
+        environmentId={environmentId}
+        threadId={threadId}
+        showLineage
+        showSideChats={false}
+      />
+    </SharedTooltipProvider>,
   );
+  await commands.resetPointer();
   using _timers = fakeTimers();
   const first = screen.getByRole("button", { name: /^First agent/ });
   const second = screen.getByRole("button", { name: /^Second agent/ });
   await userEvent.hover(first);
-  await act(() => vi.advanceTimersByTime(200));
-  expect(first.element()).toHaveAttribute("data-popup-open");
+  await act(() => vi.advanceTimersByTime(600));
+  expect(first.element()).toHaveAttribute("aria-describedby");
   await userEvent.hover(second);
   await act(() => vi.advanceTimersByTime(1));
-  expect(second.element()).toHaveAttribute("data-popup-open");
+  expect(second.element()).toHaveAttribute("aria-describedby");
+  expect(first.element()).not.toHaveAttribute("aria-describedby");
 });
 
 it.each([1, 18])("continues scrolling the panel past a list of %i subagents", async (count) => {
@@ -779,6 +785,7 @@ it.each([1, 18])("continues scrolling the panel past a list of %i subagents", as
   state.relatedShells = Array.from({ length: count }, (_, index) => ({
     id: ThreadId.make(`subagent-${index}`),
     title: `Subagent ${index}`,
+    createdAt: projection.thread.createdAt,
     forkedFrom: null,
     lineage: { parentThreadId: projection.thread.id, relationshipToParent: "subagent" },
     activityRunStatus: "running",

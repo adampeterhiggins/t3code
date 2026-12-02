@@ -5,7 +5,7 @@ import { GrokSettings } from "./settings.ts";
 
 export const grokClient = defineProviderClient({
   driverKind: ProviderDriverKind.make("grok"),
-  label: "Grok",
+  label: "Grok Build ACP",
   modelFamilies: ["Grok "],
   acpRegistryAgentIds: ["grok-build"],
   settingsSchema: GrokSettings,

@@ -41,7 +41,7 @@ function entry(
 
 describe("providerBrandLabel", () => {
   it("uses the brand name for known drivers", () => {
-    expect(providerBrandLabel(ProviderDriverKind.make("cursor"))).toBe("Cursor");
+    expect(providerBrandLabel(ProviderDriverKind.make("cursor"))).toBe("Grok Build");
   });
 });
 

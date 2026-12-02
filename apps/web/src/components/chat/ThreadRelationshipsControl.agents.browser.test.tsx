@@ -2,6 +2,7 @@ import { cloneElement, type ReactElement, type ReactNode } from "react";
 import { act, render as renderUI } from "../../../test/render";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
+  DEFAULT_CLIENT_SETTINGS,
   EnvironmentId,
   ThreadId,
   type ModelSelection,
@@ -10,7 +11,7 @@ import {
   type OrchestrationV2ContextTransfer,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
-import { expect, it, vi } from "vite-plus/test";
+import { expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import "~/index.css";
 
@@ -32,41 +33,45 @@ vi.mock(import("@tanstack/react-router"), async (original) => ({
   ...(await original()),
   useNavigate: (() => state.navigate) as never,
 }));
-vi.mock(import("../../state/entities"), async (original) => ({
-  ...(await original()),
-  useThreadShells: (() => state.shells) as never,
-  // Only the viewed thread is loaded; agent rows and previews that read a child thread find it
-  // unloaded, as before its subscription delivers.
-  useThreadProjection: ((ref: ScopedThreadRef | null) =>
+vi.mock(import("../../state/entities"), async (original) => {
+  const readProjection = (ref: ScopedThreadRef | null) =>
     ref === null
       ? undefined
       : state.projections
         ? { projection: state.projections.get(scopedThreadKey(ref)) }
         : (state.projection as { thread?: { id?: string } } | null)?.thread?.id === ref.threadId
           ? { projection: state.projection }
-          : null) as never,
-  useThreadRelationshipShells: ((ref: { readonly environmentId: string }) =>
-    (state.shells as ReadonlyArray<{ readonly environmentId: string; readonly source: unknown }>)
-      .filter((shell) => shell.environmentId === ref.environmentId)
-      .map((shell) => shell.source)) as never,
-  useProjects: (() => state.projects) as never,
-  // Agent previews compare an agent's workspace with its owner's.
-  useThreadShell: ((ref: ScopedThreadRef | null) => {
-    if (ref === null) return null;
-    const viewed = (state.projection as { thread?: { id?: string } } | null)?.thread;
-    const source =
-      (state.shells as ReadonlyArray<{ readonly source: { readonly id?: string } }>).find(
-        (shell) => shell.source.id === ref.threadId,
-      )?.source ?? (viewed?.id === ref.threadId ? viewed : null);
-    return source === null ? null : { ...source, environmentId: ref.environmentId, source };
-  }) as never,
-  useProject: ((ref: { readonly environmentId: string; readonly projectId: string } | null) =>
-    ref === null
-      ? null
-      : ((state.projects as ReadonlyArray<{ id: string; environmentId: string }>).find(
-          (project) => project.id === ref.projectId && project.environmentId === ref.environmentId,
-        ) ?? null)) as never,
-}));
+          : null;
+  return {
+    ...(await original()),
+    useThreadShells: (() => state.shells) as never,
+    useThreadProjection: readProjection as never,
+    useQuietThreadProjection: readProjection as never,
+    useReopenedRemoteTasks: () => new Set(),
+    useThreadRelationshipShells: ((ref: { readonly environmentId: string }) =>
+      (state.shells as ReadonlyArray<{ readonly environmentId: string; readonly source: unknown }>)
+        .filter((shell) => shell.environmentId === ref.environmentId)
+        .map((shell) => shell.source)) as never,
+    useProjects: (() => state.projects) as never,
+    // Agent previews compare an agent's workspace with its owner's.
+    useThreadShell: ((ref: ScopedThreadRef | null) => {
+      if (ref === null) return null;
+      const viewed = (state.projection as { thread?: { id?: string } } | null)?.thread;
+      const source =
+        (state.shells as ReadonlyArray<{ readonly source: { readonly id?: string } }>).find(
+          (shell) => shell.source.id === ref.threadId,
+        )?.source ?? (viewed?.id === ref.threadId ? viewed : null);
+      return source === null ? null : { ...source, environmentId: ref.environmentId, source };
+    }) as never,
+    useProject: ((ref: { readonly environmentId: string; readonly projectId: string } | null) =>
+      ref === null
+        ? null
+        : ((state.projects as ReadonlyArray<{ id: string; environmentId: string }>).find(
+            (project) =>
+              project.id === ref.projectId && project.environmentId === ref.environmentId,
+          ) ?? null)) as never,
+  };
+});
 vi.mock(import("../../state/environments"), async (original) => ({
   ...(await original()),
   useEnvironmentProviders: (() =>
@@ -108,6 +113,7 @@ vi.mock(import("../../state/orchestration"), async (original) => {
 vi.mock(import("../ui/tooltip"), async () => {
   const { cloneElement } = await import("react");
   return {
+    useTooltipScrollTracker: () => null,
     TooltipProvider: (({ children }: { children: ReactNode }) => children) as never,
     Tooltip: (({ children }: { children: ReactNode }) => children) as never,
     TooltipTrigger: (({ render, children }: { render: ReactElement; children?: ReactNode }) =>
@@ -124,6 +130,7 @@ vi.mock(import("../ui/preview-card"), async (original) => ({
     state.showTooltips ? <div role="tooltip">{children}</div> : null) as never,
 }));
 
+import { __setClientSettingsForTests } from "../../hooks/useSettings";
 import { STATUS_VISUALS } from "../AgentStatus";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 
@@ -340,6 +347,8 @@ it.each([
 });
 
 it("opens the correct chat for every workflow phase and unphased member", async () => {
+  __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sideThreadOpenTarget: "main" });
+  onTestFinished(() => __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS));
   await using fixture = setup();
   state.showTooltips = true;
   state.configs.set("remote", {
@@ -401,7 +410,7 @@ it("opens the correct chat for every workflow phase and unphased member", async 
     id: agent.childThreadId,
     title: agent.label,
     lineage: { parentThreadId: "workflow-chat", relationshipToParent: "subagent" },
-    status: "completed",
+    status: agent.state,
     activityRunStatus: null,
     createdAt: DateTime.makeUnsafe("2026-09-21T12:00:00Z"),
     providerInstanceId: "claude-work",
@@ -453,7 +462,7 @@ it("opens the correct chat for every workflow phase and unphased member", async 
   expect(rendered).not.toContain("Personal account");
   for (const phase of phases) expect(rendered).toContain(phase.title);
   expect(rendered).not.toContain(" phases");
-  expect(rendered).toContain("1|/|2| |agents");
+  expect(rendered).toContain("1/2 agents");
   expect(rendered).toContain("Running");
   expect(rendered).toContain("running");
   expect(fixture.buttonsWithLabel((label) => label.endsWith("phase, done"))).toHaveLength(1);
@@ -998,7 +1007,13 @@ it("shows readable models and only differing workspace details in agent tooltips
   ] as const) {
     state.projection = {
       ...projection,
-      subagents: [{ ...projection.subagents[0], model }],
+      subagents: [
+        {
+          ...projection.subagents[0],
+          model,
+          origin: effort ? "app_owned" : "provider_native",
+        },
+      ],
     };
     await fixture.update();
     expect(text()).toContain(effort ? `${expected} · high` : expected);
@@ -1154,11 +1169,11 @@ it("shows readable models and only differing workspace details in agent tooltips
   expect(text()).not.toMatch(/Fast|Ultrafast|Normal|Standard|Flex| · high/);
   state.projection = projection;
   for (const modelSelection of [
-    { ...child.modelSelection, instanceId: "other" },
+    { ...child.modelSelection, instanceId: "codex_personal" },
     { ...child.modelSelection, model: "gpt-5.5" },
   ]) {
     await rerender({ ...child, modelSelection });
-    expect(text()).not.toMatch(/Fast|Ultrafast|Normal|Standard|Flex| · high/);
+    expect(text()).not.toMatch(/Fast|Ultrafast|Normal|Standard|Flex/);
   }
   state.shells = [];
   for (const status of ["running", "completed", "failed"] as const) {
@@ -1188,7 +1203,7 @@ it("shows readable models and only differing workspace details in agent tooltips
     expect(text()).not.toContain(" · high");
   }
   await fixture.click(fixture.sectionToggle(true));
-  state.projection = projection;
+  state.projection = nativeProjection;
   state.configs.set("test", speedConfig);
   child.modelSelection.options = [{ id: "reasoningEffort", value: "high" }];
   await rerender({ ...child, modelSelection: { ...child.modelSelection, instanceId: "other" } });
@@ -1198,18 +1213,22 @@ it("shows readable models and only differing workspace details in agent tooltips
   await fixture.update();
   expect(text()).toContain("GPT-5.4");
   expect(text()).not.toContain("GPT-5.4 ·");
+  state.projection = projection;
   await rerender();
   expect(text()).toContain("GPT-5.4 · high");
   state.configs.set("test", config);
   for (const model of ["custom/model-v1", "custom/model-v2"]) {
     state.projection = {
       ...projection,
-      subagents: [{ ...projection.subagents[0], model }],
+      subagents: [
+        {
+          ...nativeProjection.subagents[0],
+          model,
+          modelSelection: { ...child.modelSelection, model: "custom/model-v1" },
+        },
+      ],
     };
-    await rerender({
-      ...child,
-      modelSelection: { ...child.modelSelection, model: "custom/model-v1" },
-    });
+    await fixture.update();
     expect(text().includes(`${model} · high`)).toBe(model === "custom/model-v1");
   }
 

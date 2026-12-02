@@ -259,7 +259,7 @@ const registerGrokAskUserQuestionExtensions = ({
   );
 
 /** Explicit policy overrides launch in ask mode so Grok cannot bypass T3 approval checks. */
-export function grokLaunchRuntimeMode(
+function grokLaunchRuntimeMode(
   runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy,
 ): RuntimeMode {
   return runtimePolicy.approvalPolicy === undefined && runtimePolicy.sandboxPolicy === undefined

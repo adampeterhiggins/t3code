@@ -4834,6 +4834,13 @@ it.layer(
           assert.strictEqual(ghost?.availability, "unavailable");
           assert.strictEqual(Object.hasOwn(ghost ?? {}, "setup"), false);
           assert.match(ghost?.unavailableReason ?? "", /ghostDriver/);
+          assert.include(
+            providers.find((provider) => provider.instanceId === "cursor"),
+            {
+              driver: ProviderDriverKind.make("cursor"),
+              displayName: "Grok Build",
+            },
+          );
         }).pipe(Effect.provide(runtimeServices));
       }),
     );
@@ -5098,7 +5105,10 @@ it.layer(
             ]);
             assert.strictEqual(cursorProvider?.enabled, false);
             assert.strictEqual(cursorProvider?.status, "disabled");
-            assert.strictEqual(cursorProvider?.message, "Cursor is disabled in T3 Code settings.");
+            assert.strictEqual(
+              cursorProvider?.message,
+              "Grok Build is disabled in T3 Code settings.",
+            );
             const museProvider = providers.find((provider) => provider.driver === "muse");
             assert.strictEqual(museProvider?.enabled, false);
             assert.strictEqual(museProvider?.status, "disabled");

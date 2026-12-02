@@ -227,6 +227,11 @@ export function terminalProcessLabel(count: number, resolve: MessageResolver = r
     ),
   );
 }
+
+// The compact provider's instance badge hangs 0.1875rem past the icon's right and bottom edges.
+// A clipped line ending in it keeps that much room past its right edge without moving its items.
+const LINE_BADGE_ROOM_CLASS_NAME = "-mr-0.75 pr-0.75";
+
 function SidebarProviderStack(props: {
   thread: SidebarThreadSummary;
   /** An unsent composer pick, which becomes the current provider before the next turn. */
@@ -562,7 +567,6 @@ type SidebarThreadRowProps = {
   onUnsnooze: (threadRef: ScopedThreadRef) => void;
   onUnhide: (threadRef: ScopedThreadRef) => void;
   onUnpin: (threadRef: ScopedThreadRef) => void;
-  onPin: (threadRef: ScopedThreadRef) => void;
   onAcknowledgeWoke: (threadRef: ScopedThreadRef, visitedAt: string) => void;
   onFileDropThreads?: ((threadRef: ScopedThreadRef, files: File[]) => void) | undefined;
   /** Adds a chat tab to this row's group. Absent where the environment has no tabs. */
@@ -623,7 +627,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     onUnsnooze,
     onUnhide,
     onUnpin,
-    onPin,
     readOpensPullRequestsInRightPanel,
     renamingTitle,
     displayThread: thread,
@@ -857,11 +860,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     event.preventDefault();
     event.stopPropagation();
     onUnpin(rowThreadRef);
-  };
-  const handlePinClick = (event: ReactMouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    onPin(rowThreadRef);
   };
   const handleSnoozePreset = (preset: Pick<SnoozePreset, "snoozedUntil">) => {
     onSnooze(rowThreadRef, preset);
@@ -1164,7 +1162,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   // Unpinned rows offer pin beside the other hover actions. Pinned rows keep
   // a trailing marker instead, so the two never show at once.
   const checkoutThread = unifyTabs ? props.thread : thread;
-  const showUnpinnedPinAction = props.pinningSupported && !props.isPinned;
   const pinIndicator = showPin ? (
     props.pinningSupported && canOperateThread && !sortable?.isDragging ? (
       <SharedTooltipTrigger
@@ -1503,7 +1500,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     <div
       className={cn(
         // A kept line holds its height with nothing on it.
-        "mt-0.5 flex min-h-4 min-w-0 items-center gap-1.5 overflow-hidden text-secondary-label text-xs",
+        "mt-0.5 flex min-h-4 min-w-0 items-center gap-1.5 overflow-x-clip text-secondary-label text-xs",
+        // Clipped across only: the line can be shorter than the badge's reach below the icon.
+        LINE_BADGE_ROOM_CLASS_NAME,
         titleLine === "bottom" &&
           !inFolderVariant &&
           (titleWraps ? (titleGrows ? "min-h-5 items-start" : "h-10 items-start") : "h-5"),
@@ -1823,12 +1822,20 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   titleWraps && titleLine === "top" ? "h-10 items-start" : "h-5 items-center",
                 )}
               >
-                {draftIndicator}
-                {renderLine(topTokens)}
-                {agentIndicator}
-                {hostPressureIcon}
-                {/* Status at rest, hover actions once they fit. The pin is the
-            trailing item, outside that swap, so it cannot slide sideways. */}
+                <div
+                  className={cn(
+                    "flex min-w-0 flex-1 overflow-x-clip",
+                    denseTopLine ? "gap-0.75" : "gap-1.5",
+                    titleWraps && titleLine === "top" ? "items-start" : "items-center",
+                    LINE_BADGE_ROOM_CLASS_NAME,
+                  )}
+                >
+                  {draftIndicator}
+                  {renderLine(topTokens)}
+                  {agentIndicator}
+                  {hostPressureIcon}
+                </div>
+                {/* The pin stays outside the status and hover-action swap. */}
                 {sortable?.isDragging ? (
                   <>
                     {dragDestination}
@@ -1871,7 +1878,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                                   : threadTimeLabel(thread, messages)
                           : null}
                       </span>
-                      {showHoverActions || onNewTab || showUnpinnedPinAction ? (
+                      {showHoverActions || onNewTab ? (
                         <span
                           className={cn(
                             // Mouse clicks leave Settle focused; only keyboard focus should hold the controls open.
@@ -1939,7 +1946,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                                   className={cn(
                                     "inline-flex cursor-pointer items-center gap-1 rounded-md bg-transparent px-1.5 text-xs text-muted-foreground hover:text-foreground",
                                     // The pin owns the trailing inset when it is present.
-                                    !showPin && !showUnpinnedPinAction && "-mr-1",
+                                    !showPin && "-mr-1",
                                   )}
                                 />
                               }
@@ -1947,26 +1954,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                             >
                               <RowActionIcon className="size-3.5" />
                               {rowAction.text}
-                            </SharedTooltipTrigger>
-                          ) : null}
-                          {showUnpinnedPinAction ? (
-                            <SharedTooltipTrigger
-                              render={
-                                <button
-                                  type="button"
-                                  aria-label={gt("Pin thread")}
-                                  onClick={handlePinClick}
-                                  onPointerDown={handleActionPointerDown}
-                                  className="inline-flex cursor-pointer items-center rounded-md bg-transparent px-1.5 text-xs text-muted-foreground hover:text-foreground"
-                                />
-                              }
-                              label={
-                                <>
-                                  <T>Pin thread</T>
-                                </>
-                              }
-                            >
-                              <PinIcon className="size-3.5" />
                             </SharedTooltipTrigger>
                           ) : null}
                         </span>
@@ -1982,7 +1969,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 <SidebarDisclosure open={!unifyTabs || props.tabGroupName !== undefined}>
                   <div
                     className={cn(
-                      "mt-1 flex min-w-0 items-center gap-1.5 overflow-hidden",
+                      "mt-1 flex min-w-0 items-center gap-1.5 overflow-x-clip",
+                      LINE_BADGE_ROOM_CLASS_NAME,
                       titleWraps &&
                         titleLine === "middle" &&
                         (titleGrows ? "min-h-5 items-start" : "h-10 items-start"),

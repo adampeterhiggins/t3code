@@ -28,7 +28,7 @@ import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
 import { ExternalLinkIcon } from "lucide-react";
 import { memo, type ReactNode, Suspense, use } from "react";
 import { useRenderedAppearance } from "../../hooks/useTheme";
-import { resolveDiffThemeName } from "../../lib/diffRendering";
+import { useDiffThemeName } from "../../lib/diffRendering";
 import { getSyntaxHighlighterPromise } from "../../lib/syntaxHighlighting";
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
 
@@ -100,11 +100,11 @@ function SyntaxTokens({
   readonly text: string;
   readonly language: "json" | "typescript" | "html";
 }) {
-  const resolvedTheme = useRenderedAppearance();
+  const diffThemeName = useDiffThemeName(useRenderedAppearance());
   const highlighter = use(getSyntaxHighlighterPromise(language));
   const { tokens } = highlighter.codeToTokens(text, {
     lang: language,
-    theme: resolveDiffThemeName(resolvedTheme),
+    theme: diffThemeName,
   });
   return tokens.flatMap((line, lineIndex) => [
     lineIndex > 0 ? "\n" : "",

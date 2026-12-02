@@ -55,7 +55,7 @@ without replaying its transitions.
 ## Custom themes
 
 On web and desktop, choose **Create theme** to adjust a palette, or import a T3 Code or VS Code
-theme. The theme editor's color picker lets you select an area of the app to find the color to
+theme. An imported VS Code theme also colors code with its syntax colors. The theme editor's color picker lets you select an area of the app to find the color to
 change. Export your theme as JSON to share it.
 
 Themes also carry the terminal's 16 ANSI colors. Importing a VS Code theme brings its

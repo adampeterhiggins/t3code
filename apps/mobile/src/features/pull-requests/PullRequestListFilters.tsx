@@ -299,7 +299,8 @@ export function usePullRequestListFilters(props: {
       state: selectedLabels.length ? "off" : "on",
     },
     ...labels.map((label) => {
-      const color = props.labelColors[label.value.toLowerCase()];
+      const key = label.value.toLowerCase();
+      const color = Object.hasOwn(props.labelColors, key) ? props.labelColors[key] : undefined;
       return {
         id: id("label", label.value),
         title: counted(label.value, label.count),

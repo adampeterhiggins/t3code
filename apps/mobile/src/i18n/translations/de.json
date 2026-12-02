@@ -2487,28 +2487,6 @@
   "c2f0e285ba21bf0f": "Schwebende Vorschau schließen",
   "2f38f2e60ed18790": "{count, plural, =1 {Browser ansehen} other {{count} Browser-Tabs ansehen}}",
   "50abaf3c0482c1fb": "In diesem Thread geöffnete Browser-Tabs ansehen und steuern",
-  "a210f8081a5d0e42": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "singular": "Ein Tab geöffnet",
-        "other": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "k": "_gt_value_3",
-              "v": "v"
-            },
-            " Tabs geöffnet"
-          ]
-        }
-      },
-      "t": "p"
-    }
-  },
   "4d1f68ef069c7a0b": "Neuer Tab",
   "9c149c8c50e58e4c": "Umgebungen aktualisieren",
   "d81626aad3a95cb2": "Melde dich bei deinem T3-Konto an, um {product} einzurichten.",
@@ -2720,28 +2698,6 @@
   "2301668017451371": "Verbindung zum Gerät wird hergestellt...",
   "763b01de7b957db6": "{count, plural, =1 {Gerät ansehen} other {{count} Geräte ansehen}}",
   "1fce83f5af71f632": "In diesem Thread geöffnete Geräte ansehen und steuern",
-  "459a156e0efc23f2": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "singular": "Ein Gerät geöffnet",
-        "other": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "k": "_gt_value_3",
-              "v": "v"
-            },
-            " Geräte geöffnet"
-          ]
-        }
-      },
-      "t": "p"
-    }
-  },
   "9ecbf9cadd5bbf7f": "Abstürze beim Start",
   "0bab38399ee6746c": "Absturzprotokoll nicht verfügbar",
   "be735b872d5ac200": "Aufzeichnungen über Abstürze beim Start werden nur in Store- und TestFlight-Builds gespeichert.",
@@ -5614,7 +5570,6 @@
   "d506b798402041ab": "Jetzt senden",
   "deaff1b0957e5fea": "Tab-Kontext konnte nicht vorbereitet werden",
   "9a62f694ba5c35c5": "Thread wird geöffnet…",
-  "bb24a2960c689a20": "Dieser Thread ist im aktuellen mobilen Snapshot nicht verfügbar.",
   "1244372d65d2d3df": "Verbinde dich neu, bevor du Kontext aus einem anderen Tab einbeziehst.",
   "41ca8f475c481866": "Subagent von {title}",
   "f3e00e6c416eab38": "Von {origin}",
@@ -6193,7 +6148,6 @@
   "ea4beda46b22b8b0": "Verarbeitete Tokens",
   "212d974007cacf3f": "* bei Abrechnung zum vollen API-Preis",
   "45340a7dc1f89d51": "{count, plural, one {Über {sessions} Sitzung} other {Über {sessions} Sitzungen}}",
-  "2a57181a9d128463": "{share} der Kosten · {tokens} Tokens",
   "d8a6a99fbdda0d3e": "{share} der Tokens · {cost}",
   "19a3f4f2ba09e787": "Summen",
   "fcc03ac164ca00af": "{tokens} pro aktiver Stunde",
@@ -6222,7 +6176,6 @@
   "acdde9c11660b3e7": "{cost} Aufpreis",
   "52eb4ae22e3de46b": "Nach Modell",
   "0f806caee7d50d39": "{share} der Tokens · keine bekannten Preise",
-  "fa8c94215417c702": "keine bekannten Preise · {tokens} Tokens",
   "77798cfa0f392e89": "Ohne Preis",
   "f30304fd4a9a2e57": "Optionale ACU-Kontodaten sind auf dem Server nicht konfiguriert.",
   "0e4cf8bd998f8dfe": "Der konfigurierte {product}-Schlüssel kann den Verbrauch der Organisation nicht lesen.",
@@ -6759,5 +6712,65 @@
   "ad208e3e32c85029": "Alle ausblenden",
   "3328503592789bed": "Zen",
   "856812e7e1fc445e": "Tool-Aufrufe im Chat",
-  "8d545d54c0a9e950": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt."
+  "8d545d54c0a9e950": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt.",
+  "be8cbe3b104ce8c6": {
+    "t": "Branch",
+    "i": 1,
+    "d": {
+      "b": {
+        "singular": "Ein Tab geöffnet",
+        "other": {
+          "t": "C2",
+          "i": 2,
+          "c": [
+            {
+              "i": 3,
+              "k": "_gt_value_3",
+              "v": "v"
+            },
+            " Tabs geöffnet"
+          ]
+        }
+      },
+      "t": "b"
+    }
+  },
+  "bf40ed08f61a3624": {
+    "t": "Branch",
+    "i": 1,
+    "d": {
+      "b": {
+        "singular": "Ein Gerät geöffnet",
+        "other": {
+          "t": "C2",
+          "i": 2,
+          "c": [
+            {
+              "i": 3,
+              "k": "_gt_value_3",
+              "v": "v"
+            },
+            " Geräte geöffnet"
+          ]
+        }
+      },
+      "t": "b"
+    }
+  },
+  "a315f1af55e1949b": "Kommentare konnten nicht geladen werden.",
+  "0c15d90f20cb2f51": "Übersprungene Aktivität wird geladen…",
+  "65ae00fc71156f86": "Übersprungene Aktivität laden",
+  "8b07116d3502d01d": "Umgebung nicht hinzugefügt",
+  "01b15b01b63e66c4": "Füge sie hinzu, um diesen Thread zu öffnen.",
+  "8a9fd44539c96376": "{environment} ist ausgeschaltet",
+  "cc4f72bc59354e2e": "Thread nicht gefunden",
+  "ef9ea9003dc0a8db": "Schalte sie ein, um diesen Thread zu öffnen.",
+  "7016fc23e61e3575": "Er wurde vielleicht gelöscht oder ist nicht auf {environment}.",
+  "1acc1aa4f6d58bd2": "Einschalten",
+  "64f95b70a04aef95": "Verbindung zu {environment} wird hergestellt",
+  "d1c609a7014144ce": "{environment} nicht erreichbar",
+  "e23ad820b25becae": "Der Thread wird geöffnet, sobald die Verbindung steht.",
+  "c8d660336f72b272": "Erneuter Versuch…",
+  "1f72a25fddc7ab59": "{share} der Kosten · {tokens} {n, plural, one {Token} other {Tokens}}",
+  "dcd7939cdfa2b1d1": "keine bekannten Preise · {tokens} {n, plural, one {Token} other {Tokens}}"
 }
