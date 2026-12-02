@@ -3,9 +3,9 @@ import "~/index.css";
 import { RegistryContext } from "@effect/atom-react";
 import { EnvironmentId } from "@t3tools/contracts";
 import { AtomRegistry } from "effect/reactivity";
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import { render } from "../../../test/render";
 
 vi.mock(import("~/state/toolPaths"), async () => {
   const { Atom } = await import("effect/reactivity");
@@ -18,52 +18,42 @@ import { WorkLogRow } from "./WorkLog";
 
 const environmentId = EnvironmentId.make("environment");
 
-let root: Root;
-let host: HTMLDivElement;
-let registry: AtomRegistry.AtomRegistry;
-
-beforeEach(() => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  registry = AtomRegistry.make();
-  host = document.body.appendChild(document.createElement("div"));
-  root = createRoot(host);
-});
-
-afterEach(async () => {
-  await act(async () => root.unmount());
-  host.remove();
-  registry.dispose();
-  vi.unstubAllGlobals();
-});
-
 async function renderRow(text: string, relativePath: string, width: number) {
+  const registry = AtomRegistry.make();
+  const host = document.createElement("div");
   host.style.width = `${width}px`;
-  await act(async () => {
-    root.render(
-      <RegistryContext.Provider value={registry}>
-        <WorkLogRow
-          label={
-            <ToolPathText
-              text={text}
-              targets={[`/repo/${relativePath}`]}
-              environmentId={environmentId}
-              workspaceRoot="/repo"
-              singleLine
-            />
-          }
-        />
-      </RegistryContext.Provider>,
-    );
-  });
+  const screen = await render(
+    <RegistryContext.Provider value={registry}>
+      <WorkLogRow
+        label={
+          <ToolPathText
+            text={text}
+            targets={[`/repo/${relativePath}`]}
+            environmentId={environmentId}
+            workspaceRoot="/repo"
+            singleLine
+          />
+        }
+      />
+    </RegistryContext.Provider>,
+    { container: host, router: false },
+  );
+  return {
+    host,
+    [Symbol.asyncDispose]: async () => {
+      await screen[Symbol.asyncDispose]();
+      registry.dispose();
+    },
+  };
 }
 
-function verbSpan(text: string) {
+function verbSpan(host: HTMLElement, text: string) {
   const span = [...host.querySelectorAll("span")].find((element) => element.textContent === text);
   expect(span, text).toBeInstanceOf(HTMLElement);
   return span!;
 }
 
-function pathButton(filename: string) {
+function pathButton(host: HTMLElement, filename: string) {
   const button = [...host.querySelectorAll("button")].find((element) =>
     element.textContent?.endsWith(`/${filename}`),
   );
@@ -84,24 +74,26 @@ function sliceWidth(element: HTMLElement, start: number, end: number) {
 describe("single-line tool paths", () => {
   it("keeps a space between the verb and the file, and before a trailing count", async () => {
     const relativePath = "src/index.css";
-    await renderRow(`Read repo/${relativePath} +1 more`, relativePath, 640);
+    await using row = await renderRow(`Read repo/${relativePath} +1 more`, relativePath, 640);
+    const { host } = row;
 
-    const verb = verbSpan("Read ");
-    const suffix = verbSpan(" +1 more");
+    const verb = verbSpan(host, "Read ");
+    const suffix = verbSpan(host, " +1 more");
     expect(sliceWidth(verb, 4, 5)).toBeGreaterThan(2);
     expect(sliceWidth(suffix, 0, 1)).toBeGreaterThan(2);
-    expect(pathButton("index.css").textContent).toBe(`repo/${relativePath}`);
+    expect(pathButton(host, "index.css").textContent).toBe(`repo/${relativePath}`);
   });
 
   it("keeps a long directory on one line and leaves the file name in view", async () => {
     const relativePath = "apps/web/src/components/chat/MessagesTimeline.tsx";
-    await renderRow(`Read repo/${relativePath}`, relativePath, 280);
+    await using rendered = await renderRow(`Read repo/${relativePath}`, relativePath, 280);
+    const { host } = rendered;
 
     const row = host.firstElementChild;
     expect(row).toBeInstanceOf(HTMLElement);
     expect(row!.getBoundingClientRect().height).toBeLessThan(40);
 
-    const button = pathButton("MessagesTimeline.tsx");
+    const button = pathButton(host, "MessagesTimeline.tsx");
     const filename = [...button.querySelectorAll("span")].find(
       (element) => element.textContent === "/MessagesTimeline.tsx",
     );
@@ -117,6 +109,6 @@ describe("single-line tool paths", () => {
     );
     expect(directory).toBeInstanceOf(HTMLElement);
     expect(directory!.scrollWidth).toBeGreaterThan(directory!.clientWidth);
-    expect(sliceWidth(verbSpan("Read "), 4, 5)).toBeGreaterThan(2);
+    expect(sliceWidth(verbSpan(host, "Read "), 4, 5)).toBeGreaterThan(2);
   });
 });

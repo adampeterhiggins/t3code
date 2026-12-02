@@ -91,7 +91,8 @@ it("an unsaved citation comment survives leaving the thread and coming back", as
     `See ${serializeAssistantCitation(withAssistantCitationComment(citation, "check this"))} `,
   );
   await userEvent.click(page.getByRole("button", { name: "Edit citation comment" }));
-  await expect.element(comment).toHaveValue("check this");
+  // The fork's comment box is a rich-text editor, not a textarea.
+  await expect.element(comment).toHaveTextContent("check this");
 });
 
 it("an unsaved citation comment survives going back to a new-thread draft", async () => {
@@ -143,5 +144,6 @@ it("an unsaved citation comment survives going back to a new-thread draft", asyn
     `See ${serializeAssistantCitation(withAssistantCitationComment(citation, "check this"))} `,
   );
   await userEvent.click(page.getByRole("button", { name: "Edit citation comment" }));
-  await expect.element(comment).toHaveValue("check this");
+  // The fork's comment box is a rich-text editor, not a textarea.
+  await expect.element(comment).toHaveTextContent("check this");
 });
