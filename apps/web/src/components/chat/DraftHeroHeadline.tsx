@@ -1,10 +1,11 @@
 import type { DraftId } from "~/composerDraftStore";
+import { useAutoProjectDraftStore } from "~/autoProjectDraftStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { resolveEnvironmentMachineKind, type ScopedProjectRef } from "@t3tools/contracts";
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { T, useGT, Var } from "gt-react";
-import { ChevronDownIcon, FolderIcon, FolderPlusIcon } from "lucide-react";
+import { ChevronDownIcon, FolderIcon, FolderPlusIcon, FolderSearchIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { useRef, useState } from "react";
 
@@ -50,6 +51,7 @@ import { TriageDraftHero } from "./TriageDraftHero";
 
 const ADD_PROJECT_VALUE = "add-project";
 const NO_PROJECT_VALUE = "no-project";
+const AUTO_PROJECT_VALUE = "auto-project";
 
 interface PickerItem {
   readonly value: string;
@@ -140,10 +142,15 @@ export function DraftHeroHeadline({
   const isScratchDraft =
     activeProject !== null &&
     isScratchProject(activeProject, scratchWorkspaceRootFor(activeProject.environmentId));
+  const setAutoProject = useAutoProjectDraftStore((store) => store.setAuto);
+  const isAutoDraft = useAutoProjectDraftStore(
+    (store) => isScratchDraft && draftId !== null && store.draftIds.has(draftId),
+  );
 
   // Pinning from a row keeps rows in place while the picker is open.
   const pickerItems: readonly PickerItem[] = useOrderWhileOpen(
     [
+      ...(scratchWorkspaceRoot !== null ? [{ value: AUTO_PROJECT_VALUE, label: gt`Auto` }] : []),
       ...(compact && scratchWorkspaceRoot !== null
         ? [{ value: NO_PROJECT_VALUE, label: gt`No project` }]
         : []),
@@ -162,7 +169,8 @@ export function DraftHeroHeadline({
             item.value !== ADD_PROJECT_VALUE &&
             pickerFilter.contains(item, pickerSearch, (candidate) => candidate.label),
         );
-  const selectedPickerItem = pickerItems.find((item) => item.value === activeProjectKey) ?? null;
+  const selectedPickerValue = isAutoDraft ? AUTO_PROJECT_VALUE : activeProjectKey;
+  const selectedPickerItem = pickerItems.find((item) => item.value === selectedPickerValue) ?? null;
 
   // The picker can change the draft's target while the no-project home is
   // still being opened; a stale continuation must not retarget it again. Picking
@@ -175,17 +183,22 @@ export function DraftHeroHeadline({
       ? `${session.environmentId}:${session.projectId}:${session.logicalProjectKey}`
       : null;
   };
-  const selectProject = (project: (typeof projects)[number]) => {
+  /** Resolves to the draft that now targets `project`: this one when it moved, else the project's. */
+  const selectProject = async (project: (typeof projects)[number]): Promise<DraftId | null> => {
     if (!draftId) {
-      return;
+      return null;
     }
     pendingScratchRef.current = null;
-    if (!moveDraftToProject(draftId, project)) {
-      void openProjectDraft(scopeProjectRef(project.environmentId, project.id));
-    }
+    if (moveDraftToProject(draftId, project)) return draftId;
+    const opened = await openProjectDraft(scopeProjectRef(project.environmentId, project.id));
+    return opened?.draftId ?? null;
   };
-  const startScratch = async (): Promise<boolean> => {
-    if (scratchTargetEnvironmentId === null || isScratchDraft) {
+  const startScratch = async (auto: boolean): Promise<boolean> => {
+    if (scratchTargetEnvironmentId === null) {
+      return false;
+    }
+    if (isScratchDraft) {
+      if (draftId) setAutoProject(draftId, auto);
       return false;
     }
     const request = Symbol("scratch");
@@ -196,7 +209,9 @@ export function DraftHeroHeadline({
       return false;
     }
     pendingScratchRef.current = null;
-    selectProject(project);
+    const scratchDraftId = await selectProject(project);
+    // The no-project home keeps one draft, so an earlier Auto choice is overwritten either way.
+    if (scratchDraftId) setAutoProject(scratchDraftId, auto);
     return true;
   };
 
@@ -219,8 +234,8 @@ export function DraftHeroHeadline({
       onValueChange={(item) => {
         if (!item) return;
         setPickerOpen(false);
-        if (item.value === NO_PROJECT_VALUE) {
-          void startScratch();
+        if (item.value === AUTO_PROJECT_VALUE || item.value === NO_PROJECT_VALUE) {
+          void startScratch(item.value === AUTO_PROJECT_VALUE);
           return;
         }
         if (item.value === ADD_PROJECT_VALUE) {
@@ -231,7 +246,8 @@ export function DraftHeroHeadline({
         if (!entry || item.value === activeProjectKey) {
           return;
         }
-        selectProject(entry.targetProject);
+        if (draftId) setAutoProject(draftId, false);
+        void selectProject(entry.targetProject);
       }}
     >
       <Tooltip>
@@ -247,7 +263,9 @@ export function DraftHeroHeadline({
           }
         >
           {compact ? (
-            activeProjectGroup && !isScratchDraft ? (
+            isAutoDraft ? (
+              <FolderSearchIcon className="size-4" />
+            ) : activeProjectGroup && !isScratchDraft ? (
               <ProjectFavicon
                 project={activeProjectGroup}
                 fallbackIcon={FolderIcon}
@@ -258,12 +276,22 @@ export function DraftHeroHeadline({
             )
           ) : null}
           <DraftProjectName
-            value={isScratchDraft ? gt`No project` : (activeProjectTitle ?? gt`Choose a project`)}
+            value={
+              isAutoDraft
+                ? gt`Auto`
+                : isScratchDraft
+                  ? gt`No project`
+                  : (activeProjectTitle ?? gt`Choose a project`)
+            }
             singleLine
           />
           {compact ? <ChevronDownIcon className="size-3" /> : null}
         </TooltipTrigger>
-        {activeProjectTitle && !isScratchDraft ? (
+        {isAutoDraft ? (
+          <TooltipPopup side="top">
+            <T>The agent reads your message and moves the thread to the project it belongs to</T>
+          </TooltipPopup>
+        ) : activeProjectTitle && !isScratchDraft ? (
           <TooltipPopup side="top">{activeProjectTitle}</TooltipPopup>
         ) : null}
       </Tooltip>
@@ -298,6 +326,8 @@ export function DraftHeroHeadline({
               <ComboboxItem key={item.value} hideIndicator value={item}>
                 {item.value === ADD_PROJECT_VALUE ? (
                   <FolderPlusIcon className="size-4 shrink-0" />
+                ) : item.value === AUTO_PROJECT_VALUE ? (
+                  <FolderSearchIcon className="size-4 shrink-0" />
                 ) : entry ? (
                   <ProjectFavicon
                     project={entry.group}
@@ -352,7 +382,7 @@ export function DraftHeroHeadline({
               tone="muted"
               className="pointer-events-auto"
               onClick={() =>
-                void startScratch().then((started) => {
+                void startScratch(false).then((started) => {
                   if (started) {
                     document.querySelector<HTMLElement>("[data-draft-project-trigger]")?.focus();
                   }

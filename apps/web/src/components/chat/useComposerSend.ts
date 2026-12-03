@@ -1,4 +1,5 @@
 import { type LatestProposedPlanState } from "../../session-logic";
+import { useAutoProjectDraftStore, withAutoProjectInstructions } from "~/autoProjectDraftStore";
 import {
   parseStandaloneComposerSlashCommand,
   type ComposerSubmissionIntent,
@@ -1453,8 +1454,16 @@ export function useComposerSend(input: ComposerSendInput) {
       reviewComments: composerReviewCommentsSnapshot,
       threadContexts: composerThreadContextsSnapshot,
       environmentContexts: composerEnvironmentContextsSnapshot,
-      messageText: messageTextForSend,
+      messageText: snapshotMessageText,
     } = sendSnapshot;
+    const messageTextForSend =
+      isLocalDraftThread &&
+      activeProjectIsScratch &&
+      draftId !== null &&
+      snapshotMessageText.length > 0 &&
+      useAutoProjectDraftStore.getState().draftIds.has(draftId)
+        ? withAutoProjectInstructions(snapshotMessageText)
+        : snapshotMessageText;
     // Until Git status loads the folder counts as a repository, which would refuse a plain
     // folder's worktree send for want of a base branch, so ask once before deciding.
     let projectIsGitRepo = knownIsGitRepo ?? true;
