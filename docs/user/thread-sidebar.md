@@ -347,6 +347,8 @@ settle every thread in that section between it and the one you release on.
 The **Un-settle** and **Wake** buttons work the same way in their sections.
 Press `Escape` while dragging to cancel.
 
+![Dragging down from one thread's Settle button selects the threads below it; releasing settles all of them and the Settled count goes up](./images/drag-to-settle.webp)
+
 By default, environments settle inactive threads after seven days and settle
 threads whose pull request merged. A closed pull request can also settle an idle
 thread. An empty thread's inactivity counts from when it was created.
@@ -357,6 +359,8 @@ but an old closed or merged pull request does not settle work you
 resumed after it closed. Your own messages count as resuming, and so does a
 message an agent sends with `t3_thread_send` or `t3 thread send`. A turn that finished
 background work or a pull request watch starts on its own does not.
+
+### Snooze options
 
 Customize presets in **Settings → Threads → Snooze options** (durations like `3 hours` or times like `9:00 PM tomorrow`), or pick **Snooze → Custom…** for an exact date/time or duration. **Snooze → Indefinitely** keeps a thread snoozed until you wake it (it still wakes early on approvals, questions, errors, or new messages). Choose **Wake thread** to bring a thread back early.
 
@@ -608,6 +612,8 @@ thread you are in stays in view. Hold ⌘ (Ctrl on Windows and Linux) while you
 click, or middle-click, to open it in the main view instead. With the keyboard,
 Enter and ⌘/Ctrl + Enter do the same. Right-click for **Open in side panel** and
 **Open in main view**.
+
+![The right panel, highlighted, open beside a thread. Its + button opens a new tab: Browser, Terminal, Files, Diff, Pull request, Linked items, Device, or Side chat](./images/right-panel.webp)
 
 To make the main view the place a plain click opens them, set **Settings → Chat →
 Open subagents and side chats in** to **Main view**. The modifier then opens

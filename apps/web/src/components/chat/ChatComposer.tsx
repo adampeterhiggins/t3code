@@ -342,16 +342,15 @@ import { useNavigate } from "@tanstack/react-router";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
 import { assistantCitationNavigation } from "../../lib/assistantCitationNavigation";
 import { Button } from "../ui/button";
+import { closeOpenPopups } from "../ui/open-popups";
 import { Spinner } from "../ui/spinner";
 import { useManagedPolicy } from "../../state/managedPolicy";
 
 import { proposedPlanTitle } from "@t3tools/shared/proposedPlanText";
 import { hasProviderSetup } from "./ProviderStatusBanner";
 import { type AppModelOption, getAppModelOptionsForInstance } from "../../modelSelection";
-import { type UnifiedSettings } from "@t3tools/contracts/settings";
-
-import { type ComposerPromptHistoryPosition } from "./composerPromptHistory";
-
+import type { UnifiedSettings } from "@t3tools/contracts/settings";
+import type { ComposerPromptHistory, ComposerPromptHistoryPosition } from "./composerPromptHistory";
 import { usePendingUserInputDraft } from "./usePendingThreadRequests";
 import {
   composerRunsDraftLocally,
@@ -517,7 +516,7 @@ export interface ChatComposerProps {
   isLocalDraftThread: boolean;
   activeThreadRuns: ReadonlyArray<OrchestrationV2Run>;
   promptHistoryEntries: ReadonlyArray<TimelineEntry>;
-
+  readPromptHistory: () => ComposerPromptHistory;
   forceExpandedOnMobile: boolean;
   projectSelectionRequired: boolean;
   /** Present on the new-thread splash: opens the "start from PR, branch, or issue" picker. */
@@ -708,7 +707,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     isLocalDraftThread: _isLocalDraftThread,
     activeThreadRuns,
     promptHistoryEntries,
-
+    readPromptHistory,
     forceExpandedOnMobile,
     projectSelectionRequired,
     onStartFrom,
@@ -1356,6 +1355,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     targetKey: string;
     position: ComposerPromptHistoryPosition;
   } | null>(null);
+  const pendingPromptHistoryRef = useRef<{ targetKey: string } | null>(null);
   const [composerHighlightedSearchKey, setComposerHighlightedSearchKey] = useState<string | null>(
     null,
   );
@@ -2077,6 +2077,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
     onTypingGuardDraftChange();
     const previousPrompt = promptRef.current;
+    if (textChanged) pendingPromptHistoryRef.current = null;
     promptRef.current = nextPrompt;
     setPrompt(nextPrompt);
     if (promptHistoryPositionRef.current?.position.recalled !== nextPrompt) {
@@ -3189,6 +3190,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       ? promptSuggestion
       : null;
 
+  const canRecallPromptHistory = useStableCallback(
+    (targetKey: string, edge: "start" | "end") =>
+      composerDraftTargetKey === targetKey &&
+      pendingUserInputs.length === 0 &&
+      composerImagesRef.current.length === 0 &&
+      composerFilesRef.current.length === 0 &&
+      composerTerminalContextsRef.current.length === 0 &&
+      composerPreviewAnnotations.length === 0 &&
+      composerReviewComments.length === 0 &&
+      composerEditorRef.current?.isCaretOnVisualEdge(edge) === true,
+  );
+
   const onComposerCommandKey = (key: string, event: KeyboardEvent, isTaskItem?: boolean) => {
     if (key === "Escape" && composerSendHeld && !event.isComposing) {
       cancelHeldSend();
@@ -3208,16 +3221,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       isSoftwareKeyboardOpen,
       planModeUiEnabled,
       isLiteralPendingAnswer,
-      pendingUserInputs,
-      promptHistoryEntries,
+      readPromptHistory,
+      canRecallPromptHistory,
+      pendingPromptHistoryRef,
       promptHistoryPositionRef,
       composerDraftTarget,
       promptRef,
-      composerImagesRef,
-      composerFilesRef,
-      composerTerminalContextsRef,
-      composerPreviewAnnotations,
-      composerReviewComments,
       composerEditorRef,
       composerMenuItemsRef,
       activeComposerMenuItemRef,
@@ -3636,6 +3645,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     textTarget?: ComposerTextTarget,
   ) => {
     const bridge = window.desktopBridge;
+    let insertedAny = false;
     for (const folder of folders) {
       const path =
         folder.path === null || typeof target === "string"
@@ -3665,8 +3675,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         });
         break;
       }
+      insertedAny = true;
     }
-    if (!textTarget) focusComposer();
+    // An insert focuses the editor next frame; focusing now would write the old prompt back.
+    if (!textTarget && !insertedAny) focusComposer();
   };
 
   const resolveFolderTarget = () =>
@@ -4313,6 +4325,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             !element.closest("[inert]") && element.checkVisibility({ visibilityProperty: true }),
         );
         if (!trigger) return;
+        if (trigger.getAttribute("aria-expanded") !== "true") closeOpenPopups();
         trigger.focus({ preventScroll: true });
         if (command === "composer.mode") markOpenToPermissions(trigger);
         if (command === "composer.effort") markOpenToEffort(trigger);
@@ -4624,6 +4637,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           event.target instanceof Element &&
           event.target.closest('[data-testid="composer-editor"]')
         ) {
+          pendingPromptHistoryRef.current = null;
           onTypingGuardBlur();
         }
         scheduleComposerCollapseCheck();
@@ -5049,6 +5063,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       activePendingIsResponding ||
                       speechInput.freezesEditor
                     }
+                    workspaceUnavailable={isChoiceOnlyPendingQuestion}
                   />
                 </ComposerContextActionsContext>
                 {showMobilePendingAnswerActions ? (

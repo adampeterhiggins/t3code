@@ -197,6 +197,7 @@ import {
 } from "@t3tools/client-runtime/workspace-basename-lookup";
 import {
   resolvePullRequestPreviewTarget,
+  startDeferredChangeRequestLinkOpen,
   useOpenChangeRequestLink,
 } from "~/lib/openPullRequestLink";
 import {
@@ -877,6 +878,8 @@ function useChatMarkdownState(
     );
   };
   const openChangeRequestLink = useOpenChangeRequestLink(threadRef, pullRequestPanelRef);
+  const startDeferredLinkOpen = () =>
+    startDeferredChangeRequestLinkOpen(pullRequestPanelRef ?? threadRef);
   const openIssueLink = useOpenIssueLink(threadRef, pullRequestPanelRef);
   const openDeferredMarkdownLink = useOpenLink(threadRef);
   const openInSystemBrowser = useOpenInSystemBrowser(environmentId);
@@ -1229,6 +1232,7 @@ function useChatMarkdownState(
     onUseArtifactTemplate,
     onRunShellCommand,
     openChangeRequestLink,
+    startDeferredLinkOpen,
     openIssueLink,
     openDeferredMarkdownLink,
     openExternalLink,
@@ -1585,6 +1589,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       threadRef,
       openMarkdownMedia,
       openChangeRequestLink,
+      startDeferredLinkOpen,
       openIssueLink,
       openDeferredMarkdownLink,
       linkTargetPreference,
@@ -1902,6 +1907,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
                 <IssueLinkPreviewFallback originalUrl={href} target={issuePreviewTarget} />
               )
             }
+            startOpen={startDeferredLinkOpen}
             onOpenPullRequest={(targetUrl) =>
               openChangeRequestLink(
                 {

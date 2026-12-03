@@ -62,6 +62,7 @@ export const removeLinkedWorktree = Effect.fn("WorktreeRemoval.removeLinkedWorkt
   readonly cwd: string;
   readonly worktreePath: string;
   readonly force: boolean;
+  readonly beforeRemove?: (worktreePath: string) => Effect.Effect<void>;
   readonly execute: GitVcsDriver.GitVcsDriver["Service"]["execute"];
   readonly run: (args: ReadonlyArray<string>, cwd: string) => Effect.Effect<A, E, R>;
 }) {
@@ -165,10 +166,19 @@ export const removeLinkedWorktree = Effect.fn("WorktreeRemoval.removeLinkedWorkt
       Effect.mapError(() => notAWorktree),
     )).replace(/\n$/, ""),
   );
+  // `safe.bareRepository=explicit` refuses to discover a bare repository from its own folder,
+  // so the common directory comes from the worktree, and `cwd` only has to be or discover it.
   const commonDir = path.resolve(
-    input.cwd,
-    (yield* gitOutput(input.cwd, ["rev-parse", "--git-common-dir"])).replace(/\n$/, ""),
+    worktreePath,
+    (yield* gitOutput(worktreePath, ["rev-parse", "--git-common-dir"])).replace(/\n$/, ""),
   );
+  if (!(yield* samePath(input.cwd, commonDir))) {
+    const cwdCommonDir = path.resolve(
+      input.cwd,
+      (yield* gitOutput(input.cwd, ["rev-parse", "--git-common-dir"])).replace(/\n$/, ""),
+    );
+    if (!(yield* samePath(cwdCommonDir, commonDir))) return yield* notAWorktree;
+  }
   const pointsBack = yield* fileSystem.readFileString(path.join(adminDir, "gitdir")).pipe(
     // Folders, not `.git` files: a hard-linked copy of the checkout shares its `.git` file.
     Effect.flatMap((gitdir) => {
@@ -204,6 +214,7 @@ export const removeLinkedWorktree = Effect.fn("WorktreeRemoval.removeLinkedWorkt
         : `cannot remove a locked working tree, lock reason: ${reason}\nuse 'remove -f -f' to override or unlock first`,
     );
   }
+  if (input.beforeRemove) yield* input.beforeRemove(worktreePath);
   if (!input.force) {
     // Bound like Git's own check, so `core.worktree` can't point it elsewhere.
     const boundEnv = { GIT_DIR: gitFile, GIT_WORK_TREE: worktreePath };

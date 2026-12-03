@@ -372,6 +372,7 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
                   }
                   onHighlight={highlightFromPointer}
                   descriptionDismissed={props.activeItemId === item.id && descriptionDismissed}
+                  onDescriptionDismissedChange={setDescriptionDismissed}
                   onSelect={props.onSelect}
                 />
               ))}
@@ -586,6 +587,7 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
   /** `null` outside multi-select, where rows show no checkbox. */
   isChecked: boolean | null;
   descriptionDismissed: boolean;
+  onDescriptionDismissedChange: (dismissed: boolean) => void;
   onHighlight: (itemId: string | null) => void;
   onSelect: (item: ComposerCommandItem, options: { toggle: boolean }) => void;
 }) {
@@ -616,6 +618,12 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
       active={props.isActive}
       onMouseMove={() => {
         if (!props.isActive) props.onHighlight(props.item.id);
+      }}
+      onMouseEnter={() => {
+        if (props.isActive) props.onDescriptionDismissedChange(false);
+      }}
+      onMouseLeave={() => {
+        if (props.isActive) props.onDescriptionDismissedChange(true);
       }}
       onMouseDown={(event) => {
         event.preventDefault();

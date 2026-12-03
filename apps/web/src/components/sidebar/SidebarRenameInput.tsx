@@ -2,6 +2,7 @@ import { type ScopedThreadRef } from "@t3tools/contracts";
 
 import { useGT } from "gt-react";
 import { useRef } from "react";
+import { cn } from "~/lib/utils";
 
 /** Inline title editor, mounted only while a row is being renamed. */
 export function SidebarRenameInput(props: {
@@ -11,6 +12,7 @@ export function SidebarRenameInput(props: {
   onChange: (title: string) => void;
   onCommit: (threadRef: ScopedThreadRef, title: string, originalTitle: string) => void;
   onCancel: () => void;
+  className?: string | undefined;
 }) {
   // Enter and Escape unmount the field, which blurs it; the blur must not commit a second time.
   const finishedRef = useRef(false);
@@ -41,7 +43,10 @@ export function SidebarRenameInput(props: {
       }}
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
-      className="min-w-0 flex-1 rounded-sm border border-input bg-card px-1 text-sm font-medium text-card-foreground outline-none focus:border-foreground"
+      className={cn(
+        "min-w-0 flex-1 rounded-sm bg-card px-1 text-sm font-medium text-card-foreground outline-none ring-1 ring-inset ring-input focus:ring-foreground",
+        props.className,
+      )}
     />
   );
 }

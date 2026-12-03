@@ -1010,6 +1010,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         onChange={onRenameTitleChange}
         onCommit={onCommitRename}
         onCancel={onCancelRename}
+        className={variant === "card" ? undefined : "-mx-1"}
       />
     ) : (
       <span

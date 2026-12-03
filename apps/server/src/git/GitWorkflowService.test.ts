@@ -59,6 +59,30 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("GitWorkflowServi
     ),
   );
 
+  it.effect("removes a worktree of a project the registry cannot resolve, such as a bare one", () =>
+    Effect.gen(function* () {
+      const workflow = yield* GitWorkflowService.GitWorkflowService;
+      yield* workflow.removeWorktree({ cwd: "/repo.git", path: "/wt/feature", force: true });
+    }).pipe(
+      Effect.provide(
+        GitWorkflowService.layer.pipe(
+          Layer.provide(
+            Layer.mock(VcsDriverRegistry.VcsDriverRegistry)({
+              resolve: () => Effect.die("a bare repository has no work tree to resolve"),
+            }),
+          ),
+          Layer.provide(Layer.mock(GitManager.GitManager)({})),
+          Layer.provide(
+            Layer.mock(GitVcsDriver.GitVcsDriver)({
+              removeWorktree: () => Effect.void,
+            }),
+          ),
+          Layer.provide(ConductorWorkspace.layerNoop),
+        ),
+      ),
+    ),
+  );
+
   it.effect("reads no HEAD path from a removed worktree without spawning Git", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
@@ -97,10 +121,14 @@ it.effect("runs the Conductor archive hook before removing the git worktree", ()
               }),
               Layer.mock(GitManager.GitManager)({}),
               Layer.mock(GitVcsDriver.GitVcsDriver)({
-                removeWorktree: () =>
-                  Effect.sync(() => {
-                    operations.push("remove");
-                  }),
+                removeWorktree: (input, beforeRemove) =>
+                  (beforeRemove?.(input.path) ?? Effect.void).pipe(
+                    Effect.andThen(
+                      Effect.sync(() => {
+                        operations.push("remove");
+                      }),
+                    ),
+                  ),
               }),
               Layer.mock(ConductorWorkspace.ConductorWorkspace)({
                 archiveWorktree: () =>

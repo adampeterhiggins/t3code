@@ -65,6 +65,7 @@ export function PullRequestLinkPreview({
   confirmBeforeOpen,
   threadRef,
   panelRef,
+  startOpen,
   onOpenPullRequest,
   onOpenFallback,
   fallback,
@@ -75,6 +76,8 @@ export function PullRequestLinkPreview({
   confirmBeforeOpen?: boolean;
   threadRef?: ScopedThreadRef | undefined;
   panelRef?: ScopedThreadRef | undefined;
+  /** Called on click; the check it returns says whether the click may still open its result. */
+  startOpen?: () => () => boolean;
   onOpenPullRequest?: (url: string) => boolean;
   onOpenFallback?: (url: string) => Promise<void>;
   fallback?: ReactNode;
@@ -125,9 +128,10 @@ export function PullRequestLinkPreview({
             if (resolvingClick) return;
             setOpen(false);
             setResolvingClick(true);
+            const isCurrent = startOpen?.() ?? (() => true);
             void readPreview(target)
               .then(async (result) => {
-                if (isAtomCommandInterrupted(result)) return;
+                if (isAtomCommandInterrupted(result) || !isCurrent()) return;
                 if (result._tag === "Success" && onOpenPullRequest?.(result.value.url)) return;
                 await onOpenFallback?.(originalUrl);
               })
