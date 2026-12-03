@@ -12100,8 +12100,10 @@
   "b4de3c594e02642d": "Open in Discord",
   "b9e173c708741498": "Change Discord thread…",
   "378f3a5bf2da1b6e": "Unlink Discord thread",
+  "bad8d825cfbc6c4c": "Auto",
   "4c363d865e9f082e": "Wybierz projekt",
   "348af08b0abfeedd": "Dodaj projekt",
+  "0b1b2f17cde2ea5d": "Agent czyta Twoją wiadomość i przenosi wątek do projektu, do którego należy",
   "1bbfd30a652f7e0f": "albo zacznij bez projektu",
   "f003a9f95602d5f5": [
     {
@@ -25010,7 +25012,6 @@
   "35ed9ff75aeec07f": "Auto używa GPU środowiska, gdy je ma.",
   "8ba0ddb6979fa0a7": "Nie udało się zmienić sprzętu transkrypcji",
   "b39569de40146057": "Sprzęt transkrypcji",
-  "bad8d825cfbc6c4c": "Auto",
   "5c46bffea2df776d": "Wybrane GPU",
   "41672160686ac197": "Zwolnij model",
   "df473787d3255703": "Zwalnia pamięć modelu na środowisku po okresie bezczynności.",

@@ -916,6 +916,18 @@ Code: `thread.scheduled-task.set` in
 and mobile's [`threadListV2.ts`](../apps/mobile/src/features/threads/threadListV2.ts). User guide:
 [thread-sidebar.md](./user/thread-sidebar.md#automation-threads).
 
+## Auto project
+
+The project picker on a new thread and in the quick message composer offers **Auto** when the
+machine can start threads without a project. The thread starts with no project, and its first
+message carries instructions after the user's text: read the request, pick a project from
+`t3_project_list`, and `t3_thread_move` there, or ask when unsure. The instructions are visible in
+the transcript. Mobile has no Auto option.
+
+Code: [`autoProjectDraftStore.ts`](../apps/web/src/autoProjectDraftStore.ts),
+[`DraftHeroHeadline.tsx`](../apps/web/src/components/chat/DraftHeroHeadline.tsx) and
+`messageTextForSend` in [`useComposerSend.ts`](../apps/web/src/components/chat/useComposerSend.ts).
+
 ## Projects settings sidebar entry
 
 Web and desktop always show **Projects** in the settings sidebar, including when no project
