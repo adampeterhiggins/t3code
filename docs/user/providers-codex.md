@@ -88,6 +88,8 @@ Then add a second Codex instance in **Settings > Providers**:
 | Codex Work     | `~/.codex`      | Leave empty         |
 | Codex Personal | `~/.codex`      | `~/.codex_personal` |
 
+![Settings → Providers with a Codex instance selected; its CODEX_HOME path and Shadow home path fields are highlighted](./images/provider-instance-card.webp)
+
 Both instances must use the same **CODEX_HOME path**. T3 Code prepares the shared
 state in the shadow directory; do not populate it by copying your whole Codex
 home.

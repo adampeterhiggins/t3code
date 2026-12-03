@@ -231,6 +231,7 @@ export interface ComposerPromptEditorProps {
     | undefined;
   skills: ReadonlyArray<ServerProviderSkill>;
   disabled: boolean;
+  workspaceUnavailable?: boolean;
   placeholder: string;
   /** Rendered after the placeholder text, such as a key hint. */
   placeholderSuffix?: ReactNode;
@@ -1378,6 +1379,7 @@ function ComposerPromptEditorTiptapInner(
     importContextFragment,
     skills,
     disabled,
+    workspaceUnavailable = false,
     placeholder,
     ariaLabel,
     ariaDescription,
@@ -1573,6 +1575,7 @@ function ComposerPromptEditorTiptapInner(
     ...(ariaDescription ? { "aria-description": ariaDescription } : {}),
     ...(ariaInvalid ? { "aria-invalid": "true" } : {}),
     ...(disabled ? { "aria-readonly": "true" } : {}),
+    ...(workspaceUnavailable ? { "data-workspace-unavailable": "true" } : {}),
     ...(!disabled && suggestionListId
       ? {
           "aria-autocomplete": "list",
@@ -1848,9 +1851,13 @@ function ComposerPromptEditorTiptapInner(
             view.state.selection.empty
           ) {
             const { $from } = view.state.selection;
-            const citation = $from.nodeBefore;
+            const $citationEnd =
+              $from.pos === $from.end() && $from.nodeBefore?.text === " "
+                ? view.state.doc.resolve($from.pos - 1)
+                : $from;
+            const citation = $citationEnd.nodeBefore;
             if (citation?.type.name === "composer-citation") {
-              const chip = view.nodeDOM($from.pos - citation.nodeSize);
+              const chip = view.nodeDOM($citationEnd.pos - citation.nodeSize);
               const commentButton =
                 chip instanceof HTMLElement
                   ? chip.querySelector<HTMLElement>("[data-citation-comment-trigger]")

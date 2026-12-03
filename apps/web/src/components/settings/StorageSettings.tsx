@@ -83,6 +83,7 @@ import {
   useUpdateScopedSettings,
 } from "./useScopedSettings";
 import { settingsScopeEnvironmentLabel } from "./settingsScopeAxis";
+import { commitNumberFieldOnEnter } from "./commitNumberFieldOnEnter";
 
 const IGNORED_NAME_ERROR = msg(
   "Enter one file or directory name per line, up to 50. Names cannot include *, ?, or a path.",
@@ -364,7 +365,7 @@ function RetentionControl({
                   const shown =
                     draft !== null && input.value === new Intl.NumberFormat().format(draft);
                   if (enabling === "draft" && shown) commit(draft);
-                  input.blur();
+                  commitNumberFieldOnEnter(event);
                 } else if (event.key === "Escape" && (held || typeof enabling === "string")) {
                   // An unhandled Escape closes the settings page.
                   event.preventDefault();

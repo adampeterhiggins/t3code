@@ -22,7 +22,11 @@ import { markdownImageCopy } from "../chat/ChatMarkdownMedia";
 import { MediaVideoPlayer } from "../media/MediaVideoPlayer";
 export { PullRequestMarkdownContext } from "./PullRequestMarkdownContext";
 import { PullRequestMarkdownContext } from "./PullRequestMarkdownContext";
-import { splitPullRequestBody, type PullRequestBodySegment } from "./pullRequestMarkdown.logic";
+import {
+  pullRequestFootnoteExtensions,
+  splitPullRequestBody,
+  type PullRequestBodySegment,
+} from "./pullRequestMarkdown.logic";
 
 /** The list page panel that links in thread-less markdown open in; the Issues page provides its own. */
 export const PullRequestMarkdownPanelContext =
@@ -151,7 +155,11 @@ function PullRequestBodySegmentView({
         threadRef={threadRef}
         pullRequestPanelRef={threadRef ?? listPanelRef}
         environmentId={environmentId}
-        {...(context ? { extensions: context.extensions } : {})}
+        {...(segment.kind === "markdown" && segment.footnotes
+          ? { extensions: pullRequestFootnoteExtensions(context?.extensions, segment.footnotes) }
+          : context
+            ? { extensions: context.extensions }
+            : {})}
         lineBreaks={lineBreaks}
         sourceControlMedia
         sourceControlMediaRepository={repository}
