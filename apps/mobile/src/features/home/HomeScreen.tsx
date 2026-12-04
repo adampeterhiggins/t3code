@@ -80,6 +80,7 @@ import { DEFAULT_THREAD_ROW_PERMISSIONS } from "../../state/thread-row-permissio
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import { useQueuedThreadKeys } from "../../state/use-thread-outbox";
 import { useMessageDraftCounts } from "../../state/messageDrafts";
+import { showMoreOlderSettled } from "../../state/olderSettledShelf";
 import { useThreadRowLayout } from "../threads/thread-row-layout";
 import {
   ThreadListV2GroupSectionHeader,
@@ -940,10 +941,7 @@ export function HomeScreen(props: HomeScreenProps) {
                         : olderSettledShelf.failed
                           ? { state: "failed" as const }
                           : {})}
-                      onPress={() => {
-                        olderSettledShelf.retry();
-                        showMoreSettled();
-                      }}
+                      onPress={() => showMoreOlderSettled(olderSettledShelf, showMoreSettled)}
                     />
                   ) : null
                 }

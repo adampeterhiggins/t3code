@@ -20,6 +20,7 @@ import { T, useGT, useMessages, Var } from "gt-react";
 import { PaintbrushIcon } from "lucide-react";
 
 import { formatWorkspaceRelativePath } from "~/filePathDisplay";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { previewAnnotationTargetText } from "~/lib/composerContextRecords";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 import { useProject, useThreadProjection } from "~/state/entities";
@@ -96,11 +97,13 @@ export function FilePreview(props: FilePreviewProps) {
 }
 
 function AttachmentFacts(props: { name: string; sizeBytes: number; failure?: string | undefined }) {
+  const messages = useMessages();
+  const locale = useFormattingLocale();
   return (
     <p className="whitespace-pre-wrap wrap-break-word px-3 py-2 text-xs">
       {props.name}
       {"\n"}
-      {formatAttachmentSize(props.sizeBytes)}
+      {formatAttachmentSize(props.sizeBytes, messages, locale)}
       {props.failure ? `\n\n${props.failure}` : null}
     </p>
   );

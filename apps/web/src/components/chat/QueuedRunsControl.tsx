@@ -57,6 +57,7 @@ import { useEnvironment } from "../../state/environments";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { isImageAttachment, type ChatImageAttachment, type ChatMessage } from "../../types";
 import { cn } from "~/lib/utils";
+import { markdownProseDirection } from "~/textDirection";
 import { Button, InlineButton } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { m } from "../../i18n/messages";
@@ -707,19 +708,21 @@ function QueuedMessage(props: {
             ) : null}
             {/* In full, like a sent turn: a queued message is read before it is sent. */}
             {props.previewText ? (
-              <ChatMarkdown
-                text={props.text}
-                cwd={props.markdownCwd}
-                threadRef={scopeThreadRef(props.environmentId, props.threadId)}
-                skills={props.skills}
-                className="text-inherit [--code-foreground:currentColor] [--contrast-foreground:currentColor] [--contrast-message-foreground:currentColor]"
-                lineBreaks
-                parseRawHtml={false}
-                renderContextReference={renderContextReference}
-                headingLevelOffset={MESSAGE_HEADING_LEVEL}
-                linkBareGitHubReferences
-                inlineCodeFileLinks={false}
-              />
+              <div dir={markdownProseDirection(props.previewText)}>
+                <ChatMarkdown
+                  text={props.text}
+                  cwd={props.markdownCwd}
+                  threadRef={scopeThreadRef(props.environmentId, props.threadId)}
+                  skills={props.skills}
+                  className="text-inherit [--code-foreground:currentColor] [--contrast-foreground:currentColor] [--contrast-message-foreground:currentColor]"
+                  lineBreaks
+                  parseRawHtml={false}
+                  renderContextReference={renderContextReference}
+                  headingLevelOffset={MESSAGE_HEADING_LEVEL}
+                  linkBareGitHubReferences
+                  inlineCodeFileLinks={false}
+                />
+              </div>
             ) : null}
           </div>
         ) : null}

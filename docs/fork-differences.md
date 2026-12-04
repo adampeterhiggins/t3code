@@ -2618,8 +2618,8 @@ and [`FilePreviewPanel.tsx`](../apps/web/src/components/files/FilePreviewPanel.t
 
 A fixed-time scheduled task can opt in to **Catch up missed run** (`catchUpMissed` on the
 `fixed_time` schedule, off when omitted). When the environment wakes or starts after missing the
-time, it runs the most recent missed occurrence once, only if that is still the same local day;
-otherwise the run is skipped as upstream does. Web, mobile and the `schedule_task` /
+time, it runs the most recent missed occurrence once if it is still the same local day. A later
+slot that is still within the scheduler's grace period runs as scheduled, even with catch-up off. Web, mobile and the `schedule_task` /
 `update_scheduled_task` MCP tools expose it. See [the user guide](user/project-settings.md#scheduled-tasks-on-mobile),
 [`Schedule.ts`](../apps/server/src/scheduledTasks/Schedule.ts) and
 [`ScheduledTaskService.ts`](../apps/server/src/scheduledTasks/ScheduledTaskService.ts).

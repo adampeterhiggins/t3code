@@ -62,6 +62,7 @@ import * as DueHint from "../scheduling/DueHint.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import { latestRootProviderFailure } from "@t3tools/shared/orchestrationV2ThreadError";
 import {
+  currentFixedTimeSlot,
   isMissedFixedTimeRun,
   isSameSchedule,
   missedRunCatchUpAt,
@@ -980,8 +981,11 @@ export const layer = Layer.effect(
       const shell = yield* threadManagement.getThreadShell(threadId);
       if (shell === null) return yield* finished;
       const thread = { projectId: shell.projectId, threadId };
-      const { runs } = yield* threadManagement.getProjectThreadRecords(thread, ["runs"]);
-      const dispatched = runs.find((run) => run.userMessageId === messageId);
+      const {
+        runs: [dispatched],
+      } = yield* threadManagement.getProjectThreadRecords(thread, ["runs"], {
+        scheduledRunMessageId: messageId,
+      });
       if (dispatched === undefined) return yield* finished;
       const { run } = yield* threadManagement.waitForThread({
         ...thread,
@@ -1068,6 +1072,7 @@ export const layer = Layer.effect(
         readonly prompt: string;
         readonly dispatched: Ref.Ref<boolean>;
       },
+      slot?: DateTime.DateTime,
     ) {
       const timerRun = trigger === "scheduled" || trigger === "catch_up";
       // Read before reserving: nothing between the reservation and its release may fail.
@@ -1104,7 +1109,10 @@ export const layer = Layer.effect(
           timerRun &&
           (!active.enabled ||
             Option.isNone(parsedNextRunAt) ||
-            DateTime.toEpochMillis(parsedNextRunAt.value) > DateTime.toEpochMillis(startedAt))
+            DateTime.toEpochMillis(parsedNextRunAt.value) > DateTime.toEpochMillis(startedAt) ||
+            // The clock can step back after the poll picked a later slot for a missed one.
+            (slot !== undefined &&
+              DateTime.toEpochMillis(slot) > DateTime.toEpochMillis(startedAt)))
         ) {
           return { task: active, threadId: null, dispatchFailed: false };
         }
@@ -1408,7 +1416,7 @@ export const layer = Layer.effect(
         taskId: task.id,
         missedRunAt: iso(catchUpAt),
       });
-      yield* runTask(task, "catch_up");
+      yield* runTask(task, "catch_up", undefined, catchUpAt);
     });
 
     const runDueTasks = Effect.fn("ScheduledTaskService.runDueTasks", { attributes: routineSpan })(
@@ -1445,11 +1453,15 @@ export const layer = Layer.effect(
         yield* Effect.forEach(
           due,
           ({ task, dueAt }) =>
-            Effect.suspend(() =>
-              isMissedFixedTimeRun(task.schedule, dueAt, now)
+            Effect.suspend(() => {
+              // A missed slot does not skip a later one the server is back in time for.
+              const slot = isMissedFixedTimeRun(task.schedule, dueAt, now)
+                ? currentFixedTimeSlot(task.schedule, now)
+                : dueAt;
+              return slot === null
                 ? catchUpMissedRun(task, dueAt, now)
-                : runTask(task, "scheduled"),
-            ).pipe(
+                : runTask(task, "scheduled", undefined, slot);
+            }).pipe(
               Effect.catch((cause) =>
                 Effect.logWarning("Scheduled task run failed", { taskId: task.id, cause }),
               ),
@@ -1471,11 +1483,22 @@ export const layer = Layer.effect(
           Effect.gen(function* () {
             const decoded = yield* Effect.result(decodeRow(row));
             if (Result.isSuccess(decoded)) {
+              const task = decoded.success;
+              const slot = task.enabled ? currentFixedTimeSlot(task.schedule, now) : null;
+              const startedAt =
+                task.lastRunAt === null ? Option.none() : DateTime.make(task.lastRunAt);
+              // A slot still on time that came after the interrupted run started was never sent.
+              const next =
+                slot !== null &&
+                Option.isSome(startedAt) &&
+                DateTime.toEpochMillis(startedAt.value) < DateTime.toEpochMillis(slot)
+                  ? iso(slot)
+                  : nextRunAfterRun(task, now);
               yield* sql`
                 UPDATE scheduled_tasks
                 SET last_run_status = 'failed',
                     last_run_error = 'Run was interrupted by a server restart.',
-                    next_run_at = ${nextRunAfterRun(decoded.success, now)},
+                    next_run_at = ${next},
                     updated_at = ${iso(now)},
                     run_count = run_count + CASE WHEN EXISTS (
                       SELECT 1 FROM scheduled_task_webhook_pending

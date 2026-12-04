@@ -133,7 +133,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
-import { type AnyRouter, useRouter } from "@tanstack/react-router";
+import { type AnyRouter, useMatches, useRouter } from "@tanstack/react-router";
 
 import {
   isAtomCommandInterrupted,
@@ -318,6 +318,7 @@ import { blockConfirmationShortcut, isInsideKeybindingCapture } from "../shortcu
 import { SidebarContent, SidebarGroup, useSidebarMobile } from "./ui/sidebar";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { SidebarAttentionInbox } from "./sidebar/SidebarAttentionInbox";
+import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { SidebarHeaderIconButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import {
   SidebarFilterMenu,
@@ -588,6 +589,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const acknowledgeWoke = useAcknowledgeThreadWoke();
   // A Settings or Usage modal keeps the thread behind it current.
   const routeTarget = useShownThreadRouteTarget().shownTarget;
+  // Read matches, not location, so this agrees with the params routeTarget reads.
+  const routeUtilityPathname = useMatches({
+    select: (matches) =>
+      matches.find((match) => isSidebarUtilityPage(match.pathname))?.pathname ?? null,
+  });
   const routeDraftThread = useComposerDraftStore((store) =>
     routeTarget?.kind === "draft" ? store.getDraftSession(routeTarget.draftId) : null,
   );
@@ -1017,8 +1023,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // the top, so each mount also scrolls to the open thread once, without
   // widening the scope.
   const mountRevealOwed = useRef(true);
+  const routeRevealKey =
+    sidebarRouteThreadKey ??
+    (routeTarget?.kind === "draft"
+      ? `draft:${routeTarget.draftId}`
+      : routeUtilityPathname === null
+        ? null
+        : `page:${routeUtilityPathname}`);
+  const routeKeyInPlace = routeDraftThread?.promotedTo != null;
   const revealRouteRow = useStableCallback(() => {
-    const pendingKey = pendingSidebarRouteReveal(routeReveal, sidebarRouteThreadKey);
+    const pendingKey = pendingSidebarRouteReveal(routeReveal, routeRevealKey, routeKeyInPlace);
+    if (pendingKey !== null && routeReveal.pendingInPlace) {
+      completeSidebarRouteReveal(routeReveal);
+      mountRevealOwed.current = false;
+      return;
+    }
     // Search results replace the thread list; reveal once the list returns.
     if (isSearchingThreads) return;
     const revealKey = pendingKey ?? (mountRevealOwed.current ? sidebarRouteThreadKey : null);
@@ -1048,7 +1067,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Scroll the newly routed row after its environment shells mount.
   useEffect(revealRouteRow, [
     revealRouteRow,
-    sidebarRouteThreadKey,
+    routeRevealKey,
+    routeKeyInPlace,
     threads,
     persistedProjectScopeKeys,
     storedExcludedProjectKeys,
@@ -4382,7 +4402,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         onClick={() => {
                           if (olderSettledShelf.loading) return;
                           olderSettledShelf.retry();
-                          showMoreSettled();
+                          // A failed page was already counted when it was first asked for.
+                          if (!olderSettledShelf.failed) showMoreSettled();
                         }}
                         className={REVEAL_ROW_CLASS_NAME}
                       >

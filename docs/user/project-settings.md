@@ -118,11 +118,10 @@ runs a task or starts a new one from your draft (see
 [Start a thread from a pull request, branch, or issue](source-control.md#start-a-thread-from-a-pull-request-branch-or-issue)).
 Leaving an edited form asks before discarding unsaved changes.
 
-A fixed-time run is skipped if the environment is asleep or T3 Code is closed
-at that time. Turn on **Catch up missed run** to run it once when the
-environment is back, as long as it is still the same day. A task missed for
-several days runs once, not once per missed day, and a run missed late in the
-evening is not made up the next morning.
+If the environment comes back within ten minutes of a fixed-time slot, the run
+starts as scheduled. Turn on **Catch up missed run** to also run a slot missed
+earlier that same day. A task catches up at most once, and a run missed late
+in the evening is skipped the next morning.
 
 ## Webhook automations
 

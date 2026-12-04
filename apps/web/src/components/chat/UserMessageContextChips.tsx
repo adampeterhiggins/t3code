@@ -24,6 +24,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import {
   type ChatFileAttachment,
   type ChatImageAttachment,
@@ -77,6 +78,7 @@ export interface UserMessageContextRenderContext {
   onOpenLink: (event: ReactMouseEvent<HTMLElement>, url: string) => void;
   checkoutActions?: { onOpen?: () => void; onLink?: () => void };
   m: MessageResolver;
+  locale: string | undefined;
 }
 
 function UnavailableUserMessageContextChip(props: UserMessageContextRenderContext) {
@@ -233,7 +235,7 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
           <ImageChipButton
             name={record.name}
             previewUrl={attachment.previewUrl}
-            size={formatAttachmentSize(record.sizeBytes, context.m)}
+            size={formatAttachmentSize(record.sizeBytes, context.m, context.locale)}
             data-markdown-copy={context.copyMarkdown}
             onClick={() => context.onExpandImage(attachment)}
           />
@@ -250,7 +252,10 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
       const attachment = context.attachment;
       if (record.kind !== "file" || attachment === null || attachment.type !== "file") return null;
       const isVideo = isVideoAttachment(attachment);
-      const size = formatAttachmentSize(record.sizeBytes, context.m);
+      const size =
+        attachment.downloadable === false
+          ? context.m(msg("Sending…"))
+          : formatAttachmentSize(record.sizeBytes, context.m, context.locale);
       const label = userMessageFileLabel(attachment, context.m);
       return {
         trigger: (
@@ -429,6 +434,7 @@ export function UserMessageContextReferenceChip(props: {
   const m = useMessages();
   const onOpenLink = useLinkClickHandler(row.threadRef);
   const checkoutActions = useCheckoutContextActions(props.record, row.threadRef);
+  const locale = useFormattingLocale();
   const copyMarkdown = formatComposerContextReference({
     kind: props.reference.kind,
     contextId: props.reference.contextId as ComposerContextId,
@@ -452,6 +458,7 @@ export function UserMessageContextReferenceChip(props: {
     onOpenLink,
     ...(checkoutActions === undefined ? {} : { checkoutActions }),
     m,
+    locale,
   });
   return mentionPath === null ? (
     chip

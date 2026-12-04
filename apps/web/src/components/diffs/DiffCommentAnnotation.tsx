@@ -3,6 +3,7 @@ import { msg, T, useGT, useMessages } from "gt-react";
 import { ChevronDownIcon, MessageCircle, Trash2 } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { reviewCommentRangeText } from "~/lib/composerContextRecords";
+import { isMacPlatform } from "~/lib/utils";
 
 import { Button } from "~/components/ui/button";
 import { Group, GroupSeparator } from "~/components/ui/group";
@@ -99,10 +100,11 @@ export function DiffCommentAnnotation({
   const displayedText = kind === "draft" && !onTextChange ? localDraftText : text;
   const trimmedText = displayedText.trim();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const shortcut = `${isMacPlatform(navigator.platform) ? "⌘" : "Ctrl"} + Enter`;
   const shortcutHint =
     agentAction && onComment
       ? gt`⌘/Ctrl Enter for review, with Shift for agent`
-      : gt`⌘/Ctrl Enter to send`;
+      : gt`${{ shortcut }} to send`;
   const [agentChoice, setAgentChoice] = useLocalStorage(
     AGENT_ACTION_CHOICE_STORAGE_KEY,
     "send",
@@ -168,6 +170,20 @@ export function DiffCommentAnnotation({
       className="px-3 py-2 font-sans text-foreground caret-foreground selection:bg-primary selection:text-primary-foreground"
       contentEditable={false}
       onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        if (
+          event.key !== "Escape" ||
+          event.defaultPrevented ||
+          !(event.target instanceof Node) ||
+          !event.currentTarget.contains(event.target)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        if (speech && speech.state.phase !== "idle") speech.cancel();
+        else onCancel();
+      }}
     >
       <PullRequestMarkdownTextarea
         ref={textareaRef}
@@ -196,11 +212,12 @@ export function DiffCommentAnnotation({
             if (speech && speech.state.phase !== "idle") speech.cancel();
             else onCancel();
           }
-          if (!isCommentSubmitShortcut(event, trimmedText, pending)) return;
+          if (!isCommentSubmitShortcut(event, trimmedText, pending, speech?.blocksSubmission))
+            return;
           // Shift picks the agent where both are offered; the agent is all there is without a review.
           if (agentAction && (event.shiftKey || !onComment)) {
             event.preventDefault();
-            agentAction[AGENT_ACTION_HANDLERS[agentChoice]](trimmedText);
+            submit(speech, agentAction[AGENT_ACTION_HANDLERS[agentChoice]]);
           } else if (onComment) {
             event.preventDefault();
             submit(speech, onComment);

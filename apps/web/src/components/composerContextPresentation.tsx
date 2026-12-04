@@ -11,6 +11,7 @@ import type {
   ThreadTabContextRecord,
 } from "@t3tools/contracts";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { videoMimeType } from "@t3tools/shared/video";
 import { MessageCircleIcon, MousePointerClickIcon } from "lucide-react";
 import { createContext, type ReactElement, type ComponentProps, use } from "react";
@@ -286,6 +287,7 @@ export interface ComposerContextRenderContext {
   actions: ComposerContextActions;
   resolvedTheme: "light" | "dark";
   resolve: MessageResolver;
+  locale: string | undefined;
 }
 
 const composerContextPresentationRegistry = createContextPresentationRegistry<
@@ -295,7 +297,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
   handlers: {
     response: { chip: () => null },
     image: {
-      chip: (entry, { actions, resolve }) => {
+      chip: (entry, { actions, resolve, locale }) => {
         if (entry.kind !== "image") return null;
         const { record, upload } = entry;
         return {
@@ -305,7 +307,7 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
               uploadKey={record.id}
               name={record.name}
               previewUrl={record.previewUrl}
-              size={formatAttachmentSize(record.sizeBytes, resolve)}
+              size={formatAttachmentSize(record.sizeBytes, resolve, locale)}
               onClick={() => actions.expandImage(record.id)}
             />
           ),
@@ -320,11 +322,11 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
       },
     },
     file: {
-      chip: (entry, { actions, resolvedTheme, resolve }) => {
+      chip: (entry, { actions, resolvedTheme, resolve, locale }) => {
         if (entry.kind !== "file") return null;
         const { record, upload } = entry;
         const needsReattach = composerFileNeedsReattach(record);
-        const size = formatAttachmentSize(record.sizeBytes, resolve);
+        const size = formatAttachmentSize(record.sizeBytes, resolve, locale);
         const isVideo = videoMimeType(record) !== null;
         return {
           trigger: (
@@ -561,11 +563,13 @@ export function ComposerContextRecordChip(props: {
   const actions = use(ComposerContextActionsContext);
   const { resolvedTheme } = useTheme();
   const resolve = useMessages();
+  const locale = useFormattingLocale();
   return composerContextPresentationRegistry.render(props.entry.kind, props.entry, {
     label: props.label,
     actions,
     resolvedTheme,
     resolve,
+    locale,
   });
 }
 
@@ -579,10 +583,12 @@ export function ComposerContextReferenceChip(props: {
   const actions = use(ComposerContextActionsContext);
   const { resolvedTheme } = useTheme();
   const resolve = useMessages();
+  const locale = useFormattingLocale();
   return composerContextPresentationRegistry.render(props.kind, records.get(props.contextId), {
     label: props.label,
     actions,
     resolvedTheme,
     resolve,
+    locale,
   });
 }
