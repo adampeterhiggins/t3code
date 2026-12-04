@@ -398,7 +398,10 @@ function LinkPullRequestPicker({
           }
           mode="none"
           value={query}
-          onValueChange={setQuery}
+          onValueChange={(value) => {
+            setQuery(value);
+            setApplyError(null);
+          }}
         >
           {status !== null ? (
             <div className="py-10 text-center text-muted-foreground text-sm">{status}</div>

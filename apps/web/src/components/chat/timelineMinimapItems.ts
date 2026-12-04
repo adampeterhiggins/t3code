@@ -58,10 +58,11 @@ function resolveFinalAssistantTextForTurn(
 }
 
 // The tooltip shows a few lines; bound parsing work for long messages and streaming responses.
-function markdownMinimapPreview(markdown: string | null) {
+function markdownMinimapPreview(markdown: string | null, options?: { escapeHtml?: boolean }) {
   if (markdown === null) return null;
   const compact = markdownPlainText(
     markdown.slice(0, splitsSurrogatePair(markdown, 1_500) ? 1_499 : 1_500),
+    options,
   );
   return compact.length > 0 ? compact : null;
 }
@@ -80,6 +81,7 @@ export function resolveTimelineMinimapPreview(
             : assistantCitationsToPlainText(
                 replaceComposerContextReferences(item.userText, (reference) => reference.label),
               ),
+          { escapeHtml: true },
         ),
         assistantText: markdownMinimapPreview(item.assistantText),
       };
