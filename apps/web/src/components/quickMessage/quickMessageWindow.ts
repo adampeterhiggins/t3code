@@ -49,3 +49,14 @@ export const isDetachedChatWindow =
 
 /** The sidebar group a quick message panel thread started without a project files under. */
 export const QUICK_MESSAGE_THREAD_GROUP = "Quick messages";
+
+/** An Auto draft also starts without a project, but its agent moves it into one. */
+export function quickMessageNewThreadGroupName(input: {
+  readonly isDetachedChatWindow: boolean;
+  readonly projectIsScratch: boolean;
+  readonly isAutoProjectDraft: boolean;
+}): string | undefined {
+  return input.isDetachedChatWindow && input.projectIsScratch && !input.isAutoProjectDraft
+    ? QUICK_MESSAGE_THREAD_GROUP
+    : undefined;
+}

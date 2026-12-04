@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { isDetachedChatWindowRole, isQuickMessageWindowRole } from "./quickMessageWindow.ts";
+import {
+  isDetachedChatWindowRole,
+  isQuickMessageWindowRole,
+  QUICK_MESSAGE_THREAD_GROUP,
+  quickMessageNewThreadGroupName,
+} from "./quickMessageWindow.ts";
 
 describe("isQuickMessageWindowRole", () => {
   it("stays the quick-message window when navigation or reload changes the hash", () => {
@@ -67,5 +72,24 @@ describe("isDetachedChatWindowRole", () => {
     expect(isDetachedChatWindowRole(quickMessage, undefined)).toBe(false);
     expect(isDetachedChatWindowRole(undefined, undefined)).toBe(false);
     expect(isDetachedChatWindowRole(undefined, isolated)).toBe(false);
+  });
+});
+
+describe("quickMessageNewThreadGroupName", () => {
+  const base = { isDetachedChatWindow: true, projectIsScratch: true, isAutoProjectDraft: false };
+
+  it("files a panel thread without a project under Quick messages", () => {
+    expect(quickMessageNewThreadGroupName(base)).toBe(QUICK_MESSAGE_THREAD_GROUP);
+  });
+
+  it("leaves an Auto project thread ungrouped so it can move to its project", () => {
+    expect(quickMessageNewThreadGroupName({ ...base, isAutoProjectDraft: true })).toBeUndefined();
+  });
+
+  it("leaves project and main-window threads ungrouped", () => {
+    expect(quickMessageNewThreadGroupName({ ...base, projectIsScratch: false })).toBeUndefined();
+    expect(
+      quickMessageNewThreadGroupName({ ...base, isDetachedChatWindow: false }),
+    ).toBeUndefined();
   });
 });
