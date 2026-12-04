@@ -2684,7 +2684,7 @@ settings section sets how long that is: every time, a minute (the default), long
 
 New drafts in the window start on **No project** when the environment offers it. A thread sent from
 there starts in the **Quick messages** thread group, so quick questions stay out of the Threads
-list; pick a project in the window first and the thread starts in that project as usual. The group
+list; pick a project (or **Auto**) in the window first and the thread starts outside that group. The group
 is passed as `groupName` on `orchestration.launchThread`
 ([ThreadLaunchService.ts](../apps/server/src/orchestration-v2/ThreadLaunchService.ts)).
 The bar under the composer (worktree, branch, access level) starts hidden; a button in the

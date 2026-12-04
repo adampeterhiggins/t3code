@@ -13,9 +13,10 @@ import {
   useQuickMessageWorkspaceBarVisible,
 } from "./detachedChat/DetachedChatControls";
 import { useChatSurface } from "./detachedChat/useChatSurface";
+import { useAutoProjectDraftStore } from "~/autoProjectDraftStore";
 import {
   isDetachedChatWindow,
-  QUICK_MESSAGE_THREAD_GROUP,
+  quickMessageNewThreadGroupName,
 } from "./quickMessage/quickMessageWindow";
 import { useChatViewSplitPane } from "./chat/useChatViewSplitPane";
 import { useChatViewIntegrationShortcuts } from "./chat/useChatViewIntegrationShortcuts";
@@ -1562,6 +1563,9 @@ export default function ChatView(props: ChatViewProps) {
       activeProject,
       environmentById.get(activeProject.environmentId)?.serverConfig?.scratchWorkspaceRoot ?? null,
     );
+  const isAutoProjectDraft = useAutoProjectDraftStore(
+    (store) => draftId !== null && store.draftIds.has(draftId),
+  );
   const logicalProjectEnvironments = useLogicalProjectEnvironments(
     activeProject,
     activeProjectIsScratch && draftId !== null,
@@ -3742,9 +3746,11 @@ export default function ChatView(props: ChatViewProps) {
     activeProject,
     activeProjectIsScratch,
     activeProjectDefaultModelSelection,
-    // A panel draft without a project files under Quick messages; one with a project does not.
-    newThreadGroupName:
-      isDetachedChatWindow && activeProjectIsScratch ? QUICK_MESSAGE_THREAD_GROUP : undefined,
+    newThreadGroupName: quickMessageNewThreadGroupName({
+      isDetachedChatWindow,
+      projectIsScratch: activeProjectIsScratch,
+      isAutoProjectDraft,
+    }),
     activeProposedPlan,
     activeMessageCount,
     isServerThread,

@@ -1002,15 +1002,24 @@ describe("sidebar selection menu", () => {
 });
 
 describe("sidebar settled pagination", () => {
-  it("keeps the viewport in place when showing more settled threads", async () => {
+  function selectSettledPage() {
     using stack = new DisposableStack();
-    const pageKey = "t3code:sidebar:pages";
-    const previousPages = localStorage.getItem(pageKey);
-    localStorage.setItem(pageKey, JSON.stringify(["threads", "settled"]));
-    stack.defer(() => {
-      if (previousPages === null) localStorage.removeItem(pageKey);
-      else localStorage.setItem(pageKey, previousPages);
-    });
+    for (const [key, value] of [
+      ["t3code:sidebar:pages", ["threads", "settled"]],
+      ["t3code:sidebar:collapsed-pages", []],
+    ] as const) {
+      const previousValue = localStorage.getItem(key);
+      localStorage.setItem(key, JSON.stringify(value));
+      stack.defer(() => {
+        if (previousValue === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, previousValue);
+      });
+    }
+    return stack.move();
+  }
+
+  it("keeps the viewport in place when showing more settled threads", async () => {
+    using stack = selectSettledPage();
     const style = document.createElement("style");
     style.textContent = appCss;
     document.head.append(style);
@@ -1124,6 +1133,7 @@ describe("sidebar settled pagination", () => {
   });
 
   it("retries a failed page without revealing another one", async () => {
+    using _pages = selectSettledPage();
     // Threads below `loaded` are listed; a page past them fails while `failing` is set.
     let loaded = 0;
     let failing = false;
@@ -1162,6 +1172,7 @@ describe("sidebar settled pagination", () => {
           {
             scratchWorkspaceRoot: null,
             shellThreadFamilies: false,
+            environment: { capabilities: { threadSettlement: true } },
             settings: DEFAULT_SERVER_SETTINGS,
           } as unknown as EnvironmentServerConfig,
         ],
@@ -1172,10 +1183,6 @@ describe("sidebar settled pagination", () => {
         <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
       </SidebarProvider>,
     );
-    const shelf = screen.container.querySelector<HTMLElement>(
-      '[data-sidebar-row="shelf:settled"]',
-    )!;
-    if (shelf.getAttribute("aria-expanded") === "false") await act(() => shelf.click());
     const settledRows = () =>
       screen.container.querySelectorAll(
         '[data-sidebar-parent="shelf:settled"][data-sidebar-row]:not([data-sidebar-row="settled:more"])',
