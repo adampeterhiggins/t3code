@@ -8,6 +8,7 @@ import { Platform } from "react-native";
 import { useGT, useMessages } from "gt-react-native";
 
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { useThreadSearchHistory } from "./useThreadSearchHistory";
 
 import { useProjects } from "../../state/entities";
 import { useThreadListPages } from "../threads/use-thread-list-pages";
@@ -73,6 +74,7 @@ export function HomeRouteScreen() {
   const workspace = useWorkspaceTabControls();
   const threadsTab = useWorkspaceTabsSelector((state) => state.tabs.threads);
   const [localSearchQuery, setLocalSearchQuery] = useState("");
+  const [noticeClearance, setNoticeClearance] = useState(0);
   const searchQuery =
     Platform.OS === "android" ? primarySidebarSearchQuery : (threadsTab?.query ?? localSearchQuery);
   const setSearchQuery = (query: string) => {
@@ -80,10 +82,12 @@ export function HomeRouteScreen() {
     else if (workspace) workspace.dispatch({ type: "query", query, tab: "threads" });
     else setLocalSearchQuery(query);
   };
+  const { remember: rememberQuery } = useThreadSearchHistory(setSearchQuery);
   // Split layouts keep the query; only the stacked layout opens the thread over the list.
   // Android's search field keeps its own open state, which a cleared query would leave open.
   const clearsSearchOnOpen = Platform.OS !== "android" && !layout.usesSplitView;
   const selectThreadRoute = (params: ReactNavigation.RootParamList["Thread"]) => {
+    rememberQuery(searchQuery);
     if (searchQuery !== "" && clearsSearchOnOpen && workspace)
       runWhenHomeCovered(() => workspace.cancelSearch("threads"));
     selectDetail({ name: "Thread", params });
@@ -298,8 +302,13 @@ export function HomeRouteScreen() {
           onEditGroup={handleEditGroup}
           threads={visibleThreads}
           visible={visible}
+          noticeClearance={noticeClearance}
         />
-        <ThreadUndoNotice visible={visible} onOpenThread={selectThreadRoute} />
+        <ThreadUndoNotice
+          visible={visible}
+          onOpenThread={selectThreadRoute}
+          onClearanceChange={setNoticeClearance}
+        />
       </>
     </AndroidHomeFabLayout>
   );

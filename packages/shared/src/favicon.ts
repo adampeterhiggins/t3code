@@ -1,5 +1,65 @@
 import { isPublicFaviconHost } from "./hostClassification.ts";
 
+const THEMED_FAVICON_BY_HOSTNAME: Readonly<
+  Record<string, Readonly<{ light: string; dark: string }>>
+> = {
+  "github.com": {
+    light: "https://github.githubassets.com/favicons/favicon.svg",
+    dark: "https://github.githubassets.com/favicons/favicon-dark.svg",
+  },
+};
+
+function themedFaviconUrlForPage(
+  rawUrl: string | null | undefined,
+  appearance: "light" | "dark",
+): string | null {
+  if (!rawUrl || rawUrl.length > 4096) return null;
+  try {
+    const pageUrl = new URL(rawUrl);
+    if (pageUrl.protocol !== "http:" && pageUrl.protocol !== "https:") return null;
+    return THEMED_FAVICON_BY_HOSTNAME[pageUrl.hostname.toLowerCase()]?.[appearance] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Accepts image URLs supplied by a trusted provider event. */
+function explicitFaviconUrl(rawUrl: string | null | undefined): string | null {
+  if (!rawUrl || rawUrl.length > 4096) return null;
+  try {
+    const url = new URL(rawUrl);
+    return url.protocol === "http:" || url.protocol === "https:" || url.protocol === "data:"
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function toolActivityFaviconUrl(
+  icon: {
+    readonly pageUrl: string;
+    readonly faviconUrl?: string | undefined;
+    readonly faviconUrlDark?: string | undefined;
+  },
+  appearance: "light" | "dark",
+  size = 32,
+): string | null {
+  if (appearance === "dark") {
+    return (
+      explicitFaviconUrl(icon.faviconUrlDark) ??
+      themedFaviconUrlForPage(icon.pageUrl, "dark") ??
+      explicitFaviconUrl(icon.faviconUrl) ??
+      faviconUrlForOrigin(icon.pageUrl, size)
+    );
+  }
+  return (
+    explicitFaviconUrl(icon.faviconUrl) ??
+    themedFaviconUrlForPage(icon.pageUrl, "light") ??
+    faviconUrlForOrigin(icon.pageUrl, size)
+  );
+}
+
 /**
  * Return a public favicon URL that discloses only a public hostname, never the
  * port, path, or a private or internal-looking host. Callers show a generic

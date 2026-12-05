@@ -33,6 +33,7 @@ import {
   readOutputSchema,
   resolveProject,
   type ThreadTools,
+  launchTitle,
   titleFromMessage,
   waitForRun,
 } from "./thread.ts";
@@ -928,3 +929,18 @@ it.live("resolves a path inside a git worktree of the project's repository to th
     assert.deepStrictEqual(yield* resolveFrom([sample], path.join(worktree, "pkg")), sample);
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
+
+it("start lets a /compact launch be retitled unless --title chose it", () => {
+  assert.deepStrictEqual(launchTitle(Option.none(), "/compact"), {
+    title: "/compact",
+    generateTitle: true,
+  });
+  assert.deepStrictEqual(launchTitle(Option.some("/compact"), "/compact"), {
+    title: "/compact",
+    generateTitle: false,
+  });
+  assert.deepStrictEqual(launchTitle(Option.none(), "Fix the build"), {
+    title: "Fix the build",
+    generateTitle: false,
+  });
+});

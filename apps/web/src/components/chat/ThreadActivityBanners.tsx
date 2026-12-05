@@ -293,6 +293,7 @@ export function backgroundWorkNowItem(
           tasks={input.tasks}
           turnItems={input.turnItems}
           onOpenThread={onOpenThread}
+          lineLabel={only?.task.label}
         />
         {input.onViewAgents && presentation.items.some((item) => item.kind === "subagent") ? (
           <Button

@@ -476,17 +476,18 @@ const make = Effect.gen(function* () {
           .pipe(Effect.ignoreCause({ log: true }), Effect.forkDetach);
 
         let setupScript: WorktreeMcpSetupScriptStatus = { status: "skipped" };
-        const shouldRunSetup = input.runSetupScript ?? created;
-        // The saved setup script is the project's code too: below Full access it waits for a person.
-        const setupWaitsForFullAccess =
-          shouldRunSetup && (yield* projectCommandsNow) === "agent-below-full-access";
-        if (shouldRunSetup && !setupWaitsForFullAccess) {
+        const setupPermission =
+          (input.runSetupScript ?? created) ? yield* projectCommandsNow : null;
+        if (setupPermission === "permitted") {
           setupScript = yield* setupScriptRunner
             .runForThread({
               threadId: scope.thread.threadId,
               projectId: projection.thread.projectId,
               projectCwd,
               worktreePath,
+              canWriteCommand: projectCommandsNow.pipe(
+                Effect.map((policy) => policy === "permitted"),
+              ),
               project: {
                 id: project.id,
                 workspaceRoot: project.workspaceRoot,
@@ -524,7 +525,7 @@ const make = Effect.gen(function* () {
             (previousWorktreePath === null
               ? ""
               : ` The previous worktree '${previousWorktreePath}' stays on disk.`) +
-            (setupWaitsForFullAccess
+            (setupPermission === "agent-below-full-access"
               ? " Project setup scripts do not run for a handoff from a thread below Full access."
               : ""),
         };

@@ -69,6 +69,15 @@ export class HtmlRenderFilesNotFoundError extends Schema.TaggedError<HtmlRenderF
   }
 }
 
+export class HtmlRenderLocalImagesDeniedError extends Schema.TaggedError<HtmlRenderLocalImagesDeniedError>()(
+  "HtmlRenderLocalImagesDeniedError",
+  { paths: Schema.Array(Schema.String) },
+) {
+  override get message(): string {
+    return `Embed these images as data: URIs instead of local paths: ${this.paths.join(", ")}. Only full-access threads may pass a local image path.`;
+  }
+}
+
 export class HtmlRenderFileTooLargeError extends Schema.TaggedError<HtmlRenderFileTooLargeError>()(
   "HtmlRenderFileTooLargeError",
   { path: Schema.String, sizeBytes: Schema.Number, limitBytes: Schema.optional(Schema.Number) },
@@ -165,6 +174,7 @@ export class HtmlRenderStoreError extends Schema.TaggedError<HtmlRenderStoreErro
 export type HtmlRenderPrepareError =
   | HtmlRenderFilesNotFoundError
   | HtmlRenderFileTooLargeError
+  | HtmlRenderLocalImagesDeniedError
   | HtmlRenderPageTooLargeError
   | HtmlRenderViewportHeightError;
 
@@ -182,12 +192,17 @@ export interface HtmlPreview {
 export class HtmlRender extends Context.Service<
   HtmlRender,
   {
-    readonly prepare: (html: string) => Effect.Effect<string, HtmlRenderPrepareError>;
+    /** `localImages`: whether the caller may have local image files read for it. */
+    readonly prepare: (
+      html: string,
+      localImages: boolean,
+    ) => Effect.Effect<string, HtmlRenderPrepareError>;
     readonly publish: (
       input: HtmlRenderSource & {
         readonly threadId: ThreadId;
         readonly title: string;
         readonly height: number;
+        readonly localImages: boolean;
       },
     ) => Effect.Effect<
       HtmlRenderReference,
@@ -201,6 +216,7 @@ export class HtmlRender extends Context.Service<
         readonly threadId?: ThreadId | undefined;
         readonly width?: number | undefined;
         readonly appearance?: ThemeAppearance | undefined;
+        readonly localImages: boolean;
       },
     ) => Effect.Effect<
       HtmlPreview,
@@ -342,9 +358,18 @@ const afterDoctype = (text: string, from: number) => {
   return -1;
 };
 
-const inlineLocalImages = Effect.fn("HtmlRender.inlineLocalImages")(function* (html: string) {
+const inlineLocalImages = Effect.fn("HtmlRender.inlineLocalImages")(function* (
+  html: string,
+  localImages: boolean,
+) {
   const fileSystem = yield* FileSystem.FileSystem;
   const references = findLocalImages(html);
+  // Decided on the exact references read below, before any file is touched.
+  if (!localImages && references.length > 0) {
+    return yield* new HtmlRenderLocalImagesDeniedError({
+      paths: [...new Set(references.map((reference) => reference.path))],
+    });
+  }
   const files = yield* Effect.forEach(
     [...new Set(references.map((reference) => reference.path))],
     (path) =>
@@ -468,9 +493,17 @@ const findLocalAssets = (html: string) =>
       : [{ start, end, path: script, kind: "script", attributes: scriptBefore + scriptAfter }];
   });
 
-const inlineLocalAssets = Effect.fn("HtmlRender.inlineLocalAssets")(function* (html: string) {
+const inlineLocalAssets = Effect.fn("HtmlRender.inlineLocalAssets")(function* (
+  html: string,
+  localFiles: boolean,
+) {
   const fileSystem = yield* FileSystem.FileSystem;
   const references = findLocalAssets(html);
+  if (!localFiles && references.length > 0) {
+    return yield* new HtmlRenderLocalImagesDeniedError({
+      paths: [...new Set(references.map((reference) => reference.path))],
+    });
+  }
   const contents = new Map<string, string>();
   const missing: Array<string> = [];
   for (const path of new Set(references.map((reference) => reference.path))) {
@@ -644,10 +677,10 @@ const make = Effect.gen(function* () {
 
   // The bootstrap goes in first so its head scan never runs over inlined image data.
   // Stylesheets and scripts go in last, so a bundle's own strings are never read as image paths.
-  const inline = (html: string) =>
-    inlineLocalImages(injectHtmlRenderBootstrap(html)).pipe(
+  const inline = (html: string, localImages: boolean) =>
+    inlineLocalImages(injectHtmlRenderBootstrap(html), localImages).pipe(
       Effect.flatMap((images) =>
-        inlineLocalAssets(images.html).pipe(
+        inlineLocalAssets(images.html, localImages).pipe(
           Effect.map((assets) => ({
             html: assets.html,
             missing: [...images.missing, ...assets.missing],
@@ -657,9 +690,9 @@ const make = Effect.gen(function* () {
       Effect.provideContext(services),
     );
 
-  const prepare = Effect.fn("HtmlRender.prepare")(function* (html: string) {
+  const prepare = Effect.fn("HtmlRender.prepare")(function* (html: string, localImages: boolean) {
     yield* rejectViewportHeight(html);
-    const inlined = yield* inline(html);
+    const inlined = yield* inline(html, localImages);
     if (inlined.missing.length > 0) {
       return yield* new HtmlRenderFilesNotFoundError({ paths: inlined.missing });
     }
@@ -671,10 +704,11 @@ const make = Effect.gen(function* () {
       readonly threadId: ThreadId;
       readonly title: string;
       readonly height: number;
+      readonly localImages: boolean;
     },
   ) {
     const source = yield* readSource(input);
-    const html = yield* prepare(source);
+    const html = yield* prepare(source, input.localImages);
     // The `-html` id suffix makes the asset route serve it as a sandboxed text/html document.
     const attachmentId = createAttachmentId(input.threadId, "html");
     const filePath =
@@ -732,6 +766,7 @@ const make = Effect.gen(function* () {
       readonly threadId?: ThreadId | undefined;
       readonly width?: number | undefined;
       readonly appearance?: ThemeAppearance | undefined;
+      readonly localImages: boolean;
     },
   ) {
     const width = Math.min(
@@ -743,7 +778,7 @@ const make = Effect.gen(function* () {
     const appearance = input.appearance ?? viewerTheme?.appearance ?? "dark";
     const source = yield* readSource(input);
     yield* rejectViewportHeight(source);
-    const inlined = yield* inline(source);
+    const inlined = yield* inline(source, input.localImages);
     const executable = yield* previewBrowser.executable;
     const baseTheme = htmlRenderTheme(
       appearance === "light" ? T3_CODE_LIGHT_THEME_COLORS : T3_CODE_DARK_THEME_COLORS,

@@ -99,6 +99,7 @@ export function useComposerAttachmentIntake(input: {
     selection?: { start: number; end: number },
     target?: ComposerTextTarget,
     pendingInsertion?: ComposerAttachmentInsertion,
+    focus?: boolean,
   ) => boolean;
 }) {
   const {
@@ -139,6 +140,7 @@ export function useComposerAttachmentIntake(input: {
       readonly skipImageInlineChip?: boolean;
       /** Text other than the prompt, such as a citation comment, that takes the chips. */
       readonly target?: ComposerTextTarget;
+      readonly focus?: boolean;
     },
   ): Promise<{ readonly inserted: boolean; readonly staged: number }> => {
     const notStaged = { inserted: false, staged: 0 };
@@ -261,6 +263,8 @@ export function useComposerAttachmentIntake(input: {
           storedFiles.map(fileContextReference),
           options?.selection,
           options?.target,
+          undefined,
+          options?.focus,
         );
       }
       if (options?.source?._tag === "pasted-text" && storedFiles.length > 0) {
@@ -389,6 +393,7 @@ export function useComposerAttachmentIntake(input: {
             undefined,
             options?.target,
             pendingInsertion,
+            options?.focus,
           ),
         ) || insertedAny;
     }

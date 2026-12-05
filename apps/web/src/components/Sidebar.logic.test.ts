@@ -1,3 +1,8 @@
+import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
+import {
+  resolveThreadListStatus,
+  shouldRecedeThreadListRow,
+} from "@t3tools/client-runtime/state/thread-status";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
 import { isListedThreadLineage } from "@t3tools/contracts";
 import { presentThreadShell } from "@t3tools/client-runtime/state/models";
@@ -40,7 +45,6 @@ import {
   resolveSidebarSweepKeys,
   resolveSidebarStageBadgeLabel,
   resolveSidebarRowAccessibility,
-  resolveSidebarRowStatus,
   resolveSidebarThreadStatus,
   resolveSidebarV2TopStatus,
   resolveThreadLastVisitedAt,
@@ -103,7 +107,6 @@ import {
   sortPinnedThreadsByOrderKey,
 } from "@t3tools/client-runtime/state/thread-sort";
 import { resolveProjectExpanded } from "../uiStateStore";
-import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
 import { EnvironmentId, ProjectId, ProviderInstanceId, RunId, ThreadId } from "@t3tools/contracts";
 
 import {
@@ -1354,33 +1357,6 @@ describe("resolveSidebarThreadStatus", () => {
     ).toBe(false);
   });
 
-  it("reports worktree setup as preparing, and failed only while the latest run failed", () => {
-    expect(
-      resolveSidebarThreadStatus({
-        ...idle,
-        runtime: { ...runtime, status: "preparing" as const },
-      }),
-    ).toBe("preparing");
-    expect(
-      resolveSidebarThreadStatus({
-        ...idle,
-        runtime: { ...runtime, status: "failed" as const, lastError: "boom" },
-      }),
-    ).toBe("failed");
-    expect(
-      resolveSidebarThreadStatus({
-        ...idle,
-        runtime: { ...runtime, status: "completed" as const, lastError: "persisted" },
-      }),
-    ).toBe("ready");
-    expect(
-      resolveSidebarThreadStatus({
-        ...idle,
-        runtime: { ...runtime, status: "idle" as const, lastError: "persisted" },
-      }),
-    ).toBe("waiting");
-  });
-
   it("titles the window with live work and requests only", () => {
     const cases = [
       [{ ...idle, hasPendingApprovals: true, runtime }, "Needs approval"],
@@ -1435,43 +1411,35 @@ describe("pullRequestMatchesSearchQuery", () => {
   });
 });
 
-describe("resolveSidebarRowStatus", () => {
-  const failedRuntime = {
-    status: "failed" as const,
+describe("stopped run status", () => {
+  const runtime = {
+    status: "running" as const,
     activeRunId: null,
     providerInstanceId: ProviderInstanceId.make("codex"),
     providerName: "Codex",
-    lastError: "Provider turn failed.",
-    updatedAt: "2026-03-09T10:05:00.000Z",
+    lastError: null,
+    updatedAt: "2026-03-09T10:00:00.000Z",
   };
-  const failed = {
-    hasActionableProposedPlan: false,
-    hasPendingApprovals: false,
-    hasPendingUserInput: false,
-    interactionMode: "default" as const,
-    runtime: failedRuntime,
-    latestRun: { ...makeLatestRun(), status: "failed" as const },
-  };
-
-  it("settles a failure the user opened to ready, without showing Done", () => {
-    expect(resolveSidebarRowStatus({ ...failed, lastVisitedAt: undefined })).toBe("failed");
-
-    const opened = { ...failed, lastVisitedAt: "2026-03-09T10:06:00.000Z" };
-    expect(resolveSidebarRowStatus(opened)).toBe("ready");
-    expect(hasUnseenCompletion(opened)).toBe(false);
-    // A runtime failure without a failed run has no date, so a visit cannot settle it.
-    expect(resolveSidebarRowStatus({ ...opened, latestRun: null })).toBe("failed");
-  });
-
-  it("does not show a stopped run as an unseen completion", () => {
+  it("does not show a stopped run status pill", () => {
+    const failedRuntime = {
+      ...runtime,
+      status: "failed" as const,
+      lastError: "Provider turn failed.",
+      updatedAt: "2026-03-09T10:05:00.000Z",
+    };
+    const base = {
+      hasActionableProposedPlan: false,
+      hasPendingApprovals: false,
+      hasPendingUserInput: false,
+      interactionMode: "default" as const,
+    };
     for (const status of ["interrupted", "cancelled"] as const) {
       const stopped = {
-        ...failed,
+        ...base,
         runtime: { ...failedRuntime, status, lastError: null },
         latestRun: { ...makeLatestRun(), status },
         lastVisitedAt: "2026-03-09T10:01:00.000Z",
       };
-      expect(hasUnseenCompletion(stopped)).toBe(false);
       expect(resolveThreadStatusPill({ thread: stopped })).toBeNull();
     }
   });
@@ -1687,7 +1655,7 @@ describe("resolveThreadStatusPill", () => {
     "presents cached running work with connection phase %s",
     (connectionPhase, status, label) => {
       const thread = { ...baseThread, connectionPhase };
-      expect(resolveSidebarThreadStatus(thread)).toBe(status);
+      expect(resolveThreadListStatus(thread)).toBe(status);
       expect(resolveThreadStatusPill({ thread })).toMatchObject({
         label,
         pulse: status === "working",
@@ -1710,7 +1678,7 @@ describe("resolveThreadStatusPill", () => {
         runtime: { ...baseThread.runtime, status, activeRunId: null },
       };
       const disconnected = { ...online, connectionPhase: "reconnecting" as const };
-      expect(resolveSidebarThreadStatus(disconnected)).toBe(resolveSidebarThreadStatus(online));
+      expect(resolveThreadListStatus(disconnected)).toBe(resolveThreadListStatus(online));
       expect(resolveThreadStatusPill({ thread: disconnected })).toEqual(
         resolveThreadStatusPill({ thread: online }),
       );
@@ -1719,14 +1687,14 @@ describe("resolveThreadStatusPill", () => {
 
   it("shows an active thread wait without a pulse and resumes Working when it ends", () => {
     const blocked = { ...baseThread, blockedOnThreadWait: true };
-    expect(resolveSidebarThreadStatus(blocked)).toBe("waiting");
+    expect(resolveThreadListStatus(blocked)).toBe("waiting");
     expect(resolveThreadStatusPill({ thread: blocked })).toMatchObject({
       label: "Waiting",
       pulse: false,
     });
 
     const resumed = { ...blocked, blockedOnThreadWait: false };
-    expect(resolveSidebarThreadStatus(resumed)).toBe("working");
+    expect(resolveThreadListStatus(resumed)).toBe("working");
     expect(resolveThreadStatusPill({ thread: resumed })).toMatchObject({
       label: "Working",
       pulse: true,
@@ -1871,7 +1839,7 @@ describe("resolveThreadStatusPill", () => {
       runtime: { ...failed.runtime, status: "running" as const },
       blockedOnThreadWait: true,
     };
-    expect(resolveSidebarThreadStatus(blocked)).toBe("waiting");
+    expect(resolveThreadListStatus(blocked)).toBe("waiting");
     expect(resolveThreadStatusPill({ thread: blocked })).toMatchObject({ label: "Waiting" });
   });
 
@@ -2489,13 +2457,13 @@ describe("unseen completion with background work", () => {
       lastVisitedAt: DateTime.makeUnsafe("2026-06-20T00:59:00.000Z"),
       pendingBackgroundTasks: [{ taskId: "background-work", ...expected.task }],
     });
-    const status = resolveSidebarThreadStatus(thread);
+    const status = resolveThreadListStatus(thread);
     const isUnread = hasUnseenCompletion(thread);
 
     expect(isUnread).toBe(true);
     expect(status).toBe(expected.status);
     expect(
-      shouldRecedeSidebarThread({
+      shouldRecedeThreadListRow({
         status,
         isUnread,
         isWoke: false,
@@ -3677,57 +3645,5 @@ describe("filterSidebarProjectScopeItems", () => {
 
     expect(filter("")).toEqual([ADD_PROJECT_SCOPE_ITEM_VALUE, "all", "p1"]);
     expect(filter("project")).toEqual(["p1"]);
-  });
-});
-
-describe("filterSidebarV2VisibleThreads", () => {
-  it("lists a moved thread once, where it continues", () => {
-    const here = EnvironmentId.make("environment-here");
-    const there = EnvironmentId.make("environment-there");
-    const thread = (environmentId: EnvironmentId, id: string) => ({
-      environmentId,
-      id: ThreadId.make(id),
-      projectId: "project",
-      archivedAt: null,
-      lineage: {
-        rootThreadId: ThreadId.make(id),
-        parentThreadId: null,
-        relationshipToParent: null,
-      },
-    });
-    const visible = filterSidebarV2VisibleThreads(
-      [
-        {
-          ...thread(here, "thread-left-behind"),
-          handoff: {
-            state: "departed" as const,
-            environmentId: there,
-            handoffId: "handoff-1",
-            label: "There",
-            threadId: ThreadId.make("thread-continues"),
-          },
-        },
-        thread(there, "thread-continues"),
-      ],
-      null,
-      new Set(),
-    );
-    expect(visible.map((entry) => entry.id)).toEqual(["thread-continues"]);
-
-    // An archived continuation is not listed, so the copy left behind still is.
-    const left = {
-      ...thread(here, "thread-left"),
-      handoff: {
-        state: "departed" as const,
-        environmentId: there,
-        handoffId: "handoff-2",
-        label: "There",
-        threadId: ThreadId.make("thread-archived-there"),
-      },
-    };
-    const archived = { ...thread(there, "thread-archived-there"), archivedAt: "2026-01-01" };
-    expect(
-      filterSidebarV2VisibleThreads([left, archived], null, new Set()).map((entry) => entry.id),
-    ).toEqual(["thread-left"]);
   });
 });

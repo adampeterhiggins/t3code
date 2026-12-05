@@ -334,6 +334,16 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
               upload={upload}
               uploadKey={record.id}
               name={record.name}
+              svgPreview={
+                videoMimeType(record) === null &&
+                (record.mimeType === "image/svg+xml" || /\.svg$/i.test(record.name))
+                  ? {
+                      file: record.file,
+                      environmentId: record.uploadEnvironmentId,
+                      attachmentId: record.uploadedAttachmentId,
+                    }
+                  : undefined
+              }
               size={size}
               isVideo={isVideo}
               theme={resolvedTheme}

@@ -24,6 +24,7 @@ import { waitForThreadShell } from "../../state/entities";
 import {
   wasBootstrapThreadNotCreated,
   wasBootstrapThreadDeleted,
+  wasLaunchThreadIdTaken,
 } from "@t3tools/client-runtime/errors";
 import { readReferencedForkContexts } from "./forkComposerContexts";
 import { useIssueContextStore } from "~/issueContextStore";
@@ -2207,10 +2208,11 @@ export function useComposerSend(input: ComposerSendInput) {
         });
       }
       if (isLocalDraftThread && draftId && draftThread) {
+        const failureError = squashAtomCommandFailure(failure);
         restoreFailedDraftThread(
           draftId,
           draftThread,
-          wasBootstrapThreadDeleted(squashAtomCommandFailure(failure))
+          wasBootstrapThreadDeleted(failureError) || wasLaunchThreadIdTaken(failureError)
             ? newThreadId()
             : threadIdForSend,
         );

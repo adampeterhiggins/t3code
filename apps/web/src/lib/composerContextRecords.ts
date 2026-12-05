@@ -48,7 +48,12 @@ import {
 import type { ComposerFileAttachment, ComposerImageAttachment } from "~/composerDraftStore";
 import type { IssueContextRecord } from "~/issueContextStore";
 import type { AttachmentUploadState } from "./attachmentUploadState";
-import { clampPageTitle, clampPageUrl, normalizeElementContextSelection } from "./elementContext";
+import {
+  clampOptionalShortString,
+  clampPageTitle,
+  clampPageUrl,
+  normalizeElementContextSelection,
+} from "./elementContext";
 import {
   formatTerminalContextLabel,
   keepTerminalContextStyledText,
@@ -524,7 +529,10 @@ export function previewAnnotationContextRecord(
           elementIds: targets.map((target) => target.id),
         }
       : {}),
-    styleChangeDetails: annotation.styleChanges.map((change) => ({ ...change })),
+    styleChangeDetails: annotation.styleChanges.map((change) => ({
+      ...change,
+      selector: clampOptionalShortString(change.selector),
+    })),
     ...(annotation.regions.length > 0 ? { regionCount: annotation.regions.length } : {}),
     ...(annotation.strokes.length > 0 ? { strokeCount: annotation.strokes.length } : {}),
     ...(options?.screenshotContextId !== undefined

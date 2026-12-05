@@ -60,6 +60,12 @@ type TerminalOverrides = Pick<TerminalManager.TerminalManager["Service"], "open"
 
 const makeTerminalManagerLayer = (overrides: TerminalOverrides) =>
   Layer.succeed(TerminalManager.TerminalManager, {
+    writeAuthorized: (input, canWrite) =>
+      canWrite.pipe(
+        Effect.flatMap((allowed) =>
+          allowed ? overrides.write(input).pipe(Effect.as(true)) : Effect.succeed(false),
+        ),
+      ),
     observeStream: () => Effect.die(new Error("unused")),
     resyncStream: () => Effect.die(new Error("unused")),
     attachStream: () => Effect.die(new Error("unused")),
@@ -121,25 +127,29 @@ describe("ProjectSetupScriptRunner", () => {
       });
       yield* TestClock.adjust("3 seconds");
       expect(result).toMatchObject({ status: "started", scriptId: "default-setup" });
-      expect(open).toHaveBeenCalledWith({
-        stopOnSettle: false,
-        threadId: "thread-1",
-        terminalId: "setup-default-setup",
-        cwd: "/repo/worktrees/a",
-        worktreePath: "/repo/worktrees/a",
-        env: {
-          T3CODE_PROJECT_ROOT: "/repo/project",
-          T3CODE_TERMINAL_SHELL: "",
-          T3CODE_WORKTREE_PATH: "/repo/worktrees/a",
-          COLORTERM: "",
-          NO_COLOR: "1",
-          FORCE_COLOR: "0",
+      expect(open).toHaveBeenCalledWith(
+        {
+          stopOnSettle: false,
+          threadId: "thread-1",
+          terminalId: "setup-default-setup",
+          cwd: "/repo/worktrees/a",
+          worktreePath: "/repo/worktrees/a",
+          env: {
+            T3CODE_PROJECT_ROOT: "/repo/project",
+            T3CODE_TERMINAL_SHELL: "",
+            T3CODE_WORKTREE_PATH: "/repo/worktrees/a",
+            COLORTERM: "",
+            NO_COLOR: "1",
+            FORCE_COLOR: "0",
+          },
         },
-      });
+        { closeOnInterrupt: true },
+      );
       expect(write).toHaveBeenCalledWith({
         threadId: "thread-1",
         terminalId: "setup-default-setup",
         data: " npm install\r",
+        expectedPid: 123,
       });
     }).pipe(
       Effect.provide(
@@ -225,6 +235,7 @@ describe("ProjectSetupScriptRunner", () => {
           expect.objectContaining({
             env: expect.objectContaining({ CONDUCTOR_PORT: "30010" }),
           }),
+          { closeOnInterrupt: true },
         );
         expect(write).toHaveBeenCalledWith(
           expect.objectContaining({ data: " ./scripts/setup.sh\r" }),
@@ -284,6 +295,7 @@ describe("ProjectSetupScriptRunner", () => {
           expect.objectContaining({
             env: expect.objectContaining({ CONDUCTOR_PORT: "30010" }),
           }),
+          { closeOnInterrupt: true },
         );
         expect(write).toHaveBeenCalledWith(expect.objectContaining({ data: " npm install\r" }));
       }).pipe(
@@ -347,7 +359,7 @@ describe("ProjectSetupScriptRunner", () => {
         });
         yield* TestClock.adjust("3 seconds");
 
-        expect(result).toEqual({
+        expect(result).toMatchObject({
           status: "started",
           scriptId: "setup",
           scriptName: "Setup",
@@ -356,25 +368,29 @@ describe("ProjectSetupScriptRunner", () => {
           cwd: "/repo/worktrees/a",
           async: true,
         });
-        expect(open).toHaveBeenCalledWith({
-          stopOnSettle: false,
-          threadId: "thread-1",
-          terminalId: "setup-setup",
-          cwd: "/repo/worktrees/a",
-          worktreePath: "/repo/worktrees/a",
-          env: {
-            NO_COLOR: "1",
-            FORCE_COLOR: "0",
-            T3CODE_PROJECT_ROOT: "/repo/project",
-            T3CODE_TERMINAL_SHELL: "",
-            T3CODE_WORKTREE_PATH: "/repo/worktrees/a",
-            COLORTERM: "",
+        expect(open).toHaveBeenCalledWith(
+          {
+            stopOnSettle: false,
+            threadId: "thread-1",
+            terminalId: "setup-setup",
+            cwd: "/repo/worktrees/a",
+            worktreePath: "/repo/worktrees/a",
+            env: {
+              NO_COLOR: "1",
+              FORCE_COLOR: "0",
+              T3CODE_PROJECT_ROOT: "/repo/project",
+              T3CODE_TERMINAL_SHELL: "",
+              T3CODE_WORKTREE_PATH: "/repo/worktrees/a",
+              COLORTERM: "",
+            },
           },
-        });
+          { closeOnInterrupt: true },
+        );
         expect(write).toHaveBeenCalledWith({
           threadId: "thread-1",
           terminalId: "setup-setup",
           data: " bun install\r",
+          expectedPid: 123,
         });
       }).pipe(Effect.provide(testLayer(project, { open, write })));
     },
@@ -810,7 +826,7 @@ it.effect("resolves setup scripts through the standalone project service", () =>
       worktreePath: "/repo-worktree",
     });
     yield* TestClock.adjust("3 seconds");
-    assert.deepEqual(result, {
+    expect(result).toMatchObject({
       status: "started",
       async: true,
       scriptId: "setup",
@@ -926,6 +942,7 @@ const openSnapshot = (history: string): TerminalSessionSnapshot => ({
 });
 
 const makeHarness = Effect.fn(function* (options: {
+  readonly canWriteCommand?: Effect.Effect<boolean>;
   readonly command?: string;
   readonly history?: string;
   readonly opening?: Deferred.Deferred<void>;
@@ -964,6 +981,12 @@ const makeHarness = Effect.fn(function* (options: {
         return () => listeners.delete(listener);
       }),
     write: (input) => Queue.offer(writes, input.data).pipe(Effect.asVoid),
+    writeAuthorized: (input, canWrite) =>
+      canWrite.pipe(
+        Effect.flatMap((permitted) =>
+          permitted ? Queue.offer(writes, input.data) : Effect.succeed(false),
+        ),
+      ),
     close: (input) =>
       Effect.sync(() => {
         closed.push(input.terminalId);
@@ -996,6 +1019,7 @@ const makeHarness = Effect.fn(function* (options: {
   const start = runner.runForThread({
     threadId,
     worktreePath: "/repo/.t3/worktrees/feature",
+    ...(options.canWriteCommand ? { canWriteCommand: options.canWriteCommand } : {}),
     ...(options.trigger ? { trigger: options.trigger } : {}),
     observeCompletion: { onOutputLine: (line) => Queue.offer(outputLines, line) },
     project: {
@@ -1020,6 +1044,7 @@ const makeHarness = Effect.fn(function* (options: {
 
 const setup = Effect.fn(function* (
   options: {
+    readonly canWriteCommand?: Effect.Effect<boolean>;
     readonly command?: string;
     readonly history?: string;
     readonly previousSession?: TerminalSessionSnapshot;
@@ -1086,21 +1111,46 @@ describe("ProjectSetupScriptRunner", () => {
       });
       expect(result).toMatchObject({ status: "started", terminalId });
       expect(openedSessions).toEqual([openSnapshot("")]);
+      if (result.status !== "started" || result.commandWritten === undefined) {
+        return yield* Effect.die("the run reports no command write");
+      }
+      const written = yield* Effect.forkChild(result.commandWritten);
 
       yield* emit({ ...event, type: "output", data: "Missing Node.\r\nInstall it? [y/N]: " });
       yield* emit({ ...event, type: "activity", hasRunningSubprocess: true, label: "fnm" });
       yield* TestClock.adjust("1 minute");
       expect(yield* Queue.size(writes)).toBe(0);
+      expect(written.pollUnsafe()).toBeUndefined();
       expect(yield* Queue.takeAll(outputLines)).toEqual(["Missing Node.", "Install it? [y/N]:"]);
 
       yield* emit({ ...event, type: "activity", hasRunningSubprocess: false, label: "zsh" });
       yield* emit({ ...event, type: "output", data: "\r\n% \x1b[?2004h" });
       const command = yield* Queue.take(writes);
       expect(command).toContain("vp i");
+      expect(yield* Fiber.join(written)).toBe(true);
       const sentinel = command.match(/__T3_SETUP_DONE___[a-f0-9]+:/)?.[0];
       expect(sentinel).toBeDefined();
       yield* emit({ ...event, type: "output", data: `${sentinel}0\r\n% ` });
       expect(yield* completion).toMatchObject({ exitCode: 0 });
+    }),
+  );
+
+  it.effect("skips the setup command if permission changes while the shell starts", () =>
+    Effect.gen(function* () {
+      let permitted = true;
+      const { result, completion, writes, emit } = yield* setup({
+        canWriteCommand: Effect.sync(() => permitted),
+      });
+      if (result.status !== "started" || result.commandWritten === undefined) {
+        return yield* Effect.die("the run reports no command write");
+      }
+
+      permitted = false;
+      yield* emit({ ...event, type: "output", data: "% \x1b[?2004h" });
+
+      expect(yield* result.commandWritten).toBe(false);
+      expect(yield* completion).toMatchObject({ exitCode: null, skipped: true });
+      expect(yield* Queue.size(writes)).toBe(0);
     }),
   );
 
@@ -1219,13 +1269,14 @@ describe("ProjectSetupScriptRunner", () => {
     "does not type into a shell that exits during startup (before shell lookup: %s)",
     (beforeShellLookup) =>
       Effect.gen(function* () {
-        const { completion, writes, emit, listeners } = yield* setup(
+        const { result, completion, writes, emit, listeners } = yield* setup(
           beforeShellLookup ? { shell: null } : {},
         );
         if (!beforeShellLookup) {
           yield* emit({ ...event, type: "exited", exitCode: 1, exitSignal: null });
         }
         expect(yield* completion).toMatchObject({ exitCode: null });
+        expect(result.status === "started" && (yield* result.commandWritten!)).toBe(false);
         yield* TestClock.adjust("1 minute");
         expect(yield* Queue.size(writes)).toBe(0);
         expect(listeners.size).toBe(0);

@@ -41,6 +41,7 @@ import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as McpContextLinks from "./McpContextLinks.ts";
 import * as AgentAccessMcpServer from "./AgentAccessMcpServer.ts";
+import * as McpSignIn from "../mcpApps/McpSignIn.ts";
 
 const environmentId = EnvironmentId.make("environment-agent-access-test");
 const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
@@ -103,6 +104,7 @@ const RoutesLive = Layer.mergeAll(AgentAccessMcpServer.layer, ThreadMcpLive).pip
     Layer.mergeAll(
       Layer.mock(DocumentText.DocumentText)({}),
       FakeEnvironmentAuth,
+      Layer.mock(McpSignIn.McpSignIn)({}),
       Layer.mock(ServerEnvironment.ServerEnvironment)({
         getEnvironmentId: Effect.succeed(environmentId),
       }),
