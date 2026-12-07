@@ -33,7 +33,11 @@ const {
   queries,
 } = vi.hoisted(() => ({
   hostCommand: vi.fn(),
-  queries: { diff: undefined as unknown, update: undefined as unknown },
+  queries: {
+    activity: undefined as unknown,
+    diff: undefined as unknown,
+    update: undefined as unknown,
+  },
   newThread: vi.fn(),
   prepareThread: vi.fn(),
   refresh: vi.fn(),
@@ -71,7 +75,9 @@ vi.mock(import("~/state/use-atom-command"), async (original) => ({
 }));
 vi.mock(import("~/state/pullRequests"), async (original) => {
   const actual = await original();
-  const { Atom } = await import("effect/reactivity");
+  const { AsyncResult, Atom } = await import("effect/reactivity");
+  const activity = Atom.make(() => AsyncResult.success(activityDetail ?? currentDetail));
+  queries.activity = activity;
   const cannotWriteGuides = Atom.make(false);
   const canWrite = Atom.make(true);
   const updateCommand = { ...actual.pullRequestEnvironment.update, permissionAtom: () => canWrite };
@@ -84,7 +90,7 @@ vi.mock(import("~/state/pullRequests"), async (original) => {
       ...actual.pullRequestEnvironment,
       detail: (() => "detail") as never,
       diff: (() => diff) as never,
-      activity: (() => "activity") as never,
+      activity: (() => activity) as never,
       update: updateCommand,
       reviewGuide: (() => "review-guide") as never,
       generateReviewGuide: {
@@ -100,7 +106,7 @@ vi.mock(import("~/state/query"), async (original) => ({
     data:
       query === "detail"
         ? (activityDetail ?? currentDetail)
-        : query === "activity"
+        : query === queries.activity
           ? activityDetail
           : query === queries.diff
             ? diff

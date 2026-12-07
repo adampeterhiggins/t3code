@@ -1,3 +1,4 @@
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { Button } from "../ui/button";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
@@ -6,7 +7,7 @@ import {
   formatContextWindowCompactionMessage,
   formatContextWindowCost,
 } from "./ContextWindowMeter.logic";
-import { T, useGT, useLocale, useMessages, plural as gtPlural } from "gt-react";
+import { T, useGT, useMessages, plural as gtPlural } from "gt-react";
 import { Minimize2Icon } from "lucide-react";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import type { ThreadUsageSummary } from "@t3tools/client-runtime/thread-usage";
@@ -39,8 +40,8 @@ export function ContextWindowMeter(props: {
     threadUsage,
   } = props;
   const gt = useGT();
+  const locale = useFormattingLocale();
   const m = useMessages();
-  const locale = useLocale();
   // Thread-wide provider-reported cost wins; the active session's cost is the fallback.
   const costs =
     threadUsage && threadUsage.costs.length > 0
@@ -74,7 +75,7 @@ export function ContextWindowMeter(props: {
             aria-label={
               usage.maxTokens !== null && usedPercentage
                 ? gt`Context window ${{ percentage: usedPercentage }} used`
-                : gt`Context window ${{ tokens: formatContextWindowTokens(usage.usedTokens) }} tokens used`
+                : gt`Context window ${{ tokens: formatContextWindowTokens(usage.usedTokens, locale) }} tokens used`
             }
           >
             <span className="relative flex size-5 items-center justify-center">
@@ -127,13 +128,13 @@ export function ContextWindowMeter(props: {
                 <span>{usedPercentage}</span>
                 <span className="mx-1">·</span>
                 <span>
-                  {formatContextWindowTokens(usage.usedTokens)}/
-                  {formatContextWindowTokens(usage.maxTokens ?? null)}
+                  {formatContextWindowTokens(usage.usedTokens, locale)}/
+                  {formatContextWindowTokens(usage.maxTokens ?? null, locale)}
                 </span>
               </div>
             ) : (
               <div className="text-secondary-label text-2xs tabular-nums">
-                {formatContextWindowTokens(usage.usedTokens)}
+                {formatContextWindowTokens(usage.usedTokens, locale)}
               </div>
             )}
           </div>
@@ -158,21 +159,21 @@ export function ContextWindowMeter(props: {
                 <T>Total processed</T>
               </span>
               <span className="font-medium tabular-nums text-secondary-label">
-                {formatContextWindowTokens(totalProcessedTokens)}
+                {formatContextWindowTokens(totalProcessedTokens, locale)}
               </span>
             </div>
           ) : null}
           {threadUsage?.mainTokens != null ? (
             <MeterRow
               label={gt`Thread tokens`}
-              detail={gt`${{ input: formatContextWindowTokens(threadUsage.mainInputTokens) }} in · ${{ output: formatContextWindowTokens(threadUsage.mainOutputTokens) }} out`}
-              value={`${formatContextWindowTokens(threadUsage.mainTokens)}${threadUsage.mainPartial ? "+" : ""}`}
+              detail={gt`${{ input: formatContextWindowTokens(threadUsage.mainInputTokens, locale) }} in · ${{ output: formatContextWindowTokens(threadUsage.mainOutputTokens, locale) }} out`}
+              value={`${formatContextWindowTokens(threadUsage.mainTokens, locale)}${threadUsage.mainPartial ? "+" : ""}`}
             />
           ) : null}
           {threadUsage?.subagentTokens != null ? (
             <MeterRow
               label={gt`${gtPlural({ count: threadUsage.subagentsWithUsage }, { "=1": "Subagent", other: "Subagents" })}`}
-              value={formatContextWindowTokens(threadUsage.subagentTokens)}
+              value={formatContextWindowTokens(threadUsage.subagentTokens, locale)}
             />
           ) : null}
           {costs.length > 0 ? (

@@ -18,9 +18,10 @@ import type {
 import { filePreviewKind } from "@t3tools/shared/filePreview";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { PaintbrushIcon } from "lucide-react";
+import { lazy, Suspense } from "react";
 
-import { formatWorkspaceRelativePath } from "~/filePathDisplay";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
+import { preloadChunk, trackRequiredChunkLoad } from "~/lib/chunkReloadGuard";
 import { previewAnnotationTargetText } from "~/lib/composerContextRecords";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 import { useProject, useThreadProjection } from "~/state/entities";
@@ -36,7 +37,6 @@ import { WorkspaceEntryTooltip } from "./chat/WorkspaceEntryIcon";
 import { ImageAttachmentPreview } from "./contextChipParts";
 import { AttachmentQuickLookPreview } from "./files/AttachmentQuickLook";
 import { ReadOnlySourcePreview } from "./files/AttachmentFilePreview";
-import { ReviewCommentCard } from "./ReviewCommentCard";
 import { PopoverClose } from "./ui/popover";
 
 /*
@@ -317,33 +317,24 @@ export interface ReviewCommentPreviewProps {
   workspaceRoot?: string | undefined;
   markdownCwd?: string | undefined;
   threadRef?: ScopedThreadRef | undefined;
+  skills?: ReadonlyArray<ServerProviderSkill> | undefined;
   /** The live environment, for a pull request summary's preview. */
   environmentId: EnvironmentId | null;
 }
 
+const loadReviewCommentCard = () => import("./chat/UserMessageReviewCommentCard");
+
+const LazyReviewCommentCard = lazy(() => trackRequiredChunkLoad(loadReviewCommentCard));
+
+export function preloadReviewCommentPreview(): void {
+  preloadChunk(loadReviewCommentCard);
+}
+
 export function ReviewCommentPreview(props: ReviewCommentPreviewProps) {
-  const renderRemark = (body: string) => (
-    <ChatMarkdown
-      text={body}
-      cwd={props.markdownCwd}
-      threadRef={props.threadRef}
-      className="text-foreground"
-    />
-  );
   return (
-    <ReviewCommentCard
-      comment={props.comment}
-      displayPath={formatWorkspaceRelativePath(props.comment.filePath, props.workspaceRoot)}
-      renderRemark={renderRemark}
-      threadRef={props.threadRef}
-      note={
-        props.comment.text.trim().length > 0 ? (
-          <div className="whitespace-pre-wrap wrap-break-word">
-            {renderRemark(props.comment.text.trim())}
-          </div>
-        ) : null
-      }
-    />
+    <Suspense fallback={null}>
+      <LazyReviewCommentCard {...props} />
+    </Suspense>
   );
 }
 

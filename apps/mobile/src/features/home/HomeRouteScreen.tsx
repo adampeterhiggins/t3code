@@ -1,5 +1,4 @@
 import { uuidv4 } from "../../lib/uuid";
-import { ThreadUndoNotice } from "./ThreadUndoNotice";
 import { use } from "react";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
 import { useNavigation } from "@react-navigation/native";
@@ -8,21 +7,29 @@ import { Platform } from "react-native";
 import { useGT, useMessages } from "gt-react-native";
 
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import {
+  enterThreadSelection,
+  exitThreadSelection,
+  IDLE_THREAD_SELECTION,
+  type ThreadSelectionState,
+} from "@t3tools/client-runtime/state/thread-selection";
 import { useThreadSearchHistory } from "./useThreadSearchHistory";
 
 import { useProjects } from "../../state/entities";
 import { useThreadListPages } from "../threads/use-thread-list-pages";
 import { useThreadListOrganisations } from "./use-thread-list-organisations";
 import { useThreadListFilterFacets } from "./use-thread-list-filter-facets";
-import { steadyNavigationThreadShellsAtom } from "../../state/threads";
+import {
+  searchThreadShellsAtom,
+  steadyNavigationThreadShellsAtom,
+  useThreadListOnScreen,
+} from "../../state/threads";
 import { useLaunchingThreads, usePendingNewTasks } from "../../state/use-pending-new-tasks";
 import { useWorkspaceState } from "../../state/workspace";
-import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
 import {
   useAdaptiveWorkspaceLayout,
   useWorkspacePaneState,
 } from "../layout/AdaptiveWorkspaceLayout";
-import { AndroidHomeFabLayout } from "./AndroidHomeFab";
 import { HomeScreen } from "./HomeScreen";
 import { useHomeListOptions } from "./home-list-options";
 import {
@@ -46,6 +53,8 @@ import { WorkspaceListHeader } from "../layout/workspace/WorkspaceListHeader";
 import { isDefaultThreadListPages } from "../threads/threadListV2";
 import { buildHomeListFilterMenuItems, homeListFilterEnvironments } from "./home-list-filter-menu";
 
+import { AndroidHomeFabLayout } from "./AndroidHomeFab";
+
 export function HomeRouteScreen() {
   const gt = useGT();
   const m = useMessages();
@@ -56,8 +65,21 @@ export function HomeRouteScreen() {
   const projects = useProjects();
   // Stop rebuilding the streaming thread list while Thread covers Home.
   const visible = useHomeRouteVisible();
+  const threadsTab = useWorkspaceTabsSelector((state) => state.tabs.threads);
+  const [localSearchQuery, setLocalSearchQuery] = useState("");
+  const searchQuery =
+    Platform.OS === "android" ? primarySidebarSearchQuery : (threadsTab?.query ?? localSearchQuery);
+  // From the query, not its setters, which the native search bar and recents bypass. Results
+  // read live rows, so the held list is off screen and catches up meanwhile.
+  const searching = searchQuery.trim().length > 0;
+  useThreadListOnScreen(
+    visible && !searching && (!layout.usesSplitView || Boolean(nativePrimaryColumn)),
+  );
   const threads = useLaunchingThreads(
-    useAtomValueWhileVisible(steadyNavigationThreadShellsAtom, visible),
+    useAtomValueWhileVisible(
+      searching ? searchThreadShellsAtom : steadyNavigationThreadShellsAtom,
+      visible,
+    ),
   );
   const { hiddenTabThreads, groupNames: tabGroupNames } = useHiddenTabThreads(threads);
   const visibleThreads = (() =>
@@ -68,15 +90,11 @@ export function HomeRouteScreen() {
         tabGroupName: tabGroupNames.get(`${thread.environmentId}:${thread.id}`),
       })))();
   const { environments: workspaceEnvironments, state: catalogState } = useWorkspaceState();
-  const { savedConnectionsById } = useSavedRemoteConnections();
   const navigation = useNavigation();
   const selectTab = useSelectWorkspaceTab();
   const workspace = useWorkspaceTabControls();
-  const threadsTab = useWorkspaceTabsSelector((state) => state.tabs.threads);
-  const [localSearchQuery, setLocalSearchQuery] = useState("");
-  const [noticeClearance, setNoticeClearance] = useState(0);
-  const searchQuery =
-    Platform.OS === "android" ? primarySidebarSearchQuery : (threadsTab?.query ?? localSearchQuery);
+  const [selection, setSelection] = useState<ThreadSelectionState>(IDLE_THREAD_SELECTION);
+  const [hasSelectableThreads, setHasSelectableThreads] = useState(false);
   const setSearchQuery = (query: string) => {
     if (Platform.OS === "android") setPrimarySidebarSearchQuery(query);
     else if (workspace) workspace.dispatch({ type: "query", query, tab: "threads" });
@@ -106,6 +124,7 @@ export function HomeRouteScreen() {
     });
   };
 
+  const threadListActions = useThreadListActions();
   const {
     archiveThread,
     confirmDeleteThread,
@@ -126,7 +145,7 @@ export function HomeRouteScreen() {
     renameThread,
     regenerateThreadTitle,
     unsettleThread,
-  } = useThreadListActions();
+  } = threadListActions;
   const pendingTasks = usePendingNewTasks();
   const { openPendingTask, confirmDeletePendingTask } =
     usePendingTaskListActions(selectThreadRoute);
@@ -186,6 +205,17 @@ export function HomeRouteScreen() {
       ...environment,
       count: filterFacets.environmentCounts.get(environment.environmentId) ?? 0,
     })))();
+  const selectionResetKey = `${selectedEnvironmentId ?? "all"}:${selectedProjectKey ?? "all"}:${searchQuery.trim()}:${pages.join(",")}:${organisationKeys.join(",")}`;
+  const [lastSelectionResetKey, setLastSelectionResetKey] = useState(selectionResetKey);
+  const resetSelection = lastSelectionResetKey !== selectionResetKey;
+  if (resetSelection) {
+    setLastSelectionResetKey(selectionResetKey);
+  }
+  const effectiveSelection =
+    (resetSelection || !visible) && selection.active ? exitThreadSelection() : selection;
+  if (effectiveSelection !== selection) {
+    setSelection(effectiveSelection);
+  }
 
   if (layout.usesSplitView && !nativePrimaryColumn) {
     return (
@@ -233,6 +263,9 @@ export function HomeRouteScreen() {
                 organisationKeys,
                 onToggleOrganisation: toggleOrganisation,
                 onClearOrganisations: clearOrganisations,
+                ...(hasSelectableThreads && !effectiveSelection.active
+                  ? { onSelectThreads: () => setSelection(enterThreadSelection()) }
+                  : {}),
               },
               m,
             ),
@@ -240,6 +273,11 @@ export function HomeRouteScreen() {
         />
 
         <HomeScreen
+          bulkActions={threadListActions}
+          onOpenThread={selectThreadRoute}
+          onSelectionChange={setSelection}
+          onHasSelectableThreadsChange={setHasSelectableThreads}
+          selection={effectiveSelection}
           catalogState={catalogState}
           environments={filterEnvironments}
           onAddConnection={() => openSettings(navigation, "SettingsEnvironmentNew")}
@@ -283,7 +321,7 @@ export function HomeRouteScreen() {
           projectGroupingMode={listOptions.projectGroupingMode}
           projects={projects}
           projectSortOrder={listOptions.projectSortOrder}
-          savedConnectionsById={savedConnectionsById}
+
           searchQuery={searchQuery}
           selectedEnvironmentId={selectedEnvironmentId}
           selectedProjectKey={selectedProjectKey}
@@ -302,12 +340,6 @@ export function HomeRouteScreen() {
           onEditGroup={handleEditGroup}
           threads={visibleThreads}
           visible={visible}
-          noticeClearance={noticeClearance}
-        />
-        <ThreadUndoNotice
-          visible={visible}
-          onOpenThread={selectThreadRoute}
-          onClearanceChange={setNoticeClearance}
         />
       </>
     </AndroidHomeFabLayout>

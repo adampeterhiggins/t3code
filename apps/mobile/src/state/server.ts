@@ -17,6 +17,7 @@ export const serverEnvironment = createServerEnvironmentAtoms(connectionAtomRunt
   initialConfigValueAtom: environmentSession.initialConfigValueAtom,
   environmentThemes: true,
   omitKeybindings: true,
+  sparseSettings: true,
   usageLimitSources: true,
   hostPressure: true,
   usageLimitsCommand: true,

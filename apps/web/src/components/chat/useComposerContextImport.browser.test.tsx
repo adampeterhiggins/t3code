@@ -1,7 +1,12 @@
+import { threadContextRecord } from "@t3tools/shared/composerContextReferences";
+import { composerTargetKey } from "../../composerDraftStore";
 import {
-  threadContextRecord,
-  toKindScopedComposerContextId,
-} from "@t3tools/shared/composerContextReferences";
+  cancelPreparingComposerImages,
+  addPreparingComposerImages,
+  countPreparingComposerImages,
+} from "./preparingComposerImages";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts";
+import { toKindScopedComposerContextId } from "@t3tools/shared/composerContextReferences";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   makeThreadRequestsResolvedAnnouncer,
@@ -13,14 +18,13 @@ import {
   type ComposerContextRecord,
   ComposerContextId,
   EnvironmentId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   RuntimeRequestId,
   ThreadId,
 } from "@t3tools/contracts";
 import { expect, it, vi } from "vite-plus/test";
 
 import { act, render, stubGlobal } from "../../../test/render";
-import { composerTargetKey, DraftId, useComposerDraftStore } from "../../composerDraftStore";
+import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
 import { formatInlineContextReference } from "../../lib/composerContextReferences";
 import { rememberCopiedComposerAttachments } from "../../lib/copiedComposerAttachments";
 import {
@@ -32,11 +36,6 @@ import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { environmentThreadDetails } from "../../state/threads";
 import { toastManager } from "../ui/toast";
 import { pendingDraftWork } from "./pendingDraftWork";
-import {
-  addPreparingComposerImages,
-  cancelPreparingComposerImages,
-  countPreparingComposerImages,
-} from "./preparingComposerImages";
 import { useComposerContextImport } from "./useComposerContextImport";
 
 vi.mock("~/state/use-atom-query-runner", async (importOriginal) => ({

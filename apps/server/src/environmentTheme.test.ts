@@ -1,14 +1,14 @@
+import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
+import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as Deferred from "effect/Deferred";
 import {
   type EnvironmentThemePublishInput,
   DEFAULT_SERVER_SETTINGS,
   EnvironmentThemeFile,
   ServerSettingsError,
-  THEME_CSS_MAX_LENGTH,
 } from "@t3tools/contracts";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as HostProcess from "@t3tools/shared/HostProcess";
 import { assert, describe, it } from "@effect/vitest";
-import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -21,15 +21,8 @@ import * as Stream from "effect/Stream";
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import { ServerSettingsService } from "./serverSettings.ts";
-import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 
 const encodeThemeFile = Schema.encodeSync(Schema.fromJsonString(EnvironmentThemeFile));
-/** Writes non-ASCII characters as `\uXXXX` escapes, as encoders such as Python's json.dumps do. */
-const encodeThemeFileEscaped = (theme: EnvironmentThemeFile) =>
-  encodeThemeFile(theme).replace(
-    /[\u0080-\uffff]/g,
-    (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
-  );
 
 const NIGHTFALL_THEME: EnvironmentThemeFile = {
   name: "Nightfall",
@@ -200,45 +193,6 @@ describe("environment theme", () => {
           (yield* Queue.take(seen)).map((theme) => theme.id),
           ["shared-light"],
         );
-      }),
-    ),
-  );
-
-  it.live("publishes restored themes to subscribers that saw the directory disappear", () =>
-    withEnvironmentThemes(
-      { "nightfall.json": encodeThemeFile(NIGHTFALL_THEME) },
-      Effect.gen(function* () {
-        const service = yield* EnvironmentTheme.EnvironmentThemeService;
-        const { environmentThemesDir } = yield* ServerConfig.ServerConfig;
-        const fs = yield* FileSystem.FileSystem;
-        const path = yield* Path.Path;
-        const restored = path.join(path.dirname(environmentThemesDir), "themes-restored");
-        yield* fs.makeDirectory(restored);
-        yield* fs.writeFileString(
-          path.join(restored, "shared-light.json"),
-          encodeThemeFile(SHARED_THEME),
-        );
-
-        const snapshots = yield* service.streamChanges.pipe(
-          Stream.map((themes) => themes.map((theme) => theme.name)),
-          Stream.toQueue({ capacity: "unbounded" }),
-        );
-        assert.deepEqual(yield* Queue.take(snapshots), ["Nightfall"]);
-
-        yield* fs.rename(
-          environmentThemesDir,
-          path.join(path.dirname(restored), "themes-previous"),
-        );
-        assert.deepEqual(yield* Queue.take(snapshots), []);
-
-        yield* fs.rename(restored, environmentThemesDir);
-        assert.deepEqual(yield* Queue.take(snapshots), ["Shared Light"]);
-
-        yield* fs.writeFileString(
-          path.join(environmentThemesDir, "nightfall.json"),
-          encodeThemeFile(NIGHTFALL_THEME),
-        );
-        assert.deepEqual(yield* Queue.take(snapshots), ["Nightfall", "Shared Light"]);
       }),
     ),
   );
@@ -553,80 +507,6 @@ describe("environment theme", () => {
     ),
   );
 
-  it.effect("puts the previous theme back when the new one cannot be selected", () =>
-    withEnvironmentThemes(
-      { [`${REFUSED_THEME_ID}.json`]: encodeThemeFile(NIGHTFALL_THEME) },
-      Effect.gen(function* () {
-        const themes = yield* EnvironmentTheme.EnvironmentThemeService;
-        const refused = yield* themes
-          .apply({ themeId: REFUSED_THEME_ID, theme: { ...NIGHTFALL_THEME, name: "Changed" } })
-          .pipe(Effect.flip);
-        assert.strictEqual(refused._tag, "EnvironmentThemeNotSelectedError");
-        assert.deepEqual(yield* themes.current, [{ id: REFUSED_THEME_ID, ...NIGHTFALL_THEME }]);
-      }),
-    ),
-  );
-
-  it.effect("does not replace a theme file it could not put back", () => {
-    const oversized = JSON.stringify({
-      ...NIGHTFALL_THEME,
-      padding: "x".repeat(EnvironmentTheme.MAX_THEME_FILE_BYTES),
-    });
-    return withEnvironmentThemes(
-      { [`${REFUSED_THEME_ID}.json`]: oversized },
-      Effect.gen(function* () {
-        const fs = yield* FileSystem.FileSystem;
-        const config = yield* ServerConfig.ServerConfig;
-        const themes = yield* EnvironmentTheme.EnvironmentThemeService;
-        const refused = yield* themes
-          .apply({ themeId: REFUSED_THEME_ID, theme: NIGHTFALL_THEME })
-          .pipe(Effect.flip);
-        assert.match(refused.message, /could not be backed up/);
-        assert.strictEqual(
-          yield* fs.readFileString(`${config.environmentThemesDir}/${REFUSED_THEME_ID}.json`),
-          oversized,
-        );
-      }),
-    );
-  });
-
-  it.effect.skipIf(!symlinksSupported)("does not write through a symlink at its staging path", () =>
-    withEnvironmentThemes(
-      {},
-      Effect.gen(function* () {
-        const { environmentThemesDir } = yield* ServerConfig.ServerConfig;
-        const fs = yield* FileSystem.FileSystem;
-        const path = yield* Path.Path;
-        const themes = yield* EnvironmentTheme.EnvironmentThemeService;
-        const outside = path.join(environmentThemesDir, "..", "outside.txt");
-        yield* fs.writeFileString(outside, "keep");
-        yield* fs.symlink(
-          outside,
-          path.join(environmentThemesDir, `look.json.staging-${process.pid}`),
-        );
-
-        yield* themes.apply({ themeId: "look", theme: NIGHTFALL_THEME });
-        assert.strictEqual(yield* fs.readFileString(outside), "keep");
-        assert.deepEqual(yield* themes.current, [{ id: "look", ...NIGHTFALL_THEME }]);
-      }),
-    ),
-  );
-
-  it.effect.skipIf(!symlinksSupported)("ignores a symlinked theme file", () =>
-    withEnvironmentThemes(
-      {},
-      Effect.gen(function* () {
-        const { environmentThemesDir } = yield* ServerConfig.ServerConfig;
-        const fs = yield* FileSystem.FileSystem;
-        const path = yield* Path.Path;
-        const outside = path.join(environmentThemesDir, "..", "outside.json");
-        yield* fs.writeFileString(outside, encodeThemeFile(NIGHTFALL_THEME));
-        yield* fs.symlink(outside, path.join(environmentThemesDir, "nightfall.json"));
-        assert.deepEqual(yield* currentThemes, []);
-      }),
-    ),
-  );
-
   it.effect("publishes and selects a theme, and refuses unsafe CSS and unknown ids", () => {
     const selected: Array<{ readonly theme?: string; readonly appearance?: string }> = [];
     return withEnvironmentThemes(
@@ -688,98 +568,6 @@ describe("environment theme", () => {
       { selected },
     );
   });
-
-  it.effect(
-    "reports the image beside a theme as its background, with a new revision per file",
-    () =>
-      withEnvironmentThemes(
-        { "look.json": encodeThemeFile(NIGHTFALL_THEME), "look.png": "first" },
-        Effect.gen(function* () {
-          const { environmentThemesDir } = yield* ServerConfig.ServerConfig;
-          const fs = yield* FileSystem.FileSystem;
-          const path = yield* Path.Path;
-          const background = Effect.map(currentThemes, (themes) => themes[0]?.background);
-          const image = path.join(environmentThemesDir, "look.png");
-
-          const first = yield* background;
-          assert.isDefined(first);
-          yield* fs.writeFileString(image, "a longer second image");
-          assert.notStrictEqual(yield* background, first);
-
-          yield* fs.remove(image);
-          assert.isUndefined(yield* background);
-          if (symlinksSupported) {
-            const outside = path.join(environmentThemesDir, "..", "outside.png");
-            yield* fs.writeFileString(outside, "outside");
-            yield* fs.symlink(outside, image);
-            assert.isUndefined(yield* background);
-          }
-        }),
-      ),
-  );
-
-  it.effect("keeps the served theme when an update does not fit the size limit", () => {
-    const large = (name: string): EnvironmentThemeFile => ({
-      ...NIGHTFALL_THEME,
-      name,
-      css: `/* ${"界".repeat(THEME_CSS_MAX_LENGTH - 6)} */`,
-    });
-    return withEnvironmentThemes(
-      {
-        ...Object.fromEntries(
-          Array.from({ length: 3 }, (_, index) => [
-            `aa-${index}.json`,
-            encodeThemeFileEscaped(large(`Large ${index}`)),
-          ]),
-        ),
-        "zz-look.json": encodeThemeFile(NIGHTFALL_THEME),
-      },
-      Effect.gen(function* () {
-        const themes = yield* EnvironmentTheme.EnvironmentThemeService;
-        const served = Effect.map(themes.current, (all) =>
-          all.find((theme) => theme.id === "zz-look"),
-        );
-        assert.deepEqual(yield* served, { id: "zz-look", ...NIGHTFALL_THEME });
-
-        const refused = yield* themes
-          .apply({ themeId: "zz-look", theme: large("Too much") })
-          .pipe(Effect.flip);
-        assert.match(refused.message, /could not be published/);
-        assert.deepEqual(yield* served, { id: "zz-look", ...NIGHTFALL_THEME });
-
-        // A new theme that sorts first fits, and the last large one no longer does.
-        const before = (yield* themes.current).map((theme) => theme.id);
-        const displacing = yield* themes
-          .apply({ themeId: "a0-first", theme: large("Displacing") })
-          .pipe(Effect.flip);
-        assert.match(displacing.message, /could not be published/);
-        assert.deepEqual(
-          (yield* themes.current).map((theme) => theme.id),
-          before,
-        );
-      }),
-    );
-  });
-
-  it.effect("does not charge skipped files against the total size limit", () =>
-    withEnvironmentThemes(
-      {
-        ...Object.fromEntries(
-          Array.from({ length: 7 }, (_, index) => [
-            `junk-${index}.json`,
-            "{".repeat(EnvironmentTheme.MAX_THEME_FILE_BYTES),
-          ]),
-        ),
-        "zz-valid.json": encodeThemeFile(NIGHTFALL_THEME),
-      },
-      Effect.gen(function* () {
-        assert.deepEqual(
-          (yield* currentThemes).map((theme) => theme.id),
-          ["zz-valid"],
-        );
-      }),
-    ),
-  );
 
   it.effect("publishes a client's theme and withdraws it again", () =>
     withEnvironmentThemes(

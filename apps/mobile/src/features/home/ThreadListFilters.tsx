@@ -1,7 +1,9 @@
 import { useGT, useMessages, part, plural as gtPlural } from "gt-react-native";
 import { Pressable, ScrollView } from "react-native";
 import { SymbolView } from "../../components/ui/AppSymbol";
+import { Chip } from "../../components/ui/Chip";
 import { ListFilterMenu } from "../layout/workspace/ListFilterMenu";
+import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { isDefaultThreadListPages, threadListPageLabel } from "../threads/threadListV2";
 import { filterChoiceTitle } from "./home-list-filter-menu";
 import type { HomeHeaderProps } from "./ThreadListFilters.types";
@@ -28,10 +30,13 @@ export function ThreadListFilters(
   > & {
     /** List padding the scroller bleeds through so pills start where row content does. */
     readonly gutter: number;
+    readonly selectionActive?: boolean;
+    readonly onToggleSelectionMode?: () => void;
   },
 ) {
   const gt = useGT();
   const m = useMessages();
+  const { themeAppearance } = useAppearancePreferences();
   const selectedEnvironment = props.environments.find(
     (environment) => environment.environmentId === props.selectedEnvironmentId,
   );
@@ -174,6 +179,17 @@ export function ThreadListFilters(
         >
           <SymbolView name="xmark.circle.fill" size={18} tintColorClassName="accent-icon-muted" />
         </Pressable>
+      ) : null}
+      {props.onToggleSelectionMode ? (
+        <Chip
+          label={gt({ context: "verb, enters multi-select mode for threads" })`Select`}
+          accessibilityLabel={props.selectionActive ? gt`Cancel selection` : gt`Select threads`}
+          icon="checkmark.circle"
+          selected={props.selectionActive}
+          glass
+          colorScheme={themeAppearance}
+          onPress={props.onToggleSelectionMode}
+        />
       ) : null}
     </ScrollView>
   );

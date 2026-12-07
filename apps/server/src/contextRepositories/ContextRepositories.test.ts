@@ -74,7 +74,7 @@ const TestLayer = ContextRepositories.layer.pipe(
   Layer.provide(SourceControlRepositoryService.layer),
   Layer.provide(
     Layer.mock(SourceControlProviderRegistry.SourceControlProviderRegistry)({
-      resolveLink: () => undefined,
+      resolveLink: () => Effect.undefined,
       get: () => Effect.die("clones in these tests go by URL, not provider"),
     }),
   ),
@@ -360,7 +360,7 @@ const listingLayer = (repositoriesByOwner: Record<string, ReadonlyArray<string>>
     Layer.provide(SourceControlRepositoryService.layer),
     Layer.provide(
       Layer.mock(SourceControlProviderRegistry.SourceControlProviderRegistry)({
-        resolveLink: () => undefined,
+        resolveLink: () => Effect.undefined,
         get: () => Effect.die("listing never clones"),
       }),
     ),

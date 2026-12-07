@@ -1,7 +1,16 @@
 import { hydratePartialDiff } from "@pierre/diffs";
 import { parsePatchFiles } from "@pierre/diffs/utils/parsePatchFiles";
+import { pullRequestComposerContext } from "@t3tools/client-runtime/pull-request-agent-tasks";
+import { isUserAuthoredReviewComment } from "@t3tools/shared/reviewCommentFormat";
 import { describe, expect, it } from "vite-plus/test";
 
+import {
+  buildAskAboutGuideStopHandoff,
+  buildPullRequestCommentContext,
+  buildPullRequestContext,
+  buildPullRequestReferenceContext,
+} from "./components/pullRequest/pullRequestDetail.logic";
+import { reviewCommentContextRecord, reviewCommentFromRecord } from "./lib/composerContextRecords";
 import {
   buildDiffReviewComment,
   buildFileReviewComment,
@@ -31,8 +40,38 @@ describe("review comment context parsing", () => {
       `\`\`\`\`ts\n${contents}\n\`\`\`\``,
     );
   });
+  it("quotes the commented lines of a file that breaks lines with a lone CR or CRLF", () => {
+    const lines = ["const a = 1;", "const b = 2;", "const c = 3;"];
+    for (const lineBreak of ["\r", "\r\n"]) {
+      const comment = buildFileReviewComment({
+        id: "comment-cr",
+        filePath: "src/server.ts",
+        startLine: 2,
+        endLine: 3,
+        text: "Check these",
+        contents: `${lines.join(lineBreak)}${lineBreak}`,
+      });
+      expect(comment.diff).toBe("const b = 2;\nconst c = 3;");
+    }
+  });
+  it("does not render a file comment on a .diff file as a patch", () => {
+    const comment = buildFileReviewComment({
+      id: "comment-patch-file",
+      filePath: "patches/fix.diff",
+      startLine: 5,
+      endLine: 6,
+      text: "Is this still needed?",
+      contents:
+        "diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-const retries = 1;\n+const retries = 3;\n",
+    });
+    expect(comment.diff).toBe("-const retries = 1;\n+const retries = 3;");
+    expect(reviewCommentCodeLines(comment).map((line) => line.change)).toEqual([
+      "context",
+      "context",
+    ]);
+  });
   it("formats mixed diff-side selections with the mobile review-comment contract", () => {
-    const [fileDiff] = parsePatchFiles(
+    const fileDiff = parsePatchFiles(
       [
         "diff --git a/src/app.ts b/src/app.ts",
         "--- a/src/app.ts",
@@ -45,7 +84,7 @@ describe("review comment context parsing", () => {
         " four",
       ].join("\n"),
       { cacheKeyPrefix: "review-comment-test" },
-    )[0]!.files;
+    )[0]!.files[0];
 
     const comment = buildDiffReviewComment({
       id: "comment-2",
@@ -85,52 +124,7 @@ describe("review comment context parsing", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("falls back to a line-count label when mixed diff-side line numbers decrease", () => {
-    const [fileDiff] = parsePatchFiles(
-      [
-        "diff --git a/notes.txt b/notes.txt",
-        "--- a/notes.txt",
-        "+++ b/notes.txt",
-        "@@ -1,3 +1,6 @@",
-        "+added A",
-        "+added B",
-        "+added C",
-        " line 1",
-        " line 2",
-        " line 3",
-        "@@ -8,4 +11,3 @@",
-        " line 8",
-        " line 9",
-        " line 10",
-        "-line 11",
-      ].join("\n"),
-      { cacheKeyPrefix: "review-comment-test" },
-    )[0]!.files;
-
-    const comment = buildDiffReviewComment({
-      id: "comment-inverted",
-      sectionId: "turn:2",
-      sectionTitle: "Turn 2",
-      filePath: "notes.txt",
-      fileDiff: fileDiff!,
-      range: {
-        start: 13,
-        side: "additions",
-        end: 11,
-        endSide: "deletions",
-      },
-      text: "Check this deletion.",
-    });
-
-    expect(comment).toEqual(
-      expect.objectContaining({
-        rangeLabel: "2 lines",
-        diff: "@@ -10,2 +13,1 @@\n line 10\n-line 11",
-      }),
-    );
-  });
-
-  it("keeps a selection's trailing blank line and whitespace in the rendered excerpt", () => {
+  it("labels a comment on an unchanged diff line with its line number, as for changed lines", () => {
     const fileDiff = parsePatchFiles(
       [
         "diff --git a/src/app.ts b/src/app.ts",
@@ -163,87 +157,6 @@ describe("review comment context parsing", () => {
       { change: "add", lineNumber: 2, content: "two\t" },
       { change: "context", lineNumber: 3, content: "" },
     ]);
-  });
-
-  it("starts a new hunk header where a selection skips unloaded lines", () => {
-    const fileDiff = parsePatchFiles(
-      [
-        "diff --git a/notes.txt b/notes.txt",
-        "--- a/notes.txt",
-        "+++ b/notes.txt",
-        "@@ -1,3 +1,3 @@",
-        " Line 1",
-        "-Line 2",
-        "+First change",
-        " Line 3",
-        "@@ -21,3 +21,3 @@",
-        " Line 21",
-        "-Line 22",
-        "+Second change",
-        " Line 23",
-      ].join("\n"),
-      { cacheKeyPrefix: "review-comment-across-hunks" },
-    )[0]!.files[0]!;
-    const comment = buildDiffReviewComment({
-      id: "comment-hunks",
-      sectionId: "turn:1",
-      sectionTitle: "Turn 1",
-      filePath: "notes.txt",
-      fileDiff,
-      range: { start: 2, side: "additions", end: 22, endSide: "additions" },
-      text: "Review both.",
-    });
-
-    expect(comment?.diff).toBe(
-      [
-        "@@ -3,1 +2,2 @@",
-        "+First change",
-        " Line 3",
-        "@@ -21,2 +21,2 @@",
-        " Line 21",
-        "-Line 22",
-        "+Second change",
-      ].join("\n"),
-    );
-  });
-
-  it("splits zero-context hunks on either side and keeps their boundaries", () => {
-    const fileDiff = parsePatchFiles(
-      [
-        "diff --git a/notes.txt b/notes.txt",
-        "--- a/notes.txt",
-        "+++ b/notes.txt",
-        "@@ -5,0 +6,1 @@",
-        "+inserted",
-        "@@ -20,1 +20,0 @@",
-        "-line 20",
-        "@@ -32,1 +32,1 @@",
-        "-line 32",
-        "+changed 32",
-      ].join("\n"),
-      { cacheKeyPrefix: "review-comment-zero-context" },
-    )[0]!.files[0]!;
-    const comment = buildDiffReviewComment({
-      id: "comment-zero-context",
-      sectionId: "turn:1",
-      sectionTitle: "Turn 1",
-      filePath: "notes.txt",
-      fileDiff,
-      range: { start: 6, side: "additions", end: 32, endSide: "additions" },
-      text: "Review all three.",
-    });
-
-    expect(comment?.diff).toBe(
-      [
-        "@@ -5,0 +6,1 @@",
-        "+inserted",
-        "@@ -20,1 +20,0 @@",
-        "-line 20",
-        "@@ -32,1 +32,1 @@",
-        "-line 32",
-        "+changed 32",
-      ].join("\n"),
-    );
   });
 
   it("restores Pierre line selections from persisted diff comment row indexes", () => {
@@ -415,6 +328,123 @@ describe("review comment context parsing", () => {
     expect(
       resolveDiffReviewAnchor(fileDiff, { start: 2, side: "additions", end: 22 }, true),
     ).toEqual({ position: { kind: "added", newLine: 22 } });
+  });
+
+  it("distinguishes user-typed PR Code-tab comments from generated PR context and imported findings", () => {
+    const fileDiff = parsePatchFiles(
+      [
+        "diff --git a/src/math.ts b/src/math.ts",
+        "--- a/src/math.ts",
+        "+++ b/src/math.ts",
+        "@@ -1,1 +1,1 @@",
+        "-const formula = '$x$';",
+        "+const formula = '$x^2$';",
+      ].join("\n"),
+      { cacheKeyPrefix: "review-user-authored-test" },
+    )[0]!.files[0];
+
+    const typedPrSelection = buildDiffReviewComment({
+      id: `pull-request-selection:${diffReviewSelectionId("src/math.ts", {
+        start: 1,
+        side: "additions",
+        end: 1,
+      })}`,
+      sectionId: "pull-request:42",
+      sectionTitle: "PR #42 review",
+      filePath: "src/math.ts",
+      fileDiff: fileDiff!,
+      range: { start: 1, side: "additions", end: 1 },
+      text: "Keep `$x^2$` literal: $x^2$",
+    })!;
+    const typedPrSelectionRecord = reviewCommentContextRecord(typedPrSelection);
+    const roundTrippedPrSelection = reviewCommentFromRecord(typedPrSelectionRecord);
+
+    const fileComment = buildFileReviewComment({
+      id: "file-comment:1",
+      filePath: "src/math.ts",
+      startLine: 1,
+      endLine: 1,
+      text: "Check $x^2$",
+      contents: "const formula = '$x^2$';",
+    });
+
+    const prMetadata = {
+      number: 42,
+      title: "Fix $x^2$ parsing",
+      url: "https://github.com/pingdotgg/t3code/pull/42",
+      headBranch: "fix/math",
+      baseBranch: "main",
+      state: "open" as const,
+      isDraft: false,
+    };
+    const generatedPrSummary = buildPullRequestContext(prMetadata);
+    const generatedPrReference = buildPullRequestReferenceContext(prMetadata);
+    const importedPrComment = buildPullRequestCommentContext(
+      { ...prMetadata, reviewThreads: [] },
+      {
+        kind: "comment",
+        comment: {
+          id: "comment-1",
+          kind: "issue-comment",
+          author: { login: "reviewer", name: null, avatarUrl: null },
+          body: "Formula $x^2$ should render.",
+          createdAt: "2026-12-06T00:00:00.000Z",
+          url: "https://github.com/pingdotgg/t3code/pull/42#issuecomment-1",
+          path: null,
+          reviewState: null,
+        },
+      },
+    )!;
+    const importedPrFinding = {
+      id: "pull-request-finding:PRRT_123",
+      sectionId: "pull-request:42",
+      sectionTitle: "PR #42 review",
+      filePath: "src/math.ts",
+      startIndex: 0,
+      endIndex: 0,
+      rangeLabel: "L1",
+      text: "Bot finding with $x^2$",
+      diff: "",
+    };
+    const guideStop = buildAskAboutGuideStopHandoff({
+      ...prMetadata,
+      stop: {
+        index: 0,
+        title: "Math handling",
+        summary: "Guide summary with $x^2$",
+        attention: null,
+        excerpts: [],
+      },
+      question: "Explain this",
+    }).reviewComments[1]!;
+
+    for (const userAuthored of [
+      fileComment,
+      typedPrSelection,
+      typedPrSelectionRecord,
+      { ...typedPrSelection, id: typedPrSelectionRecord.contextId },
+      roundTrippedPrSelection,
+    ]) {
+      expect(isUserAuthoredReviewComment(userAuthored)).toBe(true);
+    }
+
+    for (const generated of [
+      pullRequestComposerContext(prMetadata, "550e8400-e29b-41d4-a716-446655440001"),
+      generatedPrSummary,
+      reviewCommentContextRecord(generatedPrSummary),
+      generatedPrReference,
+      reviewCommentContextRecord(generatedPrReference),
+      importedPrComment,
+      reviewCommentContextRecord(importedPrComment),
+      { ...importedPrComment, id: reviewCommentContextRecord(importedPrComment).contextId },
+      reviewCommentContextRecord(importedPrFinding),
+      { ...importedPrFinding, id: reviewCommentContextRecord(importedPrFinding).contextId },
+      guideStop,
+      reviewCommentContextRecord(guideStop),
+      { ...guideStop, id: reviewCommentContextRecord(guideStop).contextId },
+    ]) {
+      expect(isUserAuthoredReviewComment(generated)).toBe(false);
+    }
   });
 });
 

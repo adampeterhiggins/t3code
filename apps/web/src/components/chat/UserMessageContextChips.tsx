@@ -378,6 +378,7 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
         workspaceRoot: row.workspaceRoot,
         markdownCwd: row.markdownCwd,
         threadRef: row.threadRef ?? undefined,
+        skills: row.skills,
       };
       const accessibleLabel = record.pullRequest
         ? context.m(

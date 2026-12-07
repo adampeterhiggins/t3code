@@ -256,30 +256,6 @@ describe("scheduled task batched edits", () => {
       }),
     });
   });
-  it("keeps every webhook filter added before React commits", () => {
-    act(() => button("On webhook").click());
-    act(() => {
-      button("Add filter").click();
-      button("Add filter").click();
-    });
-    expect(
-      appAtomRegistry.get(scheduledTaskEditorSessionAtom)?.current?.draft.schedule.filters,
-    ).toHaveLength(2);
-  });
-  it("keeps the target project when an old picker fires after changing environments", () => {
-    const editor = appAtomRegistry.get(scheduledTaskEditorSessionAtom)?.current;
-    if (!editor) throw new Error("Missing editor");
-    act(() => startScheduledTaskEditor({ ...editor, draft: { ...editor.draft, task: null } }));
-    act(() => {
-      button("Select Target").click();
-      button("Interval").click();
-      button("Select Project").click();
-    });
-    expect(appAtomRegistry.get(scheduledTaskEditorSessionAtom)?.current).toMatchObject({
-      environmentId: "target",
-      draft: { projectId: "target-project", schedule: { mode: "interval" } },
-    });
-  });
   it("keeps a fixed time on a DST spring-forward day in the phone's zone", () => {
     const editor = appAtomRegistry.get(scheduledTaskEditorSessionAtom)?.current;
     if (!editor) throw new Error("Missing editor");

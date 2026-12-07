@@ -3,13 +3,12 @@ import type { ThreadPullRequestLink } from "@t3tools/contracts";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
 import {
-  pullRequestListLines,
-  resolveThreadPullRequestChains,
+  openFirstPullRequestListLines,
   threadPullRequestKeyOf,
   type PullRequestListLine,
 } from "@t3tools/client-runtime/thread-pull-requests";
 import { useGT, useMessages, select, part, plural } from "gt-react-native";
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -46,19 +45,10 @@ export function useLinkedPullRequestLines(
     thread?.environmentId ?? null,
     thread?.pullRequests ?? NO_LINKS,
   );
-  return (() => {
-    const chains = resolveThreadPullRequestChains(supported ? pullRequests : []);
-    const open = chains.filter((chain) => chain.layers.some(isOpenLink));
-    const done = chains.filter((chain) => !chain.layers.some(isOpenLink));
-    return [
-      ...pullRequestListLines(open.flatMap((chain) => chain.layers)),
-      ...pullRequestListLines(done.flatMap((chain) => chain.layers)),
-    ];
-  })();
-}
-
-function isOpenLink(link: PullRequestListLine["link"]) {
-  return link.snapshot === null || link.snapshot.state === "open";
+  return useMemo(
+    () => openFirstPullRequestListLines(supported ? pullRequests : []),
+    [pullRequests, supported],
+  );
 }
 
 export function linkedPullRequestKey(line: PullRequestListLine) {
