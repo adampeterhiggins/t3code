@@ -2686,10 +2686,10 @@ contrast. Press the shortcut again soon after hiding it and it reopens where it 
 you were writing. Hidden for longer, it opens a new draft. **Start a new draft** in the same
 settings section sets how long that is: every time, a minute (the default), longer, or never.
 
-New drafts in the window start on **No project** when the environment offers it. A thread sent from
-there starts in the **Quick messages** thread group, so quick questions stay out of the Threads
-list; pick a project (or **Auto**) in the window first and the thread starts outside that group. The group
-is passed as `groupName` on `orchestration.launchThread`
+New drafts in the window start on **Auto** when the environment offers a no-project home, so the
+agent moves the thread into the project it picks. Switch to **No project** and a sent thread starts
+in the **Quick messages** thread group, so quick questions stay out of the Threads list; pick a
+project in the window first and the thread starts in it. The group is passed as `groupName` on `orchestration.launchThread`
 ([ThreadLaunchService.ts](../apps/server/src/orchestration-v2/ThreadLaunchService.ts)).
 The bar under the composer (worktree, branch, access level) starts hidden; a button in the
 composer and `mod+shift+u` toggle it.

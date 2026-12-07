@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { useAutoProjectDraftStore } from "../../autoProjectDraftStore";
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
 import { useScratchProject } from "../../hooks/useScratchProject";
 import {
@@ -43,6 +44,7 @@ export function DetachedIndexDraftLanding(props: {
   const bootstrapped = useAllEnvironmentShellsBootstrapped();
   const handleNewThread = useNewThreadHandler();
   const { scratchWorkspaceRootFor, openScratchProject } = useScratchProject();
+  const setAutoProject = useAutoProjectDraftStore((store) => store.setAuto);
   const router = useRouter();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const primaryEnvironment = usePrimaryEnvironment();
@@ -52,15 +54,18 @@ export function DetachedIndexDraftLanding(props: {
     isDetachedDraftStoreHydrated,
   );
   const isStillOnIndex = useEffectEvent(() => router.state.location.pathname === "/");
-  // A quick message starts without a project, so it files under Quick messages.
+  // A quick message starts on Auto, so the agent moves it into the project it picks.
   const startNewThread = useEffectEvent(async (projectRef: ScopedProjectRef) => {
     if (scratchWorkspaceRootFor(projectRef.environmentId) === null) {
       return handleNewThread(projectRef, { replace: true });
     }
     const scratch = await openScratchProject(projectRef.environmentId);
-    return scratch === null
-      ? null
-      : handleNewThread(scopeProjectRef(scratch.environmentId, scratch.id), { replace: true });
+    if (scratch === null) return null;
+    const opened = await handleNewThread(scopeProjectRef(scratch.environmentId, scratch.id), {
+      replace: true,
+    });
+    if (opened !== null) setAutoProject(opened.draftId, true);
+    return opened;
   });
   const navigateToDraft = useEffectEvent(async (draftId: string) => {
     await restoreDetachedStartupDraft({

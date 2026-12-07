@@ -128,7 +128,7 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
       }),
     };
   };
-  // The panel's new drafts start without a project, so they file under Quick messages.
+  // The panel's new drafts start on Auto, so the agent moves them into the project it picks.
   const readQuickMessageEnvironmentId = () => {
     const primaryEnvironmentId = appAtomRegistry.get(primaryEnvironmentIdAtom);
     return primaryEnvironmentId !== null &&
@@ -140,7 +140,10 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
     ? setDetachedFreshComposerStarter(async () => {
         const quickMessageEnvironmentId = readQuickMessageEnvironmentId();
         if (quickMessageEnvironmentId !== null) {
-          await scratch.startScratchThread(quickMessageEnvironmentId, { replace: true });
+          await scratch.startScratchThread(quickMessageEnvironmentId, {
+            replace: true,
+            autoProject: true,
+          });
           return;
         }
         const projectRef = resolveDetachedChatNewProjectRef(readDetachedNewThreadInput());
@@ -205,7 +208,7 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
           const quickMessageEnvironmentId = readQuickMessageEnvironmentId();
           if (quickMessageEnvironmentId !== null) {
             claim(event);
-            void scratch.startScratchThread(quickMessageEnvironmentId);
+            void scratch.startScratchThread(quickMessageEnvironmentId, { autoProject: true });
             return;
           }
           const context = readThreadContext();
