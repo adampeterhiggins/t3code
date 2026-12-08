@@ -8,9 +8,9 @@ change your permission mode, branch, or worktree. Your own defaults apply.
 
 ## Make a link
 
-Open the command palette and choose **Copy prompt link**. It copies the draft in the composer.
-When the project is on GitHub, **Copy prompt link with repo and model** also adds the repository
-and the model you picked. Sent messages have a **Copy prompt link** button too.
+- **From the composer**: Open the command palette and choose **Copy prompt link** (or **Copy prompt link with repo and model** in a project with a recognized source control host).
+- **From a sent message**: Click **Copy prompt link**.
+- **By hand** (URL-encode the prompt, e.g. with `encodeURIComponent`):
 
 You can also write a link by hand:
 
@@ -20,13 +20,13 @@ https://app.t3.codes/new?prompt=Fix%20the%20build&repo=owner/name&provider=codex
 https://app.t3.codes/new?pr=owner/name/123&prompt=Fix%20the%20failing%20check
 ```
 
-| Parameter  | Meaning                                                                       |
-| ---------- | ----------------------------------------------------------------------------- |
-| `prompt`   | The prompt. Required, except on pull request links. At most 8,000 characters. |
-| `repo`     | A GitHub repository, as `owner/name` or its URL.                              |
-| `provider` | A provider such as `codex` or `claude`.                                       |
-| `model`    | A model of that provider, by its id or name.                                  |
-| `pr`       | A GitHub pull request, as `owner/name/123` or its URL.                        |
+| Parameter  | Description                                                       |
+| ---------- | ----------------------------------------------------------------- |
+| `prompt`   | Draft text (up to 8,000 characters). Required unless `pr` is set. |
+| `repo`     | Repository: `owner/name` on GitHub, or a repository URL.          |
+| `provider` | Provider ID (e.g. `codex`, `claude`).                             |
+| `model`    | Model ID or name for that provider.                               |
+| `pr`       | Pull request: `owner/name/123` on GitHub, or a pull request URL.  |
 
 Encode the prompt for a URL. In JavaScript, use `encodeURIComponent`.
 
@@ -54,9 +54,9 @@ A thread link with a prompt, such as `https://app.t3.codes/<environment>/<thread
 puts the prompt in that thread's composer. If you already typed a draft there, T3 Code asks
 before it replaces it.
 
-T3 Code removes characters you cannot see, such as zero-width and hidden tag characters, because
-they can hide instructions for the agent. When a prompt had them, T3 Code warns you that it may be
-malicious.
+`repo` and `pr` URLs work on any source control host T3 Code supports, such as GitLab or Bitbucket Cloud. Links to other hosts are refused, and a repository off GitHub is always shown with its host.
+
+T3 Code strips invisible characters (such as zero-width and hidden tag characters) and warns you if a prompt contained them.
 
 ## Share a thread
 

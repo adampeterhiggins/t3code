@@ -1,4 +1,9 @@
-import { ClaudeSettings, ProviderDriverKind, type ServerProvider } from "@t3tools/contracts";
+import {
+  ClaudeSettings,
+  ProviderDriverKind,
+  ProviderSetupError,
+  type ServerProvider,
+} from "@t3tools/contracts";
 import * as Cache from "effect/Cache";
 import type * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
@@ -45,7 +50,6 @@ import { makeManagedServerProvider } from "@t3tools/provider-core/server/managed
 import {
   authMethodDescriptors,
   type CliAuthMethodSpec,
-  makeCliProviderAuth,
   providerAuthMethodPersistence,
   providerEnvVarCredential,
 } from "@t3tools/provider-core/server/cliAuth";
@@ -73,9 +77,11 @@ import {
 import {
   makeClaudeCapabilitiesCacheKey,
   makeClaudeContinuationGroupKey,
+  makeClaudeEnvironment,
   mergeClaudeProcessEnvironment,
   resolveClaudeHomePath,
 } from "./ClaudeHome.ts";
+import { makeClaudeAuth } from "../ClaudeAuth.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { makeClaudeMaintenanceResolution } from "./ClaudeMaintenance.ts";
 const decodeClaudeSettings = Schema.decodeSync(ClaudeSettings);
@@ -171,12 +177,18 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
         ? configDir
         : undefined,
     );
-    const stampIdentity = withInstanceIdentity({
+    const stampInstanceIdentity = withInstanceIdentity({
       instanceId,
       driverKind: DRIVER_KIND,
       displayName,
       accentColor,
       continuationGroupKey,
+    });
+    // The vendor install script puts `claude` where the default binary path finds it.
+    const canInstall = ["", "claude"].includes(config.binaryPath.trim());
+    const stampIdentity = (provider: Parameters<typeof stampInstanceIdentity>[0]) => ({
+      ...stampInstanceIdentity(provider),
+      setup: { canAuthenticate: true, canInstall },
     });
 
     const scopedLimitNames = yield* makeClaudeScopedLimitNames;
@@ -395,7 +407,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
     });
     const stampSetup = <T extends { setup?: ServerProvider["setup"] }>(draft: T) => ({
       ...draft,
-      setup: providerSetup,
+      setup: { ...providerSetup, ...draft.setup },
     });
 
     const checkProvider = catalogService.refreshInBackground.pipe(
@@ -552,6 +564,56 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
     );
     readCurrentSnapshot = snapshot.getSnapshot;
 
+    const nativeAuth = yield* makeClaudeAuth({
+      instanceId,
+      credentialKey: continuationGroupKey,
+      binaryPath: effectiveConfig.binaryPath,
+      environment: yield* makeClaudeEnvironment(effectiveConfig, processEnv),
+      onChanged: Cache.invalidateAll(capabilitiesProbeCache).pipe(
+        Effect.andThen(snapshot.refresh),
+        Effect.ignore,
+      ),
+    });
+    const auth = {
+      ...nativeAuth,
+      start: (owner, options) => {
+        const method = options?.methodId;
+        if (method === "api-key" && options?.credential && nativeAuth.adoptCredentials) {
+          return nativeAuth.adoptCredentials(
+            apiKeyCredential
+              .apply(options.credential)
+              .pipe(Effect.andThen(authMethodPersistence.record(method))),
+            options.stopSessions ?? Effect.void,
+          );
+        }
+        if (method === "saved" && nativeAuth.adoptCredentials) {
+          return nativeAuth.adoptCredentials(
+            snapshot.refresh.pipe(
+              Effect.flatMap((snapshot) =>
+                snapshot.auth.status === "authenticated"
+                  ? authMethodPersistence.record(method)
+                  : Effect.fail(
+                      new ProviderSetupError({
+                        instanceId,
+                        operation: "verify",
+                        detail: "No existing Claude login found on this environment.",
+                      }),
+                    ),
+              ),
+            ),
+            options?.stopSessions ?? Effect.void,
+          );
+        }
+        return nativeAuth.start(owner, {
+          ...options,
+          methodId: method === "browser" || method === "device" ? "claudeai" : method,
+          callbackMode: method === "device" ? "client" : options?.callbackMode,
+        });
+      },
+      logout: (stopSessions) =>
+        nativeAuth.logout(stopSessions).pipe(Effect.tap(() => apiKeyCredential.remove)),
+    } satisfies NonNullable<ProviderInstance["auth"]>;
+
     // Same rules as Codex: serialised on the config directory that holds the
     // login, one request id kept until Claude answers (a cooldown or rate
     // limit is an answer), then a re-probe.
@@ -661,24 +723,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
         ),
       orchestrationAdapter,
       textGeneration,
-      auth: yield* makeCliProviderAuth({
-        instanceId,
-        providerLabel: "Claude",
-        command: effectiveConfig.binaryPath || "claude",
-        processEnv,
-        methods: authMethods,
-        // Drop the TTL'd capabilities probe first: sign-in and sign-out
-        // change the account metadata, and a cached pre-auth result would
-        // otherwise be republished for up to CAPABILITIES_PROBE_TTL.
-        probeAuth: Cache.invalidate(capabilitiesProbeCache, capabilitiesCacheKey).pipe(
-          Effect.andThen(snapshot.refresh),
-          Effect.map((provider) => provider.auth),
-        ),
-        recordAuthMethod: authMethodPersistence.record,
-        logoutCommand: ["auth", "logout"],
-        onLogout: apiKeyCredential.remove,
-      }),
       consumeResetCredit,
+      auth,
     } satisfies ProviderInstance;
   }),
 };

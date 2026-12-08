@@ -28,6 +28,7 @@ import {
   FilePreview,
   ImagePreview,
   MentionPreview,
+  preloadReviewCommentPreview,
   PreviewAnnotationPreview,
   ReviewCommentPreview,
   SkillPreview,
@@ -157,7 +158,11 @@ function ReviewCommentHover(props: ContextPreviewHoverProps<ReviewCommentPreview
     );
   }
   return (
-    <HoverPopover trigger={props.trigger} accessibleLabel={props.accessibleLabel}>
+    <HoverPopover
+      trigger={props.trigger}
+      accessibleLabel={props.accessibleLabel}
+      onIntent={preloadReviewCommentPreview}
+    >
       <ReviewCommentPreview {...props.preview} />
     </HoverPopover>
   );

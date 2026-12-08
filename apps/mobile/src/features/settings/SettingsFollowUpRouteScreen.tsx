@@ -2,7 +2,7 @@ import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react-native";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult } from "effect/reactivity";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -49,29 +49,52 @@ export function SettingsFollowUpRouteScreen() {
     ? (preferencesResult.value.steerWhileAwaitingSubagents ??
       DEFAULT_STEER_WHILE_AWAITING_SUBAGENTS)
     : null;
+  const streamingHapticsEnabled = AsyncResult.isSuccess(preferencesResult)
+    ? preferencesResult.value.streamingHapticsEnabled === true
+    : false;
 
   const content = (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       showsVerticalScrollIndicator={false}
       className="flex-1"
-      contentContainerClassName="gap-3 px-5 pt-4"
+      contentContainerClassName="gap-6 px-5 pt-4"
       contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
     >
-      <SettingsSection title={gt`While the agent is running`}>
-        {FOLLOW_UP_OPTIONS.map((option, index) => (
-          <SettingsChoiceRow
-            key={option.behavior}
-            label={m(option.label)}
-            description={m(option.description)}
-            selected={selectedBehavior === option.behavior}
-            separated={index > 0}
-            disabled={!preferencesReady}
-            onPress={() => {
-              void savePreferences({ followUpBehavior: option.behavior });
-            }}
-          />
-        ))}
+      <View className="gap-3">
+        <SettingsSection title={gt`While the agent is running`}>
+          {FOLLOW_UP_OPTIONS.map((option, index) => (
+            <SettingsChoiceRow
+              key={option.behavior}
+              label={m(option.label)}
+              description={m(option.description)}
+              selected={selectedBehavior === option.behavior}
+              separated={index > 0}
+              disabled={!preferencesReady}
+              onPress={() => {
+                void savePreferences({ followUpBehavior: option.behavior });
+              }}
+            />
+          ))}
+        </SettingsSection>
+        <Text className="px-2 text-sm text-foreground-muted">
+          <T>
+            Long-press the send button to use the other option for a single message. With a hardware
+            keyboard, hold <Var>{Platform.OS === "android" ? "Ctrl" : "Command"}</Var> while
+            sending.
+          </T>
+        </Text>
+      </View>
+      <SettingsSection title={gt({ context: "settings section for haptic feedback" })`Feedback`}>
+        <SettingsSwitchRow
+          label={gt`Streaming haptics`}
+          subtitle={gt`Vibrate while replies stream in.`}
+          value={streamingHapticsEnabled}
+          disabled={!preferencesReady}
+          onValueChange={(value) => {
+            void savePreferences({ streamingHapticsEnabled: value });
+          }}
+        />
       </SettingsSection>
       {selectedBehavior === "queue" ? (
         <SettingsSection>
@@ -86,12 +109,6 @@ export function SettingsFollowUpRouteScreen() {
           />
         </SettingsSection>
       ) : null}
-      <Text className="px-2 text-sm text-foreground-muted">
-        <T>
-          Long-press the send button to use the other option for a single message. With a hardware
-          keyboard, hold <Var>{Platform.OS === "android" ? "Ctrl" : "Command"}</Var> while sending.
-        </T>
-      </Text>
     </ScrollView>
   );
 

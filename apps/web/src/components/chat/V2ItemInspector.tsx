@@ -13,6 +13,7 @@ import type { ToolCallDiffTarget } from "../../diffPanelStore";
 import {
   fileChangeDiffWithheld,
   fileChangePreviewText,
+  fileReadExcerpt,
   fileSearchFailureText,
   isJsonToolText,
   toolArgumentLanguage,
@@ -40,6 +41,7 @@ import ChatMarkdown from "../ChatMarkdown";
 import { ChatMarkdownAssetImage } from "./ChatMarkdownMedia";
 import { PreviewCornerAction } from "./PreviewCornerAction";
 import { ToolCallBody as ToolPreviewBody } from "../ToolCallBody";
+import { FileReadResult } from "./FileReadResult";
 import { FileSearchResults } from "./FileSearchResults";
 import { CommandOutputPanel, useCommandOutputStreaming } from "./CommandOutputPanel";
 import type { ExpandedImagePreview } from "./ExpandedImagePreview";
@@ -49,7 +51,11 @@ import { parseJsonDocument, ToolJsonTree } from "./ToolJsonTree";
 import { ToolPreviewCard } from "./ToolPreviewCard";
 import { WebToolDetail } from "./WebToolDetail";
 import type { TurnItemSource } from "./timelineRowContext";
-import { fileChangeInspectorPaths, fileSearchInspectorShowsPattern } from "./V2ItemInspector.logic";
+import {
+  fileChangeInspectorPaths,
+  fileReadNotFoundText,
+  fileSearchInspectorShowsPattern,
+} from "./V2ItemInspector.logic";
 
 interface V2ItemInspectorProps {
   readonly projectedItem: OrchestrationV2ProjectedTurnItem;
@@ -250,6 +256,38 @@ function ToolOutputText(props: {
   return <div className="max-h-80 overflow-auto text-muted-foreground">{text}</div>;
 }
 
+export function TurnItemDetailStatus(props: {
+  readonly pending: boolean;
+  readonly error: string | null;
+  readonly unavailable?: boolean;
+}) {
+  const gt = useGT();
+  if (props.pending) {
+    return (
+      <div className="text-muted-foreground text-xs italic">
+        <T>Loading output…</T>
+      </div>
+    );
+  }
+  if (props.unavailable) {
+    return (
+      <div className="text-muted-foreground text-xs italic">
+        {gt`Output is no longer available.`}
+      </div>
+    );
+  }
+  if (props.error) {
+    return (
+      <div className="text-destructive text-xs">
+        <T>
+          Couldn&apos;t load output: <Var>{props.error}</Var>
+        </T>
+      </div>
+    );
+  }
+  return null;
+}
+
 function ToolOutput(props: ToolOutputState & { readonly structured?: boolean }) {
   const images = <ToolOutputImages {...props} />;
   const text = props.readFile ? (
@@ -282,20 +320,42 @@ function ToolOutput(props: ToolOutputState & { readonly structured?: boolean }) 
 export function FetchedToolOutput(props: {
   readonly projectedItem: OrchestrationV2ProjectedTurnItem;
   readonly environmentId: EnvironmentId;
+  readonly fileRead: boolean;
+  readonly cwd: string | undefined;
+  readonly workspaceRoot: string | undefined;
+  readonly fallbackBody: ReactNode;
   readonly onImageExpand?: ((preview: ExpandedImagePreview) => void) | undefined;
   readonly source?: TurnItemSource | undefined;
   readonly showsViewedImage?: boolean;
 }) {
-  const { output } = useFetchedTurnItem(props.projectedItem, props.environmentId, props.source);
+  const { item, output } = useFetchedTurnItem(
+    props.projectedItem,
+    props.environmentId,
+    props.source,
+  );
+  const excerpt =
+    props.fileRead && !props.showsViewedImage && output.images.length === 0
+      ? fileReadExcerpt(item)
+      : null;
+  if (excerpt) return <FileReadResult excerpt={excerpt} workspaceRoot={props.workspaceRoot} />;
+
+  const missingFile = props.fileRead ? fileReadNotFoundText(item, output.output, props.cwd) : null;
+  if (missingFile && output.images.length === 0) {
+    return <p className={cn(monoClassName, "wrap-anywhere text-destructive")}>{missingFile}</p>;
+  }
+
+  const showFallback = !(props.fileRead && item.status === "failed" && output.pending);
   return (
-    <div className={cn("mt-1.5 space-y-1.5", monoClassName)}>
-      <ToolOutputImages {...output} onImageExpand={props.onImageExpand} />
-      <ToolOutput
-        {...output}
-        empty={output.empty && !props.showsViewedImage}
-        onImageExpand={props.onImageExpand}
-      />
-    </div>
+    <>
+      {showFallback ? props.fallbackBody : null}
+      <div className={cn("mt-1.5 space-y-1.5", monoClassName)}>
+        <ToolOutput
+          {...output}
+          empty={output.empty && !props.showsViewedImage}
+          onImageExpand={props.onImageExpand}
+        />
+      </div>
+    </>
   );
 }
 
@@ -403,17 +463,24 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
   });
   return (
     <div className="space-y-2 text-xs" data-v2-item-inspector={item.type}>
-      {item.type === "reasoning" && item.text ? (
-        <div className="rounded-md border border-border/45 bg-muted/15 p-2 italic text-muted-foreground">
-          <ChatMarkdown
-            text={item.text}
-            cwd={props.cwd}
-            threadRef={{
-              environmentId: props.environmentId,
-              threadId: props.projectedItem.sourceThreadId,
-            }}
-            lineBreaks
-          />
+      {item.type === "reasoning" && (item.text || outputState.pending || outputState.error) ? (
+        <div className="space-y-1.5">
+          {item.text ? (
+            <div className="rounded-md border border-border/45 bg-muted/15 p-2 italic text-muted-foreground">
+              <ChatMarkdown
+                text={item.text}
+                cwd={props.cwd}
+                threadRef={{
+                  environmentId: props.environmentId,
+                  threadId: props.projectedItem.sourceThreadId,
+                }}
+                lineBreaks
+              />
+            </div>
+          ) : null}
+          {outputState.pending || outputState.error ? (
+            <ToolOutput {...outputState} output={null} empty={false} />
+          ) : null}
         </div>
       ) : null}
 

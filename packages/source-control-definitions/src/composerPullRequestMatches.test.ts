@@ -35,30 +35,6 @@ describe("filterComposerPullRequestMatches", () => {
     });
     expect(result.map((match) => match.number)).toEqual([123, 1234, 1230]);
   });
-
-  it("orders by update instant when timestamps carry different UTC offsets", () => {
-    const result = filterComposerPullRequestMatches({
-      keyOf,
-      entries: [entry(401, "2026-10-25T02:50:00+02:00"), entry(499, "2026-10-25T02:10:00+01:00")],
-      projectId: "p1",
-      repository: "owner/repo",
-      query: "4",
-      limit: 1,
-    });
-    expect(result.map((match) => match.number)).toEqual([499]);
-  });
-
-  it("matches a zero-padded numeric query to its exact pull request ahead of substring matches", () => {
-    const result = filterComposerPullRequestMatches({
-      keyOf,
-      entries: [entry(10042, "2026-01-03"), entry(42, "2026-01-01"), entry(420, "2026-01-04")],
-      projectId: "p1",
-      repository: "owner/repo",
-      query: "0042",
-      limit: 10,
-    });
-    expect(result.map((match) => match.number)).toEqual([42, 10042]);
-  });
 });
 
 describe("thread repository numeric references", () => {

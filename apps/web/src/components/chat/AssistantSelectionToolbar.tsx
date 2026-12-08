@@ -6,7 +6,7 @@ import {
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { QuoteIcon, XIcon } from "lucide-react";
+import { QuoteIcon, Volume2Icon, XIcon } from "lucide-react";
 import { use, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -108,6 +108,7 @@ export function AssistantSelectionToolbar({
   workspaceRoot,
   actionBottom,
   onCite,
+  readFromHere,
 }: {
   viewport: HTMLElement | null;
   threadRef: ScopedThreadRef;
@@ -115,7 +116,12 @@ export function AssistantSelectionToolbar({
   workspaceRoot: string | undefined;
   /** How far up the viewport's foot the picking action sits, clear of the composer. */
   actionBottom: number;
-  onCite: (citation: AssistantCitation, sourceAnchor?: AssistantCitationSourceAnchor) => boolean;
+  onCite?: (citation: AssistantCitation, sourceAnchor?: AssistantCitationSourceAnchor) => boolean;
+  /** Reads a reply aloud from the start of the selection. */
+  readFromHere?: {
+    readonly canRead: (messageId: MessageId) => boolean;
+    readonly read: (messageId: MessageId, node: Node, offset: number) => void;
+  };
 }) {
   const [selection, setSelection] = useState<{
     citation: AssistantCitation;
@@ -126,7 +132,7 @@ export function AssistantSelectionToolbar({
     partialItemIds?: ReadonlyArray<string>;
   } | null>(null);
   const [rowSelection, setRowSelection] = useState<RowSelection | null>(null);
-  const toolbarRef = useRef<HTMLButtonElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<ReturnType<typeof observeSelectionActions> | null>(null);
   const rowSelectionActive = rowSelection !== null;
@@ -369,10 +375,11 @@ export function AssistantSelectionToolbar({
       ) {
         return;
       }
-      if (toolbar.disabled) return;
+      const action = toolbar.querySelector<HTMLButtonElement>("button:enabled");
+      if (!action) return;
       event.preventDefault();
       event.stopPropagation();
-      toolbar.focus({ preventScroll: true });
+      action.focus({ preventScroll: true });
     };
     // Tab belongs to the foreground chat; a background timeline only follows its selection.
     if (!backgroundThread) document.addEventListener("keydown", focusActions, true);
@@ -386,7 +393,7 @@ export function AssistantSelectionToolbar({
   }, [backgroundThread, threadRef, viewport]);
 
   const pill =
-    rowSelection && rowCitation ? (
+    rowSelection && rowCitation && onCite ? (
       <RowSelectionPill
         pillRef={pillRef}
         bottom={actionBottom}
@@ -424,42 +431,69 @@ export function AssistantSelectionToolbar({
     const citation = selection.sourceAnchor
       ? withSelectedMarkdown(selection.citation, selection.range)
       : selection.citation;
-    if (!onCite(citation, selection.sourceAnchor)) return false;
+    if (!onCite?.(citation, selection.sourceAnchor)) return false;
     window.getSelection()?.removeAllRanges();
     dismiss();
     return true;
+  };
+  const { messageId } = selection.citation;
+  const readable =
+    selection.sourceAnchor !== undefined && readFromHere?.canRead(messageId) === true;
+  const read = () => {
+    const range = selection.sourceAnchor?.range;
+    if (!range) return;
+    readFromHere?.read(messageId, range.startContainer, range.startOffset);
+    window.getSelection()?.removeAllRanges();
+    dismiss();
   };
   return (
     <>
       {highlightStyle}
       {pill}
-      {createPortal(
-        <Button
-          ref={toolbarRef}
-          type="button"
-          size="xs"
-          variant="glass"
-          disabled={tooLong}
-          aria-label={tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`}
-          className="fixed z-50 max-w-[calc(100vw-1rem)]"
-          style={{ left: selection.position.x, top: selection.position.y }}
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={cite}
-          onKeyDown={(event) => {
-            event.stopPropagation();
-            if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              dismiss();
-            }
-          }}
-        >
-          <QuoteIcon aria-hidden="true" className="size-3.5" />
-          {tooLong
-            ? gt`Shorten selection`
-            : gt({ context: "verb, button that quotes the selected text" })`Cite`}
-        </Button>,
-        document.body,
-      )}
+      {onCite || readable
+        ? createPortal(
+            <div
+              ref={toolbarRef}
+              role="toolbar"
+              aria-label={gt`Selection actions`}
+              className="fixed z-50 flex max-w-[calc(100vw-1rem)] gap-1"
+              style={{ left: selection.position.x, top: selection.position.y }}
+              onPointerDown={(event) => event.preventDefault()}
+              onKeyDown={(event) => {
+                event.stopPropagation();
+                if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  dismiss();
+                }
+              }}
+            >
+              {onCite ? (
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="glass"
+                  disabled={tooLong}
+                  aria-label={
+                    tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`
+                  }
+                  onClick={cite}
+                >
+                  <QuoteIcon aria-hidden="true" className="size-3.5" />
+                  {tooLong
+                    ? gt`Shorten selection`
+                    : gt({ context: "verb, button that quotes the selected text" })`Cite`}
+                </Button>
+              ) : null}
+              {readable ? (
+                <Button type="button" size="xs" variant="glass" onClick={read}>
+                  <Volume2Icon aria-hidden="true" className="size-3.5" />
+                  {gt`Read from here`}
+                </Button>
+              ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

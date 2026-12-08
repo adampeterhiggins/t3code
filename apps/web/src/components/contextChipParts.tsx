@@ -28,6 +28,7 @@ import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "./ui/popove
 import { Truncatable } from "./ui/truncatable";
 import { PullRequestLinkPreview } from "./pullRequest/PullRequestLinkPreview";
 import { usePullRequestPreviewTarget } from "~/lib/openPullRequestLink";
+import { preloadPullRequestDetailPanel } from "./chat/rightPanelSurfacePreload";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 export const PULL_REQUEST_CHIP_KINDS = {
@@ -97,6 +98,7 @@ export function ContextChipPopover(props: {
   accent?: string | undefined;
   onIntent?: () => void;
   stayOpenAfterPress?: boolean;
+  onPreload?: (() => void) | undefined;
   children: ReactNode;
 }) {
   const gt = useGT();
@@ -116,7 +118,7 @@ export function ContextChipPopover(props: {
         />
       }
       accessibleLabel={props.accessibleLabel}
-      {...(props.onIntent ? { onIntent: props.onIntent } : {})}
+      onIntent={props.onIntent ?? props.onPreload}
       {...(props.stayOpenAfterPress ? { stayOpenAfterPress: true } : {})}
     >
       {props.children}
@@ -233,6 +235,8 @@ export function PullRequestChipTrigger({
       onClick={(event) => onOpen(event, metadata.url)}
       onAuxClick={(event) => onOpen(event, metadata.url)}
       {...props}
+      onPointerEnter={props.onPointerEnter ?? preloadPullRequestDetailPanel}
+      onFocus={props.onFocus ?? preloadPullRequestDetailPanel}
     >
       <StateIcon />
       <ContextChipLabel>{label}</ContextChipLabel>

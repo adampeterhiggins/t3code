@@ -190,8 +190,12 @@ export function useQuietThreadShell(ref: ScopedThreadRef | null): EnvironmentThr
 }
 
 /** Every thread shell, held through streaming ticks; see quietThreadShellAtom. */
-export function useQuietThreadShells(): ReadonlyArray<EnvironmentThreadShell> {
-  const shells = useAtomValue(environmentThreadShells.quietThreadShellsAtom);
+export function useQuietThreadShells(live = false): ReadonlyArray<EnvironmentThreadShell> {
+  const shells = useAtomValue(
+    live
+      ? environmentThreadShells.visibleThreadShellsAtom
+      : environmentThreadShells.quietThreadShellsAtom,
+  );
   const hiddenKeys = useHiddenThreadKeys();
   return shells.filter(
     (shell) =>

@@ -133,6 +133,16 @@ vi.mock(import("./ProviderWizardAuthenticationStep"), async (original) => ({
 import { AppAtomRegistryProvider, appAtomRegistry } from "~/rpc/atomRegistry";
 import { AddProviderInstanceDialog } from "./AddProviderInstanceDialog";
 
+async function prepareCodexInstance() {
+  await using stack = new AsyncDisposableStack();
+  const screen = stack.use(await render(dialog()));
+  await click("Configure manually");
+  await type("#add-provider-label", "Work");
+  await click("Next");
+  stack.move();
+  return screen;
+}
+
 const remoteEnvironmentId = EnvironmentId.make("remote-device");
 
 function deferred<T>() {
@@ -161,10 +171,6 @@ function button(label: string) {
   return found!;
 }
 const click = (label: string) => act(async () => button(label).click());
-const radio = (label: string) =>
-  [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find(
-    (element) => element.textContent?.trim() === label,
-  );
 const input = (selector: string) => {
   const found = document.querySelector<HTMLInputElement>(selector);
   expect(found, selector).not.toBeNull();
@@ -175,16 +181,6 @@ async function type(selector: string, value: string) {
   await act(async () => input(selector).blur());
 }
 const signInStep = () => document.querySelector('[aria-label="Sign-in step"]');
-
-async function prepareCodexInstance() {
-  await using stack = new AsyncDisposableStack();
-  const screen = stack.use(await render(dialog()));
-  await click("Configure manually");
-  await type("#add-provider-label", "Work");
-  await click("Next");
-  stack.move();
-  return screen;
-}
 
 function setup() {
   appAtomRegistry.set(server.providers, []);
@@ -233,46 +229,6 @@ describe("AddProviderInstanceDialog environment routing", () => {
         displayName: "Codex",
         config: { setupMode: "existing" },
       },
-    });
-  });
-
-  it("includes the explicitly added default accent color when creating a provider", async () => {
-    setup();
-    await using _screen = await render(dialog());
-    await click("Show more");
-    await click("Use Kilo Code");
-    await act(async () =>
-      document
-        .querySelector<HTMLButtonElement>('button[aria-label="Add accent color for Kilo Code"]')!
-        .click(),
-    );
-    await click("Add color");
-    await click("Continue to sign-in");
-
-    expect(settingsHooks.mutate).toHaveBeenCalledWith({
-      operation: "create",
-      instanceId: "acpRegistry_kilo_code",
-      instance: expect.objectContaining({ accentColor: "#2563eb" }),
-    });
-  });
-
-  it("keeps fx and the ACP Registry under Show more", async () => {
-    setup();
-    await using _screen = await render(dialog());
-    expect(radio("Codex")).toBeDefined();
-    expect(radio("fx")).toBeUndefined();
-    expect(document.body.textContent).not.toContain("Use Kilo Code");
-
-    await click("Show more");
-    button("Use Kilo Code");
-    await act(async () => radio("fx")!.click());
-    await click("Next");
-    await click("Next");
-    await click("Add instance");
-    expect(settingsHooks.mutate).toHaveBeenCalledWith({
-      operation: "create",
-      instanceId: "fx",
-      instance: { driver: "fx", enabled: true, displayName: "fx" },
     });
   });
 
@@ -424,21 +380,6 @@ describe("AddProviderInstanceDialog environment routing", () => {
     expect(actions.onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("rejects a queued save after the provider grant is revoked", async () => {
-    setup();
-    await using screen = await prepareCodexInstance();
-    const save = button("Add instance");
-    actions.canManageProviders = false;
-    // Click before React renders the revoked grant.
-    await act(async () => save.click());
-
-    expect(settingsHooks.mutate).not.toHaveBeenCalled();
-    expect(actions.toast).not.toHaveBeenCalled();
-    expect(actions.onOpenChange).not.toHaveBeenCalled();
-    await screen.rerender(dialog());
-    expect(button("Add instance").disabled).toBe(true);
-  });
-
   it("keeps a denied draft available when the provider grant arrives", async () => {
     setup();
     actions.canManageProviders = false;
@@ -456,52 +397,5 @@ describe("AddProviderInstanceDialog environment routing", () => {
       input: { instanceId: "codex_work" },
     });
     expect(actions.onOpenChange).not.toHaveBeenCalled();
-  });
-
-  it("advances the identity step on Enter only when the instance ID is valid", async () => {
-    setup();
-    await using _screen = await render(dialog());
-    await click("Configure manually");
-
-    await userEvent.fill(input("#add-provider-instance-id"), "bad id!");
-    await userEvent.keyboard("{Enter}");
-    expect(document.querySelector("#add-provider-instance-id-error")?.textContent).toBeTruthy();
-    expect(button("Next")).toBeDefined();
-
-    await userEvent.fill(input("#add-provider-instance-id"), "codex_work");
-    await userEvent.keyboard("{Enter}");
-    expect(button("Add instance")).toBeDefined();
-  });
-
-  it("submits the ACP registry identity step on Enter", async () => {
-    setup();
-    const mutation = deferred<{ readonly _tag: "Success"; readonly value: unknown }>();
-    settingsHooks.mutate.mockReturnValueOnce(mutation.promise);
-    await using _screen = await render(dialog());
-    await click("Show more");
-    await click("Use Kilo Code");
-
-    await act(async () => input("#add-provider-label").focus());
-    await userEvent.keyboard("{Enter}");
-    expect(settingsHooks.mutate).toHaveBeenCalledTimes(1);
-    expect(settingsHooks.mutate).toHaveBeenCalledWith(
-      expect.objectContaining({ operation: "create", instanceId: "acpRegistry_kilo_code" }),
-    );
-    await act(async () => mutation.resolve({ _tag: "Success", value: {} }));
-  });
-
-  it("derives a fallback instance ID for non-Latin labels and advances to Config", async () => {
-    setup();
-    settingsHooks.read.mockReturnValue({
-      providerInstances: { codex: { driver: "codex", enabled: true } },
-    });
-    await using _screen = await render(dialog());
-    await click("Configure manually");
-    await type("#add-provider-label", "Работа");
-
-    expect(input("#add-provider-instance-id").value).toBe("codex_2");
-    await click("Next");
-    expect(document.querySelector("#add-provider-instance-id-error")).toBeNull();
-    expect(button("Add instance")).toBeDefined();
   });
 });

@@ -28,6 +28,7 @@ import { TextFieldSpeechControls } from "~/speech/useTextFieldSpeech";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { readLocalApi } from "~/localApi";
 import { useThreadShell } from "~/state/entities";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
@@ -215,6 +216,7 @@ export function AssistantCitationCommentEditor({
 }) {
   const gt = useGT();
   const m = useMessages();
+  const locale = useFormattingLocale();
   const [comment, setComment] = useState(citation.comment ?? "");
   const [choice, setChoice] = useLocalStorage(
     SUBMIT_CHOICE_STORAGE_KEY,
@@ -343,7 +345,7 @@ export function AssistantCitationCommentEditor({
           onDraftChange?.(next);
         },
         onEnter: (event) => {
-          if (event.isComposing || event.keyCode === 229) return false;
+          if (event.isComposing || event.keyCode === 229 || event.altKey) return false;
           // Enter does what the button shows; the modifier does the other choice.
           const alternate = event.metaKey || event.ctrlKey;
           runChoice(alternate ? (enterChoice === "send" ? "save" : "send") : enterChoice);
@@ -362,7 +364,7 @@ export function AssistantCitationCommentEditor({
         <p role="status" className="pt-1 text-xs text-destructive">
           <T>
             Comments can contain up to{" "}
-            <Var>{ASSISTANT_CITATION_MAX_COMMENT_LENGTH.toLocaleString()}</Var> characters.
+            <Var>{ASSISTANT_CITATION_MAX_COMMENT_LENGTH.toLocaleString(locale)}</Var> characters.
           </T>
         </p>
       ) : null}

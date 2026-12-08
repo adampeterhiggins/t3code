@@ -98,7 +98,7 @@ client-owned terminals) and adds the rest.
   not supported.
 - Devin also generates commit messages, PR content, branch names, and thread titles, updates
   through `devin update`, and signs in by browser, saved login, or a pasted API key.
-- The Welcome page lists Devin with an **Enable** action, since the provider is opt-in.
+- The Welcome page lists Devin with a **Turn on** action. It can open the CLI installer in a terminal when Devin uses its default binary path.
 
 Code: [`DevinDriver.ts`](../apps/server/src/provider/Drivers/DevinDriver.ts),
 [`DevinAdapterV2.ts`](../apps/server/src/orchestration-v2/Adapters/DevinAdapterV2.ts),

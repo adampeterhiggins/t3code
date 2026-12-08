@@ -75,7 +75,10 @@ function scopeCommandHandler(scope: CommandScope, event: KeyboardEvent) {
   const command = resolveShortcutCommand(
     event,
     options.keybindings?.() ?? appAtomRegistry.get(primaryServerKeybindingsAtom),
-    { context: { ...readFocusContext(event), ...options.context?.() } },
+    {
+      matchCommand: (candidate) => commands[candidate] !== undefined,
+      readContext: () => ({ ...readFocusContext(event), ...options.context?.() }),
+    },
   );
   return command === null || !detachedChatShortcutRuns(command) ? undefined : commands[command];
 }

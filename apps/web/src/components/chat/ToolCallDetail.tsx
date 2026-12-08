@@ -169,32 +169,39 @@ function WorkEntryDetailBody(
       />
     );
   }
-  return (
-    <>
-      {props.textBody ? (
-        toolGroupAction(workEntry) === "read" ? (
-          <div className={toolCallExpandedBodyClassName}>
-            <ToolPathText
-              targets={toolPathTargets(workEntry)}
-              text={props.textBody}
-              environmentId={ctx.activeThreadEnvironmentId}
-              workspaceRoot={props.workspaceRoot}
-            />
-          </div>
-        ) : (
-          <ToolCallBody className={toolCallExpandedBodyClassName} text={props.textBody} />
-        )
-      ) : null}
-      {props.plainOutputFetches && workEntry.projectedItem ? (
-        <FetchedToolOutput
-          projectedItem={workEntry.projectedItem}
+  const fileRead = toolGroupAction(workEntry) === "read";
+  const body = props.textBody ? (
+    fileRead ? (
+      <div className={toolCallExpandedBodyClassName}>
+        <ToolPathText
+          targets={toolPathTargets(workEntry)}
+          text={props.textBody}
           environmentId={ctx.activeThreadEnvironmentId}
-          onImageExpand={ctx.onImageExpand}
-          source={ctx.turnItemSource}
+          workspaceRoot={props.workspaceRoot}
         />
-      ) : null}
-    </>
-  );
+      </div>
+    ) : (
+      <ToolCallBody className={toolCallExpandedBodyClassName} text={props.textBody} />
+    )
+  ) : null;
+  if (
+    workEntry.projectedItem &&
+    (props.plainOutputFetches || (fileRead && workEntryViewedImagePath(workEntry) === null))
+  ) {
+    return (
+      <FetchedToolOutput
+        projectedItem={workEntry.projectedItem}
+        environmentId={ctx.activeThreadEnvironmentId}
+        fileRead={fileRead}
+        cwd={ctx.markdownCwd ?? props.workspaceRoot}
+        workspaceRoot={props.workspaceRoot}
+        fallbackBody={body}
+        onImageExpand={ctx.onImageExpand}
+        source={ctx.turnItemSource}
+      />
+    );
+  }
+  return body;
 }
 
 /**

@@ -13,7 +13,7 @@ import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 const threadRef = { environmentId: EnvironmentId.make("env"), threadId: ThreadId.make("thread") };
 
 it("cancels an answer's pending auto-submit on revocation and resumes after a new grant", async () => {
-  const onToggleOption = vi.fn();
+  const onToggleOption = vi.fn(() => true);
   const onAdvance = vi.fn();
   const onDismiss = vi.fn();
   const prompt = {

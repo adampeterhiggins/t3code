@@ -55,7 +55,8 @@ export function buildFileReviewComment(input: {
 }): ReviewCommentContext {
   const startLine = Math.max(1, Math.min(input.startLine, input.endLine));
   const endLine = Math.max(startLine, Math.max(input.startLine, input.endLine));
-  const selectedLines = input.contents.split("\n").slice(startLine - 1, endLine);
+  // Lines break where the editor breaks them: at `\n`, `\r\n` and a lone `\r`.
+  const selectedLines = input.contents.split(/\r\n|\r|\n/).slice(startLine - 1, endLine);
   return {
     id: input.id,
     sectionId: `file:${input.filePath}`,
@@ -500,11 +501,13 @@ export interface ReviewCommentCodeLine {
  * the file's own lines from where the comment starts.
  */
 export function reviewCommentCodeLines(
-  comment: Pick<ReviewCommentContext, "diff" | "fenceLanguage" | "startIndex">,
+  comment: Pick<ReviewCommentContext, "diff" | "fenceLanguage" | "startIndex"> &
+    Partial<Pick<ReviewCommentContext, "sectionId">>,
 ): ReadonlyArray<ReviewCommentCodeLine> {
   const diff = comment.diff.replace(/\n+$/u, "");
   if (diff.trim().length === 0) return [];
-  if ((comment.fenceLanguage ?? "diff") !== "diff") {
+  // A Files panel comment quotes file lines, not hunks, even when the file is a `.diff`.
+  if ((comment.fenceLanguage ?? "diff") !== "diff" || comment.sectionId?.startsWith("file:")) {
     return diff.split("\n").map((content, index) => ({
       change: "context",
       lineNumber: comment.startIndex + 1 + index,

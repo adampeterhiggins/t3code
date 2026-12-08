@@ -1,5 +1,16 @@
 import { isPublicFaviconHost } from "./hostClassification.ts";
 
+function faviconUrlForPage(rawUrl: string | null | undefined, _size = 32): string | null {
+  if (!rawUrl || rawUrl.length > 4096) return null;
+  try {
+    const pageUrl = new URL(rawUrl);
+    if (pageUrl.protocol !== "http:" && pageUrl.protocol !== "https:") return null;
+    return new URL("/favicon.ico", pageUrl.origin).href;
+  } catch {
+    return null;
+  }
+}
+
 const THEMED_FAVICON_BY_HOSTNAME: Readonly<
   Record<string, Readonly<{ light: string; dark: string }>>
 > = {
@@ -50,21 +61,16 @@ export function toolActivityFaviconUrl(
       explicitFaviconUrl(icon.faviconUrlDark) ??
       themedFaviconUrlForPage(icon.pageUrl, "dark") ??
       explicitFaviconUrl(icon.faviconUrl) ??
-      faviconUrlForOrigin(icon.pageUrl, size)
+      faviconUrlForPage(icon.pageUrl, size)
     );
   }
   return (
     explicitFaviconUrl(icon.faviconUrl) ??
     themedFaviconUrlForPage(icon.pageUrl, "light") ??
-    faviconUrlForOrigin(icon.pageUrl, size)
+    faviconUrlForPage(icon.pageUrl, size)
   );
 }
 
-/**
- * Return a public favicon URL that discloses only a public hostname, never the
- * port, path, or a private or internal-looking host. Callers show a generic
- * icon when this returns null.
- */
 export function faviconUrlForOrigin(rawUrl: string | null | undefined, size = 32): string | null {
   if (!rawUrl) return null;
   try {

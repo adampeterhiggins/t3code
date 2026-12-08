@@ -46,35 +46,23 @@ export function getOnboardingProviderState(provider: ServerProvider | undefined)
   return "attention";
 }
 
-// These need no Node/npm and install where provider maintenance recognizes native binaries.
-const NATIVE_INSTALL_COMMANDS = {
-  claudeAgent: {
-    windows: "irm https://claude.ai/install.ps1 | iex",
-    posix: "curl -fsSL https://claude.ai/install.sh | bash",
-  },
-  codex: {
-    windows: "irm https://chatgpt.com/codex/install.ps1 | iex",
-    posix: "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
-  },
-  devin: {
-    windows: "irm https://static.devin.ai/cli/setup.ps1 | iex",
-    posix: "curl -fsSL https://cli.devin.ai/install.sh | bash",
-  },
-} as const;
-
-export function resolveOnboardingProviderInstallCommand(
-  driver: keyof typeof NATIVE_INSTALL_COMMANDS,
+export function resolveDevinOnboardingInstallCommand(
+  provider: ServerProvider,
+  settings: ServerSettings,
   platform: ExecutionEnvironmentPlatformOs,
-): string {
-  const commands = NATIVE_INSTALL_COMMANDS[driver];
-  return platform === "windows" ? commands.windows : commands.posix;
+): string | null {
+  const config = decodeDevinSettings(settings.providerInstances[provider.instanceId]?.config ?? {});
+  if (Option.isNone(config) || config.value.binaryPath.trim() !== "devin") return null;
+  return platform === "windows"
+    ? "irm https://static.devin.ai/cli/setup.ps1 | iex"
+    : "curl -fsSL https://cli.devin.ai/install.sh | bash";
 }
 
 export function resolveOnboardingProviderLoginCommand(
   provider: ServerProvider,
   settings: ServerSettings,
   platform: ExecutionEnvironmentPlatformOs,
-): string {
+): string | null {
   const instance = settings.providerInstances[provider.instanceId];
 
   if (provider.driver === "claudeAgent") {
@@ -95,5 +83,5 @@ export function resolveOnboardingProviderLoginCommand(
     return `${quoteProviderBinary(binaryPath, "devin", platform)} auth login`;
   }
 
-  return provider.driver;
+  return null;
 }

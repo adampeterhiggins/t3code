@@ -3,10 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./filterFacets": {
-      "types": "./src/filterFacets.ts",
-      "import": "./src/filterFacets.ts"
-    },
+    "./read-aloud": "./src/readAloud.ts",
     "./formatBytes": {
       "types": "./src/formatBytes.ts",
       "import": "./src/formatBytes.ts"
@@ -51,10 +48,6 @@
       "types": "./src/themePalettes.ts",
       "import": "./src/themePalettes.ts"
     },
-    "./themeGenerator": {
-      "types": "./src/themeGenerator.ts",
-      "import": "./src/themeGenerator.ts"
-    },
     "./themeCss": {
       "types": "./src/themeCss.ts",
       "import": "./src/themeCss.ts"
@@ -91,14 +84,6 @@
       "types": "./src/model.ts",
       "import": "./src/model.ts"
     },
-    "./modelChangeMarker": {
-      "types": "./src/modelChangeMarker.ts",
-      "import": "./src/modelChangeMarker.ts"
-    },
-    "./workspaceChangeNotice": {
-      "types": "./src/workspaceChangeNotice.ts",
-      "import": "./src/workspaceChangeNotice.ts"
-    },
     "./advertisedEndpoint": {
       "types": "./src/advertisedEndpoint.ts",
       "import": "./src/advertisedEndpoint.ts"
@@ -122,6 +107,10 @@
     "./releaseResource": {
       "types": "./src/releaseResource.ts",
       "import": "./src/releaseResource.ts"
+    },
+    "./routineSpan": {
+      "types": "./src/routineSpan.ts",
+      "import": "./src/routineSpan.ts"
     },
     "./observability": {
       "types": "./src/observability.ts",
@@ -211,10 +200,6 @@
       "types": "./src/htmlRender.ts",
       "import": "./src/htmlRender.ts"
     },
-    "./brandMarks": {
-      "types": "./src/brandMarks.ts",
-      "import": "./src/brandMarks.ts"
-    },
     "./favicon": {
       "types": "./src/favicon.ts",
       "import": "./src/favicon.ts"
@@ -246,14 +231,6 @@
     "./projectSettings": {
       "types": "./src/projectSettings.ts",
       "import": "./src/projectSettings.ts"
-    },
-    "./conductorSettingsEditor": {
-      "types": "./src/conductorSettingsEditor.ts",
-      "import": "./src/conductorSettingsEditor.ts"
-    },
-    "./conductorSettings": {
-      "types": "./src/conductorSettings.ts",
-      "import": "./src/conductorSettings.ts"
     },
     "./t3ProjectFile": {
       "types": "./src/t3ProjectFile.ts",
@@ -351,10 +328,6 @@
       "types": "./src/threadPullRequests.ts",
       "import": "./src/threadPullRequests.ts"
     },
-    "./pullRequestWatch": {
-      "types": "./src/pullRequestWatch.ts",
-      "import": "./src/pullRequestWatch.ts"
-    },
     "./composerTrigger": {
       "types": "./src/composerTrigger.ts",
       "import": "./src/composerTrigger.ts"
@@ -379,21 +352,9 @@
       "types": "./src/promptLinks.ts",
       "import": "./src/promptLinks.ts"
     },
-    "./githubIssueReferences": {
-      "types": "./src/githubIssueReferences.ts",
-      "import": "./src/githubIssueReferences.ts"
-    },
-    "./linearIssueReferences": {
-      "types": "./src/linearIssueReferences.ts",
-      "import": "./src/linearIssueReferences.ts"
-    },
     "./threadLinks": {
       "types": "./src/threadLinks.ts",
       "import": "./src/threadLinks.ts"
-    },
-    "./checkouts": {
-      "types": "./src/checkouts.ts",
-      "import": "./src/checkouts.ts"
     },
     "./composerContextReferences": {
       "types": "./src/composerContextReferences.ts",
@@ -591,6 +552,10 @@
       "types": "./src/providerAuthReturnUrl.ts",
       "import": "./src/providerAuthReturnUrl.ts"
     },
+    "./vendorCliInstall": {
+      "types": "./src/vendorCliInstall.ts",
+      "import": "./src/vendorCliInstall.ts"
+    },
     "./codexAuthCallback": {
       "types": "./src/codexAuthCallback.ts",
       "import": "./src/codexAuthCallback.ts"
@@ -770,6 +735,58 @@
     "./assistantInsights": {
       "types": "./src/assistantInsights.ts",
       "import": "./src/assistantInsights.ts"
+    },
+    "./hostRequest": {
+      "types": "./src/hostRequest.ts",
+      "import": "./src/hostRequest.ts"
+    },
+    "./turnFoldReplies": {
+      "types": "./src/turnFoldReplies.ts",
+      "import": "./src/turnFoldReplies.ts"
+    },
+    "./filterFacets": {
+      "types": "./src/filterFacets.ts",
+      "import": "./src/filterFacets.ts"
+    },
+    "./themeGenerator": {
+      "types": "./src/themeGenerator.ts",
+      "import": "./src/themeGenerator.ts"
+    },
+    "./modelChangeMarker": {
+      "types": "./src/modelChangeMarker.ts",
+      "import": "./src/modelChangeMarker.ts"
+    },
+    "./workspaceChangeNotice": {
+      "types": "./src/workspaceChangeNotice.ts",
+      "import": "./src/workspaceChangeNotice.ts"
+    },
+    "./brandMarks": {
+      "types": "./src/brandMarks.ts",
+      "import": "./src/brandMarks.ts"
+    },
+    "./conductorSettingsEditor": {
+      "types": "./src/conductorSettingsEditor.ts",
+      "import": "./src/conductorSettingsEditor.ts"
+    },
+    "./conductorSettings": {
+      "types": "./src/conductorSettings.ts",
+      "import": "./src/conductorSettings.ts"
+    },
+    "./pullRequestWatch": {
+      "types": "./src/pullRequestWatch.ts",
+      "import": "./src/pullRequestWatch.ts"
+    },
+    "./githubIssueReferences": {
+      "types": "./src/githubIssueReferences.ts",
+      "import": "./src/githubIssueReferences.ts"
+    },
+    "./linearIssueReferences": {
+      "types": "./src/linearIssueReferences.ts",
+      "import": "./src/linearIssueReferences.ts"
+    },
+    "./checkouts": {
+      "types": "./src/checkouts.ts",
+      "import": "./src/checkouts.ts"
     }
   },
   "scripts": {

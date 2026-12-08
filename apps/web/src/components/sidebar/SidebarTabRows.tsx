@@ -122,7 +122,7 @@ export function SidebarTabList(props: {
     sensorRef.current = null;
     if (!started) return;
     // Rows glide from where the drag left them into their committed slots.
-    motionRef.current?.release();
+    motionRef.current?.release(0);
     setDragging(false);
   };
   const attachSensor = (sensor: SidebarPointerSensor) => {

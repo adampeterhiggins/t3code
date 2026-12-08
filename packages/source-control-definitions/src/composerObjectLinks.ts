@@ -10,7 +10,7 @@ import {
   formatGitHubLineRange,
   parseGitHubRefUrl,
 } from "@t3tools/contracts";
-import { builtInSourceControlDefinitions } from "./registry.ts";
+import { builtInSourceControlDefinitions, promptLinkSourceControl } from "./registry.ts";
 
 const parseChangeRequestUrl = (url: string) =>
   builtInSourceControlDefinitions.parseChangeRequestUrl(url)?.link ?? null;
@@ -248,23 +248,23 @@ function parsePromptLink(url: string) {
   if (appPath === null) return null;
   const search = new URL(url).search;
   if (appPath.startsWith("/new")) {
-    const parsed = parseNewThreadLink(search);
+    const parsed = parseNewThreadLink(search, promptLinkSourceControl);
     if (!parsed.ok) return null;
     const link = parsed.value;
     if (link.kind === "pull-request") {
-      const { owner, name, number } = link.pullRequest;
+      const { repository, number } = link.pullRequest;
       return {
         kind: "prompt-link",
         url,
         prompt: link.prompt?.text ?? null,
-        target: `${owner}/${name}#${number}`,
+        target: `${repository.path}#${number}`,
       } as const;
     }
     return {
       kind: "prompt-link",
       url,
       prompt: link.prompt.text,
-      target: link.repository ? `${link.repository.owner}/${link.repository.name}` : null,
+      target: link.repository?.path ?? null,
     } as const;
   }
   const prompt = parseThreadLinkPrompt(search);

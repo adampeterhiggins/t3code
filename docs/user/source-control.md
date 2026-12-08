@@ -245,6 +245,8 @@ second thread.
 On mobile, tap **⋯** beside the branch control of a new thread and choose **Pull request**,
 **Linear issue**, **GitHub issue**, or **Automation**. They work as on web and desktop, with a pencil
 button to edit an automation; pick a branch with the branch control.
+For a custom review URL, give the agent the full URL, repository path, and numeric review ID.
+Without a supported hosting integration, the link is saved but its status cannot be tracked.
 
 ## Attach a GitHub issue
 

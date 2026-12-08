@@ -1,3 +1,5 @@
+import { canonicalRepositoryPath } from "@t3tools/shared/git";
+import type { PromptLinkRepository, PromptLinkSourceControl } from "@t3tools/shared/promptLinks";
 import * as AzureDevOps from "@t3tools/source-control-azure-devops/shared/definition";
 import * as Bitbucket from "@t3tools/source-control-bitbucket/shared/definition";
 import { makeSourceControlDefinitionRegistry } from "@t3tools/source-control-core/shared/definition";
@@ -47,3 +49,75 @@ export const builtInSourceControlDefinitions = makeSourceControlDefinitionRegist
     ],
   },
 );
+
+/** The repository URL a change request, commit or page URL is in; else the value itself. */
+function repositoryUrlOf(value: string): string {
+  const changeRequest = builtInSourceControlDefinitions.parseChangeRequestUrl(value);
+  if (changeRequest !== null) return changeRequest.link.repositoryUrl;
+  const commit = builtInSourceControlDefinitions.parseCommitUrl(value);
+  if (commit !== null) {
+    const url = new URL(value);
+    const depth = commit.link.repository.split("/").length;
+    return `${url.origin}/${url.pathname.split("/").filter(Boolean).slice(0, depth).join("/")}`;
+  }
+  return builtInSourceControlDefinitions.repositoryUrlFromPage(value) ?? value;
+}
+
+// Only the host knows how deep its repository paths go, so a path is a repository when the host
+// reads a change request built below it as that repository's. A deeper page never passes.
+function isRepositoryRoot(kind: string, host: string, path: string, webUrl: string): boolean {
+  const changeRequestUrl = builtInSourceControlDefinitions
+    .find(kind)
+    ?.changeRequestUrl({ host, repository: path, number: 1, webUrl });
+  const parsed = changeRequestUrl
+    ? builtInSourceControlDefinitions.parseChangeRequestUrl(changeRequestUrl)
+    : null;
+  return parsed !== null && parsed.link.repository === canonicalRepositoryPath(path);
+}
+
+function readRepository(value: string): PromptLinkRepository | null {
+  // An issue's page reduces to its repository on some hosts; a link naming one is a mistake.
+  if (builtInSourceControlDefinitions.parseIssueUrl(value) !== null) return null;
+  let url: URL;
+  try {
+    url = new URL(repositoryUrlOf(value));
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  if (url.hostname.toLowerCase() === "www.github.com") url.hostname = "github.com";
+  // A link may only clone from a host T3 Code knows.
+  const kind = builtInSourceControlDefinitions.recognizeRemote(url.href)?.kind ?? "unknown";
+  if (kind === "unknown") return null;
+  const written = url.pathname.replace(/\/+$/u, "").replace(/^\/+/u, "");
+  // Most hosts drop a trailing `.git`; one whose repository keys keep it (Azure) names it literally.
+  const keepsGitSuffix = /\.git$/iu.test(
+    builtInSourceControlDefinitions.repositoryKeyFromRemote(`${url.origin}/${written}`),
+  );
+  const path = keepsGitSuffix ? written : written.replace(/\.git$/iu, "");
+  const segments = path.split("/");
+  if (segments.length < 2 || segments.some((segment) => /^(?:\.+)?$/u.test(segment))) return null;
+  const host = url.hostname.toLowerCase();
+  // A link may say http, but the clone it offers always goes over https.
+  const webUrl = `https://${url.host}/${path}`;
+  return isRepositoryRoot(kind, host, path, webUrl) ? { host, path, url: webUrl } : null;
+}
+
+/** Reads a link's repository and pull request URLs with every built-in source control host. */
+export const promptLinkSourceControl: PromptLinkSourceControl = {
+  repository: readRepository,
+  pullRequest: (value) => {
+    const parsed = builtInSourceControlDefinitions.parseChangeRequestUrl(value);
+    if (parsed === null) return null;
+    const { definition, link } = parsed;
+    const repository = readRepository(link.repositoryUrl);
+    if (repository === null) return null;
+    const url = definition.changeRequestUrl({
+      host: link.host,
+      repository: repository.path,
+      number: link.number,
+      webUrl: repository.url,
+    });
+    return { repository, number: link.number, url: url ?? value };
+  },
+};

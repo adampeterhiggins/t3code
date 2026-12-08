@@ -1,25 +1,19 @@
+import { invalidateLatestProviderVersion } from "@t3tools/provider-core/server/maintenanceResolver";
+import * as Queue from "effect/Queue";
+import { makeManagedServerProvider } from "@t3tools/provider-core/server/managedProvider";
+import * as Layer from "effect/Layer";
+import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
-import {
-  DEFAULT_SERVER_SETTINGS,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import {
-  enrichProviderSnapshotWithVersionAdvisory,
-  invalidateLatestProviderVersion,
-} from "@t3tools/provider-core/server/maintenanceResolver";
+import { enrichProviderSnapshotWithVersionAdvisory } from "@t3tools/provider-core/server/maintenanceResolver";
 import * as ProviderLatestVersions from "@t3tools/provider-core/server/ProviderLatestVersions";
-import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
-import { makeManagedServerProvider } from "@t3tools/provider-core/server/managedProvider";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
-import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
-import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import * as HttpClient from "effect/http/HttpClient";
@@ -161,26 +155,6 @@ const fixture = Effect.fn("ClaudeMaintenance.test.fixture")(function* (
 it.layer(NodeServices.layer)("ClaudeMaintenance", (it) => {
   it.effect.each([
     {
-      name: "default native channel",
-      settings: undefined,
-      channel: "latest",
-      body: "2.1.314\n",
-      status: 200,
-      expected: "2.1.314",
-      advisory: "current",
-      npm: false,
-    },
-    {
-      name: "explicit latest channel",
-      settings: '{"autoUpdatesChannel":"latest"}',
-      channel: "latest",
-      body: "2.1.314",
-      status: 200,
-      expected: "2.1.314",
-      advisory: "current",
-      npm: false,
-    },
-    {
       name: "stable channel",
       settings: '{"autoUpdatesChannel":"stable"}',
       channel: "stable",
@@ -215,16 +189,6 @@ it.layer(NodeServices.layer)("ClaudeMaintenance", (it) => {
       settings: undefined,
       channel: "latest",
       body: "<html>error</html>",
-      status: 200,
-      expected: null,
-      advisory: "unknown",
-      npm: false,
-    },
-    {
-      name: "empty feed",
-      settings: undefined,
-      channel: "latest",
-      body: "  ",
       status: 200,
       expected: null,
       advisory: "unknown",

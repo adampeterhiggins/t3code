@@ -32,8 +32,6 @@ import {
 export { chatMarkdownImageSource, type ChatMarkdownImageProperties };
 
 export { pictureSourceUrl, type PictureSource } from "./markdownPicture.ts";
-export { remarkEnableOrderedListNumbers } from "./markdownOrderedListNumbers.ts";
-
 type MarkdownImageHastNode = {
   type?: string;
   value?: string;
