@@ -265,10 +265,11 @@ opens a new draft. Change how long it waits, or choose every time or never, in
 **Settings → General → Quick message → Start a new draft**. Start a new thread the same way you do
 in the main window.
 
-New drafts start on **No project**. Threads sent that way go to the **Quick messages** thread
+New drafts start on **Auto**: the agent reads your message and moves the thread to the project
+it picks. Choose a project in the floating window before sending and the thread starts in that
+project as usual. Choose **No project** and the thread goes to the **Quick messages** thread
 group instead of your Threads list; pick it under the sidebar's filter menu (**Show**) to see
-them. Choose a project in the floating window before sending and the thread starts in that
-project as usual; choose **Auto** and the agent moves the thread to the project it picks.
+them.
 
 The bar under the floating composer, with the worktree, branch, and access level, is hidden at
 first. Show or hide it with the panel button in the composer or `mod+shift+u` (**Quick Message:

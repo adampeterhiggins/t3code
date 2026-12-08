@@ -13,6 +13,7 @@ import type { AtomRegistry } from "effect/reactivity";
 import { msg } from "gt-react";
 import { useContext } from "react";
 
+import { useAutoProjectDraftStore } from "~/autoProjectDraftStore";
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";
 import { m } from "~/i18n/messages";
 import {
@@ -82,15 +83,20 @@ export function createScratchProjectActions(input: {
 
   const startScratchThread = async (
     environmentId: EnvironmentId,
-    options?: { readonly replace?: boolean },
+    options?: { readonly replace?: boolean; readonly autoProject?: boolean },
   ) => {
     const project = await openScratchProject(environmentId);
     if (project) {
-      await input
-        .handleNewThread(scopeProjectRef(project.environmentId, project.id), options)
+      const opened = await input
+        .handleNewThread(scopeProjectRef(project.environmentId, project.id), {
+          replace: options?.replace ?? false,
+        })
         .catch((error: unknown) =>
           reportScratchFailure(m(msg("Could not start without a project")), error),
         );
+      if (opened && options?.autoProject) {
+        useAutoProjectDraftStore.getState().setAuto(opened.draftId, true);
+      }
     }
   };
 
