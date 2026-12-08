@@ -38,6 +38,7 @@ import { usePullRequestListControls } from "./usePullRequestListControls";
 import { usePullRequestListActions } from "./usePullRequestListActions";
 import {
   filterPullRequestList,
+  pullRequestListCoveredRepositories,
   pullRequestListFacets,
   pullRequestLabelColors,
   pullRequestListInput,
@@ -187,6 +188,19 @@ export function PullRequestsScreen(
   const sidebar = props.sidebar === true || (primaryColumn !== null && paneRole === "sidebar");
   const selectedKey = props.selectedPullRequestKey ?? primaryColumn?.selectedPullRequestKey;
   const connectedKey = connectedTargets.map((target) => target.environmentId).join("\n");
+  const connectedEnvironmentIds = useMemo(
+    () => new Set(connectedKey ? connectedKey.split("\n") : []),
+    [connectedKey],
+  );
+  const coveredRepositories = useMemo(
+    () =>
+      pullRequestListCoveredRepositories(
+        result.answeredHeads,
+        allProjects,
+        connectedEnvironmentIds,
+      ),
+    [result.answeredHeads, allProjects, connectedEnvironmentIds],
+  );
   const entries = (() =>
     filterPullRequestList(
       result.entries,
@@ -194,7 +208,8 @@ export function PullRequestsScreen(
       result.data?.viewers ?? {},
       query,
       result.data.localSearchHosts,
-      new Set(connectedKey.split("\n")),
+      connectedEnvironmentIds,
+      coveredRepositories,
     ))();
   // The menus count one broad page, every state and involvement with no menu filters, beside
   // the list's own rows, so no menu narrows itself. Unfiltered, the two are the same read.

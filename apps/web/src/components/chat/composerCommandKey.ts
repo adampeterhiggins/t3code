@@ -358,7 +358,12 @@ export function handleComposerMenuKey(
     menu.dismiss(menu.trigger);
     return true;
   }
-  if (menu.submissionIntent !== null && menu.submissionIntent !== "foreground") return false;
+  if (
+    event.shiftKey ||
+    (menu.submissionIntent !== null &&
+      (menu.submissionIntent !== "foreground" || event.metaKey || event.ctrlKey))
+  )
+    return false;
   const selectedItem = menu.activeItem ?? menu.items[0];
   if (
     (key === "ArrowDown" || key === "ArrowUp") &&

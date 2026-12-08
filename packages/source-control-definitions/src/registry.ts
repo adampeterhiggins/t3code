@@ -53,7 +53,10 @@ export const builtInSourceControlDefinitions = makeSourceControlDefinitionRegist
 /** The repository URL a change request, commit or page URL is in; else the value itself. */
 function repositoryUrlOf(value: string): string {
   const changeRequest = builtInSourceControlDefinitions.parseChangeRequestUrl(value);
-  if (changeRequest !== null) return changeRequest.link.repositoryUrl;
+  if (changeRequest !== null) {
+    const { repositoryUrl } = changeRequest.link;
+    return builtInSourceControlDefinitions.repositoryUrlFromPage(repositoryUrl) ?? repositoryUrl;
+  }
   const commit = builtInSourceControlDefinitions.parseCommitUrl(value);
   if (commit !== null) {
     const url = new URL(value);

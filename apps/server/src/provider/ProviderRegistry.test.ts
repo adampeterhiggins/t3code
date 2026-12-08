@@ -1095,6 +1095,88 @@ it.layer(
       );
     });
 
+    it("keeps a cached select default when a model reports the same choices without one", () => {
+      const thoughtLevel = (currentValue?: string) => ({
+        id: "thought_level",
+        label: "Thinking Level",
+        type: "select" as const,
+        options: [
+          { id: "low", label: "low" },
+          { id: "high", label: "high" },
+        ],
+        ...(currentValue ? { currentValue } : {}),
+      });
+      const provider = (currentValue?: string) =>
+        ({
+          instanceId: ProviderInstanceId.make("antigravity"),
+          driver: ProviderDriverKind.make("antigravity"),
+          status: "ready",
+          enabled: true,
+          installed: true,
+          auth: { status: "authenticated" },
+          checkedAt: "2026-12-08T00:00:00.000Z",
+          version: "1.0.0",
+          models: [
+            {
+              slug: "gemini-b",
+              name: "Gemini B",
+              isCustom: false,
+              capabilities: createModelCapabilities({
+                optionDescriptors: [thoughtLevel(currentValue)],
+              }),
+            },
+          ],
+          slashCommands: [],
+          skills: [],
+        }) satisfies ServerProvider;
+
+      const merged = ProviderRegistry.mergeProviderSnapshot(provider("high"), provider());
+
+      assert.deepStrictEqual(merged.models[0]?.capabilities?.optionDescriptors, [
+        thoughtLevel("high"),
+      ]);
+    });
+
+    it.each([["cursor", "error"]] as const)(
+      "drops %s models a completed listing no longer returns",
+      (driver, failedStatus) => {
+        const previousProvider = {
+          instanceId: ProviderInstanceId.make(driver),
+          driver: ProviderDriverKind.make(driver),
+          status: "ready",
+          enabled: true,
+          installed: true,
+          auth: { status: "authenticated" },
+          checkedAt: "2026-10-30T00:00:00.000Z",
+          version: "1.0.0",
+          models: [
+            { slug: "current-model", name: "Current", isCustom: false, capabilities: null },
+            { slug: "retired-model", name: "Retired", isCustom: false, capabilities: null },
+          ],
+          slashCommands: [],
+          skills: [],
+        } as const satisfies ServerProvider;
+        const refreshedProvider = {
+          ...previousProvider,
+          checkedAt: "2026-10-30T00:01:00.000Z",
+          models: [previousProvider.models[0]],
+        } satisfies ServerProvider;
+        const failedProvider = {
+          ...refreshedProvider,
+          status: failedStatus,
+        } satisfies ServerProvider;
+
+        assert.deepStrictEqual(
+          ProviderRegistry.mergeProviderSnapshot(previousProvider, refreshedProvider).models,
+          [previousProvider.models[0]],
+        );
+        assert.deepStrictEqual(
+          ProviderRegistry.mergeProviderSnapshot(previousProvider, failedProvider).models,
+          [...previousProvider.models],
+        );
+      },
+    );
+
     it("drops stale Devin variant rows missing from a successful refresh", () => {
       const previousProvider = {
         instanceId: ProviderInstanceId.make("devin"),

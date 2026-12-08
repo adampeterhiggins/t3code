@@ -288,7 +288,7 @@ interface MessagesTimelineProps {
   ) => boolean;
   /** Bottom offset for timeline actions that must clear the composer overlay. */
   selectionActionBottom?: number;
-  onAskAssistantTextInSideChat?: (citation: AssistantCitation) => void;
+  onAskAssistantTextInSideChat?: (citation: AssistantCitation) => boolean;
   onReplyToResponse?: TimelineRowSharedState["onReplyToResponse"];
   isWorking: boolean;
   /** The thread is catching up from a cached copy, whose working state may be stale. */

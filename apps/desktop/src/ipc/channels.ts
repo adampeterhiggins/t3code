@@ -176,3 +176,5 @@ export const COMPLETE_MAIN_DESTINATION_CHANNEL = "desktop:complete-main-destinat
 export const RESTART_AUDIO_SERVICE_CHANNEL = "desktop:restart-audio-service";
 
 export const START_FILE_DRAG_CHANNEL = "desktop:start-file-drag";
+export const IS_CUSTOM_FRONTEND_CHANNEL = "desktop:is-custom-frontend";
+export const RESTORE_BUNDLED_FRONTEND_CHANNEL = "desktop:restore-bundled-frontend";

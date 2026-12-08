@@ -210,7 +210,9 @@ export function DraftHeroHeadline({
     }
     pendingScratchRef.current = null;
     if (moveDraftToProject(draftId, project)) return draftId;
-    const opened = await openProjectDraft(scopeProjectRef(project.environmentId, project.id));
+    const projectRef = scopeProjectRef(project.environmentId, project.id);
+    const group = useComposerDraftStore.getState().getDraftSession(draftId)?.group;
+    const opened = await openProjectDraft(projectRef, group ? { group } : undefined);
     return opened?.draftId ?? null;
   };
   const startScratch = async (auto: boolean): Promise<boolean> => {
