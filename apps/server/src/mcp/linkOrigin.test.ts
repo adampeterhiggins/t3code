@@ -498,7 +498,7 @@ it.layer(Layer.provideMerge(layerTools, layerOrchestration))("work a link starts
           Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
         );
 
-      // Off: no offered tool names groups, a direct call finds no tool, and a launch groups nothing.
+      // Off: only the fork’s existing sidebar and chat-tab tools mention groups.
       const whileOff = yield* offered(agent(false));
       assert.isTrue(whileOff.some((tool) => tool.name === "t3_thread_organize"));
       assert.deepEqual(
@@ -506,8 +506,9 @@ it.layer(Layer.provideMerge(layerTools, layerOrchestration))("work a link starts
           .filter((tool) =>
             /group/i.test(JSON.stringify([tool.name, tool.description, tool.inputSchema])),
           )
-          .map((tool) => tool.name),
-        [],
+          .map((tool) => tool.name)
+          .sort(),
+        ["t3_thread_group_name", "t3_thread_organize", "t3_thread_tab_open", "t3_thread_tabs"],
       );
       const direct = yield* call(agent(false), "t3_thread_group", {
         action: "group",

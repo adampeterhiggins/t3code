@@ -286,8 +286,10 @@ function sectionAtSidebarSlot(items: readonly SidebarListItem[], index: number):
     if (item.kind !== "marker") continue;
     if (item.marker === "pinned-divider") section = "active";
     else if (item.marker === "working-header") section = "working";
+    else if (item.marker === "group-header") section = "grouped";
     else if (item.marker === "automations-header") section = "automations";
     else if (item.marker === "snoozed-header") section = "snoozed";
+    else if (item.marker === "hidden-header") section = "hidden";
     else if (item.marker === "settled-header") section = "settled";
   }
   return section;
@@ -372,8 +374,10 @@ export function resolveSidebarDropTarget(
       if (item.marker === "pinned-divider") currentSection = "active";
       else if (
         item.marker === "working-header" ||
+        item.marker === "group-header" ||
         item.marker === "automations-header" ||
         item.marker === "snoozed-header" ||
+        item.marker === "hidden-header" ||
         item.marker === "settled-header"
       )
         break;

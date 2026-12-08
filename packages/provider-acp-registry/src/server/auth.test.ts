@@ -437,7 +437,7 @@ it.effect("surfaces error.data.details when authenticate fails with a generic me
       instanceId,
       error,
     );
-    yield* h.controller.start("owner", Effect.void, "browser");
+    yield* h.controller.start("owner", { stopSessions: Effect.void, methodId: "browser" });
     const failed = yield* h.phase("failed");
     assert.include(failed.message, details);
     assert.deepEqual(h.changed, []);

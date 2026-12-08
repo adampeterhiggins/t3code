@@ -331,6 +331,14 @@ const tab = (name: string) => page.getByRole("button", { name, exact: true });
 
 const selectionDraft = () => page.getByRole("textbox", { name: "Comment on lines a.ts:1" });
 
+const diffFileToggle = () => page.getByRole("button", { name: /^(Expand|Collapse) all files$/ });
+
+async function expandDiffFiles() {
+  const toggle = diffFileToggle();
+  await expect.element(toggle).toBeVisible();
+  if (toggle.element().getAttribute("aria-label") === "Expand all files") await toggle.click();
+}
+
 async function selectFirstLine() {
   const line = page.getByText("broken()", { exact: true });
   await expect.element(line).toBeVisible();
@@ -373,7 +381,7 @@ it.each([
 async function runAction(action: string) {
   if (action.endsWith("to agent")) {
     await tab("Code").click();
-    await page.getByRole("button", { name: "Expand all files", exact: true }).click();
+    await expandDiffFiles();
     await selectFirstLine();
     const draft = page.getByRole("textbox", { name: "Comment on lines a.ts:1" });
     await expect.element(draft).toBeVisible();
@@ -490,7 +498,7 @@ it("offers both selection actions and queues a permitted host review locally", a
   };
   await using _screen = await render({ composerDraftTarget: draftId, threadRef });
   await tab("Code").click();
-  await page.getByRole("button", { name: "Expand all files", exact: true }).click();
+  await expandDiffFiles();
   await selectFirstLine();
   const addToReview = page.getByRole("button", { name: "Add to review", exact: true });
   await expect.element(addToReview).toBeVisible();
@@ -513,7 +521,7 @@ it("cancels an agent-only selection and submits a fresh one with the keyboard wi
   setup();
   await using _screen = await render({ composerDraftTarget: draftId, threadRef });
   await tab("Code").click();
-  await page.getByRole("button", { name: "Expand all files", exact: true }).click();
+  await expandDiffFiles();
   await selectFirstLine();
   await selectionDraft().fill("Discard this request");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -568,7 +576,7 @@ it("folds the title only for the active tab's own scroller", async () => {
   await vi.waitFor(() => expect(titleFold()).toBe(true));
 
   await tab("Code").click();
-  await page.getByRole("button", { name: "Expand all files", exact: true }).click();
+  await expandDiffFiles();
   await expect.element(page.getByText("broken()", { exact: true })).toBeVisible();
   await vi.waitFor(() => expect(titleFold()).toBe(false));
   await scrollTo("code-scroller", 600);
@@ -587,7 +595,6 @@ it("restores the selected PR tab when switching threads and remounting the right
   const otherThread = { ...threadRef, threadId: ThreadId.make("thread-2") };
   useRightPanelStore.getState().openPullRequest(threadRef, surface);
   useRightPanelStore.getState().openPullRequest(otherThread, surface);
-  const codeTab = () => page.getByRole("button", { name: "Expand all files", exact: true });
   const container = document.createElement("div");
   container.className = "flex h-[700px] w-[900px]";
   await using screen = await renderScreen(null, { container });
@@ -647,11 +654,11 @@ it("restores the selected PR tab when switching threads and remounting the right
   await show(threadRef);
   await expect.element(page.getByTestId("summary-scroller")).toBeVisible();
   await tab("Code").click();
-  await expect.element(codeTab()).toBeVisible();
+  await expect.element(diffFileToggle()).toBeVisible();
   await show(otherThread);
   await expect.element(page.getByTestId("summary-scroller")).toBeVisible();
   await show(threadRef);
-  await expect.element(codeTab()).toBeVisible();
+  await expect.element(diffFileToggle()).toBeVisible();
 
   useRightPanelStore
     .getState()
@@ -660,12 +667,12 @@ it("restores the selected PR tab when switching threads and remounting the right
   await expect.element(page.getByTestId("summary-scroller")).toBeVisible();
   useRightPanelStore.getState().openPullRequest(threadRef, surface);
   await show(threadRef);
-  await expect.element(codeTab()).toBeVisible();
+  await expect.element(diffFileToggle()).toBeVisible();
 
   await act(async () => screen.rerender(null));
   useRightPanelStore.getState().openPullRequest(threadRef, { ...surface, url: detail.url });
   await show(threadRef);
-  await expect.element(codeTab()).toBeVisible();
+  await expect.element(diffFileToggle()).toBeVisible();
   await tab("Summary").click();
   await show(otherThread);
   await show(threadRef);
@@ -811,9 +818,7 @@ it("keeps discussion counts and Timeline expansion in sync with activity refresh
   };
   const refreshActivity = async (isResolved: boolean, reviewState: string | null = null) => {
     await tab("Code").click();
-    await expect
-      .element(page.getByRole("button", { name: "Expand all files", exact: true }))
-      .toBeVisible();
+    await expect.element(diffFileToggle()).toBeVisible();
     const current = activityDetail!;
     activityDetail = {
       ...current,

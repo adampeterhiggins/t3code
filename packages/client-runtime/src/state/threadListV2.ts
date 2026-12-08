@@ -19,7 +19,7 @@ import {
   partitionThreadList,
   resolveThreadListSection,
   searchThreadList,
-} from "./threadList.ts";
+} from "./threadListCore.ts";
 import {
   applyPendingThreadOrder,
   reconcilePendingThreadOrder,
@@ -298,7 +298,7 @@ export function threadListV2LayoutTime(input: {
 export {
   THREAD_LIST_SETTLED_INITIAL_COUNT as THREAD_LIST_V2_SETTLED_INITIAL_COUNT,
   THREAD_LIST_SETTLED_PAGE_COUNT as THREAD_LIST_V2_SETTLED_PAGE_COUNT,
-} from "./threadList.ts";
+} from "./threadListCore.ts";
 
 export function resolveThreadListV2WokeAt(
   thread: EnvironmentThreadShell,
@@ -809,11 +809,7 @@ export function buildThreadListV2ListItems<P extends ThreadListPendingTask>(inpu
   });
 }
 
-// threadList.ts re-exports this module and is the entry apps import, so this module runs first:
-// nothing imported from it may be read until a function here is called.
-let sortSettledThreadsReusingLast:
-  | ReturnType<typeof createMemoizedSettledThreadSorter<EnvironmentThreadShell>>
-  | undefined;
+const sortSettledThreadsReusingLast = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
 
 const NO_CONTENT_ONLY_KEYS: ReadonlySet<string> = new Set();
 
@@ -866,7 +862,6 @@ export function buildThreadListV2Items(input: {
     : null;
   const projectFolders = input.projectFolders ?? null;
   const workingShelfEnabled = input.workingShelfEnabled === true && projectFolders === null;
-  sortSettledThreadsReusingLast ??= createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
   const partition = partitionThreadList({
     threads: input.threads,
     now,

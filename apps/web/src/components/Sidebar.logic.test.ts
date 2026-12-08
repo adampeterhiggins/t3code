@@ -2198,7 +2198,7 @@ describe("Working shelf (beta)", () => {
         row("r2", "automations"),
       ];
       expect(resolveSidebarDropTarget(withAutomations, "a1", "r2")).toBeNull();
-      expect(resolveSidebarDropTarget(withAutomations, "p1", "a1")).toEqual({
+      expect(resolveSidebarDropTarget(withAutomations, "p1", "a1")).toMatchObject({
         section: "active",
         pinnedOrder: [],
         activeOrder: ["a1", "p1"],

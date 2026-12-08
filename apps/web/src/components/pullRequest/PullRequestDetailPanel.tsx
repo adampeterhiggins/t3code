@@ -2394,8 +2394,9 @@ export function PullRequestDetailPanel({
               next = true;
             }
             if (next === previous) return;
-            if (tab === "summary") summaryCondensedByScopeKey.set(tabScopeKey, next);
-            setCondensedByTab({ ...condensedByTab, [tab]: next });
+            const nextByTab = { ...condensedByTab, [tab]: next };
+            condensedByScopeKey.set(tabScopeKey, nextByTab);
+            setCondensedByTab(nextByTab);
           }}
         >
           {detailQuery.error && !detail ? (
