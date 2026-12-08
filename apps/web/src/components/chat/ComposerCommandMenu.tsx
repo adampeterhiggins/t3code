@@ -251,13 +251,8 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
   const listRef = useRef<HTMLDivElement>(null);
   // Only keyboard moves scroll the list. Following the pointer would scroll a half-visible edge
   // row into view, put a new row under the cursor, and creep the list along.
-  const pointerHighlightedIdRef = useRef<string | null>(null);
-  const { onHighlightedItemChange } = props;
-  const highlightFromPointer = (itemId: string | null) => {
-    pointerHighlightedIdRef.current = itemId;
-    onHighlightedItemChange(itemId);
-  };
   const highlightScrollTopRef = useRef<number | null>(null);
+  const pointerHighlightedItemIdRef = useRef<string | null>(null);
   const previousActiveItemIdRef = useRef(props.activeItemId);
   const [descriptionDismissed, setDescriptionDismissed] = useState(false);
   const [highlightedItemId, setHighlightedItemId] = useState(props.activeItemId);
@@ -266,14 +261,22 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
     setDescriptionDismissed(false);
   }
 
+  const onPointerHighlight = (itemId: string) => {
+    pointerHighlightedItemIdRef.current = itemId;
+    props.onHighlightedItemChange(itemId);
+  };
+
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the highlighted menu item's DOM node into view
   useLayoutEffect(() => {
+    const pointerHighlightedItemId = pointerHighlightedItemIdRef.current;
+    pointerHighlightedItemIdRef.current = null;
     if (!props.activeItemId || !listRef.current) return;
-    if (props.activeItemId === pointerHighlightedIdRef.current) return;
     const el = listRef.current.querySelector<HTMLElement>(
       `[data-composer-item-id="${CSS.escape(props.activeItemId)}"]`,
     );
-    el?.scrollIntoView({ block: "nearest" });
+    if (pointerHighlightedItemId !== props.activeItemId) {
+      el?.scrollIntoView({ block: "nearest" });
+    }
     highlightScrollTopRef.current =
       el?.closest('[data-slot="scroll-area-viewport"]')?.scrollTop ?? null;
   }, [props.activeItemId]);
@@ -325,10 +328,14 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
     <Command
       autoHighlight={false}
       mode="none"
-      onItemHighlighted={(highlightedValue, eventDetails) => {
+      onItemHighlighted={(highlightedValue, { reason }) => {
         const itemId = typeof highlightedValue === "string" ? highlightedValue : null;
-        if (eventDetails.reason === "pointer") highlightFromPointer(itemId);
-        else props.onHighlightedItemChange(itemId);
+        if (reason === "pointer" && itemId !== null && itemId !== props.activeItemId) {
+          onPointerHighlight(itemId);
+          return;
+        }
+        pointerHighlightedItemIdRef.current = null;
+        props.onHighlightedItemChange(itemId);
       }}
     >
       <ComposerBanner.Surface
@@ -370,9 +377,9 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
                   isChecked={
                     selectedCount > 0 ? (props.selection?.itemIds.has(item.id) ?? false) : null
                   }
-                  onHighlight={highlightFromPointer}
                   descriptionDismissed={props.activeItemId === item.id && descriptionDismissed}
                   onDescriptionDismissedChange={setDescriptionDismissed}
+                  onPointerHighlight={onPointerHighlight}
                   onSelect={props.onSelect}
                 />
               ))}
@@ -588,7 +595,7 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
   isChecked: boolean | null;
   descriptionDismissed: boolean;
   onDescriptionDismissedChange: (dismissed: boolean) => void;
-  onHighlight: (itemId: string | null) => void;
+  onPointerHighlight: (itemId: string) => void;
   onSelect: (item: ComposerCommandItem, options: { toggle: boolean }) => void;
 }) {
   const gt = useGT();
@@ -617,7 +624,7 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
       data-composer-item-id={props.item.id}
       active={props.isActive}
       onMouseMove={() => {
-        if (!props.isActive) props.onHighlight(props.item.id);
+        if (!props.isActive) props.onPointerHighlight(props.item.id);
       }}
       onMouseEnter={() => {
         if (props.isActive) props.onDescriptionDismissedChange(false);

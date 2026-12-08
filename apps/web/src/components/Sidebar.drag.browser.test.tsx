@@ -121,6 +121,7 @@ it("keeps focus in the search box when a click picks a search result", async () 
           project={null}
           projectDisplayName={null}
           isHighlighted={false}
+          scrollIntoView={false}
           isRouteActive={false}
           resultId="result-0"
           searchMatch={null}

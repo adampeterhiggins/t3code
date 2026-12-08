@@ -2551,7 +2551,7 @@ controls in [ThemeSettings.tsx](../apps/web/src/components/settings/ThemeSetting
 ([useThemeSync.ts](../apps/web/src/hooks/useThemeSync.ts)) and mobile
 ([themeSync.ts](../apps/mobile/src/features/settings/appearance/themeSync.ts)) controllers, and
 the mobile [theme editor](../apps/mobile/src/features/settings/SettingsThemeEditorRouteScreen.tsx),
-and `applyMobileContrast` in [mobileTheme.ts](../apps/mobile/src/lib/mobileTheme.ts).
+and `applyMobileContrast` in [mobileTheme.ts](../packages/shared/src/mobileTheme.ts).
 User guide: [Appearance](./user/appearance.md#share-a-custom-theme).
 
 ## Terminal colors, cursor, and line height

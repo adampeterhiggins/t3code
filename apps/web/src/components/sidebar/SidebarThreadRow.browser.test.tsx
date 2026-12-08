@@ -40,6 +40,7 @@ function searchResult(onContextMenu: OnContextMenu) {
           project={null}
           projectDisplayName={null}
           isHighlighted={false}
+          scrollIntoView={false}
           isRouteActive={false}
           resultId="sidebar-thread-search-result-0"
           searchMatch={null}

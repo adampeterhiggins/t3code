@@ -2,6 +2,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 
 import { threadRuntimeIsActive, type EnvironmentThreadShell } from "./models.ts";
 import { effectiveSnoozed, type ThreadSnoozeShell } from "./threadSettled.ts";
+import { hasUnseenCompletion } from "./threadStatus.ts";
 
 /**
  * Why a thread needs the user now, most urgent first. The agent is blocked on
@@ -47,15 +48,6 @@ function isAfterVisit(at: string | null | undefined, lastVisitedAt: string | und
   return Number.isNaN(visitedMs) || atMs > visitedMs;
 }
 
-/** The latest turn finished after the client last looked at the thread. */
-export function hasUnseenCompletion(
-  latestRun: EnvironmentThreadShell["latestRun"],
-  lastVisitedAt: string | undefined,
-): boolean {
-  if (latestRun?.status === "interrupted" || latestRun?.status === "cancelled") return false;
-  return isAfterVisit(latestRun?.completedAt, lastVisitedAt);
-}
-
 /**
  * The one reason a thread needs the user, or null. Mirrors the sidebar's
  * status order: requests beat failure, and anything still running (including
@@ -81,7 +73,7 @@ export function resolveThreadAttention(
     return isAfterVisit(failedAt, lastVisitedAt) ? { reason: "failed", at: failedAt } : null;
   }
   if (thread.pendingBackgroundTasks.length > 0) return null;
-  if (run?.completedAt && hasUnseenCompletion(run, lastVisitedAt)) {
+  if (run?.completedAt && hasUnseenCompletion({ latestRun: run, lastVisitedAt })) {
     return { reason: "completed", at: run.completedAt };
   }
   return null;

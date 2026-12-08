@@ -1,19 +1,6 @@
 import type { ThreadGroup, ThreadGroups } from "@t3tools/contracts/settings";
 
-const NO_GROUPS: ThreadGroups = {};
-
-/**
- * Groups are a shared setting written to every environment, so reading merges them. The first
- * environment to hold a group wins, so drift between servers never flips a group's look.
- */
-export function mergeThreadGroups(perEnvironment: Iterable<ThreadGroups>): ThreadGroups {
-  const held = [...perEnvironment].filter((own) => Object.keys(own).length > 0);
-  if (held.length === 0) return NO_GROUPS;
-  const merged: Record<string, ThreadGroup> = {};
-  // Assigning last-first lets earlier environments win while keeping the old key order.
-  for (const own of held.reverse()) Object.assign(merged, own);
-  return merged;
-}
+export { mergeThreadGroups } from "@t3tools/client-runtime/state/thread-list-environments";
 
 /**
  * The full map to write when one group is registered, restyled, renamed
