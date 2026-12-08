@@ -21,6 +21,7 @@ import { CustomSnoozeDialogHost, UseInAnotherAppDialogHost } from "../components
 import { AddProjectToMachineDialogHost } from "../components/AddProjectToMachineDialog";
 import { ThreadHandoffDialogHost } from "../components/chat/ThreadHandoffDialog";
 import { ThreadTabGroupNameDialogHost } from "../components/ThreadTabGroupNameDialog";
+import { ThreadGroupDialogHost as NamedThreadGroupDialogHost } from "../components/NamedThreadGroupDialog";
 import { ThreadGroupDialogHost } from "../components/ThreadGroupDialog";
 import { TranscriptExportDialogHost } from "../components/TranscriptExportDialog";
 import { NotionPagePickerHost } from "../components/chat/NotionPagePicker";
@@ -262,7 +263,7 @@ function RootRouteBranch() {
       }) === "main" ? (
         <DesktopAppearanceCoordinator role="main" />
       ) : null}
-      <ThreadGroupDialogHost />
+      <NamedThreadGroupDialogHost />
       <ThreadTabGroupNameDialogHost />
       <TranscriptExportDialogHost />
       <GitHubIssuePickerHost />
@@ -274,6 +275,7 @@ function RootRouteBranch() {
       <GranolaNotePickerHost />
       <WorktreeLayoutApprovalDialogHost />
       <CustomSnoozeDialogHost />
+      <ThreadGroupDialogHost />
       <GuestShareDialogHost />
       <ThreadHandoffDialogHost />
       <ThreadWorkspaceDialogHost />

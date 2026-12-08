@@ -1,3 +1,7 @@
+import {
+  adjacentGroupMembers,
+  placeInboxGroups,
+} from "@t3tools/client-runtime/state/thread-groups";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import {
   type createInboxReturnTracker,
@@ -5,7 +9,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-inbox";
 import { sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId, ServerConfig } from "@t3tools/contracts";
+import type { EnvironmentId, ServerConfig, ThreadGroup } from "@t3tools/contracts";
 import {
   applySidebarThreadDrop,
   filterSidebarV2VisibleThreads,
@@ -33,6 +37,7 @@ export type SidebarOptimisticDrop = {
   readonly order: readonly string[] | null;
   readonly keysAtDrop: ReadonlyMap<string, string | null>;
   readonly assignedKeys: ReadonlyMap<string, string>;
+  readonly group?: { readonly from: string | null; readonly to: ThreadGroup | null };
 };
 
 export function partitionSidebarThreads(input: {
@@ -113,10 +118,13 @@ export function partitionSidebarThreads(input: {
           : optimisticDrop.section === "settled"
             ? "settled"
             : inbox(projected);
+      const groupedRow = optimisticDrop.group
+        ? { ...projected, group: optimisticDrop.group.to }
+        : projected;
       row = optimisticDrop.clearsSnooze
-        ? projected
+        ? groupedRow
         : {
-            ...projected,
+            ...groupedRow,
             snoozedAt: thread.snoozedAt,
             snoozedUntil: thread.snoozedUntil,
           };
@@ -163,12 +171,15 @@ export function partitionSidebarThreads(input: {
   // Server capability only gates DRAGGING — it must not influence the
   // sort, or mixed-version fleets would render different pinned orders on
   // web and mobile from the same data.
-  const sortedPinned = sortPinnedThreadsForSidebar(pinned);
-  const sortedActive = sortActiveBySend
-    ? sortWorkingThreadsBySend(active)
-    : workingShelfEnabled
-      ? sortInboxThreadsByReturn(active, inboxObservation.returnedAt)
-      : sortThreadsForSidebar(active);
+  placeInboxGroups(pinned, active, working);
+  const sortedPinned = adjacentGroupMembers(sortPinnedThreadsForSidebar(pinned));
+  const sortedActive = adjacentGroupMembers(
+    sortActiveBySend
+      ? sortWorkingThreadsBySend(active)
+      : workingShelfEnabled
+        ? sortInboxThreadsByReturn(active, inboxObservation.returnedAt)
+        : sortThreadsForSidebar(active),
+  );
   return {
     pinnedThreads:
       optimisticDrop?.section !== "pinned" || optimisticDrop.order === null
@@ -188,7 +199,7 @@ export function partitionSidebarThreads(input: {
             preferredIds: optimisticDrop.order,
             getId: (thread) => scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
           }),
-    workingThreads: sortWorkingThreadsBySend(working),
+    workingThreads: adjacentGroupMembers(sortWorkingThreadsBySend(working)),
     snoozedThreads: snoozed.toSorted(
       (left, right) =>
         firstValidTimestampMs(left.snoozedUntil ?? null) -

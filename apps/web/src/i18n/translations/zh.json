@@ -7195,6 +7195,8 @@
     ]
   ],
   "a775ec2c21165f4b": "无法将会话设为稍后处理",
+  "f6781685f0d26730": "添加到分组…",
+  "78b96e6088c4cb45": "从分组中移除",
   "67b15904fced4288": [
     [
       "count",
@@ -7296,6 +7298,13 @@
   "4f55be1fe16f685e": "它在另一台机器上，本机的智能体读不到它。请移除它，或切回那台机器再发送。",
   "5bbac0e5afeec779": "当前会话",
   "1f5e04895bb5ed00": ["会话，", ["title"]],
+  "109d9b2e249f0b3b": "部分会话未能更新",
+  "44ef83b3044fe629": "未能更新会话分组",
+  "69b4919df47f81df": "请检查连接并重试。",
+  "e383e5fef833243b": "重命名分组",
+  "016a8894ec3445da": "取消分组",
+  "3f6d72fd4277b411": "添加到分组",
+  "1d712cbfb1c36bc6": "分组名称",
   "91dd9851247de1ac": "此环境",
   "02158996aa76f7f1": "正在搜索…",
   "4fb8f22ba6bb3b31": "搜索失败",
@@ -7793,6 +7802,9 @@
   "62430a10261a50af": "搞定",
   "b4ed06cfd051c3f4": "唤醒会话",
   "05c1a270adf3cba8": "稍后处理",
+  "c15e52da0ef2e91b": "移至分组…",
+  "acddde18cffaf642": "移至分组",
+  "f5abe37d221769d7": "新建分组…",
   "8b6b79702f5776bd": "重命名会话",
   "3c857a9759c68dc6": "正在重新生成…",
   "a63790d180d14271": "重新生成标题",
@@ -8508,6 +8520,7 @@
   "9e1e62e0dcb6c4a6": "在输入框中引用选中内容",
   "3f14c9a413fb5094": "请缩短选中内容",
   "66181bbbc33b88fc": "引用",
+  "b6b373dd217d8ca9": "在侧聊中提问",
   "b4e94c16db1d9373": "子智能体",
   "a296bc3c238859b9": "命令",
   "b6ef047cb7b6c0dd": "监控",
@@ -9303,6 +9316,8 @@
   "ab327fb1fdb92a79": "展开计划",
   "0a9329ecdd07ae0d": "正在保存…",
   "ab72d114d0d156a9": "保存",
+  "17a26127d9e6c769": "创建分组",
+  "b1d47cb8da547ee1": "会话会保留在当前列表中。",
   "ac670afc4c280e6f": "下载为 Markdown",
   "7b4d16e6e203579d": "保存到工作区",
   "2e6574ee1fa81515": "将计划保存到工作区",
@@ -11448,6 +11463,7 @@
   ],
   "8b66f7a0e87bdd36": "适应宽度",
   "7a7a8dede71dc0db": "在 PDF 中查找",
+  "00599d4c3d46849e": "在文件中查找",
   "c1c52ebba3cc943a": "下一个匹配页",
   "b2c0f3e7631946a4": "正在加载图片…",
   "d97b3b273277772c": "适应窗口",
@@ -16080,6 +16096,9 @@
   "9d32746c0e493ffb": "测试版",
   "305873990baf4738": "按项目文件夹对侧边栏的会话分组。置顶会话保留在顶部，“稍后处理”和“已搞定”分组显示在文件夹下方。",
   "ccc1e5c173b087a2": "简洁侧边栏（按项目分组）",
+  "450a2adc716f74ab": "将这台机器上相关的会话与其他项目和机器的会话一起归拢在侧边栏中。这台机器上的智能体可以读取和更改分组。请为每台机器分别开启。关闭时，会话仍保留分组，但任何地方都不会显示。",
+  "2f50aa20dc2b1bf0": "会话分组",
+  "cb6e8342b756a092": "测试版 分组 相关 会话 侧边栏 机器",
   "d15c3375b72fa1de": "将文件夹中的线程显示为两行：标题，以及你在“外观”中放到侧边栏线程卡片上的项目。",
   "6601877529f4e924": "双行文件夹列表",
   "53d1365efb943e75": "与访客共享会话，访客可在浏览器中实时查看，并发送需要你批准的消息。登录 T3 Connect 后即可使用访客链接。",
@@ -19797,6 +19816,15 @@
   "ed6d7d499e49f776": "，运行中",
   "e2d530b6975f1016": "忽略提供方更新提示",
   "3cef7762c22f5fb1": "忽略直到提供方状态变化",
+  "0d3c18666db35887": ["分组「", ["name"], "」的操作"],
+  "d13b02f1d40e3334": "重新打开分组",
+  "dd34a9899eea60c4": "完成分组",
+  "1a6b9a352e22522d": "唤醒分组",
+  "4f6d4b853f5e7adc": "稍后提醒我处理此分组",
+  "9061c9db0c7c9863": "重命名分组",
+  "67f766e89d72d0c8": "取消分组",
+  "fff4e0dabbb7668d": "在分组中新建会话",
+  "3054a3b9fe618eeb": ["分组：", ["name"]],
   "689aaab6a2ebc383": ["新建会话（", ["shortcut"], "）"],
   "ec7b0cdfbad3781b": "最近搜索",
   "864ca44018ff0359": "清除搜索记录",
@@ -21367,357 +21395,71 @@
   "3ecbe98a5b3228bd": ["未克隆：", ["path"], " 已被占用"],
   "eeec58ec2d563ddc": "在调用其 webhook URL 时运行",
   "97ca312070819945": "已在运行",
-  "76549c598158757a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已移动 ", ["count"], " 个会话"]
-      }
-    ]
-  ],
-  "8bcc7d1c2ff347b9": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试移动 ", ["count"], " 个会话"]
-      }
-    ]
-  ],
-  "ad671b6fa96ec824": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已删除 ", ["count"], " 个会话"]
-      }
-    ]
-  ],
-  "ae510b62dd3365df": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试删除 ", ["count"], " 个会话"]
-      }
-    ]
-  ],
-  "c449cc7ce418acc1": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已列出消息草稿 ", ["count"], " 次"]
-      }
-    ]
-  ],
-  "5f9ee5ea377ce7da": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试列出消息草稿 ", ["count"], " 次"]
-      }
-    ]
-  ],
-  "92309553bd187d26": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已保存 ", ["count"], " 个消息草稿"]
-      }
-    ]
-  ],
-  "2674130a79cdeb7b": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试保存 ", ["count"], " 个消息草稿"]
-      }
-    ]
-  ],
-  "f0df050ba6a6a622": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已发送 ", ["count"], " 个消息草稿"]
-      }
-    ]
-  ],
-  "dac8863a1617642d": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试发送 ", ["count"], " 个消息草稿"]
-      }
-    ]
-  ],
-  "ae65496fcf2508bc": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已删除 ", ["count"], " 个消息草稿"]
-      }
-    ]
-  ],
-  "761257273a137d6d": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试删除 ", ["count"], " 个消息草稿"]
-      }
-    ]
-  ],
-  "5cf3e6946fb90b71": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已回复 ", ["count"], " 个批准请求"]
-      }
-    ]
-  ],
-  "4d4d1fef6b11fb6b": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试回复 ", ["count"], " 个批准请求"]
-      }
-    ]
-  ],
-  "6358174f5a89218c": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已关联 ", ["count"], " 项"]
-      }
-    ]
-  ],
-  "0799cfdb94d50005": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试关联 ", ["count"], " 项"]
-      }
-    ]
-  ],
-  "cea694b61344c47a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已取消关联 ", ["count"], " 项"]
-      }
-    ]
-  ],
-  "029586d039fd23fd": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试取消关联 ", ["count"], " 项"]
-      }
-    ]
-  ],
-  "a452a7ee866372b1": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["正在关注 ", ["count"], " 个关联项"]
-      }
-    ]
-  ],
-  "1d00029b550cbce1": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试关注 ", ["count"], " 个关联项"]
-      }
-    ]
-  ],
-  "90655fb65acdbb93": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已停止关注 ", ["count"], " 个关联项"]
-      }
-    ]
-  ],
-  "f479c809a175ea47": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试停止关注 ", ["count"], " 个关联项"]
-      }
-    ]
-  ],
+  "76549c598158757a": [["count", "plural", { "other": ["已移动 ", ["count"], " 个会话"] }]],
+  "8bcc7d1c2ff347b9": [["count", "plural", { "other": ["尝试移动 ", ["count"], " 个会话"] }]],
+  "ad671b6fa96ec824": [["count", "plural", { "other": ["已删除 ", ["count"], " 个会话"] }]],
+  "ae510b62dd3365df": [["count", "plural", { "other": ["尝试删除 ", ["count"], " 个会话"] }]],
+  "c449cc7ce418acc1": [["count", "plural", { "other": ["已列出消息草稿 ", ["count"], " 次"] }]],
+  "5f9ee5ea377ce7da": [["count", "plural", { "other": ["尝试列出消息草稿 ", ["count"], " 次"] }]],
+  "92309553bd187d26": [["count", "plural", { "other": ["已保存 ", ["count"], " 个消息草稿"] }]],
+  "2674130a79cdeb7b": [["count", "plural", { "other": ["尝试保存 ", ["count"], " 个消息草稿"] }]],
+  "f0df050ba6a6a622": [["count", "plural", { "other": ["已发送 ", ["count"], " 个消息草稿"] }]],
+  "dac8863a1617642d": [["count", "plural", { "other": ["尝试发送 ", ["count"], " 个消息草稿"] }]],
+  "ae65496fcf2508bc": [["count", "plural", { "other": ["已删除 ", ["count"], " 个消息草稿"] }]],
+  "761257273a137d6d": [["count", "plural", { "other": ["尝试删除 ", ["count"], " 个消息草稿"] }]],
+  "5cf3e6946fb90b71": [["count", "plural", { "other": ["已回复 ", ["count"], " 个批准请求"] }]],
+  "4d4d1fef6b11fb6b": [["count", "plural", { "other": ["尝试回复 ", ["count"], " 个批准请求"] }]],
+  "6358174f5a89218c": [["count", "plural", { "other": ["已关联 ", ["count"], " 项"] }]],
+  "0799cfdb94d50005": [["count", "plural", { "other": ["尝试关联 ", ["count"], " 项"] }]],
+  "cea694b61344c47a": [["count", "plural", { "other": ["已取消关联 ", ["count"], " 项"] }]],
+  "029586d039fd23fd": [["count", "plural", { "other": ["尝试取消关联 ", ["count"], " 项"] }]],
+  "a452a7ee866372b1": [["count", "plural", { "other": ["正在关注 ", ["count"], " 个关联项"] }]],
+  "1d00029b550cbce1": [["count", "plural", { "other": ["尝试关注 ", ["count"], " 个关联项"] }]],
+  "90655fb65acdbb93": [["count", "plural", { "other": ["已停止关注 ", ["count"], " 个关联项"] }]],
+  "f479c809a175ea47": [["count", "plural", { "other": ["尝试停止关注 ", ["count"], " 个关联项"] }]],
   "5136be2031f986ac": "已检查关联项",
   "173234cc6238662a": "尝试检查关联项",
-  "d0a1e27871328805": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已检查关联项 ", ["count"], " 次"]
-      }
-    ]
-  ],
-  "4143563874fe4990": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试检查关联项 ", ["count"], " 次"]
-      }
-    ]
-  ],
+  "d0a1e27871328805": [["count", "plural", { "other": ["已检查关联项 ", ["count"], " 次"] }]],
+  "4143563874fe4990": [["count", "plural", { "other": ["尝试检查关联项 ", ["count"], " 次"] }]],
   "0014e42fa9d482d9": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已读取 ", ["count"], " 个 Linear issue"]
-      }
-    ]
+    ["count", "plural", { "other": ["已读取 ", ["count"], " 个 Linear issue"] }]
   ],
   "7a2567561e18de0e": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试读取 ", ["count"], " 个 Linear issue"]
-      }
-    ]
+    ["count", "plural", { "other": ["尝试读取 ", ["count"], " 个 Linear issue"] }]
   ],
-  "3292c86f2bfbc6af": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已读取 ", ["count"], " 个链接"]
-      }
-    ]
-  ],
-  "5148958321e7df11": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试读取 ", ["count"], " 个链接"]
-      }
-    ]
-  ],
+  "3292c86f2bfbc6af": [["count", "plural", { "other": ["已读取 ", ["count"], " 个链接"] }]],
+  "5148958321e7df11": [["count", "plural", { "other": ["尝试读取 ", ["count"], " 个链接"] }]],
   "292fe04b59518162": "已搜索 Linear issue",
   "6bf2157e0a5d288d": "尝试搜索 Linear issue",
   "7f8ed9b63ba4d908": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已搜索 Linear issue ", ["count"], " 次"]
-      }
-    ]
+    ["count", "plural", { "other": ["已搜索 Linear issue ", ["count"], " 次"] }]
   ],
   "d849dcb4c6d65076": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试搜索 Linear issue ", ["count"], " 次"]
-      }
-    ]
+    ["count", "plural", { "other": ["尝试搜索 Linear issue ", ["count"], " 次"] }]
   ],
   "4581079e82fb4aba": "已搜索 Slack",
   "307c583bfaf5f4a3": "尝试搜索 Slack",
-  "c1336a1bf5088ab5": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已搜索 Slack ", ["count"], " 次"]
-      }
-    ]
-  ],
-  "362661a13f84300a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试搜索 Slack ", ["count"], " 次"]
-      }
-    ]
-  ],
+  "c1336a1bf5088ab5": [["count", "plural", { "other": ["已搜索 Slack ", ["count"], " 次"] }]],
+  "362661a13f84300a": [["count", "plural", { "other": ["尝试搜索 Slack ", ["count"], " 次"] }]],
   "5f94ba06e71595e3": "已检查 Devin Review",
   "a7988c3e56576edd": "尝试检查 Devin Review",
   "5c860187716537e8": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已检查 Devin Review ", ["count"], " 次"]
-      }
-    ]
+    ["count", "plural", { "other": ["已检查 Devin Review ", ["count"], " 次"] }]
   ],
   "ca8f79df19721538": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试检查 Devin Review ", ["count"], " 次"]
-      }
-    ]
+    ["count", "plural", { "other": ["尝试检查 Devin Review ", ["count"], " 次"] }]
   ],
   "1b240354ddd59a2f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已启动 ", ["count"], " 个 Devin Review"]
-      }
-    ]
+    ["count", "plural", { "other": ["已启动 ", ["count"], " 个 Devin Review"] }]
   ],
   "783a52cfd8cdd403": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试启动 ", ["count"], " 个 Devin Review"]
-      }
-    ]
+    ["count", "plural", { "other": ["尝试启动 ", ["count"], " 个 Devin Review"] }]
   ],
   "45f4453d2eb7f52c": "已搜索 Notion 页面",
   "1c90b635494273c3": "尝试搜索 Notion 页面",
-  "52ceaaa5a4f3f880": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已搜索 Notion 页面 ", ["count"], " 次"]
-      }
-    ]
-  ],
+  "52ceaaa5a4f3f880": [["count", "plural", { "other": ["已搜索 Notion 页面 ", ["count"], " 次"] }]],
   "ef042b04907ba1d5": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试搜索 Notion 页面 ", ["count"], " 次"]
-      }
-    ]
+    ["count", "plural", { "other": ["尝试搜索 Notion 页面 ", ["count"], " 次"] }]
   ],
   "92440d9d302647c5": "Command",
   "c81bedf2e21c7f5b": ["更改了 ", ["count"], " 个文件"],
@@ -21758,33 +21500,9 @@
     ]
   ],
   "ee88c3afe430563f": "条目",
-  "a3ba3101af9cc767": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个选项"]
-      }
-    ]
-  ],
-  "41e55266d9ff50cc": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 行"]
-      }
-    ]
-  ],
-  "6ceea5e36708789f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["问卷中有 ", ["count"], " 个条目"]
-      }
-    ]
-  ],
+  "a3ba3101af9cc767": [["count", "plural", { "other": [["count"], " 个选项"] }]],
+  "41e55266d9ff50cc": [["count", "plural", { "other": [["count"], " 行"] }]],
+  "6ceea5e36708789f": [["count", "plural", { "other": ["问卷中有 ", ["count"], " 个条目"] }]],
   "fcbd5af555e62600": "Project",
   "f0ca317d2ddae032": "Account",
   "3694209246928781": ["加价 ", ["markup"]],
@@ -21798,34 +21516,10 @@
   "56204e284172b4f8": "配额目标",
   "e134b97ad76a5b3c": "权重计算",
   "2572339edcbbc497": ["已为 ", ["count"], " 名受访者加权"],
-  "c8fb00dedf618f0c": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个 PR"]
-      }
-    ]
-  ],
+  "c8fb00dedf618f0c": [["count", "plural", { "other": [["count"], " 个 PR"] }]],
   "08920de54d91ce47": "Message",
-  "d95855c349d15cb6": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个会话"]
-      }
-    ]
-  ],
-  "23f2b7091d1bd769": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个已归档会话"]
-      }
-    ]
-  ],
+  "d95855c349d15cb6": [["count", "plural", { "other": [["count"], " 个会话"] }]],
+  "23f2b7091d1bd769": [["count", "plural", { "other": [["count"], " 个已归档会话"] }]],
   "a4f7aeef84645506": "事件",
   "216d99ba0ea4cc2f": "Project",
   "c2e1ea73fc691ba5": ["默认模型：", ["model"]],
@@ -21834,15 +21528,7 @@
   "e678cf93baebc2bd": "最新回复",
   "db32187778ba0cf4": ["第 ", ["number"], " 轮"],
   "cc9b05bba0a2f1b8": "Turn",
-  "2c0675cc4a73fd46": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["更改了 ", ["count"], " 个文件"]
-      }
-    ]
-  ],
+  "2c0675cc4a73fd46": [["count", "plural", { "other": ["更改了 ", ["count"], " 个文件"] }]],
   "034d9f50add4b39b": "File",
   "cd9edd04e5c4a45c": ["第 ", ["from"], " → ", ["to"], " 轮"],
   "cf041afc7131b00f": "部分文件未包含",
@@ -21852,50 +21538,18 @@
   "8b7201b3065fa740": "Agent",
   "93a52d6802cd4bf1": "打开页面",
   "ee6b6776980467f8": "已更新属性",
-  "2c2453af5373f6ef": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已移除 ", ["count"], " 段内容"]
-      }
-    ]
-  ],
-  "29c85b2516a4a125": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已更新 ", ["count"], " 段内容"]
-      }
-    ]
-  ],
+  "2c2453af5373f6ef": [["count", "plural", { "other": ["已移除 ", ["count"], " 段内容"] }]],
+  "29c85b2516a4a125": [["count", "plural", { "other": ["已更新 ", ["count"], " 段内容"] }]],
   "7bb000aae0493951": "已替换内容",
   "514541c9dc764491": "已添加内容",
   "53b0b99cf44e6ab8": "未命名页面",
-  "f3df89dc5d5ee814": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已创建 ", ["count"], " 个页面"]
-      }
-    ]
-  ],
+  "f3df89dc5d5ee814": [["count", "plural", { "other": ["已创建 ", ["count"], " 个页面"] }]],
   "e4c1826d22149c08": "已准备文件上传",
   "9c774c025c34022c": "未命名",
   "84e4fe3fdc0aceaf": "主要",
   "d8fdc5a8924142a7": "（无标题）",
   "ef4067e3297397ca": "已取消",
-  "ed4c7fddad257cae": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 位参与者"]
-      }
-    ]
-  ],
+  "ed4c7fddad257cae": [["count", "plural", { "other": [["count"], " 位参与者"] }]],
   "1eaec09a16d64656": "User",
   "51ab442cf947383b": "Channel",
   "e1fa733623783c19": "已归档",
@@ -21926,15 +21580,7 @@
   "c748d716efa74c00": ["已完成 ", ["done"], "/", ["total"]],
   "cb554a1631c52b87": ["第 ", ["start"], "–", ["end"], " 行"],
   "c10d6ffacce7d051": ["从第 ", ["start"], " 行起"],
-  "dc45d2f89db0f87d": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["前 ", ["count"], " 行"]
-      }
-    ]
-  ],
+  "dc45d2f89db0f87d": [["count", "plural", { "other": ["前 ", ["count"], " 行"] }]],
   "78647c82ce86a4f1": "功能开关",
   "08f3d3e5447319bb": "开关",
   "f673b6cc970886cb": "inactive",
@@ -21961,30 +21607,14 @@
   "73d9cbc846669e43": "已删除一个会话",
   "65a0847d9817ed52": "已请求删除会话",
   "a613aa7dce0ac1c1": "空草稿",
-  "1570c68c9c7d8edf": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个草稿"]
-      }
-    ]
-  ],
+  "1570c68c9c7d8edf": [["count", "plural", { "other": [["count"], " 个草稿"] }]],
   "bf7ee4705f3da011": "已保存草稿",
   "d1dd74ab4042d6f0": "已发送草稿",
   "90b74dfcf2e413fd": "已删除草稿",
   "da9f94b14e21abcb": [["count"], " 条排队中"],
   "4ba005a191156c15": "已更新队列",
   "1db640f789c519fb": "没有待处理的请求",
-  "d82fe532527b1330": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个待处理请求"]
-      }
-    ]
-  ],
+  "d82fe532527b1330": [["count", "plural", { "other": [["count"], " 个待处理请求"] }]],
   "eed75595a1b46f81": "已回复一个待处理请求",
   "0b2add7ebca3dbef": ["已准备上传：", ["name"]],
   "fa4dcab819a057bb": "已丢弃一个附件",
@@ -22052,15 +21682,7 @@
   "063404cd5a667474": "Profile",
   "92d63205d472ada9": "Thread",
   "55b1e9122d192e3f": ["高 ", ["height"], "px"],
-  "1c314c6cda9f276b": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 条控制台消息"]
-      }
-    ]
-  ],
+  "1c314c6cda9f276b": [["count", "plural", { "other": [["count"], " 条控制台消息"] }]],
   "7fb67bd2033ffe8f": "定时任务",
   "c3e2397592b96159": "从最近的稳定点",
   "3ded6bfe2657f258": "从某次运行",
@@ -22106,28 +21728,12 @@
   "b535ecfdd0aa1333": "已合并回上下文",
   "930351a0c9aa213f": ["已将分组命名为“", ["name"], "”"],
   "85286e881b831994": "已清除分组名称",
-  "751e90c6939d8dee": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个标签页"]
-      }
-    ]
-  ],
+  "751e90c6939d8dee": [["count", "plural", { "other": [["count"], " 个标签页"] }]],
   "412c19294f74b044": ["已派生到标签页“", ["title"], "”"],
   "a5709f8d57e4063f": ["已打开标签页“", ["title"], "”"],
   "eccd44b17d70bd36": "已派生到标签页",
   "211e6a8a378f3d7b": "已打开标签页",
-  "52aaad0b02940834": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已发送 ", ["count"], " 个附件"]
-      }
-    ]
-  ],
+  "52aaad0b02940834": [["count", "plural", { "other": ["已发送 ", ["count"], " 个附件"] }]],
   "3c91a5808c05597b": ["已抓取 ", ["page"]],
   "63324e6a90463623": ["已搜索“", ["query"], "”"],
   "c381662ac86bbd2c": "Group",
@@ -22141,15 +21747,7 @@
   "3fecadf120b3ec48": "Thread",
   "a9b5c74da89b9a09": "Channel",
   "a1d05f11b7244ef3": "Message",
-  "74e9fee02f51d9d8": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已省略 ", ["count"], " 条消息"]
-      }
-    ]
-  ],
+  "74e9fee02f51d9d8": [["count", "plural", { "other": ["已省略 ", ["count"], " 条消息"] }]],
   "2b0c600a89b5727a": "请先选择项目再压缩",
   "238d3300cf35c7ab": "此提供方不支持压缩",
   "d8af9ef5b1e4d98d": "当前无法压缩",
@@ -22174,76 +21772,23 @@
   "2b3fbe81ae8b4387": [
     "New thread from PR, branch, or issue in",
     " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
+    { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }
   ],
   "f5939dea492068a7": ["移除 ", ["label"], " 筛选"],
   "462b3fbd1cb628eb": "All",
   "cd03cc9b58e4c8a2": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已更新 ", ["count"], " 个之前导入的会话。"]
-      }
-    ]
+    ["count", "plural", { "other": ["已更新 ", ["count"], " 个之前导入的会话。"] }]
   ],
-  "40116bc65c28e1fc": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个已归档会话已完结。"]
-      }
-    ]
-  ],
-  "d112d50bc8519fef": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个工作区无法导入。"]
-      }
-    ]
-  ],
-  "5a02bc7c04c085ca": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已更新 ", ["count"], " 个导入的会话"]
-      }
-    ]
-  ],
+  "40116bc65c28e1fc": [["count", "plural", { "other": [["count"], " 个已归档会话已完结。"] }]],
+  "d112d50bc8519fef": [["count", "plural", { "other": [["count"], " 个工作区无法导入。"] }]],
+  "5a02bc7c04c085ca": [["count", "plural", { "other": ["已更新 ", ["count"], " 个导入的会话"] }]],
   "ac891b8dd5999573": "Conductor 会话已导入",
-  "013c4cba40422d20": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已在导入 ", ["count"], " 个会话后停止"]
-      }
-    ]
-  ],
+  "013c4cba40422d20": [["count", "plural", { "other": ["已在导入 ", ["count"], " 个会话后停止"] }]],
   "fcae0925bcd90a6c": "无法导入 Conductor 会话",
   "51e9adcc6f3a149f": "无法导入对话",
   "7cddf6190507fbab": "它可能已在磁盘上更改，或之前导入的副本已被删除。",
   "a7f5522674325a0e": "无法导入 Conductor 工作区",
-  "2d6acf8af94cc3b6": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 条提示"]
-      }
-    ]
-  ],
+  "2d6acf8af94cc3b6": [["count", "plural", { "other": [["count"], " 条提示"] }]],
   "6910548c542e13ac": "Project",
   "2e93286c97b7d645": "Source",
   "9ef7a6f9f4871f11": "按标题、提示或对话 ID 搜索",
@@ -22261,32 +21806,14 @@
   "dd14dce288ebc5a6": "Source",
   "ffd39559471ade31": "Updated",
   "223b42d96bbfbadd": "无分支",
-  "ce7583a68740df3d": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 条消息"]
-      }
-    ]
-  ],
+  "ce7583a68740df3d": [["count", "plural", { "other": [["count"], " 条消息"] }]],
   "68f81bf24eb00533": ["导入 ", ["title"]],
   "7a4b6f7686763b1e": "导入对话",
   "a8e6be3db282fba8": "为你的项目导入最近 30 天的 Claude Code 和 Codex 对话，以及 Conductor 工作区。导入的对话会延续同一会话。“导入全部 Conductor”可能包含已归档的工作区，它们会成为已完结的会话。",
   "854fa8dd85ae1bd9": "添加项目后即可将对话导入其中。",
   "fe1d8a7d34e6bced": "包括已归档",
   "9ac93152bcab717d": "已归档的 Conductor 工作区会成为已完结的会话。它们的文件夹通常已不存在，因此对话导入后不会附带工作副本。",
-  "16d86be8274969b7": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " of ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "16d86be8274969b7": [{ "i": 1, "v": "v" }, " of ", { "i": 2, "v": "v" }],
   "ef72aa560b77e35a": "操作",
   "a87212dee280b4c9": "无",
   "fbbc0d6fbea7a5f9": "仍在加载部分项目。",
@@ -22336,14 +21863,7 @@
   "a6877574d8b49bb7": "显示已完结的会话",
   "e855123e90238a4d": "删除分组",
   "287aa63eb28478c2": "会话已不可用",
-  "ed473678a8e910d1": [
-    "+",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " earlier"
-  ],
+  "ed473678a8e910d1": ["+", { "i": 1, "v": "v" }, " earlier"],
   "7d80bddc705c455c": "PR 需要处理",
   "6de47768f6d52e58": "命名会话分组",
   "b3c9fae9956c102c": "留空则使用最近打开的标签页标题。",
@@ -22366,13 +21886,7 @@
   "03fa5cc1b2611c81": "标题",
   "366d8fb00009d413": "复制",
   "296c50abc5cb16e1": "保存…",
-  "dbd77da8ceec32cc": [
-    "Colour ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "dbd77da8ceec32cc": ["Colour ", { "i": 1, "v": "v" }],
   "84627884247389b4": ["图片附件，", ["name"]],
   "e3a383969fc3e752": ["文件附件，", ["name"]],
   "2577c4a064728265": "浏览器元素",
@@ -22382,17 +21896,10 @@
   "981e812e00b617aa": "正在加载智能体…",
   "2044359a6e5a47f4": ["@", ["handle"], " 已不再有记录。"],
   "95ab2abf60ddea3a": [
-    {
-      "i": 1,
-      "v": "v"
-    },
+    { "i": 1, "v": "v" },
     " was not saved with this draft. Attach it again to send it."
   ],
-  "ddf87b4bb3bb345e": {
-    "t": "p",
-    "i": 1,
-    "c": "No description is available for this skill."
-  },
+  "ddf87b4bb3bb345e": { "t": "p", "i": 1, "c": "No description is available for this skill." },
   "cac9bdedda54de3a": [
     "安装更新 ",
     ["version"],
@@ -22420,15 +21927,7 @@
   "92039e9030c38218": "File",
   "ccbe96a124811046": "Profile",
   "65c85603c6892879": ["最新轮次 ", ["turn"]],
-  "05872679e0a0ede6": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["未包含之前的 ", ["count"], " 个轮次"]
-      }
-    ]
-  ],
+  "05872679e0a0ede6": [["count", "plural", { "other": ["未包含之前的 ", ["count"], " 个轮次"] }]],
   "76de2063c6e3a6a8": [["tool"], "（失败）"],
   "d22b4d6374a64e2a": "Open in Linear",
   "03ec711b0bd99f32": "Open on GitHub",
@@ -22436,15 +21935,7 @@
   "08627f82a261be70": "Open in Discord",
   "08223d69de7eece4": "分离的 HEAD",
   "815bf92f317811b5": "unknown",
-  "f90ab3275e5ea0c5": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个未提交的文件"]
-      }
-    ]
-  ],
+  "f90ab3275e5ea0c5": [["count", "plural", { "other": [["count"], " 个未提交的文件"] }]],
   "18efd7975b83804c": "本轮次的读取权限",
   "2c80d236ed7c2a45": "仅共享路径",
   "15c60c278cd5736f": [["status"], "（截至上次获取）"],
@@ -22455,14 +21946,7 @@
   "329d38419390cf5b": "在 T3 Code 中打开",
   "5e5a771c2c46c731": "Open in Notion",
   "a8dba00ae8bad5dc": "已更改的文件",
-  "a936ae0bcc42b93e": [
-    "…and ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " more"
-  ],
+  "a936ae0bcc42b93e": ["…and ", { "i": 1, "v": "v" }, " more"],
   "eaf12cb1cbe19d6d": "最新计划",
   "aa0cafb15a8af211": "暂无消息。",
   "6fa55a6d9500ddf1": "在编辑器中打开",
@@ -22471,10 +21955,7 @@
   "5346d86a17c3fb1b": "打开仓库",
   "12d15e7c1a521e9f": [
     "Cloned into the workspace's context folder as ",
-    {
-      "i": 1,
-      "v": "v"
-    },
+    { "i": 1, "v": "v" },
     " when you send, unless it is already there."
   ],
   "69bf46a87c36c763": "智能体收到的是链接，而不是其内容。",
@@ -22577,13 +22058,7 @@
   "9aed382cd791c7c5": ["输出 token · ", ["count"]],
   "3bf65d58fc342ff0": ["推理 token · ", ["count"]],
   "0186057ecf9ff45a": ["工具调用 · ", ["count"]],
-  "b95298d7ad7d39fe": [
-    "Step ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "b95298d7ad7d39fe": ["Step ", { "i": 1, "v": "v" }],
   "402f9262bfadcb4b": "Newest first",
   "a02f4b962a5caae3": "Oldest first",
   "726a1f6c94bbe19d": "最长优先",
@@ -22627,18 +22102,7 @@
   "d344f79c0e47c028": "重置活动筛选",
   "34747f291bdc0d6f": "产出物",
   "29c841ce6bbca868": "打开远程会话",
-  "5fc30f2f5f5f8601": [
-    "Showing ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " of ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "5fc30f2f5f5f8601": ["Showing ", { "i": 1, "v": "v" }, " of ", { "i": 2, "v": "v" }],
   "95d8e69a9b90d4c6": "智能体不可用",
   "72065b8fe8fb29a3": "查看智能体",
   "f111c7cd5a9bd183": "提示",
@@ -22647,21 +22111,9 @@
   "093a0a758325b331": "现在",
   "33548092e21c56b1": "Prompt",
   "41aed993958356d6": [["title"], "，", ["status"], "。显示详情"],
-  "0fcaf30b84a91d36": [
-    "· run ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "0fcaf30b84a91d36": ["· run ", { "i": 1, "v": "v" }],
   "2fc768b3879ba115": "最新工具调用",
-  "97679393fa65dd0d": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " more · click to open the agent"
-  ],
+  "97679393fa65dd0d": [{ "i": 1, "v": "v" }, " more · click to open the agent"],
   "c14c2f77299786f0": "复制标识",
   "9ee59ea32d0005e8": "Working",
   "368847897cf93ad9": "Completed",
@@ -22684,28 +22136,10 @@
   "377a00a6b575be74": "当此会话创建子智能体时，它们会显示在这里，并附带实时状态、活动和 token 用量。",
   "d87b1a63111a9c1a": "没有符合这些筛选条件的智能体。",
   "3fe9728594a7340c": "清除筛选",
-  "c2c06575c02baf49": [
-    "· ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " shown"
-  ],
+  "c2c06575c02baf49": ["· ", { "i": 1, "v": "v" }, " shown"],
   "5c592e35fadf7c09": "另一个会话",
   "69986746ff7b09a6": ["引用的助手文本：", ["label"]],
-  "4b1fb2c97c7b61f8": [
-    "From",
-    " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    }
-  ],
+  "4b1fb2c97c7b61f8": ["From", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }],
   "c19a4e48ffad3daf": "转到来源",
   "cfacb09cd18b7d3c": "Send",
   "6863ef26bb6ad0da": "立即发送此引用，不经过输入框",
@@ -22767,14 +22201,7 @@
   "91d27a3f7707abec": "名称",
   "a04cbd72da45c58a": "Hide tabs",
   "442010ff89352c23": [
-    [
-      "count",
-      "plural",
-      {
-        "=1": "显示标签页",
-        "other": ["显示 ", ["count"], " 个标签页"]
-      }
-    ]
+    ["count", "plural", { "=1": "显示标签页", "other": ["显示 ", ["count"], " 个标签页"] }]
   ],
   "e13121c85b52f04a": "未知项目",
   "120eb06b162f0b8e": "This thread",
@@ -22796,18 +22223,7 @@
   "473c5841db40234b": "模型",
   "4455b58fe5e6bb85": ["颜色 ", ["code"]],
   "85ec49b939db910f": ["颜色 ", ["code"], "。显示色块"],
-  "cdc4e02003a3d542": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    ":1 on white · ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ":1 on black"
-  ],
+  "cdc4e02003a3d542": [{ "i": 1, "v": "v" }, ":1 on white · ", { "i": 2, "v": "v" }, ":1 on black"],
   "77a385aec71628dd": "查看输出",
   "dfd679ce9dbb3826": "模式",
   "48c4ce8082a925a3": "聊天",
@@ -22823,31 +22239,14 @@
   "8595df6c42552e2b": "Sheet",
   "cfcd28b34d63d58e": "文档",
   "a3a4d7ba0ee38fa3": [
-    {
-      "i": 1,
-      "v": "v"
-    },
+    { "i": 1, "v": "v" },
     " selected · ",
-    {
-      "t": "Kbd",
-      "i": 2,
-      "c": "Enter"
-    },
+    { "t": "Kbd", "i": 2, "c": "Enter" },
     " to attach, ",
-    {
-      "t": "Kbd",
-      "i": 3,
-      "c": "Esc"
-    },
+    { "t": "Kbd", "i": 3, "c": "Esc" },
     " to cancel"
   ],
-  "64faef6706800183": [
-    "Attach ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "64faef6706800183": ["Attach ", { "i": 1, "v": "v" }],
   "67c9bd2275813f35": "Plan",
   "77e9abc6611639be": "Build",
   "9e463c9ecc247880": "提供方报告的会话费用小计。未报告费用的会话不计入；这不是你的订阅账单。",
@@ -22869,16 +22268,7 @@
   "dc603f5047028d44": "上下文窗口用量",
   "84a4496679775a4b": "会话 token",
   "85d73d0446c14c1a": ["输入 ", ["input"], " · 输出 ", ["output"]],
-  "87d0eed1d945cd31": [
-    [
-      "count",
-      "plural",
-      {
-        "=1": "Subagent",
-        "other": "Subagents"
-      }
-    ]
-  ],
+  "87d0eed1d945cd31": [["count", "plural", { "=1": "Subagent", "other": "Subagents" }]],
   "cd7a23f7e9e5631f": "报告费用",
   "b732cd7f92f30f56": "上下文窗口",
   "20ead14b9cbf54ea": "总处理量",
@@ -22967,14 +22357,7 @@
   "1e9d19c64810a155": ["所有者：", ["owner"]],
   "05fab91400366b6f": "正在加载日历…",
   "41cdef95ef07d7ac": "人员",
-  "11c004a5c27ec7d8": [
-    "Show ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "'s calendar"
-  ],
+  "11c004a5c27ec7d8": ["Show ", { "i": 1, "v": "v" }, "'s calendar"],
   "96a7c8fdfe4486f4": "正在搜索人员…",
   "1c7ec54f95a339c5": "重新连接 Google 以搜索你的通讯录",
   "109f0000ae940806": "输入姓名或邮箱查找同事",
@@ -23054,13 +22437,7 @@
   "81436fa587e93772": "包括已完成和已取消",
   "7e4fa45f31aaeba9": "降序",
   "d8d35e537f3f24c1": "升序",
-  "0265e6b55ffc201b": [
-    "Could not load Linear filters: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "0265e6b55ffc201b": ["Could not load Linear filters: ", { "i": 1, "v": "v" }],
   "1001edacc7326204": "在 Linear 中打开",
   "3933aea387360cda": "无法附加 Linear issue",
   "a127c54e3c977add": "无法关联 Linear issue",
@@ -23196,14 +22573,7 @@
   "33ab2690d7635c30": "编辑",
   "c47f59ccdcccc59b": "Tab 切换来源",
   "d9e5d22a4ed4c35f": [
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
+    { "t": "code", "i": 1, "c": { "i": 2, "v": "v" } },
     " ",
     "already has a thread"
   ],
@@ -23227,21 +22597,8 @@
   "2de91128203c05df": "每次运行都开始新会话",
   "86788f54cb293f71": "每次运行都发送到同一会话",
   "397cc4885d929144": "已被以下会话使用",
-  "f674228bf2a4ae95": [
-    "and ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " more"
-  ],
-  "9399ae784f9bdcc6": [
-    " · next ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
+  "9399ae784f9bdcc6": [" · next ", { "i": 1, "v": "v" }],
   "5188e863eeb1a836": "重置",
   "caf372219062cfd8": "等待中",
   "bba1e3a22505b87f": "正在启动…",
@@ -23254,10 +22611,7 @@
   "364f623f813a6fd3": ["终端摘录，", ["label"], "。显示详情"],
   "0fdedf4a99014e52": [
     "Terminal context expired. Remove and re-add ",
-    {
-      "i": 1,
-      "v": "v"
-    },
+    { "i": 1, "v": "v" },
     " to include it in your message."
   ],
   "e5b0f84026301ae9": "未捕获到输出。",
@@ -23285,15 +22639,7 @@
   "66673ba251a6b2e3": "删除草稿",
   "c29291a231ca2d69": "折叠草稿",
   "ee604e54630d8e8c": "展开草稿",
-  "9cf39f9ece21e855": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 张图片"]
-      }
-    ]
-  ],
+  "9cf39f9ece21e855": [["count", "plural", { "other": [["count"], " 张图片"] }]],
   "e96af97b63efd960": "草稿",
   "263f858b5679938f": "仅附件",
   "0d8043f5241c0c6d": "打开",
@@ -23322,13 +22668,7 @@
   "122238ef244d5716": "无法总结该会话。",
   "7f3789cbb63f8127": "开始时",
   "155d29e106e03f8e": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["最新 · 又过了 ", ["count"], " 个轮次后"]
-      }
-    ]
+    ["count", "plural", { "other": ["最新 · 又过了 ", ["count"], " 个轮次后"] }]
   ],
   "7be9f090a725b262": "Latest",
   "86176b65bc5c3501": "智能体已回复",
@@ -23336,13 +22676,7 @@
   "955e1350dd0e1942": [["files"], "，另有 ", ["count"], " 个"],
   "9641a7489d1bc07a": "连接后即可预览此会话。",
   "b73b5c977e149972": "正在总结…",
-  "23590f445624bd00": [
-    "Tab of ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "23590f445624bd00": ["Tab of ", { "i": 1, "v": "v" }],
   "e26eec247aa0b158": "无法创建标签页",
   "53699f455d0446f7": "无法关闭标签页",
   "022a6a4290640926": "无法命名会话分组",
@@ -23356,13 +22690,7 @@
   "84330742db7870a1": "继续此对话",
   "ab1e89ca0aa89a94": "附加摘要",
   "d98509d58c102d1d": "包含以下来源的上下文",
-  "bd3386b20bcef1b8": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " more"
-  ],
+  "bd3386b20bcef1b8": [{ "i": 1, "v": "v" }, " more"],
   "0a669d9783403000": "Open diff",
   "dd99ad4d93f70bb3": "复制完整文件路径时剪贴板 API 不可用。",
   "adf22341977510a3": "无法将完整文件路径复制到剪贴板。",
@@ -23370,76 +22698,25 @@
   "9ee7b70ece168c57": ["完整路径：", ["path"]],
   "45c33715dc7da39f": "已截取页面截图",
   "2b1fac681de76ac7": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["“", ["query"], "” · ", ["count"], " 个匹配"]
-      }
-    ]
+    ["count", "plural", { "other": ["“", ["query"], "” · ", ["count"], " 个匹配"] }]
   ],
   "135b07d7c6d7f96b": "无结果。",
   "ace3070cbeb32e31": "收起",
-  "45a45238ee4246af": [
-    "+",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " more in the raw call"
-  ],
+  "45a45238ee4246af": ["+", { "i": 1, "v": "v" }, " more in the raw call"],
   "70ec1b4f7158639e": "继承",
-  "3e321785071f2fee": [
-    "Available · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "3e321785071f2fee": ["Available · ", { "i": 1, "v": "v" }],
   "ae29b46eba9d7e7d": "当前",
-  "1eb89f16fc71ce10": [
-    "Unavailable · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "1eb89f16fc71ce10": ["Unavailable · ", { "i": 1, "v": "v" }],
   "7298e0e691b127aa": "无行。",
-  "da04fbe605431a88": [
-    "+",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " more rows"
-  ],
+  "da04fbe605431a88": ["+", { "i": 1, "v": "v" }, " more rows"],
   "6c768a4a6f0c94b9": "打开",
-  "a3afdaf04dd6b4f3": [
-    "Wakes at ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3afdaf04dd6b4f3": ["Wakes at ", { "i": 1, "v": "v" }],
   "76dd64150d5cf903": "委派的任务",
   "e88541ca0b7378f8": "没有 PR。",
   "c8c43eb0fc2ba3ee": "已截取页面文本",
   "fe9b4f1a8b111ba7": "未找到消息。",
-  "2a2b0dfe9794a241": [
-    "Answered: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "a800769eedb3bb57": [
-    "To",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "2a2b0dfe9794a241": ["Answered: ", { "i": 1, "v": "v" }],
+  "a800769eedb3bb57": ["To", " ", { "i": 1, "v": "v" }],
   "12c22ae6aefd65ea": "没有上下文传递。",
   "5eff511b0ac324d1": "没有会话。",
   "4f2a34bd51ec1f5d": "没有定时任务。",
@@ -23457,33 +22734,13 @@
   "7193ce455921f6a8": "回滚",
   "935aa497727cfc8a": "打开派生",
   "d145a21725a9dfe7": "打开子智能体会话",
-  "9c82cf5d4364eb7d": [
-    "Transfer ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ·",
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "9c82cf5d4364eb7d": ["Transfer ", { "i": 1, "v": "v" }, " ·", " ", { "i": 2, "v": "v" }],
   "33a73210a18ea6c6": ["将 ", ["title"], " 附加到聊天"],
   "40904dd142dd1b67": ["在智能体面板中显示 ", ["title"]],
   "bad953e3e95c07a1": "附加到聊天",
   "4aa0d4152599f907": "在智能体面板中显示",
   "6d16d3710ec105d3": "显示完整回答",
-  "43dcc6d24a8f5b49": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个结果"]
-      }
-    ]
-  ],
+  "43dcc6d24a8f5b49": [["count", "plural", { "other": [["count"], " 个结果"] }]],
   "18a154f0d89762af": "问题",
   "d3e2c8e8420233cb": "回答",
   "2445eef4d284db19": "还没有可继续的内容",
@@ -23618,15 +22875,7 @@
   "8d6269ab2ebde59f": "正在读取问题…",
   "63d910456a3170e5": "添加到输入框",
   "19d4c772d7c38593": "进度",
-  "15d953ca7b8f98ab": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["之前的 ", ["count"], " 个步骤"]
-      }
-    ]
-  ],
+  "15d953ca7b8f98ab": [["count", "plural", { "other": ["之前的 ", ["count"], " 个步骤"] }]],
   "b503392f93091104": "变更导览",
   "d93910b8e53e73aa": ["问题 · ", ["count"], " 个未解决"],
   "fed551046c50a144": "没有未解决的问题。",
@@ -23637,11 +22886,7 @@
   "5e3e8f7a894695f3": [
     "Findings are read from GitHub.",
     " ",
-    {
-      "t": "button",
-      "i": 1,
-      "c": "Sign in to Devin"
-    },
+    { "t": "button", "i": 1, "c": "Sign in to Devin" },
     " ",
     "for review status, the walkthrough, and suggested fixes."
   ],
@@ -23649,13 +22894,7 @@
   "0d5dda1cf0e4466b": "正在启动审查器…",
   "76c7db717571ae61": "思考中…",
   "401edf23e1c1d326": "安全",
-  "bc81b007f6a61a88": [
-    "Devin: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "bc81b007f6a61a88": ["Devin: ", { "i": 1, "v": "v" }],
   "830ceebd8f274f37": "交给智能体修复",
   "ab045084549daa29": "All",
   "93a6dfa50facaf52": "Authored",
@@ -23684,24 +22923,8 @@
   "c3b74ba91e0e8485": "状态不可用",
   "436258e9c97e3c34": "审查后有新提交",
   "1e775e3422b6132f": "无问题",
-  "e136438cb2f79be5": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个问题，均已解决"]
-      }
-    ]
-  ],
-  "495ebcc661cc83a9": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个未解决问题"]
-      }
-    ]
-  ],
+  "e136438cb2f79be5": [["count", "plural", { "other": [["count"], " 个问题，均已解决"] }]],
+  "495ebcc661cc83a9": [["count", "plural", { "other": [["count"], " 个未解决问题"] }]],
   "e078b287a9601e79": "已获取拉取请求",
   "0658664c1e53343e": "已报告 bug",
   "6cad4005480dca0c": "已合并问题",
@@ -23718,15 +22941,7 @@
   "44fcda6fcb829737": ["已运行 ", ["command"]],
   "61187f18e738b1fa": ["已搜索“", ["pattern"], "”"],
   "541442de3a80b370": ["已找到匹配 ", ["pattern"], " 的文件"],
-  "214750a340b91603": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已读取 ", ["count"], " 个规则文件"]
-      }
-    ]
-  ],
+  "214750a340b91603": [["count", "plural", { "other": ["已读取 ", ["count"], " 个规则文件"] }]],
   "90e13907a5ccdc38": "未找到规则文件",
   "3f1055024737fef8": "Setup",
   "2a82fce27ae5c511": "bug 检测",
@@ -23781,13 +22996,7 @@
   "59cf1d0b1e15241a": "问题未加载",
   "7803cc6545e77898": "刷新 PR 以加载 Devin 的最新评论。",
   "3ed82d8e7ae098b5": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["计数涵盖已加载的 ", ["count"], " 个 PR"]
-      }
-    ]
+    ["count", "plural", { "other": ["计数涵盖已加载的 ", ["count"], " 个 PR"] }]
   ],
   "840e673a677949cd": "所有状态",
   "1f98096d0fadb260": ["作者 ", ["author"]],
@@ -23795,11 +23004,7 @@
     [
       "checks",
       "select",
-      {
-        "failing": "检查失败",
-        "other": ["检查 ", ["checks"]],
-        "passing": "检查通过"
-      }
+      { "failing": "检查失败", "other": ["检查 ", ["checks"]], "passing": "检查通过" }
     ]
   ],
   "54c561c9fb6e214d": "正在加载作者…",
@@ -23865,10 +23070,7 @@
   "492938f0ffefcc62": "它不会再次显示。请像对待密码一样保管：任何持有它的人都可以读取并驱动你的会话。",
   "01c2a90cdfff75ca": "它不会再次显示。请像对待密码一样保管：任何持有它的人都可以读取你的会话。",
   "396eb0a7ea9746fa": [
-    {
-      "i": 1,
-      "v": "v"
-    },
+    { "i": 1, "v": "v" },
     " works for agents on this machine. From another machine, use this server's network or Tailscale address with the same path."
   ],
   "fc1a8ff06080c52c": "已完成",
@@ -23903,54 +23105,26 @@
   "70a292019fc99657": [
     "New worktrees copy these files and run these scripts.",
     " ",
-    {
-      "t": "b",
-      "i": 1,
-      "c": "Only me"
-    },
+    { "t": "b", "i": 1, "c": "Only me" },
     " writes the uncommitted",
     " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": ".conductor/settings.local.toml"
-    },
+    { "t": "code", "i": 2, "c": ".conductor/settings.local.toml" },
     "; ",
-    {
-      "t": "b",
-      "i": 3,
-      "c": "Repository"
-    },
+    { "t": "b", "i": 3, "c": "Repository" },
     " ",
     "writes ",
-    {
-      "t": "code",
-      "i": 4,
-      "c": ".conductor/settings.toml"
-    },
+    { "t": "code", "i": 4, "c": ".conductor/settings.toml" },
     " for everyone who clones it."
   ],
   "4c601b6079fe9398": "仅我",
   "dec6add5c567cef0": "仓库",
   "75d88a6fea261ac9": [
     "Passed to the setup, archive, and run scripts, one ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "KEY=value"
-    },
+    { "t": "code", "i": 1, "c": "KEY=value" },
     " per line, alongside CONDUCTOR_ROOT_PATH, CONDUCTOR_WORKSPACE_PATH, CONDUCTOR_PORT, and the other Conductor variables."
   ],
   "036b5fdb049c84ba": "已分离",
-  "a8e9a69d5ad965b9": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个未推送的提交"]
-      }
-    ]
-  ],
+  "a8e9a69d5ad965b9": [["count", "plural", { "other": [["count"], " 个未推送的提交"] }]],
   "503034e21c8f62ef": "无 origin 远端",
   "a82cfef8a127ddad": [
     "移除 ",
@@ -24047,13 +23221,7 @@
   "60696f07c79d8ec8": "正在读取机器人所在的服务器。",
   "4b02547a9b689cff": "机器人尚未加入任何服务器。将其添加到服务器后即可附加其中的消息。",
   "a2c7894ae4a79121": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["机器人可以读取 ", ["count"], " 个服务器。"]
-      }
-    ]
+    ["count", "plural", { "other": ["机器人可以读取 ", ["count"], " 个服务器。"] }]
   ],
   "795989502de991f3": "Servers",
   "7271f5fc48d5dd01": "从 Discord 提及开始会话",
@@ -24114,10 +23282,7 @@
   "bb612c4df2c1eedd": "取消",
   "8aa59e3e4827b37a": [
     "Create a Google Cloud OAuth client for a Web application and enable the Drive, Docs, Sheets, Calendar, Gmail and People APIs. Register this redirect URI, then add its client ID and secret. The secret stays on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
+    { "i": 1, "v": "v" },
     "."
   ],
   "d7d075ebe8ad27f7": "创建 OAuth 客户端",
@@ -24146,14 +23311,7 @@
   "c4610827bf218234": [
     "Open Granola's sign-in page on any device and confirm the code",
     " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
+    { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } },
     "."
   ],
   "83fb0bec404d7e1d": "打开 Granola",
@@ -24246,10 +23404,7 @@
   "7a9ad3f8e072cf62": "打开 Notion",
   "67f560d99b478bc9": [
     "Create an OAuth connection in Notion with this redirect URI, then add its client ID and secret. The secret stays on ",
-    {
-      "i": 1,
-      "v": "v"
-    },
+    { "i": 1, "v": "v" },
     "."
   ],
   "901904e539812dd2": "创建连接",
@@ -24330,26 +23485,13 @@
   "38981b2ef5c55ef8": "粘贴密钥",
   "0ca8121fe6f9bd8b": "This credential is managed outside T3 Code. Remove it there to sign out.",
   "8cc93e206ae9a711": "启用后即可在会话中使用。",
-  "6984f13c728ddde1": [
-    "Enable ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "6984f13c728ddde1": ["Enable ", { "i": 1, "v": "v" }],
   "09d94b2713def474": "此连接无法更改提供方设置。",
   "ba58f96850068f18": "取消登录",
   "1ee919590dd93cb1": [
     "Link expires at",
     " ",
-    {
-      "t": "time",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
+    { "t": "time", "i": 1, "c": { "i": 2, "v": "v" } },
     "."
   ],
   "7a0e8d2ee78a86b2": "此凭据由 T3 Code 以外的地方管理。请在那里将其移除以退出登录。",
@@ -24493,13 +23635,7 @@
   "d44f4562f8f0afa9": "无法检查项目。",
   "6a571831b4a9cd2c": "你的项目中没有额外的被忽略目录。",
   "494d172cc9bf6897": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["发现 ", ["count"], " 个在多个项目中出现的被忽略目录。"]
-      }
-    ]
+    ["count", "plural", { "other": ["发现 ", ["count"], " 个在多个项目中出现的被忽略目录。"] }]
   ],
   "768aace06c5c0b96": "不阻止工作树清理的忽略名称",
   "bdf738acd4c75281": "正在询问模型…",
@@ -24536,13 +23672,7 @@
   "2dcbf1cab57141d9": "暂无分组",
   "17720d4a8040901f": "分组会将会话归档到活跃列表之外。",
   "afdf5b78e1c57335": "已完结的会话",
-  "46b4771cc060249d": [
-    "Show in ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "46b4771cc060249d": ["Show in ", { "i": 1, "v": "v" }],
   "2a456ac84c4b366f": "移至已完结",
   "f890146a188a88d1": "新建分组",
   "72ae0c97fe160b58": "行",
@@ -24603,28 +23733,14 @@
   "0de5503fe0c3368a": "Branch",
   "9395a99703de683e": "State",
   "9ec3d0b6ed72141a": "Checkout",
-  "ebdf8ed25c5aaf6c": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已移除 ", ["count"], " 个工作树。"]
-      }
-    ]
-  ],
+  "ebdf8ed25c5aaf6c": [["count", "plural", { "other": ["已移除 ", ["count"], " 个工作树。"] }]],
   "fe3f2613d7541a51": ["保留了 ", ["count"], " 个：", ["reasons"], "。"],
   "e4b7a74c4a832312": "无法加载工作树。请刷新重试。",
   "e69c0ccf97baae1a": [
     "要从 ",
     ["name"],
     " 移除 ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个工作树"]
-      }
-    ],
+    ["count", "plural", { "other": [["count"], " 个工作树"] }],
     "吗？分支和会话历史会保留。无改动的检出可在会话恢复时重新创建。正在运行的工作和本地更改始终受到保护。"
   ],
   "9758b40ca083d035": "无法移除其余工作树。",
@@ -24636,39 +23752,15 @@
   "04e97fef9b70d77a": "State",
   "c777fcb47c12bc2f": "Checkout",
   "5ff5907b98e27828": "大小不可用。重新测量",
-  "4a97be57b2f15e38": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个工作树"]
-      }
-    ]
-  ],
+  "4a97be57b2f15e38": [["count", "plural", { "other": [["count"], " 个工作树"] }]],
   "d2ce5e859b0b386f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个工作树"]
-      }
-    ],
+    ["count", "plural", { "other": [["count"], " 个工作树"] }],
     " · 已测量的 ",
     ["measured"],
     " 个共 ",
     ["size"]
   ],
-  "e1469758e4092208": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个工作树"]
-      }
-    ],
-    " · ",
-    ["size"]
-  ],
+  "e1469758e4092208": [["count", "plural", { "other": [["count"], " 个工作树"] }], " · ", ["size"]],
   "4f74a108bc4b26cb": "搜索分支、路径、会话",
   "63201fdd70d5e2c4": "搜索工作树",
   "4493b1ed585bbdf3": "工作树排序",
@@ -24687,35 +23779,15 @@
   "ad817bf726b29e23": "无会话",
   "f63a19a2aa7cf988": "正在测量…",
   "d7e59d3359845595": "测量",
-  "8de743d1537d9007": [
-    "Measuring ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "…"
-  ],
+  "8de743d1537d9007": ["Measuring ", { "i": 1, "v": "v" }, "…"],
   "828bbe0d8f8e33c5": "全部测量",
   "aec6d2d7f54bfb33": "清除",
-  "db39824d700fd3a6": [
-    "Remove ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "db39824d700fd3a6": ["Remove ", { "i": 1, "v": "v" }],
   "8d73b2e184602cc7": "没有托管的工作树。",
   "ca8cd02922b47adf": "选择所有可移除项",
   "cef8c6d9ef9da864": "没有符合这些筛选条件的工作树。",
   "b90ee33dbe80776e": "分离的 HEAD",
-  "c1c094704eb8d22a": [
-    "updated",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "c1c094704eb8d22a": ["updated", " ", { "i": 1, "v": "v" }],
   "d1c751f4ebde4dc8": "工作树",
   "366794bc5ffd98a7": "PR",
   "d80d16e4298189a0": "状态",
@@ -24724,32 +23796,16 @@
   "c29b511141102f19": "更新时间",
   "01b35e90096754da": "大小",
   "bb7dbc03ce7f8140": [
-    {
-      "i": 1,
-      "v": "v"
-    },
+    { "i": 1, "v": "v" },
     " of ",
-    {
-      "i": 2,
-      "v": "v"
-    },
+    { "i": 2, "v": "v" },
     " shown ·",
     " ",
-    {
-      "i": 3,
-      "v": "v"
-    },
+    { "i": 3, "v": "v" },
     " removable"
   ],
   "c69829728c9aba7d": "检查每台所选机器上的工作树。大小按需测量。移除时会保留分支和会话历史；正在运行的会话和本地更改受到保护。",
-  "6ec65b952a433693": [
-    "Update ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to review its worktrees."
-  ],
+  "6ec65b952a433693": ["Update ", { "i": 1, "v": "v" }, " to review its worktrees."],
   "d35254d57d471af6": "集成",
   "4e9e2bc416f2c7af": "磁盘 存储 删除 已删除 归档 会话 旧 不活跃 已合并 未更改 工作树 保留 天数 项目 继承 关闭 自定义 忽略名称 缓存 推荐 disk storage delete archived threads worktrees retention ignored caches target dist",
   "197bf9ed2e753e39": "组织 所有者 远端 名称 图标 表情 organization owner org remote github name icon emoji",
@@ -24828,33 +23884,9 @@
   "723c9b71c4d689ba": "All",
   "a5e2aea316cbca25": "搜索组织",
   "3f68651866780d98": "Show",
-  "3435a9db52041aeb": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个组织"]
-      }
-    ]
-  ],
-  "6769f360bab2a605": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已排除 ", ["count"], " 个组织"]
-      }
-    ]
-  ],
-  "50ed750cf58e825b": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已排除 ", ["count"], " 个项目"]
-      }
-    ]
-  ],
+  "3435a9db52041aeb": [["count", "plural", { "other": [["count"], " 个组织"] }]],
+  "6769f360bab2a605": [["count", "plural", { "other": ["已排除 ", ["count"], " 个组织"] }]],
+  "50ed750cf58e825b": [["count", "plural", { "other": ["已排除 ", ["count"], " 个项目"] }]],
   "4463e89a70cc9066": ["显示除 ", ["pages"], " 以外的全部"],
   "3446d77544efccc1": ["显示 ", ["pages"]],
   "f60a3ca649f345cf": ["筛选会话（", ["summary"], "）"],
@@ -24869,15 +23901,8 @@
   "99ff7490579f9e90": "所有组织",
   "ca13a99ecefe9fc3": "组织设置…",
   "751d88942ed5762d": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": "Not "
-    },
-    {
-      "i": 2,
-      "v": "v"
-    }
+    { "t": "span", "i": 1, "c": "Not " },
+    { "i": 2, "v": "v" }
   ],
   "7f485d3cbfd284c9": "全部清除",
   "1bc14e73ab4933c0": ["编辑分组 ", ["name"]],
@@ -24890,39 +23915,17 @@
   "ed2ef13224c8a045": [
     "CPU",
     " ",
-    {
-      "t": "span",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "v": "v"
-      }
-    },
+    { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } },
     " ",
     "Memory",
     " ",
-    {
-      "t": "span",
-      "i": 3,
-      "c": {
-        "i": 4,
-        "v": "v"
-      }
-    }
+    { "t": "span", "i": 3, "c": { "i": 4, "v": "v" } }
   ],
   "3eb0cf02835a5b08": "打开诊断",
   "40c5230bbf8ef4ed": "名称",
   "8a3ea9a94b0067f3": "内存",
   "9d5719e24223c5a3": "并排显示",
-  "c0f4429d275a8202": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["另外 ", ["count"], " 个标签页"]
-      }
-    ]
-  ],
+  "c0f4429d275a8202": [["count", "plural", { "other": ["另外 ", ["count"], " 个标签页"] }]],
   "aa52c0c4dbba333b": "最新回复",
   "e99415bce01b1962": "Created",
   "36a77bb378695d19": "最近打开",
@@ -24933,13 +23936,7 @@
   "7e9f75746dcd334e": [["label"], "。右键查看选项"],
   "abd60045d6df9e1f": "侧边栏中的标签页",
   "671b65cbd2bbe433": "隐藏标签页",
-  "f9ce4fd345e151d0": [
-    "Show up to ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "f9ce4fd345e151d0": ["Show up to ", { "i": 1, "v": "v" }],
   "066d92b9348f38a4": "最多显示…",
   "efa4b8beec697ac6": "标签页排序依据",
   "2b33bc0dc42e40c0": "拖动以重新排序",
@@ -24980,27 +23977,12 @@
   "a99a5c8c449b27f1": ["已存 ", ["count"], " 个 · ", ["duration"], " 后过期"],
   "533ab295cb372e63": [
     "已存 ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个重置额度"]
-      }
-    ],
+    ["count", "plural", { "other": [["count"], " 个重置额度"] }],
     " · 下一个 ",
     ["duration"],
     " 后过期"
   ],
-  "51fdcd157ca62b76": [
-    "已存 ",
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个重置额度"]
-      }
-    ]
-  ],
+  "51fdcd157ca62b76": ["已存 ", ["count", "plural", { "other": [["count"], " 个重置额度"] }]],
   "a11e1cfba2e94b6b": ["需要访问 macOS 钥匙串中你的 ", ["provider"], " 登录信息。"],
   "3b86283620e79a49": "将用量导出为 CSV",
   "0f04e2cbdb770ea5": "按提供方筛选用量",
@@ -25043,17 +24025,11 @@
   ],
   "d355fea89600062b": ["无法加载 ", ["provider"], " 账户消耗。"],
   "f7172ec2361fd878": [["amount"], " ACU"],
-  "ca3a7191f6275dcc": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["返回了 ", ["count"], " 个计费日"]
-      }
-    ]
-  ],
+  "ca3a7191f6275dcc": [["count", "plural", { "other": ["返回了 ", ["count"], " 个计费日"] }]],
   "6704d8c156283156": ["来源：", ["source"]],
   "2f2ea701220e5166": ["更新于 ", ["time"]],
   "a1c2a4b3fb28e185": "此时间段的官方 ACU",
-  "b180d33317e4f189": "终端输出"
+  "b180d33317e4f189": "终端输出",
+  "9cbfb8fc9be6b579": ["正在监视拉取请求 ", ["references"]],
+  "8aa9ad39cfb09049": "中继正在限制来自此环境的智能体活动更新。"
 }

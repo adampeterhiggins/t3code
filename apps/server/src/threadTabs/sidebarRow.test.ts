@@ -97,7 +97,7 @@ function stored(
 const summarize = (command: OrchestrationV2ServerCommand) =>
   command.type === "thread.hidden.set"
     ? ["hidden", command.threadId, command.hidden]
-    : command.type === "thread.group.set"
+    : command.type === "thread.group.set" && "groupName" in command
       ? ["group", command.threadId, command.groupName]
       : [command.type];
 

@@ -1846,7 +1846,7 @@ export type StorageCleanupSettings = typeof StorageCleanupSettings.Type;
  * How a user-made thread group looks and lists, keyed by the group's name. A group is the name
  * threads share (`groupName` on the thread); this only configures it, so it can outlive its threads.
  */
-export const ThreadGroup = Schema.Struct({
+export const NamedThreadGroup = Schema.Struct({
   /** A kind from a newer client decodes as no icon. */
   icon: Schema.optionalKey(ReceivedProjectIcon),
   accent: Schema.optionalKey(ProjectIconColor),
@@ -1863,8 +1863,8 @@ export const ThreadGroup = Schema.Struct({
   /** Row style on the group's own page. Absent, the client's Grouped threads view applies. */
   view: Schema.optionalKey(SidebarThreadView),
 });
-export type ThreadGroup = typeof ThreadGroup.Type;
-export const ThreadGroups = Schema.Record(Schema.String, ThreadGroup);
+export type NamedThreadGroup = typeof NamedThreadGroup.Type;
+export const ThreadGroups = Schema.Record(Schema.String, NamedThreadGroup);
 export type ThreadGroups = typeof ThreadGroups.Type;
 
 /** The names of the groups whose threads also stay in the Threads, Snoozed and Settled lists. */
@@ -2109,6 +2109,11 @@ export const ServerSettings = Schema.Struct({
    * and tasks on another machine; tasks already running there finish.
    */
   linkedEnvironmentsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  /**
+   * Beta: thread groups, for this machine's threads on every client and for its agents. Off hides
+   * groups and refuses agent edits; threads keep their group.
+   */
+  threadGroupsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   /** Beta: durable workflows from the workflows folder of the T3 home. Off runs none of them. */
   workflowsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   /** Skipped top-level runs kept per workflow; older ones are deleted. */
@@ -2866,6 +2871,7 @@ export const ServerSettingsPatch = Schema.Struct({
   hideTaggedThreads: Schema.optionalKey(Schema.Boolean),
   guestSharingEnabled: Schema.optionalKey(Schema.Boolean),
   linkedEnvironmentsEnabled: Schema.optionalKey(Schema.Boolean),
+  threadGroupsEnabled: Schema.optionalKey(Schema.Boolean),
   workflowsEnabled: Schema.optionalKey(Schema.Boolean),
   workflowSkippedRunsKept: Schema.optionalKey(WorkflowSkippedRunsKept),
   promptSuggestionsEnabled: Schema.optionalKey(Schema.Boolean),

@@ -1,3 +1,9 @@
+import {
+  joinableGroups,
+  openThreadGroupDialog,
+  ungrouped,
+  useSetThreadGroups,
+} from "../components/ThreadGroupDialog";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { requestCustomSnooze } from "../components/customSnoozeDialogStore";
@@ -31,7 +37,7 @@ import {
   type ThreadActionMenuId,
 } from "../components/threadActionMenu.logic";
 import { threadMoveTargets } from "@t3tools/client-runtime/state/projects";
-import { requestThreadGroup } from "../components/ThreadGroupDialog";
+import { requestThreadGroup } from "../components/NamedThreadGroupDialog";
 import { useThreadGroups } from "./useThreadGroups";
 import { isGitHubProject } from "@t3tools/client-runtime/state/github-issues";
 import { openGitHubIssuePicker } from "../components/chat/GitHubIssuePicker";
@@ -135,7 +141,8 @@ export function useThreadActionMenu(input: {
     markThreadUnread,
     turnThreadIntoProject,
   } = useThreadActions();
-  const { groups, saveGroup } = useThreadGroups();
+  const { groups: namedGroups, saveGroup } = useThreadGroups();
+  const setThreadGroups = useSetThreadGroups();
   const regenerateThreadTitle = useOrchestrationCommand(threadEnvironment.regenerateTitle, {
     reportFailure: false,
   });
@@ -176,11 +183,13 @@ export function useThreadActionMenu(input: {
     };
     const isRegeneratingTitle = thread.titleRegeneration != null;
     const snoozePresets = resolveSnoozePresets(now, timestampFormat, threadRef.environmentId);
+    const groups = joinableGroups([thread]);
     const items = buildThreadActionMenuItems({
       canOperate: readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope),
       canTriage: threadTriagePermitted(threadRef.environmentId),
       canFind: onFind !== undefined,
       canRename: onStartRename !== undefined,
+      ...(groups ? { grouped: !!thread.group, groups } : {}),
       branch: thread.branch ?? null,
       projectFilter: null,
       // Closing tabs belongs to the tab crumb; this menu acts on the group's root thread.
@@ -197,7 +206,7 @@ export function useThreadActionMenu(input: {
       subscriptionLimit: readThreadSubscriptionLimitGuard(thread),
       isHidden: thread.hiddenAt != null,
       groupName: thread.groupName ?? null,
-      groupNames: collectThreadGroupNames(readThreadShells(), Object.keys(groups)),
+      groupNames: collectThreadGroupNames(readThreadShells(), Object.keys(namedGroups)),
       moveTargets: threadMoveTargets(
         thread,
         projects,
@@ -275,6 +284,12 @@ export function useThreadActionMenu(input: {
         }
         return;
       }
+      if (action.startsWith("group:")) {
+        // Read again: a group can be renamed or removed while the menu is open.
+        const group = joinableGroups([thread])?.find((g) => g.id === action.slice("group:".length));
+        if (group) void setThreadGroups([{ thread, group }]);
+        return;
+      }
       const reportFailure = async (
         title: string,
         run: () => Promise<AtomCommandResult<unknown, unknown>>,
@@ -287,6 +302,12 @@ export function useThreadActionMenu(input: {
       switch (action) {
         case "new-tab":
           await createTab(threadRef, thread.modelSelection);
+          return;
+        case "group":
+          openThreadGroupDialog({ kind: "add", threads: [thread] });
+          return;
+        case "ungroup":
+          void setThreadGroups(ungrouped([thread]));
           return;
         case "find":
           onFind?.(threadRef);

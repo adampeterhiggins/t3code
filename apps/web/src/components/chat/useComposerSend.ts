@@ -185,9 +185,8 @@ import {
   type EnvironmentProject,
   type EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
-
-import { type ProviderInstanceEntry } from "../../providerInstances";
-
+import type { ProviderInstanceEntry } from "../../providerInstances";
+import { draftSendGroup } from "../../lib/draftThreadGroup";
 import { type ComposerHandleRef } from "../../composerHandleContext";
 import { type useLogicalProjectEnvironments } from "../../hooks/useLogicalProjectEnvironments";
 import { type useDraftEnvironmentRouting } from "./useDraftEnvironmentRouting";
@@ -2029,6 +2028,7 @@ export function useComposerSend(input: ComposerSendInput) {
     let backgroundDraftOpened = false;
     let turnStartSucceeded = false;
     if (failure === null && turnAttachmentsResult._tag === "Success") {
+      const sendGroup = draftSendGroup(draftThread?.group, environmentId);
       const bootstrap =
         isLocalDraftThread || baseBranchForWorktree
           ? {
@@ -2046,6 +2046,7 @@ export function useComposerSend(input: ComposerSendInput) {
                       ...(newThreadGroupName === undefined
                         ? {}
                         : { groupName: newThreadGroupName }),
+                      ...(sendGroup ? { group: sendGroup } : {}),
                     },
                   }
                 : {
