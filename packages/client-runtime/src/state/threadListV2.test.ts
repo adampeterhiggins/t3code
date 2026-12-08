@@ -2,7 +2,7 @@ import { EnvironmentId, ProviderInstanceId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { previewThreads } from "../threadRowPreviewThreads.ts";
-// Through the entry apps import, which evaluates threadListV2.ts before threadList.ts.
+// Exercise the same entry point that app clients import.
 import { buildThreadListV2Items, buildThreadListV2ListItems } from "./threadList.ts";
 
 const NOW = "2026-06-02T00:00:00.000Z";
