@@ -1,4 +1,4 @@
-import type { ThreadGroup } from "@t3tools/contracts/settings";
+import type { NamedThreadGroup as ThreadGroup } from "@t3tools/contracts/settings";
 import { memo } from "react";
 
 import { SymbolView } from "../../components/ui/AppSymbol";

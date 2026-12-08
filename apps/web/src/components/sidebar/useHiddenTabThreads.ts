@@ -48,12 +48,13 @@ export function useHiddenTabThreads(threads: ReadonlyArray<EnvironmentThreadShel
       environments.map(async (environment) => {
         if (environment.connection.phase !== "connected") return null;
         const prepared = readPreparedConnection(environment.environmentId);
-        if (!prepared) return null;
         let rows: ReadonlyArray<ThreadTabMembership> | null = null;
-        try {
-          rows = await runtime.runPromise(listThreadTabMemberships(prepared));
-        } catch {
-          // Upstream servers do not serve tabs; their ordinary threads still need to appear.
+        if (prepared) {
+          try {
+            rows = await runtime.runPromise(listThreadTabMemberships(prepared));
+          } catch {
+            // Upstream servers do not serve tabs; their ordinary threads still need to appear.
+          }
         }
         if (!active) return;
         setCheckedThreadKeys(

@@ -1,4 +1,4 @@
-import type { ThreadGroup, ThreadGroups } from "@t3tools/contracts/settings";
+import type { NamedThreadGroup as ThreadGroup, ThreadGroups } from "@t3tools/contracts/settings";
 
 export { mergeThreadGroups } from "@t3tools/client-runtime/state/thread-list-environments";
 

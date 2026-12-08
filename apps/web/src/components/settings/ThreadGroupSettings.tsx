@@ -14,7 +14,7 @@ import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useThreadActions } from "../../hooks/useThreadActions";
 import { m as resolveNow } from "../../i18n/messages";
 import { useQuietThreadShells } from "../../state/entities";
-import { THREAD_GROUP_VIEW_LABELS } from "../ThreadGroupDialog";
+import { THREAD_GROUP_VIEW_LABELS } from "../NamedThreadGroupDialog";
 import { collectThreadGroupNames } from "../threadActionMenu.logic";
 import { createSidebarGroupActions } from "../sidebar/groupActions";
 import { BUILT_IN_PAGES } from "../sidebar/SidebarFilterMenu";

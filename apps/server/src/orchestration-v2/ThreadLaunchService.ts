@@ -1,3 +1,4 @@
+import { TextGenerationError } from "@t3tools/contracts";
 import * as WorktreeSetupTracker from "../project/WorktreeSetupTracker.ts";
 import * as ProjectCloneTracker from "../project/ProjectCloneTracker.ts";
 import * as TerminalManager from "../terminal/Manager.ts";
@@ -19,6 +20,7 @@ import {
   type OrchestrationV2ThreadProjection,
   type ProviderDriverKind,
   type ProviderInteractionMode,
+  type ThreadGroup,
   type ThreadToolOverrides,
   ProjectId,
   type RunId,
@@ -26,7 +28,6 @@ import {
   type ScheduledTaskId,
   type GitCommandError,
   TaskFolderError,
-  TextGenerationError,
   ThreadId,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
@@ -131,6 +132,8 @@ export interface ThreadLaunchInput {
     | ThreadLaunchWorkspaceStrategy
     | ThreadLaunchPullRequestWorkspaceStrategy;
   readonly groupName?: string;
+  /** The group a new thread starts in. */
+  readonly group?: ThreadGroup;
   readonly initialMessage?: ThreadLaunchInitialMessage;
   readonly importedNativeThread?: {
     readonly ref: {
@@ -1889,6 +1892,7 @@ const make = Effect.gen(function* () {
                 ...(input.toolOverrides === undefined
                   ? {}
                   : { toolOverrides: input.toolOverrides }),
+                ...(input.group === undefined ? {} : { group: input.group }),
                 ...(input.importedNativeThread === undefined
                   ? {}
                   : { importedNativeThread: input.importedNativeThread }),

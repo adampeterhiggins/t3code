@@ -687,6 +687,13 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("beta folders project tree legacy old classic sidebar")],
   },
   {
+    id: "thread-groups",
+    title: msg("Thread groups"),
+    to: "/settings/labs",
+    scope: "environment-defaults",
+    searchTerms: [msg("beta group related threads sidebar machines")],
+  },
+  {
     id: "boring-sidebar-multiline",
     title: msg("Two-line folder rows"),
     to: "/settings/labs",

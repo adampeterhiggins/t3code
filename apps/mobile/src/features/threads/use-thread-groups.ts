@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { supportsSharedSettingsSync } from "@t3tools/client-runtime/state/shared-settings";
-import type { ThreadGroup } from "@t3tools/contracts/settings";
+import type { NamedThreadGroup as ThreadGroup } from "@t3tools/contracts/settings";
 import { useCallback, useMemo } from "react";
 
 import { useEnvironments } from "../../state/environments";

@@ -8,7 +8,7 @@ import {
 import {
   threadGroupsHidingSettled,
   threadGroupsShownInThreads,
-  type ThreadGroup,
+  type NamedThreadGroup as ThreadGroup,
   type ThreadGroups,
 } from "@t3tools/contracts/settings";
 import { Atom } from "effect/reactivity";

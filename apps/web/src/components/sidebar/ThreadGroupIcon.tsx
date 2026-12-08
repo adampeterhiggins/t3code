@@ -1,4 +1,4 @@
-import type { ThreadGroup } from "@t3tools/contracts/settings";
+import type { NamedThreadGroup as ThreadGroup } from "@t3tools/contracts/settings";
 import { FolderOpenIcon, ZapIcon } from "lucide-react";
 import type { IconName } from "lucide-react/dynamic";
 import { lazy, Suspense } from "react";

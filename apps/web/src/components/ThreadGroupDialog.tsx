@@ -1,276 +1,229 @@
-import type { ProjectIconColor } from "@t3tools/contracts";
-import { SidebarThreadView, type ThreadGroup } from "@t3tools/contracts/settings";
-import { msg, T, useGT, useMessages } from "gt-react";
-import { lazy, Suspense, useEffect, useId, useState } from "react";
+import { randomUUID } from "../lib/utils";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import { threadGroups } from "@t3tools/client-runtime/state/thread-groups";
+import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
+import type { ThreadGroup } from "@t3tools/contracts";
+import { T, useGT, useMessages } from "gt-react";
+import { ListTreeIcon } from "lucide-react";
+import { useState } from "react";
 import { create } from "zustand";
 
-import { cn } from "~/lib/utils";
-import { PROJECT_ICON_COLORS } from "../projectIconColors";
-import { ThreadGroupIcon } from "./sidebar/ThreadGroupIcon";
+import {
+  readEnvironmentThreadGroupsEnabled,
+  readThreadShells,
+  useThreadShells,
+  useDelegatedUnderParent,
+} from "../state/entities";
+import { threadEnvironment } from "../state/threads";
+import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { Button } from "./ui/button";
 import {
   Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
   DialogPopup,
+  DialogHeader,
   DialogTitle,
+  DialogDescription,
+  DialogPanel,
+  DialogFooter,
 } from "./ui/dialog";
 import { Input } from "./ui/input";
-import { Label } from "./ui/label";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "./ui/select";
-import { Switch } from "./ui/switch";
+import { toastManager } from "./ui/toast";
 
-const ProjectIconPickerDialog = lazy(() =>
-  import("./settings/ProjectIconPickerDialog").then((module) => ({
-    default: module.ProjectIconPickerDialog,
-  })),
-);
+type Thread = EnvironmentThreadShell;
+type Request =
+  | { kind: "add"; threads: readonly Thread[] }
+  | { kind: "rename" | "dissolve"; threads: readonly Thread[]; group: ThreadGroup };
 
-// "default" follows the Grouped threads setting in Settings. `msg()` labels: render with `useMessages()`.
-export const THREAD_GROUP_VIEW_LABELS = {
-  default: msg("Default"),
-  card: msg("Detailed"),
-  slim: msg("Compact"),
-} as const;
-
-export interface ThreadGroupDraft {
-  readonly name: string;
-  readonly group: ThreadGroup;
-}
-
-/** A saved draft, "delete" when the user deleted the group being edited, or null on cancel. */
-export type ThreadGroupDialogResult = ThreadGroupDraft | "delete" | null;
-
-type Request = {
-  /** The group being edited; absent when naming a new one. */
-  readonly initial: ThreadGroupDraft | null;
-  readonly resolve: (result: ThreadGroupDialogResult) => void;
-};
 const useRequest = create<{ request: Request | null }>(() => ({ request: null }));
-
-/** Asks for a group's name, icon, accent, row style and listing; editing an existing group can also delete it. */
-export function requestThreadGroup(
-  initial: ThreadGroupDraft | null = null,
-): Promise<ThreadGroupDialogResult> {
-  useRequest.getState().request?.resolve(null);
-  return new Promise((resolve) => useRequest.setState({ request: { initial, resolve } }));
+export function openThreadGroupDialog(request: Request) {
+  useRequest.setState({ request });
 }
 
-function finish(result: ThreadGroupDialogResult) {
-  const request = useRequest.getState().request;
+function close() {
   useRequest.setState({ request: null });
-  request?.resolve(result);
 }
 
 export function ThreadGroupDialogHost() {
-  const request = useRequest((state) => state.request);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears a pending group request when the host unmounts
-  useEffect(() => () => finish(null), []);
-  return request ? <ThreadGroupDialog initial={request.initial} /> : null;
+  const request = useRequest((s) => s.request);
+  return request ? <ThreadGroupDialog request={request} /> : null;
 }
 
-function ThreadGroupDialog(props: { initial: ThreadGroupDraft | null }) {
-  const id = useId();
+type GroupChange = { readonly thread: Thread; readonly group: ThreadGroup | null };
+
+/** The changes that take each grouped thread out of its group. */
+export function ungrouped(threads: readonly Thread[]): GroupChange[] {
+  return threads.flatMap((thread) => (thread.group ? [{ thread, group: null }] : []));
+}
+
+/**
+ * The groups a menu offers for `threads`, by name: each group that does not hold all of them.
+ * Null when a thread's machine has Thread groups off, so the menu has no group items.
+ */
+export function joinableGroups(threads: readonly Thread[]): ThreadGroup[] | null {
+  if (!threads.every((thread) => readEnvironmentThreadGroupsEnabled(thread.environmentId)))
+    return null;
+  return [...threadGroups(filterVisibleThreadListThreads(readThreadShells())).values()]
+    .map((members) => members[0]!.group!)
+    .filter((group) => threads.some((thread) => thread.group?.id !== group.id))
+    .toSorted((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Moves threads into or out of groups, each on its own environment. A thread that changed group
+ * since the caller read it keeps its newer group.
+ */
+export function useSetThreadGroups() {
   const gt = useGT();
-  const messages = useMessages();
-  const editing = props.initial !== null;
-  const [name, setName] = useState(props.initial?.name ?? "");
-  const [style, setStyle] = useState<ThreadGroup>(props.initial?.group ?? {});
-  const [iconPickerOpen, setIconPickerOpen] = useState(false);
-  const trimmed = name.trim();
-  const setAccent = (accent: ProjectIconColor | undefined) => {
-    const { accent: _accent, ...rest } = style;
-    setStyle(accent === undefined ? rest : { ...rest, accent });
+  const m = useMessages();
+  const setGroup = useOrchestrationCommand(threadEnvironment.setRelatedGroup, {
+    reportFailure: false,
+  });
+  return async (changes: readonly GroupChange[]) => {
+    const results = await Promise.all(
+      changes.map(({ thread, group }) =>
+        setGroup({
+          environmentId: thread.environmentId,
+          input: { threadId: thread.id, group, expectedGroup: thread.group ?? null },
+        }),
+      ),
+    );
+    const failed = results.find((result) => result._tag === "Failure");
+    if (failed) {
+      toastManager.add({
+        type: "error",
+        title: gt`Some threads could not be updated`,
+        description:
+          thrownErrorMessage(squashAtomCommandFailure(failed), m) ??
+          gt`Check the connection and try again.`,
+      });
+    }
   };
-  const clearIcon = () => {
-    const { icon: _icon, ...rest } = style;
-    setStyle(rest);
+}
+
+function ThreadGroupDialog({ request }: { request: Request }) {
+  const gt = useGT();
+  const shells = useThreadShells();
+  const all = filterVisibleThreadListThreads(shells, {
+    delegatedUnderParent: useDelegatedUnderParent(),
+  });
+  const groups = [...threadGroups(all).values()].map((members) => members[0]!.group!);
+  const [name, setName] = useState(request.kind === "rename" ? request.group.name : "");
+  const [busy, setBusy] = useState(false);
+  const setGroups = useSetThreadGroups();
+  const removing = request.kind === "dissolve";
+  // Typing an existing name joins that group. Two groups with one name are hard to tell apart.
+  const namedGroup =
+    request.kind === "add"
+      ? groups.find((g) => g.name.toLowerCase() === name.trim().toLowerCase())
+      : undefined;
+
+  const apply = async (target: ThreadGroup | null) => {
+    setBusy(true);
+    // A rename or ungroup covers every member, including threads a filter or the archive hides.
+    const targets =
+      request.kind === "add"
+        ? request.threads
+        : shells.filter((thread) => thread.group?.id === request.group.id);
+    await setGroups(targets.map((thread) => ({ thread, group: target })));
+    close();
+  };
+
+  const title =
+    request.kind === "rename"
+      ? gt`Rename group`
+      : removing
+        ? gt`Ungroup threads`
+        : gt`Add to group`;
+  const submit = () => {
+    if (busy) return;
+    if (removing) return void apply(null);
+    if (!name.trim()) return;
+    void apply(
+      request.kind === "rename"
+        ? { id: request.group.id, name: name.trim() }
+        : (namedGroup ?? { id: randomUUID(), name: name.trim() }),
+    );
   };
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open && !iconPickerOpen) finish(null);
+        if (!open && !busy) close();
       }}
     >
-      <DialogPopup className="sm:max-w-sm">
+      <DialogPopup className="sm:max-w-md">
         <form
           className="flex min-h-0 flex-col"
           onSubmit={(event) => {
             event.preventDefault();
-            if (trimmed.length > 0) finish({ name: trimmed, group: style });
+            submit();
           }}
         >
           <DialogHeader>
-            <DialogTitle>{editing ? gt`Edit group` : gt`New group`}</DialogTitle>
-            <DialogDescription>
-              {editing
-                ? gt`Renaming moves every thread in the group along with it.`
-                : gt`Pick the group under Show in the sidebar filters to see it.`}
-            </DialogDescription>
+            <DialogTitle>
+              <span className="flex items-center gap-2">
+                <ListTreeIcon className="size-4" />
+                {title}
+              </span>
+            </DialogTitle>
+            {removing ? (
+              <DialogDescription>
+                <T>Threads stay in their current lists.</T>
+              </DialogDescription>
+            ) : null}
           </DialogHeader>
           <DialogPanel>
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`${id}-name`}>
-                  <T>Name</T>
-                </Label>
-                <Input
-                  id={`${id}-name`}
-                  autoFocus
-                  value={name}
-                  onChange={(event) => setName(event.currentTarget.value)}
-                  placeholder={gt({ context: "example thread group name" })`Research`}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>
-                  <T>Icon</T>
-                </Label>
-                <div className="flex items-center gap-2">
-                  <ThreadGroupIcon style={style} name={trimmed} className="size-6" />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setIconPickerOpen(true)}
-                  >
-                    <T>Choose…</T>
-                  </Button>
-                  {style.icon ? (
-                    <Button type="button" size="sm" variant="ghost" onClick={clearIcon}>
-                      <T>Remove</T>
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>
-                  <T>Accent</T>
-                </Label>
-                <div className="flex flex-wrap gap-1">
-                  <button
-                    type="button"
-                    aria-label={gt`No accent`}
-                    aria-pressed={style.accent === undefined}
-                    className={cn(
-                      "flex size-6 items-center justify-center rounded-full border border-transparent outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                      style.accent === undefined && "border-foreground/64",
-                    )}
-                    onClick={() => setAccent(undefined)}
-                  >
-                    <span className="size-4 rounded-full border border-dashed border-muted-foreground" />
-                  </button>
-                  {PROJECT_ICON_COLORS.map((option) => (
+            {removing ? null : (
+              <Input
+                aria-label={gt`Group name`}
+                autoFocus
+                placeholder={gt`Group name`}
+                value={name}
+                maxLength={80}
+                onChange={(event) => setName(event.target.value)}
+              />
+            )}
+            {request.kind === "add" && groups.length > 0 ? (
+              <div className="mt-3 flex flex-col">
+                {groups
+                  .filter(
+                    (g) =>
+                      request.threads.some((t) => t.group?.id !== g.id) &&
+                      g.name.toLowerCase().includes(name.trim().toLowerCase()),
+                  )
+                  .map((g) => (
                     <button
-                      key={option.value}
+                      key={g.id}
                       type="button"
-                      aria-label={messages(option.label)}
-                      aria-pressed={style.accent === option.value}
-                      className={cn(
-                        "flex size-6 items-center justify-center rounded-full border border-transparent outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                        style.accent === option.value && "border-foreground/64",
-                      )}
-                      onClick={() => setAccent(option.value)}
+                      disabled={busy}
+                      onClick={() => void apply(g)}
+                      className="flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent"
                     >
-                      <span className={cn("size-4 rounded-full", option.swatchClassName)} />
+                      <ListTreeIcon className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="truncate">{g.name}</span>
                     </button>
                   ))}
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <Label htmlFor={`${id}-view`}>
-                  <T>Rows</T>
-                </Label>
-                <div className="w-36">
-                  <Select
-                    value={style.view ?? "default"}
-                    onValueChange={(value) => {
-                      const { view: _view, ...rest } = style;
-                      setStyle(
-                        value === "card" || value === "slim" ? { ...rest, view: value } : rest,
-                      );
-                    }}
-                  >
-                    <SelectTrigger id={`${id}-view`} size="sm">
-                      <SelectValue>
-                        {messages(THREAD_GROUP_VIEW_LABELS[style.view ?? "default"])}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectPopup>
-                      {(["default", ...SidebarThreadView.literals] as const).map((view) => (
-                        <SelectItem key={view} value={view}>
-                          {messages(THREAD_GROUP_VIEW_LABELS[view])}
-                        </SelectItem>
-                      ))}
-                    </SelectPopup>
-                  </Select>
-                </div>
-              </div>
-              <label className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  <T>Also show its threads in Threads, Snoozed and Settled</T>
-                </span>
-                <Switch
-                  checked={style.showInThreads === true}
-                  onCheckedChange={(checked) => {
-                    const { showInThreads: _showInThreads, ...rest } = style;
-                    setStyle(checked ? { ...rest, showInThreads: true } : rest);
-                  }}
-                />
-              </label>
-              <label className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  <T>Show settled threads</T>
-                </span>
-                <Switch
-                  checked={style.showSettled !== false}
-                  onCheckedChange={(checked) => {
-                    const { showSettled: _showSettled, ...rest } = style;
-                    setStyle(checked ? rest : { ...rest, showSettled: false });
-                  }}
-                />
-              </label>
-            </div>
-          </DialogPanel>
-          <DialogFooter>
-            {editing ? (
-              // Deleting keeps every thread: they return to the live list.
-              <div className="sm:mr-auto">
-                <Button
-                  type="button"
-                  variant="destructive-outline"
-                  onClick={() => finish("delete")}
-                >
-                  <T>Delete group</T>
-                </Button>
               </div>
             ) : null}
-            <Button type="button" variant="outline" onClick={() => finish(null)}>
+          </DialogPanel>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={busy} onClick={close}>
               <T>Cancel</T>
             </Button>
-            <Button type="submit" disabled={trimmed.length === 0}>
-              {editing ? gt`Save` : gt`Create group`}
+            <Button type="submit" disabled={busy || (!removing && !name.trim())}>
+              {removing
+                ? title
+                : request.kind === "rename"
+                  ? gt`Save`
+                  : namedGroup
+                    ? gt`Add to group`
+                    : gt`Create group`}
             </Button>
           </DialogFooter>
         </form>
       </DialogPopup>
-      {iconPickerOpen ? (
-        <Suspense fallback={null}>
-          <ProjectIconPickerDialog
-            current={style.icon ?? null}
-            projectName={trimmed || gt({ context: "fallback thread group name" })`Group`}
-            open={iconPickerOpen}
-            onOpenChange={setIconPickerOpen}
-            onSelect={(icon) => {
-              setStyle({ ...style, icon });
-              setIconPickerOpen(false);
-            }}
-          />
-        </Suspense>
-      ) : null}
     </Dialog>
   );
 }

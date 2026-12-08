@@ -94,7 +94,7 @@ import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ThreadTitleInstructionsSettings } from "./ThreadTitleInstructionsSettings";
 import { SnoozePresetsRow, sameSnoozePresets } from "./SnoozePresetsSettings";
 import { ThreadGroupSettingsSection } from "./ThreadGroupSettings";
-import { THREAD_GROUP_VIEW_LABELS } from "../ThreadGroupDialog";
+import { THREAD_GROUP_VIEW_LABELS } from "../NamedThreadGroupDialog";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
 import { managedTelemetryOffMessage, usePrimaryManagedPolicy } from "../../state/managedPolicy";
 import {

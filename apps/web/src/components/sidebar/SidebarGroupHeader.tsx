@@ -1,5 +1,5 @@
 import { T, useGT } from "gt-react";
-import type { ThreadGroup } from "@t3tools/contracts/settings";
+import type { NamedThreadGroup as ThreadGroup } from "@t3tools/contracts/settings";
 import { PencilIcon, ChevronDownIcon } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { projectIconColorClassName } from "../../projectIconColors";

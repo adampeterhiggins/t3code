@@ -1,4 +1,4 @@
-import type { ThreadGroup, ThreadGroups } from "@t3tools/contracts/settings";
+import type { NamedThreadGroup as ThreadGroup, ThreadGroups } from "@t3tools/contracts/settings";
 import { useAtomValue } from "@effect/atom-react";
 
 import { environmentServerConfigsAtom } from "../state/server";

@@ -2226,7 +2226,11 @@ the `hidden` section in [`organization.logic.ts`](../apps/web/src/components/sid
 mobile's [`threadListV2.ts`](../apps/mobile/src/features/threads/threadListV2.ts). User guide:
 [thread-sidebar.md](./user/thread-sidebar.md#hide-a-thread).
 
-## Thread groups
+## Named sidebar groups
+
+Named sidebar groups organize the pages in the **Show** menu. The optional **Thread groups**
+experiment in **Settings → Labs** groups related threads within the thread list. A thread can
+belong to both.
 
 **Move to group** in the thread menu (web, desktop, mobile) files a thread under a user-made
 group, which takes it out of the live thread list; each group is an entry in the filter menu's
