@@ -1,6 +1,7 @@
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
 
 import { cn } from "~/lib/utils";
+import { usePortalContainer } from "./portal-container";
 
 const PreviewCard = PreviewCardPrimitive.Root;
 
@@ -25,7 +26,7 @@ function PreviewCardPopup({
   anchor?: PreviewCardPrimitive.Positioner.Props["anchor"];
 }) {
   return (
-    <PreviewCardPrimitive.Portal>
+    <PreviewCardPrimitive.Portal container={usePortalContainer()}>
       <PreviewCardPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

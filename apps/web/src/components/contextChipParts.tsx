@@ -1,5 +1,6 @@
 import type {
   EnvironmentId,
+  ProjectId,
   PullRequestContextMetadata,
   ScopedThreadRef,
 } from "@t3tools/contracts";
@@ -252,9 +253,14 @@ export function PullRequestSummaryHover(props: {
   trigger: ReactElement<ComponentProps<"button">>;
   metadata: PullRequestContextMetadata;
   environmentId: EnvironmentId | null;
+  projectId?: ProjectId | undefined;
   threadRef?: ScopedThreadRef | undefined;
 }) {
-  const previewTarget = usePullRequestPreviewTarget(props.environmentId, props.metadata.url);
+  const previewTarget = usePullRequestPreviewTarget(
+    props.environmentId,
+    props.metadata.url,
+    props.projectId,
+  );
   if (previewTarget !== null) {
     return (
       <PullRequestLinkPreview

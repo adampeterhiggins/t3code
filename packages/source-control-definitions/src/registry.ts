@@ -67,7 +67,7 @@ function repositoryUrlOf(value: string): string {
 }
 
 // Only the host knows how deep its repository paths go, so a path is a repository when the host
-// reads a change request built below it as that repository's. A deeper page never passes.
+// reads a change request built below it as that repository's, by path or by its repository URL.
 function isRepositoryRoot(kind: string, host: string, path: string, webUrl: string): boolean {
   const changeRequestUrl = builtInSourceControlDefinitions
     .find(kind)
@@ -75,7 +75,11 @@ function isRepositoryRoot(kind: string, host: string, path: string, webUrl: stri
   const parsed = changeRequestUrl
     ? builtInSourceControlDefinitions.parseChangeRequestUrl(changeRequestUrl)
     : null;
-  return parsed !== null && parsed.link.repository === canonicalRepositoryPath(path);
+  return (
+    parsed !== null &&
+    (parsed.link.repository === canonicalRepositoryPath(path) ||
+      parsed.link.repositoryUrl === webUrl)
+  );
 }
 
 function readRepository(value: string): PromptLinkRepository | null {

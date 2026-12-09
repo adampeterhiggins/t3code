@@ -16,12 +16,14 @@ import {
   use,
   useEffect,
   useImperativeHandle,
+  useRef,
   useState,
   type MouseEvent,
   type ReactNode,
   type Ref,
   type RefObject,
 } from "react";
+import { flushSync } from "react-dom";
 
 import { useEnvironmentSpeechInput } from "~/speech/useEnvironmentSpeechInput";
 import { TextFieldSpeechControls } from "~/speech/useTextFieldSpeech";
@@ -32,6 +34,7 @@ import { useFormattingLocale } from "~/i18n/I18nProvider";
 
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
+import { assistantCitationCommentChanged } from "./assistantCitationCommentDismissal";
 import { Group, GroupSeparator } from "../ui/group";
 import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuTrigger } from "../ui/menu";
 import {
@@ -180,10 +183,12 @@ function elsewhereChoices(
   };
 }
 
-/** Lets the popover finish a running dictation, instead of discarding it, when it is dismissed. */
-export type AssistantCitationCommentDictation = {
+/** Lets the popover settle the editor's draft when the popover itself is dismissed. */
+export type AssistantCitationCommentEditorHandle = {
   /** False when nothing is being dictated; otherwise `settle` gets the comment once it is transcribed. */
   finish: (settle: (comment: string) => void) => boolean;
+  /** True when the comment has unsaved changes, after asking whether to discard them. */
+  confirmDiscard: () => boolean;
 };
 
 export function AssistantCitationCommentEditor({
@@ -198,7 +203,7 @@ export function AssistantCitationCommentEditor({
   onCancel,
   onDraftChange,
   destinations,
-  dictationRef,
+  editorRef,
 }: {
   citation: AssistantCitation;
   inputRef: RefObject<CitationCommentInputHandle | null>;
@@ -212,7 +217,7 @@ export function AssistantCitationCommentEditor({
   onDraftChange?: (comment: string) => void;
   onVoiceSetupOpenChange?: (open: boolean) => void;
   destinations?: AssistantCitationDestinations | undefined;
-  dictationRef?: Ref<AssistantCitationCommentDictation>;
+  editorRef?: Ref<AssistantCitationCommentEditorHandle>;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -236,6 +241,8 @@ export function AssistantCitationCommentEditor({
   const elsewhereMenu = elsewhere ? elsewhereChoices(elsewhere, elsewhereQueues, m) : null;
   // Without a send path the button only saves, so Enter must too.
   const enterChoice: SubmitChoice = onSubmitAndSend || elsewhere ? choice : "save";
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const keepEditingRef = useRef<HTMLButtonElement>(null);
   const { environmentId, projectId } = use(ComposerContextActionsContext);
   const updateComment = (text: string) => {
     setComment(text);
@@ -260,7 +267,8 @@ export function AssistantCitationCommentEditor({
     }),
     commitDraft: (text) => {
       updateComment(text);
-      inputRef.current?.focus();
+      if (confirmingDiscard) keepEditingRef.current?.focus();
+      else inputRef.current?.focus();
     },
   });
   const speech = { ...recording, shortcutLabel: null };
@@ -270,12 +278,27 @@ export function AssistantCitationCommentEditor({
     onVoiceSetupOpenChange?.(setupOpen);
     return () => onVoiceSetupOpenChange?.(false);
   }, [onVoiceSetupOpenChange, setupOpen]);
-  useImperativeHandle(dictationRef, () => ({
+  const confirmDiscard = () => {
+    if (!assistantCitationCommentChanged(comment, citation.comment)) return false;
+    flushSync(() => setConfirmingDiscard(true));
+    keepEditingRef.current?.focus();
+    return true;
+  };
+  const cancel = () => {
+    if (!confirmDiscard()) onCancel();
+  };
+  // The textarea keeps its caret and selection while blurred, so focusing it resumes exactly there.
+  const keepEditing = () => {
+    flushSync(() => setConfirmingDiscard(false));
+    inputRef.current?.focus();
+  };
+  useImperativeHandle(editorRef, () => ({
     finish: (settle) => {
       if (!speech.blocksSubmission || speech.preparing) return false;
       speech.submitAfterDictation(settle);
       return true;
     },
+    confirmDiscard,
   }));
   const commentTooLong = comment.length > ASSISTANT_CITATION_MAX_COMMENT_LENGTH;
   const submitElsewhere = (action: CitationDestinationAction, text = comment) => {
@@ -319,8 +342,9 @@ export function AssistantCitationCommentEditor({
         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Escape") {
           event.preventDefault();
-          if (speech.state.phase !== "idle") speech.cancel();
-          else onCancel();
+          if (confirmingDiscard) keepEditing();
+          else if (speech.state.phase !== "idle") speech.cancel();
+          else cancel();
         }
       }}
     >
@@ -341,10 +365,11 @@ export function AssistantCitationCommentEditor({
         value: comment,
         readOnly: speech.freezesEditor,
         onChange: (next) => {
-          setComment(next);
-          onDraftChange?.(next);
+          setConfirmingDiscard(false);
+          updateComment(next);
         },
         onEnter: (event) => {
+          if (confirmingDiscard) return true;
           if (event.isComposing || event.keyCode === 229 || event.altKey) return false;
           // Enter does what the button shows; the modifier does the other choice.
           const alternate = event.metaKey || event.ctrlKey;
@@ -369,6 +394,11 @@ export function AssistantCitationCommentEditor({
         </p>
       ) : null}
       <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+        {confirmingDiscard ? (
+          <p role="status" className="me-auto text-xs text-muted-foreground">
+            <T>Discard your comment?</T>
+          </p>
+        ) : null}
         <div
           className={
             speech.state.phase === "idle"
@@ -378,44 +408,57 @@ export function AssistantCitationCommentEditor({
         >
           <TextFieldSpeechControls speech={speech} />
         </div>
-        <Button
-          variant="outline"
-          size="xs"
-          // Escape cancels; keep Tab from the comment on Save so Enter cannot discard a new citation.
-          tabIndex={-1}
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={onCancel}
-        >
-          <T>Cancel</T>
-        </Button>
-        {onSubmitAndSend || elsewhereMenu ? (
-          <SubmitChoiceButton
-            disabled={commentTooLong}
-            choices={
-              elsewhereMenu?.choices ??
-              (submitAndSendQueues
-                ? { ...submitChoices(m), send: queueSubmitChoice(m) }
-                : submitChoices(m))
-            }
-            draftChoice={elsewhereMenu ? elsewhereMenu.draft : saveDraftChoice(m)}
-            choice={choice}
-            onRun={(next) => {
-              setChoice(next);
-              runChoice(next);
-            }}
-            {...(saveDraft ? { onSaveDraft: saveDraft } : {})}
-          />
+        {confirmingDiscard ? (
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="destructive-outline" size="xs" onClick={onCancel}>
+              <T>Discard</T>
+            </Button>
+            <Button ref={keepEditingRef} size="xs" onClick={keepEditing}>
+              <T>Keep editing</T>
+            </Button>
+          </div>
         ) : (
-          <Button
-            size="xs"
-            disabled={commentTooLong}
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={submit}
-          >
-            {commentTooLong
-              ? gt`Shorten comment`
-              : gt({ context: "verb, saves the comment" })`Save`}
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              size="xs"
+              // Escape cancels; keep Tab from the comment on Save so Enter cannot discard a new citation.
+              tabIndex={-1}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={cancel}
+            >
+              <T>Cancel</T>
+            </Button>
+            {onSubmitAndSend || elsewhereMenu ? (
+              <SubmitChoiceButton
+                disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
+                choices={
+                  elsewhereMenu?.choices ??
+                  (submitAndSendQueues
+                    ? { ...submitChoices(m), send: queueSubmitChoice(m) }
+                    : submitChoices(m))
+                }
+                draftChoice={elsewhereMenu ? elsewhereMenu.draft : saveDraftChoice(m)}
+                choice={choice}
+                onRun={(next) => {
+                  setChoice(next);
+                  runChoice(next);
+                }}
+                {...(saveDraft ? { onSaveDraft: saveDraft } : {})}
+              />
+            ) : (
+              <Button
+                size="xs"
+                disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={submit}
+              >
+                {commentTooLong
+                  ? gt`Shorten comment`
+                  : gt({ context: "verb, saves the comment" })`Save`}
+              </Button>
+            )}
+          </>
         )}
       </div>
     </div>

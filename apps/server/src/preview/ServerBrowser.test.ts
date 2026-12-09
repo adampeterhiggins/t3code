@@ -3776,6 +3776,101 @@ it.effect("cancelling a caller revokes its queued click before the tab is releas
   ).pipe(Effect.provide(layer)),
 );
 
+it.effect("tells a desktop tab's viewers when the desktop closes a dialog", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const { viewer, context, cdp } = yield* openDesktopViewer;
+      context.page.emit("dialog", {
+        type: () => "beforeunload",
+        message: () => "",
+        defaultValue: () => "",
+        accept: async () => undefined,
+        dismiss: async () => undefined,
+      });
+      expect(yield* Queue.clear(viewer.output)).toContainEqual(
+        expect.objectContaining({
+          _tag: "control",
+          dialog: expect.objectContaining({ type: "beforeunload" }),
+        }),
+      );
+      // The person at the desktop answered it there, so no viewer did.
+      yield* Effect.promise(() => cdp.emitAsync("Page.javascriptDialogClosed"));
+      expect(yield* Queue.clear(viewer.output)).toContainEqual(
+        expect.objectContaining({ _tag: "control", dialog: null }),
+      );
+    }),
+  ).pipe(Effect.provide(layer)),
+);
+
+it.effect("a stalled desktop viewer still gets its size, control and reconnect", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const { tabId, viewer, context, resize } = yield* openDesktopViewer;
+      const output =
+        viewer.output as unknown as Queue.Queue<ServerBrowser.ServerBrowserViewerOutput>;
+      // Ready once the sizes measured on attach and on a first resize both arrived.
+      yield* resize(1920, 1080);
+      expect(viewportSizes(yield* Queue.takeAll(viewer.output))).toEqual([
+        "1920x1080",
+        "1920x1080",
+      ]);
+      yield* Effect.promise(() => desktopDetachReady.promise);
+      yield* viewer.input({ type: "takeControl" });
+      context.page.emit("filechooser", {
+        isMultiple: () => false,
+        element: () => fileChooserElement(".csv"),
+        setFiles: vi.fn(async () => {}),
+      });
+      let chooser = yield* Queue.take(viewer.output);
+      while (chooser._tag !== "fileChooser") chooser = yield* Queue.take(viewer.output);
+      yield* Queue.clear(viewer.output);
+      // A resize compacts a full backlog but keeps control, the open picker and
+      // one-time notifications in order.
+      yield* viewer.input({ type: "takeControl" });
+      const notifications: Array<ServerBrowser.ServerBrowserViewerOutput> = [
+        { _tag: "fileChooserClosed", id: "chooser-0" },
+        { _tag: "popup", tabId: "popup-1" },
+        { _tag: "download", id: "download-1", fileName: "report.csv", sizeBytes: 3 },
+        { _tag: "clipboard", text: "copied" },
+      ];
+      for (const item of notifications) Queue.offerUnsafe(output, item);
+      let acked = stallViewer(viewer);
+      yield* resize(1000, 600);
+      expect(yield* Queue.takeAll(viewer.output)).toEqual([
+        chooser,
+        ...notifications,
+        expect.objectContaining({ _tag: "control", controller: "you" }),
+        { _tag: "viewport", width: 1000, height: 600 },
+      ]);
+      yield* acked;
+      // A control change keeps only the newest size.
+      yield* resize(900, 500);
+      yield* resize(1200, 700);
+      acked = stallViewer(viewer);
+      yield* viewer.input({ type: "releaseControl" });
+      expect(yield* Queue.takeAll(viewer.output)).toEqual([
+        expect.objectContaining({ _tag: "control", controller: "unclaimed" }),
+        { _tag: "viewport", width: 1200, height: 700 },
+      ]);
+      yield* acked;
+      // Notifications that no longer fit go oldest first, never the size.
+      let copies = 0;
+      while (Queue.offerUnsafe(output, { _tag: "clipboard", text: `copy ${copies}` })) copies++;
+      yield* resize(1000, 600);
+      const compacted = yield* Queue.takeAll(viewer.output);
+      expect(compacted.at(0)).toEqual({ _tag: "clipboard", text: "copy 1" });
+      expect(compacted.at(-1)).toEqual({ _tag: "viewport", width: 1000, height: 600 });
+      // The desktop takes the page back; a resize after it cannot bury the reconnect.
+      acked = stallViewer(viewer);
+      desktopDetaches.emit("detach", { threadId: scope.thread.threadId, tabId });
+      yield* Effect.promise(() => desktopReleased.promise);
+      yield* resize(1000, 600);
+      expect(yield* Queue.takeAll(viewer.output)).toEqual([{ _tag: "reconnect" }]);
+      yield* acked;
+    }),
+  ).pipe(Effect.provide(layer)),
+);
+
 it.effect("the tab the desktop shows is visible and picked for agents without a tab", () =>
   Effect.scoped(
     Effect.gen(function* () {

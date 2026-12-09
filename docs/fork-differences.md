@@ -271,10 +271,8 @@ Code: `deriveActiveRunSubagentWaitKey` in
 
 ## Agents panel drilldowns
 
-Upstream makes every subagent a child thread, lists a thread's subagents under **Lineage** in the
-thread details panel, one row each, newest first, and removed the right-panel Agents surface
-(its store migration dropped persisted `agents` tabs). The fork keeps Lineage and brings the
-**Agents** panel back beside it, both over the child threads:
+The fork adds an **Agents** fleet panel and per-agent detail tabs alongside upstream's
+proactive **Subagents** overview and the **Lineage** section in thread details.
 
 - **Agents panel.** A right-panel surface with the thread's whole fleet: one line per agent with a
   status dot, the provider's icon (`AgentFleetEntry.providerInstanceId`), token total, elapsed time,
@@ -303,8 +301,7 @@ thread details panel, one row each, newest first, and removed the right-panel Ag
   and live follow-up runs included), the command palette (**Show agents**), the Lineage header, an
   agent tab, **Details** or the bot button on an agent row in the conversation, or **Show in Agents
   panel** in an agent's right-click menu. Clicking a row or its preview opens the agent's detail.
-  The panel links back to Lineage. Upstream's v14 right-panel migration dropped `agents`; v15
-  keeps it, so the surface is restored on restart again. Rows page in 50 at a time, and only
+  The panel links back to Lineage and restores open tabs on restart. Rows page in 50 at a time, and only
   working rows on screen and open previews read a child thread.
 - **Lineage.** With two or more subagents, Lineage gets the same search, status filter, and sorting
   by spawn order (the default, so rows never jump while they work), status, tokens, or duration,

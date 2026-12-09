@@ -76,7 +76,11 @@ export function resolvePullRequestPreviewTarget({
   };
 }
 
-export function usePullRequestPreviewTarget(environmentId: EnvironmentId | null, url: string) {
+export function usePullRequestPreviewTarget(
+  environmentId: EnvironmentId | null,
+  url: string,
+  projectId?: ProjectId | undefined,
+) {
   const projects = useProjects();
   const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
   return resolvePullRequestPreviewTarget({
@@ -84,6 +88,7 @@ export function usePullRequestPreviewTarget(environmentId: EnvironmentId | null,
     projects,
     capabilities: serverConfig?.environment.capabilities,
     url,
+    projectId,
   });
 }
 

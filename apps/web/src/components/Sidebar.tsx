@@ -84,14 +84,14 @@ import {
 import {
   asLaunchingThread,
   createInboxReturnTracker,
-  inboxThreadSortKey,
+  inboxActiveOrder,
 } from "@t3tools/client-runtime/state/thread-inbox";
 import {
   PROJECT_FOLDER_PREVIEW_COUNT,
   THREAD_LIST_SETTLED_INITIAL_COUNT,
   THREAD_LIST_SETTLED_PAGE_COUNT,
 } from "@t3tools/client-runtime/state/thread-list";
-import { activeThreadSortKey, sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
+import { activeSortKeys, sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
 import { threadGroups as groupThreadsById } from "@t3tools/client-runtime/state/thread-groups";
 import {
   filterSearchableThreads,
@@ -133,6 +133,7 @@ import {
   SettingsIcon,
 } from "lucide-react";
 import {
+  memo,
   useEffect,
   useLayoutEffect,
   useReducer,
@@ -271,6 +272,12 @@ import {
 import { isGitHubProject } from "@t3tools/client-runtime/state/github-issues";
 import { openTranscriptExportDialog } from "./TranscriptExportDialog";
 import {
+  closeThreadPopout,
+  isThreadPoppedOut,
+  openThreadPopout,
+  threadPopoutsSupported,
+} from "../threadPopoutStore";
+import {
   applySidebarThreadDrop,
   groupSidebarThreadsByProject,
   sidebarFolderExpansionKeys,
@@ -398,8 +405,41 @@ let nextFileDropNavigationId = 0;
 const SETTLED_TAIL_INITIAL_COUNT = THREAD_LIST_SETTLED_INITIAL_COUNT;
 const SETTLED_TAIL_PAGE_COUNT = THREAD_LIST_SETTLED_PAGE_COUNT;
 const EMPTY_PROVIDER_ENTRIES: ReadonlyMap<string, ProviderEntrySummary> = new Map();
-// Collapsed shelves share one empty list so a route change alone does not
-// give the sidebar list a new identity.
+// Most sidebar renders, such as each environment's reconnect, leave a row's props unchanged.
+const MemoSortableThreadRow = memo(SortableThreadRow);
+
+// A new strategy changes SortableContext's value, which re-renders every row. React Compiler can't
+// memoize one built in the sidebar body from the derived drag order, but it memoizes one built here.
+function SidebarSortableContext({
+  children,
+  items,
+  enabled,
+  settledOrder,
+  settledExpanded,
+  settledVisibleCount,
+  routeThreadKey,
+  snoozedThreadCount,
+}: Required<
+  Omit<Parameters<typeof createSidebarSortingStrategy>[0], "cardHeight" | "slimHeight">
+> & {
+  children: ReactNode;
+}) {
+  const strategy = createSidebarSortingStrategy({
+    items,
+    enabled,
+    settledOrder,
+    settledExpanded,
+    settledVisibleCount,
+    routeThreadKey,
+    snoozedThreadCount,
+  });
+  return (
+    <SortableContext items={items.map(sidebarListItemId)} strategy={strategy}>
+      {children}
+    </SortableContext>
+  );
+}
+
 const EMPTY_THREADS: readonly EnvironmentThreadShell[] = [];
 const EMPTY_DRAGGED_ORDER: readonly string[] = [];
 const SIDEBAR_PAGE_BY_MARKER = {
@@ -414,6 +454,7 @@ const REVEAL_ROW_CLASS_NAME =
   "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground aria-disabled:cursor-default";
 const WORKING_SHELF_EXPANDED_KEY = "t3code:sidebar:working-expanded";
 const inboxReturns = createInboxReturnTracker();
+
 function canOperateThreads(
   threads: ReadonlyArray<Pick<SidebarThreadSummary, "environmentId">>,
   triage = false,
@@ -442,6 +483,31 @@ function sidebarThreadKey(thread: EnvironmentThreadShell): string {
   return scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
 }
 const SIDEBAR_DRAG_DISTANCE = 6;
+
+function useSidebarDragSensors(
+  handlers: Required<
+    Pick<
+      ConstructorParameters<typeof SidebarPointerSensor>[0]["options"],
+      "onAttach" | "onFinish" | "onMove" | "onDrop"
+    >
+  >,
+) {
+  const onAttach = useStableCallback(handlers.onAttach);
+  const onFinish = useStableCallback(handlers.onFinish);
+  const onMove = useStableCallback(handlers.onMove);
+  const onDrop = useStableCallback(handlers.onDrop);
+  // dnd-kit publishes new activators to every row when the sensor options change.
+  return useSensors(
+    useSensor(SidebarPointerSensor, {
+      distance: SIDEBAR_DRAG_DISTANCE,
+      commitReleasePosition: true,
+      onAttach,
+      onFinish,
+      onMove,
+      onDrop,
+    }),
+  );
+}
 
 // dnd-kit's 20% edge zone at full speed runs the list away while the pointer rests near the bottom.
 const SIDEBAR_AUTO_SCROLL: AutoScrollOptions = { threshold: { x: 0, y: 0.05 }, acceleration: 3 };
@@ -552,6 +618,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const legacySidebarEnabled = useClientSettings((settings) => settings.legacySidebarEnabled);
   const workingShelfEnabled =
     useClientSettings((s) => s.sidebarWorkingShelfEnabled) && !boringSidebarEnabled;
+  const threadPopoutWindowsEnabled = useClientSettings((s) => s.threadPopoutWindowsEnabled);
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const {
     settleThread,
@@ -2010,16 +2077,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     dropThreadContext(point, contextDragThreads());
     return true;
   };
-  // useSensor memoizes options identity; fresh options rebuild DndContext and every sortable row.
-  const pointerSensorOptions = {
-    distance: SIDEBAR_DRAG_DISTANCE,
+  const dndSensors = useSidebarDragSensors({
     onAttach: attachDragSensor,
     onFinish: finishThreadDrag,
     onMove: moveThreadContextDrag,
     onDrop: dropThreadContextDrag,
-    commitReleasePosition: true,
-  };
-  const dndSensors = useSensors(useSensor(SidebarPointerSensor, pointerSensorOptions));
+  });
   const sectionByThreadKey = (() => {
     const map = new Map<string, SidebarSection>();
     const add = (list: readonly EnvironmentThreadShell[], section: SidebarSection) => {
@@ -2435,7 +2498,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     );
   };
 
-  const sortableIds = sidebarListItems.map(sidebarListItemId);
   const draggedSettledOrder = (() => {
     const thread = dragState === null ? undefined : threadByKey.get(dragState.activeKey);
     if (dragState === null || thread === undefined) return EMPTY_DRAGGED_ORDER;
@@ -2446,15 +2508,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       applySidebarThreadDrop(thread, "settled", dragState.occurredAt),
     ]).map(key);
   })();
-  const sidebarSortingStrategy = createSidebarSortingStrategy({
-    items: sidebarListItems,
-    enabled: !isContextDrag,
-    settledOrder: draggedSettledOrder,
-    settledExpanded: false,
-    settledVisibleCount,
-    routeThreadKey: sidebarRouteThreadKey,
-    snoozedThreadCount: snoozedThreads.length,
-  });
   const { pinnedKeysById, activeKeysById } = {
     pinnedKeysById: new Map(
       threads.map((thread) => [
@@ -2466,14 +2519,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ...threads.map(
         (thread) => [sidebarThreadKey(thread), thread.activeOrderKey ?? null] as const,
       ),
-      ...activeThreads.map(
-        (thread) =>
-          [
-            sidebarThreadKey(thread),
-            workingShelfEnabled
-              ? inboxThreadSortKey(thread, inboxReturns.returnedAt(thread))
-              : activeThreadSortKey(thread),
-          ] as const,
+      ...Array.from(
+        activeSortKeys(
+          activeThreads,
+          workingShelfEnabled ? inboxActiveOrder(inboxReturns.returnedAt) : undefined,
+          threads,
+        ),
+        ([thread, key]) => [sidebarThreadKey(thread), key] as const,
       ),
     ]),
   };
@@ -3223,6 +3275,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             ),
           ) ?? null;
         const groups = joinableGroups([thread]);
+        // The menu item the user reads decides the action, also when the pop-out closes meanwhile.
+        const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
             [
@@ -3275,6 +3329,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   readCanMoveThreadWorkspace(thread.environmentId),
                 canTurnIntoProject: canTurnThreadIntoProject(threadRef),
                 canRename: !fromSearch,
+                canPopout: threadPopoutWindowsEnabled && threadPopoutsSupported,
+                isPoppedOut: wasPoppedOut,
                 canLinkGitHubIssue: isGitHubProject(
                   readProject(scopeProjectRef(thread.environmentId, thread.projectId)),
                 ),
@@ -3423,6 +3479,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             }
             return;
           }
+          case "popout":
+            if (wasPoppedOut) closeThreadPopout(threadRef);
+            else void openThreadPopout(threadRef);
+            return;
           case "settle":
             attemptSettle(threadRef);
             return;
@@ -4264,7 +4324,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               onDragOver={handleThreadDragOver}
               onDragEnd={handleThreadDragEnd}
             >
-              <SortableContext items={sortableIds} strategy={sidebarSortingStrategy}>
+              <SidebarSortableContext
+                items={sidebarListItems}
+                enabled={!isContextDrag}
+                settledOrder={draggedSettledOrder}
+                settledExpanded={false}
+                settledVisibleCount={settledVisibleCount}
+                routeThreadKey={sidebarRouteThreadKey}
+                snoozedThreadCount={snoozedThreads.length}
+              >
                 <ul
                   ref={attachTreeRef}
                   // Presentation flattens VoiceOver's list interaction boundary while preserving descendant
@@ -4311,7 +4379,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       const displayThread = displayTabsByRowKey.get(threadKey) ?? thread;
                       const displayThreadKey = sidebarThreadKey(displayThread);
                       return (
-                        <SortableThreadRow
+                        <MemoSortableThreadRow
                           key={threadKey}
                           sortableId={threadKey}
                           contextDrag={isContextDrag}
@@ -4878,7 +4946,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     </li>
                   ) : null}
                 </ul>
-              </SortableContext>
+              </SidebarSortableContext>
             </DndContext>
           ) : null}
           {!isSearchingThreads && !showsThreads && sidebarListItems.length === 0 ? (

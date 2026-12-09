@@ -317,6 +317,7 @@ const make = Effect.gen(function* () {
                     readonly refName: string;
                     readonly taskFolder: string | null;
                     readonly startedFromOrigin: boolean;
+                    readonly leftOutDetail?: string | undefined;
                   },
                   GitCommandError | TaskFolderError
                 > =>
@@ -353,6 +354,13 @@ const make = Effect.gen(function* () {
                             path: created.taskFolder.projectPath,
                             refName: created.branch,
                             taskFolder: created.taskFolder.root,
+                            ...(created.skippedRepositories.length > 0
+                              ? {
+                                  leftOutDetail: TaskFolders.leftOutRepositoriesDetail(
+                                    created.skippedRepositories,
+                                  ),
+                                }
+                              : {}),
                             // A layout command is handed the branch name, not the fetched commit.
                             startedFromOrigin:
                               !created.laidOutByProject &&
@@ -367,6 +375,7 @@ const make = Effect.gen(function* () {
               refName: input.branch,
               taskFolder: null,
               startedFromOrigin: false,
+              leftOutDetail: undefined,
             };
         const worktreePath = worktree.path;
 
@@ -527,7 +536,8 @@ const make = Effect.gen(function* () {
               : ` The previous worktree '${previousWorktreePath}' stays on disk.`) +
             (setupPermission === "agent-below-full-access"
               ? " Project setup scripts do not run for a handoff from a thread below Full access."
-              : ""),
+              : "") +
+            (worktree.leftOutDetail === undefined ? "" : ` ${worktree.leftOutDetail}`),
         };
         return result;
       }),
@@ -568,11 +578,25 @@ const make = Effect.gen(function* () {
       const project = yield* loadProject(scope, projection.thread.projectId);
 
       const defaultStartFromOrigin = yield* readDefaultStartFromOrigin(project.id);
+      const { worktreePath, branch: recordedBranch } = projection.thread;
+      // The record follows HEAD only while a client watches it or at turn end; ask Git instead.
+      const checkedOutBranch =
+        worktreePath === null
+          ? null
+          : yield* gitWorkflow.currentBranch(worktreePath).pipe(Effect.orElseSucceed(() => null));
+      if (
+        worktreePath !== null &&
+        checkedOutBranch !== null &&
+        checkedOutBranch !== recordedBranch
+      ) {
+        // Publishing the branch lets WorktreeBranchSync update every thread on this worktree.
+        yield* vcsStatusBroadcaster.refreshAfterCheckout(worktreePath);
+      }
 
       const result: WorktreeMcpStatusResult = {
-        attached: projection.thread.worktreePath !== null,
-        worktreePath: projection.thread.worktreePath,
-        branch: projection.thread.branch,
+        attached: worktreePath !== null,
+        worktreePath,
+        branch: checkedOutBranch ?? recordedBranch,
         projectWorkspaceRoot: project.workspaceRoot,
         defaultStartFromOrigin,
       };
