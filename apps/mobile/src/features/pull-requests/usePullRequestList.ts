@@ -217,13 +217,17 @@ const sessionsFamily = Atom.family((scopeKey: string) =>
 const settledError = (result: AsyncResult.AsyncResult<string | null, never>) =>
   AsyncResult.isSuccess(result) && !result.waiting ? result.value : null;
 
-export function usePullRequestList(targets: readonly ListTarget[]) {
+export function usePullRequestList(
+  targets: readonly ListTarget[],
+  connectedTargets: readonly ListTarget[],
+) {
   const messages = useMessages();
   const registry = use(RegistryContext);
   const scopeKey = JSON.stringify(targets);
   const sources = useAtomValue(sourcesFamily(scopeKey));
-  const pageAtom = pageLoadFamily(scopeKey);
-  const refreshAtom = refreshLoadFamily(scopeKey);
+  const connectedScopeKey = JSON.stringify(connectedTargets);
+  const pageAtom = pageLoadFamily(connectedScopeKey);
+  const refreshAtom = refreshLoadFamily(connectedScopeKey);
   const page = useAtomValue(pageAtom);
   const refresh = useAtomValue(refreshAtom);
   const loadError = settledError(page);
@@ -232,8 +236,8 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
   // error stops loading on scroll. Once it is back, ask for the page again; a refresh's error is
   // stale by then because the list queries re-run on reconnect.
   // A listener alone does not compute the atom, so nothing would follow the connections.
-  useAtomMount(sessionsFamily(scopeKey));
-  useAtomSubscribe(sessionsFamily(scopeKey), () => {
+  useAtomMount(sessionsFamily(connectedScopeKey));
+  useAtomSubscribe(sessionsFamily(connectedScopeKey), () => {
     const pageResult = registry.get(pageAtom);
     const refreshResult = registry.get(refreshAtom);
     if (settledError(refreshResult) !== null) registry.set(refreshAtom, Atom.Reset);
@@ -248,13 +252,13 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
     const refreshResult = registry.get(refreshAtom);
     if (pageResult.waiting || refreshResult.waiting) return;
     if (!retry && settledError(pageResult)) return;
-    if (!continuations(registry, targets).length) return;
+    if (!continuations(registry, connectedTargets).length) return;
     registry.set(refreshAtom, Atom.Reset);
     registry.set(pageAtom, retry);
   };
 
   const onRefresh = () => {
-    if (!targets.length || registry.get(refreshAtom).waiting) return;
+    if (!connectedTargets.length || registry.get(refreshAtom).waiting) return;
     registry.set(pageAtom, Atom.Reset);
     registry.set(refreshAtom, undefined);
   };
@@ -309,7 +313,7 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
     data.entries.map((row) => [scopedPullRequestListKey(row), row]),
   );
   const statsKey = JSON.stringify(
-    targets.flatMap(({ environmentId }) => {
+    connectedTargets.flatMap(({ environmentId }) => {
       const refs = visibleRows
         .filter((row) => {
           const base = withoutCachedOverlay.get(scopedPullRequestListKey(row)) ?? row;
@@ -363,10 +367,14 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
     if (patched) registry.set(pagesAtom, patched);
     registry.refresh(composerPullRequests.list(target));
   };
+  const connectedIds = useMemo(
+    () => new Set(connectedTargets.map(({ environmentId }) => environmentId)),
+    [connectedTargets],
+  );
   const errors = useMemo(
     () =>
       sources.flatMap(({ target, result }) => {
-        if (result._tag !== "Failure") return [];
+        if (!connectedIds.has(target.environmentId) || result._tag !== "Failure") return [];
         const cause = Cause.squash(result.cause);
         return [
           {
@@ -379,7 +387,7 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
           },
         ];
       }),
-    [sources, messages],
+    [sources, connectedIds, messages],
   );
   const answeredHeads = useMemo(
     () =>
@@ -398,15 +406,23 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
     [sources],
   );
   const listing = useMemo(
-    () => ({ ...data, entries, errors: [...data.errors, ...errors] }),
-    [data, entries, errors],
+    () => ({
+      ...data,
+      entries,
+      errors: [...data.errors.filter((error) => connectedIds.has(error.environmentId)), ...errors],
+    }),
+    [data, entries, errors, connectedIds],
   );
   return {
     data: listing,
     entries,
     answeredHeads,
     error: errors.map((error) => error.message).join("\n") || null,
-    isPending: sources.some(({ result }) => result.waiting) && !data.entries.length,
+    isPending:
+      !data.entries.length &&
+      sources.some(
+        ({ target, result }) => connectedIds.has(target.environmentId) && result.waiting,
+      ),
     continued: data.continued,
     loadMore,
     onRefresh,
@@ -416,7 +432,10 @@ export function usePullRequestList(targets: readonly ListTarget[]) {
     loadingMore: page.waiting,
     loadMoreError: loadError,
     hasMore: sources.some(
-      ({ pages, target }) => pages && nextPullRequestListInput(pages, target.input),
+      ({ pages, target }) =>
+        connectedIds.has(target.environmentId) &&
+        pages &&
+        nextPullRequestListInput(pages, target.input),
     ),
   };
 }

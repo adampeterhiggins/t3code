@@ -88,9 +88,10 @@ function setup(ids: readonly string[], onList: ListOverride | null = null) {
     environmentId: EnvironmentId.make(id),
     input: { state: "open" as const },
   }));
+  const connectedTargets = targets.filter((target) => target.environmentId !== "offline");
   let latest: ReturnType<typeof usePullRequestList>;
   function Probe() {
-    const result = usePullRequestList(targets);
+    const result = usePullRequestList(targets, connectedTargets);
     useLayoutEffect(() => {
       latest = result;
     });
@@ -116,12 +117,10 @@ function setup(ids: readonly string[], onList: ListOverride | null = null) {
   };
 }
 
-it("keeps a refresh failure in the source errors and allows healthy pagination", async () => {
+it("skips offline notices and paginates connected environments", async () => {
   using probe = setup(["healthy", "offline"]);
   await act(async () => probe.latest.onRefresh());
-  expect(probe.latest.data.errors.map((error) => error.message)).toEqual([
-    "Environment is not connected.",
-  ]);
+  expect(probe.latest.data.errors).toEqual([]);
   expect(probe.latest.refreshing).toBe(false);
   expect(probe.latest.loadMoreError).toBeNull();
 

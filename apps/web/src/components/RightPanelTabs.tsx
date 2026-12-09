@@ -538,7 +538,7 @@ function RightPanelEmptyState(props: {
             label: msg("Subagents"),
             description: msg("Watch and open subagents running for this thread."),
             icon: Bot,
-            shortcut: "A",
+            shortcut: "U",
             available: props.subagentsAvailable,
             disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.subagents),
             onClick: props.onAddSubagents,
@@ -1563,7 +1563,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
           {
             label: msg("Subagents"),
             icon: Bot,
-            shortcut: "A",
+            shortcut: "U",
             available: props.subagentsAvailable === true,
             disabledReason: messages(SURFACE_DISABLED_REASONS.subagents),
             onClick: props.onAddSubagents,

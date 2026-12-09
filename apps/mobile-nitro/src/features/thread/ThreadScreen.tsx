@@ -51,6 +51,7 @@ import {
   type ScopedThreadRef,
   type ThreadGuestMessage,
 } from "@t3tools/contracts";
+import { renderCodexInlineDirectivesAsMarkdown } from "@t3tools/shared/codexMarkdownDirectives";
 import { formatModelSlugName } from "@t3tools/shared/model";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
@@ -1305,26 +1306,39 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
           cancelled = true;
         };
       }
-      rows.replaceData(listed);
-    }
-    // Pre-parse and warm-layout nearby assistant messages (newest first) off the scroll critical path.
-    if (embedWidth > 0) {
+      // Prime nearby markdown before the native list binds its rows.
       let prewarmed = 0;
-      for (let index = presented.length - 1; index >= 0 && prewarmed < 30; index -= 1) {
-        const entry = presented[index]!;
-        if (
-          entry.type === "message" &&
-          entry.message.role === "assistant" &&
-          !entry.message.streaming &&
-          entry.message.text.trim().length > 0
-        ) {
-          prewarmMarkdown(entry.message.text, theme, m, { splitImages: true, width: embedWidth });
-          prewarmed += 1;
-        } else if (entry.type === "sent-message" && entry.text.trim().length > 0) {
-          prewarmMarkdown(entry.text, theme, m, { splitImages: true, width: embedWidth });
-          prewarmed += 1;
+      if (embedWidth > 0) {
+        for (let index = presented.length - 1; index >= 0 && prewarmed < 8; index -= 1) {
+          const entry = presented[index]!;
+          if (
+            entry.type === "message" &&
+            entry.message.role === "assistant" &&
+            !entry.message.streaming &&
+            entry.message.text.trim().length > 0
+          ) {
+            prewarmMarkdown(renderCodexInlineDirectivesAsMarkdown(entry.message.text), theme, m, {
+              splitImages: true,
+              width: embedWidth,
+            });
+            prewarmed += 1;
+          } else if (entry.type === "sent-message" && entry.text.trim().length > 0) {
+            prewarmMarkdown(renderCodexInlineDirectivesAsMarkdown(entry.text), theme, m, {
+              splitImages: true,
+              width: embedWidth,
+            });
+            prewarmed += 1;
+          }
         }
       }
+      if (rows.itemCount === 0 && prewarmed > 0 && !activeWorkStartedAt) {
+        // Native prewarm parses in the background and lays out on the UI thread's next idle turn.
+        let frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => rows.replaceData(listed));
+        });
+        return () => cancelAnimationFrame(frame);
+      }
+      rows.replaceData(listed);
     }
   }, [
     activeWorkStartedAt,
