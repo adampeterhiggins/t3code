@@ -29,6 +29,7 @@ export {
   pullRequestFilterChoices,
   pullRequestLabelColor,
   pullRequestLabelColors,
+  pullRequestListCoveredRepositories,
   pullRequestListFilterFacets as pullRequestListFacets,
   type PullRequestListFacets,
   pullRequestListKey,

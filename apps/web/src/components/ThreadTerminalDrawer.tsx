@@ -834,6 +834,7 @@ function TerminalSessionViewport({
           beforeKey: (event) => handleBeforeKey(event),
           onLinkActivate: (text, event) => handleLinkActivate(text, event),
           canActivateLink: (text) => canActivateTerminalLink(text),
+          linkFolder: cwd,
           validateLink: (text) => validateTerminalLink(text),
           onLinkHover: (text, fallback) =>
             setHoveredLink(

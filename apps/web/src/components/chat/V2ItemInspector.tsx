@@ -437,6 +437,7 @@ function FileChangePreview(props: {
 
 export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspectorProps) {
   const messages = useMessages();
+  const gt = useGT();
   // Command rows stream their output, including the final output, from the server.
   const environmentStreamsOutput = useCommandOutputStreaming(props.environmentId);
   const streamsOutput =
@@ -453,6 +454,8 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
   const item = fetched.item;
   const filePaths =
     item.type === "file_change" ? fileChangeInspectorPaths(item, props.workspaceRoot) : null;
+  const showFileChangeCounts =
+    item.type === "file_change" && (item.additions !== undefined || item.deletions !== undefined);
   const fileSearchFailure = item.type === "file_search" ? fileSearchFailureText(item) : null;
   const outputState = fetched.output;
   const preview = (() => resolveToolPreview(item, messages))();
@@ -518,12 +521,15 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
                   />
                 </span>
               ) : null}
-              {item.additions !== undefined || item.deletions !== undefined ? (
-                <span>
-                  <span className="text-diff-addition">
+              {showFileChangeCounts ? (
+                <span
+                  role="group"
+                  aria-label={gt`${{ additions: item.additions ?? 0 }} additions, ${{ deletions: item.deletions ?? 0 }} deletions`}
+                >
+                  <span aria-hidden="true" className="text-diff-addition">
                     +{formatDiffCount(item.additions ?? 0)}
                   </span>{" "}
-                  <span className="text-diff-deletion">
+                  <span aria-hidden="true" className="text-diff-deletion">
                     -{formatDiffCount(item.deletions ?? 0)}
                   </span>
                 </span>

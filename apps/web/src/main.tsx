@@ -5,7 +5,7 @@ import "@fontsource-variable/inter";
 import "./index.css";
 
 import { trackKeyboardLayout } from "./keyboardLayout";
-import { hasCloudPublicConfig } from "./cloud/publicConfig";
+import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicConfig";
 import { isElectron } from "./env";
 import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
@@ -25,7 +25,8 @@ const router = startAppServices();
 if (isQuickMessageWindow && !isDetachedChatWindow)
   document.documentElement.dataset.quickMessage = "";
 
-const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const cloudConfig = resolveCloudPublicConfig();
+const { clerkPublishableKey } = cloudConfig;
 
 const app = <AppRoot router={router} />;
 
@@ -33,7 +34,7 @@ const app = <AppRoot router={router} />;
 // The floating chat authenticates with the desktop bridge bearer. Loading Clerk
 // here would offer T3 Connect sign-in in a window that only talks to this computer.
 const managedAuthShellModule =
-  !isDetachedChatWindow && clerkPublishableKey && hasCloudPublicConfig()
+  !isDetachedChatWindow && hasCloudPublicConfig(cloudConfig)
     ? isElectron
       ? import("./components/clerk/ElectronManagedAuthShell")
       : import("./components/clerk/BrowserManagedAuthShell")
