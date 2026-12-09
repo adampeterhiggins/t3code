@@ -412,6 +412,8 @@ it.live("a load that cannot find a helper counts it among the files it imports",
   Effect.gen(function* () {
     const { at, fileSystem } = yield* setup();
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const path = yield* Path.Path;
+    const relativeHelperPath = path.join("helpers", "value.ts");
     yield* fileSystem.writeFileString(
       at("demo.ts"),
       'import { value } from "./helpers/value.ts";\nT3.workflow("demo", { version: 1, payload: Schema.Struct({}), returns: Schema.String }, () => Effect.succeed(value));\n',
@@ -423,7 +425,8 @@ it.live("a load that cannot find a helper counts it among the files it imports",
       import * as Effect from "effect/Effect";
       import { loadDefinitions } from ${JSON.stringify(new URL("./WorkflowRuntime.ts", import.meta.url).href)};
       const file = process.argv.at(-1);
-      const helpers = NodePath.join(NodePath.dirname(file), "helpers");
+      const directory = NodeFS.realpathSync(NodePath.dirname(file));
+      const helpers = NodePath.join(directory, "helpers");
       const program = Effect.gen(function* () {
         const missing = new Set();
         const failed = yield* loadDefinitions(file, 1, missing).pipe(Effect.flip);
@@ -433,8 +436,8 @@ it.live("a load that cannot find a helper counts it among the files it imports",
         const loaded = yield* loadDefinitions(file, 2, found);
         return [
           failed._tag,
-          [...missing].map((path) => NodePath.relative(NodePath.dirname(file), path)),
-          [...found].map((path) => NodePath.relative(NodePath.dirname(file), path)),
+          [...missing].map((path) => NodePath.relative(directory, path)),
+          [...found].map((path) => NodePath.relative(directory, path)),
           loaded.length,
         ];
       });
@@ -456,8 +459,8 @@ it.live("a load that cannot find a helper counts it among the files it imports",
       stdout.trim(),
       JSON.stringify([
         "WorkflowDefinitionsLoadError",
-        ["helpers/value.ts"],
-        ["helpers/value.ts"],
+        [relativeHelperPath],
+        [relativeHelperPath],
         1,
       ]),
       stderr,
