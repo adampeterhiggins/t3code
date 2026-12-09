@@ -67,7 +67,7 @@ describe("resolveThreadPrSource compatibility", () => {
 });
 
 describe("git menu linked pull requests", () => {
-  it("caps inline items at three, counts open PRs, and suppresses a duplicate open_pr quick action", () => {
+  it("shows up to three inline PRs with open ones first and suppresses a duplicate open_pr action", () => {
     const links = [
       linkedPr(10),
       linkedPr(11, {
@@ -110,7 +110,7 @@ describe("git menu linked pull requests", () => {
       "https://github.com/t3tools/t3code/pull/10/",
       "open_pr",
     );
-    expect(plan.inline.map((line) => line.link.number)).toEqual([10, 11, 12]);
+    expect(plan.inline.map((line) => line.link.number)).toEqual([11, 10, 13]);
     expect(plan.openCount).toBe(2);
     expect(plan.totalCount).toBe(4);
     expect(plan.hasOverflow).toBe(true);
