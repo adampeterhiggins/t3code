@@ -33,12 +33,12 @@ import {
   type ThreadRelationshipEdge,
   type ThreadRelationshipWalkRow,
 } from "@t3tools/client-runtime/state/thread-relationships";
+import { partitionProjectionSubagents } from "@t3tools/client-runtime/state/thread-subagents";
 import {
   canDetachThreadProviderSession,
   resolveLatestMergeBackRun,
 } from "@t3tools/client-runtime/state/thread-workflows";
 import {
-  isOrchestrationV2WorkActive,
   isProviderNativeSubagentThread,
   NodeId,
   type EnvironmentId,
@@ -48,6 +48,7 @@ import {
   type OrchestrationV2ThreadShell,
   type ScopedThreadRef,
   type ServerProvider,
+  isOrchestrationV2WorkActive,
   type ThreadId,
 } from "@t3tools/contracts";
 import { deriveSubagentElapsedMs } from "@t3tools/shared/orchestrationTiming";
@@ -80,7 +81,6 @@ import type { MessageResolver } from "~/i18n/messages";
 
 import { useAgentListViewStore } from "../../agentListViewStore";
 import { useArchivedThreadSnapshots } from "../../lib/archivedThreadsState";
-import { useRightPanelStore } from "../../rightPanelStore";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import { useLinkedThreadOpener } from "../../state/linkedThreadView";
@@ -111,8 +111,10 @@ import { useAgentContextMenu } from "./agentContextMenu";
 import { useAgentHandles } from "./agentReferences";
 import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
 import { ThreadLineageWorkflowRow } from "./ThreadLineageWorkflowRow";
+import { reconcileProjectedSubagent } from "./threadSubagentsPanel.logic";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import { openSideThread, resolveThreadOpenRoute } from "../../lib/sideChatPane";
+import { useRightPanelStore } from "../../rightPanelStore";
 
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
@@ -796,6 +798,7 @@ export function ThreadRelationshipsPanel(props: {
 
   // A linked environment's agent may have delegated this thread from there.
   const delegatedFrom = currentThread?.delegatedFrom;
+  const hasProjectionSubagents = partitionProjectionSubagents(projection).eligible.length > 0;
 
   const lineageVisible =
     props.showLineage !== false &&
@@ -805,6 +808,7 @@ export function ThreadRelationshipsPanel(props: {
       runningCount > 0 ||
       remoteActive.length > 0 ||
       remotePrevious.length > 0 ||
+      hasProjectionSubagents ||
       delegatedFrom !== undefined ||
       // Disconnect lives in this heading, so a thread with only side chats still shows it.
       (canDetach && sideChats.length > 0));
@@ -956,7 +960,9 @@ export function ThreadRelationshipsPanel(props: {
     const projectedAgent = isSubagent && !isParent ? subagentsByThreadId.get(threadId) : undefined;
     const workflowGroup =
       projectedAgent === undefined ? undefined : workflowGroupsById.get(projectedAgent.id);
-    const agent = workflowGroup ? projectedAgent : currentSubagent(projectedAgent, childThread);
+    const agent = workflowGroup
+      ? projectedAgent
+      : (reconcileProjectedSubagent(projectedAgent, childThread) ?? undefined);
     const failed = rowStatus === "failed" || rowStatus === "error";
     const canStop =
       agent &&
@@ -1213,6 +1219,13 @@ export function ThreadRelationshipsPanel(props: {
     );
   };
 
+  const hasSubagents =
+    active.length > 0 ||
+    previous.length > 0 ||
+    remoteActive.length > 0 ||
+    remotePrevious.length > 0 ||
+    hasProjectionSubagents;
+
   return (
     <TooltipProvider>
       {lineageVisible ? (
@@ -1225,6 +1238,7 @@ export function ThreadRelationshipsPanel(props: {
           }
           // A lone "Previous agents" row names itself; the heading returns for status or actions.
           showHeading={
+            hasSubagents ||
             runningCount > 0 ||
             canDetach ||
             related.length > 0 ||
@@ -1235,7 +1249,7 @@ export function ThreadRelationshipsPanel(props: {
           data-thread-relationships-panel
           actions={
             agentRowCount > 0 || runningCount > 0 || canDetach ? (
-              <>
+              <div className="flex items-center gap-0.5">
                 {agentRowCount > 0 || runningCount > 0 ? (
                   // Fork: the same agents, with hover previews and nested agents, in the right panel.
                   <Tooltip>
@@ -1280,7 +1294,7 @@ export function ThreadRelationshipsPanel(props: {
                     </MenuPopup>
                   </Menu>
                 ) : null}
-              </>
+              </div>
             ) : null
           }
         >

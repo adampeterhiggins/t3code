@@ -148,6 +148,30 @@ describe("right panel new-tab shortcut", () => {
     },
   );
 
+  it.each([false, true])(
+    "opens Agents and Subagents with distinct keys (menu open: %s)",
+    async (menuOpen) => {
+      const onAddAgents = vi.fn();
+      const onAddSubagents = vi.fn();
+      await using _screen = await renderPanel({
+        agentsAvailable: true,
+        subagentsAvailable: true,
+        onAddAgents,
+        onAddSubagents,
+      });
+
+      if (menuOpen) await press("t", { metaKey: true });
+      await press("u");
+      expect(onAddSubagents).toHaveBeenCalledOnce();
+      expect(onAddAgents).not.toHaveBeenCalled();
+
+      if (menuOpen) await press("t", { metaKey: true });
+      await press("a");
+      expect(onAddAgents).toHaveBeenCalledOnce();
+      expect(onAddSubagents).toHaveBeenCalledOnce();
+    },
+  );
+
   it("opens Files while a closed popup remains mounted", async () => {
     await using screen = await renderPanel();
     const popup = document.createElement("div");

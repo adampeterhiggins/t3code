@@ -1715,6 +1715,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
               threadPullRequests: threadPullRequestsEnabled,
             },
             url: pullRequestCandidateUrl,
+            projectId: threadRef ? readThreadShell(threadRef)?.projectId : undefined,
           })
         : null;
       const issueTarget =

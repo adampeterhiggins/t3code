@@ -17,6 +17,7 @@ import { preloadGhosttyTerminal } from "~/terminal/ghostty/surface";
 import { ModelPreview, type ModelPreviewProps } from "./chat/ModelContextChip";
 import { TerminalPreview, type TerminalPreviewProps } from "./chat/TerminalContextPreview";
 import type { ContextChipKind } from "./ContextChip";
+import { readThreadShell } from "~/state/entities";
 import { ContextChipButton, HoverPopover, PullRequestSummaryHover } from "./contextChipParts";
 import {
   CheckoutDetails,
@@ -154,6 +155,7 @@ function ReviewCommentHover(props: ContextPreviewHoverProps<ReviewCommentPreview
         metadata={comment.pullRequest}
         environmentId={environmentId}
         threadRef={threadRef}
+        projectId={threadRef ? readThreadShell(threadRef)?.projectId : undefined}
       />
     );
   }

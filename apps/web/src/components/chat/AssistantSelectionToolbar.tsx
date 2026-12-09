@@ -23,6 +23,8 @@ import {
   resolveSelectionToolbarMaxWidth,
   resolveSelectionToolbarPosition,
 } from "~/lib/selectionActions";
+import { useOwnerWindow } from "~/lib/ownerWindow";
+import { usePortalContainer } from "../ui/portal-container";
 import { serializeSelectedMarkdownQuote } from "~/markdown-clipboard";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
 import type { TimelineEntry } from "../../session-logic";
@@ -56,12 +58,16 @@ function isRangeVisible(range: Range, viewport: HTMLElement): boolean {
   const viewportRect = viewport.getBoundingClientRect();
   if (!isSelectionRectVisible(range.getBoundingClientRect(), [viewportRect])) return false;
   // A selection can cross blocks with different clipping ancestors.
+  const document = viewport.ownerDocument;
+  const view = document.defaultView;
+  if (!view) return false;
   const common = range.commonAncestorContainer;
   const walker = document.createTreeWalker(common, NodeFilter.SHOW_TEXT);
   let node = common.nodeType === Node.TEXT_NODE ? common : walker.nextNode();
   for (; node; node = walker.nextNode()) {
     if (!range.intersectsNode(node)) continue;
-    if (node.parentElement && getComputedStyle(node.parentElement).userSelect === "none") continue;
+    if (node.parentElement && view.getComputedStyle(node.parentElement).userSelect === "none")
+      continue;
     const fragment = document.createRange();
     fragment.selectNodeContents(node);
     if (node === range.startContainer) fragment.setStart(node, range.startOffset);
@@ -75,7 +81,7 @@ function isRangeVisible(range: Range, viewport: HTMLElement): boolean {
       element && element !== viewport;
       element = element.parentElement
     ) {
-      const style = getComputedStyle(element);
+      const style = view.getComputedStyle(element);
       const clipX = style.overflowX !== "visible";
       const clipY = style.overflowY !== "visible";
       if (!clipX && !clipY) continue;
@@ -186,10 +192,14 @@ export function AssistantSelectionToolbar({
   const anchorFromTextSelection = useEffectEvent(
     (clickedId: string): RowSelection["anchor"] | null => {
       if (!viewport) return null;
-      const edges = captureTranscriptSelectionEdges(viewport, window.getSelection(), {
-        part: "extended",
-        allowSingleItem: true,
-      });
+      const edges = captureTranscriptSelectionEdges(
+        viewport,
+        viewport.ownerDocument.defaultView?.getSelection() ?? null,
+        {
+          part: "extended",
+          allowSingleItem: true,
+        },
+      );
       if (!edges) return null;
       if (itemIndex(clickedId) >= itemIndex(edges.first.itemId)) {
         const { itemId, quote } = edges.first;
@@ -257,7 +267,7 @@ export function AssistantSelectionToolbar({
       event.preventDefault();
       event.stopPropagation();
       const anchor = rowSelectionActiveRef.current ? null : anchorFromTextSelection(itemId);
-      window.getSelection()?.removeAllRanges();
+      viewport?.ownerDocument.defaultView?.getSelection()?.removeAllRanges();
       setSelection(null);
       setRowSelection((current) =>
         current
@@ -276,12 +286,14 @@ export function AssistantSelectionToolbar({
   }, [viewport]);
   const backgroundThread = use(BackgroundThreadContext);
   const gt = useGT();
+  const view = useOwnerWindow();
+  const portalContainer = usePortalContainer();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the toolbar DOM node and places it beside the selection before paint; its size follows the actions shown
   useLayoutEffect(() => {
     const toolbar = toolbarRef.current;
     if (!toolbar || !selection) return;
-    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    const viewport = { width: view.innerWidth, height: view.innerHeight };
     // Set before measuring: a narrow timeline wraps the actions, which changes the height, and
     // an earlier position near the right edge would wrap them sooner.
     toolbar.style.left = "0px";
@@ -300,7 +312,7 @@ export function AssistantSelectionToolbar({
     if (!viewport) return;
     const clear = () => setSelection(null);
     const update = () => {
-      const nativeSelection = window.getSelection();
+      const nativeSelection = view.getSelection();
       const show = (
         citation: AssistantCitation,
         range: Range,
@@ -388,15 +400,15 @@ export function AssistantSelectionToolbar({
       action.focus({ preventScroll: true });
     };
     // Tab belongs to the foreground chat; a background timeline only follows its selection.
-    if (!backgroundThread) document.addEventListener("keydown", focusActions, true);
-    document.addEventListener("selectionchange", actions.selectionChanged);
+    if (!backgroundThread) view.document.addEventListener("keydown", focusActions, true);
+    view.document.addEventListener("selectionchange", actions.selectionChanged);
     return () => {
-      document.removeEventListener("keydown", focusActions, true);
-      document.removeEventListener("selectionchange", actions.selectionChanged);
+      view.document.removeEventListener("keydown", focusActions, true);
+      view.document.removeEventListener("selectionchange", actions.selectionChanged);
       actions.dispose();
       actionsRef.current = null;
     };
-  }, [backgroundThread, threadRef, viewport]);
+  }, [backgroundThread, threadRef, view, viewport]);
 
   const pill =
     rowSelection && rowCitation && onCite ? (
@@ -438,13 +450,13 @@ export function AssistantSelectionToolbar({
       ? withSelectedMarkdown(selection.citation, selection.range)
       : selection.citation;
     if (!onCite?.(citation, selection.sourceAnchor)) return false;
-    window.getSelection()?.removeAllRanges();
+    view.getSelection()?.removeAllRanges();
     dismiss();
     return true;
   };
   const askInSideChat = () => {
     if (tooLong || !onAskInSideChat?.(selection.citation)) return;
-    window.getSelection()?.removeAllRanges();
+    view.getSelection()?.removeAllRanges();
     dismiss();
   };
   const { messageId } = selection.citation;
@@ -454,7 +466,7 @@ export function AssistantSelectionToolbar({
     const range = selection.sourceAnchor?.range;
     if (!range) return;
     readFromHere?.read(messageId, range.startContainer, range.startOffset);
-    window.getSelection()?.removeAllRanges();
+    view.getSelection()?.removeAllRanges();
     dismiss();
   };
   return (
@@ -513,7 +525,7 @@ export function AssistantSelectionToolbar({
                 </Button>
               ) : null}
             </div>,
-            document.body,
+            portalContainer ?? view.document.body,
           )
         : null}
     </>

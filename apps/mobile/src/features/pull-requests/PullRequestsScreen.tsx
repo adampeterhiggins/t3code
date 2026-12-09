@@ -172,14 +172,18 @@ export function PullRequestsScreen(
         })),
     [environments, environmentId, configs, controls, query],
   );
-  const result = usePullRequestList(targets);
-  const connectedTargets = targets.filter((target) =>
-    environments.some(
-      (environment) =>
-        environment.environmentId === target.environmentId &&
-        environment.connectionState === "connected",
-    ),
+  const connectedTargets = useMemo(
+    () =>
+      targets.filter((target) =>
+        environments.some(
+          (environment) =>
+            environment.environmentId === target.environmentId &&
+            environment.connectionState === "connected",
+        ),
+      ),
+    [environments, targets],
   );
+  const result = usePullRequestList(targets, connectedTargets);
   const { actions, select, busyKey } = usePullRequestListActions(
     connectedTargets.map((target) => target.environmentId),
     result.updateEntry,

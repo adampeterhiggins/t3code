@@ -82,7 +82,7 @@ export function HardwareKeyboardCommandProvider() {
     const commands = new Set<HardwareKeyboardCommand>(getRegisteredHardwareKeyboardCommands());
     commands.add("commandPalette");
     commands.add("newTask");
-    if (activeRoute.name !== "Chats" && activeRoute.name !== "Thread") {
+    if (activeRoute.name !== "ChatList" && activeRoute.name !== "Thread") {
       for (const cmd of commands) {
         if (cmd.startsWith("thread.jump.")) commands.delete(cmd);
       }
@@ -91,6 +91,7 @@ export function HardwareKeyboardCommandProvider() {
     if (canToggleActiveSidebar()) commands.add("toggleSidebar");
     if (canToggleActiveInspector()) commands.add("toggleInspector");
     if (activeThreadRef !== null) {
+      commands.add("agents");
       commands.add("files");
       commands.add("terminal");
       commands.add("review");
@@ -144,7 +145,9 @@ export function HardwareKeyboardCommandProvider() {
       }
 
       if (activeThreadRef === null) return;
-      if (command === "files" && activeRoute.name !== "ThreadFiles") {
+      if (command === "agents" && activeRoute.name !== "ThreadAgents") {
+        openTabDetail("Chats", "ThreadAgents", activeThreadRef);
+      } else if (command === "files" && activeRoute.name !== "ThreadFiles") {
         openTabDetail("Chats", "ThreadFiles", activeThreadRef);
       } else if (command === "terminal" && activeRoute.name !== "ThreadTerminal") {
         openTabDetail("Chats", "ThreadTerminal", activeThreadRef);

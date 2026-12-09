@@ -783,12 +783,6 @@ export function EnvironmentProviderSettings({
     instancesByDriver.set(driver, list);
   }
 
-  const defaultSlotIdsBySource = new Set<string>(
-    visibleProviderSettings.map((providerSettings) =>
-      String(defaultInstanceIdForDriver(providerSettings.provider)),
-    ),
-  );
-
   const rows: InstanceRow[] = [];
   const visibleDriverKinds = new Set<ProviderDriverKind>(
     visibleProviderSettings.map((providerSettings) => providerSettings.provider),
@@ -798,6 +792,9 @@ export function EnvironmentProviderSettings({
     const driver = providerSettings.provider;
     const defaultInstanceId = defaultInstanceIdForDriver(driver);
     const explicitInstance = settings.providerInstances?.[defaultInstanceId];
+    // An instance of another driver can own this id; it is listed under its own driver.
+    const slotTakenByOtherDriver =
+      explicitInstance !== undefined && explicitInstance.driver !== driver;
     const effectiveInstance: ProviderInstanceConfig = explicitInstance ?? { driver };
     const hasDefaultSlot = providerSettings.hasDefaultInstance || explicitInstance !== undefined;
     // A slot is listed when the user configured it or it is live. An untouched,
@@ -808,6 +805,7 @@ export function EnvironmentProviderSettings({
       explicitInstance !== undefined && !isRemovedDefaultProviderInstance(explicitInstance);
     if (
       hasDefaultSlot &&
+      !slotTakenByOtherDriver &&
       (isConfigured ||
         resolveProviderInstanceEnabled(effectiveInstance) ||
         defaultInstanceId === targetInstanceId)
@@ -836,7 +834,7 @@ export function EnvironmentProviderSettings({
         instanceId: id,
         explicitInstance: instance,
         driver: instance.driver,
-        isDefault: defaultSlotIdsBySource.has(String(id)),
+        isDefault: false,
       });
     }
   }
