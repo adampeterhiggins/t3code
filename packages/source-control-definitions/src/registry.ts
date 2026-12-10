@@ -50,18 +50,24 @@ export const builtInSourceControlDefinitions = makeSourceControlDefinitionRegist
   },
 );
 
+function gitHostUrlOf(repositoryUrl: string): string {
+  const gitHostUrl = builtInSourceControlDefinitions.repositoryUrlFromPage(repositoryUrl);
+  return gitHostUrl !== null && new URL(gitHostUrl).host !== new URL(repositoryUrl).host
+    ? gitHostUrl
+    : repositoryUrl;
+}
+
 /** The repository URL a change request, commit or page URL is in; else the value itself. */
 function repositoryUrlOf(value: string): string {
   const changeRequest = builtInSourceControlDefinitions.parseChangeRequestUrl(value);
-  if (changeRequest !== null) {
-    const { repositoryUrl } = changeRequest.link;
-    return builtInSourceControlDefinitions.repositoryUrlFromPage(repositoryUrl) ?? repositoryUrl;
-  }
+  if (changeRequest !== null) return gitHostUrlOf(changeRequest.link.repositoryUrl);
   const commit = builtInSourceControlDefinitions.parseCommitUrl(value);
   if (commit !== null) {
     const url = new URL(value);
     const depth = commit.link.repository.split("/").length;
-    return `${url.origin}/${url.pathname.split("/").filter(Boolean).slice(0, depth).join("/")}`;
+    return gitHostUrlOf(
+      `${url.origin}/${url.pathname.split("/").filter(Boolean).slice(0, depth).join("/")}`,
+    );
   }
   return builtInSourceControlDefinitions.repositoryUrlFromPage(value) ?? value;
 }
@@ -117,7 +123,7 @@ export const promptLinkSourceControl: PromptLinkSourceControl = {
     const parsed = builtInSourceControlDefinitions.parseChangeRequestUrl(value);
     if (parsed === null) return null;
     const { definition, link } = parsed;
-    const repository = readRepository(link.repositoryUrl);
+    const repository = readRepository(value);
     if (repository === null) return null;
     const url = definition.changeRequestUrl({
       host: link.host,

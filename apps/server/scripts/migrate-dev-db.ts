@@ -229,11 +229,16 @@ const CLEARED_TABLES: ReadonlyArray<string> = [
 const PROVIDER_SESSIONS_TABLE = "orchestration_v2_projection_provider_sessions";
 const FTS5_SHADOW_SUFFIXES = ["_data", "_idx", "_content", "_docsize", "_config"];
 
-// Settled threads stay: they are most of real history, and the UI shows them.
-const rootIsVisible = (sql: SqlClient.SqlClient) => sql`
-  root.deleted_at IS NULL
-  AND json_extract(root.payload_json, '$.deletedAt') IS NULL
-  AND json_extract(root.payload_json, '$.archivedAt') IS NULL`;
+// Settled threads stay: they are most of real history, and the UI shows them. A fork stays listed
+// when its source is archived, so a family is visible while any listed member is (matching
+// isListedThreadLineage: subagents, side chats and workflow steps are never listed).
+const memberIsVisible = (sql: SqlClient.SqlClient) => sql`
+  member.deleted_at IS NULL
+  AND json_extract(member.payload_json, '$.deletedAt') IS NULL
+  AND json_extract(member.payload_json, '$.archivedAt') IS NULL
+  AND json_extract(member.payload_json, '$.lineage.relationshipToParent') IS NOT 'subagent'
+  AND json_extract(member.payload_json, '$.lineage.sideChat') IS NOT 1
+  AND json_extract(member.payload_json, '$.lineage.workflowStep') IS NOT 1`;
 
 // The copy cannot tell live families from stopped ones (that needs the
 // migrated schema), so live families take recency slots here that the prune
@@ -326,7 +331,11 @@ const copySourceSlice = Effect.fn("copyDevDbSourceSlice")(function* (
             JOIN src.orchestration_v2_projection_threads root ON root.thread_id = f.root_id
             JOIN src.projection_projects p
               ON p.project_id = root.project_id AND p.deleted_at IS NULL
-            WHERE ${rootIsVisible(sql)}
+            WHERE f.root_id IN (
+              SELECT visible.root_id FROM families visible
+              JOIN src.orchestration_v2_projection_threads member ON member.thread_id = visible.thread_id
+              WHERE ${memberIsVisible(sql)}
+            )
             GROUP BY f.root_id, root.project_id
           ),
           recent_projects AS (
@@ -518,7 +527,10 @@ const pruneSnapshot = Effect.fn("pruneDevDbSnapshot")(function* (input: RunMigra
     SELECT f.root_id, root.project_id, MAX(f.updated_at) AS updated_at, COUNT(*) AS size
     FROM thread_families f
     JOIN orchestration_v2_projection_threads root ON root.thread_id = f.root_id
-    WHERE ${rootIsVisible(sql)}
+    WHERE f.root_id IN (
+      SELECT visible.root_id FROM thread_families visible
+      JOIN orchestration_v2_projection_threads member ON member.thread_id = visible.thread_id
+      WHERE ${memberIsVisible(sql)})
     GROUP BY f.root_id, root.project_id
     HAVING SUM(f.thread_id IN (SELECT thread_id FROM live_threads)) = 0`;
 

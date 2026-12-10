@@ -31,6 +31,7 @@ import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { readLocalApi } from "~/localApi";
 import { useThreadShell } from "~/state/entities";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
+import type { VoiceInputPersistentDraft } from "~/speech/useEnvironmentSpeechInput";
 
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
@@ -187,8 +188,16 @@ function elsewhereChoices(
 export type AssistantCitationCommentEditorHandle = {
   /** False when nothing is being dictated; otherwise `settle` gets the comment once it is transcribed. */
   finish: (settle: (comment: string) => void) => boolean;
+  /** Cancels any active dictation when the popover itself is dismissed via Escape. */
+  cancelDictation: () => void;
   /** True when the comment has unsaved changes, after asking whether to discard them. */
   confirmDiscard: () => boolean;
+};
+
+export type AssistantCitationSpeechTarget = {
+  readonly ownerKey: string;
+  readonly label?: string | null | undefined;
+  readonly persistentDraft?: VoiceInputPersistentDraft | undefined;
 };
 
 export function AssistantCitationCommentEditor({
@@ -196,6 +205,7 @@ export function AssistantCitationCommentEditor({
   inputRef,
   renderInput,
   onVoiceSetupOpenChange,
+  speechTarget,
   onSubmit,
   onSubmitAndSend,
   onSubmitAndSaveDraft,
@@ -208,6 +218,7 @@ export function AssistantCitationCommentEditor({
   citation: AssistantCitation;
   inputRef: RefObject<CitationCommentInputHandle | null>;
   renderInput: (props: CitationCommentInputProps) => ReactNode;
+  speechTarget?: AssistantCitationSpeechTarget | undefined;
   onSubmit: (comment: string) => boolean;
   onSubmitAndSend?: (comment: string) => boolean;
   /** Saves the comment into the prompt, then keeps the whole message as a thread draft. */
@@ -243,6 +254,14 @@ export function AssistantCitationCommentEditor({
   const enterChoice: SubmitChoice = onSubmitAndSend || elsewhere ? choice : "save";
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
   const keepEditingRef = useRef<HTMLButtonElement>(null);
+  const mountedRef = useRef(true);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tracks mount state so a queued dictation callback does not dispatch into an editor that already closed during a thread switch
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const { environmentId, projectId } = use(ComposerContextActionsContext);
   const updateComment = (text: string) => {
     setComment(text);
@@ -251,13 +270,18 @@ export function AssistantCitationCommentEditor({
   const recording = useEnvironmentSpeechInput({
     environmentId: environmentId ?? citation.environmentId,
     projectId,
-    ownerKey: JSON.stringify([
-      "citation",
-      citation.threadId,
-      citation.messageId,
-      citation.start,
-      citation.end,
-    ]),
+    ownerKey:
+      speechTarget?.ownerKey ??
+      JSON.stringify([
+        "citation",
+        environmentId,
+        citation.threadId,
+        citation.messageId,
+        citation.start,
+        citation.end,
+      ]),
+    label: speechTarget?.label,
+    persistentDraft: speechTarget?.persistentDraft,
     readDraft: () => ({
       text: comment,
       selection: inputRef.current?.readSelection?.() ?? {
@@ -284,8 +308,12 @@ export function AssistantCitationCommentEditor({
     keepEditingRef.current?.focus();
     return true;
   };
+  const discard = () => {
+    speech.cancel();
+    onCancel();
+  };
   const cancel = () => {
-    if (!confirmDiscard()) onCancel();
+    if (!confirmDiscard()) discard();
   };
   // The textarea keeps its caret and selection while blurred, so focusing it resumes exactly there.
   const keepEditing = () => {
@@ -295,9 +323,12 @@ export function AssistantCitationCommentEditor({
   useImperativeHandle(editorRef, () => ({
     finish: (settle) => {
       if (!speech.blocksSubmission || speech.preparing) return false;
-      speech.submitAfterDictation(settle);
+      speech.submitAfterDictation((text) => {
+        if (mountedRef.current) settle(text);
+      });
       return true;
     },
+    cancelDictation: () => speech.cancel(),
     confirmDiscard,
   }));
   const commentTooLong = comment.length > ASSISTANT_CITATION_MAX_COMMENT_LENGTH;
@@ -307,11 +338,13 @@ export function AssistantCitationCommentEditor({
   };
   const submit = () =>
     speech.submitAfterDictation((text) => {
+      if (!mountedRef.current) return;
       if (elsewhere) return submitElsewhere("save", text);
       if (text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) onSubmit(text);
     });
   const submitAndSend = () =>
     speech.submitAfterDictation((text) => {
+      if (!mountedRef.current) return;
       if (elsewhere) return submitElsewhere("send", text);
       if (text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) (onSubmitAndSend ?? onSubmit)(text);
     });
@@ -410,7 +443,7 @@ export function AssistantCitationCommentEditor({
         </div>
         {confirmingDiscard ? (
           <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="destructive-outline" size="xs" onClick={onCancel}>
+            <Button variant="destructive-outline" size="xs" onClick={discard}>
               <T>Discard</T>
             </Button>
             <Button ref={keepEditingRef} size="xs" onClick={keepEditing}>

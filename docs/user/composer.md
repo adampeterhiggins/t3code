@@ -41,13 +41,17 @@ it. Very large code blocks are shown without syntax highlighting.
 
 ## Attach files
 
-Attach up to 100 files per message. Each image can be up to 10 MiB, with at most
-80 MiB of images in one message. Other files, including videos, can be up to
-50 MiB each, subject to the environment's upload support and limit. The agent
-receives them on the environment's machine. Provider and model limits still
-apply, including images already in the conversation. A video attachment gives
-the agent a file path; only [Antigravity](./providers-antigravity.md#skills-and-attachments)
-sends supported videos to Gemini models as video.
+Attach up to 100 files per message. The agent receives them on the environment's
+machine. Provider and model limits still apply, including images already in the
+conversation.
+
+- **Images**: Up to 10 MiB each and 80 MiB total per message.
+- **Other files (including videos)**: Up to 50 MiB each, subject to the
+  environment's upload support and limit. On web and desktop, an environment
+  on this computer or reached directly over Tailscale takes files up to 2 GiB
+  each. A video attachment gives the agent a file path. Only
+  [Antigravity](./providers-antigravity.md#skills-and-attachments) sends
+  supported videos directly to Gemini models.
 
 Uploads begin when you add an attachment. All uploads must finish before the
 message can send. Retry or remove a failed upload. On web and desktop, reloading

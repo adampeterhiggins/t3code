@@ -103,6 +103,8 @@ export function partitionSidebarThreads(input: {
     const supportsSettlement = capabilities?.threadSettlement === true;
     const supportsSnooze = capabilities?.threadSnooze === true;
     const threadKey = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
+    const assignedPinKey =
+      optimisticDrop?.section === "pinned" ? optimisticDrop.assignedKeys.get(threadKey) : undefined;
     let row = thread;
     let shelf: SidebarThreadShelf;
     if (optimisticDrop?.key === threadKey) {
@@ -130,6 +132,9 @@ export function partitionSidebarThreads(input: {
             snoozedAt: thread.snoozedAt,
             snoozedUntil: thread.snoozedUntil,
           };
+    } else if (assignedPinKey !== undefined && thread.pinnedAt == null && optimisticDrop) {
+      row = { ...thread, pinnedAt: optimisticDrop.occurredAt, pinOrderKey: assignedPinKey };
+      shelf = "pinned";
     } else {
       shelf = sidebarThreadShelf(thread, {
         supportsSnooze,

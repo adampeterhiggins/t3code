@@ -1162,7 +1162,7 @@ function useChatMarkdownState(
             ? async () =>
                 openInPreferredEditor(
                   markdownFileEditorTarget(fileLinkMeta, await resolveHostPath()),
-                  fileOpenTarget === "t3" ? undefined : fileOpenTarget,
+                  fileOpenTarget === "t3" ? undefined : { selectedEditor: fileOpenTarget },
                 )
             : undefined
         }
@@ -1173,7 +1173,7 @@ function useChatMarkdownState(
             ? async (editor: EditorId) =>
                 openInPreferredEditor(
                   markdownFileEditorTarget(fileLinkMeta, await resolveHostPath()),
-                  editor,
+                  { selectedEditor: editor },
                 )
             : undefined
         }

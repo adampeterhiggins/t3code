@@ -15,7 +15,11 @@ import {
 } from "../../lib/attachmentUploadQueue";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { environmentServerConfigsAtom } from "../../state/server";
-import { fileAttachmentCapabilityBlockReason } from "./composerAttachmentFiles";
+import { readPreparedConnection } from "../../state/session";
+import {
+  environmentFileAttachmentBytes,
+  fileAttachmentCapabilityBlockReason,
+} from "./composerAttachmentFiles";
 
 /**
  * Uploads composer attachments into the environment's pending store and returns them as wire
@@ -38,8 +42,10 @@ export async function uploadComposerAttachments(input: {
       files: attachments.filter((attachment) => attachment.type === "file"),
       attachmentUploadsCapabilityKnown: config !== null,
       supportsAttachmentUploads,
-      maxFileAttachmentBytes:
-        config?.environment.capabilities.fileAttachments?.maxUploadBytes ?? null,
+      maxFileAttachmentBytes: environmentFileAttachmentBytes(
+        config,
+        readPreparedConnection(environmentId),
+      ),
     });
     if (reason !== null) throw new Error(reason);
     if (config !== null && !supportsAttachmentUploads) {
