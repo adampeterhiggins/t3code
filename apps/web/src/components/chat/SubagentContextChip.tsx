@@ -15,7 +15,7 @@ import { showAgentInPanel } from "./agentContextMenu";
 
 /**
  * Fork: inline chip for a referenced subagent, in the composer and in sent messages. Shows the
- * handle it was referenced by and the agent's status now; clicking opens it in the Agents panel.
+ * handle it was referenced by and the agent's status now; clicking opens it in the Subagents panel.
  * Its hover is the subagent preview from the context presentation registry.
  */
 export function SubagentChipTrigger({
@@ -34,7 +34,7 @@ export function SubagentChipTrigger({
       : scopeThreadRef(record.environmentId, record.childThreadId),
   );
   // The record's status while the owner is loaded, else the one captured with the chip; a live
-  // follow-up run on the child thread wins, as in the Agents panel.
+  // follow-up run on the child thread wins, as in the Subagents panel.
   const recordStatus = useAtomValue(
     environmentThreadDetails.threadAtom(ownerRef),
     (thread) =>
@@ -71,6 +71,6 @@ export function subagentChipAccessibleLabel(
   resolve: MessageResolver = m,
 ): string {
   return resolve(
-    msg`Agent @${{ handle: record.handle }}, ${{ title: record.title }}. Show in Agents panel`,
+    msg`Agent @${{ handle: record.handle }}, ${{ title: record.title }}. Show in Subagents panel`,
   );
 }

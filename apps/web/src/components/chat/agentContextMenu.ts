@@ -1,8 +1,8 @@
 /**
  * Fork: the right-click menu of a subagent, wherever the parent chat lists it (thread lineage,
- * the conversation's agent rows, the Agents panel): attach it to this chat as its `@handle` chip,
+ * the conversation's agent rows, the Subagents panel): attach it to this chat as its `@handle` chip,
  * which carries its task and result, copy the handle, open it in an agent tab, continue from its
- * work in a new chat tab, or find it in the Agents panel.
+ * work in a new chat tab, or find it in the Subagents panel.
  */
 import {
   scopedThreadKey,
@@ -36,7 +36,7 @@ type AgentMenuAction =
   | "copy-handle"
   | "open-in-tab"
   | "continue-in-chat"
-  | "show-in-agents";
+  | "show-in-subagents";
 
 function menuPosition(event: MouseEvent<HTMLElement>): { x: number; y: number } {
   if (event.clientX === 0 && event.clientY === 0) {
@@ -51,34 +51,34 @@ export type AgentMenuTarget =
   | { childThreadId: ThreadId; title: string; ownerThreadId?: ThreadId }
   | { childThreadId: null; subagentId: NodeId; title: string };
 
-/** The Agents panel's key for an agent (`AgentFleetEntry.key`). */
+/** The Subagents panel's drill key for an agent (`AgentFleetEntry.key`). */
 function agentMenuTargetKey(agent: AgentMenuTarget): string {
   return agent.childThreadId ?? `subagent:${agent.subagentId}`;
 }
 
-/** Opens the Agents panel on one agent's detail; Back returns to the fleet. */
+/** Opens the Subagents panel on one agent's detail; Back returns to the list. */
 export function showAgentInPanel(parentRef: ScopedThreadRef, key: string): void {
   useAgentDrillStore.getState().focus(scopedThreadKey(parentRef), key);
-  useRightPanelStore.getState().open(parentRef, "agents");
+  useRightPanelStore.getState().open(parentRef, "subagents");
 }
 
-/** Opens the Agents panel on its fleet list. */
+/** Opens the Subagents panel on its list. */
 export function showAgentsPanel(parentRef: ScopedThreadRef): void {
   useAgentDrillStore.getState().reset(scopedThreadKey(parentRef));
-  useRightPanelStore.getState().open(parentRef, "agents");
+  useRightPanelStore.getState().open(parentRef, "subagents");
 }
 
 /**
  * Context-menu handler for agents listed in `parentRef`'s chat; tabs open in its right panel. A
  * nested agent's `ownerThreadId` record loads when the menu opens; agents without a child thread
- * have no tab. `showInAgentsPanel` adds an Agents panel item for lists outside that panel.
+ * have no tab. `showInSubagentsPanel` adds a Subagents panel item for lists outside that panel.
  */
 export function useAgentContextMenu(
   parentRef: ScopedThreadRef,
-  options?: { readonly showInAgentsPanel?: boolean },
+  options?: { readonly showInSubagentsPanel?: boolean },
 ) {
   const navigate = useNavigate();
-  const showInAgentsPanel = options?.showInAgentsPanel ?? true;
+  const showInSubagentsPanel = options?.showInSubagentsPanel ?? true;
   return (event: MouseEvent<HTMLElement>, agent: AgentMenuTarget) => {
     const api = readLocalApi();
     if (!api) return;
@@ -124,8 +124,8 @@ export function useAgentContextMenu(
           ? []
           : [{ id: "open-in-tab" as const, label: m(msg("Open in new tab")) }]),
         { id: "continue-in-chat", label: m(msg("Continue in chat")) },
-        ...(showInAgentsPanel
-          ? [{ id: "show-in-agents" as const, label: m(msg("Show in Agents panel")) }]
+        ...(showInSubagentsPanel
+          ? [{ id: "show-in-subagents" as const, label: m(msg("Show in Subagents panel")) }]
           : []),
       ];
       const action = await api.contextMenu.show(items, position);
@@ -137,7 +137,7 @@ export function useAgentContextMenu(
         if (childThreadId !== null) {
           useRightPanelStore.getState().openAgent(parentRef, { childThreadId, title: agent.title });
         }
-      } else if (action === "show-in-agents") {
+      } else if (action === "show-in-subagents") {
         showAgentInPanel(parentRef, agentMenuTargetKey(agent));
       } else if (action === "continue-in-chat") {
         // The new chat tab belongs to the chat the user is in, even for a nested agent.

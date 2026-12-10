@@ -1248,28 +1248,24 @@ export function ThreadRelationshipsPanel(props: {
           }
           data-thread-relationships-panel
           actions={
-            agentRowCount > 0 || runningCount > 0 || canDetach ? (
+            hasSubagents || canDetach ? (
               <div className="flex items-center gap-0.5">
-                {agentRowCount > 0 || runningCount > 0 ? (
-                  // Fork: the same agents, with hover previews and nested agents, in the right panel.
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <ThreadDetailsControl
-                          size="icon-xs"
-                          variant="ghost"
-                          part="icon"
-                          aria-label={gt`Open in Agents panel`}
-                          onClick={() => useRightPanelStore.getState().open(ref, "agents")}
-                        />
-                      }
-                    >
-                      <PanelRightIcon className="size-3.5" />
-                    </TooltipTrigger>
-                    <TooltipPopup side="left">
-                      <T>Open in Agents panel</T>
-                    </TooltipPopup>
-                  </Tooltip>
+                {hasSubagents ? (
+                  <SharedTooltipTrigger
+                    render={
+                      <ThreadDetailsControl
+                        size="icon-xs"
+                        variant="ghost"
+                        part="icon"
+                        aria-label={gt`Open subagents in panel`}
+                        onClick={() => useRightPanelStore.getState().open(ref, "subagents")}
+                      />
+                    }
+                    label={gt`Open subagents in panel`}
+                    side="left"
+                  >
+                    <PanelRightIcon className="size-3.5" />
+                  </SharedTooltipTrigger>
                 ) : null}
                 {canDetach ? (
                   <Menu>

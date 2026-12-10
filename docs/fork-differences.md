@@ -269,46 +269,41 @@ Code: `deriveActiveRunSubagentWaitKey` in
 `deriveSubagentWaitSteer` in
 [`threadWorkflows.ts`](../packages/client-runtime/src/state/threadWorkflows.ts).
 
-## Agents panel drilldowns
+## Subagents panel drilldowns
 
-The fork adds an **Agents** fleet panel and per-agent detail tabs alongside upstream's
-proactive **Subagents** overview and the **Lineage** section in thread details.
+The fork extends upstream's **Subagents** panel into a full view of a thread's agents, with
+per-agent detail in place and as tabs. Fork code adds to the panel from
+[`SubagentsPanelExtras.tsx`](../apps/web/src/components/chat/SubagentsPanelExtras.tsx); upstream's
+rows, avatars, workflow phases, remote rows and stop button stay as they are.
 
-- **Agents panel.** A right-panel surface with the thread's whole fleet: one line per agent with a
-  status dot, the provider's icon (`AgentFleetEntry.providerInstanceId`), token total, elapsed time,
-  and start time, a second line with a working agent's latest tool call
-  (a static `…` while it runs, a `waiting` badge when the agent waits on the user), a finished
-  agent's first result line (`subagentResultSummaryLine`) or a failed agent's error (the toolbar's
-  details toggle hides these second lines, remembered per device), and hover previews (status,
-  provider, the model as the provider's catalog names it with the effort and speed it was started
-  with, `run N`, the branch or worktree when it differs from its owner's, prompt, result or error,
-  the latest five tool calls, usage). The same preview is every agent's hover: conversation agent
+- **Subagents panel.** Upstream's rows gain the agent's token total beside its elapsed time, and a
+  working agent's second line shows its latest tool call (a static `…` while it runs, a `waiting`
+  badge when the agent waits on the user) instead of its progress text. The toolbar's details
+  toggle hides these second lines, remembered per device. Hover previews show status, provider,
+  the model as the provider's catalog names it with the effort and speed it was started with,
+  `run N`, the branch or worktree when it differs from its owner's, prompt, result or error, the
+  latest five tool calls, and usage. The same preview is every agent's hover: conversation agent
   rows, Lineage rows and workflow members, and `@agent` chips all draw it through the context
-  presentation registry. Clicking a tool call in a preview
-  opens the agent on that call, expanded and scrolled into view (`agentDrillStore.ts`
-  `focusToolCall`). Agents spawned by an agent sit indented under it, found through child-thread
-  lineage in the thread shells (`deriveThreadAgentFleet`); a filter keeps a non-matching agent as
-  context when one below it matches. An agent recorded before its child thread exists still opens
-  (its prompt, result, and usage, without activity) and has the right-click menu. Spawn order is
-  the child thread's creation, so a resumed agent never moves (`subagentSpawnedAt`). The footer
-  counts agents by status and sums the usage they reported (input, cached share, output,
-  reasoning, tool calls; `summarizeAgentFleet`). Agents spawned by agents add no usage there:
-  their records live on their owners' projections, which the list does not subscribe to. A
-  workflow member is the exception. Its tokens, tool calls and duration are already on the
-  coordinator's workflow snapshot, so its row shows them (`workflowMembersByChildThread` in
-  `agentFleet.ts`). The footer still counts the coordinator's total once. Open the
-  panel from the right panel's launcher or **+** menu (badged with working agents, nested agents
-  and live follow-up runs included), the command palette (**Show agents**), the Lineage header, an
-  agent tab, **Details** or the bot button on an agent row in the conversation, or **Show in Agents
-  panel** in an agent's right-click menu. Clicking a row or its preview opens the agent's detail.
-  The panel links back to Lineage and restores open tabs on restart. Rows page in 50 at a time, and only
-  working rows on screen and open previews read a child thread.
+  presentation registry. Clicking a tool call in a preview opens the agent on that call, expanded
+  and scrolled into view (`agentDrillStore.ts` `focusToolCall`). Upstream opens a row's thread on
+  click; the fork opens the agent's detail instead, keeps **Open in main view**, and adds **Open
+  in side panel** to the row's hover buttons. Alt-click attaches the agent to the chat and
+  right-click opens the agent menu. Rows are ordered and filtered by the view shared with Lineage
+  (`arrangeAgentTree` in [`agentFleet.ts`](../packages/client-runtime/src/state/agentFleet.ts)),
+  so they sit in spawn order by default rather than upstream's working-first order; a filter keeps
+  a non-matching agent, dimmed, as context when one below it matches. Spawn order is the child
+  thread's creation, so a resumed agent never moves (`subagentSpawnedAt`). The footer keeps
+  upstream's status summary and adds the usage the listed agents reported. Rows page in 50 at a
+  time. A saved Agents tab from earlier fork builds restores as the Subagents panel. The panel
+  opens from the launcher, **+** menu and command palette as upstream, the Lineage header, an
+  agent tab, **Details** or the bot button on an agent row in the conversation, or **Show in
+  Subagents panel** in an agent's right-click menu, and its toolbar links back to Lineage.
 - **Lineage.** With two or more subagents, Lineage gets the same search, status filter, and sorting
   by spawn order (the default, so rows never jump while they work), status, tokens, or duration,
-  and the same compact rows. Lineage and the panel share one filter and sort, kept per device
+  and the same compact rows. Lineage and the Subagents panel share one filter and sort, kept per device
   (`agentListViewStore.ts`), so switching between them shows the same list.
 - **Conversation rows.** Upstream's agent rows open the agent's thread. The fork adds **Details**,
-  which opens the Agents panel on that agent, and a bot button that opens the fleet
+  which opens the Subagents panel on that agent, and a bot button that opens the list
   ([`V2LifecycleRow.tsx`](../apps/web/src/components/chat/V2LifecycleRow.tsx)).
 - **Record fields.** `OrchestrationV2Subagent` gains optional fork fields kept in the record's
   payload JSON (no migration): `usage` (for a Claude subagent, the
@@ -333,8 +328,8 @@ proactive **Subagents** overview and the **Lineage** section in thread details.
   `message_delta`, including when that delta arrives after the tool result. A native subagent's
   snapshots repeat the opening output count and never receive that delta, so those items leave
   `outputTokens` off. Code: [`ClaudeAdapterV2.ts`](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts).
-- **Agent detail.** Clicking an agent in the Agents panel inspects it in place, with **Back** to
-  the fleet. The header has the agent's status, compact model with effort (from its child thread's
+- **Agent detail.** Clicking an agent in the Subagents panel inspects it in place, with **Back** to
+  the list. The header has the agent's status, compact model with effort (from its child thread's
   model selection), `run N` past its first run, elapsed time, the prompt clamped to four lines
   with **Show all**, the result or error, **Artifacts** (output file, **Open remote session**), and
   agents it started (click one to drill a level further; Back returns one level). Below it is the
@@ -358,7 +353,7 @@ proactive **Subagents** overview and the **Lineage** section in thread details.
   expanded calls (output, diffs). It is virtualized and follows new activity only while scrolled
   to the end. **Stop agent** appears when the agent's own thread has an interruptible run. It is
   the same interrupt that thread offers in chat; native Claude subagents have none. The drill-in
-  is per thread and session-only (`agentDrillStore.ts`). **Show in Agents panel** opens the panel
+  is per thread and session-only (`agentDrillStore.ts`). **Show in Subagents panel** opens the panel
   on the agent. The child thread is read only while its detail is shown.
 - **Agent tab.** **Open in new tab** in the detail view, or right-click an agent in the panel, in
   Lineage, or in the conversation, keeps it in a thread-scoped right-panel tab beside the fleet,
@@ -448,13 +443,13 @@ tool's output, and a Cursor MCP call shows its own arguments rather than Cursor'
 
 Code: [`agentListView.ts`](../packages/client-runtime/src/state/agentListView.ts),
 [`agentFleet.ts`](../packages/client-runtime/src/state/agentFleet.ts),
-[`AgentsPanel.tsx`](../apps/web/src/components/chat/AgentsPanel.tsx),
+[`SubagentsPanelExtras.tsx`](../apps/web/src/components/chat/SubagentsPanelExtras.tsx),
 [`ThreadRelationshipsControl.tsx`](../apps/web/src/components/chat/ThreadRelationshipsControl.tsx),
 [`AgentDetailPanel.tsx`](../apps/web/src/components/chat/AgentDetailPanel.tsx),
 [`agentTranscript.ts`](../apps/web/src/components/chat/agentTranscript.ts),
 [`agentDrillStore.ts`](../apps/web/src/agentDrillStore.ts),
-[`agentChatActions.ts`](../apps/web/src/components/chat/agentChatActions.ts), the `agents` and
-`agent` surfaces in [`rightPanelStore.ts`](../apps/web/src/rightPanelStore.ts), the record
+[`agentChatActions.ts`](../apps/web/src/components/chat/agentChatActions.ts), the `agent`
+surface in [`rightPanelStore.ts`](../apps/web/src/rightPanelStore.ts), the record
 field mapping in `ClaudeAdapterV2.ts` and `CodexAdapterV2.ts`, and `finalizeAppOwnedSubagent` in
 [`Orchestrator.ts`](../apps/server/src/orchestration-v2/Orchestrator.ts). User guide:
 [thread-sidebar.md](./user/thread-sidebar.md#inspect-agent-work).
@@ -464,7 +459,7 @@ field mapping in `ClaudeAdapterV2.ts` and `CodexAdapterV2.ts`, and `finalizeAppO
 Every subagent has an `@handle`: its title as a slug, numbered `-2`, `-3` in spawn order when
 agents started by the same thread slug alike
 ([`subagentHandles.ts`](../packages/client-runtime/src/state/subagentHandles.ts)). Every client
-derives it from thread shells, so nothing is stored. Agents panel rows, the agent detail header,
+derives it from thread shells, so nothing is stored. Subagents panel previews, the agent detail header,
 conversation agent rows, agent hover cards (Lineage's included) and the **Subagent of** divider on
 an agent's own thread show it.
 
@@ -473,7 +468,7 @@ an agent's own thread show it.
   started (`deriveOtherThreadAgents`, web and desktop only), each marked with the thread it came
   from. A query that starts an agent's handle opens on Agents. Rows show status, provider, title, handle,
   model, tokens, elapsed time and a working agent's latest tool call, and hover to preview the
-  agent like an Agents panel row.
+  agent like a Subagents panel row.
 - **Chip.** Picking an agent inserts a `subagent` context chip (`SubagentContextRecord`) that shows
   the handle and the agent's live status and previews the agent on hover. What the provider receives
   depends on how the agent can be reached: a T3 delegated task carries `task_status` and
@@ -484,7 +479,7 @@ an agent's own thread show it.
   whose record the client has not loaded (an older run's) is attached by its child thread alone.
   Chip payloads live in memory like issue chips, so a reloaded draft shows them as unavailable.
 - **Other ways in.** **Attach to chat** and **Copy @handle** in the agent right-click menu,
-  Alt-click on an Agents panel row, the `@` button on the detail header and on conversation agent
+  Alt-click on a Subagents panel row, the `@` button on the detail header and on conversation agent
   rows, and **Attach to parent chat** on an agent's own thread, which puts the chip in the parent's
   draft and opens the parent. On mobile, the Agents sheet rows show the handle and offer the same
   actions on long-press. The mobile composer's `@` menu has the same tabs.
@@ -2126,7 +2121,7 @@ filed under the project that owns the worktree and prepared with that project's 
 project owns is refused. A new `worktree` can also name another T3 project with `projectId`, so a
 thread outside that repository (such as a Scratch thread) can still give a child a fresh worktree
 there; `baseRef` must resolve in that project. The child stays the caller's
-subagent (Lineage, the Agents panel, completion delivery, and usage are unchanged),
+subagent (Lineage, the Subagents panel, completion delivery, and usage are unchanged),
 but its first run waits in preparing while the server prepares the workspace the way a launch does:
 worktree creation, the branch named before setup, Files to copy and the setup script, and setup
 progress on the child thread. The child thread is then bound to the worktree and its agent starts

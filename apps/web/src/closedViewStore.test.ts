@@ -30,7 +30,6 @@ const snapshot: PreviewSessionSnapshot = {
 describe("closedViewStore", () => {
   it("preserves every supported saved panel type and its restore data", async () => {
     const surfaces = [
-      { kind: "agents", id: "agents" },
       { kind: "agent", id: "agent:child", childThreadId: "child", title: "Reviewer" },
       { kind: "diff", id: "diff" },
       { kind: "files", id: "files" },

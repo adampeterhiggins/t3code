@@ -23878,7 +23878,6 @@
   "122bbbde72c2b572": "Geplante Aufgabe jetzt ausführen",
   "a16d060bc8e75427": "Geplante Aufgabe jetzt ausführen...",
   "571c7dbbc26d545c": "Export transcript",
-  "9f51faa3dba214e3": "Agenten anzeigen",
   "ca2bb26ee1c866b0": "Attach thread",
   "b1c80ec795409e4f": "Attach pull request",
   "933204d415846405": "Repository anhängen",
@@ -23993,7 +23992,6 @@
   "7f930ce9dc1178ee": "Aus Conductor",
   "ff2021d221bfa4f0": "Open",
   "7d72dd74d41ef7ba": ["Auf ", ["host"], " ansehen"],
-  "ee6a47c3e9068ea1": "Agenten sind nur in einem Thread verfügbar.",
   "134c49370db416b2": "Devin Review",
   "06e89d822322971a": "Pull Request für Devin Review auswählen",
   "d3508f4b75ce93eb": [
@@ -24322,13 +24320,8 @@
   "585c756d727fa284": "Agentendetails ausblenden",
   "f70057a44180d938": "Agentendetails anzeigen",
   "2df3c28e2ba9cd06": "Show in Lineage",
-  "46031a631d8ffd36": "Agenten werden geladen…",
-  "20102b1884591f73": "No agents yet",
-  "aa02df2a988b00c8": "In Abstammung anzeigen",
-  "377a00a6b575be74": "Wenn dieser Thread Subagents startet, erscheinen sie hier mit Live-Status, Aktivität und Token-Nutzung.",
   "d87b1a63111a9c1a": "Keine Agenten entsprechen diesen Filtern.",
   "3fe9728594a7340c": "Filter zurücksetzen",
-  "c2c06575c02baf49": ["· ", { "i": 1, "v": "v" }, " shown"],
   "5c592e35fadf7c09": "ein anderer Thread",
   "69986746ff7b09a6": ["Zitierter Assistententext: ", ["label"]],
   "4b1fb2c97c7b61f8": ["From", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }],
@@ -24826,7 +24819,6 @@
   "5188e863eeb1a836": "Zurücksetzen",
   "caf372219062cfd8": "wartet",
   "bba1e3a22505b87f": "Wird gestartet…",
-  "bbf7928645c203a3": ["Agent @", ["handle"], ", ", ["title"], ". Im Agenten-Bereich anzeigen"],
   "a29a4ae56c7518c8": "Die Zwischenablage-API ist beim Kopieren des Terminal-Auszugs nicht verfügbar.",
   "24c9c960196f774d": "Terminal-Auszug konnte nicht in die Zwischenablage kopiert werden.",
   "a685c78db0a7a4ac": "Copy",
@@ -24889,8 +24881,6 @@
   "71012dae47a55aa3": "Übergeordneter Agent",
   "115160d8a72959ca": "Fork",
   "276ce4f0ede69d97": [["relationship"], ", ", ["title"]],
-  "8b82f275ebf969a1": "Open in Agents panel",
-  "12f62edc0fa42a0c": "Im Agenten-Bereich öffnen",
   "122238ef244d5716": "Dieser Thread konnte nicht zusammengefasst werden.",
   "7f3789cbb63f8127": "Begonnen mit",
   "155d29e106e03f8e": [
@@ -24976,9 +24966,7 @@
   "d145a21725a9dfe7": "Subagent-Thread öffnen",
   "9c82cf5d4364eb7d": ["Transfer ", { "i": 1, "v": "v" }, " ·", " ", { "i": 2, "v": "v" }],
   "33a73210a18ea6c6": [["title"], " an Chat anhängen"],
-  "40904dd142dd1b67": [["title"], " im Agenten-Bereich anzeigen"],
   "bad953e3e95c07a1": "An Chat anhängen",
-  "4aa0d4152599f907": "Im Agenten-Bereich anzeigen",
   "6d16d3710ec105d3": "Vollständige Antwort anzeigen",
   "43dcc6d24a8f5b49": [
     ["count", "plural", { "one": [["count"], " Ergebnis"], "other": [["count"], " Ergebnisse"] }]
@@ -24989,7 +24977,6 @@
   "4a59f84edb620eed": "Dieser Agent hat keine Aufgabe, kein Ergebnis und keine Tool-Aufrufe zum Übernehmen.",
   "86a0475779c707a5": "Konnte nicht in einem neuen Tab fortfahren",
   "7d963ff42c9d9311": ["@", ["handle"], " kopieren"],
-  "420a55e1127ec021": "Show in Agents panel",
   "8dde48abfed5bfda": "Der Agent konnte nicht angehängt werden",
   "52fa0ec76e3d74f9": "Sein Datensatz ist noch nicht verfügbar. Versuche es gleich noch einmal.",
   "34a7ef0c963751ff": ["@", ["handle"], " kopiert"],
@@ -26506,5 +26493,11 @@
   "ca834f7ebabb9f37": [["label"], ": ", ["used"], " % verbraucht über ", ["accounts"], " Konten"],
   "39b83a62239554fc": "Richtung der Nutzungslimit-Balken auf Standard zurücksetzen",
   "1d28859f957f9a4b": "Verbraucht",
-  "4817dcff4ca87b3a": [["elapsed"], " % sollten jetzt verbraucht sein"]
+  "4817dcff4ca87b3a": [["elapsed"], " % sollten jetzt verbraucht sein"],
+  "06dea1c0b1c820eb": "Subagenten im Panel öffnen",
+  "0e59aa604cecfd47": [["shown"], " of ", ["total"], " shown"],
+  "f3fd39fcf7db9c0f": "Show in Subagents panel",
+  "fad463e3769f1ce4": ["Agent @", ["handle"], ", ", ["title"], ". Show in Subagents panel"],
+  "90a2267655d40ea9": ["Show ", ["title"], " in the Subagents panel"],
+  "42ba316a02e255fc": "Show in Subagents panel"
 }

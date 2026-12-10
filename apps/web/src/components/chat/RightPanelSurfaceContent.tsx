@@ -1,5 +1,4 @@
 import { useGT } from "gt-react";
-import { AgentsPanel } from "./AgentsPanel";
 import { AgentDetailPanel } from "./AgentDetailPanel";
 import type {
   EditorId,
@@ -263,14 +262,6 @@ export function RightPanelSurfaceContent(props: {
           <ThreadPullRequestsPanel threadRef={threadRef} />
         </Suspense>
       );
-    case "agents":
-      return (
-        <AgentsPanel
-          threadRef={threadRef}
-          workspaceRoot={props.files.workspaceRoot ?? null}
-          onShowLineage={props.onShowLineage}
-        />
-      );
     case "agent":
       return (
         <AgentDetailPanel
@@ -281,7 +272,14 @@ export function RightPanelSurfaceContent(props: {
         />
       );
     case "subagents":
-      return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
+      return (
+        <ThreadSubagentsPanel
+          key={scopedThreadKey(threadRef)}
+          threadRef={threadRef}
+          workspaceRoot={props.files.workspaceRoot ?? null}
+          onShowLineage={props.onShowLineage}
+        />
+      );
     case "thread":
       // Not lazy: revealing a suspended tiptap editor tears down its view and crashes the composer.
       return (

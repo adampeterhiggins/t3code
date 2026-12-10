@@ -14,6 +14,7 @@ import type {
   ScopedThreadRef,
   ServerProviderSkill,
   SubagentContextRecord,
+  TurnItemId,
 } from "@t3tools/contracts";
 import { filePreviewKind } from "@t3tools/shared/filePreview";
 import { T, useGT, useMessages, Var } from "gt-react";
@@ -351,9 +352,11 @@ export interface SubagentPreviewProps {
    * such as a workflow member whose thread doesn't exist yet.
    */
   fallback?: { agent: RuntimeSubagent; providerInstanceId: ProviderInstanceId } | undefined;
+  /** Opens the agent, on a tool call when one is given; the owner's Subagents panel by default. */
+  onOpen?: ((toolCallId?: TurnItemId) => void) | undefined;
 }
 
-/** The agent's Agents panel preview, found among its owner's agents. Mounted while open. */
+/** The agent's Subagents panel preview, found among its owner's agents. Mounted while open. */
 export function SubagentPreview(props: SubagentPreviewProps) {
   const { record } = props;
   const gt = useGT();
@@ -394,7 +397,7 @@ export function SubagentPreview(props: SubagentPreviewProps) {
         remote={props.remote}
         provider={providers.get(entry.providerInstanceId)}
         workspaceRoot={owner?.thread.worktreePath ?? project?.workspaceRoot ?? null}
-        onOpen={() => showAgentInPanel(ownerRef, entry.key)}
+        onOpen={props.onOpen ?? (() => showAgentInPanel(ownerRef, entry.key))}
       />
     </div>
   );

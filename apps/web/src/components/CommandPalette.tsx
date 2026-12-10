@@ -1965,17 +1965,6 @@ function OpenCommandPaletteDialog(props: {
         openTranscriptExportDialog(threadRef);
       },
     });
-    // Fork: the thread's agent fleet in the right panel.
-    actionItems.push({
-      kind: "action",
-      value: "action:open-agents-panel",
-      searchTerms: ["agents", "subagents", "fleet", "tasks", "panel"],
-      title: gt`Show agents`,
-      icon: <BotIcon className={ITEM_ICON_CLASS} />,
-      run: async () => {
-        useRightPanelStore.getState().open(threadRef, "agents");
-      },
-    });
   }
 
   if (activeThread != null) {
@@ -1991,7 +1980,7 @@ function OpenCommandPaletteDialog(props: {
     actionItems.push({
       kind: "action",
       value: "action:open-thread-subagents",
-      searchTerms: ["subagents", "agents", "lineage", "delegated", "children", "panel"],
+      searchTerms: ["subagents", "agents", "lineage", "delegated", "children", "panel", "fleet"],
       title: gt`Show subagents`,
       disabled: !hasSubagents,
       icon: <BotIcon className={ITEM_ICON_CLASS} />,

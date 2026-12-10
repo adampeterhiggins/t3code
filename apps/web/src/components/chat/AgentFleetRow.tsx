@@ -1,5 +1,5 @@
 /**
- * Fork: one agent's row in the Agents panel and in an agent's list of the agents it started.
+ * Fork: one agent's row in the Subagents panel and in an agent's list of the agents it started.
  * Rows keep one height per status. Only a working row on screen (or an open preview) subscribes
  * to its child thread.
  */
@@ -470,7 +470,7 @@ export function AgentRow(props: {
 /**
  * Fork: an agent's row in the composer's `@` menu: who it is (status, provider, title, handle),
  * how it runs (model, effort, tokens, elapsed), and, while it works, its latest tool call.
- * Hovering previews it like an Agents panel row.
+ * Hovering previews it like an Subagents panel row.
  */
 export function AgentCommandRow(props: {
   parentRef: ScopedThreadRef;
@@ -538,7 +538,7 @@ export function AgentCommandRow(props: {
         provider={provider}
         workspaceRoot={props.workspaceRoot}
         onOpen={() =>
-          // Another thread's agent is not in this thread's Agents panel; open its own tab.
+          // Another thread's agent is not in this thread's Subagents panel; open its own tab.
           props.ownerTitle !== null && childThreadId !== null
             ? useRightPanelStore
                 .getState()

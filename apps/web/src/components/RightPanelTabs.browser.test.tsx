@@ -146,7 +146,6 @@ async function renderTabs(
       onAddTerminal={noop}
       onAddPullRequest={noop}
       onAddPullRequests={noop}
-      onAddAgents={noop}
       onAddDiff={noop}
       onAddFiles={noop}
       onAddDevice={noop}
@@ -156,8 +155,6 @@ async function renderTabs(
       filesAvailable={false}
       pullRequestAvailable={false}
       pullRequestsAvailable={false}
-      agentsAvailable={false}
-      liveAgentCount={0}
       deviceAvailable={false}
     >
       <div>content</div>
@@ -315,9 +312,6 @@ describe("RightPanelTabs", () => {
           onAddFiles={noop}
           onAddPullRequest={noop}
           onAddPullRequests={noop}
-          onAddAgents={noop}
-          agentsAvailable={false}
-          liveAgentCount={0}
           onAddDevice={noop}
           browserAvailable={false}
           terminalAvailable
@@ -361,9 +355,6 @@ const DIFF_SURFACE: RightPanelSurface = { id: "diff", kind: "diff" };
 function panel(activeSurface: RightPanelSurface) {
   const noop = () => {};
   const props: RightPanelTabsProps = {
-    onAddAgents: vi.fn(),
-    agentsAvailable: true,
-    liveAgentCount: 0,
     mode: "inline",
     keybindings: [],
     getShortcutContext: () => ({
@@ -491,7 +482,6 @@ describe("add surface launcher", () => {
         pullRequestAvailable={false}
         pullRequestsAvailable={false}
         deviceAvailable={false}
-        agentsAvailable={false}
         onAddSideChat={() => {}}
         sideChatAvailable={sideChatAvailable}
       >

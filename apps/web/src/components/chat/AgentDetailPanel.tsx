@@ -1,6 +1,6 @@
 import type { Msg } from "gt-react";
 /**
- * Fork: one subagent, in place in the Agents panel and as its own agent tab. Its child thread is
+ * Fork: one subagent, in place in the Subagents panel and as its own agent tab. Its child thread is
  * subscribed only while mounted; a nested agent's record lives on the thread that spawned it, and
  * an agent recorded before its child thread exists shows its record alone.
  */
@@ -435,10 +435,10 @@ export function AgentDetailPanel(props: {
   readonly subagentId?: NodeId | undefined;
   /** The directory the agent's commands and paths are shown relative to. */
   readonly workspaceRoot: string | null;
-  /** In the Agents panel: back to the fleet list, or to the agent one level up. */
+  /** In the Subagents panel: back to the fleet list, or to the agent one level up. */
   readonly onBack?: (() => void) | undefined;
   readonly backLabel?: string | undefined;
-  /** In the Agents panel: pins the agent as its own tab. */
+  /** In the Subagents panel: pins the agent as its own tab. */
   readonly onOpenInTab?: ((agent: AgentDetailTarget) => void) | undefined;
   /** Opens an agent this agent started; an agent tab by default. */
   readonly onOpenAgent?: ((agent: AgentDetailTarget) => void) | undefined;
