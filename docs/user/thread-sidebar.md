@@ -541,8 +541,8 @@ On web and desktop, you can follow subagents in these views:
   **Lineage** header. In the conversation, choose **Details** on an agent's row to open the panel
   on that agent, or the bot button next to it for the whole list; clicking the row itself still
   opens the agent's thread. Right-click an agent in the conversation or in Lineage and choose
-  **Show in Subagents panel** to do the same. Hover a row for buttons that stop the agent or open
-  its thread in the side panel or the main view. The footer counts agents by status and adds up
+  **Show in Subagents panel** to do the same. Click a row to open the agent's thread. Hover it for
+  buttons that stop the agent, show its details, or open its thread in the main view. The footer counts agents by status and adds up
   the usage they reported; hover a number for its label, or the total for the full breakdown.
 - **Lineage** in the thread details panel lists the agents this thread started, next to its forks;
   click one to [open its thread](#open-a-thread-beside-the-one-you-are-in) and read its
@@ -560,7 +560,8 @@ it to see the whole call. Click the preview to open the agent, or click a tool c
 agent with that call expanded. Hover an agent in Lineage to preview its model, status, result, and
 token usage.
 
-Click an agent in the Subagents panel to see what it is doing without leaving the panel. You get its
+Hover an agent in the Subagents panel and choose **Show details** to see what it is doing without
+leaving the panel. You get its
 status, model and reasoning effort, how many times it has run, and its running time; the prompt it
 was given (choose **Show all** for a long one); its result or error; any files or remote session it
 left under **Artifacts**; and the agents it started. Click one of those to look inside it too.

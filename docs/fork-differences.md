@@ -285,9 +285,9 @@ rows, avatars, workflow phases, remote rows and stop button stay as they are.
   latest five tool calls, and usage. The same preview is every agent's hover: conversation agent
   rows, Lineage rows and workflow members, and `@agent` chips all draw it through the context
   presentation registry. Clicking a tool call in a preview opens the agent on that call, expanded
-  and scrolled into view (`agentDrillStore.ts` `focusToolCall`). Upstream opens a row's thread on
-  click; the fork opens the agent's detail instead, keeps **Open in main view**, and adds **Open
-  in side panel** to the row's hover buttons. Alt-click attaches the agent to the chat and
+  and scrolled into view (`agentDrillStore.ts` `focusToolCall`). A row still opens its thread on
+  click as upstream; the fork adds **Show details** to the row's hover buttons, which opens the
+  agent's detail in the panel (a row with no thread yet opens its detail on click). Alt-click attaches the agent to the chat and
   right-click opens the agent menu. Rows are ordered and filtered by the view shared with Lineage
   (`arrangeAgentTree` in [`agentFleet.ts`](../packages/client-runtime/src/state/agentFleet.ts)),
   so they sit in spawn order by default rather than upstream's working-first order; a filter keeps

@@ -47,7 +47,7 @@ import {
   ChevronDownIcon,
   GitBranchIcon,
   GitForkIcon,
-  PanelRightIcon,
+  InfoIcon,
   SquareIcon,
 } from "lucide-react";
 import { createContext, Fragment, use, useState, type MouseEvent, type ReactNode } from "react";
@@ -144,6 +144,7 @@ interface PanelCtxValue {
   readonly workspaceRoot: string | null;
   readonly showDetails: boolean;
   readonly openAgentMenu: (event: MouseEvent<HTMLElement>, target: AgentMenuTarget) => void;
+  readonly sideThreadTrigger: ReturnType<typeof useSideThreadTrigger>;
 }
 
 const PanelCtx = createContext<PanelCtxValue | null>(null);
@@ -175,8 +176,8 @@ function subagentRowTitle(row: ThreadSubagentOverviewRow, fallback: string): str
 }
 
 /**
- * Fork: a row opens the agent's detail in the panel; alt-click attaches it to the chat and
- * right-click opens the agent menu.
+ * Fork: a row opens its child thread like upstream (or the agent's detail when it has no thread);
+ * alt-click attaches it to the chat and right-click opens the agent menu.
  */
 function agentRowTrigger(
   ctx: PanelCtxValue,
@@ -199,7 +200,13 @@ function agentRowTrigger(
       : input.subagentId
         ? { childThreadId: null, subagentId: input.subagentId, title: input.title }
         : null;
+  const childThreadId = input.childThreadId;
+  const openThread =
+    childThreadId !== null
+      ? ctx.sideThreadTrigger((intent) => ctx.openSideThread(childThreadId, intent))
+      : null;
   return {
+    ...openThread,
     onClick: (event: MouseEvent<HTMLElement>) => {
       if (event.altKey) {
         void attachAgentToChat(ctx.threadRef, {
@@ -210,7 +217,8 @@ function agentRowTrigger(
         });
         return;
       }
-      openSubagentDetail(ctx.threadRef, key);
+      if (openThread?.onClick) openThread.onClick(event);
+      else openSubagentDetail(ctx.threadRef, key);
     },
     onContextMenu: (event: MouseEvent<HTMLElement>) => {
       if (menuTarget !== null) ctx.openAgentMenu(event, menuTarget);
@@ -879,11 +887,8 @@ function SubagentRowItem(props: {
                 </RowActionButton>
               ) : null}
               {childThreadId !== null ? (
-                <RowActionButton
-                  label={gt`Open in side panel`}
-                  onClick={() => ctx.openSideThread(childThreadId, "panel")}
-                >
-                  <PanelRightIcon aria-hidden className="size-3.5" />
+                <RowActionButton label={gt`Show details`} onClick={() => openRowDetail()}>
+                  <InfoIcon aria-hidden className="size-3.5" />
                 </RowActionButton>
               ) : null}
               {childThreadId !== null ? (
@@ -993,6 +998,7 @@ function EnabledThreadSubagentsPanel({
   const view = useAgentListViewStore((state) => state.view);
   const showDetails = useAgentListViewStore((state) => state.showRowDetails);
   const openAgentMenu = useAgentContextMenu(threadRef, { showInSubagentsPanel: false });
+  const sideThreadTrigger = useSideThreadTrigger();
 
   const currentThread = projection?.thread ?? currentShell?.source ?? null;
   const overview = deriveThreadSubagentsOverview({
@@ -1111,6 +1117,7 @@ function EnabledThreadSubagentsPanel({
           workspaceRoot,
           showDetails,
           openAgentMenu,
+          sideThreadTrigger,
         }}
       >
         <div data-testid="thread-subagents-panel" className="flex h-full min-h-0 flex-col">
