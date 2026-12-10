@@ -1,5 +1,6 @@
 {
   "58340a699c9ec941": "Sidochatt",
+  "80b5e637e4e2b99b": "Kommentarer måste förankras på en rad i diffen.",
   "ee478f4526b4ca8f": "Tråd",
   "921d084f1108785b": "Dator",
   "246f4ced8ab2303e": "Hämta basgren",
@@ -3861,7 +3862,6 @@
   "8596c2ed86e11334": "Ogiltigt svar från talströmmen.",
   "f821e2d5a7b9f13b": "Röstanslutningen stängdes. Spela in igen.",
   "08a665e9d68c0120": "Kunde inte ansluta till livetranskribering.",
-  "83d4b58f3b272668": "Röstinspelningar är begränsade till fem minuter.",
   "e5dd1bc7e06d05c5": "Kunde inte skicka ljud från mikrofonen.",
   "2aa7bc5b038bc9b2": "Kunde inte slutföra livetranskriberingen.",
   "35bce3e0c031e2f9": "Kontextkomprimeringen misslyckades",
@@ -16445,6 +16445,7 @@
   "0b94a344e96fcd76": "Redan tillgänglig lokalt",
   "6f07262f55e55748": "Ansluten",
   "d0ff3301635f91ab": "Visa fel",
+  "2a2a42b92a143046": "Enhetsvärden finns inte längre.",
   "22ae7f418a124cfb": "Spara värd",
   "95ba87d3f22e9cdd": "Enhetslistan kan vara ofullständig",
   "265a9156386708bf": "iOS-listan kan vara ofullständig",

@@ -40,6 +40,7 @@ export async function uploadComposerAttachments(input: {
     const supportsAttachmentUploads = config?.environment.capabilities.attachmentUploads === true;
     const reason = fileAttachmentCapabilityBlockReason({
       files: attachments.filter((attachment) => attachment.type === "file"),
+      environmentId,
       attachmentUploadsCapabilityKnown: config !== null,
       supportsAttachmentUploads,
       maxFileAttachmentBytes: environmentFileAttachmentBytes(

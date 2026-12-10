@@ -85,7 +85,6 @@ import { useUiStateStore } from "../../uiStateStore";
 import { useThreadSelectionStore } from "../../threadSelectionStore";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { type ProviderEntrySummary } from "../../state/providerEntries";
-import { useSidebarLinkedIssueState } from "../../state/issues";
 import { threadEnvironment } from "../../state/threads";
 import {
   readEnvironmentScope,
@@ -113,9 +112,7 @@ import {
   setFileDragActive,
 } from "../Sidebar.logic";
 import {
-  LINKED_ITEMS_PREVIEW_LIMIT,
-  LinkedItemsOverflow,
-  ThreadLinkBadge,
+  ThreadLinkedIssueBadgeControl,
   ThreadPullRequestBadgeControl,
   ThreadWorktreeIndicator,
   prStatusIndicator,
@@ -126,14 +123,11 @@ import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "../Si
 import { ProjectFavicon } from "../ProjectFavicon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
-import { preloadThreadPullRequestsPanel } from "../chat/rightPanelSurfacePreload";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { shouldShowInstanceBadge } from "../../providerInstances";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
 import { useThreadRunningTerminalIds } from "../../state/terminalSessions";
 import { InlineButton } from "../ui/button";
-import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
-import { IssueGlyph, issueStatePresentation } from "../issue/issuePresentation";
 import { Kbd } from "../ui/kbd";
 import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -242,6 +236,8 @@ export function terminalProcessLabel(count: number, resolve: MessageResolver = r
 // The compact provider's instance badge hangs 0.1875rem past the icon's right and bottom edges.
 // A clipped line ending in it keeps that much room past its right edge without moving its items.
 const LINE_BADGE_ROOM_CLASS_NAME = "-mr-0.75 pr-0.75";
+const DIMMED_PROJECT_ICON_CLASS_NAME =
+  "opacity-40 grayscale group-focus-within/sidebar-row:opacity-100 group-focus-within/sidebar-row:grayscale-0 group-hover/sidebar-row:opacity-100 group-hover/sidebar-row:grayscale-0";
 
 function SidebarProviderStack(props: {
   thread: SidebarThreadSummary;
@@ -1136,63 +1132,28 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         side="right"
       />
     ) : null;
-  const firstIssue = thread.issues?.[0];
-  const issueCount = thread.issues?.length ?? 0;
-  const issueState = useSidebarLinkedIssueState(
-    thread.environmentId,
-    leaseLiveStatus ? thread.issues : undefined,
-  );
-  const issueStatus = issueState === null ? null : issueStatePresentation(issueState);
-  const issueLabel =
-    issueCount === 1 && firstIssue
-      ? issueStatus
-        ? gt`Issue ${{ key: firstIssue.displayKey }}: ${{ title: firstIssue.title }}, ${{ state: issueStatus.label }}`
-        : gt`Issue ${{ key: firstIssue.displayKey }}: ${{ title: firstIssue.title }}`
-      : gt`${plural(
-          { count: issueCount },
-          {
-            one: part`${{ count: issueCount }} linked issue`,
-            other: part`${{ count: issueCount }} linked issues`,
-          },
-        )}`;
-  const issueBadge = firstIssue ? (
-    <ThreadLinkBadge
-      control={
-        <InlineButton
-          // Starts from the old capped width (icon and 4rem of key) and grows only into room the
-          // line's text (grow-[100]) leaves over, so a long key never squeezes a label.
-          aria-label={issueLabel}
-          className="min-w-0 max-w-max shrink basis-[4.875rem] grow"
-          onPointerEnter={preloadThreadPullRequestsPanel}
-          onFocus={preloadThreadPullRequestsPanel}
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={(event) => {
-            event.stopPropagation();
-            openLinkedItems();
-          }}
-        />
-      }
-      Icon={issueStatus?.Icon ?? IssueGlyph.issue}
-      toneClassName={issueStatus?.toneClassName ?? "text-muted-foreground"}
-      text={issueCount === 1 ? firstIssue.displayKey.replace(/^#/, "") : `+${issueCount}`}
-      capText={false}
-      side="right"
-    >
-      <ThreadDetailsIssueRows
-        links={(thread.issues ?? []).slice(0, LINKED_ITEMS_PREVIEW_LIMIT)}
+  // The line folds on rows with no issues, so the badge must stay null outside the component.
+  const issueBadge =
+    (thread.issues?.length ?? 0) > 0 ? (
+      <ThreadLinkedIssueBadgeControl
+        render={
+          <InlineButton
+            // Starts from the old capped width (icon and 4rem of key) and grows only into room the
+            // line's text (grow-[100]) leaves over, so a long key never squeezes a label.
+            className="min-w-0 max-w-max shrink basis-[4.875rem] grow"
+          />
+        }
+        environmentId={thread.environmentId}
         threadRef={threadRef}
-        compact={false}
-        mountScope="sidebar-tooltip"
-        onOpen={() => {
+        issues={thread.issues ?? []}
+        liveStatus={leaseLiveStatus}
+        onOpenList={openLinkedItems}
+        side="right"
+        onActivate={() => {
           if (!props.isRouteThread) onThreadActivate(threadRef);
         }}
       />
-      <LinkedItemsOverflow
-        hidden={issueCount - LINKED_ITEMS_PREVIEW_LIMIT}
-        onShowAll={openLinkedItems}
-      />
-    </ThreadLinkBadge>
-  ) : null;
+    ) : null;
   const terminalStatusIcon = (
     <ThreadTerminalStatusButton
       threadRef={threadRef}
@@ -1293,7 +1254,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     <ProjectFavicon
       project={props.project}
       fallbackProjects={projectIconFallbacks}
-      className="size-4 shrink-0"
+      className={cn(
+        "size-4 shrink-0",
+        variant === "outline" &&
+          variantAction === "unsettle" &&
+          `transition-opacity ${DIMMED_PROJECT_ICON_CLASS_NAME}`,
+      )}
     />
   ) : null;
   const compactEnvironment =
@@ -1721,7 +1687,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     className={cn(
                       "flex shrink-0 items-center transition-opacity",
                       (!props.isActive || variantAction === "unsettle") &&
-                        "opacity-40 grayscale group-focus-within/sidebar-row:opacity-100 group-focus-within/sidebar-row:grayscale-0 group-hover/sidebar-row:opacity-100 group-hover/sidebar-row:grayscale-0",
+                        DIMMED_PROJECT_ICON_CLASS_NAME,
                     )}
                   >
                     {props.project ? (
