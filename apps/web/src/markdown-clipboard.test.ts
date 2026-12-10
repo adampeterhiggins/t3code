@@ -384,6 +384,22 @@ describe("serializeRenderedMarkdownQuote", () => {
       "**Note:** run this\n\n```\ngh pr checks\n```\n\n- then merge",
     );
   });
+
+  it("keeps inline code inline", () => {
+    const container = new FakeElement("DIV").append(
+      new FakeElement("P").append(
+        new FakeElement("STRONG").append(
+          new FakeElement("CODE").append(new FakeText("ui_image_build.yaml")),
+        ),
+        new FakeText(" is the same kind of check as "),
+        new FakeElement("CODE").append(new FakeText("ui-build")),
+      ),
+    );
+
+    expect(serializeRenderedMarkdownQuote(asNode(container), null)).toBe(
+      "**`ui_image_build.yaml`** is the same kind of check as `ui-build`",
+    );
+  });
 });
 
 function renderedFormula(tex: string): FakeElement {
