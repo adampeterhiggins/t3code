@@ -113,7 +113,7 @@ export function useOpenInPreferredEditor(
 
   return async (
     targetPath: string,
-    selectedEditor?: EditorId,
+    options?: { readonly exactPath?: boolean; readonly selectedEditor?: EditorId },
   ): Promise<
     AtomCommandResult<
       EditorId,
@@ -142,7 +142,7 @@ export function useOpenInPreferredEditor(
         ),
       );
     }
-    const editor = selectedEditor ?? resolveAndPersistPreferredEditor(effectiveEditors);
+    const editor = options?.selectedEditor ?? resolveAndPersistPreferredEditor(effectiveEditors);
     if (!editor || !effectiveEditors.includes(editor)) {
       return AsyncResult.failure(
         Cause.fail(
@@ -160,7 +160,7 @@ export function useOpenInPreferredEditor(
       environmentId,
       input: {
         cwd: uri ? safeDecodeURIComponent(uri.path) : targetPath,
-        ...(uri ? { position: { line, column } } : {}),
+        ...(uri ? { position: { line, column } } : options?.exactPath ? { position: {} } : {}),
         editor,
         ...(projectRoot ? { projectRoot } : {}),
       },

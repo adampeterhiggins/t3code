@@ -175,8 +175,9 @@ its repository; a project id also works. A new thread uses the project's
 default model and permission mode, and runs in the project folder unless you
 pass `--worktree <base-branch>`. Its title is the message's first line, or
 `--title`; add `--generate-title` to have it named from the message, as threads
-started in the app are. `send` never interrupts: a busy thread gets the message
-as its next turn. Pass `-` as the message to read it from stdin.
+started in the app are. `t3 thread list` shows a thread that asked a question as `needs input`.
+`t3 thread send` answers that question instead of queuing a new turn. A busy thread
+otherwise gets the message as its next turn. Pass `-` as the message to read it from stdin.
 
 To choose the model, pass `--provider <instance-id> --model <slug>`. Add
 `--option id=value` for each model option. For reasoning effort, Codex uses

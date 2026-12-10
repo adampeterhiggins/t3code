@@ -9,6 +9,7 @@ import { useAllEnvironmentProjectSnapshotsReady } from "../../state/entities";
 import { environmentProjects } from "../../state/projects";
 import {
   resolveSidebarProjectScopeKey,
+  resolveSidebarProjectScopeKeys,
   type SidebarProjectSnapshot,
 } from "../../sidebarProjectGrouping";
 import { buildSidebarOrganisationOptions, sidebarScopedMemberKeys } from "./organization.logic";
@@ -45,18 +46,11 @@ export function useSidebarProjectScope(
   };
   // A saved physical scratch scope maps onto the group its environment config
   // coalesces it into (see resolveSidebarProjectScopeKey).
-  const projectScopeKeys = [
-    ...new Set(
-      persistedProjectScopeKeys.flatMap((key) => {
-        const resolved = resolveSidebarProjectScopeKey({
-          groups: projectGroups,
-          key,
-          settings: projectGroupingSettings,
-        });
-        return resolved === null ? [] : [resolved];
-      }),
-    ),
-  ];
+  const projectScopeKeys = resolveSidebarProjectScopeKeys({
+    groups: projectGroups,
+    keys: persistedProjectScopeKeys,
+    settings: projectGroupingSettings,
+  });
   const projectGroupByScopeKey = new Map(
     projectGroups.map((project) => [project.projectKey, project] as const),
   );
