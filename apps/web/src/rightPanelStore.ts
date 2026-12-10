@@ -30,7 +30,6 @@ const RIGHT_PANEL_KINDS = [
   "terminal",
   "pull-request",
   "pull-requests",
-  "agents",
   "subagents",
   "agent",
   "issue",
@@ -97,8 +96,6 @@ export type RightPanelSurface =
     }
   /** The thread's linked pull requests, one singleton tab beside any number of `pull-request` tabs. */
   | { id: "pull-requests"; kind: "pull-requests" }
-  /** Fork: the thread's whole agent fleet, beside any number of `agent` tabs. */
-  | { id: "agents"; kind: "agents" }
   | { id: "subagents"; kind: "subagents" }
   /**
    * Fork: one subagent of this thread, kept beside the chat (its prompt, result, tool calls and
@@ -383,8 +380,6 @@ const singletonSurface = (
       return { id: "files", kind };
     case "pull-requests":
       return { id: "pull-requests", kind };
-    case "agents":
-      return { id: "agents", kind };
     case "subagents":
       return { id: "subagents", kind };
     case "device":
@@ -805,13 +800,17 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                       const decoded = decodeThreadSurface(surface);
                       return decoded === null ? [] : [decoded];
                     }
+                    // The fork's Agents panel became the Subagents panel.
+                    if (kind === "agents") {
+                      renamedSurfaceIds.set("agents", "subagents");
+                      return [{ id: "subagents", kind: "subagents" }];
+                    }
                     // Also drops kinds this build does not know, such as one a newer build saved.
                     if (!(RIGHT_PANEL_KINDS as ReadonlyArray<unknown>).includes(kind)) return [];
                     if (surface.kind === "linked-thread") {
                       const decoded = decodeLinkedThreadSurface(surface);
                       return decoded === null ? [] : [decoded];
                     }
-                    if (kind === "agents") return [{ id: "agents", kind: "agents" }];
                     if (
                       (surface.kind === "file" || surface.kind === "files") &&
                       "folderTrail" in surface &&

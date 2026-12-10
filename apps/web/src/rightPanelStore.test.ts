@@ -565,34 +565,32 @@ describe("rightPanelStore", () => {
     },
   );
 
-  it("keeps the agents surface and its agent tabs across a restart", () => {
-    const threadState = {
-      isOpen: true,
-      activeSurfaceId: "agents",
-      surfaces: [
-        { id: "agents", kind: "agents" },
-        { id: "agent:child-1", kind: "agent", childThreadId: "child-1", title: "Scout" },
-      ],
+  it("restores the old Agents surface as the Subagents surface beside its agent tabs", () => {
+    const agentTab = {
+      id: "agent:child-1",
+      kind: "agent",
+      childThreadId: "child-1",
+      title: "Scout",
     };
     expect(
-      migratePersistedRightPanelState({ byThreadKey: { "env-1:thread-A": threadState } }),
+      migratePersistedRightPanelState({
+        byThreadKey: {
+          "env-1:thread-A": {
+            isOpen: true,
+            activeSurfaceId: "agents",
+            surfaces: [{ id: "agents", kind: "agents" }, agentTab],
+          },
+        },
+      }),
     ).toEqual({
-      byThreadKey: { "env-1:thread-A": threadState },
+      byThreadKey: {
+        "env-1:thread-A": {
+          isOpen: true,
+          activeSurfaceId: "subagents",
+          surfaces: [{ id: "subagents", kind: "subagents" }, agentTab],
+        },
+      },
       threadPanelVisibilityByThreadKey: {},
-    });
-  });
-
-  it("opens the agents surface beside agent tabs", () => {
-    const store = useRightPanelStore.getState();
-    store.openAgent(refA, { childThreadId: ThreadId.make("child-1"), title: "Scout" });
-    store.open(refA, "agents");
-
-    expect(
-      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refA),
-    ).toMatchObject({
-      isOpen: true,
-      activeSurfaceId: "agents",
-      surfaces: [{ id: "agent:child-1" }, { id: "agents", kind: "agents" }],
     });
   });
 

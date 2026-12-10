@@ -352,47 +352,58 @@ export interface AgentFleetRow {
   readonly context: boolean;
 }
 
+export interface AgentTreeRow<Item> {
+  readonly item: Item;
+  readonly depth: number;
+  /** Shown only because an agent it spawned matches the filter. */
+  readonly context: boolean;
+}
+
 /**
- * The fleet as a tree in display order: each agent's own agents follow it,
- * every sibling group sorted by `view.sort`. Filtering keeps an agent when it
- * matches, or as context when an agent below it does.
+ * Agents as a tree in display order: each agent's own agents follow it, every
+ * sibling group sorted by `view.sort`. Filtering keeps an agent when it
+ * matches, or as context when an agent below it does. Agents whose owner is not
+ * another agent in the list are the roots.
  */
-export function arrangeAgentFleet(
-  entries: ReadonlyArray<AgentFleetEntry>,
+export function arrangeAgentTree<Item>(
+  items: ReadonlyArray<Item>,
   view: AgentListView,
-  rootThreadId: ThreadId,
-): ReadonlyArray<AgentFleetRow> {
-  const childrenByOwner = new Map<ThreadId, AgentFleetEntry[]>();
-  for (const entry of entries) {
-    const siblings = childrenByOwner.get(entry.ownerThreadId);
-    if (siblings) siblings.push(entry);
-    else childrenByOwner.set(entry.ownerThreadId, [entry]);
+  accessors: {
+    readonly ownerOf: (item: Item) => ThreadId;
+    readonly childOf: (item: Item) => ThreadId | null;
+    readonly subjectOf: (item: Item) => AgentListSubject;
+  },
+): ReadonlyArray<AgentTreeRow<Item>> {
+  const childrenByOwner = new Map<ThreadId, Item[]>();
+  const childThreadIds = new Set<ThreadId>();
+  for (const item of items) {
+    const owner = accessors.ownerOf(item);
+    const siblings = childrenByOwner.get(owner);
+    if (siblings) siblings.push(item);
+    else childrenByOwner.set(owner, [item]);
+    const child = accessors.childOf(item);
+    if (child !== null) childThreadIds.add(child);
   }
-  const sortOnly: AgentListView = {
-    ...DEFAULT_AGENT_LIST_VIEW,
-    sort: view.sort,
-  };
-  const visited = new Set<ThreadId>([rootThreadId]);
-  const visit = (owner: ThreadId, depth: number): AgentFleetRow[] => {
-    const siblings = applyAgentListView(
-      childrenByOwner.get(owner) ?? [],
-      sortOnly,
-      (entry) => entry.subject,
-    );
-    const rows: AgentFleetRow[] = [];
-    for (const entry of siblings) {
-      const childThreadId = entry.childThreadId;
+  const sortOnly: AgentListView = { ...DEFAULT_AGENT_LIST_VIEW, sort: view.sort };
+  const visited = new Set<ThreadId>();
+  const visit = (siblingItems: ReadonlyArray<Item>, depth: number): AgentTreeRow<Item>[] => {
+    const rows: AgentTreeRow<Item>[] = [];
+    for (const item of applyAgentListView(siblingItems, sortOnly, accessors.subjectOf)) {
+      const child = accessors.childOf(item);
       const below =
-        childThreadId === null || visited.has(childThreadId)
+        child === null || visited.has(child)
           ? []
-          : (visited.add(childThreadId), visit(childThreadId, depth + 1));
-      const matches = matchesAgentListView(entry.subject, view);
+          : (visited.add(child), visit(childrenByOwner.get(child) ?? [], depth + 1));
+      const matches = matchesAgentListView(accessors.subjectOf(item), view);
       if (!matches && below.length === 0) continue;
-      rows.push({ entry, depth, context: !matches }, ...below);
+      rows.push({ item, depth, context: !matches }, ...below);
     }
     return rows;
   };
-  return visit(rootThreadId, 0);
+  return visit(
+    items.filter((item) => !childThreadIds.has(accessors.ownerOf(item))),
+    0,
+  );
 }
 
 export interface AgentFleetSummary {

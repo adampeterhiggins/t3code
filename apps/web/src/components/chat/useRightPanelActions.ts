@@ -1,4 +1,3 @@
-import { useWorkingAgentCount } from "./AgentsPanel";
 import { msg } from "gt-react";
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
@@ -59,8 +58,6 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import type { ChatShortcutCommands } from "./useChatShortcuts";
 interface RightPanelActionsInput {
   readonly unfocusedSplitPane: boolean;
-  readonly subagents: Parameters<typeof useWorkingAgentCount>[1];
-
   readonly activeThreadRef: ScopedThreadRef | null;
   readonly activeProject: EnvironmentProject | null;
   readonly activeRightPanelSurface: RightPanelSurface | null;
@@ -104,7 +101,6 @@ export function needsDeviceSetup(
 export function useRightPanelActions(input: RightPanelActionsInput) {
   const {
     unfocusedSplitPane,
-    subagents,
     activeThreadRef,
     activeProject,
     activeRightPanelSurface,
@@ -191,11 +187,6 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     useRightPanelStore.getState().open(activeThreadRef, "pull-requests");
   };
   const addPullRequestsSurfaceStable = useStableCallback(addPullRequestsSurface);
-  // Fork: the Agents panel, the thread's whole agent fleet beside Lineage.
-  const addAgentsSurface = useStableCallback(() => {
-    if (!activeThreadRef) return;
-    useRightPanelStore.getState().open(activeThreadRef, "agents");
-  });
   const showLineage = useStableCallback(() => {
     if (!activeThreadRef) return;
     useRightPanelStore
@@ -207,11 +198,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
         ?.scrollIntoView({ block: "nearest" }),
     );
   });
-  // Fork: nested agents and live follow-up runs count too, as the Agents panel shows them.
-  const liveAgentCount = useWorkingAgentCount(activeThreadRef, subagents);
-  const agentsSurfaceVisible = rightPanelOpen && activeRightPanelSurface?.kind === "agents";
-  // The roster itself is on screen; a badge would point at nothing.
-  const launcherLiveAgentCount = agentsSurfaceVisible ? 0 : liveAgentCount;
+  const subagentsSurfaceVisible = rightPanelOpen && activeRightPanelSurface?.kind === "subagents";
   const addSubagentsSurface = () => {
     if (!activeThreadRef || !subagentsSurfaceAvailable) return;
     useRightPanelStore.getState().open(activeThreadRef, "subagents");
@@ -407,10 +394,8 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
   return {
     shortcuts,
     activateRightPanelSurfaceStable,
-    addAgentsSurface,
     showLineage,
-    launcherLiveAgentCount,
-    agentsSurfaceVisible,
+    subagentsSurfaceVisible,
     addDeviceSurfaceStable,
     addDiffSurfaceStable,
     addFilesSurfaceStable,

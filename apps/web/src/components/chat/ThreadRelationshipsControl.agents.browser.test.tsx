@@ -878,7 +878,7 @@ it("keeps active supervisor status, progress, and task timing after its child tu
     expect(fixture.buttons().some((button) => button.textContent?.includes("Supervisor"))).toBe(
       true,
     );
-    // The panel header's "Open in Agents panel" button has its own tooltip.
+    // The panel header's "Open subagents in panel" button has its own tooltip.
     const tooltip = Array.from(
       fixture.container.querySelectorAll('[role="tooltip"]'),
       (node) => node.textContent,
@@ -992,7 +992,7 @@ it("shows readable models and only differing workspace details in agent tooltips
   state.projection = projection;
   await fixture.update();
   expect(text()).not.toContain("Tokens");
-  expect(text()).not.toContain("Open subagent");
+  expect(text()).not.toMatch(/Open subagent\b/);
   expect(text()).not.toContain("Project");
   expect(text()).not.toContain("Worktree");
   expect(text()).not.toContain("Workspace");

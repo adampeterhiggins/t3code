@@ -9,7 +9,7 @@ import {
 import * as DateTime from "effect/DateTime";
 
 import {
-  arrangeAgentFleet,
+  arrangeAgentTree,
   deriveOtherThreadAgents,
   deriveThreadAgentFleet,
   edgeAgentStatus,
@@ -20,8 +20,9 @@ import {
   subagentRunStats,
   subagentRunUsageRows,
   summarizeAgentFleet,
+  type AgentFleetEntry,
 } from "./agentFleet.ts";
-import { DEFAULT_AGENT_LIST_VIEW } from "./agentListView.ts";
+import { DEFAULT_AGENT_LIST_VIEW, type AgentListView } from "./agentListView.ts";
 import { v2ThreadShell } from "./orchestrationV2TestFixtures.ts";
 
 const at = (iso: string) => DateTime.makeUnsafe(iso);
@@ -76,6 +77,13 @@ function subagent(
 
 const keys = (rows: ReadonlyArray<{ readonly entry: { readonly key: string } }>) =>
   rows.map((row) => row.entry.key);
+
+const arrangeFleet = (fleet: ReadonlyArray<AgentFleetEntry>, view: AgentListView) =>
+  arrangeAgentTree(fleet, view, {
+    ownerOf: (entry) => entry.ownerThreadId,
+    childOf: (entry) => entry.childThreadId,
+    subjectOf: (entry) => entry.subject,
+  }).map(({ item, depth, context }) => ({ entry: item, depth, context }));
 
 describe("deriveThreadAgentFleet", () => {
   it("shows a workflow member's reported usage without adding it to the fleet total", () => {
@@ -221,7 +229,7 @@ describe("deriveOtherThreadAgents", () => {
   });
 });
 
-describe("arrangeAgentFleet", () => {
+describe("arrangeAgentTree", () => {
   const fleet = deriveThreadAgentFleet({
     threadId: parentId,
     subagents: [
@@ -243,18 +251,14 @@ describe("arrangeAgentFleet", () => {
   });
 
   it("puts each agent's own agents under it, siblings in spawn order", () => {
-    const rows = arrangeAgentFleet(fleet, DEFAULT_AGENT_LIST_VIEW, parentId);
+    const rows = arrangeFleet(fleet, DEFAULT_AGENT_LIST_VIEW);
     expect(keys(rows)).toEqual(["early-thread", "late-thread", "helper"]);
     expect(rows.map((row) => row.depth)).toEqual([0, 0, 1]);
     expect(rows.every((row) => !row.context)).toBe(true);
   });
 
   it("keeps a filtered-out agent as context for a matching agent below it", () => {
-    const rows = arrangeAgentFleet(
-      fleet,
-      { ...DEFAULT_AGENT_LIST_VIEW, statuses: ["failed"] },
-      parentId,
-    );
+    const rows = arrangeFleet(fleet, { ...DEFAULT_AGENT_LIST_VIEW, statuses: ["failed"] });
     expect(rows.map((row) => [row.entry.key, row.context])).toEqual([
       ["late-thread", true],
       ["helper", false],
@@ -262,9 +266,9 @@ describe("arrangeAgentFleet", () => {
   });
 
   it("searches nested agents by title", () => {
-    expect(
-      keys(arrangeAgentFleet(fleet, { ...DEFAULT_AGENT_LIST_VIEW, query: "early" }, parentId)),
-    ).toEqual(["early-thread"]);
+    expect(keys(arrangeFleet(fleet, { ...DEFAULT_AGENT_LIST_VIEW, query: "early" }))).toEqual([
+      "early-thread",
+    ]);
   });
 });
 
@@ -283,7 +287,7 @@ describe("spawn order", () => {
         shell("second-thread", "parent", { createdAt: at("2026-10-05T10:00:02Z") }),
       ],
     });
-    expect(keys(arrangeAgentFleet(fleet, DEFAULT_AGENT_LIST_VIEW, parentId))).toEqual([
+    expect(keys(arrangeFleet(fleet, DEFAULT_AGENT_LIST_VIEW))).toEqual([
       "first-thread",
       "second-thread",
       "subagent:unthreaded",

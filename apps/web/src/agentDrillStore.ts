@@ -2,7 +2,7 @@ import type { ThreadId, TurnItemId } from "@t3tools/contracts";
 import { create } from "zustand";
 
 /**
- * Fork: the Agents panel's drill path per thread, as `AgentFleetEntry.key`s from the fleet list
+ * Fork: the Subagents panel's drill path per thread, as `AgentFleetEntry.key`s from the fleet list
  * inward; empty shows the list. Session-only, so it survives switching right-panel tabs but
  * resets on reload.
  */

@@ -1,5 +1,5 @@
 /**
- * Status visuals shared by the Agents panel list and its agent detail view:
+ * Status visuals shared by the Subagents panel list and its agent detail view:
  * static status dots and DOM-write elapsed timers (no per-tick React commits).
  */
 import type { RuntimeSubagent } from "@t3tools/client-runtime/state/subagentRuntime";

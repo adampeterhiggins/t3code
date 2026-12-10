@@ -663,13 +663,13 @@ function SubagentTimelineLink(props: {
 }
 
 /**
- * Fork: a conversation agent row's way into the Agents panel, shown while the row is hovered or
+ * Fork: a conversation agent row's way into the Subagents panel, shown while the row is hovered or
  * focused. It opens the panel on the agent; Back there returns to the whole fleet. The row itself
  * still opens the agent's thread.
  */
 function SubagentPanelControls(props: {
   readonly parentRef: ScopedThreadRef;
-  /** The agent's Agents panel key (`AgentFleetEntry.key`). */
+  /** The agent's Subagents panel key (`AgentFleetEntry.key`). */
   readonly agentKey: string;
   readonly title: string;
   readonly childThreadId: ThreadId | null;
@@ -710,7 +710,7 @@ function SubagentPanelControls(props: {
               type="button"
               size="icon-xs"
               variant="ghost-muted"
-              aria-label={gt`Show ${{ title: props.title }} in the Agents panel`}
+              aria-label={gt`Show ${{ title: props.title }} in the Subagents panel`}
               onClick={() => showAgentInPanel(props.parentRef, props.agentKey)}
             />
           }
@@ -718,7 +718,7 @@ function SubagentPanelControls(props: {
           <PanelRightOpenIcon />
         </TooltipTrigger>
         <TooltipPopup>
-          <T>Show in Agents panel</T>
+          <T>Show in Subagents panel</T>
         </TooltipPopup>
       </Tooltip>
     </span>

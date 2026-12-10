@@ -846,9 +846,6 @@ export function IssuesPage() {
         rightPanelRef !== null ? (
           <RightPanelTabs
             ref={rightPanelTabsRef}
-            onAddAgents={() => {}}
-            agentsAvailable={false}
-            liveAgentCount={0}
             mode="inline"
             open={rightPanelState.isOpen}
             keybindings={keybindings}

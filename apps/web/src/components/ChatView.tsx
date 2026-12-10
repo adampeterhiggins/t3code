@@ -3107,13 +3107,10 @@ export default function ChatView(props: ChatViewProps) {
     toggleRightPanelStable,
     toggleThreadPanelStable,
     shortcuts: rightPanelShortcuts,
-    addAgentsSurface,
     showLineage,
-    launcherLiveAgentCount,
-    agentsSurfaceVisible,
+    subagentsSurfaceVisible,
   } = useRightPanelActions({
     unfocusedSplitPane,
-    subagents: serverProjection?.subagents,
     activeThreadRef,
     activeProject,
     activeRightPanelSurface,
@@ -3159,7 +3156,7 @@ export default function ChatView(props: ChatViewProps) {
     sendCitationStable,
     sendCitationElsewhereStable,
   } = useThreadLifecycle({
-    onViewAgents: agentsSurfaceVisible ? null : addAgentsSurface,
+    onViewAgents: subagentsSurfaceVisible ? null : addSubagentsSurfaceStable,
     isServerThread,
     interactionMode,
     phase,
@@ -5279,7 +5276,6 @@ export default function ChatView(props: ChatViewProps) {
           onAddFiles={addFilesSurfaceStable}
           onAddPullRequest={addPullRequestSurfaceStable}
           onAddPullRequests={addPullRequestsSurfaceStable}
-          onAddAgents={addAgentsSurface}
           onAddDevice={addDeviceSurfaceStable}
           onAddSubagents={isServerThread ? addSubagentsSurfaceStable : undefined}
           onAddSideChat={sideChatsOffered ? openSideChatStable : undefined}
@@ -5297,9 +5293,7 @@ export default function ChatView(props: ChatViewProps) {
           filesAvailable={activeProject !== null}
           pullRequestAvailable={pullRequestSurfaceAvailable}
           pullRequestsAvailable={linkedItemsSurfaceAvailable}
-          agentsAvailable={activeThreadRef !== null}
           deviceAvailable={activeThreadRef !== null}
-          liveAgentCount={launcherLiveAgentCount}
           subagentsAvailable={subagentsSurfaceAvailable}
           subagentsStatus={subagentsTabStatus}
           sideChatAvailable={sideChat.available}

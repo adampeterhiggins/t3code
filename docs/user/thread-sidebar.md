@@ -534,34 +534,34 @@ retry and the normal snooze choices.
 
 On web and desktop, you can follow subagents in these views:
 
-- **Agents** in the side panel lists every agent of the thread, including agents that an agent
-  started, indented under it. Open it from the side panel's launcher or **+** menu, the command
-  palette (**Show agents**), or the button in the **Lineage** header. In the conversation, choose
-  **Details** on an agent's row to open the panel on that agent, or the bot button next to it for
-  the whole list; clicking the row itself still opens the agent's thread. Right-click an agent in
-  the conversation or in Lineage and choose **Show in Agents panel** to do the same. The footer
-  counts agents by status and adds up the usage they reported; hover a number for its label, or
-  the total for the full breakdown. The launcher's badge counts working agents, including agents
-  started by agents.
-- **Subagents** in the side panel opens automatically when proactive panels are enabled.
-  After you close it, it opens again when a new subagent starts. You can also open it from the
-  panel launcher or the command palette (**Show subagents**).
+- **Subagents** in the side panel lists every agent of the thread, including agents that an agent
+  started, indented under it. It opens automatically when proactive panels are enabled, and again
+  when a new subagent starts after you close it. You can also open it from the side panel's
+  launcher or **+** menu, the command palette (**Show subagents**), or the button in the
+  **Lineage** header. In the conversation, choose **Details** on an agent's row to open the panel
+  on that agent, or the bot button next to it for the whole list; clicking the row itself still
+  opens the agent's thread. Right-click an agent in the conversation or in Lineage and choose
+  **Show in Subagents panel** to do the same. Click a row to open the agent's thread. Hover it for
+  buttons that stop the agent, show its details, or open its thread in the main view. The footer counts agents by status and adds up
+  the usage they reported; hover a number for its label, or the total for the full breakdown.
 - **Lineage** in the thread details panel lists the agents this thread started, next to its forks;
   click one to [open its thread](#open-a-thread-beside-the-one-you-are-in) and read its
-  conversation. The Agents panel's Lineage button brings you back here.
+  conversation. The Subagents panel's Lineage button brings you back here.
 
 With two or more agents you can search either list, filter it by status, or sort it by status,
 tokens, or duration; both lists share the same filter and sort. Agents are listed in the order they
 started, and token and duration sorts keep working agents at the top in that order, so rows don't
 jump while you read them. A working agent's row shows its latest tool call, with `…` while the call
-runs and **waiting** when the agent needs you, and a failed agent's row its error. Each row in the
-Agents panel shows the icon of the provider the agent runs on. Hover an agent in the Agents panel to
-preview its provider, model, prompt, result, latest tool calls, and usage; the preview
-stays open while you move onto it, so you can hover a tool call inside it to see the whole call.
-Click the preview to open the agent, or click a tool call to open the agent with that call expanded.
-Hover an agent in Lineage to preview its model, status, result, and token usage.
+runs and **waiting** when the agent needs you, and other rows the agent's latest result or error;
+the list's details button hides these lines. Each row shows the agent's tokens and running time.
+Hover an agent in the Subagents panel to preview its provider, model, prompt, result, latest tool
+calls, and usage; the preview stays open while you move onto it, so you can hover a tool call inside
+it to see the whole call. Click the preview to open the agent, or click a tool call to open the
+agent with that call expanded. Hover an agent in Lineage to preview its model, status, result, and
+token usage.
 
-Click an agent in the Agents panel to see what it is doing without leaving the panel. You get its
+Hover an agent in the Subagents panel and choose **Show details** to see what it is doing without
+leaving the panel. You get its
 status, model and reasoning effort, how many times it has run, and its running time; the prompt it
 was given (choose **Show all** for a long one); its result or error; any files or remote session it
 left under **Artifacts**; and the agents it started. Click one of those to look inside it too.
@@ -589,7 +589,7 @@ delegated to.
 
 To keep an agent beside the list, choose **Open in new tab** in its detail, or right-click it
 anywhere and choose the same. The agent gets its own tab in the side panel with the same view.
-The detail's buttons also open the agent's own thread. The Agents panel and agent tabs belong to
+The detail's buttons also open the agent's own thread. The Subagents panel and agent tabs belong to
 the current thread and are restored when you reopen the app; the agent you had open inside the
 panel is not. Close a tab with its close button and open it again the same way.
 
