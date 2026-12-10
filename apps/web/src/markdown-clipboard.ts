@@ -80,6 +80,8 @@ export function serializeCodeBlockToMarkdown(source: string, language: string | 
 const CODE_BOUNDARY = "\u0000";
 // An empty code part before a marker the serializer writes keeps escapeBlockStarts off it.
 const BLOCK_GUARD = `${CODE_BOUNDARY}${CODE_BOUNDARY}`;
+// Starts a code part that is block code copied without its fences; inline code and copies keep theirs.
+const UNFENCED_BLOCK = "\u0001";
 // CommonMark/GFM block starts: headings, quotes, lists, rules, setext, fences, table delimiters.
 // Deeper indentation is indented code or a continuation line, where a backslash would show.
 const BLOCK_START =
@@ -107,7 +109,7 @@ function outsideCode(markdown: string, tidy: (prose: string) => string): string 
 }
 
 function serializeCodeBlock(pre: Element): string {
-  return verbatimBlock((pre.textContent ?? "").replace(/\n$/, ""));
+  return verbatimBlock(UNFENCED_BLOCK + (pre.textContent ?? "").replace(/\n$/, ""));
 }
 
 function serializeTableCell(cell: Element): string {
@@ -502,7 +504,9 @@ function serializeNode(node: Node, inTableCell = false): string {
     case "CODE": {
       const content = escapeTablePipes(element.textContent ?? "", inTableCell);
       if (!content) return "";
-      const code = isBlockCodeElement(element, content) ? content : wrapInlineCode(content);
+      const code = isBlockCodeElement(element, content)
+        ? UNFENCED_BLOCK + content
+        : wrapInlineCode(content);
       return protectVerbatim(code);
     }
     case "STRONG":
@@ -600,8 +604,10 @@ function tidyMarkdown(markdown: string, fenceCode = false): string {
   return parts
     .map((part, index) => {
       if (index % 2 === 1) {
-        if (!fenceCode || part.length === 0) return part;
-        const code = part.replace(/\n$/, "");
+        if (!part.startsWith(UNFENCED_BLOCK)) return part;
+        const block = part.slice(UNFENCED_BLOCK.length);
+        if (!fenceCode || block.length === 0) return block;
+        const code = block.replace(/\n$/, "");
         const fence = codeFenceFor(code);
         return `${fence}\n${code}\n${fence}`;
       }
@@ -636,7 +642,7 @@ export function serializeRenderedMarkdownQuote(
 
 export function serializeTableElementToMarkdown(table: Element): string {
   // Raw HTML can put a pre in a cell; with no tidy pass here, drop its markers.
-  return serializeTable(table).replaceAll(CODE_BOUNDARY, "").trim();
+  return serializeTable(table).replaceAll(CODE_BOUNDARY, "").replaceAll(UNFENCED_BLOCK, "").trim();
 }
 
 // The wrapper wordsHast puts on every formula it renders. The sanitizer drops
