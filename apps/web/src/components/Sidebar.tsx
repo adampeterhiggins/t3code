@@ -4622,7 +4622,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             >
                               <SidebarGroupHeader
                                 name={item.group!}
-                                style={threadGroups[item.group!]}
                                 count={groupedThreadsByName.get(item.group!)?.length ?? 0}
                                 collapsed={collapsedPages.has(sidebarGroupPage(item.group!))}
                                 onEdit={editThreadGroup}
