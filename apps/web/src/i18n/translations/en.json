@@ -25850,8 +25850,6 @@
     { "i": 2, "v": "v" }
   ],
   "7f485d3cbfd284c9": "Clear all",
-  "1bc14e73ab4933c0": ["Edit group ", ["name"]],
-  "113504e1836b7560": "Empty",
   "4f469f5840227375": "Resource usage",
   "4a0ae8dbc94b14af": "Open diagnostics",
   "54eac8167287d489": "Waiting for the process monitor.",

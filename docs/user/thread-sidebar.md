@@ -770,8 +770,8 @@ To file a project's new threads automatically, open the project's settings and p
 was started, including by agents. Threads a scheduled task starts go to **Automations** instead. A
 fork starts in the same group as the thread it came from.
 
-On web and desktop, click the pencil on a group's title, or right-click it, to rename it, change
-its look, or delete it. Renaming moves every thread in it; deleting returns its threads to your
+On web and desktop, right-click a group's title to rename it, change its icon or colour, or delete
+it. The icon and colour show in the filter menu and settings. Renaming moves every thread in it; deleting returns its threads to your
 live list. Choose **Move to group → Remove from group** to bring one thread back. Groups are saved
 on your servers, so they appear on your other devices.
 
