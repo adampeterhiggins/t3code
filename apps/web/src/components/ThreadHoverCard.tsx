@@ -46,6 +46,7 @@ import { SidebarThreadHostPressureLine } from "./sidebar/SidebarThreadHostPressu
  * The one hover preview of a thread. It is the context presentation registry's `thread` body,
  * so chips, thread links, sidebar rows and an agent's read of a thread all show this.
  */
+import { textDirection } from "~/textDirection";
 
 const HOVER_CARD_CLASS_NAME = "max-w-80 text-left whitespace-normal";
 
@@ -128,7 +129,10 @@ function ThreadPreviewLayout(props: {
   return (
     <div className="flex min-w-0 max-w-80 flex-col gap-2 px-1 py-2 text-xs">
       <div className="flex min-w-0 items-start gap-2">
-        <span className="line-clamp-2 min-w-0 flex-1 leading-tight font-medium break-words text-foreground">
+        <span
+          dir={textDirection(props.title)}
+          className="line-clamp-2 min-w-0 flex-1 leading-tight font-medium break-words text-foreground"
+        >
           {props.title}
         </span>
         {props.status ? (

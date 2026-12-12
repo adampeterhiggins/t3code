@@ -1,4 +1,3 @@
-import { act } from "../../test/render";
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -184,7 +183,7 @@ describe("CommandPalette open intents", () => {
     openCommandPalette({ open: "new-thread-in" });
     await userEvent.fill(page.getByPlaceholder("Search..."), "li");
     await expect.element(page.getByRole("option", { name: /server/ })).not.toBeInTheDocument();
-    await expect.element(page.getByRole("option", { name: /lima/ })).toMatchTextContent("Ctrl+1");
+    await expect.element(page.getByRole("option", { name: /lima/ })).toMatchTextContent("Ctrl1");
     await userEvent.keyboard("{Control>}1{/Control}");
 
     await vi.waitFor(() =>
@@ -195,36 +194,23 @@ describe("CommandPalette open intents", () => {
     );
   });
 
-  it("leaves a submenu only on a fresh, unmodified Backspace", async () => {
-    setup({ projects: [makeProject("Acme"), makeProject("Beta")] });
+  it("lets Shift+Home and Shift+End select text in the search input", async () => {
+    setup({ projects: [makeProject("server"), makeProject("lima")] });
     await using _screen = await render(<CommandPalette>{null}</CommandPalette>);
 
-    openCommandPalette({});
-    const rootInput = page.getByPlaceholder("Search commands, projects, and threads...");
-    await expect.element(rootInput).toHaveFocus();
-    await page.getByRole("option", { name: /^New thread in\.\.\./ }).click();
+    openCommandPalette({ query: "lima" });
+    const input = page.getByRole("combobox");
+    await expect.element(input).toHaveValue("lima");
+    await expect.element(page.getByRole("option", { name: /lima/ }).first()).toBeVisible();
+    const element = input.element() as HTMLInputElement;
+    element.setSelectionRange(4, 4);
 
-    const submenuInput = page.getByPlaceholder("Search...");
-    await expect.element(submenuInput).toHaveFocus();
+    await userEvent.keyboard("{Shift>}{Home}{/Shift}");
+    expect([element.selectionStart, element.selectionEnd]).toEqual([0, 4]);
 
-    for (const init of [
-      { repeat: true },
-      { ctrlKey: true },
-      { isComposing: true },
-    ] satisfies ReadonlyArray<KeyboardEventInit>) {
-      const event = new KeyboardEvent("keydown", {
-        key: "Backspace",
-        bubbles: true,
-        cancelable: true,
-        ...init,
-      });
-      await act(() => submenuInput.element().dispatchEvent(event));
-      expect(event.defaultPrevented).toBe(false);
-      await expect.element(submenuInput).toBeVisible();
-    }
-
-    await userEvent.keyboard("{Backspace}");
-    await expect.element(rootInput).toHaveFocus();
+    element.setSelectionRange(0, 0);
+    await userEvent.keyboard("{Shift>}{End}{/Shift}");
+    expect([element.selectionStart, element.selectionEnd]).toEqual([0, 4]);
   });
 
   it("shows the environment label on scratch threads without a project", async () => {

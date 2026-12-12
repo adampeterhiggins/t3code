@@ -1,5 +1,5 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
-// @effect-diagnostics nodeBuiltinImport:off - the Windows launch smoke tests use filesystem notifications to observe real PowerShell launches.
+// oxlint-disable effecttsgo/node-builtin-import -- the Windows launch smoke tests use filesystem notifications to observe real PowerShell launches.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
@@ -323,7 +323,13 @@ it.effect.skipIf(windowsHost)(
       );
 
       assert.deepEqual(
-        spawned.map((command) => ({ command: command.command, env: command.options.env })),
+        spawned.map((command) => ({
+          command: command.command,
+          // The spawner leaves keys set to undefined out of the child's environment.
+          env: Object.fromEntries(
+            Object.entries(command.options.env ?? {}).filter(([, value]) => value !== undefined),
+          ),
+        })),
         ["xdg-open", "code"].map((command) => ({
           command,
           env: { PATH: binDir, DISPLAY: ":0" },

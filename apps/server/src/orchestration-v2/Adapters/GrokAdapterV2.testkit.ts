@@ -38,7 +38,9 @@ function layerGrokProviderAdapterRegistryReplay(
   options: { readonly replayGate?: ProviderReplayGate } = {},
 ) {
   const layerHost = TestProviderHost.layer().pipe(
-    Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+    Layer.provide(
+      Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodeCrypto.layerSecureRandom),
+    ),
   );
 
   return ProviderAdapterRegistry.layerFromAdaptersEffect(
@@ -90,7 +92,13 @@ function layerGrokProviderAdapterRegistryReplay(
     }),
   ).pipe(
     Layer.provide(
-      Layer.mergeAll(layerHost, NodeServices.layer, NodeCrypto.layer, IdAllocator.layer),
+      Layer.mergeAll(
+        layerHost,
+        NodeServices.layer,
+        NodeCrypto.layer,
+        NodeCrypto.layerSecureRandom,
+        IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layerSecureRandom)),
+      ),
     ),
     // Held inbound lines must not outlive the scenario and wedge teardown.
     Layer.merge(

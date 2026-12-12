@@ -4,7 +4,6 @@ import type { MessageResolver } from "~/i18n/messages";
 import { useNativeFileDrag } from "../../useNativeFileDrag";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { EnvironmentContextChip } from "../EnvironmentContextChip";
-import { isSvgAttachment } from "@t3tools/shared/image";
 
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { useRightPanelStore } from "~/rightPanelStore";
@@ -234,8 +233,8 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
         trigger: (
           <ImageChipButton
             name={record.name}
-            previewUrl={attachment.previewUrl}
             size={formatAttachmentSize(record.sizeBytes, context.m, context.locale)}
+            showSize={false}
             data-markdown-copy={context.copyMarkdown}
             onClick={() => context.onExpandImage(attachment)}
           />
@@ -261,12 +260,6 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
         trigger: (
           <FileChip
             name={label}
-            svgPreview={
-              isSvgAttachment(attachment)
-                ? { environmentId: context.environmentId, attachmentId: attachment.id }
-                : undefined
-            }
-            size={size}
             isVideo={isVideo}
             theme={context.row.resolvedTheme}
             disabled={
@@ -431,8 +424,8 @@ export function UserMessageContextReferenceChip(props: {
   onExpandVideo: (file: ChatFileAttachment) => void;
   onOpenFile: (file: ChatFileAttachment) => void;
 }) {
-  const row = use(TimelineRowCtx);
   const m = useMessages();
+  const row = use(TimelineRowCtx);
   const onOpenLink = useLinkClickHandler(row.threadRef);
   const checkoutActions = useCheckoutContextActions(props.record, row.threadRef);
   const locale = useFormattingLocale();

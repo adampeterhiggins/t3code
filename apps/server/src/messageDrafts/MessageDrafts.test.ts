@@ -1,6 +1,6 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as DocumentText from "../provider/DocumentText.ts";
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- This Node integration uses native APIs for its process, filesystem, or test boundary.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

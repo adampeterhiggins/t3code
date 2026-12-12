@@ -1,5 +1,6 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 // node:sqlite builds a Conductor database fixture on disk.
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- This Node integration uses native APIs for its process, filesystem, or test boundary.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -380,7 +381,8 @@ it.effect("imports a workspace's open tabs as one tab group in Conductor's workt
         Layer.mock(ThreadTabs)({
           adopt: (threadIds) => Effect.sync(() => void adopted.push(threadIds)),
         }),
-        IdAllocator.layer,
+        IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layerSecureRandom)),
+        NodeCrypto.layerSecureRandom,
         ServerConfig.layerTest(fixture.root, fixture.stateDir).pipe(
           Layer.provide(NodeServices.layer),
         ),

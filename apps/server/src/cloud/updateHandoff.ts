@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalDate:off - a signal handler reads the update marker before Effect finalizers run.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-date -- a signal handler reads the update marker before Effect finalizers run.
 /**
  * Whether this server is going down only to be replaced by an update. Shutdown
  * keeps the managed tunnel across those restarts instead of releasing it.

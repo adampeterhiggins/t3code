@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - plain Node script that agents run by hand.
+// oxlint-disable effecttsgo/node-builtin-import -- plain Node script that agents run by hand.
 /**
  * Usage: `node apps/web/scripts/render-mock.ts <mock.tsx>`. The mock default-exports a component
  * and imports app code through `~/`. The page links the bundle by absolute path and html_render

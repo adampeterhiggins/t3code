@@ -1,4 +1,4 @@
-// @effect-diagnostics globalDate:off -- API date values are normalized to calendar-day labels.
+// oxlint-disable effecttsgo/global-date -- API date values are normalized to calendar-day labels.
 /**
  * Devin's consumption endpoint reports billing units (ACUs), not model tokens. Malformed rows and
  * fields are dropped rather than failing the whole response.

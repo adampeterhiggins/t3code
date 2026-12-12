@@ -263,12 +263,15 @@ describe("Grok permission prompts", () => {
 
 describe("Grok launch permission mode", () => {
   const layerHost = TestProviderHost.layer().pipe(
-    Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+    Layer.provide(
+      Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodeCrypto.layerSecureRandom),
+    ),
   );
   const layerTest = Layer.mergeAll(
     NodeServices.layer,
     NodeCrypto.layer,
-    IdAllocator.layer,
+    NodeCrypto.layerSecureRandom,
+    IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layerSecureRandom)),
     McpProviderSessions.layer,
     layerHost,
   );
@@ -400,12 +403,15 @@ describe("Grok launch permission mode", () => {
 
 describe("Grok native questions", () => {
   const layerHost = TestProviderHost.layer().pipe(
-    Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+    Layer.provide(
+      Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodeCrypto.layerSecureRandom),
+    ),
   );
   const layerTest = Layer.mergeAll(
     NodeServices.layer,
     NodeCrypto.layer,
-    IdAllocator.layer,
+    NodeCrypto.layerSecureRandom,
+    IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layerSecureRandom)),
     McpProviderSessions.layer,
     layerHost,
   );

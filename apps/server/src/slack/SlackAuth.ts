@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - The Slack loopback OAuth callback is a Node HTTP boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- The Slack loopback OAuth callback is a Node HTTP boundary.
 import * as NodeHttp from "node:http";
 
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
@@ -22,7 +22,6 @@ import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Base64Url from "effect/encoding/Base64Url";
-import * as Exit from "effect/Exit";
 import * as FiberHandle from "effect/FiberHandle";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -235,13 +234,11 @@ export const make = Effect.gen(function* () {
     Effect.orElseSucceed(() => Option.getOrNull(envClientId)),
   );
 
-  const initial = yield* Effect.gen(function* () {
-    const clientId = yield* resolvedClientId;
-    const token = yield* readToken.pipe(Effect.orElseSucceed(() => Option.none()));
-    return Option.isSome(token)
-      ? connectedState(token.value.account, clientId)
-      : disconnectedState(clientId);
-  });
+  const clientId = yield* resolvedClientId;
+  const token = yield* readToken.pipe(Effect.orElseSucceed(() => Option.none()));
+  const initial = Option.isSome(token)
+    ? connectedState(token.value.account, clientId)
+    : disconnectedState(clientId);
   const state = yield* SubscriptionRef.make<SlackConnectionState>(initial);
 
   const postToken = Effect.fn("postToken")(function* (params: Record<string, string>) {
@@ -422,17 +419,15 @@ export const make = Effect.gen(function* () {
       }),
       // `startLogin` waits on `listening`, so a defect or interruption must
       // settle it too; a no-op once the listener is up.
-      Effect.onExit((exit) =>
-        Exit.isSuccess(exit)
-          ? Effect.void
-          : Effect.andThen(
-              Deferred.fail(listening, loginError(UNEXPECTED_STOP)),
-              Cause.hasInterruptsOnly(exit.cause)
-                ? Effect.void
-                : Effect.flatMap(resolvedClientId, (clientId) =>
-                    SubscriptionRef.set(state, failedState(UNEXPECTED_STOP, clientId)),
-                  ),
-            ),
+      Effect.onError((cause) =>
+        Effect.andThen(
+          Deferred.fail(listening, loginError(UNEXPECTED_STOP)),
+          Cause.hasInterruptsOnly(cause)
+            ? Effect.void
+            : Effect.flatMap(resolvedClientId, (clientId) =>
+                SubscriptionRef.set(state, failedState(UNEXPECTED_STOP, clientId)),
+              ),
+        ),
       ),
       Effect.ensuring(Ref.set(activeFlow, null)),
     );

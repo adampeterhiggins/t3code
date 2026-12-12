@@ -1,3 +1,4 @@
+// oxlint-disable effecttsgo/node-builtin-import -- Measures real local HTTP, SSE, and WebSocket sockets.
 import * as CheckoutInspect from "../src/checkouts/CheckoutInspect.ts";
 import * as ConductorImporter from "../src/conductor/ConductorImporter.ts";
 import * as ContextRepositories from "../src/contextRepositories/ContextRepositories.ts";
@@ -29,7 +30,6 @@ import * as SlackThreadLinks from "../src/slack/SlackThreadLinks.ts";
 import * as ThreadLinkWatches from "../src/threadLinkWatch/ThreadLinkWatches.ts";
 import * as VcsDriverRegistry from "../src/vcs/VcsDriverRegistry.ts";
 import * as WebPages from "../src/webPage/WebPages.ts";
-// @effect-diagnostics nodeBuiltinImport:off - Measures real local HTTP, SSE, and WebSocket sockets.
 import * as NodeHttp from "node:http";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";

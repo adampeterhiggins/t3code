@@ -199,6 +199,11 @@ const make = Effect.gen(function* () {
       HttpClientRequest.get(url).pipe(
         HttpClientRequest.bearerToken(token),
         client.execute,
+        Effect.tapError((error) =>
+          Effect.logDebug("Google request failed", {
+            errorType: error instanceof Error ? error.name : typeof error,
+          }),
+        ),
         Effect.mapError(
           () => new GoogleError({ reason: "api", detail: "Could not reach Google." }),
         ),
@@ -256,6 +261,11 @@ const make = Effect.gen(function* () {
     const response = yield* requestResponse(url);
     return yield* response.json.pipe(
       Effect.flatMap(Schema.decodeUnknownEffect(schema)),
+      Effect.tapError((error) =>
+        Effect.logDebug("Google request failed", {
+          errorType: error instanceof Error ? error.name : typeof error,
+        }),
+      ),
       Effect.mapError(
         () => new GoogleError({ reason: "api", detail: "Google returned an unreadable response." }),
       ),
@@ -276,6 +286,11 @@ const make = Effect.gen(function* () {
       Stream.map((chunk) => chunk.text),
       Stream.mkString,
       Effect.map((text) => text.slice(0, GOOGLE_FILE_MARKDOWN_MAX_CHARS + 1)),
+      Effect.tapError((error) =>
+        Effect.logDebug("Google request failed", {
+          errorType: error instanceof Error ? error.name : typeof error,
+        }),
+      ),
       Effect.mapError(
         () => new GoogleError({ reason: "api", detail: "Could not read this Drive file." }),
       ),

@@ -1,7 +1,7 @@
 import * as Schema from "effect/Schema";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { ChevronDownIcon, MessageCircle, Trash2 } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { reviewCommentRangeText } from "~/lib/composerContextRecords";
 import { isMacPlatform } from "~/lib/utils";
 
@@ -21,7 +21,7 @@ import {
   TextFieldSpeechControls,
   type TextFieldSpeech,
 } from "~/speech/useTextFieldSpeech";
-import { textDirection } from "~/textDirection";
+import { markdownProseDirection } from "~/textDirection";
 
 import { isCommentSubmitShortcut } from "./commentSubmitShortcut";
 
@@ -70,6 +70,12 @@ interface DiffCommentAnnotationProps {
   placeholder?: string;
   submitLabel?: string;
   pending?: boolean;
+  secondaryAction?: {
+    readonly label: string;
+    readonly icon?: ReactNode;
+    readonly allowEmpty?: boolean;
+    readonly onAction: (text: string) => void;
+  };
   agentAction?: DiffCommentAgentAction;
   focusOnMount?: boolean;
   /** Set only for pull request comments, where `@` completes the repository's users. */
@@ -90,6 +96,7 @@ export function DiffCommentAnnotation({
   placeholder,
   submitLabel,
   pending = false,
+  secondaryAction,
   agentAction,
   focusOnMount = true,
   completionScope = null,
@@ -131,7 +138,7 @@ export function DiffCommentAnnotation({
         <MessageCircle className="size-3.5 h-5 shrink-0 text-primary/70" aria-hidden="true" />
         <p
           className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-5"
-          dir={textDirection(displayedText)}
+          dir={markdownProseDirection(displayedText)}
         >
           {displayedText}
         </p>
@@ -192,7 +199,7 @@ export function DiffCommentAnnotation({
         autoFocus={focusOnMount}
         size="sm"
         value={displayedText}
-        dir={textDirection(displayedText)}
+        dir={markdownProseDirection(displayedText)}
         placeholder={placeholder ?? gt`Add a comment…`}
         aria-label={gt`Comment on lines ${{ rangeLabel: reviewCommentRangeText(rangeLabel, messages) }}`}
         onValueChange={onTextChange ?? setLocalDraftText}
@@ -237,6 +244,21 @@ export function DiffCommentAnnotation({
         <Button variant="ghost" size="xs" onClick={onCancel}>
           <T>Cancel</T>
         </Button>
+        {secondaryAction ? (
+          <Button
+            size="xs"
+            variant="outline"
+            disabled={
+              speech?.preparing ||
+              pending ||
+              (!speech?.blocksSubmission && !secondaryAction.allowEmpty && !trimmedText)
+            }
+            onClick={() => submit(speech, secondaryAction.onAction, secondaryAction.allowEmpty)}
+          >
+            {secondaryAction.icon}
+            {secondaryAction.label}
+          </Button>
+        ) : null}
         {onComment ? (
           <Button
             size="xs"

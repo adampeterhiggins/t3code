@@ -1814,44 +1814,41 @@ it.effect.each([
           Effect.result,
         );
       const executor = yield* ThreadCommandExecutor.ThreadCommandExecutor;
-      const result =
-        state === "runtime-raised" || state === "interaction-raised"
-          ? yield* Effect.gen(function* () {
-              const started = yield* Deferred.make<void>();
-              const pending = yield* executor.withLock(
-                threadId,
-                Effect.gen(function* () {
-                  const fiber = yield* Deferred.succeed(started, undefined).pipe(
-                    Effect.andThen(stop),
-                    Effect.forkChild,
-                  );
-                  yield* Deferred.await(started);
-                  targetModes =
-                    state === "runtime-raised"
-                      ? { ...targetModes, runtimeMode: "full-access" }
-                      : { ...targetModes, interactionMode: "default" };
-                  return fiber;
-                }),
-              );
-              return yield* Fiber.join(pending);
-            })
-          : state === "provider-timeout"
-            ? yield* Effect.gen(function* () {
-                const finished = yield* Ref.make(false);
-                const pending = yield* stop.pipe(
-                  Effect.tap(() => Ref.set(finished, true)),
-                  Effect.forkChild,
-                );
-                yield* Deferred.await(stopStarted);
-                yield* TestClock.adjust("15 seconds");
-                expect(yield* Ref.get(finished)).toBe(true);
-                const result = yield* Fiber.join(pending);
-                expect(yield* executor.withLock(threadId, Effect.succeed("lock-released"))).toBe(
-                  "lock-released",
-                );
-                return result;
-              })
-            : yield* stop;
+      let result: Effect.Success<typeof stop>;
+      if (state === "runtime-raised" || state === "interaction-raised") {
+        const started = yield* Deferred.make<void>();
+        const pending = yield* executor.withLock(
+          threadId,
+          Effect.gen(function* () {
+            const fiber = yield* Deferred.succeed(started, undefined).pipe(
+              Effect.andThen(stop),
+              Effect.forkChild,
+            );
+            yield* Deferred.await(started);
+            targetModes =
+              state === "runtime-raised"
+                ? { ...targetModes, runtimeMode: "full-access" }
+                : { ...targetModes, interactionMode: "default" };
+            return fiber;
+          }),
+        );
+        result = yield* Fiber.join(pending);
+      } else if (state === "provider-timeout") {
+        const finished = yield* Ref.make(false);
+        const pending = yield* stop.pipe(
+          Effect.tap(() => Ref.set(finished, true)),
+          Effect.forkChild,
+        );
+        yield* Deferred.await(stopStarted);
+        yield* TestClock.adjust("15 seconds");
+        expect(yield* Ref.get(finished)).toBe(true);
+        result = yield* Fiber.join(pending);
+        expect(yield* executor.withLock(threadId, Effect.succeed("lock-released"))).toBe(
+          "lock-released",
+        );
+      } else {
+        result = yield* stop;
+      }
       if (state === "running" || state === "within-limit") {
         expect(result).toMatchObject({ _tag: "Success" });
         expect(calls).toEqual([{ taskId: "native-workflow-id", providerThread }]);

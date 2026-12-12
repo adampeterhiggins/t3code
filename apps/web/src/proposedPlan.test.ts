@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   buildCollapsedProposedPlanPreviewMarkdown,
-  resolvePlanFollowUpSubmission,
+  buildProposedPlanMarkdownFilename,
 } from "./proposedPlan";
 
 describe("buildCollapsedProposedPlanPreviewMarkdown", () => {
@@ -40,26 +40,25 @@ describe("buildCollapsedProposedPlanPreviewMarkdown", () => {
   });
 });
 
-describe("resolvePlanFollowUpSubmission", () => {
-  it.each(["", "Consider this "])(
-    "keeps context-bearing feedback in plan mode with prose %j",
-    (prose) => {
-      const draftText = `${prose}[PR #42](t3-context://v1/review-comment/pr-42)`;
-      expect(resolvePlanFollowUpSubmission({ draftText, planMarkdown: "# Plan" })).toEqual({
-        text: draftText,
-        interactionMode: "plan",
-      });
-    },
-  );
-  it("switches to default mode when implementing the ready plan without extra text", () => {
-    expect(
-      resolvePlanFollowUpSubmission({
-        draftText: "   ",
-        planMarkdown: "## Ship it\n\n- step 1\n",
-      }),
-    ).toEqual({
-      text: "PLEASE IMPLEMENT THIS PLAN:\n## Ship it\n\n- step 1",
-      interactionMode: "default",
-    });
+describe("buildProposedPlanMarkdownFilename", () => {
+  it.each([
+    ["# Café Résumé Plan\n", "cafe-resume-plan.md"],
+    ["# 修复登录问题\n", "修复登录问题.md"],
+    ["# Исправить вход\n", "исправить-вход.md"],
+  ])("keeps the readable title of %j", (markdown, filename) => {
+    expect(buildProposedPlanMarkdownFilename(markdown)).toBe(filename);
+  });
+
+  it("keeps long English titles whole", () => {
+    const title =
+      "Improve login security and account recovery with accessible screens and clear validation messages for everyone";
+    expect(buildProposedPlanMarkdownFilename(`# ${title}\n`)).toBe(
+      `${title.toLowerCase().replaceAll(" ", "-")}.md`,
+    );
+  });
+
+  it("caps long titles by UTF-8 bytes without splitting a character", () => {
+    const filename = buildProposedPlanMarkdownFilename(`# ${"a".repeat(237)}𠮷b\n`);
+    expect(filename).toBe(`${"a".repeat(237)}.md`);
   });
 });

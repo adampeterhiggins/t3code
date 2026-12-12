@@ -57,6 +57,7 @@ export class LiveRpcFailedError extends Schema.TaggedError<LiveRpcFailedError>()
 /** For a bad flag combination or an argument the server would reject anyway. */
 export class LiveUsageError extends Schema.TaggedError<LiveUsageError>()("LiveUsageError", {
   detail: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
 }) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
