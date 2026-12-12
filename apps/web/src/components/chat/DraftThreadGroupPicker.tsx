@@ -12,6 +12,7 @@ import { ThreadGroupIcon } from "../sidebar/ThreadGroupIcon";
 import { collectThreadGroupNames } from "../threadActionMenu.logic";
 import {
   Menu,
+  MenuGroup,
   MenuGroupLabel,
   MenuItem,
   MenuItemDetail,
@@ -92,24 +93,26 @@ export function DraftThreadGroupPicker(props: {
         <TooltipPopup side="top">{gt`Sidebar group for the new thread`}</TooltipPopup>
       </Tooltip>
       <MenuPopup side="top" align="start" className="min-w-56">
-        <MenuGroupLabel>{gt`Start this thread in`}</MenuGroupLabel>
-        <MenuItem onClick={() => pick(null)}>
-          <CircleSlashIcon />
-          <MenuItemLabel>{gt`No group`}</MenuItemLabel>
-          {current === null ? <CheckIcon className="ms-auto size-3.5" /> : null}
-        </MenuItem>
-        {names.map((name) => (
-          <MenuItem key={name} onClick={() => pick(name)}>
-            <ThreadGroupIcon style={groups[name]} name={name} className="size-4" />
-            <MenuItemLabel>{name}</MenuItemLabel>
-            {name === projectDefault ? (
-              <MenuItemDetail>{gt`Project default`}</MenuItemDetail>
-            ) : null}
-            {name === current ? (
-              <CheckIcon className={name === projectDefault ? "size-3.5" : "ms-auto size-3.5"} />
-            ) : null}
+        <MenuGroup>
+          <MenuGroupLabel>{gt`Start this thread in`}</MenuGroupLabel>
+          <MenuItem onClick={() => pick(null)}>
+            <CircleSlashIcon />
+            <MenuItemLabel>{gt`No group`}</MenuItemLabel>
+            {current === null ? <CheckIcon className="ms-auto size-3.5" /> : null}
           </MenuItem>
-        ))}
+          {names.map((name) => (
+            <MenuItem key={name} onClick={() => pick(name)}>
+              <ThreadGroupIcon style={groups[name]} name={name} className="-mx-0.5 size-4" />
+              <MenuItemLabel>{name}</MenuItemLabel>
+              {name === projectDefault ? (
+                <MenuItemDetail>{gt`Project default`}</MenuItemDetail>
+              ) : null}
+              {name === current ? (
+                <CheckIcon className={name === projectDefault ? "size-3.5" : "ms-auto size-3.5"} />
+              ) : null}
+            </MenuItem>
+          ))}
+        </MenuGroup>
         <MenuSeparator />
         <MenuItem onClick={createGroup}>
           <PlusIcon />
