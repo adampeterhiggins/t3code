@@ -201,7 +201,7 @@ interface StartThreadBootstrap {
     readonly worktreePath: string | null;
     readonly createdAt: string;
     /** The sidebar group the thread starts in. Absent lets the server apply the project's default. */
-    readonly groupName?: string;
+    readonly groupName?: string | null;
     /** The group the new thread starts in. */
     readonly group?: ThreadGroup;
   };

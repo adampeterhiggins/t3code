@@ -1186,6 +1186,7 @@ function listItemFromShell(
     ...threadSnooze(shell, nowMs),
     pinned: shell.pinnedAt != null,
     ...(scope.threadGroups === true && shell.group ? { group: shell.group } : {}),
+    ...(shell.groupName ? { groupName: shell.groupName } : {}),
     ...threadBackgroundWork(shell),
     waitingForInput: shell.pendingRuntimeRequest !== null,
     parentThreadId: shell.lineage.parentThreadId,
@@ -3865,6 +3866,7 @@ const make = Effect.gen(function* () {
                   interactionMode,
                   branch: parent.thread.branch,
                   worktreePath: parent.thread.worktreePath,
+                  ...(request.groupName === undefined ? {} : { groupName: request.groupName }),
                   ...(parent.thread.toolOverrides === undefined
                     ? {}
                     : { toolOverrides: parent.thread.toolOverrides }),

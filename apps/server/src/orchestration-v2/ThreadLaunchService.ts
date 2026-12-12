@@ -131,7 +131,8 @@ export interface ThreadLaunchInput {
   readonly workspaceStrategy:
     | ThreadLaunchWorkspaceStrategy
     | ThreadLaunchPullRequestWorkspaceStrategy;
-  readonly groupName?: string;
+  /** Null starts the thread in no sidebar group; absent applies the project's default. */
+  readonly groupName?: string | null;
   /** The group a new thread starts in. */
   readonly group?: ThreadGroup;
   readonly initialMessage?: ThreadLaunchInitialMessage;

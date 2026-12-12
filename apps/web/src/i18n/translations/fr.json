@@ -26505,5 +26505,10 @@
   "f3fd39fcf7db9c0f": "Show in Subagents panel",
   "fad463e3769f1ce4": ["Agent @", ["handle"], ", ", ["title"], ". Show in Subagents panel"],
   "90a2267655d40ea9": ["Show ", ["title"], " in the Subagents panel"],
-  "42ba316a02e255fc": "Show in Subagents panel"
+  "42ba316a02e255fc": "Show in Subagents panel",
+  "0ca627f8e754f475": "Aucun groupe",
+  "3704e770a7910e5b": ["Groupe de fils : ", ["group"]],
+  "9630a589b2c20087": "Groupe de la barre latérale pour le nouveau fil",
+  "a6f6a778521f2637": "Démarrer ce fil dans",
+  "ae4ea6adee0a9045": "Par défaut du projet"
 }
