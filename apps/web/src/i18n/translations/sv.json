@@ -4887,18 +4887,6 @@
   "30e0e6c6c14637ab": "Inloggningen stoppades.",
   "30eb15110eddb5cc": ["Öppna på ", ["provider"]],
   "30f0893e7ddf0666": "Läser enhetens inställningar…",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Ändringsbegäran",
-        "mr": "Merge request",
-        "other": "Pull request"
-      }
-    ],
-    " godkänd"
-  ],
   "31024bdb03ce8c2e": "Baskatalog för att lägga till projekt",
   "31088a333abb0a1b": [
     [
@@ -8375,7 +8363,6 @@
   ],
   "4f7ce0311aa2eebb": "Förväntat",
   "4f8c1ef245d85427": "Förhandsvisning: zooma in",
-  "4f9386d0bebc066a": ["Mer för ", ["server"]],
   "4f96b56e5ee2e4dc": "Miljön togs bort från T3 Connect. Slå på den för att länka den igen.",
   "4f9941ad8ed5c541": "Försök igen när den har anslutit.",
   "4f999b756625e3c9": ["Den här enhetens åtkomst till ", ["host"], " har återkallats"],
@@ -19450,7 +19437,6 @@
   ],
   "b86ef3ff81126e2d": "Slå på detta för att konfigurera ögonblicksbilder.",
   "b873028b281c2720": "Kopierat!",
-  "b8754f7527d78d38": "Agenterna slutar få den från T3 Code, och T3 Code loggar ut från den.",
   "b8769de4131b9f99": "Låt agenter använda den delade webbläsaren. Projekt kan åsidosätta det.",
   "b876ee71d05a685c": "För många omdirigeringar",
   "b87a3af9ef659e2f": [
@@ -26968,5 +26954,38 @@
   "3704e770a7910e5b": ["Trådgrupp: ", ["group"]],
   "9630a589b2c20087": "Sidofältsgrupp för den nya tråden",
   "a6f6a778521f2637": "Starta den här tråden i",
-  "ae4ea6adee0a9045": "Projektets standard"
+  "ae4ea6adee0a9045": "Projektets standard",
+  "49bebc42afdc9546": "Mappnamnet slutar med ett blanktecken som inte kan bevaras i en projektsökväg. Byt namn på mappen och välj den igen.",
+  "63765670d612e2c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aktiv agent"],
+        "other": [["count"], " aktiva agenter"]
+      }
+    ]
+  ],
+  "f398801cdffd7c63": "Du godkände",
+  "7a05b13179a956f4": "Utan skrivbehörighet syns ditt godkännande, men det räknas inte till de obligatoriska granskningarna.",
+  "88159ef0732ea254": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " MCP-server kräver åtgärd"],
+        "other": [["count"], " MCP-servrar kräver åtgärd"]
+      }
+    ]
+  ],
+  "7acaee18e3a7470e": ["Inloggning krävs för ", ["provider"]],
+  "30a9a76e5bc07697": ["Kunde inte starta i ", ["provider"]],
+  "961326a902d7b9df": ["Ta bort ", ["server"], " från T3 Code"],
+  "84f36e855a325b37": "Agenter i T3 Code slutar läsa in den här servern. Den ursprungliga konfigurationen finns kvar. Du kan aktivera servern igen under Hittade i dina agenter.",
+  "1982fcdabf3508e7": "T3 Code loggar ut dig om ingen annan konfiguration använder inloggningen.",
+  "291741e84bb0c0fd": "Ändra storlek på bifogade bilder",
+  "0385e3e3daecde0e": "Skala bifogade bilder till högst 2000px på den längsta sidan. Stäng av för att behålla originalmåtten upp till 10 MB; vissa leverantörer avvisar för stora bilder i långa trådar. Sparas på den här enheten.",
+  "1665f300c7036112": "Återställ storleksändring av bifogade bilder till standard",
+  "299583213d216715": "skala förminska 2000px original full upplösning foto skärmdump uppladdning redigerare",
+  "eaf3beb8101eccd9": "Inget valt"
 }

@@ -6,7 +6,6 @@ import { ToolPathText } from "./ToolPathText";
 import { ToolPreviewCard } from "./ToolPreviewCard";
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { Button } from "../../components/ui/Button";
-import { ThreadSubagentGroup } from "./thread-subagent-group";
 import { ProposedPlanCard } from "./ProposedPlanCard";
 import {
   WorkLogLabel,
@@ -19,9 +18,9 @@ import { QuestionAnswerHistory } from "./QuestionAnswerHistory";
 import { McpSignInSheet, type McpSignInTarget } from "./McpSignInSheet";
 import { ThreadCommandOutput, useCommandOutputStreaming } from "./thread-command-output";
 import {
-  getQuestionAnswerPreview,
   getQuestionAnswerRows,
   hasQuestionAnswer,
+  getQuestionAnswerHistory,
   userInputRequestQuestions,
 } from "@t3tools/client-runtime/work-log/user-input";
 import * as Haptics from "expo-haptics";
@@ -569,10 +568,6 @@ export function ThreadWorkLog(props: ThreadWorkLogProps) {
         renderMarkdown={(text) => props.renderReasoning(text, MessageId.make(plan.id))}
       />
     );
-  }
-
-  if (props.activities[0]?.projectedItem.item.type === "subagent") {
-    return <ThreadSubagentGroup {...props} />;
   }
 
   if (
@@ -1303,16 +1298,15 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
       </Text>
     );
   const toolPresentation = resolveWorkEntryToolPresentation(row.workEntry, undefined, messages);
+  const answer = row.workEntry.questionAnswer;
   const previewText =
     readTitle ??
     row.groupStandIn?.label ??
     workEntryRowLabel(row.workEntry, false, messages, props.workspaceRoot);
-  const answerPreview = row.workEntry.questionAnswer
-    ? getQuestionAnswerPreview(
-        row.workEntry.questionAnswer,
-        userInputRequestQuestions(row.projectedItem.item),
-      )
+  const history = answer
+    ? getQuestionAnswerHistory(answer, userInputRequestQuestions(row.projectedItem.item), messages)
     : null;
+  const answerPreview = history?.preview;
   const accessiblePreview = [previewText, answerPreview].filter(Boolean).join(": ");
   const displayText =
     readTitle ??
@@ -1568,12 +1562,8 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
           layout={WORK_LOG_LAYOUT_TRANSITION}
           className={reasoning ? "ml-7 py-1" : "pb-1 pt-0.5"}
         >
-          {row.workEntry.questionAnswer ? (
-            <QuestionAnswerHistory
-              environmentId={props.environmentId}
-              answer={row.workEntry.questionAnswer}
-              questions={userInputRequestQuestions(row.projectedItem.item)}
-            />
+          {history ? (
+            <QuestionAnswerHistory environmentId={props.environmentId} entries={history.entries} />
           ) : null}
           {viewedImagePath ? (
             <View className="pb-1.5">

@@ -4906,17 +4906,6 @@
   "30e0e6c6c14637ab": "Anmeldung gestoppt.",
   "30eb15110eddb5cc": ["Auf ", ["provider"], " öffnen"],
   "30f0893e7ddf0666": "Geräteeinstellungen werden gelesen…",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Änderungsanfrage genehmigt",
-        "mr": "Merge Request genehmigt",
-        "other": "Pull Request genehmigt"
-      }
-    ]
-  ],
   "31024bdb03ce8c2e": "Basisverzeichnis zum Hinzufügen von Projekten",
   "31088a333abb0a1b": [
     [
@@ -8462,7 +8451,6 @@
   ],
   "4f7ce0311aa2eebb": "Erwartet",
   "4f8c1ef245d85427": "Vorschau: Vergrößern",
-  "4f9386d0bebc066a": ["Mehr zu ", ["server"]],
   "4f96b56e5ee2e4dc": "Diese Umgebung wurde aus T3 Connect entfernt. Schalte es ein, um sie erneut zu verknüpfen.",
   "4f9941ad8ed5c541": "Versuch es erneut, wenn er verbunden ist.",
   "4f999b756625e3c9": ["Der Zugriff dieses Geräts auf ", ["host"], " wurde widerrufen"],
@@ -19644,7 +19632,6 @@
   ],
   "b86ef3ff81126e2d": "Schalte das ein, um Snapshots einzurichten.",
   "b873028b281c2720": "Kopiert!",
-  "b8754f7527d78d38": "Agenten erhalten ihn nicht mehr über T3 Code, und T3 Code meldet sich von ihm ab.",
   "b8769de4131b9f99": "Agenten den gemeinsamen Browser nutzen lassen. Projekte können das überschreiben.",
   "b876ee71d05a685c": "Zu viele Weiterleitungen",
   "b87a3af9ef659e2f": [
@@ -27222,5 +27209,38 @@
   "3704e770a7910e5b": ["Thread-Gruppe: ", ["group"]],
   "9630a589b2c20087": "Seitenleistengruppe für den neuen Thread",
   "a6f6a778521f2637": "Diesen Thread starten in",
-  "ae4ea6adee0a9045": "Projektstandard"
+  "ae4ea6adee0a9045": "Projektstandard",
+  "49bebc42afdc9546": "Der Ordnername endet mit einem Leerzeichen oder einem anderen Leerraumzeichen. Projektpfade können diese Zeichen am Ende nicht beibehalten. Benenne den Ordner um und wähle ihn erneut aus.",
+  "63765670d612e2c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aktiver Agent"],
+        "other": [["count"], " aktive Agenten"]
+      }
+    ]
+  ],
+  "f398801cdffd7c63": "Von dir genehmigt",
+  "7a05b13179a956f4": "Ohne Schreibzugriff ist deine Genehmigung sichtbar, zählt aber nicht zu den erforderlichen Reviews.",
+  "88159ef0732ea254": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " MCP-Server erfordert Aufmerksamkeit"],
+        "other": [["count"], " MCP-Server erfordern Aufmerksamkeit"]
+      }
+    ]
+  ],
+  "7acaee18e3a7470e": ["Anmeldung für ", ["provider"], " erforderlich"],
+  "30a9a76e5bc07697": ["Start in ", ["provider"], " fehlgeschlagen"],
+  "961326a902d7b9df": [["server"], " aus T3 Code entfernen"],
+  "84f36e855a325b37": "Agenten in T3 Code laden diesen Server nicht mehr. Die ursprüngliche Konfiguration bleibt erhalten. Unter „In deinen Agenten gefunden“ kannst du ihn wieder aktivieren.",
+  "1982fcdabf3508e7": "T3 Code meldet dich ab, sofern keine andere Konfiguration diese Anmeldung verwendet.",
+  "291741e84bb0c0fd": "Bildanhänge skalieren",
+  "0385e3e3daecde0e": "Angehängte Bilder an der längsten Seite auf höchstens 2000px skalieren. Deaktivieren, um die Originalgröße bis 10 MB beizubehalten; manche Anbieter lehnen sehr große Bilder in langen Threads ab. Auf diesem Gerät gespeichert.",
+  "1665f300c7036112": "Skalierung von Bildanhängen auf Standard zurücksetzen",
+  "299583213d216715": "skalieren verkleinern 2000px original volle auflösung foto screenshot upload eingabefeld",
+  "eaf3beb8101eccd9": "Nichts ausgewählt"
 }

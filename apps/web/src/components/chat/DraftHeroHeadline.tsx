@@ -31,6 +31,7 @@ import { useOrderWhileOpen } from "~/hooks/useOrderWhileOpen";
 import { moveDraftToProject } from "~/lib/moveDraftToProject";
 import { useProjectPin } from "~/hooks/useProjectGroupUpdate";
 import { useScratchProject } from "~/hooks/useScratchProject";
+import { textDirection } from "~/textDirection";
 import { useClientSettings } from "~/hooks/useSettings";
 import { isTriagePrompt } from "@t3tools/shared/triagePrompt";
 import {
@@ -527,7 +528,9 @@ function DraftHeroProjectPicker({
             <T>The agent reads your message and moves the thread to the project it belongs to</T>
           </TooltipPopup>
         ) : resolvedProjectTitle && !isScratchDraft ? (
-          <TooltipPopup side="top">{resolvedProjectTitle}</TooltipPopup>
+          <TooltipPopup side="top">
+            <bdi dir={textDirection(resolvedProjectTitle)}>{resolvedProjectTitle}</bdi>
+          </TooltipPopup>
         ) : null}
       </Tooltip>
       <ComboboxPopup

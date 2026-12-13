@@ -1038,7 +1038,6 @@
       }
     ]
   ],
-  "13ab80ef96f9c2ad": [["statusLabel"], " · Działa samodzielnie"],
   "13ae98076a9970ef": ["Usunąć ", ["route"], "?"],
   "13bd2f6aaa42b18b": "Studio Mac",
   "13cfc0f405e9b0cf": ["Nie znaleziono pliku w ścieżce ", ["path"], "."],
@@ -4499,7 +4498,6 @@
   "4a026afae5f2ff86": "Nie ma teraz czego resetować.",
   "4a0fe16bbac8d9cf": "Dodaj reakcję",
   "4a2528bddfc4b083": "Żądanie nie powiodło się.",
-  "4a498d0b15b91d52": "Wymagane dane od użytkownika",
   "4a5012f148aa9326": [
     [
       "status",
@@ -12400,33 +12398,6 @@
     ]
   ],
   "c13537d20c3ff6a9": ["Pokaż szczegóły połączenia dla ", ["title"]],
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " pytanie"
-          ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " pytania"
-        ]
-      },
-      "t": "p"
-    }
-  },
   "c147bd28217fd690": "Serwer",
   "c14ef1651db95d7f": "Otwórz wątek",
   "c153f5c952ec25fd": [
@@ -12848,7 +12819,6 @@
   "c7d81854deaeea8d": "Brak zaznaczenia",
   "c7e754bdace59255": ["Mógł zostać usunięty albo nie ma go na ", ["environment"], "."],
   "c7f781342da64658": ["Równe tempo: do tej pory wykorzystano ", ["elapsed"], "%"],
-  "c7fbdfe4a3bb4ac9": "Wymagane dane od użytkownika",
   "c800cb87b7a3067d": "Ekran emulatora Android",
   "c8167d85aa7c6334": "Nie udało się zmienić projektu",
   "c81b5fc1ee2bc0e6": ["Utworzenie ", ["shortLabel"], " jest obecnie niedostępne."],
@@ -14998,7 +14968,6 @@
   "e414418592c89ec9": "Zostaw podmoduły puste dla skryptu konfiguracji.",
   "e415d3fa370ee1ca": "Otwórz w przeglądarce",
   "e41992e7a0c790d7": ["Nie udało się załadować dokumentu ", ["document"]],
-  "e42976095384db57": [["label"], ", ", ["summary"]],
   "e43699e47fa07e86": [
     [
       "merged",
@@ -16719,5 +16688,74 @@
   "fff1c3d17603f394": "Ten dostawca przyjmuje identyfikator recenzenta, ale nie może wyświetlić listy kandydatów.",
   "fff4b6509b14cce7": "Repository",
   "fffee9da1a1944db": "Preferencja urządzenia została zapisana. Zaktualizuj starsze serwery środowisk, aby zastosować tam to ustawienie.",
-  "ffff5b6ffe33660d": "Show settled threads in groups"
+  "ffff5b6ffe33660d": "Show settled threads in groups",
+  "3d73d849ff490318": "Włącz dyktowanie",
+  "80495e728ff94d05": [["statusLabel"], ". Działa samodzielnie i nie może odbierać wiadomości."],
+  "e383e5fef833243b": "Zmień nazwę grupy",
+  "016a8894ec3445da": "Rozgrupuj wątki",
+  "0d3c18666db35887": ["Działania dla grupy ", ["name"]],
+  "f5deed8066f7edd5": "Przenieś do grupy",
+  "56b266bf0bdd0a1c": "Dodaj do grupy",
+  "e94e473de6830d10": "Grupa",
+  "fd27cb192580730f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " wątku nie udało się zaktualizować"],
+        "few": [["count"], " wątków nie udało się zaktualizować"],
+        "many": [["count"], " wątków nie udało się zaktualizować"],
+        "other": [["count"], " wątku nie udało się zaktualizować"]
+      }
+    ]
+  ],
+  "2cec26b48868bb17": "Utwórz",
+  "24f4b84c739c460f": ["Rozgrupować ", ["name"], "?"],
+  "3399ff8d8652ca56": "Wątki zostaną na swoich obecnych listach.",
+  "4ae50f4e814f3569": "Trzymaj powiązane wątki komputera razem na liście wątków, z wątkami z innych projektów i komputerów. Jego agenci mogą odczytywać i zmieniać grupy. Włącz to dla każdego komputera. Przytrzymaj wątek, aby dodać go do grupy, albo nagłówek grupy, aby zmienić jej nazwę lub ją rozgrupować.",
+  "47cd1f3aafc890ef": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " wątek"],
+        "few": [["shown"], " wątki"],
+        "many": [["shown"], " wątków"],
+        "other": [["shown"], " wątku"]
+      }
+    ]
+  ],
+  "079c938b15263152": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [["shown"], " wątki z pull requestem"],
+        "many": [["shown"], " wątków z pull requestem"],
+        "one": [["shown"], " wątek z pull requestem"],
+        "other": [["shown"], " wątku z pull requestem"]
+      }
+    ]
+  ],
+  "3e9a8eef15d24479": "Pokazuje wątki grupy.",
+  "5de57696f3ecc2e5": "Ukrywa wątki grupy.",
+  "1055bdbfa8f7525f": "Wątki z grupy są wyświetlane razem, także z różnych projektów i komputerów.",
+  "291741e84bb0c0fd": "Zmieniaj rozmiar załączonych obrazów",
+  "602d54948e55dfc7": "Skaluj załączone obrazy do maksymalnie 2000px na dłuższym boku. Wyłącz, aby zachować oryginalne wymiary do 10 MB; niektórzy dostawcy odrzucają zbyt duże obrazy w długich wątkach.",
+  "4daec1de835dc173": "załączniki",
+  "5af6e43fb2e80520": "zmieniaj rozmiar załączonych obrazów",
+  "5875fe560386f2e8": "zmiana rozmiaru obrazu",
+  "dc0b6c3b3e9d9c2c": "zmniejszanie",
+  "b871ee0fa3883270": "2000px",
+  "ff76abc4460e9be7": "pełna rozdzielczość",
+  "d54b1c23533a3a4c": "oryginalny rozmiar",
+  "652e3e4292197762": "Tylko gdy wątek Cię potrzebuje",
+  "c484a6192b725afd": "Zatwierdzenia, pytania i niepowodzenia. Zakończone tury nie wysyłają powiadomień.",
+  "733b1f24386eec96": "Nie udało się zaktualizować powiadomień",
+  "4c4d9a8e710982ea": [
+    "Twój wybór został zapisany, ale to urządzenie nie mogło połączyć się z ",
+    ["product"],
+    ". Zostanie zastosowany przy następnym otwarciu aplikacji."
+  ],
+  "eaf3beb8101eccd9": "Nic nie wybrano"
 }

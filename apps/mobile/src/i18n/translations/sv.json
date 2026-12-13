@@ -1019,7 +1019,6 @@
       }
     ]
   ],
-  "13ab80ef96f9c2ad": [["statusLabel"], " · Körs självständigt"],
   "13ae98076a9970ef": ["Ta bort ", ["route"], "?"],
   "13bd2f6aaa42b18b": "Studio-Mac",
   "13cfc0f405e9b0cf": ["Filen hittades inte på ", ["path"], "."],
@@ -4277,7 +4276,6 @@
   "4a026afae5f2ff86": "Inget att återställa just nu.",
   "4a0fe16bbac8d9cf": "Lägg till en reaktion",
   "4a2528bddfc4b083": "Begäran misslyckades.",
-  "4a498d0b15b91d52": "Användarindata krävs",
   "4a5012f148aa9326": [
     [
       "status",
@@ -11559,33 +11557,6 @@
     ]
   ],
   "c13537d20c3ff6a9": ["Visa anslutningsdetaljer för ", ["title"]],
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " fråga"
-          ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " frågor"
-        ]
-      },
-      "t": "p"
-    }
-  },
   "c147bd28217fd690": "Server",
   "c14ef1651db95d7f": "Öppna tråd",
   "c153f5c952ec25fd": [["count"], " datorer behöver uppmärksamhet"],
@@ -11941,7 +11912,6 @@
   "c7d81854deaeea8d": "Ingen markering",
   "c7e754bdace59255": ["Den kan vara borttagen eller inte finnas på ", ["environment"], "."],
   "c7f781342da64658": ["Jämn takt: ", ["elapsed"], " % använt vid det här laget"],
-  "c7fbdfe4a3bb4ac9": "Användarindata krävs",
   "c800cb87b7a3067d": "Android-emulatorns skärm",
   "c8167d85aa7c6334": "Kunde inte byta projekt",
   "c81b5fc1ee2bc0e6": ["Skapa ", ["shortLabel"], " är inte tillgängligt just nu."],
@@ -13857,7 +13827,6 @@
   "e414418592c89ec9": "Lämna submoduler tomma för ett konfigurationsskript.",
   "e415d3fa370ee1ca": "Öppna i webbläsaren",
   "e41992e7a0c790d7": ["Kunde inte läsa in ", ["document"]],
-  "e42976095384db57": [["label"], ", ", ["summary"]],
   "e43699e47fa07e86": [
     [
       "merged",
@@ -15490,5 +15459,71 @@
   "fff1c3d17603f394": "Leverantören accepterar ett granskar-id men kan inte lista kandidater.",
   "fff4b6509b14cce7": "Repository",
   "fffee9da1a1944db": "Enhetsinställningen sparades. Uppdatera äldre miljöservrar för att tillämpa inställningen där.",
-  "ffff5b6ffe33660d": "Visa klara trådar i grupper"
+  "ffff5b6ffe33660d": "Visa klara trådar i grupper",
+  "3d73d849ff490318": "Aktivera diktering",
+  "80495e728ff94d05": [
+    ["statusLabel"],
+    ". Den körs på egen hand och kan inte ta emot meddelanden."
+  ],
+  "e383e5fef833243b": "Byt namn på grupp",
+  "016a8894ec3445da": "Dela upp gruppen",
+  "0d3c18666db35887": ["Gruppåtgärder för ", ["name"]],
+  "f5deed8066f7edd5": "Flytta till grupp",
+  "56b266bf0bdd0a1c": "Lägg till i grupp",
+  "e94e473de6830d10": "Grupp",
+  "fd27cb192580730f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd kunde inte uppdateras"],
+        "other": [["count"], " trådar kunde inte uppdateras"]
+      }
+    ]
+  ],
+  "2cec26b48868bb17": "Skapa",
+  "24f4b84c739c460f": ["Dela upp ", ["name"], "?"],
+  "3399ff8d8652ca56": "Trådarna stannar i sina nuvarande listor.",
+  "4ae50f4e814f3569": "Håll en dators relaterade trådar samlade i trådlistan, med trådar från andra projekt och datorer. Dess agenter kan läsa och ändra grupper. Slå på det för varje dator. Tryck länge på en tråd för att lägga till den i en grupp, eller på en grupps rubrik för att byta namn på den eller dela upp den.",
+  "47cd1f3aafc890ef": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " tråd"],
+        "other": [["shown"], " trådar"]
+      }
+    ]
+  ],
+  "079c938b15263152": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " tråd med pull request"],
+        "other": [["shown"], " trådar med pull request"]
+      }
+    ]
+  ],
+  "3e9a8eef15d24479": "Visar gruppens trådar.",
+  "5de57696f3ecc2e5": "Döljer gruppens trådar.",
+  "1055bdbfa8f7525f": "Trådar i en grupp listas tillsammans, även över projekt och datorer.",
+  "291741e84bb0c0fd": "Ändra storlek på bifogade bilder",
+  "602d54948e55dfc7": "Skala bifogade bilder till högst 2000px på den längsta sidan. Stäng av för att behålla originalmåtten upp till 10 MB; vissa leverantörer avvisar för stora bilder i långa trådar.",
+  "4daec1de835dc173": "bilagor",
+  "5af6e43fb2e80520": "ändra storlek på bifogade bilder",
+  "5875fe560386f2e8": "bildskalning",
+  "dc0b6c3b3e9d9c2c": "förminska",
+  "b871ee0fa3883270": "2000px",
+  "ff76abc4460e9be7": "full upplösning",
+  "d54b1c23533a3a4c": "originalstorlek",
+  "652e3e4292197762": "Bara när en tråd behöver dig",
+  "c484a6192b725afd": "Godkännanden, frågor och fel. Avslutade turer förblir tysta.",
+  "733b1f24386eec96": "Det gick inte att uppdatera aviseringar",
+  "4c4d9a8e710982ea": [
+    "Ditt val är sparat, men enheten kunde inte nå ",
+    ["product"],
+    ". Det tillämpas nästa gång du öppnar appen."
+  ],
+  "eaf3beb8101eccd9": "Inget valt"
 }

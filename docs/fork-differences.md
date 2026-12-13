@@ -2284,7 +2284,7 @@ User guide: [thread-sidebar.md](./user/thread-sidebar.md#see-what-needs-you).
 
 ## Per-event notification rules
 
-Upstream notifies about every thread event or none. The fork lets each device choose:
+The fork lets each device choose which events trigger notifications:
 
 - Web and desktop: **Settings → General → Notify about** mutes individual events (approval,
   question, failed turn, usage limit, finished turn, pull request watch news), and a
@@ -2294,7 +2294,8 @@ Upstream notifies about every thread event or none. The fork lets each device ch
   Pull request watch news is new to the fork: a newly failed check on the head commit, a requested
   change, or a merge conflict on a watched PR alerts even if the agent is mid-turn.
 - Mobile: **Settings → Notifications → Notify me about** sends the relay's existing per-device
-  `notifyOn*` flags, which upstream always sends as on. The relay classifies by turn phase, so
+  `notifyOn*` flags. Upstream's option to notify only when needed also suppresses finished turns,
+  even when the individual **Turn finished** switch is on. The relay classifies by turn phase, so
   usage limits count as failures and pull request wakes as completions. Mobile has no per-project
   mute.
 

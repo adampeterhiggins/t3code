@@ -4,7 +4,7 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { type DesktopSecondaryBootstrapsRead } from "./desktopLocal";
+import { type DesktopBootstrapsRead } from "./desktopLocal";
 import * as ConnectionStorage from "./storage";
 
 /**
@@ -35,9 +35,9 @@ export const detachedSshGateway = ClientCapabilities.SshEnvironmentGateway.of({
 /** WSL and other desktop-local backends are separate machines; the primary is collected apart. */
 export function secondaryBootstrapsForWindow(
   detached: boolean,
-  read: () => DesktopSecondaryBootstrapsRead,
-): DesktopSecondaryBootstrapsRead {
-  return detached ? { _tag: "Success", bootstraps: [] } : read();
+  read: DesktopBootstrapsRead,
+): DesktopBootstrapsRead {
+  return detached && read._tag === "Success" ? { ...read, secondaries: [] } : read;
 }
 
 type ConnectionTargetStoreService = Persistence.ConnectionTargetStore["Service"];

@@ -28,6 +28,7 @@ import React, { useState } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 
 import { commandForProjectScript, primaryProjectScript } from "~/projectScripts";
+import { textDirection } from "~/textDirection";
 import { shortcutLabelForCommand } from "~/keybindings";
 import { serverEnvironment } from "~/state/server";
 import { readEnvironmentScope } from "~/state/session";
@@ -160,6 +161,9 @@ export default function ProjectScriptsControl({
   const primaryConductorScript = primaryScript ? null : (conductorScripts[0] ?? null);
   const toggleConductorScript = (script: ConductorScriptItem) =>
     script.running ? onStopConductorScript?.(script.id) : onRunConductorScript?.(script.id);
+  const primaryScriptLabel = primaryScript && (
+    <bdi dir={textDirection(primaryScript.name)}>{primaryScript.name}</bdi>
+  );
   const importableScripts = (() =>
     fileScripts.filter(
       (fileScript) =>
@@ -238,7 +242,7 @@ export default function ProjectScriptsControl({
             onClick={() => void importFileScript(fileScript)}
           >
             <ScriptIcon icon={fileScript.icon ?? "play"} className="size-4" />
-            <MenuItemLabel>{fileScript.name}</MenuItemLabel>
+            <MenuItemLabel dir={textDirection(fileScript.name)}>{fileScript.name}</MenuItemLabel>
             <MenuShortcut>
               <DownloadIcon
                 className="size-3.5"
@@ -283,6 +287,8 @@ export default function ProjectScriptsControl({
   const scriptItems = (
     <>
       {scripts.map((script) => {
+        const label = projectScriptMenuLabel(script, messages);
+        const nameStart = label.indexOf(script.name);
         const shortcutLabel = shortcutLabelForCommand(
           keybindings,
           commandForProjectScript(script.id),
@@ -296,7 +302,17 @@ export default function ProjectScriptsControl({
             onClick={() => onRunScript?.(script)}
           >
             <ScriptIcon icon={script.icon} className="size-4" />
-            <MenuItemLabel>{projectScriptMenuLabel(script, messages)}</MenuItemLabel>
+            <MenuItemLabel>
+              {nameStart < 0 ? (
+                label
+              ) : (
+                <>
+                  {label.slice(0, nameStart)}
+                  <bdi dir={textDirection(script.name)}>{script.name}</bdi>
+                  {label.slice(nameStart + script.name.length)}
+                </>
+              )}
+            </MenuItemLabel>
             <span className="relative ms-auto flex h-6 min-w-6 items-center justify-end">
               {shortcutLabel &&
                 (presentation === "menu" ? (
@@ -354,7 +370,7 @@ export default function ProjectScriptsControl({
               <ScriptIcon icon={primaryScript.icon} className="size-4" />
               <MenuItemLabel>
                 <T>
-                  Run <Var>{primaryScript.name}</Var>
+                  Run <Var>{primaryScriptLabel}</Var>
                 </T>
               </MenuItemLabel>
               <MenuShortcut>
@@ -441,7 +457,7 @@ export default function ProjectScriptsControl({
                   cn("not-sr-only ml-0 min-w-0 truncate", THREAD_DETAILS_PANEL_LABEL_CLASS),
               )}
             >
-              {primaryScript.name}
+              {primaryScriptLabel}
             </span>
           </SharedTooltipTrigger>
           {isPanel ? (

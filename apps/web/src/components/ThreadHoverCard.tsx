@@ -183,7 +183,12 @@ function PreviewLine(props: { icon: ReactNode; children: ReactNode; className?: 
   return (
     <div className={cn("flex min-w-0 items-center gap-2", props.className)}>
       {props.icon}
-      <div className="min-w-0 truncate text-foreground/75">{props.children}</div>
+      <div
+        className="min-w-0 truncate text-foreground/75"
+        dir={typeof props.children === "string" ? textDirection(props.children) : undefined}
+      >
+        {props.children}
+      </div>
     </div>
   );
 }

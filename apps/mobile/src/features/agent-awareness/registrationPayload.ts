@@ -51,7 +51,9 @@ export function makeRelayDeviceRegistrationRequest(
       notificationsEnabled: pushAvailable && input.notificationsEnabled,
       notifyOnApproval: input.preferences.notifyOnApproval !== false,
       notifyOnInput: input.preferences.notifyOnInput !== false,
-      notifyOnCompletion: input.preferences.notifyOnCompletion !== false,
+      notifyOnCompletion:
+        input.preferences.notifyOnCompletion !== false &&
+        !input.preferences.notificationsOnlyWhenNeeded,
       notifyOnFailure: input.preferences.notifyOnFailure !== false,
     },
   };

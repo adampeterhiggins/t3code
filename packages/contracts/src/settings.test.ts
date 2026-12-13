@@ -10,7 +10,6 @@ import {
 } from "./providerInstance.ts";
 import {
   ClientSettingsSchema,
-  ClientSettingsPatch,
   ClaudeSettings,
   DEFAULT_SERVER_SETTINGS,
   parseWorktreeCleanupIgnoredNames,
@@ -24,8 +23,6 @@ import {
   WORKTREE_CLEANUP_IGNORED_NAME_MAX_COUNT,
   withIdleCompaction,
 } from "./settings.ts";
-
-const decodeClientSettingsPatch = Schema.decodeUnknownSync(ClientSettingsPatch);
 
 const decodeClientSettings = Schema.decodeUnknownSync(ClientSettingsSchema);
 const encodeClientSettings = Schema.encodeSync(ClientSettingsSchema);
@@ -182,31 +179,28 @@ describe("subagent tool call steps", () => {
     expect(decodeClientSettings({}).showSubagentToolCallSteps).toBe(true);
     for (const showSubagentToolCallSteps of [true, false]) {
       const preference = { showSubagentToolCallSteps };
-      expect(decodeClientSettingsPatch(preference)).toEqual(preference);
       expect(encodeClientSettings(decodeClientSettings(preference))).toMatchObject(preference);
     }
-    expect(() => decodeClientSettingsPatch({ showSubagentToolCallSteps: "yes" })).toThrow();
+    expect(() => decodeClientSettings({ showSubagentToolCallSteps: "yes" })).toThrow();
   });
 });
 
 describe("ClientSettings rich text composer", () => {
-  it("keeps math opt-in and preserves its preference through patches and persistence", () => {
+  it("keeps math opt-in and preserves its preference through persistence", () => {
     expect(decodeClientSettings({}).mathRenderingEnabled).toBe(false);
     for (const mathRenderingEnabled of [true, false]) {
       const preference = { mathRenderingEnabled };
-      expect(decodeClientSettingsPatch(preference)).toEqual(preference);
       expect(encodeClientSettings(decodeClientSettings(preference))).toMatchObject(preference);
     }
-    expect(() => decodeClientSettingsPatch({ mathRenderingEnabled: "yes" })).toThrow();
+    expect(() => decodeClientSettings({ mathRenderingEnabled: "yes" })).toThrow();
   });
   it("enables rich text for new and existing settings without a saved preference", () => {
     expect(decodeClientSettings({}).composerRichTextEnabled).toBe(true);
     expect(decodeClientSettings({ sendShortcut: "mod-enter" }).composerRichTextEnabled).toBe(true);
   });
 
-  it("preserves an explicit opt-out through patches and persistence", () => {
+  it("preserves an explicit opt-out through persistence", () => {
     const preference = { composerRichTextEnabled: false };
-    expect(decodeClientSettingsPatch(preference)).toEqual(preference);
     expect(encodeClientSettings(decodeClientSettings(preference))).toMatchObject(preference);
   });
 });
@@ -505,12 +499,9 @@ describe("ClientSettings sidebar thread views", () => {
     expect(decoded.sidebarThreadViews.settled).toBe("card");
     expect(decoded.sidebarThreadViews.active).toBe("card");
     expect(
-      decodeClientSettingsPatch({ sidebarThreadViews: decoded.sidebarThreadViews })
-        .sidebarThreadViews,
+      decodeClientSettings({ sidebarThreadViews: decoded.sidebarThreadViews }).sidebarThreadViews,
     ).toEqual(decoded.sidebarThreadViews);
-    expect(() =>
-      decodeClientSettingsPatch({ sidebarThreadViews: { hidden: "invalid" } }),
-    ).toThrow();
+    expect(() => decodeClientSettings({ sidebarThreadViews: { hidden: "invalid" } })).toThrow();
   });
 });
 
@@ -627,12 +618,11 @@ describe("quick message appearance settings", () => {
       quickMessageAppearance: "dark",
       quickMessageExtraContrast: 65,
     };
-    expect(decodeClientSettingsPatch(patch)).toEqual(patch);
     expect(decodeClientSettings(encodeClientSettings(decodeClientSettings(patch)))).toMatchObject(
       patch,
     );
   });
   it.each([-1, 101, 2.5])("rejects invalid extra contrast %s", (quickMessageExtraContrast) => {
-    expect(() => decodeClientSettingsPatch({ quickMessageExtraContrast })).toThrow();
+    expect(() => decodeClientSettings({ quickMessageExtraContrast })).toThrow();
   });
 });

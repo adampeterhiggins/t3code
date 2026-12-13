@@ -4909,17 +4909,6 @@
   "30e0e6c6c14637ab": "Login interrompido.",
   "30eb15110eddb5cc": ["Abrir no ", ["provider"]],
   "30f0893e7ddf0666": "Lendo as configurações do dispositivo…",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Solicitação de alteração aprovada",
-        "mr": "Merge request aprovado",
-        "other": "Pull request aprovado"
-      }
-    ]
-  ],
   "31024bdb03ce8c2e": "Diretório base para adicionar projetos",
   "31088a333abb0a1b": [
     [
@@ -8422,7 +8411,6 @@
   ],
   "4f7ce0311aa2eebb": "Resultado esperado",
   "4f8c1ef245d85427": "Pré-visualização: aumentar zoom",
-  "4f9386d0bebc066a": ["Mais opções de ", ["server"]],
   "4f96b56e5ee2e4dc": "Este ambiente foi removido do T3 Connect. Ative-o para vinculá-lo novamente.",
   "4f9941ad8ed5c541": "Tente novamente quando ele se conectar.",
   "4f999b756625e3c9": ["O acesso deste dispositivo a ", ["host"], " foi revogado"],
@@ -19600,7 +19588,6 @@
   ],
   "b86ef3ff81126e2d": "Ative para configurar os snapshots.",
   "b873028b281c2720": "Copiado!",
-  "b8754f7527d78d38": "Os agentes deixam de recebê-lo do T3 Code, e o T3 Code sai da conta nele.",
   "b8769de4131b9f99": "Permite que os agentes usem o navegador compartilhado. Os projetos podem substituir isso.",
   "b876ee71d05a685c": "Redirecionamentos demais",
   "b87a3af9ef659e2f": [
@@ -27162,5 +27149,38 @@
   "3704e770a7910e5b": ["Grupo de threads: ", ["group"]],
   "9630a589b2c20087": "Grupo da barra lateral para a nova thread",
   "a6f6a778521f2637": "Iniciar esta thread em",
-  "ae4ea6adee0a9045": "Padrão do projeto"
+  "ae4ea6adee0a9045": "Padrão do projeto",
+  "49bebc42afdc9546": "O nome desta pasta termina com um caractere em branco que os caminhos de projeto não podem manter. Renomeie a pasta e selecione-a novamente.",
+  "63765670d612e2c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " agente ativo"],
+        "other": [["count"], " agentes ativos"]
+      }
+    ]
+  ],
+  "f398801cdffd7c63": "Você aprovou",
+  "7a05b13179a956f4": "Sem acesso de escrita, sua aprovação fica visível, mas não conta para as revisões obrigatórias.",
+  "88159ef0732ea254": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " servidor MCP precisa de atenção"],
+        "other": [["count"], " servidores MCP precisam de atenção"]
+      }
+    ]
+  ],
+  "7acaee18e3a7470e": ["É preciso entrar em ", ["provider"]],
+  "30a9a76e5bc07697": ["Falha ao iniciar em ", ["provider"]],
+  "961326a902d7b9df": ["Remover ", ["server"], " do T3 Code"],
+  "84f36e855a325b37": "Os agentes no T3 Code deixarão de carregar este servidor. A configuração original será mantida. Você pode reativá-lo em “Encontrados nos seus agentes”.",
+  "1982fcdabf3508e7": "O T3 Code encerra a sessão, a menos que outra configuração a utilize.",
+  "291741e84bb0c0fd": "Redimensionar imagens anexadas",
+  "0385e3e3daecde0e": "Redimensiona imagens anexadas para no máximo 2000px no lado maior. Desative para manter as dimensões originais até 10 MB; alguns provedores rejeitam imagens grandes em threads longas. Salvo neste dispositivo.",
+  "1665f300c7036112": "Redefinir o redimensionamento de imagens anexadas para o padrão",
+  "299583213d216715": "redimensionar reduzir 2000px original resolução total foto captura envio compositor",
+  "eaf3beb8101eccd9": "Nenhuma opção selecionada"
 }

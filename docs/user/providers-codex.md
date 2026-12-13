@@ -154,8 +154,8 @@ for command and file approvals.
 
 ## Sign in to an MCP server
 
-When an MCP server you added to Codex needs you to sign in, the thread shows a notice with
-**Sign in**; on mobile, tap the notice. Approve access on the page it opens. Your browser then goes
+When an MCP server you added to Codex needs you to sign in, open **Settings → Tools** and select
+**Sign in** next to the server. Approve access on the page it opens. Your browser then goes
 to a page that may not load, especially when Codex runs on another machine: copy that page's
 address, paste it into T3 Code, and choose **Finish sign-in**. Codex reconnects the server in that
 thread and keeps the sign-in for other threads on the same Codex instance; an instance with its own

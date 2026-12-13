@@ -4921,17 +4921,6 @@
   "30e0e6c6c14637ab": "Connexion arrêtée.",
   "30eb15110eddb5cc": ["Ouvrir sur ", ["provider"]],
   "30f0893e7ddf0666": "Lecture des paramètres de l’appareil…",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Demande de modification approuvée",
-        "mr": "Merge request approuvée",
-        "other": "Pull request approuvée"
-      }
-    ]
-  ],
   "31024bdb03ce8c2e": "Répertoire de base pour l’ajout de projets",
   "31088a333abb0a1b": [
     [
@@ -8459,7 +8448,6 @@
   ],
   "4f7ce0311aa2eebb": "Résultat attendu",
   "4f8c1ef245d85427": "Aperçu : zoom avant",
-  "4f9386d0bebc066a": ["Plus d’options pour ", ["server"]],
   "4f96b56e5ee2e4dc": "Cet environnement a été retiré de T3 Connect. Activez-le pour l’associer à nouveau.",
   "4f9941ad8ed5c541": "Réessayez quand il sera connecté.",
   "4f999b756625e3c9": ["L’accès de cet appareil à ", ["host"], " a été révoqué"],
@@ -19655,7 +19643,6 @@
   ],
   "b86ef3ff81126e2d": "Activez cette option pour configurer les captures.",
   "b873028b281c2720": "Copié !",
-  "b8754f7527d78d38": "Les agents ne le reçoivent plus de T3 Code, et T3 Code s’y déconnecte.",
   "b8769de4131b9f99": "Autorise les agents à utiliser le navigateur partagé. Les projets peuvent remplacer ce paramètre.",
   "b876ee71d05a685c": "Trop de redirections",
   "b87a3af9ef659e2f": [
@@ -27250,5 +27237,38 @@
   "3704e770a7910e5b": ["Groupe de fils : ", ["group"]],
   "9630a589b2c20087": "Groupe de la barre latérale pour le nouveau fil",
   "a6f6a778521f2637": "Démarrer ce fil dans",
-  "ae4ea6adee0a9045": "Par défaut du projet"
+  "ae4ea6adee0a9045": "Par défaut du projet",
+  "49bebc42afdc9546": "Le nom de ce dossier se termine par un caractère d’espacement, que les chemins de projet ne peuvent pas conserver. Renommez le dossier, puis sélectionnez-le de nouveau.",
+  "63765670d612e2c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " agent actif"],
+        "other": [["count"], " agents actifs"]
+      }
+    ]
+  ],
+  "f398801cdffd7c63": "Vous avez approuvé",
+  "7a05b13179a956f4": "Sans accès en écriture, votre approbation est visible mais ne compte pas pour les revues requises.",
+  "88159ef0732ea254": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " serveur MCP requiert votre attention"],
+        "other": [["count"], " serveurs MCP requièrent votre attention"]
+      }
+    ]
+  ],
+  "7acaee18e3a7470e": ["Connexion requise pour ", ["provider"]],
+  "30a9a76e5bc07697": ["Échec du démarrage dans ", ["provider"]],
+  "961326a902d7b9df": ["Retirer ", ["server"], " de T3 Code"],
+  "84f36e855a325b37": "Les agents de T3 Code ne chargeront plus ce serveur. La configuration d’origine est conservée. Vous pouvez le réactiver dans « Trouvés dans vos agents ».",
+  "1982fcdabf3508e7": "T3 Code vous déconnecte sauf si une autre configuration utilise cette connexion.",
+  "291741e84bb0c0fd": "Redimensionner les images jointes",
+  "0385e3e3daecde0e": "Redimensionne les images jointes à 2000px maximum sur le côté le plus long. Désactivez pour conserver les dimensions d’origine jusqu’à 10 Mo ; certains fournisseurs refusent les images trop grandes dans les longs fils. Enregistré sur cet appareil.",
+  "1665f300c7036112": "Réinitialiser le redimensionnement des images jointes par défaut",
+  "299583213d216715": "redimensionner réduire 2000px original pleine résolution photo capture envoi éditeur",
+  "eaf3beb8101eccd9": "Aucune sélection"
 }
