@@ -56,6 +56,8 @@ interface MultipleModelSendInput {
   readonly runtimeMode: RuntimeMode;
   readonly startFromOrigin: boolean;
   readonly worktreeRepositories: ReadonlyArray<{ readonly path: string }> | undefined;
+  /** The sidebar group every started thread joins; absent applies the project's default. */
+  readonly newThreadGroupName: string | null | undefined;
   readonly resetLocalDispatch: ReturnType<typeof useLocalDispatchState>["resetLocalDispatch"];
   readonly setThreadError: ReturnType<typeof makeThreadErrorSetter>;
 }
@@ -77,6 +79,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     runtimeMode,
     startFromOrigin,
     worktreeRepositories,
+    newThreadGroupName,
     resetLocalDispatch,
     setThreadError,
   } = input;
@@ -204,6 +207,9 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                       branch,
                       worktreePath: null,
                       createdAt: createdAt,
+                      ...(newThreadGroupName === undefined
+                        ? {}
+                        : { groupName: newThreadGroupName }),
                       ...(group ? { group } : {}),
                     },
                     prepareWorktree: {

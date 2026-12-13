@@ -26400,5 +26400,10 @@
   "f3fd39fcf7db9c0f": "Show in Subagents panel",
   "fad463e3769f1ce4": ["Agent @", ["handle"], ", ", ["title"], ". Show in Subagents panel"],
   "90a2267655d40ea9": ["Show ", ["title"], " in the Subagents panel"],
-  "42ba316a02e255fc": "Show in Subagents panel"
+  "42ba316a02e255fc": "Show in Subagents panel",
+  "0ca627f8e754f475": "Sin grupo",
+  "3704e770a7910e5b": ["Grupo de hilos: ", ["group"]],
+  "9630a589b2c20087": "Grupo de la barra lateral para el nuevo hilo",
+  "a6f6a778521f2637": "Iniciar este hilo en",
+  "ae4ea6adee0a9045": "Predeterminado del proyecto"
 }

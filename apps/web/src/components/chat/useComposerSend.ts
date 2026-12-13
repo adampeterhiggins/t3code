@@ -268,7 +268,7 @@ interface ComposerSendInput {
   readonly activeProjectIsScratch: boolean;
   readonly activeProjectDefaultModelSelection: ModelSelection | null;
   /** The sidebar group a thread this composer creates starts in. */
-  readonly newThreadGroupName: string | undefined;
+  readonly newThreadGroupName: string | null | undefined;
   readonly activeProposedPlan: LatestProposedPlanState | null;
   readonly activeMessageCount: number;
   readonly isServerThread: boolean;
@@ -494,6 +494,7 @@ export function useComposerSend(input: ComposerSendInput) {
     runtimeMode,
     startFromOrigin,
     worktreeRepositories,
+    newThreadGroupName,
     resetLocalDispatch,
     setThreadError,
   });

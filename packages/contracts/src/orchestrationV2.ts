@@ -4957,8 +4957,11 @@ export const OrchestrationV2ThreadLaunchInput = Schema.Struct({
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
   workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy,
-  /** The sidebar group a new thread starts in. Absent lets the server apply the project's default. */
-  groupName: Schema.optional(TrimmedNonEmptyString),
+  /**
+   * The sidebar group a new thread starts in; null starts it in none. Absent lets the server apply
+   * the project's default.
+   */
+  groupName: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   /** The group a new thread starts in. Ignored for an existing thread or while Thread groups is off. */
   group: Schema.optional(ThreadGroup),
   initialMessage: Schema.optional(

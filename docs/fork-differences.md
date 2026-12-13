@@ -2243,8 +2243,13 @@ Membership is the server-owned `groupName` field, set by `thread.group.set` and 
 `threadGroups` capability; a name a thread holds but the setting lacks (an agent can create one)
 still lists. Renaming moves each thread and the setting's key. The project-scoped setting
 `defaultThreadGroup` files a project's new threads: `ThreadManagementService.dispatch` fills
-`groupName` on every `thread.create` that does not choose one, and a fork inherits its source's
-group. A chat-tab group moves as one sidebar row: moving any tab mirrors across its other live
+`groupName` on every `thread.create` that does not choose one; `groupName: null` chooses none,
+and a fork inherits its source's group. A new thread's composer picks the group from a footer
+chip on web and desktop, the quick message window included
+([`DraftThreadGroupPicker.tsx`](../apps/web/src/components/chat/DraftThreadGroupPicker.tsx)); the
+pick lives on the client-side draft and rides the send's `thread.create`. Agents choose it with
+`groupName` on `t3_thread_launch` and `create_threads`, and `t3_thread_list` reports each thread's
+`groupName`. A chat-tab group moves as one sidebar row: moving any tab mirrors across its other live
 tabs, and a new tab starts in its source's group rather than the project default
 ([`sidebarRow.ts`](../apps/server/src/threadTabs/sidebarRow.ts)). Hiding outranks a group. Agents
 reach membership through `t3_thread_organize`'s `move_to_group` and `remove_from_group`.
@@ -2680,8 +2685,8 @@ settings section sets how long that is: every time, a minute (the default), long
 
 New drafts in the window start on **Auto** when the environment offers a no-project home, so the
 agent moves the thread into the project it picks. Switch to **No project** and a sent thread starts
-in the **Quick messages** thread group, so quick questions stay out of the Threads list; pick a
-project in the window first and the thread starts in it. The group is passed as `groupName` on `orchestration.launchThread`
+in the **Quick messages** thread group, so quick questions stay out of the Threads list, unless the
+composer's group chip picks another; pick a project in the window first and the thread starts in it. The group is passed as `groupName` on `orchestration.launchThread`
 ([ThreadLaunchService.ts](../apps/server/src/orchestration-v2/ThreadLaunchService.ts)).
 The bar under the composer (worktree, branch, access level) starts hidden; a button in the
 composer and `mod+shift+u` toggle it.
