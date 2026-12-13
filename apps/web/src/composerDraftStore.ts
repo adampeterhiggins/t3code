@@ -446,6 +446,7 @@ const PersistedDraftThreadState = Schema.Struct({
   ),
   worktreeRepositories: Schema.optionalKey(Schema.Array(Schema.String)),
   group: Schema.optionalKey(ThreadGroup),
+  groupName: Schema.optionalKey(Schema.NullOr(Schema.String)),
   promotedTo: Schema.optionalKey(
     Schema.NullOr(
       Schema.Struct({
@@ -557,6 +558,11 @@ export interface DraftSessionState {
    * own draft for the project: it is never the one an ordinary New thread opens.
    */
   group?: ThreadGroup;
+  /**
+   * The sidebar group the user picked for the new thread; null picks no group. Absent leaves it
+   * to the server, which applies the project's default group.
+   */
+  groupName?: string | null;
   promotedTo?: ScopedThreadRef | null;
 }
 
@@ -674,6 +680,8 @@ interface ComposerDraftStoreState {
       loadBalancedEnvironmentId?: EnvironmentId | null;
       checkoutPullRequest?: DraftCheckoutPullRequest | null;
       worktreeRepositories?: ReadonlyArray<string> | null;
+      /** A name picks a sidebar group for the new thread; null picks none. */
+      groupName?: string | null;
     },
   ) => void;
   clearProjectDraftThreadId: (projectRef: ScopedProjectRef) => void;
@@ -1871,6 +1879,7 @@ function createDraftThreadState(
       ? { worktreeRepositories: existingThread.worktreeRepositories }
       : {}),
     ...(group ? { group } : {}),
+    ...(existingThread?.groupName !== undefined ? { groupName: existingThread.groupName } : {}),
     promotedTo: null,
   };
 }
@@ -1936,6 +1945,7 @@ function draftThreadsEqual(left: DraftThreadState | undefined, right: DraftThrea
     worktreeRepositoriesEqual(left.worktreeRepositories, right.worktreeRepositories) &&
     left.group?.id === right.group?.id &&
     left.group?.name === right.group?.name &&
+    left.groupName === right.groupName &&
     scopedThreadRefsEqual(left.promotedTo, right.promotedTo)
   );
 }
@@ -2131,6 +2141,10 @@ function normalizePersistedDraftThreads(
             }
           : {}),
         ...(isThreadGroup(candidateDraftThread.group) ? { group: candidateDraftThread.group } : {}),
+        ...(typeof candidateDraftThread.groupName === "string" ||
+        candidateDraftThread.groupName === null
+          ? { groupName: candidateDraftThread.groupName }
+          : {}),
         promotedTo,
       };
     }
@@ -2952,6 +2966,9 @@ function toHydratedDraftThreadState(
       ? { worktreeRepositories: persistedDraftThread.worktreeRepositories }
       : {}),
     ...(persistedDraftThread.group ? { group: persistedDraftThread.group } : {}),
+    ...(persistedDraftThread.groupName !== undefined
+      ? { groupName: persistedDraftThread.groupName }
+      : {}),
     promotedTo: persistedDraftThread.promotedTo
       ? scopeThreadRef(
           persistedDraftThread.promotedTo.environmentId as EnvironmentId,
@@ -3224,6 +3241,8 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                   ? undefined
                   : existing.worktreeRepositories
                 : (options.worktreeRepositories ?? undefined);
+            const groupName =
+              options.groupName === undefined ? existing.groupName : options.groupName;
             const nextDraftThread: DraftThreadState = {
               threadId: existing.threadId,
               environmentId: nextProjectRef.environmentId,
@@ -3253,6 +3272,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
               ...(checkoutPullRequest ? { checkoutPullRequest } : {}),
               ...(worktreeRepositories ? { worktreeRepositories } : {}),
               ...(existing.group ? { group: existing.group } : {}),
+              ...(groupName === undefined ? {} : { groupName }),
               promotedTo: existing.promotedTo ?? null,
             };
             const isUnchanged =
@@ -3277,6 +3297,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                 nextDraftThread.worktreeRepositories,
                 existing.worktreeRepositories,
               ) &&
+              nextDraftThread.groupName === existing.groupName &&
               scopedThreadRefsEqual(nextDraftThread.promotedTo, existing.promotedTo);
             if (isUnchanged) {
               return state;

@@ -350,6 +350,12 @@ export const OrchestratorMcpCreateThreadRequest = Schema.Struct({
   target: Schema.optional(OrchestratorMcpTarget),
   runtimeMode: Schema.optional(OrchestratorMcpRuntimeMode),
   interactionMode: Schema.optional(OrchestratorMcpInteractionMode),
+  groupName: Schema.optional(
+    Schema.NullOr(TrimmedNonEmptyString).annotate({
+      description:
+        "Sidebar thread group to start in; null for none. Omit for the project's default.",
+    }),
+  ),
 });
 export type OrchestratorMcpCreateThreadRequest = typeof OrchestratorMcpCreateThreadRequest.Type;
 
@@ -489,6 +495,8 @@ export const OrchestratorMcpThreadListItem = Schema.Struct({
   /** Absent from linked environments that predate it. */
   pinned: Schema.optional(Schema.Boolean),
   group: Schema.optional(ThreadGroup),
+  /** The sidebar thread group the thread is filed under; absent when it is in none. */
+  groupName: Schema.optional(TrimmedNonEmptyString),
   /** Absent from linked environments that predate it. */
   blockedOnThreadWait: Schema.optional(Schema.Boolean),
   /** Absent from linked environments that predate it. */

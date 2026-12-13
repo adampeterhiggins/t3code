@@ -152,6 +152,12 @@ const ThreadLaunchTool = Tool.make("t3_thread_launch", {
     ),
     title: TrimmedNonEmptyString,
     generateTitle: Schema.optional(Schema.Boolean),
+    groupName: Schema.optional(
+      Schema.NullOr(TrimmedNonEmptyString).annotate({
+        description:
+          "Sidebar thread group to start in, as t3_thread_list names them; null for none. Omit for the project's default.",
+      }),
+    ),
     modelSelection: Schema.optional(OrchestratorMcpModelSelection),
     runtimeMode: Schema.optional(RuntimeMode),
     interactionMode: Schema.optional(ProviderInteractionMode),

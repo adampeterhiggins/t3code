@@ -27157,5 +27157,10 @@
     ]
   ],
   "fff4e0dabbb7668d": "Nova thread no grupo",
-  "fffe0c4762768026": "Redefinir tudo"
+  "fffe0c4762768026": "Redefinir tudo",
+  "0ca627f8e754f475": "Sem grupo",
+  "3704e770a7910e5b": ["Grupo de threads: ", ["group"]],
+  "9630a589b2c20087": "Grupo da barra lateral para a nova thread",
+  "a6f6a778521f2637": "Iniciar esta thread em",
+  "ae4ea6adee0a9045": "Padrão do projeto"
 }

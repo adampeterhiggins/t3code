@@ -27140,5 +27140,10 @@
     ]
   ],
   "fff4e0dabbb7668d": "Nuevo hilo en el grupo",
-  "fffe0c4762768026": "Restablecer todo"
+  "fffe0c4762768026": "Restablecer todo",
+  "0ca627f8e754f475": "Sin grupo",
+  "3704e770a7910e5b": ["Grupo de hilos: ", ["group"]],
+  "9630a589b2c20087": "Grupo de la barra lateral para el nuevo hilo",
+  "a6f6a778521f2637": "Iniciar este hilo en",
+  "ae4ea6adee0a9045": "Predeterminado del proyecto"
 }

@@ -757,6 +757,12 @@ keeps working. Pick a group under **Show** to list it, alone or alongside other 
 live threads. Groups stay until you delete them, even when empty. A thread with tabs moves as a
 whole: moving it takes all its tabs along, and a new tab joins the same group.
 
+To start a new thread straight in a group on web and desktop, pick the group from the button beside
+the attach button in a new thread's composer, including the quick message window. It shows where
+the thread will go before you send: the project's default group, **Quick messages** in the quick
+message window, or **No group**. Pick **No group** to skip the project's default. Agents can do the
+same when they start a thread.
+
 To use a group as a label instead, turn on **Also show its threads in Threads, Snoozed and
 Settled** when creating or editing it. Its threads then stay in your live list (or Snoozed or
 Settled), and picking the group under **Show** still lists all of them.

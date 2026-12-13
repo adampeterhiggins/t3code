@@ -28732,5 +28732,10 @@
     ]
   ],
   "fff4e0dabbb7668d": "Nowy wątek w grupie",
-  "fffe0c4762768026": "Zresetuj wszystkie"
+  "fffe0c4762768026": "Zresetuj wszystkie",
+  "0ca627f8e754f475": "Bez grupy",
+  "3704e770a7910e5b": ["Grupa wątków: ", ["group"]],
+  "9630a589b2c20087": "Grupa na pasku bocznym dla nowego wątku",
+  "a6f6a778521f2637": "Rozpocznij ten wątek w",
+  "ae4ea6adee0a9045": "Domyślna projektu"
 }

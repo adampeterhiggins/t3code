@@ -27217,5 +27217,10 @@
     ]
   ],
   "fff4e0dabbb7668d": "Neuer Thread in Gruppe",
-  "fffe0c4762768026": "Alle zurücksetzen"
+  "fffe0c4762768026": "Alle zurücksetzen",
+  "0ca627f8e754f475": "Keine Gruppe",
+  "3704e770a7910e5b": ["Thread-Gruppe: ", ["group"]],
+  "9630a589b2c20087": "Seitenleistengruppe für den neuen Thread",
+  "a6f6a778521f2637": "Diesen Thread starten in",
+  "ae4ea6adee0a9045": "Projektstandard"
 }

@@ -26801,5 +26801,10 @@
     ]
   ],
   "fff4e0dabbb7668d": "New thread in group",
-  "fffe0c4762768026": "Reset all"
+  "fffe0c4762768026": "Reset all",
+  "0ca627f8e754f475": "No group",
+  "3704e770a7910e5b": ["Thread group: ", ["group"]],
+  "9630a589b2c20087": "Sidebar group for the new thread",
+  "a6f6a778521f2637": "Start this thread in",
+  "ae4ea6adee0a9045": "Project default"
 }

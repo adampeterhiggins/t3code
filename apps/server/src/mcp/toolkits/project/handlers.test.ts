@@ -785,6 +785,38 @@ it.effect("a worker launched by a thread starts with that thread's tool override
   }),
 );
 
+it.effect(
+  "a launch's groupName picks its sidebar group, null picks none, omitted leaves the default",
+  () =>
+    Effect.gen(function* () {
+      const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
+      const { projectId, modelSelection, dependencies } = clientLaunchHarness({
+        runtimeModeCeiling: "full-access",
+        launched,
+      });
+      const toolkit = yield* ProjectToolkit.pipe(
+        Effect.provide(
+          McpToolAccess.HandlersLayer.layer(ProjectHandlers.layer).pipe(
+            Layer.provide(dependencies),
+          ),
+        ),
+      );
+      for (const groupName of ["Infra", null, undefined]) {
+        yield* toolkit
+          .handle("t3_thread_launch", {
+            projectId,
+            title: "Grouped",
+            modelSelection,
+            ...(groupName === undefined ? {} : { groupName }),
+          })
+          .pipe(Stream.unwrap, Stream.runCollect, Effect.provide(dependencies));
+      }
+
+      expect(launched.map((input) => input.groupName)).toEqual(["Infra", null, undefined]);
+      expect("groupName" in launched[2]!).toBe(false);
+    }),
+);
+
 it.effect("a launch with a model its provider does not advertise creates no thread", () =>
   Effect.gen(function* () {
     const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];

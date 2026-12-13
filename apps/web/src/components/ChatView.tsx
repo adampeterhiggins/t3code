@@ -434,6 +434,7 @@ import {
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { DraftThreadGroupPicker } from "./chat/DraftThreadGroupPicker";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -3911,6 +3912,11 @@ export default function ChatView(props: ChatViewProps) {
     activeEnvironmentUnavailable,
     defaultRuntimeMode,
   });
+  const quickMessageGroupName = quickMessageNewThreadGroupName({
+    isDetachedChatWindow,
+    projectIsScratch: activeProjectIsScratch,
+    isAutoProjectDraft,
+  });
   const { onSend, saveComposerAsMessageDraft, captureDetachedSend } = useComposerSend({
     createWithoutMessage,
     draftSaveInFlightRef,
@@ -3927,11 +3933,8 @@ export default function ChatView(props: ChatViewProps) {
     activeProject,
     activeProjectIsScratch,
     activeProjectDefaultModelSelection,
-    newThreadGroupName: quickMessageNewThreadGroupName({
-      isDetachedChatWindow,
-      projectIsScratch: activeProjectIsScratch,
-      isAutoProjectDraft,
-    }),
+    newThreadGroupName:
+      draftThread?.groupName !== undefined ? draftThread.groupName : quickMessageGroupName,
     activeProposedPlan,
     activeMessageCount,
     isServerThread,
@@ -4441,11 +4444,34 @@ export default function ChatView(props: ChatViewProps) {
     addFolders: addDroppedFoldersToComposer,
   });
 
-  const composerSlots = floatingComposerSlots(surface, {
+  const floatingSlots = floatingComposerSlots(surface, {
     draftId,
     activeProjectRef,
     activeProjectTitle: activeProject?.title ?? null,
   });
+  // Only a draft that has not yet become a thread chooses where the thread starts.
+  const draftGroupPicker =
+    draftId !== null && !isServerThread && activeProject !== null ? (
+      <DraftThreadGroupPicker
+        draftId={draftId}
+        environmentId={activeProject.environmentId}
+        projectId={activeProject.id}
+        fallbackGroupName={quickMessageGroupName}
+      />
+    ) : null;
+  const composerSlots = {
+    ...floatingSlots,
+    ...(draftGroupPicker === null
+      ? {}
+      : {
+          footerLeading: (
+            <div className="flex items-center gap-1">
+              {floatingSlots.footerLeading}
+              {draftGroupPicker}
+            </div>
+          ),
+        }),
+  };
   // The details fragment's compiler cache depends on these values instead of the whole thread.
   const {
     environmentId: detailsEnvironmentId,

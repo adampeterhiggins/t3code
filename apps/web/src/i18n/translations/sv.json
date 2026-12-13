@@ -26963,5 +26963,10 @@
     ]
   ],
   "fff4e0dabbb7668d": "Ny tråd i gruppen",
-  "fffe0c4762768026": "Återställ alla"
+  "fffe0c4762768026": "Återställ alla",
+  "0ca627f8e754f475": "Ingen grupp",
+  "3704e770a7910e5b": ["Trådgrupp: ", ["group"]],
+  "9630a589b2c20087": "Sidofältsgrupp för den nya tråden",
+  "a6f6a778521f2637": "Starta den här tråden i",
+  "ae4ea6adee0a9045": "Projektets standard"
 }
