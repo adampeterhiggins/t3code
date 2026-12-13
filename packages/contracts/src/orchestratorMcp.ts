@@ -327,7 +327,7 @@ export const OrchestratorMcpCreateThreadRequest = Schema.Struct({
   groupName: Schema.optional(
     Schema.NullOr(TrimmedNonEmptyString).annotate({
       description:
-        "Sidebar thread group the thread starts in; null for none. Omit for the project's default group.",
+        "Sidebar thread group to start in; null for none. Omit for the project's default.",
     }),
   ),
 });

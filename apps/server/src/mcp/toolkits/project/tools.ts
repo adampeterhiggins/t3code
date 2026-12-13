@@ -155,7 +155,7 @@ const ThreadLaunchTool = Tool.make("t3_thread_launch", {
     groupName: Schema.optional(
       Schema.NullOr(TrimmedNonEmptyString).annotate({
         description:
-          "Sidebar thread group the new thread starts in, as in t3_thread_organize's move_to_group; t3_thread_list shows the groups threads are in. null starts it in no group. Omit for the project's default group.",
+          "Sidebar thread group to start in, as t3_thread_list names them; null for none. Omit for the project's default.",
       }),
     ),
     modelSelection: Schema.optional(OrchestratorMcpModelSelection),
