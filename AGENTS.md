@@ -115,6 +115,7 @@ This repository is a fork of upstream T3 Code. [`docs/fork-differences.md`](docs
 - Remove a section when upstream adopts the change or the fork drops it. An upstream sync (`t3code/sync-upstream-*`) includes this check: `git fetch upstream`, then `git log --oneline --no-merges upstream/main..HEAD`.
 - A bugfix or refactor that leaves the described behavior the same does not need an entry.
 - The note at the top of `README.md` only points at that page. Do not add a second feature list there.
+- Fork tests live in fork-owned `*.fork.*test.ts(x)` files beside upstream's, not in upstream test files. See [15_testing.md](docs/internals/15_testing.md).
 
 ## Plans and work artifacts
 
