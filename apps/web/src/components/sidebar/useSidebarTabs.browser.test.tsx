@@ -50,7 +50,13 @@ function setup() {
   return stack;
 }
 
-function Probe({ keys = ["a", "b", "c"] }: { keys?: string[] }) {
+function Probe({
+  keys = ["a", "b", "c"],
+  onClose,
+}: {
+  keys?: string[];
+  onClose?: (target: string | null) => void;
+}) {
   const threads = keys.map(
     (id, index) =>
       ({
@@ -59,12 +65,16 @@ function Probe({ keys = ["a", "b", "c"] }: { keys?: string[] }) {
         createdAt: new Date(index * 1000).toISOString(),
       }) as EnvironmentThreadShell,
   );
-  const tabs = useSidebarTabs(threads, new Map());
-  const layout = tabs.layoutTabGroups(new Map([["local:group", threads]]), [], []);
+  const groups = new Map(keys.map((key) => [`local:${key}`, "local:group"]));
+  const tabs = useSidebarTabs(threads, new Map(), groups);
+  const layout = tabs.layoutTabGroups(tabs.tabsByRowKey, [], []);
   useLayoutEffect(() => tabs.commitTabLayout(layout));
   return (
     <>
       <output aria-label="Overrides">{JSON.stringify(tabs.tabGroupOverrides)}</output>
+      <output aria-label="Listed tabs">
+        {tabs.listedTabsByRowKey.get("local:group")?.length ?? 0}
+      </output>
       <output aria-label="Order">
         {layout
           .get("local:group")
@@ -73,6 +83,7 @@ function Probe({ keys = ["a", "b", "c"] }: { keys?: string[] }) {
       </output>
       <output aria-label="Ranks">{JSON.stringify(tabs.tabManualRanks)}</output>
       <button onClick={() => tabs.toggleTabGroup("local:group")}>Toggle group</button>
+      <button onClick={() => onClose?.(tabs.closeTabTarget("local:b", groups))}>Close B</button>
       <button onClick={() => tabs.handleTabPointerRest("local:group", true)}>Enter list</button>
       <button onClick={() => tabs.handleTabPointerRest("local:group", false)}>Leave list</button>
       <button onClick={() => tabs.handleTabOverflowPreview("local:group", true)}>
@@ -122,11 +133,14 @@ it("toggles only the chosen environment-scoped group", async () => {
     JSON.stringify({ showTabs: false, groups: { "remote:group": true } }),
   );
   await using screen = await render(<Probe />);
+  await expect.element(screen.getByLabelText("Listed tabs")).toHaveTextContent("0");
   await screen.getByRole("button", { name: "Toggle group" }).click();
+  await expect.element(screen.getByLabelText("Listed tabs")).toHaveTextContent("3");
   await expect
     .element(screen.getByLabelText("Overrides"))
     .toHaveTextContent('{"remote:group":true,"local:group":true}');
   await screen.getByRole("button", { name: "Toggle group" }).click();
+  await expect.element(screen.getByLabelText("Listed tabs")).toHaveTextContent("0");
   await expect
     .element(screen.getByLabelText("Overrides"))
     .toHaveTextContent('{"remote:group":true}');
@@ -134,14 +148,19 @@ it("toggles only the chosen environment-scoped group", async () => {
 
 it("holds live order while either the list or its portaled preview is being read", async () => {
   using _setup = setup();
-  await using screen = await render(<Probe />);
+  const onClose = vi.fn();
+  await using screen = await render(<Probe onClose={onClose} />);
   await screen.getByRole("button", { name: "Enter list" }).click();
   await screen.getByRole("button", { name: "Open preview" }).click();
   await screen.getByRole("button", { name: "Leave list" }).click();
-  await screen.rerender(<Probe keys={["b", "a", "c"]} />);
+  await screen.rerender(<Probe keys={["b", "a", "c"]} onClose={onClose} />);
   await expect.element(screen.getByLabelText("Order")).toHaveTextContent("a,b,c");
+  await screen.getByRole("button", { name: "Close B" }).click();
+  expect(onClose).toHaveBeenLastCalledWith("local:c");
   await screen.getByRole("button", { name: "Close preview" }).click();
   await expect.element(screen.getByLabelText("Order")).toHaveTextContent("b,a,c");
+  await screen.getByRole("button", { name: "Close B" }).click();
+  expect(onClose).toHaveBeenLastCalledWith("local:a");
 });
 
 it("reorders visible tabs without losing overflow and offers the previous sort as undo", async () => {

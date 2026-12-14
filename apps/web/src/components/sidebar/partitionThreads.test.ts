@@ -3,7 +3,43 @@ import { EnvironmentId, ProjectId, ThreadId, type ServerConfig } from "@t3tools/
 import { createInboxReturnTracker } from "@t3tools/client-runtime/state/thread-inbox";
 
 import { makeThreadFixture } from "../../test-fixtures";
-import { partitionSidebarThreads } from "./partitionThreads";
+import { isOptimisticDropReleased, partitionSidebarThreads } from "./partitionThreads";
+
+it("holds the dropped row until the server confirms its order, but releases a row moved away by another client", () => {
+  const environmentId = EnvironmentId.make("remote");
+  const key = "remote:dragged";
+  const now = "2026-01-01T00:00:00.000Z";
+  const thread = makeThreadFixture({
+    environmentId,
+    id: ThreadId.make("dragged"),
+    activeOrderKey: "a",
+  });
+  const released = (row: typeof thread) =>
+    isOptimisticDropReleased({
+      threads: [row],
+      optimisticDrop: {
+        key,
+        sourceSection: "pinned",
+        section: "active",
+        occurredAt: now,
+        clearsSnooze: false,
+        order: [key],
+        keysAtDrop: new Map([[key, "a"]]),
+        assignedKeys: new Map([[key, "b"]]),
+      },
+      snoozeNow: now,
+      groupsShownInThreads: new Set(),
+      groupsHidingSettled: new Set(),
+      automationsHidingSettledEnvironmentIds: new Set(),
+      pinnedKeys: [],
+      activeKeys: [key],
+      groupsEnabled: () => true,
+    });
+  expect(released(thread)).toBe(false);
+  expect(released({ ...thread, activeOrderKey: "b" })).toBe(true);
+  expect(released({ ...thread, activeOrderKey: "c" })).toBe(true);
+  expect(released({ ...thread, groupName: "Other" })).toBe(true);
+});
 
 it("classifies groups and Automations while keeping unscoped threads in filter counts", () => {
   const environmentId = EnvironmentId.make("local");

@@ -15,20 +15,22 @@ import { msg } from "gt-react";
 import { m, type MessageResolver } from "../../i18n/messages";
 import type { resolveSidebarThreadStatus } from "../Sidebar.logic";
 
+const TOP_STATUS_ICONS = {
+  connection: UnplugIcon,
+  working: CircleDashedIcon,
+  waiting: CircleDotDashedIcon,
+  input: MessageCircleQuestionIcon,
+  request: UserRoundIcon,
+  approval: ShieldQuestionIcon,
+  failed: CircleAlertIcon,
+  done: CircleCheckIcon,
+  woke: AlarmClockIcon,
+} as const;
+
 export type SidebarTopStatus = {
   label: string;
   /** Null for calm statuses that carry only a label. */
-  icon:
-    | "connection"
-    | "waiting"
-    | "working"
-    | "approval"
-    | "input"
-    | "request"
-    | "failed"
-    | "woke"
-    | "done"
-    | null;
+  icon: keyof typeof TOP_STATUS_ICONS | null;
   className: string;
 };
 
@@ -40,6 +42,7 @@ export function resolveSidebarTopStatus(
   isWoke: boolean,
   isUnread: boolean,
   resolve: MessageResolver = m,
+  goal = false,
 ): SidebarTopStatus | null {
   switch (status) {
     case "connecting":
@@ -61,7 +64,9 @@ export function resolveSidebarTopStatus(
       // No shimmer: a label that animates forever is noise in a sidebar
       // full of them (and repaints every vsync on high-refresh displays).
       return {
-        label: resolve(msg({ context: "thread status" })`Working`),
+        label: goal
+          ? resolve(msg({ context: "thread status: working on a goal" })`Goal`)
+          : resolve(msg({ context: "thread status" })`Working`),
         icon: "working",
         className: "text-info",
       };
@@ -120,26 +125,7 @@ export function resolveSidebarTopStatus(
 }
 
 export function SidebarTopStatusIcon(props: { icon: SidebarTopStatus["icon"]; className: string }) {
-  switch (props.icon) {
-    case "connection":
-      return <UnplugIcon aria-hidden className={props.className} />;
-    case "working":
-      return <CircleDashedIcon aria-hidden className={props.className} />;
-    case "waiting":
-      return <CircleDotDashedIcon aria-hidden className={props.className} />;
-    case "input":
-      return <MessageCircleQuestionIcon aria-hidden className={props.className} />;
-    case "request":
-      return <UserRoundIcon aria-hidden className={props.className} />;
-    case "approval":
-      return <ShieldQuestionIcon aria-hidden className={props.className} />;
-    case "failed":
-      return <CircleAlertIcon aria-hidden className={props.className} />;
-    case "done":
-      return <CircleCheckIcon aria-hidden className={props.className} />;
-    case "woke":
-      return <AlarmClockIcon aria-hidden className={props.className} />;
-    case null:
-      return null;
-  }
+  if (props.icon === null) return null;
+  const Icon = TOP_STATUS_ICONS[props.icon];
+  return <Icon aria-hidden className={props.className} />;
 }

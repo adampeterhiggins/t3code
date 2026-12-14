@@ -9,6 +9,7 @@ import {
   providerBrandLabel,
   resolveInstanceForModelSelection,
   resolveModelForAccountSwitch,
+  resolveProviderAccountPicker,
   shouldShowProviderAccountPicker,
   uniqueProviderRailEntries,
 } from "./providerAccountSelection";
@@ -75,6 +76,31 @@ describe("accountsForProvider / shouldShowProviderAccountPicker", () => {
         lockedContinuationGroupKey: "home-a",
       }).map((candidate) => candidate.instanceId),
     ).toEqual(["codex_a"]);
+    const actions: string[] = [];
+    const input = {
+      providerInstanceEntries: [homeA, homeB],
+      selectedProvider: homeA.driverKind,
+      lockedContinuationGroupKey: "home-a",
+      selectedModelForPickerWithCustomFallback: "original",
+      modelOptionsByInstance: new Map([
+        [homeB.instanceId, [{ slug: "fallback", isDefault: true }]],
+      ]),
+      modelRequiresFork: undefined,
+      onMultipleModelSelectionsChange: () => actions.push("clear"),
+      onProviderModelSelect: (id: ProviderInstanceId, model: string) =>
+        actions.push(`switch ${id} ${model}`),
+    };
+    const locked = resolveProviderAccountPicker({ ...input, onForkModel: undefined });
+    expect(locked?.accounts).toEqual([homeA]);
+    const picker = resolveProviderAccountPicker({
+      ...input,
+      onForkModel: (id, model) => actions.push(`fork ${id} ${model}`),
+    });
+    expect(picker?.accounts).toEqual([homeA, homeB]);
+    picker?.onAccountChange(homeB.instanceId);
+    expect(actions).toEqual(["fork codex_b fallback"]);
+    picker?.onAccountChange(homeA.instanceId);
+    expect(actions).toEqual(["fork codex_b fallback", "clear", "switch codex_a original"]);
   });
 });
 

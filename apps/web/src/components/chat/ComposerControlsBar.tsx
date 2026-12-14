@@ -1,9 +1,5 @@
 import { ProviderAccountPicker } from "./ProviderAccountPicker";
-import {
-  accountsForProvider,
-  resolveModelForAccountSwitch,
-  shouldShowProviderAccountPicker,
-} from "./providerAccountSelection";
+import { resolveProviderAccountPicker } from "./providerAccountSelection";
 
 import type { ChatComposerProps } from "./ChatComposer";
 import type { PromptUltrathink } from "./TraitsPicker";
@@ -155,18 +151,7 @@ export function ComposerControlsBar(props: {
     getModelDisabledReason,
   } = props;
   const accessMatchesDefault = compatibleRuntimeMode === defaultRuntimeMode;
-  const allProviderAccounts = accountsForProvider({
-    entries: providerInstanceEntries,
-    driverKind: selectedProvider,
-  });
-  const lockedProviderAccounts =
-    lockedContinuationGroupKey != null
-      ? accountsForProvider({
-          entries: providerInstanceEntries,
-          driverKind: selectedProvider,
-          lockedContinuationGroupKey,
-        })
-      : allProviderAccounts;
+  const accountPicker = resolveProviderAccountPicker(props);
   const {
     accessDisplay,
     showModeBlock,
@@ -180,34 +165,13 @@ export function ComposerControlsBar(props: {
     collapsed: composerControlsCollapsed,
     measuredHiddenBlockCount,
   });
-  // A started thread that can fork lists every account; the ones it cannot switch to in place
-  // open in a new tab instead.
-  const providerAccounts = onForkModel ? allProviderAccounts : lockedProviderAccounts;
-  const resolveAccountSwitchModel = (instanceId: ProviderInstanceId) =>
-    resolveModelForAccountSwitch({
-      currentModel: selectedModelForPickerWithCustomFallback,
-      destinationModels: modelOptionsByInstance.get(instanceId) ?? [],
-    });
-  const accountRequiresFork = (instanceId: ProviderInstanceId) =>
-    onForkModel !== undefined &&
-    (!lockedProviderAccounts.some((account) => account.instanceId === instanceId) ||
-      modelRequiresFork?.(instanceId, resolveAccountSwitchModel(instanceId)) === true);
-  const onAccountChange = (instanceId: ProviderInstanceId) => {
-    const nextModel = resolveAccountSwitchModel(instanceId);
-    if (onForkModel && accountRequiresFork(instanceId)) {
-      onForkModel(instanceId, nextModel);
-      return;
-    }
-    onMultipleModelSelectionsChange(null);
-    onProviderModelSelect(instanceId, nextModel);
-  };
-  const providerAccountPicker = shouldShowProviderAccountPicker(allProviderAccounts) ? (
+  const providerAccountPicker = accountPicker ? (
     <ProviderAccountPicker
       activeInstanceId={selectedInstanceId}
-      accounts={providerAccounts}
+      accounts={accountPicker.accounts}
       disabled={providerCatalogPending || isSendBusy}
-      onAccountChange={onAccountChange}
-      requiresFork={accountRequiresFork}
+      onAccountChange={accountPicker.onAccountChange}
+      requiresFork={accountPicker.requiresFork}
     />
   ) : null;
   const controlSize = composerControlsCollapsed ? "xs" : "sm";

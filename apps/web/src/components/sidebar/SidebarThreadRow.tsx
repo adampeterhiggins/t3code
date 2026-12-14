@@ -3,7 +3,11 @@ import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { SidebarRenameInput } from "./SidebarRenameInput";
 import { SidebarSavedDraftsIndicator, SidebarSplitIndicator } from "./SidebarRowDecorations";
-import { useSidebarRowTabs, SidebarDisclosure } from "./SidebarTabDisclosure";
+import {
+  useSidebarRowTabs,
+  SidebarDisclosure,
+  type SidebarRowTabProps,
+} from "./SidebarTabDisclosure";
 import {
   type EnvironmentId,
   AuthOrchestrationOperateScope,
@@ -54,7 +58,6 @@ import {
   ClockIcon,
   PinIcon,
   PinOffIcon,
-  PlusIcon,
   SquarePenIcon,
   Undo2Icon,
   XIcon,
@@ -388,33 +391,6 @@ export function sidebarCardHeightRem(input: {
 export const SIDEBAR_GROUP_DRAG_OFFSET = "--sidebar-group-drag-y";
 export const SIDEBAR_SORTABLE_DRAG_DISABLED = { draggable: true } as const;
 export const SIDEBAR_SORTABLE_DRAG_ENABLED = { draggable: false } as const;
-export function SortableTabThreadRow(props: {
-  id: string;
-  disabled: boolean;
-  contextDrag: boolean;
-  environmentId: EnvironmentId;
-  children: (bag: SortableThreadRowBag) => ReactNode;
-}) {
-  const canOperateThread = useEnvironmentScope(props.environmentId, AuthOrchestrationOperateScope);
-  const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: props.id,
-    disabled:
-      props.disabled || !canOperateThread
-        ? SIDEBAR_SORTABLE_DRAG_DISABLED
-        : SIDEBAR_SORTABLE_DRAG_ENABLED,
-    animateLayoutChanges: animateSidebarLayoutChanges,
-  });
-  // dnd-kit memoizes each field but not the bag, so the memoized row would
-  // rerender on every shell update without this.
-  const bag = {
-    listeners,
-    setNodeRef,
-    transform: props.contextDrag ? null : transform,
-    transition: props.contextDrag && isDragging ? "transform 150ms ease-out" : transition,
-    isDragging: isDragging && !props.contextDrag,
-  };
-  return props.children(bag);
-}
 
 // Takes the row's props rather than a render function: a closure from the
 // sidebar body is new on every sidebar render, which rebuilt the bag and
@@ -514,12 +490,10 @@ const dropVerbBadge: Record<SidebarDropVerb, ReactNode> = {
     </>
   ),
 };
-
-type SidebarThreadRowProps = {
+type SidebarThreadRowProps = SidebarRowTabProps & {
   thread: SidebarThreadSummary;
   /** The tab the hidden-tabs row opens; the group thread still owns ordering and selection. */
   displayThread: SidebarThreadSummary;
-  tabGroupName?: string | undefined;
   // "folder" is a one-line row inside a boring sidebar project folder;
   // "folder-multiline" adds the card's top and bottom line items under it.
   // "outline" is a row under a thread group.
@@ -557,9 +531,6 @@ type SidebarThreadRowProps = {
   // Unlike isActive, never true for the ancestor standing in for an open
   // subagent: drafts and PR clicks care about which composer is on screen.
   isRouteThread: boolean;
-  // A sibling tab is the open route. The header stays present, but the active
-  // pill belongs to that tab row.
-  groupFocused?: boolean;
   // Read at click time; a prop would re-render every row on entering or leaving a thread route.
   readOpensPullRequestsInRightPanel: () => boolean;
   jumpLabel: string | null;
@@ -578,7 +549,6 @@ type SidebarThreadRowProps = {
   ) => void;
   onThreadActivate: (threadRef: ScopedThreadRef, keepOpenGroupTab?: boolean) => void;
   onStartRename: (threadRef: ScopedThreadRef, title: string) => void;
-  onNameTabGroup: ((threadRef: ScopedThreadRef) => void) | undefined;
   onRenameTitleChange: (title: string) => void;
   onCommitRename: (threadRef: ScopedThreadRef, title: string) => void;
   onCancelRename: () => void;
@@ -602,21 +572,6 @@ type SidebarThreadRowProps = {
   onUnpin: (threadRef: ScopedThreadRef) => void;
   onAcknowledgeWoke: (threadRef: ScopedThreadRef, visitedAt: string) => void;
   onFileDropThreads?: ((threadRef: ScopedThreadRef, files: File[]) => void) | undefined;
-  /** Adds a chat tab to this row's group. Absent where the environment has no tabs. */
-  onNewTab?: ((threadRef: ScopedThreadRef) => void) | undefined;
-  /** Tabs in this row's group; the badge shows only above one. */
-  tabCount: number;
-  /** Tabs the count control hides or reveals, after the show-up-to limit. */
-  tabToggleCount: number;
-  /** The group's tabs. Mounted under the row while `tabsOpen`, and while it animates closed. */
-  tabs: ReactNode;
-  tabsOpen: boolean;
-  /** Lists the group's tabs when hovering the folded count badge, so one opens in place. */
-  tabPreview?: ReactNode;
-  /** Opens or folds this group's tabs. Absent where the row has no tabs. */
-  onToggleTabs?: ((rowThreadKey: string) => void) | undefined;
-  /** A tab list finished opening or closing, so rows below it have moved. */
-  onTabsResized?: (() => void) | undefined;
   preview?: boolean | undefined;
 };
 
@@ -648,7 +603,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     onContextMenu,
     onAcknowledgeWoke,
     onFileDropThreads,
-    onNewTab,
     onRenameTitleChange,
     onSettle,
     onActionSweepStart,
@@ -748,14 +702,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     isActive: props.isActive || props.groupFocused === true,
     isSelected,
   });
-  const resolvedTopStatus = resolveSidebarTopStatus(status, isWoke, isUnread, messages);
-  const topStatus =
-    resolvedTopStatus !== null && status === "working" && thread.goal?.status === "active"
-      ? {
-          ...resolvedTopStatus,
-          label: gt({ context: "thread status: working on a goal" })`Goal`,
-        }
-      : resolvedTopStatus;
+  const topStatus = resolveSidebarTopStatus(
+    status,
+    isWoke,
+    isUnread,
+    messages,
+    thread.goal?.status === "active",
+  );
   const isWokeStatus = topStatus?.icon === "woke";
   const prStatus = prStatusIndicator(pr, linkedPullRequestStatus?.sourceControlProvider, messages);
   // An unsent composer pick wins, so the icon follows the composer before the next turn.
@@ -832,11 +785,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     event.preventDefault();
     event.stopPropagation();
     onSettle(rowThreadRef);
-  };
-  const handleNewTabClick = (event: ReactMouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    onNewTab?.(threadRef);
   };
   const handleActionPointerDown = (event: ReactPointerEvent) => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -1172,7 +1120,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     </SharedTooltipTrigger>
   ) : null;
   const savedDraftsIndicator = <SidebarSavedDraftsIndicator savedDraftCount={savedDraftCount} />;
-  const { tabPreviewOpen, tabCountBadge, tabList } = useSidebarRowTabs(props, rowThreadKey);
+  const { tabPreviewOpen, tabCountBadge, tabList, newTabButton } = useSidebarRowTabs(
+    props,
+    rowThreadKey,
+    threadRef,
+  );
   const showPin =
     props.isPinned && (!sortable?.isDragging || (props.dragOverPinned && props.dropVerb === null));
   // Unpinned rows offer pin beside the other hover actions. Pinned rows keep
@@ -2023,7 +1975,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                                   : threadTimeLabel(thread, messages)
                           : null}
                       </span>
-                      {showHoverActions || onNewTab ? (
+                      {showHoverActions || newTabButton ? (
                         <span
                           className={cn(
                             // Mouse clicks leave Settle focused; only keyboard focus should hold the controls open.
@@ -2051,26 +2003,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                               <XIcon className="size-3.5" />
                             </SharedTooltipTrigger>
                           ) : null}
-                          {onNewTab ? (
-                            <SharedTooltipTrigger
-                              render={
-                                <button
-                                  type="button"
-                                  aria-label={gt`New tab`}
-                                  onClick={handleNewTabClick}
-                                  className="inline-flex cursor-pointer items-center rounded-md bg-transparent px-1.5 text-xs text-muted-foreground hover:text-foreground"
-                                />
-                              }
-                              label={
-                                <>
-                                  <T>New tab</T>
-                                </>
-                              }
-                              side="top"
-                            >
-                              <PlusIcon className="size-3.5" />
-                            </SharedTooltipTrigger>
-                          ) : null}
+                          {newTabButton}
                           {showSnoozeButton ? (
                             <SnoozeMenuButton
                               open={snoozeMenuOpen}
