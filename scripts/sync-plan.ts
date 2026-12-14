@@ -85,11 +85,9 @@ export const encodeRecord = Schema.encodeEffect(Schema.fromJsonString(Schema.Unk
 
 const pinnedBranch = /^t3code\/sync-upstream-\d{4}-\d\d-\d\d-([a-f0-9]{12})-([a-f0-9]{12})$/;
 
-export const pendingSyncs = Effect.fn("sync.pending")(function* () {
+export const pendingSyncs = Effect.fn("sync.pending")(function* (base = "origin/main") {
   const refs = ["--format=%(refname:short) %(worktreepath)", "refs/heads/t3code/sync-upstream-*"];
-  const pending = new Set(
-    yield* gitLines(".", ["for-each-ref", "--no-merged=origin/main", ...refs]),
-  );
+  const pending = new Set(yield* gitLines(".", ["for-each-ref", `--no-merged=${base}`, ...refs]));
   // A conflicted merge still points at the fork base, so --no-merged misses it.
   for (const row of yield* gitLines(".", ["for-each-ref", ...refs])) {
     const cwd = row.slice(row.indexOf(" ") + 1);
@@ -105,7 +103,7 @@ export const pendingSyncs = Effect.fn("sync.pending")(function* () {
     if (
       pinned &&
       (yield* revision(`refs/heads/${branch}`)).startsWith(pinned[1]!) &&
-      (yield* gitLines(".", ["rev-list", "-1", `origin/main..${pinned[2]}`])).length
+      (yield* gitLines(".", ["rev-list", "-1", `${base}..${pinned[2]}`])).length
     )
       pending.add(row);
   }
@@ -153,8 +151,8 @@ export const currentRange = Effect.fn("sync.currentRange")(function* () {
   return { base: yield* revision(match[1]!), target: yield* revision(match[2]!) };
 });
 
-export const remoteRange = Effect.fn("sync.remoteRange")(function* () {
-  return { base: yield* revision("origin/main"), target: yield* revision("upstream/main") };
+export const remoteRange = Effect.fn("sync.remoteRange")(function* (base = "origin/main") {
+  return { base: yield* revision(base), target: yield* revision("upstream/main") };
 });
 
 export const buildPlan = Effect.fn("sync.plan")(function* ({ base, target }: SyncRange) {
@@ -305,21 +303,24 @@ export const requireMerge = Effect.fn("sync.requireMerge")(function* ({ base, ta
   return merge.split(" ")[0]!;
 });
 
-export const prepareSync = Effect.fn("sync.prepare")(function* (limits?: SyncLimits) {
+export const prepareSync = Effect.fn("sync.prepare")(function* (
+  limits?: SyncLimits,
+  base?: string,
+) {
   const existing = yield* currentRange();
   if (!existing) {
     yield* requireClean();
     yield* git(".", ["fetch", "origin"]);
     yield* git(".", ["fetch", "upstream"]);
   }
-  const requested = existing ?? (yield* remoteRange());
+  const requested = existing ?? (yield* remoteRange(base));
   if (!existing) {
     if (
       !(yield* gitLines(".", ["rev-list", "-1", `${requested.base}..${requested.target}`])).length
     ) {
       return yield* Console.log("Already up to date.");
     }
-    const pending = yield* pendingSyncs();
+    const pending = yield* pendingSyncs(requested.base);
     const active = pending.filter((line) => line.trim().includes(" "));
     if (active.length)
       return yield* Effect.fail(`Check unfinished syncs before starting:\n${active.join("\n")}`);

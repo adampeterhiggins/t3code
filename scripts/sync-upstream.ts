@@ -96,6 +96,12 @@ if (import.meta.main) {
         Flag.optional,
         Flag.withDescription("Limit conflicted hotspot paths in a new --plan or --prepare batch."),
       ),
+      base: Flag.String("base").pipe(
+        Flag.optional,
+        Flag.withDescription(
+          "Fork base for a new --plan or --prepare batch, such as an open sync PR's head. Default: origin/main.",
+        ),
+      ),
       verify: Flag.Boolean("verify").pipe(
         Flag.withDefault(false),
         Flag.withDescription("Check the committed merge, isolate failures and record results."),
@@ -116,6 +122,7 @@ if (import.meta.main) {
       hotspots,
       files,
       hotspotLimit,
+      base,
     }) {
       if (
         [apply, prepare, plan, verify, hotspots].filter(Boolean).length > 1 ||
@@ -132,13 +139,15 @@ if (import.meta.main) {
         )
       )
         return yield* Effect.fail("Limits must be non-negative and require --plan or --prepare.");
+      if (Option.isSome(base) && !plan && !prepare)
+        return yield* Effect.fail("--base requires --plan or --prepare.");
       if (hotspots) return yield* showHotspots();
-      if (prepare) return yield* prepareSync(limits);
+      if (prepare) return yield* prepareSync(limits, Option.getOrUndefined(base));
       if (verify) return yield* verifySync(Option.getOrUndefined(baseline));
       if (plan) {
         const pinned = yield* currentRange();
         const batch = yield* selectBatch(
-          pinned ?? (yield* remoteRange()),
+          pinned ?? (yield* remoteRange(Option.getOrUndefined(base))),
           pinned ? undefined : limits,
         );
         return yield* showPlan(batch, false);

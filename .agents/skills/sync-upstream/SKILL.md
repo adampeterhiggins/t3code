@@ -35,6 +35,8 @@ node scripts/sync-upstream.ts --prepare
 Use a clean, dedicated sync checkout. `--prepare` fetches, pins both commits in the branch
 name, writes the plan under the worktree's Git directory, and starts a non-squash merge.
 Rerun there after interruption: it keeps the pinned range and existing resolutions.
+To stack on an open sync PR, pass its fetched head to both `--plan` and `--prepare`, for
+example `--base origin/<sync branch>`, and target that branch with the PR.
 Use `plan.json`'s `base` (fork), `target` (upstream) and `common` (merge base) throughout.
 `--plan` forecasts conflicts from local refs with `git merge-tree` (writes Git objects only).
 For a bounded catch-up, pass e.g. `--max-conflicts 50 --max-hotspots 2` to both `--plan`
