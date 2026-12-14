@@ -50,9 +50,8 @@ export function failures(output: string) {
   const tests = new Set<string>();
   for (const line of lines) {
     if (!/^(?:FAIL|❯) /.test(line)) continue;
-    const file = line.match(
-      /(?:^|\s)((?:apps|packages|scripts)\/[\w./-]+\.test\.tsx?)(?:\s|$)/,
-    )?.[1];
+    // Vitest prints workspace projects' files relative to the project, e.g. src/....
+    const file = line.match(/(?:^|\s)((?:[\w.-]+\/)*[\w.-]+\.test\.tsx?)(?:\s|$)/)?.[1];
     if (file && !file.includes("..")) tests.add(file);
   }
   return { lines, tests: [...tests] };
@@ -116,8 +115,15 @@ export const verifySync = Effect.fn("sync.verify")(function* (baseline?: string)
             : result.output,
       ),
     );
-    for (const file of tests) {
-      if (!(yield* fs.exists(file))) continue;
+    const tracked = yield* gitLines(".", ["ls-files", "--", "*.test.ts", "*.test.tsx"]);
+    const resolved = new Set(
+      tests.flatMap((test) => {
+        if (tracked.includes(test)) return [test];
+        const matches = tracked.filter((file) => file.endsWith(`/${test}`));
+        return matches.length === 1 ? matches : [];
+      }),
+    );
+    for (const file of resolved) {
       const args = ["test", "run", file];
       const prefix = path.join(dir, `retry-${retries.length}`);
       const retry = yield* run(args, ".", `${prefix}.log`);

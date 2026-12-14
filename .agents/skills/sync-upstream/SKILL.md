@@ -134,7 +134,9 @@ below is separate and needs the user's permission after the PR is open.
   headless browser tests. It saves full output and `verification.json` under the printed
   per-commit directory. Read only relevant failures. For failing Vitest files supply
   `--baseline <clean-installed-fork-base-checkout>` to compare isolated reruns. Check any
-  unrecognized failures manually. A retry never turns a failed gate green.
+  unrecognized failures manually. A retry never turns a failed gate green. A file that
+  "passes alone" failed only under full-suite load (timeouts, timing races): list it as flaky
+  in the PR body and move on rather than debugging it in the sync.
 - Reverify the final clean head before pushing; the checker reuses matching successful inputs.
 
 Fork CI never runs (see below), so this sync is the only place the fork's checks run beyond single

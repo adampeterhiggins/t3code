@@ -882,7 +882,9 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           yield* TestClock.setTime(nowMs);
           const claudeHomePath = yield* makeTempDir("t3code-claude-home-");
           const codexHomePath = yield* makeTempDir("t3code-codex-home-");
-          const repo = yield* makeTempDir("t3code-workspace-repo-");
+          const fs = yield* FileSystem.FileSystem;
+          // macOS temp dirs sit behind the /var symlink; the scanner reports canonical paths.
+          const repo = yield* fs.realPath(yield* makeTempDir("t3code-workspace-repo-"));
           const worktree = path.join(repo, ".claude", "worktrees", "feature");
           yield* Effect.sync(() => {
             const git = (...args: string[]) =>
