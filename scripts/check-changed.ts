@@ -432,6 +432,15 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     ? yield* forkChangedFiles(root, input.upstream.value)
     : undefined;
   if (fork) yield* checkFeatureLinks(root);
+  // Fork-owned tests live beside upstream's as *.fork.*test.ts(x) and always run during a sync.
+  const forkRegressionTests = fork
+    ? [
+        ...new Set([
+          ...syncRegressionTests,
+          ...(yield* lines("ls-files", "--", "*.fork.*test.ts", "*.fork.*test.tsx")),
+        ]),
+      ]
+    : syncRegressionTests;
   // --no-renames lists a rename as its old and new path, as CI does.
   const changedFiles = lines("diff", "--name-only", "--no-renames", base, "--");
   const untrackedFiles = lines("ls-files", "--others", "--exclude-standard");
@@ -502,7 +511,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     const keyHash = NodeCrypto.createHash("sha256");
     // CI changes test behavior (vite.config.ts rejects .only under CI).
     keyHash.update(`${process.version}\0${base}\0${ci}\0${fork?.sha ?? ""}\0`);
-    if (fork) keyHash.update(yield* hashFiles(syncRegressionTests));
+    if (fork) keyHash.update(yield* hashFiles(forkRegressionTests));
     for (const category of Object.keys(INPUT_CATEGORY_LABELS) as ReadonlyArray<InputCategory>) {
       keyHash.update(`${category}:${categories[category]}\0`);
     }
@@ -596,9 +605,9 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     const kept = new Set(testsTheForkChanges(tests, fork.files));
     for (const test of tests) if (!kept.has(test)) tests.delete(test);
     upstreamNote.push(
-      `  --upstream ${fork.sha.slice(0, 12)}: selected ${tests.size} of ${before} nearby tests plus ${syncRegressionTests.length} fork regression files (deduplicated)`,
+      `  --upstream ${fork.sha.slice(0, 12)}: selected ${tests.size} of ${before} nearby tests plus ${forkRegressionTests.length} fork regression files (deduplicated)`,
     );
-    for (const test of syncRegressionTests) tests.add(test);
+    for (const test of forkRegressionTests) tests.add(test);
   }
   for (const test of docReaderTests(files)) tests.add(test);
   // It reads files other than the ones beside it, so no changed file selects it.
