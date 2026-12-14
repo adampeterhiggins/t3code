@@ -5105,7 +5105,7 @@ export default function ChatView(props: ChatViewProps) {
             {canOperatePreview &&
             activeThreadRef &&
             activeEnvironmentServerBrowser &&
-            surface.windowChrome ? (
+            surface.workspace ? (
               <PreviewSessionSync threadRef={activeThreadRef} />
             ) : null}
             {activeThreadRef && shownPreviewMiniPlayer && surface.windowChrome ? (

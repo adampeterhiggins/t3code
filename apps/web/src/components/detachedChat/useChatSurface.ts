@@ -11,7 +11,7 @@ export function useChatSurface(embedded: boolean) {
   const workspace = !isDetachedChatWindow;
   return {
     workspace,
-    /** Window-level hosts a side chat also leaves out: device setup, preview sync, mini player. */
+    /** Window-level hosts a side chat also leaves out: device setup and the mini player. */
     windowChrome: workspace && !embedded,
     header: !embedded && !compact,
     compact,
