@@ -1,8 +1,15 @@
+import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
+import type { TimelineEntry } from "../../session-logic";
 import {
   configuredContextRepositoryOwners,
   describeContextRepositoryOwners,
 } from "@t3tools/client-runtime/context-repositories";
-import type { EnvironmentId, ProjectId, ThreadPullRequestLink } from "@t3tools/contracts";
+import type {
+  EnvironmentId,
+  ProjectId,
+  RepositoryContextRecord,
+  ThreadPullRequestLink,
+} from "@t3tools/contracts";
 import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
@@ -61,7 +68,9 @@ export function useComposerReferenceMenu(input: {
   readonly projectId: ProjectId | null;
   readonly repository: string | null;
   /** Repositories the thread references, so `#123` also resolves their pull requests. */
-  readonly remoteUrls: ReadonlyArray<string>;
+  readonly prompt: string;
+  readonly promptHistoryEntries: ReadonlyArray<TimelineEntry>;
+  readonly composerRepositoryContexts: ReadonlyArray<RepositoryContextRecord>;
   readonly threadPullRequests: ReadonlyArray<ThreadPullRequestLink>;
   readonly githubIssueCwd: string | null;
 }) {
@@ -102,11 +111,30 @@ export function useComposerReferenceMenu(input: {
   const [predictedTab, setPredictedTab] = useState<ComposerReferenceTab>("pull-requests");
   const tab: ComposerReferenceTab = open ? (tabPickedByHand ?? predictedTab) : "pull-requests";
 
+  const { prompt, promptHistoryEntries, composerRepositoryContexts } = input;
+  const referenceRemoteUrls = (() => {
+    if (!open) return [];
+    const referencedIds = new Set(
+      collectComposerContextReferences(prompt)
+        .filter((reference) => reference.kind === "repository")
+        .map((reference) => reference.contextId),
+    );
+    return [
+      ...promptHistoryEntries.flatMap((entry) =>
+        (entry.kind === "message" ? (entry.message.context?.records ?? []) : []).flatMap((record) =>
+          record.kind === "repository" && "remoteUrl" in record ? [record.remoteUrl] : [],
+        ),
+      ),
+      ...composerRepositoryContexts
+        .filter((record) => referencedIds.has(record.contextId))
+        .map((record) => record.remoteUrl),
+    ];
+  })();
   const pullRequestMenu = useComposerPullRequestItems({
     environmentId,
     projectId: input.projectId,
     repository: input.repository,
-    remoteUrls: input.remoteUrls,
+    remoteUrls: referenceRemoteUrls,
     pullRequests: input.threadPullRequests,
     enabled: open,
     active: tab === "pull-requests",

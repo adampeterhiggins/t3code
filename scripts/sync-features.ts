@@ -23,6 +23,12 @@ export const syncHotspots = new Set([
 // Track the consuming code, not the import: a surviving helper can still pass its own tests.
 export const syncFeatures = [
   feature(
+    "Reference attachments",
+    `${chat}/ChatComposer.tsx`,
+    "useComposerReferenceSelection(",
+    `${chat}/useComposerReferenceSelection.browser.test.tsx`,
+  ),
+  feature(
     "Sidebar groups",
     `${web}/Sidebar.tsx`,
     "useSidebarOrganization(",
@@ -90,9 +96,15 @@ export const syncFeatures = [
   ),
   feature(
     "Account switch",
-    `${web}/ChatView.tsx`,
+    `${chat}/useChatViewUsageRecovery.ts`,
     "resolveModelForAccountSwitch(",
     `${chat}/providerAccountSelection.test.ts`,
+  ),
+  feature(
+    "Usage recovery banner",
+    `${web}/ChatView.tsx`,
+    "useChatViewUsageRecovery(",
+    `${chat}/ComposerBannerStack.browser.test.tsx`,
   ),
   feature(
     "Mobile threads",
