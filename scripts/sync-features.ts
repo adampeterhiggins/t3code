@@ -27,6 +27,12 @@ export const syncFeatures = [
     `${web}/sidebar/useSidebarTabs.browser.test.tsx`,
   ),
   feature(
+    "Sidebar tab disclosure",
+    `${web}/sidebar/SidebarThreadRow.tsx`,
+    "useSidebarRowTabs(",
+    `${web}/Sidebar.browser.test.tsx`,
+  ),
+  feature(
     "Thread actions",
     `${web}/CommandPaletteThreadActions.tsx`,
     "useThreadActionMenu(",

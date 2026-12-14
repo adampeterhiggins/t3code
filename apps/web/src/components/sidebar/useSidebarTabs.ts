@@ -33,6 +33,7 @@ import {
   setSidebarTabGroupOverride,
   type SidebarTabGroupOverrides,
   layoutSidebarTabs,
+  sidebarTabNeighbourKey,
   sidebarTabSortTimestamp,
   moveSidebarTab,
   withSidebarTabRanks,
@@ -153,6 +154,15 @@ export function useSidebarTabs(
     });
 
   const tabLayoutByRowKeyRef = useRef<ReadonlyMap<string, SidebarTabLayout>>(new Map());
+  const closeTabTarget = (threadKey: string, groups: ReadonlyMap<string, string>) => {
+    // Follow the committed order, including tabs past the display limit.
+    const rowKey = groups.get(threadKey) ?? threadKey;
+    const ordered = tabLayoutByRowKeyRef.current.get(rowKey)?.ordered;
+    const index = ordered?.findIndex((tab) => sidebarThreadKey(tab) === threadKey) ?? -1;
+    if (!ordered || index === -1) return sidebarTabNeighbourKey(threadKey, groups);
+    const next = ordered[index + 1] ?? ordered[index - 1];
+    return next ? sidebarThreadKey(next) : null;
+  };
   const tabSortOrderRef = useRef(tabSortOrder);
   const commitTabLayout = (layout: ReadonlyMap<string, SidebarTabLayout>) => {
     tabLayoutByRowKeyRef.current = layout;
@@ -294,7 +304,7 @@ export function useSidebarTabs(
     listedTabsByRowKey,
     displayTabsByRowKey,
     layoutTabGroups,
-    tabLayoutByRowKeyRef,
+    closeTabTarget,
     commitTabLayout,
     toggleTabOverflow,
     handleTabPointerRest,

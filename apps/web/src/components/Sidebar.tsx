@@ -11,12 +11,7 @@ import {
 } from "./sidebar/SidebarProjectFolderHeader";
 import { openSidebarIntegrationLink } from "./sidebar/integrationLinks";
 import { useSidebarTabs } from "./sidebar/useSidebarTabs";
-import {
-  SidebarTabList,
-  SidebarTabGroupPreview,
-  SidebarTabOverflowRow,
-  SidebarTabRow,
-} from "./sidebar/SidebarTabRows";
+import { createSidebarRowTabs } from "./sidebar/SidebarTabRows";
 import { groupSidebarThreadsByName, projectSidebarPages } from "./sidebar/pageProjection";
 import {
   sidebarThreadView,
@@ -226,7 +221,6 @@ import {
   resolveActiveThreadRouteRef,
   resolveThreadRouteTarget,
 } from "../threadRoutes";
-import { tabSortTimeLabel } from "./sidebar/SidebarTabSummary";
 import type { SidebarThreadSummary } from "../types";
 import { threadMoveTargets } from "@t3tools/client-runtime/state/projects";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
@@ -253,7 +247,6 @@ import {
   buildBulkTitleRegenerationContextMenuItem,
   buildBulkUnpinContextMenuItem,
   deleteSelectedThreadEntries,
-  sidebarTabToggleCount,
   sidebarTabGroupRowKey,
   sidebarTabNeighbourKey,
   isSidebarNestedLinkClick,
@@ -341,7 +334,6 @@ import { SidebarTabsMenu } from "./sidebar/SidebarTabsMenu";
 import { DraftId, useComposerDraftStore, usePromotingDraftThreadKeys } from "../composerDraftStore";
 import { useShownThreadRouteTarget } from "../hooks/useShownThreadRouteTarget";
 import {
-  SortableTabThreadRow,
   SortableThreadRow,
   type SidebarSweepAction,
   SidebarSearchResultRow,
@@ -535,32 +527,25 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const restartAgentSession = useRestartAgentSessionWithToast();
   const splitViewActions = useSplitViewActions();
   const threadViews = useClientSettings((s) => s.sidebarThreadViews);
+  const sidebarTabs = useSidebarTabs(threads, tabGroupNames, tabThreadGroups);
   const {
     showTabs,
     tabLimit,
     tabSortOrder,
     tabSortDirection,
-    tabManualRanks,
-    expandedTabRowKey,
     setExpandedTabRowKey,
-    openedAtByThreadKey,
     hiddenTabThreads,
     tabsByRowKey,
     listedTabsByRowKey,
     displayTabsByRowKey,
     layoutTabGroups,
-    toggleTabGroup,
     nameTabGroup,
-    tabLayoutByRowKeyRef,
+    closeTabTarget,
     commitTabLayout,
-    toggleTabOverflow,
-    handleTabPointerRest,
-    handleTabOverflowPreview,
-    handleTabReorder,
     handleTabsShownChange,
     handleTabSortOrderChange,
     handleTabSortDirectionChange,
-  } = useSidebarTabs(threads, tabGroupNames, tabThreadGroups);
+  } = sidebarTabs;
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebarMobile();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
@@ -1449,15 +1434,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     void createTab(threadRef, thread.modelSelection);
   };
   const handleCloseTab = (threadRef: ScopedThreadRef) => {
-    // The next tab down the list as sorted, else the one above; it may sit past the limit.
-    const threadKey = scopedThreadKey(threadRef);
-    const rowKey = tabThreadGroupsRef.current.get(threadKey) ?? threadKey;
-    const ordered = tabLayoutByRowKeyRef.current.get(rowKey)?.ordered.map(sidebarThreadKey);
-    const index = ordered?.indexOf(threadKey) ?? -1;
-    const nextKey =
-      ordered !== undefined && index !== -1
-        ? (ordered[index + 1] ?? ordered[index - 1] ?? null)
-        : sidebarTabNeighbourKey(threadKey, tabThreadGroupsRef.current);
+    const nextKey = closeTabTarget(scopedThreadKey(threadRef), tabThreadGroupsRef.current);
     const nextRef = nextKey === null ? null : parseScopedThreadKey(nextKey);
     if (nextRef === null || readThreadShell(nextRef) === null) return;
     void closeTab(threadRef, nextRef);
@@ -3866,6 +3843,35 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     ]),
   );
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  const rowTabProps = createSidebarRowTabs({
+    state: sidebarTabs,
+    tabLayoutByRowKey,
+    tabGroupNames,
+    tabEnvironmentIds,
+    highlightedRouteThreadKey,
+    isSplitRowKey,
+    jumpLabelByKey: showJumpHints ? jumpLabelByKey : null,
+    projectDisplayNameByKey,
+    providerEntriesByEnvironment,
+    renamingThreadKey,
+    renamingTitle,
+    handleNewTab,
+    openTab,
+    handleTabPair: useStableCallback(handleTabPair),
+    refreshListMotion,
+    animateListMotion,
+    actions: {
+      onThreadClick: handleThreadClickStable,
+      onThreadActivate: navigateToThreadStable,
+      onStartRename: startThreadRename,
+      onRenameTitleChange: setRenamingTitle,
+      onCommitRename: useStableCallback(commitThreadRename),
+      onCancelRename: cancelThreadRename,
+      onContextMenu: handleThreadContextMenu,
+      onFileDropThreads: handleThreadFileDropStable,
+      onCloseTab: useStableCallback(handleCloseTab),
+    },
+  });
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
@@ -4156,11 +4162,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           ? "outline"
                           : sidebarThreadView(section, thread.groupName, threadGroups, threadViews);
                       const isCard = rowVariant === "card";
-                      const rowTabs = tabsByRowKey.get(threadKey);
-                      const rowTabsOpen = listedTabsByRowKey.has(threadKey);
-                      const rowTabLayout = tabLayoutByRowKey.get(threadKey);
-                      const rowTabList =
-                        rowTabLayout?.shown ?? (isCard ? [thread, ...(rowTabs ?? [])] : rowTabs);
                       const displayThread = displayTabsByRowKey.get(threadKey) ?? thread;
                       const displayThreadKey = sidebarThreadKey(displayThread);
                       return (
@@ -4182,7 +4183,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           revealRef={
                             sidebarRouteThreadKey === threadKey ? revealSidebarRow : undefined
                           }
-                          tabGroupName={tabGroupNames.get(threadKey)}
+                          {...rowTabProps(thread, threadKey, isCard)}
                           variant={rowVariant}
                           lastInGroup={
                             outline?.collapsed === true || outline?.members.at(-1) === thread
@@ -4247,13 +4248,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           isActive={highlightedRouteThreadKey === threadKey}
                           isRouteThread={routeThreadKey === threadKey}
                           inSplit={isSplitRowKey(threadKey)}
-                          groupFocused={
-                            rowTabsOpen &&
-                            isCard &&
-                            rowTabs?.some(
-                              (tab) => sidebarThreadKey(tab) === highlightedRouteThreadKey,
-                            ) === true
-                          }
                           readOpensPullRequestsInRightPanel={readOpensPullRequestsInRightPanel}
                           jumpLabel={showJumpHints ? (jumpLabelByKey.get(threadKey) ?? null) : null}
                           environmentLabel={environmentLabelById.get(thread.environmentId) ?? null}
@@ -4279,11 +4273,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onThreadClick={handleThreadClickStable}
                           onThreadActivate={navigateToThreadStable}
                           onStartRename={startThreadRename}
-                          onNameTabGroup={
-                            rowTabs !== undefined || tabGroupNames.has(threadKey)
-                              ? nameTabGroup
-                              : undefined
-                          }
                           onRenameTitleChange={setRenamingTitle}
                           onCommitRename={commitThreadRename}
                           onCancelRename={cancelThreadRename}
@@ -4301,128 +4290,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onUnpin={attemptUnpin}
                           onAcknowledgeWoke={acknowledgeWoke}
                           onFileDropThreads={handleThreadFileDropStable}
-                          onNewTab={
-                            isCard && tabEnvironmentIds.has(thread.environmentId)
-                              ? handleNewTab
-                              : undefined
-                          }
-                          tabCount={rowTabs ? rowTabs.length + 1 : 0}
-                          tabToggleCount={
-                            rowTabLayout
-                              ? rowTabLayout.shown.length
-                              : sidebarTabToggleCount({
-                                  // A card lists its own thread; a slim row lists only the others.
-                                  listed: rowTabs ? rowTabs.length + (isCard ? 1 : 0) : 0,
-                                  limit: tabLimit,
-                                  expanded: expandedTabRowKey === threadKey,
-                                })
-                          }
-                          tabsOpen={rowTabsOpen}
-                          tabPreview={
-                            rowTabs && !rowTabsOpen ? (
-                              <SidebarTabGroupPreview
-                                tabs={[thread, ...rowTabs]}
-                                activeKey={highlightedRouteThreadKey}
-                                providerEntriesByEnvironment={providerEntriesByEnvironment}
-                                tabSortOrder={tabSortOrder}
-                                tabSortDirection={tabSortDirection}
-                                tabManualRanks={tabManualRanks}
-                                openedAtByThreadKey={openedAtByThreadKey}
-                                onOpenTab={openTab}
-                              />
-                            ) : undefined
-                          }
-                          onToggleTabs={rowTabs ? toggleTabGroup : undefined}
-                          onTabsResized={refreshListMotion}
-                          tabs={
-                            rowTabs ? (
-                              <SidebarTabList
-                                tabKeys={(rowTabList ?? []).map(sidebarThreadKey)}
-                                overflowKey={
-                                  rowTabLayout === undefined
-                                    ? ""
-                                    : `${rowTabLayout.hidden.length}:${rowTabLayout.expanded}`
-                                }
-                                onReorder={(activeKey, overKey) =>
-                                  handleTabReorder(threadKey, activeKey, overKey)
-                                }
-                                onPair={handleTabPair}
-                                onPointerRestChange={(resting) =>
-                                  handleTabPointerRest(threadKey, resting)
-                                }
-                                onLayoutChange={animateListMotion}
-                              >
-                                {(rowTabList ?? []).map((tab) => {
-                                  const tabKey = sidebarThreadKey(tab);
-                                  const tabProjectKey =
-                                    `${tab.environmentId}:${tab.projectId}` as const;
-                                  return (
-                                    <SortableTabThreadRow
-                                      key={tabKey}
-                                      id={tabKey}
-                                      environmentId={tab.environmentId}
-                                      contextDrag={false}
-                                      disabled={renamingThreadKey === tabKey}
-                                    >
-                                      {(bag) => (
-                                        <SidebarTabRow
-                                          sortable={bag}
-                                          timeLabel={tabSortTimeLabel(
-                                            tab,
-                                            tabSortOrder,
-                                            openedAtByThreadKey[tabKey],
-                                          )}
-                                          thread={tab}
-                                          isActive={highlightedRouteThreadKey === tabKey}
-                                          inSplit={isSplitRowKey(tabKey)}
-                                          jumpLabel={
-                                            showJumpHints
-                                              ? (jumpLabelByKey.get(tabKey) ?? null)
-                                              : null
-                                          }
-                                          projectDisplayName={
-                                            projectDisplayNameByKey.get(tabProjectKey) ?? null
-                                          }
-                                          providerEntryByInstanceId={
-                                            providerEntriesByEnvironment.get(tab.environmentId) ??
-                                            EMPTY_PROVIDER_ENTRIES
-                                          }
-                                          isRenaming={renamingThreadKey === tabKey}
-                                          renamingTitle={
-                                            renamingThreadKey === tabKey ? renamingTitle : ""
-                                          }
-                                          onThreadClick={handleThreadClick}
-                                          onThreadActivate={navigateToThreadStable}
-                                          onStartRename={startThreadRename}
-                                          onRenameTitleChange={setRenamingTitle}
-                                          onCommitRename={commitThreadRename}
-                                          onCancelRename={cancelThreadRename}
-                                          onContextMenu={handleThreadContextMenu}
-                                          onFileDropThreads={handleThreadFileDropStable}
-                                          onCloseTab={handleCloseTab}
-                                        />
-                                      )}
-                                    </SortableTabThreadRow>
-                                  );
-                                })}
-                                {rowTabLayout &&
-                                (rowTabLayout.hidden.length > 0 || rowTabLayout.expanded) ? (
-                                  <SidebarTabOverflowRow
-                                    hidden={rowTabLayout.hidden}
-                                    expanded={rowTabLayout.expanded}
-                                    providerEntriesByEnvironment={providerEntriesByEnvironment}
-                                    tabSortOrder={tabSortOrder}
-                                    openedAtByThreadKey={openedAtByThreadKey}
-                                    onToggle={() => toggleTabOverflow(threadKey)}
-                                    onOpenTab={openTab}
-                                    onPreviewOpenChange={(open) =>
-                                      handleTabOverflowPreview(threadKey, open)
-                                    }
-                                  />
-                                ) : null}
-                              </SidebarTabList>
-                            ) : null
-                          }
                         />
                       );
                     };
