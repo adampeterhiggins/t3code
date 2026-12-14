@@ -32,7 +32,7 @@ export const syncFeatures = [
     "Sidebar groups",
     `${web}/Sidebar.tsx`,
     "useSidebarOrganization(",
-    `${web}/Sidebar.logic.test.ts`,
+    `${web}/Sidebar.fork.logic.test.ts`,
   ),
   feature(
     "Sidebar drop reconciliation",
