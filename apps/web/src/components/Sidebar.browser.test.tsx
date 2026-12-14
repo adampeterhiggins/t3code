@@ -68,6 +68,7 @@ import type { Project } from "../types";
 import Sidebar from "./Sidebar";
 import { THREAD_JUMP_HINT_SHOW_DELAY_MS } from "./Sidebar.logic";
 import { SortableThreadRow } from "./sidebar/SidebarThreadRow";
+import { useHiddenTabThreads } from "./sidebar/useHiddenTabThreads";
 import { SharedTooltipProvider } from "./ui/shared-tooltip";
 import { SidebarProvider } from "./ui/sidebar";
 
@@ -84,6 +85,7 @@ vi.mock("../hooks/useHandleNewThread", { spy: true });
 vi.mock("../hooks/useNowMinute", { spy: true });
 vi.mock("../hooks/useThreadRouteTarget", { spy: true });
 vi.mock("./sidebar/SidebarThreadRow", { spy: true });
+vi.mock("./sidebar/useHiddenTabThreads", { spy: true });
 vi.mock("../state/session", { spy: true });
 vi.mock("../state/use-orchestration-command", { spy: true });
 vi.mock("../localApi", { spy: true });
@@ -144,6 +146,15 @@ describe("sidebar header new thread", () => {
     };
     const startThread = vi.fn().mockResolvedValue(null);
     vi.mocked(useProjects).mockReturnValue(projects);
+    const previousExpansion = useUiStateStore.getState().projectExpandedById;
+    stack.defer(() => useUiStateStore.setState({ projectExpandedById: previousExpansion }));
+    vi.mocked(useQuietThreadShells).mockReturnValue([
+      makeThreadFixture({
+        ...currentProjectRef,
+        id: ThreadId.make("folder-chat"),
+        title: "Folder chat",
+      }),
+    ]);
     vi.mocked(useHandleNewThread).mockReturnValue({
       activeDraftThread: null,
       activeThread: null,
@@ -160,6 +171,18 @@ describe("sidebar header new thread", () => {
       </SidebarProvider>,
     );
 
+    const folder = screen.getByTestId("sidebar-project-folder");
+    if (scenario.mode === "normal") {
+      await expect.element(folder).not.toBeInTheDocument();
+    } else {
+      const toggle = folder.getByRole("button", { name: /^active/ });
+      const chat = screen.getByText("Folder chat", { exact: true }).first();
+      await expect.element(chat).toBeVisible();
+      await userEvent.click(toggle);
+      await expect.element(chat).not.toBeInTheDocument();
+      await userEvent.click(toggle);
+      await expect.element(chat).toBeVisible();
+    }
     await userEvent.click(screen.getByRole("button", { name: "New thread", exact: true }), {
       modifiers: scenario.shift ? ["Shift"] : [],
     });
@@ -1490,6 +1513,7 @@ describe("sidebar thread card layout", () => {
       id: ThreadId.make("thread-working-solo"),
       projectId: proj.id,
       title: "Solo working thread",
+      goal: { status: "active", objective: "Verify the changes" },
       runtime: {
         status: "running",
         activeRunId: RunId.make("run-solo"),
@@ -1556,11 +1580,69 @@ describe("sidebar thread card layout", () => {
     expect(badge).not.toBeNull();
     expect(badge?.textContent).toBe("4");
     expect(withoutBadgeRow.querySelector('[role="img"][aria-label*="subagent"]')).toBeNull();
+    expect(withBadgeRow.textContent).toContain("Working");
+    expect(withoutBadgeRow.textContent).toContain("Goal");
   });
 });
 
 describe("sidebar thread group collapse", () => {
   // regression: #51884 toggling a group in Snoozed collapsed the same group in Active above it
+  it("reveals both chats in a folded tab card and folds them back into one named row", async () => {
+    using stack = new DisposableStack();
+    const previous = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previous));
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarShowTabs: false });
+    const key = "t3code:sidebar:tab-group-overrides";
+    const saved = localStorage.getItem(key);
+    stack.defer(() =>
+      saved === null ? localStorage.removeItem(key) : localStorage.setItem(key, saved),
+    );
+    localStorage.removeItem(key);
+    const proj = project("tabs");
+    const threads = ["Original chat", "Second chat"].map((title, index) =>
+      makeThreadFixture({
+        environmentId: proj.environmentId,
+        id: ThreadId.make(`tab-${index}`),
+        projectId: proj.id,
+        title,
+      }),
+    );
+    vi.mocked(useProjects).mockReturnValue([proj]);
+    vi.mocked(useQuietThreadShells).mockReturnValue(threads);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: scopeProjectRef(proj.environmentId, proj.id),
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn().mockResolvedValue(null),
+      routeDraftId: null,
+      routeThreadRef: null,
+    });
+    vi.mocked(useHiddenTabThreads).mockReturnValue({
+      hiddenTabThreads: new Map([["local:tab-1", "local:tab-0"]]),
+      groupNames: new Map([["local:tab-0", "Review chats"]]),
+      tabEnvironmentIds: new Set([proj.environmentId]),
+    });
+    stack.defer(() => {
+      vi.mocked(useHiddenTabThreads).mockReset();
+    });
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+    const toggle = screen.getByTestId("sidebar-tab-group-toggle");
+    const tabs = screen.getByTestId("sidebar-row-tab");
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(toggle);
+    await expect.element(tabs.filter({ hasText: "Original chat" })).toBeVisible();
+    await expect.element(tabs.filter({ hasText: "Second chat" })).toBeVisible();
+    await userEvent.click(toggle);
+    await expect.element(tabs).not.toBeInTheDocument();
+    await expect.element(screen.getByRole("button", { name: /Review chats/ })).toBeVisible();
+  });
+
   it("expands a group in Snoozed without collapsing it in Active", async () => {
     using stack = new DisposableStack();
     for (const key of [

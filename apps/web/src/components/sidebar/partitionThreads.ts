@@ -227,3 +227,89 @@ export function partitionSidebarThreads(input: {
     snoozeNow: preciseNow,
   };
 }
+
+export function isOptimisticDropReleased({
+  threads,
+  optimisticDrop,
+  snoozeNow,
+  groupsShownInThreads,
+  groupsHidingSettled,
+  automationsHidingSettledEnvironmentIds,
+  pinnedKeys,
+  activeKeys,
+  groupsEnabled,
+}: Pick<
+  Parameters<typeof partitionSidebarThreads>[0],
+  | "threads"
+  | "optimisticDrop"
+  | "groupsShownInThreads"
+  | "groupsHidingSettled"
+  | "automationsHidingSettledEnvironmentIds"
+> & {
+  snoozeNow: string;
+  pinnedKeys: readonly string[];
+  activeKeys: readonly string[];
+  groupsEnabled: (id: EnvironmentId) => boolean;
+}) {
+  if (optimisticDrop === null) return false;
+  const canonicalByKey = new Map(
+    threads.map((thread) => [
+      scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+      thread,
+    ]),
+  );
+  const thread = canonicalByKey.get(optimisticDrop.key);
+  if (thread === undefined || thread.archivedAt !== null) {
+    return true;
+  }
+  // A drop waits for the server fields, independent of shelf visibility and the Working overlay.
+  const canonicalSection = sidebarThreadShelf(thread, {
+    supportsSnooze: true,
+    supportsSettlement: true,
+    workingShelfEnabled: false,
+    now: snoozeNow,
+    groupsShownInThreads,
+    groupsHidingSettled,
+    automationsHidingSettled: automationsHidingSettledEnvironmentIds.has(thread.environmentId),
+  });
+  if (
+    canonicalSection !== optimisticDrop.sourceSection &&
+    canonicalSection !== optimisticDrop.section
+  ) {
+    return true;
+  }
+  if (
+    optimisticDrop.group &&
+    (thread.group?.id ?? null) === optimisticDrop.group.from &&
+    groupsEnabled(thread.environmentId)
+  )
+    return false;
+  if (canonicalSection !== optimisticDrop.section) return false;
+  if (optimisticDrop.clearsSnooze && thread.snoozedUntil != null) return false;
+  // Settlement and unpinning can arrive as separate events.
+  if (optimisticDrop.order === null) return thread.pinnedAt == null;
+  const destinationKeys = optimisticDrop.section === "pinned" ? pinnedKeys : activeKeys;
+  const orderKey = (key: string) => {
+    const canonical = canonicalByKey.get(key);
+    if (!canonical) return undefined;
+    return (
+      (optimisticDrop.section === "pinned" ? canonical.pinOrderKey : canonical.activeOrderKey) ??
+      null
+    );
+  };
+  const heldKeys = new Set(optimisticDrop.order);
+  if (
+    destinationKeys.length !== optimisticDrop.order.length ||
+    destinationKeys.some((key) => !heldKeys.has(key))
+  )
+    return true;
+  const foreignKeyLanded = destinationKeys.some((threadKey) => {
+    const currentKey = orderKey(threadKey) ?? null;
+    if (currentKey === (optimisticDrop.keysAtDrop.get(threadKey) ?? null)) return false;
+    return currentKey !== optimisticDrop.assignedKeys.get(threadKey);
+  });
+  const allAssignmentsLanded = [...optimisticDrop.assignedKeys].every(
+    ([threadKey, assigned]) => orderKey(threadKey) === assigned,
+  );
+  return foreignKeyLanded || allAssignmentsLanded;
+}

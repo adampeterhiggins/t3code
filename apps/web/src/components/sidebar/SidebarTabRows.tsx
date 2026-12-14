@@ -1,8 +1,15 @@
+import { useEnvironmentScope } from "../../state/session";
+import type { useSidebarTabs } from "./useSidebarTabs";
+import type { SidebarRowTabProps } from "./SidebarTabDisclosure";
 import type { SidebarThreadSummary } from "../../types";
 import { SidebarSplitIndicator } from "./SidebarRowDecorations";
 import { SidebarRenameInput } from "./SidebarRenameInput";
 
-import { type ScopedThreadRef } from "@t3tools/contracts";
+import {
+  AuthOrchestrationOperateScope,
+  type EnvironmentId,
+  type ScopedThreadRef,
+} from "@t3tools/contracts";
 import { ContextPreviewHover } from "../contextPreviewRegistry";
 
 import { terminalStatusFromRunningIds } from "../ThreadStatusIndicators";
@@ -14,7 +21,7 @@ import {
   useSensors,
   type CollisionDetection,
 } from "@dnd-kit/core";
-import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { useSortable, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { restrictToParentElement, restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
 
@@ -38,6 +45,7 @@ import {
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
+  type ComponentProps,
   type ReactNode,
 } from "react";
 
@@ -50,9 +58,11 @@ import { useThreadSelectionStore } from "../../threadSelectionStore";
 import { type ProviderEntrySummary } from "../../state/providerEntries";
 
 import { resolveSidebarTopStatus, SidebarTopStatusIcon } from "./SidebarTopStatus";
-import { SidebarTabSummary, threadTimeLabel } from "./SidebarTabSummary";
+import { tabSortTimeLabel, SidebarTabSummary, threadTimeLabel } from "./SidebarTabSummary";
 
 import {
+  animateSidebarLayoutChanges,
+  sidebarTabToggleCount,
   hasUnseenCompletion,
   holdSidebarTabOrder,
   sortSidebarTabs,
@@ -80,6 +90,8 @@ import {
   SIDEBAR_THREAD_PREVIEW_PLACEMENT,
   JumpHintBadge,
   terminalProcessLabel,
+  SIDEBAR_SORTABLE_DRAG_DISABLED,
+  SIDEBAR_SORTABLE_DRAG_ENABLED,
   type SortableThreadRowBag,
 } from "./SidebarThreadRow";
 
@@ -95,7 +107,7 @@ function sidebarThreadKey(thread: EnvironmentThreadShell): string {
 const SIDEBAR_TAB_PAIR_HOLD_MS = 500;
 /** The tab a dragged tab pairs with if released now; that row lights up. */
 const SidebarTabPairTargetContext = createContext<string | null>(null);
-export function SidebarTabList(props: {
+function SidebarTabList(props: {
   /** Sortable ids of the rendered tabs, in display order. */
   tabKeys: readonly string[];
   /** Changes when the "more" row appears, disappears or flips, so its move animates too. */
@@ -305,7 +317,7 @@ function SidebarTabPreviewList(props: {
  * Every tab in a folded group, in the order its open list would show them. The order holds
  * while the card is open, so a live sort never moves a tab out from under the pointer.
  */
-export function SidebarTabGroupPreview(props: {
+function SidebarTabGroupPreview(props: {
   tabs: readonly SidebarThreadSummary[];
   activeKey: string | null;
   providerEntriesByEnvironment: ReadonlyMap<string, ReadonlyMap<string, ProviderEntrySummary>>;
@@ -343,7 +355,7 @@ export function SidebarTabGroupPreview(props: {
  * providers behind them, so folding tabs away never hides work in progress. Hovering the
  * collapsed row lists those tabs.
  */
-export function SidebarTabOverflowRow(props: {
+function SidebarTabOverflowRow(props: {
   hidden: readonly SidebarThreadSummary[];
   expanded: boolean;
   providerEntriesByEnvironment: ReadonlyMap<string, ReadonlyMap<string, ProviderEntrySummary>>;
@@ -523,7 +535,7 @@ export function SidebarTabOverflowRow(props: {
  * One chat tab listed under its group's row: title, live status, time since your last
  * message, and the provider it runs on. Lifecycle actions stay on the group's row.
  */
-export const SidebarTabRow = memo(function SidebarTabRow(props: {
+const SidebarTabRow = memo(function SidebarTabRow(props: {
   thread: SidebarThreadSummary;
   isActive: boolean;
   /** One side of the split view on screen: the routed chat or the one beside it. */
@@ -777,5 +789,195 @@ function useSidebarTabProvider(
     driverKind: providerEntry?.driverKind ?? null,
     showInstanceBadge,
     modelLabel: selectedModel ? getTriggerDisplayModelLabel(selectedModel) : modelSelection.model,
+  };
+}
+
+function SortableTabThreadRow(props: {
+  id: string;
+  disabled: boolean;
+  environmentId: EnvironmentId;
+  children: (bag: SortableThreadRowBag) => ReactNode;
+}) {
+  const canOperateThread = useEnvironmentScope(props.environmentId, AuthOrchestrationOperateScope);
+  const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: props.id,
+    disabled:
+      props.disabled || !canOperateThread
+        ? SIDEBAR_SORTABLE_DRAG_DISABLED
+        : SIDEBAR_SORTABLE_DRAG_ENABLED,
+    animateLayoutChanges: animateSidebarLayoutChanges,
+  });
+  // dnd-kit memoizes each field but not the bag, so the memoized row would
+  // rerender on every shell update without this.
+  const bag = {
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  };
+  return props.children(bag);
+}
+
+const EMPTY_PROVIDERS: ReadonlyMap<string, ProviderEntrySummary> = new Map();
+type TabState = ReturnType<typeof useSidebarTabs>;
+type TabRowProps = ComponentProps<typeof SidebarTabRow>;
+type TabActions = Pick<TabRowProps, Extract<keyof TabRowProps, `on${string}`>>;
+
+export function createSidebarRowTabs({
+  state,
+  tabLayoutByRowKey,
+  tabGroupNames,
+  tabEnvironmentIds,
+  highlightedRouteThreadKey,
+  isSplitRowKey,
+  jumpLabelByKey,
+  projectDisplayNameByKey,
+  providerEntriesByEnvironment,
+  renamingThreadKey,
+  renamingTitle,
+  handleNewTab,
+  openTab,
+  handleTabPair,
+  refreshListMotion,
+  animateListMotion,
+  actions,
+}: {
+  state: TabState;
+  tabLayoutByRowKey: ReturnType<TabState["layoutTabGroups"]>;
+  tabGroupNames: ReadonlyMap<string, string>;
+  tabEnvironmentIds: ReadonlySet<EnvironmentId>;
+  highlightedRouteThreadKey: string | null;
+  isSplitRowKey: (key: string) => boolean;
+  jumpLabelByKey: ReadonlyMap<string, string> | null;
+  projectDisplayNameByKey: ReadonlyMap<string, string>;
+  providerEntriesByEnvironment: ReadonlyMap<string, ReadonlyMap<string, ProviderEntrySummary>>;
+  renamingThreadKey: string | null;
+  renamingTitle: string;
+  handleNewTab: (ref: ScopedThreadRef) => void;
+  openTab: (ref: ScopedThreadRef) => void;
+  handleTabPair: (draggedKey: string, targetKey: string) => void;
+  refreshListMotion: () => void;
+  animateListMotion: () => void;
+  actions: TabActions;
+}) {
+  const {
+    tabsByRowKey,
+    listedTabsByRowKey,
+    tabLimit,
+    expandedTabRowKey,
+    tabSortOrder,
+    tabSortDirection,
+    tabManualRanks,
+    openedAtByThreadKey,
+    toggleTabGroup,
+    nameTabGroup,
+    handleTabReorder,
+    handleTabPointerRest,
+    toggleTabOverflow,
+    handleTabOverflowPreview,
+  } = state;
+  return (
+    thread: EnvironmentThreadShell,
+    threadKey: string,
+    isCard: boolean,
+  ): SidebarRowTabProps => {
+    const rowTabs = tabsByRowKey.get(threadKey);
+    const rowTabsOpen = listedTabsByRowKey.has(threadKey);
+    const rowTabLayout = tabLayoutByRowKey.get(threadKey);
+    const rowTabList = rowTabLayout?.shown ?? (isCard && rowTabs ? [thread, ...rowTabs] : rowTabs);
+
+    return {
+      tabGroupName: tabGroupNames.get(threadKey),
+      groupFocused:
+        rowTabsOpen &&
+        isCard &&
+        rowTabs?.some((tab) => sidebarThreadKey(tab) === highlightedRouteThreadKey) === true,
+      onNameTabGroup:
+        rowTabs !== undefined || tabGroupNames.has(threadKey) ? nameTabGroup : undefined,
+      onNewTab: isCard && tabEnvironmentIds.has(thread.environmentId) ? handleNewTab : undefined,
+      tabCount: rowTabs ? rowTabs.length + 1 : 0,
+      tabToggleCount:
+        rowTabLayout?.shown.length ??
+        sidebarTabToggleCount({
+          // A card lists its own thread; a slim row lists only the others.
+          listed: rowTabs ? rowTabs.length + (isCard ? 1 : 0) : 0,
+          limit: tabLimit,
+          expanded: expandedTabRowKey === threadKey,
+        }),
+      tabsOpen: rowTabsOpen,
+      tabPreview:
+        rowTabs && !rowTabsOpen ? (
+          <SidebarTabGroupPreview
+            tabs={[thread, ...rowTabs]}
+            activeKey={highlightedRouteThreadKey}
+            providerEntriesByEnvironment={providerEntriesByEnvironment}
+            tabSortOrder={tabSortOrder}
+            tabSortDirection={tabSortDirection}
+            tabManualRanks={tabManualRanks}
+            openedAtByThreadKey={openedAtByThreadKey}
+            onOpenTab={openTab}
+          />
+        ) : undefined,
+      onToggleTabs: rowTabs ? toggleTabGroup : undefined,
+      onTabsResized: refreshListMotion,
+      tabs: rowTabList ? (
+        <SidebarTabList
+          tabKeys={rowTabList.map(sidebarThreadKey)}
+          overflowKey={
+            rowTabLayout === undefined
+              ? ""
+              : `${rowTabLayout.hidden.length}:${rowTabLayout.expanded}`
+          }
+          onReorder={(activeKey, overKey) => handleTabReorder(threadKey, activeKey, overKey)}
+          onPair={handleTabPair}
+          onPointerRestChange={(resting) => handleTabPointerRest(threadKey, resting)}
+          onLayoutChange={animateListMotion}
+        >
+          {rowTabList.map((tab) => {
+            const tabKey = sidebarThreadKey(tab);
+            const tabProjectKey = `${tab.environmentId}:${tab.projectId}` as const;
+            return (
+              <SortableTabThreadRow
+                key={tabKey}
+                id={tabKey}
+                environmentId={tab.environmentId}
+                disabled={renamingThreadKey === tabKey}
+              >
+                {(bag) => (
+                  <SidebarTabRow
+                    sortable={bag}
+                    timeLabel={tabSortTimeLabel(tab, tabSortOrder, openedAtByThreadKey[tabKey])}
+                    thread={tab}
+                    isActive={highlightedRouteThreadKey === tabKey}
+                    inSplit={isSplitRowKey(tabKey)}
+                    jumpLabel={jumpLabelByKey?.get(tabKey) ?? null}
+                    projectDisplayName={projectDisplayNameByKey.get(tabProjectKey) ?? null}
+                    providerEntryByInstanceId={
+                      providerEntriesByEnvironment.get(tab.environmentId) ?? EMPTY_PROVIDERS
+                    }
+                    isRenaming={renamingThreadKey === tabKey}
+                    renamingTitle={renamingThreadKey === tabKey ? renamingTitle : ""}
+                    {...actions}
+                  />
+                )}
+              </SortableTabThreadRow>
+            );
+          })}
+          {rowTabLayout && (rowTabLayout.hidden.length > 0 || rowTabLayout.expanded) ? (
+            <SidebarTabOverflowRow
+              hidden={rowTabLayout.hidden}
+              expanded={rowTabLayout.expanded}
+              providerEntriesByEnvironment={providerEntriesByEnvironment}
+              tabSortOrder={tabSortOrder}
+              openedAtByThreadKey={openedAtByThreadKey}
+              onToggle={() => toggleTabOverflow(threadKey)}
+              onOpenTab={openTab}
+              onPreviewOpenChange={(open) => handleTabOverflowPreview(threadKey, open)}
+            />
+          ) : null}
+        </SidebarTabList>
+      ) : null,
+    };
   };
 }

@@ -23,16 +23,34 @@ export const syncHotspots = new Set([
 // Track the consuming code, not the import: a surviving helper can still pass its own tests.
 export const syncFeatures = [
   feature(
+    "Reference attachments",
+    `${chat}/ChatComposer.tsx`,
+    "useComposerReferenceSelection(",
+    `${chat}/useComposerReferenceSelection.browser.test.tsx`,
+  ),
+  feature(
     "Sidebar groups",
     `${web}/Sidebar.tsx`,
     "useSidebarOrganization(",
     `${web}/Sidebar.logic.test.ts`,
   ),
   feature(
+    "Sidebar drop reconciliation",
+    `${web}/Sidebar.tsx`,
+    "isOptimisticDropReleased(",
+    `${web}/sidebar/partitionThreads.test.ts`,
+  ),
+  feature(
     "Sidebar tabs",
     `${web}/Sidebar.tsx`,
     "useSidebarTabs(",
     `${web}/sidebar/useSidebarTabs.browser.test.tsx`,
+  ),
+  feature(
+    "Sidebar tab disclosure",
+    `${web}/sidebar/SidebarThreadRow.tsx`,
+    "useSidebarRowTabs(",
+    `${web}/Sidebar.browser.test.tsx`,
   ),
   feature(
     "Thread actions",
@@ -78,9 +96,15 @@ export const syncFeatures = [
   ),
   feature(
     "Account switch",
-    `${web}/ChatView.tsx`,
+    `${chat}/useChatViewUsageRecovery.ts`,
     "resolveModelForAccountSwitch(",
     `${chat}/providerAccountSelection.test.ts`,
+  ),
+  feature(
+    "Usage recovery banner",
+    `${web}/ChatView.tsx`,
+    "useChatViewUsageRecovery(",
+    `${chat}/ComposerBannerStack.browser.test.tsx`,
   ),
   feature(
     "Mobile threads",

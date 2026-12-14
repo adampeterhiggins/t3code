@@ -1,4 +1,6 @@
-import { ChevronDownIcon, LayersIcon } from "lucide-react";
+import type { ScopedThreadRef } from "@t3tools/contracts";
+import { T, useGT } from "gt-react";
+import { ChevronDownIcon, LayersIcon, PlusIcon } from "lucide-react";
 import {
   useEffect,
   useLayoutEffect,
@@ -16,6 +18,7 @@ import { animateSidebarDisclosure } from "../Sidebar.motion";
 
 import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "../ui/preview-card";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 /**
  * The group's tab count. With `onToggle`, it opens and folds that group's tabs. While folded,
@@ -169,18 +172,56 @@ export function SidebarDisclosure(props: {
   );
 }
 
+export type SidebarRowTabProps = {
+  tabGroupName?: string | undefined;
+  groupFocused?: boolean;
+  onNameTabGroup: ((threadRef: ScopedThreadRef) => void) | undefined;
+  onNewTab?: ((threadRef: ScopedThreadRef) => void) | undefined;
+  onToggleTabs?: ((rowThreadKey: string) => void) | undefined;
+  tabsOpen: boolean;
+  tabCount: number;
+  /** Number of rows revealed after applying the display limit. */
+  tabToggleCount: number;
+  tabPreview?: ReactNode;
+  tabs: ReactNode;
+  onTabsResized?: (() => void) | undefined;
+};
+
+function NewTabButton({ onOpen }: { onOpen: () => void }) {
+  const gt = useGT();
+  return (
+    <SharedTooltipTrigger
+      render={
+        <button
+          type="button"
+          aria-label={gt`New tab`}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onOpen();
+          }}
+          className="inline-flex cursor-pointer items-center rounded-md bg-transparent px-1.5 text-xs text-muted-foreground hover:text-foreground"
+        />
+      }
+      label={
+        <>
+          <T>New tab</T>
+        </>
+      }
+      side="top"
+    >
+      <PlusIcon className="size-3.5" />
+    </SharedTooltipTrigger>
+  );
+}
+
 export function useSidebarRowTabs(
-  props: {
-    onToggleTabs?: ((rowThreadKey: string) => void) | undefined;
-    tabsOpen: boolean;
-    tabCount: number;
-    tabToggleCount: number;
-    tabPreview?: ReactNode;
-    tabs: ReactNode;
-    onTabsResized?: (() => void) | undefined;
-  },
+  props: SidebarRowTabProps,
   rowThreadKey: string,
+  displayedThread: ScopedThreadRef,
 ) {
+  const { onNewTab } = props;
+  const newTabButton = onNewTab ? <NewTabButton onOpen={() => onNewTab(displayedThread)} /> : null;
   const onToggleTabs = props.onToggleTabs;
   const handleToggleTabsClick = (event: ReactMouseEvent) => {
     event.preventDefault();
@@ -208,5 +249,5 @@ export function useSidebarRowTabs(
       </SidebarDisclosure>
     ) : null;
 
-  return { tabPreviewOpen, tabCountBadge, tabList };
+  return { tabPreviewOpen, tabCountBadge, tabList, newTabButton };
 }
