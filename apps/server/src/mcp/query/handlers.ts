@@ -42,10 +42,10 @@ const sqlDies = <A, R>(
 
 /** Stored times are ISO UTC with milliseconds, so bounds must be too to compare as text. */
 const toStoredInstant = (value: string) =>
-  Effect.fromOption(DateTime.make(value)).pipe(
-    Effect.map((instant) => DateTime.formatIso(DateTime.toUtc(instant))),
-    Effect.mapError(() => new QueryToolError({ reason: `${value} is not a valid time.` })),
-  );
+  Effect.fromOption(
+    DateTime.make(value),
+    () => new QueryToolError({ reason: `${value} is not a valid time.` }),
+  ).pipe(Effect.map((instant) => DateTime.formatIso(DateTime.toUtc(instant))));
 
 const windowOf = Effect.fn("QueryToolkit.windowOf")(function* (
   since: string | undefined,
@@ -80,11 +80,7 @@ const decodeCursor = (cursor: string | undefined) =>
         decodeCursorJson(Buffer.from(cursor, "base64url").toString("utf8")).pipe(
           Option.filter((key) => key.length > 0),
         ),
-      ).pipe(
-        Effect.mapError(
-          () =>
-            new QueryToolError({ reason: "This cursor is not valid. Start again without one." }),
-        ),
+        () => new QueryToolError({ reason: "This cursor is not valid. Start again without one." }),
       );
 
 const pageRequest = Effect.fn("QueryToolkit.pageRequest")(function* (input: {
@@ -165,10 +161,9 @@ const make = Effect.gen(function* () {
       const now = yield* DateTime.now;
       const serverZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const timeZone = input.timeZone ?? serverZone;
-      const today = yield* Effect.fromOption(todayIn(now, timeZone)).pipe(
-        Effect.mapError(
-          () => new QueryToolError({ reason: `${timeZone} is not a known time zone.` }),
-        ),
+      const today = yield* Effect.fromOption(
+        todayIn(now, timeZone),
+        () => new QueryToolError({ reason: `${timeZone} is not a known time zone.` }),
       );
       return {
         environmentId: descriptor.environmentId,

@@ -21,7 +21,9 @@ import {
 const decodeDraftIdValue = Schema.decodeUnknownEffect(MessageDraftId);
 const decodeDraftId = (value: string) =>
   decodeDraftIdValue(value.trim()).pipe(
-    Effect.mapError(() => new ThreadUsageError({ detail: `'${value}' is not a draft id.` })),
+    Effect.mapError(
+      (cause) => new ThreadUsageError({ cause, detail: `'${value}' is not a draft id.` }),
+    ),
   );
 const draftArgument = Argument.String("draft").pipe(Argument.withDescription("Draft id."));
 

@@ -267,19 +267,20 @@ export function AssistantCitationCommentEditor({
     setComment(text);
     onDraftChange?.(text);
   };
+  const ownerKey =
+    speechTarget?.ownerKey ??
+    JSON.stringify([
+      "citation",
+      environmentId,
+      citation.threadId,
+      citation.messageId,
+      citation.start,
+      citation.end,
+    ]);
   const recording = useEnvironmentSpeechInput({
     environmentId: environmentId ?? citation.environmentId,
     projectId,
-    ownerKey:
-      speechTarget?.ownerKey ??
-      JSON.stringify([
-        "citation",
-        environmentId,
-        citation.threadId,
-        citation.messageId,
-        citation.start,
-        citation.end,
-      ]),
+    ownerKey,
     label: speechTarget?.label,
     persistentDraft: speechTarget?.persistentDraft,
     readDraft: () => ({
@@ -295,7 +296,7 @@ export function AssistantCitationCommentEditor({
       else inputRef.current?.focus();
     },
   });
-  const speech = { ...recording, shortcutLabel: null };
+  const speech = { ...recording, ownerKey, shortcutLabel: null };
   const setupOpen = speech.setup.open;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the citation popover open while voice setup owns focus
   useEffect(() => {
@@ -453,7 +454,7 @@ export function AssistantCitationCommentEditor({
         ) : (
           <>
             <Button
-              variant="outline"
+              variant="ghost-muted"
               size="xs"
               // Escape cancels; keep Tab from the comment on Save so Enter cannot discard a new citation.
               tabIndex={-1}

@@ -2401,7 +2401,7 @@ the banner's continuation action. The fork adds:
 Code: `cursorRunFailure` in
 [Cursor adapter](../packages/provider-cursor/src/server/adapter.ts), the `thread.usage-limit.resume-now` case and limit-recovery notice in
 [Orchestrator](../apps/server/src/orchestration-v2/Orchestrator.ts), the grace in
-[UsageLimitRecoveryWorker](../apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.ts),
+[usageLimitRecovery](../apps/server/src/orchestration-v2/usageLimitRecovery.ts),
 `resumeUsageLimitedThread` in [OrchestratorMcpService](../apps/server/src/mcp/OrchestratorMcpService.ts),
 [UsageLimitRecoveryBanner](../apps/web/src/components/chat/UsageLimitRecoveryBanner.tsx), and
 [UsageLimitRecoveryCard](../apps/mobile/src/features/threads/UsageLimitRecoveryCard.tsx). User guides:

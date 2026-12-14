@@ -57,6 +57,11 @@ export const make = Effect.gen(function* () {
   ) {
     const call = (token: string) =>
       callGranolaTool(client, token, name, args).pipe(
+        Effect.tapError((error) =>
+          Effect.logDebug("Granola request failed", {
+            errorType: error instanceof Error ? error.name : typeof error,
+          }),
+        ),
         Effect.mapError(
           () => new GranolaError({ reason: "api", detail: "Could not reach Granola." }),
         ),

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - Read-only Git reporting CLI.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- Read-only Git reporting CLI.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeUtil from "node:util";
 

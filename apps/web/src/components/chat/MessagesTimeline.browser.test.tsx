@@ -873,7 +873,51 @@ describe("MessagesTimeline work rows", () => {
     },
   );
 
-  it("resolves a remote subagent tooltip against its child environment and drops the remote driver label when disconnected", async () => {
+  it("keeps a subagent group's disclosure per thread when a fork shares its rows", async () => {
+    setup();
+    using _threadAtom = vi
+      .spyOn(environmentThreadDetails, "threadAtom")
+      .mockReturnValue(Atom.make({ projection: { subagents: [] } }) as never);
+    const subagent = (id: string) =>
+      ({
+        id,
+        kind: "event",
+        createdAt: CREATED_AT,
+        projectedItem: v2Item("subagent", {
+          id,
+          status: "running",
+          subagentId: id,
+          origin: "app_owned",
+          driver: "codex",
+          providerInstanceId: "codex",
+          childThreadId: `${id}-thread`,
+          prompt: `Inspect ${id}`,
+          result: null,
+        }),
+      }) as Entry;
+    const props = baseProps();
+    const parent = props.routeThreadKey;
+    const fork = `${parent}-fork`;
+    const timeline = (routeThreadKey: string) => (
+      <MessagesTimeline
+        {...props}
+        routeThreadKey={routeThreadKey}
+        timelineEntries={[subagent("child-a"), subagent("child-b")]}
+      />
+    );
+    await using screen = await renderElement(timeline(parent));
+    const group = screen.getByRole("button", { name: "2 subagents" });
+    await group.click();
+    await expect.element(group).toHaveAttribute("aria-expanded", "true");
+
+    await screen.rerender(timeline(fork));
+    await expect.element(group).toHaveAttribute("aria-expanded", "false");
+
+    await screen.rerender(timeline(parent));
+    await expect.element(group).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("wraps fetched file reads and highlights more lines as they scroll into view", async () => {
     setup();
     environmentQuery.data = { threads: [] };
     environmentQuery.error = null;
@@ -1227,89 +1271,35 @@ describe("MessagesTimeline work rows", () => {
     },
   );
 
-  it("wraps fetched file reads and highlights more lines as they scroll into view", async () => {
+  it("toggles an answered feedback report from the keyboard", async () => {
     setup();
-    const path = "/repo/src/a/long/path/to/worker.ts";
-    const firstLine = `    const workerName = "${"background worker ".repeat(6)}";`;
-    const lines = [
-      firstLine,
-      "/* A multiline comment",
-      ...Array.from({ length: 36 }, () => "    continue;"),
-      "*/",
-      "    continue;",
-    ];
-    const fields = {
-      id: "read-source",
-      runId: null,
-      toolName: "read",
-      input: { path },
-      updatedAt: DateTime.makeUnsafe(CREATED_AT),
-    };
-    const fetched = v2Item("dynamic_tool", {
-      ...fields,
-      output: [
-        {
-          type: "text",
-          text: [
-            `Read file ${path}, lines 2115-2154`,
-            ...lines.map((text, index) => `${2115 + index}: ${text}`),
-          ].join("\n"),
-        },
-      ],
-    }) as { item: unknown };
-    environmentQuery.error = null;
-    environmentQuery.data = { item: fetched.item };
+    using consoleError = vi.spyOn(console, "error");
     await using screen = await renderTimeline(
       deriveTimelineEntriesFromVisibleTurnItems({
-        visibleTurnItems: [v2Item("dynamic_tool", { ...fields, outputOmitted: true })],
+        visibleTurnItems: [
+          v2Item("feedback_request", {
+            feedbackStatus: "sent",
+            updatedAt: DateTime.makeUnsafe(CREATED_AT),
+            preview: {
+              kind: "bug",
+              subject: "Sample subject",
+              expected: "",
+              actual: "",
+              workaround: "",
+              trace: null,
+            },
+          }),
+        ],
         optimisticMessages: [],
       }),
-      { workspaceRoot: "/repo" },
     );
-    screen.container.style.width = "390px";
-    const toggle = screen.button(/^Read .*worker\.ts/);
-    await click(toggle);
-    const output = await vi.waitFor(() => {
-      const region = screen.container.querySelector<HTMLElement>('[aria-label="File contents"]');
-      expect(region).not.toBeNull();
-      return region!;
-    });
-    const codeLines = Array.from(output.querySelectorAll("code"));
-    const [first, second] = codeLines;
-    const last = codeLines.at(-1)!;
-    expect(first?.textContent).toBe(firstLine);
-    expect(first!.getBoundingClientRect().height).toBeGreaterThan(
-      second!.getBoundingClientRect().height,
-    );
-    expect(output.scrollWidth).toBe(output.clientWidth);
-    expect(output.scrollHeight).toBeGreaterThan(output.clientHeight);
-    expect(screen.text()).toContain("L2115-2154");
-    expect(screen.text()).not.toContain("Read file ");
-
-    await userEvent.hover(page.getByText("worker.ts", { exact: true }));
-    await vi.waitFor(() => {
-      const viewport = document.querySelector('[data-slot="tooltip-viewport"]');
-      expect(viewport?.textContent).toBe(path);
-      expect(viewport?.querySelectorAll(":scope > span > span")).toHaveLength(
-        path.split("/").length,
-      );
-    });
-
-    await vi.waitFor(() => expect(first?.querySelector("span")?.style.color).toBeTruthy());
-    expect(last.querySelector("span")).toBeNull();
-    await act(async () => {
-      output.scrollTop = output.scrollHeight;
-    });
-    await vi.waitFor(() => expect(last.querySelector("span")?.style.color).toBeTruthy());
-    expect(codeLines[37]?.querySelector("span")?.style.color).toBe(
-      second?.querySelector("span")?.style.color,
-    );
-    expect(last.textContent).toBe(lines.at(-1));
-
-    await click(output);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    await click(toggle);
-    expect(screen.container.contains(output)).toBe(false);
+    const toggle = screen.getByRole("button", { name: /Feedback for the T3 team/ });
+    toggle.element().focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard(" ");
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(consoleError).not.toHaveBeenCalled();
   });
 });
 

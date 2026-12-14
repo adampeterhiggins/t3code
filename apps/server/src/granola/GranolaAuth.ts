@@ -350,6 +350,11 @@ export const make = Effect.gen(function* () {
   );
 
   const accessToken = readToken.pipe(
+    Effect.tapError((error) =>
+      Effect.logDebug("Granola credential read failed", {
+        errorType: error instanceof Error ? error.name : typeof error,
+      }),
+    ),
     Effect.mapError(
       () => new GranolaError({ reason: "api", detail: "Could not read the Granola credential." }),
     ),

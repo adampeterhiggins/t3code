@@ -13,6 +13,7 @@ export interface ComposerContextActions {
   expandImage: (imageId: string) => void;
   expandVideo: (fileId: string) => void;
   openFile: (fileId: string) => void;
+  retryFileUpload?: (fileId: string) => void;
   openMention: (path: string) => void;
   openLink: (event: MouseEvent<HTMLElement>, url: string) => void;
   retryUnreadLink: (record: UnreadLinkContextRecord) => void;

@@ -1,3 +1,4 @@
+import * as DesktopWindow from "../../window/DesktopWindow.ts";
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import type { ManagedPolicyLimits } from "@t3tools/contracts";
@@ -408,10 +409,13 @@ describe("pasteAsText", () => {
   }
 
   const windowLayer = (main: Option.Option<Electron.BrowserWindow>) =>
-    Layer.mock(ElectronWindow.ElectronWindow)({
-      main: Effect.succeed(main),
-      focusedMainOrFirst: Effect.die("paste must not fall back to another window"),
-    });
+    Layer.merge(
+      Layer.mock(ElectronWindow.ElectronWindow)({
+        main: Effect.succeed(main),
+        focusedMainOrFirst: Effect.die("paste must not fall back to another window"),
+      }),
+      Layer.mock(DesktopWindow.DesktopWindow)({ threadPopout: () => Effect.succeedNone }),
+    );
 
   function setup() {
     webContentsFromId.mockReset();
@@ -570,6 +574,41 @@ describe("readMedia", () => {
         mimeType: "",
         data: new Uint8Array(),
       });
+    }),
+  );
+  it.effect("rejects a declared oversized Content-Length without reading the body", () =>
+    Effect.gen(function* () {
+      let pulls = 0;
+      let cancelled = false;
+      const body = new ReadableStream<Uint8Array>({
+        pull: (controller) => {
+          pulls++;
+          controller.enqueue(new Uint8Array(1024 * 1024));
+        },
+        cancel: () => {
+          cancelled = true;
+        },
+      });
+      const fetch = vi.fn(
+        async () =>
+          new Response(body, { headers: { "content-length": String(1024 * 1024 * 1024) } }),
+      );
+      const main = {
+        webContents: { id: 1, session: { fetch } },
+      } as unknown as Electron.BrowserWindow;
+
+      const result = yield* readMedia
+        .handler("https://example.com/huge.mp4", { sender: { id: 1 } })
+        .pipe(
+          Effect.provide(
+            Layer.mock(ElectronWindow.ElectronWindow)({ main: Effect.succeedSome(main) }),
+          ),
+        );
+
+      assert.deepEqual(result, { status: 413, mimeType: "", data: new Uint8Array() });
+      assert.isTrue(cancelled);
+      // The stream pulls once to fill its queue before anyone reads.
+      assert.isAtMost(pulls, 1);
     }),
   );
 });

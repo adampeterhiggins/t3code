@@ -125,6 +125,11 @@ export const make = Effect.gen(function* () {
         HttpClientRequest.bearerToken(token),
         HttpClientRequest.setHeader("Notion-Version", "2026-03-11"),
         client.execute,
+        Effect.tapError((error) =>
+          Effect.logDebug("Notion request failed", {
+            errorType: error instanceof Error ? error.name : typeof error,
+          }),
+        ),
         Effect.mapError(
           () => new NotionError({ reason: "api", detail: "Could not reach Notion." }),
         ),
@@ -163,6 +168,11 @@ export const make = Effect.gen(function* () {
       });
     return yield* response.json.pipe(
       Effect.flatMap(Schema.decodeUnknownEffect(data)),
+      Effect.tapError((error) =>
+        Effect.logDebug("Notion request failed", {
+          errorType: error instanceof Error ? error.name : typeof error,
+        }),
+      ),
       Effect.mapError(
         () => new NotionError({ reason: "api", detail: "Notion returned an unreadable response." }),
       ),

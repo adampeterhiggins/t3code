@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalDate:off - the helper under test is synchronous.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-date -- the helper under test is synchronous.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

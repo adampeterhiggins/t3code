@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - builds real Devin session databases with node:sqlite,
+// oxlint-disable effecttsgo/node-builtin-import -- builds real Devin session databases with node:sqlite
 // as the reader itself does.
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";

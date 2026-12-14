@@ -609,6 +609,7 @@ it("restores the selected PR tab when switching threads and remounting the right
           surface={selected}
           activeSurfaceId={selected?.id ?? null}
           threadRef={ref}
+          serverThreadRef={ref}
           environmentId={ref.environmentId}
           visible
           composerDraftTarget={ref}

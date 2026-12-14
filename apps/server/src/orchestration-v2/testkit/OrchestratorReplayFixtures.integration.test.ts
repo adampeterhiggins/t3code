@@ -1,3 +1,4 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import { type OrchestrationV2DomainEvent, type ProviderReplayTranscript } from "@t3tools/contracts";
@@ -111,11 +112,9 @@ const runFixtureProvider = Effect.fn("runOrchestratorReplayFixture")(function* <
     },
   };
 
-  const result = yield* runOrchestratorV2ProviderReplayScenario(
-    scenario,
-    input.harness,
-    input.driver.runContinuationWorker === true ? { runContinuationWorker: true } : {},
-  ).pipe(provideDeterministicTestRuntime);
+  const result = yield* runOrchestratorV2ProviderReplayScenario(scenario, input.harness).pipe(
+    provideDeterministicTestRuntime,
+  );
   input.driver.assertOutput(result, transcript);
   if (input.driver.driver === "grok") {
     const expectedUsage = new Map<string, ReadonlyArray<ReadonlyArray<number | undefined>>>(
@@ -206,5 +205,9 @@ it.effect.each(
     buildInput: fixture.buildInput,
     driver: provider,
     harness: GrokOrchestratorReplayHarness,
-  }).pipe(Effect.mapError(normalizeTestError), Effect.scoped),
+  }).pipe(
+    Effect.mapError(normalizeTestError),
+    Effect.scoped,
+    Effect.provide(NodeCrypto.layerSecureRandom),
+  ),
 );

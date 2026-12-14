@@ -1,12 +1,14 @@
 import type { Msg } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
 import { msg, useGT, useMessages } from "gt-react-native";
+import type { ReactNode } from "react";
 import { Pressable } from "react-native";
 
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
 import type { ComposerMediaSource } from "../../lib/composerImages";
+import { useComposerCamera } from "./ComposerCamera";
 
 const MEDIA_MENU_ACTIONS: MenuAction[] = [
   { id: "camera", title: msg("Take Photo"), image: "camera" },
@@ -62,9 +64,10 @@ const REPOSITORY_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
 export function ComposerAttachmentButton(props: {
   readonly disabled?: boolean;
   readonly size?: "regular" | "large";
-  readonly supportsFiles: boolean;
+  readonly supportsFiles?: boolean;
+  readonly children?: ReactNode;
   readonly onPickMedia: (source: ComposerMediaSource) => Promise<void>;
-  readonly onPickFiles: () => Promise<void>;
+  readonly onPickFiles?: () => Promise<void>;
   /** Omit to hide the Linear action. See `useLinearIssuePicker`. */
   readonly onPickLinearIssue?: () => void;
   /** Omit to hide the GitHub issue action. See `useGitHubIssuePicker`. */
@@ -86,22 +89,11 @@ export function ComposerAttachmentButton(props: {
   const gt = useGT();
   const m = useMessages();
   const { scale } = useAndroidControlSizing();
-  const actions = [
-    ...MEDIA_MENU_ACTIONS,
-    ...(props.supportsFiles ? [FILES_MENU_ACTION] : []),
-    ...(props.onPickLinearIssue ? [LINEAR_ACTION] : []),
-    ...(props.onPickGitHubIssue ? [GITHUB_ISSUE_ACTION] : []),
-    ...(props.onPickNotionPage ? [NOTION_ACTION] : []),
-    ...(props.onPickGoogleFile ? [GOOGLE_ACTION] : []),
-    ...(props.onPickGranolaNote ? [GRANOLA_ACTION] : []),
-    ...(props.onPickSlackMessage ? [SLACK_ACTION] : []),
-    ...(props.onPickDiscordMessage ? [DISCORD_ACTION] : []),
-    ...(props.onPickCheckout ? [CHECKOUT_ACTION] : []),
-    ...(props.onPickRepository ? [REPOSITORY_ACTION] : []),
-  ];
-  const button = (
+  const { camera, takePhoto } = useComposerCamera();
+  const label = props.children ? gt`Add image` : gt`Add attachment`;
+  const button = props.children ?? (
     <Pressable
-      accessibilityLabel={gt`Add attachment`}
+      accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ disabled: props.disabled }}
       className="size-[44px] shrink-0 items-center justify-center rounded-full active:opacity-70 disabled:opacity-50"
@@ -117,45 +109,62 @@ export function ComposerAttachmentButton(props: {
     </Pressable>
   );
 
-  if (props.disabled) {
-    return button;
-  }
+  const actions = [
+    ...MEDIA_MENU_ACTIONS,
+    ...(props.supportsFiles && props.onPickFiles ? [FILES_MENU_ACTION] : []),
+    ...(props.onPickLinearIssue ? [LINEAR_ACTION] : []),
+    ...(props.onPickGitHubIssue ? [GITHUB_ISSUE_ACTION] : []),
+    ...(props.onPickNotionPage ? [NOTION_ACTION] : []),
+    ...(props.onPickGoogleFile ? [GOOGLE_ACTION] : []),
+    ...(props.onPickGranolaNote ? [GRANOLA_ACTION] : []),
+    ...(props.onPickSlackMessage ? [SLACK_ACTION] : []),
+    ...(props.onPickDiscordMessage ? [DISCORD_ACTION] : []),
+    ...(props.onPickCheckout ? [CHECKOUT_ACTION] : []),
+    ...(props.onPickRepository ? [REPOSITORY_ACTION] : []),
+  ];
 
   return (
-    <Menu
-      accessible
-      accessibilityLabel={gt`Add attachment`}
-      accessibilityRole="button"
-      actions={actions.map((action) => ({ ...action, title: m(action.title) }))}
-      onPressAction={({ nativeEvent }) => {
-        if (nativeEvent.event === "camera") {
-          void props.onPickMedia("camera");
-        } else if (nativeEvent.event === "photos") {
-          void props.onPickMedia("library");
-        } else if (nativeEvent.event === "files") {
-          void props.onPickFiles();
-        } else if (nativeEvent.event === "linear") {
-          props.onPickLinearIssue?.();
-        } else if (nativeEvent.event === "github-issue") {
-          props.onPickGitHubIssue?.();
-        } else if (nativeEvent.event === "google") {
-          props.onPickGoogleFile?.();
-        } else if (nativeEvent.event === "notion") {
-          props.onPickNotionPage?.();
-        } else if (nativeEvent.event === "granola") {
-          props.onPickGranolaNote?.();
-        } else if (nativeEvent.event === "slack") {
-          props.onPickSlackMessage?.();
-        } else if (nativeEvent.event === "discord") {
-          props.onPickDiscordMessage?.();
-        } else if (nativeEvent.event === "checkout") {
-          props.onPickCheckout?.();
-        } else if (nativeEvent.event === "repository") {
-          props.onPickRepository?.();
-        }
-      }}
-    >
-      {button}
-    </Menu>
+    <>
+      {camera}
+      {props.disabled ? (
+        button
+      ) : (
+        <Menu
+          accessible
+          accessibilityLabel={label}
+          accessibilityRole="button"
+          actions={actions.map((action) => ({ ...action, title: m(action.title) }))}
+          onPressAction={({ nativeEvent }) => {
+            if (nativeEvent.event === "camera") {
+              void props.onPickMedia({ takePhoto });
+            } else if (nativeEvent.event === "photos") {
+              void props.onPickMedia("library");
+            } else if (nativeEvent.event === "files") {
+              void props.onPickFiles?.();
+            } else if (nativeEvent.event === "linear") {
+              props.onPickLinearIssue?.();
+            } else if (nativeEvent.event === "github-issue") {
+              props.onPickGitHubIssue?.();
+            } else if (nativeEvent.event === "notion") {
+              props.onPickNotionPage?.();
+            } else if (nativeEvent.event === "google") {
+              props.onPickGoogleFile?.();
+            } else if (nativeEvent.event === "granola") {
+              props.onPickGranolaNote?.();
+            } else if (nativeEvent.event === "slack") {
+              props.onPickSlackMessage?.();
+            } else if (nativeEvent.event === "discord") {
+              props.onPickDiscordMessage?.();
+            } else if (nativeEvent.event === "checkout") {
+              props.onPickCheckout?.();
+            } else if (nativeEvent.event === "repository") {
+              props.onPickRepository?.();
+            }
+          }}
+        >
+          {button}
+        </Menu>
+      )}
+    </>
   );
 }

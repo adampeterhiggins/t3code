@@ -6,69 +6,24 @@ import { render } from "../../../test/render";
 import { ExpandedImageDialog } from "./ExpandedImageDialog";
 
 describe("ExpandedImageDialog", () => {
-  it("scrolling pans the image while Ctrl+wheel zooms around the pointer", async () => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1600;
-    canvas.height = 1200;
+  it("disables Draw on image when the image fails to load", async () => {
+    const file = new File(["not an image"], "shot.png", { type: "image/png" });
+    const edit = { file, name: "shot.png", mimeType: "image/png", save: vi.fn() };
     await using screen = await render(
       <ExpandedImageDialog
-        preview={{ images: [{ src: canvas.toDataURL(), name: "large.png" }], index: 0 }}
-        onClose={() => {}}
+        preview={{
+          images: [
+            { src: "data:image/png;base64,AAAA", name: "shot.png", mimeType: "image/png", edit },
+          ],
+          index: 0,
+        }}
+        onClose={vi.fn()}
       />,
-      // The dialog renders no links and reads no route.
       { router: false },
     );
-    const viewportLocator = screen.getByRole("region", { name: "large.png, zoomable image" });
-    const viewport = viewportLocator.element() as HTMLElement;
-    const image = screen.getByRole("img", { name: "large.png" }).element() as HTMLElement;
-    await vi.waitFor(() => expect(image.style.width).not.toBe(""));
-    const fitWidth = image.getBoundingClientRect().width;
-    const wheels: { ctrlKey: boolean; canceled: boolean }[] = [];
-    const recordWheel = (event: WheelEvent) =>
-      wheels.push({ ctrlKey: event.ctrlKey, canceled: event.defaultPrevented });
-    document.addEventListener("wheel", recordWheel);
-    using _wheelListener = {
-      [Symbol.dispose]: () => document.removeEventListener("wheel", recordWheel),
-    };
-    // Wheels land on the viewport's center; this is the image fraction under it.
-    const pointerFraction = () => {
-      const viewportBounds = viewport.getBoundingClientRect();
-      const imageBounds = image.getBoundingClientRect();
-      return {
-        x: (viewportBounds.left + viewportBounds.width / 2 - imageBounds.left) / imageBounds.width,
-        y: (viewportBounds.top + viewportBounds.height / 2 - imageBounds.top) / imageBounds.height,
-      };
-    };
-    const ctrlWheel = async (deltaY: number) => {
-      await userEvent.keyboard("{Control>}");
-      await userEvent.wheel(viewportLocator, { delta: { y: deltaY } });
-      await userEvent.keyboard("{/Control}");
-    };
 
-    await ctrlWheel(-100);
-    expect(wheels.at(-1)).toEqual({ ctrlKey: true, canceled: true });
-    const zoomedWidth = image.getBoundingClientRect().width;
-    expect(zoomedWidth).toBeCloseTo(fitWidth * Math.E, 0);
-
-    const pan = async (delta: { x: number; y: number }) => {
-      const { scrollLeft, scrollTop } = viewport;
-      await userEvent.wheel(viewportLocator, { delta });
-      await vi.waitFor(() => {
-        expect(Math.sign(viewport.scrollLeft - scrollLeft)).toBe(Math.sign(delta.x));
-        expect(Math.sign(viewport.scrollTop - scrollTop)).toBe(Math.sign(delta.y));
-      });
-    };
-    await pan({ x: 60, y: 0 });
-    await pan({ x: 0, y: 60 });
-    await pan({ x: -40, y: -40 });
-    expect(wheels.filter((wheel) => !wheel.ctrlKey).every((wheel) => !wheel.canceled)).toBe(true);
-    expect(image.getBoundingClientRect().width).toBe(zoomedWidth);
-
-    const anchor = pointerFraction();
-    await ctrlWheel(-50);
-    expect(image.getBoundingClientRect().width).toBeGreaterThan(zoomedWidth);
-    expect(pointerFraction().x).toBeCloseTo(anchor.x, 2);
-    expect(pointerFraction().y).toBeCloseTo(anchor.y, 2);
+    await expect.element(screen.getByText(/could not be loaded|Image unavailable/)).toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Draw on image" })).toBeDisabled();
   });
 
   it("Enter saves after using the canvas following a toolbar click", async () => {

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - Standalone native build bootstrap uses Node subprocesses and terminal output.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- Standalone native build bootstrap uses Node subprocesses and terminal output.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";

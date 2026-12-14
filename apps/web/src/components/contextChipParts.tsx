@@ -1,3 +1,4 @@
+import { PierreEntryIcon } from "./chat/PierreEntryIcon";
 import type {
   EnvironmentId,
   ProjectId,
@@ -21,7 +22,6 @@ import { localFileUrl } from "~/components/files/archiveImageUrl";
 
 import { PULL_REQUEST_STATE_PRESENTATION } from "~/components/pullRequest/pullRequestIcons";
 import type { PullRequestContextDisplayState } from "~/lib/composerContextRecords";
-import { PierreEntryIcon } from "./chat/PierreEntryIcon";
 import { middleTruncateAttachmentName } from "./composerInlineChip";
 import { PullRequestContextDetails } from "./PullRequestContextDetails";
 import { ContextChip, ContextChipLabel, type ContextChipKind } from "./ContextChip";
@@ -285,14 +285,16 @@ export function ImageChipButton({
   name,
   previewUrl,
   size,
+  showSize = true,
   suffix,
   disabled,
   onPreviewError,
   ...props
 }: Omit<ComponentProps<typeof ContextChip>, "kind" | "render"> & {
   name: string;
-  previewUrl: string | undefined;
+  previewUrl?: string | undefined;
   size: string;
+  showSize?: boolean;
   suffix?: string | null | undefined;
   disabled?: boolean | undefined;
   onPreviewError?: (() => void) | undefined;
@@ -300,9 +302,12 @@ export function ImageChipButton({
   const gt = useGT();
   return (
     <ContextChip
-      kind="image"
       render={<button type="button" disabled={disabled} />}
-      aria-label={gt`Image attachment, ${{ name }}, ${{ size }}`}
+      aria-label={
+        suffix
+          ? gt`Image attachment, ${{ name }}, ${{ size }}, ${{ status: suffix }}`
+          : gt`Image attachment, ${{ name }}, ${{ size }}`
+      }
       {...props}
     >
       {previewUrl ? (
@@ -320,7 +325,7 @@ export function ImageChipButton({
         <span className="min-w-0 max-w-72 overflow-x-clip text-ellipsis whitespace-nowrap">
           {middleTruncateAttachmentName(name)}
         </span>
-        <span className="shrink-0 text-3xs text-current">{size}</span>
+        {showSize ? <span className="shrink-0 text-3xs text-current">{size}</span> : null}
         {suffix ? <span className="text-3xs text-current">{suffix}</span> : null}
       </ContextChipLabel>
     </ContextChip>
@@ -344,7 +349,7 @@ export function FileChip({
   ...rest
 }: Omit<ComponentProps<typeof ContextChip>, "kind" | "render" | "children" | "onClick"> & {
   name: string;
-  size: string;
+  size?: string | undefined;
   isVideo: boolean;
   theme: "light" | "dark";
   accessibleLabel: string;
@@ -467,7 +472,8 @@ function SvgFileChip(props: ComponentProps<typeof FileChip>) {
       render={
         <ImageChipButton
           name={props.name}
-          size={props.size}
+          size={props.size ?? ""}
+          showSize={props.size !== undefined}
           previewUrl={url}
           suffix={props.suffix}
           disabled={props.disabled}
@@ -486,7 +492,7 @@ function SvgFileChip(props: ComponentProps<typeof FileChip>) {
 
 function FileChipContent(props: {
   name: string;
-  size: string;
+  size?: string | undefined;
   isVideo: boolean;
   theme: "light" | "dark";
   suffix?: string | null | undefined;
@@ -505,7 +511,7 @@ function FileChipContent(props: {
         <span className="min-w-0 max-w-72 overflow-x-clip text-ellipsis whitespace-nowrap">
           {middleTruncateAttachmentName(props.name)}
         </span>
-        <span className="shrink-0 text-3xs text-current">{props.size}</span>
+        {props.size ? <span className="shrink-0 text-3xs text-current">{props.size}</span> : null}
         {props.suffix ? <span className="text-3xs text-current">{props.suffix}</span> : null}
       </ContextChipLabel>
     </>

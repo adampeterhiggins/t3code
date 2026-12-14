@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - The Google loopback OAuth callback is a Node HTTP boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- The Google loopback OAuth callback is a Node HTTP boundary.
 import * as NodeHttp from "node:http";
 
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
@@ -14,6 +14,7 @@ import {
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
+import * as Redacted from "effect/Redacted";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -21,7 +22,6 @@ import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Base64Url from "effect/encoding/Base64Url";
-import * as Exit from "effect/Exit";
 import * as FiberHandle from "effect/FiberHandle";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -152,8 +152,8 @@ export class GoogleAuth extends Context.Service<
 
 const make = Effect.gen(function* () {
   const envClientId = yield* Config.String("T3CODE_GOOGLE_CLIENT_ID").pipe(Config.withDefault(""));
-  const envClientSecret = yield* Config.String("T3CODE_GOOGLE_CLIENT_SECRET").pipe(
-    Config.withDefault(""),
+  const envClientSecret = yield* Config.Redacted("T3CODE_GOOGLE_CLIENT_SECRET").pipe(
+    Config.withDefault(Redacted.make("")),
   );
   const redirect = resolveIntegrationRedirect({
     configured: yield* Config.String("T3CODE_GOOGLE_REDIRECT_URI").pipe(Config.option),
@@ -204,8 +204,8 @@ const make = Effect.gen(function* () {
   );
   const credentialsRef = yield* Ref.make<Credentials>(
     Option.getOrElse(savedCredentials, () =>
-      envClientId.length > 0 && envClientSecret.length > 0
-        ? { clientId: envClientId, clientSecret: envClientSecret }
+      envClientId.length > 0 && Redacted.value(envClientSecret).length > 0
+        ? { clientId: envClientId, clientSecret: Redacted.value(envClientSecret) }
         : null,
     ),
   );
@@ -418,17 +418,13 @@ const make = Effect.gen(function* () {
       }),
       // `startLogin` waits on `listening`, so a defect or interruption must
       // settle it too; a no-op once the listener is up.
-      Effect.onExit((exit) =>
-        Exit.isSuccess(exit)
-          ? Effect.void
-          : Effect.andThen(
-              Deferred.fail(listening, GoogleError.login(UNEXPECTED_STOP)),
-              Cause.hasInterruptsOnly(exit.cause)
-                ? Effect.void
-                : Effect.flatMap(failed(UNEXPECTED_STOP), (next) =>
-                    SubscriptionRef.set(state, next),
-                  ),
-            ),
+      Effect.onError((cause) =>
+        Effect.andThen(
+          Deferred.fail(listening, GoogleError.login(UNEXPECTED_STOP)),
+          Cause.hasInterruptsOnly(cause)
+            ? Effect.void
+            : Effect.flatMap(failed(UNEXPECTED_STOP), (next) => SubscriptionRef.set(state, next)),
+        ),
       ),
       Effect.ensuring(Ref.set(activeFlow, null)),
     );
@@ -563,6 +559,11 @@ const make = Effect.gen(function* () {
   );
 
   const accessToken = readToken.pipe(
+    Effect.tapError((error) =>
+      Effect.logDebug("Google credential read failed", {
+        errorType: error instanceof Error ? error.name : typeof error,
+      }),
+    ),
     Effect.mapError(
       () => new GoogleError({ reason: "api", detail: "Could not read the Google credential." }),
     ),

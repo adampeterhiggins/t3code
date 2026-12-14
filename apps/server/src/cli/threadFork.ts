@@ -37,6 +37,7 @@ import {
   reportThreadErrors,
   resolveProject,
   threadArgument,
+  threadConfigureCommand,
   threadListCommand,
   threadSendCommand,
   threadShowCommand,
@@ -162,7 +163,7 @@ const threadRenameCommand = Command.make("rename", {
     Effect.gen(function* () {
       const threadId = yield* decodeThreadId(flags.thread);
       const title = yield* decodeTitle(flags.title).pipe(
-        Effect.mapError(() => new ThreadUsageError({ detail: "The title is empty." })),
+        Effect.mapError((cause) => new ThreadUsageError({ cause, detail: "The title is empty." })),
       );
       yield* withThreadTools(
         flags,
@@ -230,7 +231,9 @@ const threadForkCommand = Command.make("fork", {
       const threadId = yield* decodeThreadId(flags.thread);
       const title = Option.isSome(flags.title)
         ? yield* decodeTitle(flags.title.value).pipe(
-            Effect.mapError(() => new ThreadUsageError({ detail: "The title is empty." })),
+            Effect.mapError(
+              (cause) => new ThreadUsageError({ cause, detail: "The title is empty." }),
+            ),
           )
         : undefined;
       yield* withThreadTools(
@@ -772,6 +775,7 @@ export const forkThreadCommand = Command.make("thread").pipe(
     threadStartCommand,
     threadSendCommand,
     threadShowCommand,
+    threadConfigureCommand,
     threadAnswerCommand,
     threadResumeCommand,
     threadStopCommand,

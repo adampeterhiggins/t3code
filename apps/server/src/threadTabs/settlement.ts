@@ -296,6 +296,7 @@ export const make = Effect.gen(function* () {
       Effect.tapError((error) =>
         Effect.logWarning("thread tab settlement event stream failed", { error }),
       ),
+      // oxlint-disable-next-line t3code/no-unbounded-retry -- this scoped reactor must keep following events until shutdown.
       Effect.retry(Schedule.spaced("1 second")),
     );
     yield* forkParked(follow);

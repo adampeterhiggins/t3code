@@ -123,6 +123,7 @@ const toolCallExpandedBodyClassName =
 
 type WorkEntryDetailProps = ToolCallContext & {
   workEntry: WorkLogEntry;
+  previewText?: string;
   workspaceRoot: string | undefined;
   /** Reads and skills show this text instead of the item inspector. */
   plainOutput: string | null | undefined;
@@ -154,6 +155,7 @@ function WorkEntryDetailBody(
         environmentId={ctx.activeThreadEnvironmentId}
         cwd={ctx.markdownCwd}
         workspaceRoot={props.workspaceRoot}
+        rowLabel={props.previewText}
         hideCommand={props.hideCommand}
         hideExitCode={props.hideExitCode}
         highlightSyntax={props.highlightSyntax}

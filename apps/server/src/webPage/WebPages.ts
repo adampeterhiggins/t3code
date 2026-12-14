@@ -42,14 +42,16 @@ export const make = Effect.fn("WebPages.make")(function* (transport: Transport) 
   const fetchOnce = (url: URL) =>
     Effect.scoped(
       Effect.gen(function* () {
-        yield* transport
-          .check(url)
-          .pipe(
-            Effect.mapError(
-              () =>
-                new WebPageError({ reason: "not-public", detail: `${url.hostname} is private` }),
-            ),
-          );
+        yield* transport.check(url).pipe(
+          Effect.tapError((error) =>
+            Effect.logDebug("Web page request failed", {
+              errorType: error instanceof Error ? error.name : typeof error,
+            }),
+          ),
+          Effect.mapError(
+            () => new WebPageError({ reason: "not-public", detail: `${url.hostname} is private` }),
+          ),
+        );
         const response = yield* client
           .execute(
             HttpClientRequest.get(url).pipe(

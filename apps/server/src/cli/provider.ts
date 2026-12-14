@@ -70,7 +70,7 @@ const decodeInstanceIdValue = Schema.decodeEffect(ProviderInstanceId);
 const decodeInstanceId = (value: string) =>
   decodeInstanceIdValue(value.trim()).pipe(
     Effect.mapError(
-      () => new LiveUsageError({ detail: `'${value}' is not a provider instance id.` }),
+      (cause) => new LiveUsageError({ cause, detail: `'${value}' is not a provider instance id.` }),
     ),
   );
 

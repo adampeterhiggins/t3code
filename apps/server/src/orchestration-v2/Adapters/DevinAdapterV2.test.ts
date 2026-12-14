@@ -26,11 +26,13 @@ import {
 } from "./DevinAdapterV2.ts";
 
 const testLayer = Layer.mergeAll(
-  Layer.mergeAll(NodeServices.layer, NodeCrypto.layer),
-  IdAllocator.layer,
+  Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodeCrypto.layerSecureRandom),
+  IdAllocator.layer.pipe(Layer.provide(NodeCrypto.layerSecureRandom)),
   McpProviderSessions.layer,
   TestProviderHost.layer().pipe(
-    Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+    Layer.provide(
+      Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodeCrypto.layerSecureRandom),
+    ),
   ),
 );
 

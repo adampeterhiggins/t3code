@@ -58,6 +58,7 @@ function Find(props: { readonly container: HTMLElement | null; readonly query: s
     query: props.query,
     activeRowId: "opening",
     activeOccurrence: 0,
+    navigationId: 0,
     onActiveRange: () => undefined,
   });
   return null;

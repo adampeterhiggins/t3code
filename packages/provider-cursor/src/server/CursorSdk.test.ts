@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalTimers:off -- The probe is a plain Node child; this deadline kills it if it hangs.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers -- The probe is a plain Node child; this deadline kills it if it hangs.
 import * as NodeChildProcess from "node:child_process";
 import { assert, describe, expect, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -189,7 +189,7 @@ describe("Cursor shell spawn guard", () => {
 });
 
 // Shaped like the SDK's minified class: the constructor is not named after the error.
-// @effect-diagnostics-next-line extendsNativeError:off - mimics the Cursor SDK's own native Error class.
+// oxlint-disable-next-line effecttsgo/extends-native-error -- mimics the Cursor SDK's own native Error class.
 class o extends Error {
   override name = "WriteIterableClosedError";
 }
