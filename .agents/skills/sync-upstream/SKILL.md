@@ -138,6 +138,14 @@ below is separate and needs the user's permission after the PR is open.
   unrecognized failures manually. A retry never turns a failed gate green. A file that
   "passes alone" failed only under full-suite load (timeouts, timing races): list it as flaky
   in the PR body and move on rather than debugging it in the sync.
+- Once those checks pass, `--verify` also runs `vp run fork:smoke` (`scripts/fork-smoke.ts`): a
+  fixed set of web scenarios plus every `*.fork.e2e.ts` against the real app with the free
+  Replay agent, then a hidden desktop boot with a throwaway `HOME`. It takes about six minutes
+  and no model turns. It reruns a failed scenario alone and passes when it then passes; list
+  those "flaky (passes alone)" lines in the PR body. A scenario that fails alone leaves a trace and screenshots under
+  `scripts/.e2e/results/`; read that scenario's `trace.md`, fix the merge, and reverify. Rerun
+  a single scenario with `vp run scenarios scenarios/<name>.e2e.ts` from `scripts/`. Add a
+  scenario to the list only once it passes on `origin/main`.
 - Reverify the final clean head before pushing; the checker reuses matching successful inputs.
 
 Fork CI never runs (see below), so this sync is the only place the fork's checks run beyond single
@@ -177,6 +185,7 @@ out. Do not wait on them; your local verification is the gate. Cancel queued run
 ### Offer runtime verification after opening the PR
 
 Open and register the PR first; do not delay PR creation for permission to run this round.
+This round goes beyond `fork:smoke`, which already ran during `--verify`.
 Then report the PR URL and focused-check results, briefly name the fork flows most exposed by
 the sync, and end the handoff in this thread with a direct yes/no question, for example:
 "Would you like me to run a runtime fork-regression verification round on this PR?"
