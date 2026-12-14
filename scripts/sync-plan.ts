@@ -42,7 +42,7 @@ export const selectBatch = Effect.fn("sync.selectBatch")(function* (
 ) {
   const full = yield* forecast(range);
   const fits = (batch: typeof full) =>
-    batch.conflicts.length <= (limits?.files ?? Infinity) &&
+    batch.conflicts.length - batch.translations <= (limits?.files ?? Infinity) &&
     batch.hotspots.length <= (limits?.hotspots ?? Infinity);
   if (fits(full)) return full;
   yield* Console.log(

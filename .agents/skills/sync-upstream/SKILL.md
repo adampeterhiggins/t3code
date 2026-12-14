@@ -41,7 +41,8 @@ Use `plan.json`'s `base` (fork), `target` (upstream) and `common` (merge base) t
 `--plan` forecasts conflicts from local refs with `git merge-tree` (writes Git objects only).
 For a bounded catch-up, pass e.g. `--max-conflicts 50 --max-hotspots 2` to both `--plan`
 and `--prepare`. The runner samples first-parent commits and verifies the chosen batch
-against both limits, counting catalogs too. It may miss a larger fit. Limits never repin
+against both limits. Translation catalogs do not count toward --max-conflicts
+(`--apply-catalogs` resolves them). It may miss a larger fit. Limits never repin
 an existing run. Report partial syncs as partial and leave the remainder for the next run.
 Use the conflict-specific entries in `notes.md` to focus review. Clean merges still need
 the structural checks below and the full verification gate.
