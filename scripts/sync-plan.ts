@@ -143,12 +143,49 @@ const reportProgress = Effect.fn("sync.reportProgress")(function* () {
   }
 });
 
-export const currentRange = Effect.fn("sync.currentRange")(function* () {
+const legacyBranch = /^t3code\/sync-upstream-(\d{4}-\d\d-\d\d)-/;
+
+const isUpstream = (commit: string) =>
+  git(".", ["merge-base", "--is-ancestor", commit, "upstream/main"]).pipe(Effect.isSuccess);
+
+// Runs started before pinned branch names keep their range only in the upstream merge.
+// Catch-up merges of the fork base come later on the first-parent chain and are skipped.
+const legacyRange = Effect.fn("sync.legacyRange")(function* () {
+  if (yield* git(".", ["rev-parse", "--verify", "MERGE_HEAD"]).pipe(Effect.isSuccess)) {
+    const target = yield* revision("MERGE_HEAD");
+    if (yield* isUpstream(target)) return { base: yield* revision("HEAD"), target };
+  }
+  const merges = yield* gitLines(".", [
+    "log",
+    "--first-parent",
+    "--merges",
+    "--format=%P",
+    "HEAD",
+    "--not",
+    "origin/main",
+  ]);
+  for (const line of merges) {
+    const [base, target, extra] = line.split(" ");
+    if (base && target && extra === undefined && (yield* isUpstream(target)))
+      return { base, target };
+  }
+  return undefined;
+});
+
+export const currentRange = Effect.fn("sync.currentRange")(function* (adoptLegacy = false) {
   const branch = (yield* git(".", ["branch", "--show-current"])).toString().trim();
   // The branch itself checkpoints the inputs, even if a run stops before git merge.
   const match = pinnedBranch.exec(branch);
-  if (!match) return undefined;
-  return { base: yield* revision(match[1]!), target: yield* revision(match[2]!) };
+  if (match) return { base: yield* revision(match[1]!), target: yield* revision(match[2]!) };
+  const legacy = legacyBranch.exec(branch);
+  if (!legacy) return undefined;
+  const range = yield* legacyRange();
+  if (range && adoptLegacy) {
+    const pinned = `t3code/sync-upstream-${legacy[1]}-${range.base.slice(0, 12)}-${range.target.slice(0, 12)}`;
+    yield* git(".", ["branch", "-m", pinned]);
+    yield* Console.log(`Renamed ${branch} to ${pinned}.`);
+  }
+  return range;
 });
 
 export const remoteRange = Effect.fn("sync.remoteRange")(function* (base = "origin/main") {
@@ -307,7 +344,7 @@ export const prepareSync = Effect.fn("sync.prepare")(function* (
   limits?: SyncLimits,
   base?: string,
 ) {
-  const existing = yield* currentRange();
+  const existing = yield* currentRange(true);
   if (!existing) {
     yield* requireClean();
     yield* git(".", ["fetch", "origin"]);
