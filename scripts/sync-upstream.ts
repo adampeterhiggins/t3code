@@ -90,7 +90,9 @@ if (import.meta.main) {
       ),
       files: Flag.Int("max-conflicts").pipe(
         Flag.optional,
-        Flag.withDescription("Limit conflicted paths in a new --plan or --prepare batch."),
+        Flag.withDescription(
+          "Limit conflicted non-catalog paths in a new --plan or --prepare batch.",
+        ),
       ),
       hotspotLimit: Flag.Int("max-hotspots").pipe(
         Flag.optional,
