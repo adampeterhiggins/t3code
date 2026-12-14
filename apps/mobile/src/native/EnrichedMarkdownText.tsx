@@ -290,9 +290,9 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     return {
       fileHrefs: files.fileHrefs,
       urls: labelled.urls,
-      markdown: markdownWithTextDirection(labelled.markdown),
+      markdown: markdownWithTextDirection(labelled.markdown, mathEnabled),
     };
-  }, [props.markdown, fileEmbedLabel, themeAppearance, inlineCodeFileLinks]);
+  }, [props.markdown, fileEmbedLabel, themeAppearance, inlineCodeFileLinks, mathEnabled]);
   const [parsedLinkUrls, setParsedLinkUrls] = useState<ReadonlyArray<string>>([]);
   const onLinksChange = (links: MarkdownLinkOccurrence[]) => {
     const urls = [...new Set(links.map((link) => link.url))];
@@ -471,8 +471,11 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
           flavor="github"
           selectable
           contextMenuItems={
-            props.onCiteText || props.onReadFromSelection
+            props.onCopyThought || props.onCiteText || props.onReadFromSelection
               ? [
+                  ...(props.onCopyThought
+                    ? [{ text: gt`Copy thought`, icon: "doc.on.doc", onPress: props.onCopyThought }]
+                    : []),
                   ...(props.onCiteText
                     ? [
                         {

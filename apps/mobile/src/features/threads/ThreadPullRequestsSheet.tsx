@@ -30,7 +30,6 @@ export function ThreadPullRequestsSheet(
     lines.filter((line) => line.link.snapshot === null || line.link.snapshot.state === "open")
       .length)();
   const openPullRequest = useOpenPullRequest({
-    replace: true,
     context: selectedThread ?? undefined,
   });
   const actions = useLinkedPullRequestActions({

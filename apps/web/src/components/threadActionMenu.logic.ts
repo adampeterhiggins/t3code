@@ -355,11 +355,6 @@ function copyChildren(
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   return [
     { id: "copy-thread-id", label: resolve(msg("Thread ID")), icon: "hash" },
-    {
-      id: "copy-thread",
-      label: resolve(msg({ context: "copy a link to the thread" })`Thread link`),
-      icon: "message-square",
-    },
     ...(branch
       ? [
           {
@@ -673,10 +668,15 @@ export function buildThreadActionMenuItems(
         ]
       : []),
     {
-      id: "copy",
-      label: resolve(msg({ context: "submenu of things to copy" })`Copy`),
-      icon: "copy",
+      id: "copy-thread",
+      label: resolve(msg("Copy link")),
+      icon: "message-square",
       separatorBefore: true,
+    },
+    {
+      id: "copy",
+      label: resolve(msg({ context: "submenu of other things to copy" })`Copy other`),
+      icon: "copy",
       children: copyChildren(state.branch, resolve),
     },
     { id: "export-transcript", label: resolve(msg("Export transcript…")), icon: "download" },

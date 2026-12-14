@@ -52,27 +52,24 @@ describe("uiStateStore pure functions", () => {
   });
 
   it("moves grouped project members together", () => {
-    const keyALocal = "env-local:proj-a";
-    const keyARemote = "env-remote:proj-a";
-    const keyB = "env-local:proj-b";
-    const keyC = "env-local:proj-c";
-    const currentOrder = [keyALocal, keyARemote, keyB, keyC];
+    const group = (workspaceRoot: string, ...environments: string[]) => ({
+      memberProjects: environments.map((env) => ({
+        physicalProjectKey: `${env}:${workspaceRoot}`,
+        workspaceRoot,
+      })),
+    });
+    const groups = [group("a", "local", "remote"), group("b", "local"), group("c", "local")];
 
-    const next = reorderProjects(makeUiState(), currentOrder, [keyALocal, keyARemote], [keyC]);
+    const next = reorderProjects(makeUiState(), groups, 0, 2);
 
-    expect(next.projectOrder).toEqual([keyB, keyC, keyALocal, keyARemote]);
+    expect(next.projectOrder).toEqual(["local:b", "local:c", "local:a", "remote:a"]);
   });
 
   it("does not reorder missing or identical groups", () => {
-    const currentOrder = ["env-local:proj-a", "env-local:proj-b"];
+    const groups = [{ memberProjects: [{ physicalProjectKey: "local:a", workspaceRoot: "a" }] }];
     const state = makeUiState();
-
-    expect(reorderProjects(state, currentOrder, ["env-local:missing"], ["env-local:proj-b"])).toBe(
-      state,
-    );
-    expect(reorderProjects(state, currentOrder, ["env-local:proj-a"], ["env-local:proj-a"])).toBe(
-      state,
-    );
+    expect(reorderProjects(state, groups, -1, 0)).toBe(state);
+    expect(reorderProjects(state, groups, 0, 0)).toBe(state);
   });
 
   it("stores the endpoint preference by stable key", () => {

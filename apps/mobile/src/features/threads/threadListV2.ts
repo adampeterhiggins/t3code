@@ -85,13 +85,6 @@ export {
 } from "@t3tools/client-runtime/state/thread-list-v2";
 
 export type ThreadListV2Status = ThreadListStatus;
-export type ThreadListV2SwipeAction =
-  | "archive"
-  | "settle"
-  | "unsettle"
-  | "snooze"
-  | "unsnooze"
-  | "unhide";
 
 /**
  * Presets for a row's snooze menu, read at the list's minute instead of the
@@ -157,35 +150,6 @@ export function resolveThreadListV2SnoozeMenuSelection(input: {
     resolve: m,
   });
   return preset ? { _tag: "selected", preset } : { _tag: "expired" };
-}
-
-export function resolveThreadListV2SwipeActions(input: {
-  readonly variant: ThreadListV2Variant;
-  readonly settlementSupported: boolean;
-  readonly snoozeSupported: boolean;
-  readonly snoozable: boolean;
-  readonly snoozed?: boolean;
-  /** Row is on the Hidden page. */
-  readonly hidden?: boolean;
-}): {
-  readonly primary: Exclude<ThreadListV2SwipeAction, "snooze">;
-  readonly secondary: "snooze" | null;
-} {
-  if (input.hidden === true) {
-    return { primary: "unhide", secondary: null };
-  }
-  if (input.snoozed === true) {
-    return { primary: "unsnooze", secondary: null };
-  }
-  const primary = input.settlementSupported
-    ? input.variant === "slim"
-      ? "unsettle"
-      : "settle"
-    : "archive";
-  return {
-    primary,
-    secondary: input.snoozeSupported && input.snoozable ? "snooze" : null,
-  };
 }
 
 export { layoutThreadListV2RowMenuActions };

@@ -16,6 +16,7 @@ import {
   type DesktopServerExposureMode,
 } from "@t3tools/contracts";
 import {
+  MACOS_SOCKET_RECLAIM_INTERVAL_MS,
   resolveDesktopAppControlAddress,
   type DesktopAppControlAddress,
 } from "@t3tools/shared/desktopAppControl";
@@ -34,6 +35,7 @@ import { baseDirFlag } from "./config.ts";
 import { jsonFlag, printJson } from "./liveRpc.ts";
 
 const CLI_RESPONSE_TIMEOUT_MS = 17_000;
+const SOCKET_RETRY_MS = 200;
 const MAX_RESPONSE_BYTES = 64 * 1024;
 const isDesktopAppActivationResponse = Schema.is(DesktopAppActivationResponse);
 const isDesktopAppNetworkAccessResponse = Schema.is(DesktopAppNetworkAccessResponse);
@@ -108,18 +110,38 @@ function isDesktopPlatform(platform: NodeJS.Platform): platform is DesktopAppAct
   return platform === "darwin" || platform === "linux" || platform === "win32";
 }
 
-async function sendDesktopAppControlRequest<
-  Response extends { readonly requestId: string },
->(input: {
-  readonly address: DesktopAppControlAddress;
-  readonly fallbackAddress?: DesktopAppControlAddress;
-  readonly userId: number | undefined;
-  readonly request: DesktopAppControlRequest;
-  readonly isResponse: (value: unknown) => value is Response;
-  readonly timeoutMs?: number;
-}): Promise<Response> {
+async function sendDesktopAppControlRequest<Response extends { readonly requestId: string }>(
+  input: {
+    readonly address: DesktopAppControlAddress;
+    readonly platform: DesktopAppActivationPlatform;
+    readonly fallbackAddress?: DesktopAppControlAddress;
+    readonly userId: number | undefined;
+    readonly request: DesktopAppControlRequest;
+    readonly isResponse: (value: unknown) => value is Response;
+    readonly timeoutMs?: number;
+  },
+  retryMs = input.platform === "darwin" ? MACOS_SOCKET_RECLAIM_INTERVAL_MS + SOCKET_RETRY_MS : 0,
+): Promise<Response> {
+  // An older desktop may need one poll to reclaim the socket. Never replay a sent request.
+  const unavailable = async (error: Error) => {
+    if (retryMs > 0) {
+      await new Promise<void>((resolve) => setTimeout(resolve, SOCKET_RETRY_MS));
+      return sendDesktopAppControlRequest(input, retryMs - SOCKET_RETRY_MS);
+    }
+    const { fallbackAddress, ...rest } = input;
+    if (fallbackAddress === undefined) throw error;
+    return sendDesktopAppControlRequest({ ...rest, address: fallbackAddress }, 0);
+  };
   if (input.address.directory !== null) {
-    const stat = await NodeFSP.lstat(input.address.directory);
+    let stat;
+    try {
+      stat = await NodeFSP.lstat(input.address.directory);
+    } catch (error) {
+      if (retryMs > 0 && error instanceof Error && "code" in error && error.code === "ENOENT") {
+        return unavailable(error);
+      }
+      throw error;
+    }
     if (
       !stat.isDirectory() ||
       input.userId === undefined ||
@@ -154,7 +176,7 @@ async function sendDesktopAppControlRequest<
         type: "failure",
         error: new Error("The desktop app did not respond in time."),
       });
-    }, input.timeoutMs ?? CLI_RESPONSE_TIMEOUT_MS);
+    }, CLI_RESPONSE_TIMEOUT_MS);
 
     socket.once("connect", () => {
       connected = true;
@@ -193,24 +215,11 @@ async function sendDesktopAppControlRequest<
       finish({ type: "success", response: parsed });
     });
     socket.once("error", (error: NodeJS.ErrnoException) => {
-      if (
-        !settled &&
-        !connected &&
-        input.fallbackAddress !== undefined &&
-        (error.code === "ENOENT" || error.code === "ECONNREFUSED")
-      ) {
+      if (!settled && !connected && (error.code === "ENOENT" || error.code === "ECONNREFUSED")) {
         settled = true;
         clearTimeout(timeout);
         socket.destroy();
-        resolve(
-          sendDesktopAppControlRequest({
-            address: input.fallbackAddress,
-            userId: input.userId,
-            request: input.request,
-            isResponse: input.isResponse,
-            ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }),
-          }),
-        );
+        resolve(unavailable(error));
         return;
       }
       finish({ type: "failure", error });
@@ -274,6 +283,7 @@ const sendToDesktopApp = Effect.fn("cli.app.send")(function* <
     try: () =>
       sendDesktopAppControlRequest({
         address,
+        platform: hostPlatform,
         userId,
         ...(fallbackAddress === undefined ? {} : { fallbackAddress }),
         request,

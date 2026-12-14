@@ -1,4 +1,3 @@
-import { textDirection } from "~/textDirection";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import type { ThreadContextRecord, ProjectId } from "@t3tools/contracts";
 import { Link } from "@tanstack/react-router";
@@ -7,7 +6,8 @@ import type { ComponentProps } from "react";
 import { useGT } from "gt-react";
 
 import { useSideChatThreadLinkClick } from "~/lib/sideChatPane";
-import { useProject, useThreadShell } from "~/state/entities";
+import { textDirection } from "~/textDirection";
+import { useProject, useQuietThreadShell } from "~/state/entities";
 import { orchestrationEnvironment } from "~/state/orchestration";
 import { useEnvironmentQuery } from "~/state/query";
 import { ContextChip, ContextChipLabel } from "./ContextChip";
@@ -28,7 +28,7 @@ export function ThreadChipTrigger({
 }) {
   const gt = useGT();
   const { environmentId, threadId } = record;
-  const shell = useThreadShell({ environmentId, threadId });
+  const shell = useQuietThreadShell({ environmentId, threadId });
   const lookup = useEnvironmentQuery(
     shell === null && linkedProjectId === undefined
       ? orchestrationEnvironment.threadLinkMetadata({
