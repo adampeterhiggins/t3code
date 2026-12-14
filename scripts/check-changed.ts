@@ -366,6 +366,8 @@ export const syncRegressionTests = [
   "apps/web/src/components/threadActionMenu.logic.test.ts",
   "apps/web/src/composer-logic.test.ts",
   "apps/web/src/components/chat/forkComposerContexts.test.ts",
+  "apps/web/src/components/chat/composerReferenceMenu.logic.test.ts",
+  "apps/web/src/components/chat/providerAccountSelection.test.ts",
   "apps/mobile/src/features/threads/threadListV2.test.ts",
   "apps/server/src/threadTabs/sidebarRow.test.ts",
   "apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.test.ts",

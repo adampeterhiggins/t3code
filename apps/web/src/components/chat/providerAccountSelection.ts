@@ -48,6 +48,60 @@ export function shouldShowProviderAccountPicker(
   return accounts.length > 1;
 }
 
+export function resolveProviderAccountPicker({
+  providerInstanceEntries: entries,
+  selectedProvider: driverKind,
+  lockedContinuationGroupKey,
+  selectedModelForPickerWithCustomFallback: currentModel,
+  modelOptionsByInstance,
+  onForkModel,
+  modelRequiresFork,
+  onMultipleModelSelectionsChange,
+  onProviderModelSelect,
+}: {
+  providerInstanceEntries: ReadonlyArray<ProviderInstanceEntry>;
+  selectedProvider: ProviderDriverKind;
+  lockedContinuationGroupKey: string | null;
+  selectedModelForPickerWithCustomFallback: string;
+  modelOptionsByInstance: ReadonlyMap<
+    ProviderInstanceId,
+    Parameters<typeof resolveModelForAccountSwitch>[0]["destinationModels"]
+  >;
+  onForkModel: ((instanceId: ProviderInstanceId, model: string) => void) | undefined;
+  modelRequiresFork: ((instanceId: ProviderInstanceId, model: string) => boolean) | undefined;
+  onMultipleModelSelectionsChange: (value: null) => void;
+  onProviderModelSelect: (instanceId: ProviderInstanceId, model: string) => void;
+}) {
+  const all = accountsForProvider({ entries, driverKind });
+  if (!shouldShowProviderAccountPicker(all)) return null;
+  const unlocked =
+    lockedContinuationGroupKey === null
+      ? all
+      : all.filter((account) => account.continuationGroupKey === lockedContinuationGroupKey);
+  const modelFor = (instanceId: ProviderInstanceId) =>
+    resolveModelForAccountSwitch({
+      currentModel,
+      destinationModels: modelOptionsByInstance.get(instanceId) ?? [],
+    });
+  const requiresFork = (instanceId: ProviderInstanceId, model = modelFor(instanceId)) =>
+    onForkModel !== undefined &&
+    (!unlocked.some((account) => account.instanceId === instanceId) ||
+      modelRequiresFork?.(instanceId, model) === true);
+  return {
+    accounts: onForkModel ? all : unlocked,
+    requiresFork,
+    onAccountChange(instanceId: ProviderInstanceId) {
+      const model = modelFor(instanceId);
+      if (onForkModel && requiresFork(instanceId, model)) {
+        onForkModel(instanceId, model);
+        return;
+      }
+      onMultipleModelSelectionsChange(null);
+      onProviderModelSelect(instanceId, model);
+    },
+  };
+}
+
 /**
  * One rail entry per driver, preserving first-seen driver order. Prefers a
  * ready instance as the representative so a broken secondary account does not
