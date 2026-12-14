@@ -2384,6 +2384,7 @@
   "2801b4df3a4d8ab8": "Zaznacz diff",
   "2804d8a3ef971826": "Spróbuj innej nazwy.",
   "280c97ea2a4db41e": "Ładowanie obrazu…",
+  "280f5129804c69ed": [["label"], " (opcjonalnie)"],
   "2820e65c890f459c": "wyślij wiadomość",
   "282ea8ade30077e7": "Ty",
   "283d4534fc9560c4": "Relay zwrócił status innego punktu końcowego środowiska.",
@@ -3809,6 +3810,7 @@
   "3df28e6504fad0c4": "Użyj filtru powyżej, aby wybrać połączone środowisko.",
   "3dfb6a8ee0838fb4": "Desktop",
   "3e12875cfcd4c782": ["Push na ", ["branch"]],
+  "3e1325a7c4923f84": "Czeka na ciebie",
   "3e1fb0fa426dd629": "Skopiuj go zamiast tego.",
   "3e2baa73d40b4fe6": "Nie udało się otworzyć tego adresu",
   "3e2bfa1bf4ad5551": "Decyzja produktowa",
@@ -4284,7 +4286,6 @@
   "45ec8af7ad5160ba": "Nie udało się wczytać modeli transkrypcji",
   "45f4453d2eb7f52c": "Searched Notion pages",
   "45f8a509e1694a73": "wersja",
-  "45fa5f7cada5d246": "W przeglądarce lub aplikacji komputerowej na pasku bocznym wybierz „Dodaj do grupy…” lub „Przenieś do grupy…” (w „Uporządkuj”, jeśli jest widoczne). Forki i wątki uruchomione przez agenta dołączają automatycznie. Subagenci pozostają osobno.",
   "45fefda8ed839d5d": "Nie udało się zsynchronizować wątku.",
   "46031a631d8ffd36": "Ładowanie agentów…",
   "4614a422f1430cd7": "Nazwa",
@@ -5582,6 +5583,7 @@
   "5ca269bd41ae5dd4": "Projekt",
   "5ca31f8a5e4fdd78": "Kod i diffy",
   "5ca851d41763ed6e": "Nadaj T3 Code pełny dostęp do dysku w Ustawieniach systemowych → Poufność i bezpieczeństwo, a potem spróbuj ponownie.",
+  "5caab9cd43475707": ["Czeka na ciebie · ", ["kind"]],
   "5cbeab7bc06cd98b": "Odblokowanie",
   "5cc512fd5cc02f57": "Lokalny plik jest niedostępny.",
   "5ccb5d6ac62fb4c4": "Nie udało się utworzyć dowodu DPoP żądania relaya.",
@@ -9284,6 +9286,7 @@
   "8f8642c009bcb299": [["environment"], " jest wyłączone"],
   "8f87dd57633cf866": "Wymaga zatwierdzenia",
   "8f884f76c9a89ee7": "Start from",
+  "8f978068b714399f": "Steruje bieżącą turą, gdy może ona przyjąć nowe dane. W przeciwnym razie działa jak Kolejkuj, czyli rozpoczyna nową turę, gdy wątek jest bezczynny.",
   "8f9d7e25b9257659": "Ponów audio",
   "8f9f08d81a3c0185": "Ta wiadomość ma już tyle załączników, ile może pomieścić.",
   "8f9fffc1bb483d73": ["Urządzenia (", ["count"], ")"],
@@ -9605,6 +9608,7 @@
   "94bf1f38fc8b649e": [["host"], " nie potwierdził wiadomości w ciągu 60 sekund."],
   "94cdb67e3a37baf6": "Pokaż szczegóły konta",
   "94cfaf9b5d917194": "Przydzielony…",
+  "94d9357656f20c22": ["Czeka na ciebie · ", ["tasks"]],
   "94e2249f07c5618b": "Szczegóły konfiguracji worktree",
   "94e485621988ab44": ["Ścieżka: ", ["path"]],
   "94edf69eaf5edc87": "Całe użycie na Twoim planie w tym cyklu rozliczeniowym.",
@@ -10783,6 +10787,7 @@
   "a4737907fab5726a": "Folder dla wątków bez projektu nie dotarł jeszcze na to urządzenie. Spróbuj ponownie.",
   "a47b852425d1385a": "Scalone",
   "a480b18658a30b68": "Otwórz link",
+  "a49146194dd37d55": "Czeka na zakończenie bieżącej tury, a potem rozpoczyna nową turę.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -12117,6 +12122,7 @@
   "bbc2ccfdd524131e": ["Następne uruchomienie ", ["date"], " o ", ["time"]],
   "bbc3826324ee9807": "Wiadomość w kolejce nie może zostać pusta.",
   "bbd1f0ff713dfe01": "Odblokuj",
+  "bbf04c5214fca9bb": "Dostarczanie",
   "bbf692be592c65d3": [
     "Akcja kontroli wersji '",
     ["action"],
@@ -13041,6 +13047,7 @@
     ]
   ],
   "cb03dfc4be3fd1f0": ["Relay nie mógł połączyć środowiska (", ["reason"], ")."],
+  "cb0cedce492117a7": "Z pamięci podręcznej",
   "cb0dfc74bf4b1a47": "Wybierz zgłoszenie",
   "cb1112229fdd0e39": "Projekt dodany",
   "cb1660ea32c16e1b": "Pracuje…",
@@ -13062,6 +13069,7 @@
   "cb565eccaa34e3e7": "Zapisz lub udostępnij",
   "cb57ef40756383ad": "Environment variables not saved",
   "cb6c176a5f29dbc6": "Could not load scheduled tasks.",
+  "cb6e80b32c4159b4": "Kolejkuj",
   "cb9080a589454d70": "Runs in a worktree just before T3 Code removes it.",
   "cb9df5ba8a245f8d": ["Łączenie z ", ["environment"], "..."],
   "cba52a6b34d8905d": "Bezterminowo",
@@ -14199,6 +14207,7 @@
   "dad6d03305812b15": "This connection cannot switch branches.",
   "dae732e30148d98c": "Wyłączone",
   "daf7725a67ee91fe": "Użyj t3.json repozytorium albo zainicjuj rekurencyjnie.",
+  "db00c929f2ff47c0": "Steruj lub rozpocznij",
   "db0ba6dfd35ed1db": "Zakończ zaznaczanie",
   "db156f54150910d9": [
     [
@@ -15456,6 +15465,7 @@
   "ecdbc68ab1aca281": "Przewodniki przeglądu są wyłączone dla tego serwera.",
   "ecdc22736c5a0c63": "Name the theme to preview it.",
   "ece098da718ddc46": [["first"], " oraz ", ["last"]],
+  "ece450a743ee54dc": ["Czeka na ciebie · ", { "i": 1, "v": "v" }],
   "ece74a6a5db59887": ["Nie udało się usunąć „", ["project"], "”"],
   "ece7c59acc26a52f": "Rozwiązywanie delt",
   "ecf70861f67aaf40": [

@@ -3942,6 +3942,7 @@
   "28084be4401eb99b": "Lokal",
   "2808dc7e629ca6a2": "Ogiltig TIFF-metadatapekare.",
   "280df613ec397982": "Kontrollerar autentiseringsuppgifter.",
+  "280f5129804c69ed": [["label"], " (valfritt)"],
   "2817cd8f9d90912d": "Textgenerering",
   "281d3070965b1ad3": "Läs upp färdiga svar med uppspelningsknappen bredvid Kopiera. Värdbaserade leverantörer tar emot svarstexten via den valda miljön; en lokal modell körs på den.",
   "281e7a169c6ed2e3": "Förval…",
@@ -4260,6 +4261,7 @@
   "2b3277dfb1df94a4": "Appen eller inspelningsbackenden tillhandahöll ingen verifierad tillgänglighetsdata.",
   "2b332e4dfe7a1c02": "Kunde inte läsa in filvisaren. Stäng den och försök igen.",
   "2b33bc0dc42e40c0": "Dra för att ändra ordning",
+  "2b33fbdee40824e8": "Behöver dig",
   "2b36dc7c5be8ad4e": "Nästa media",
   "2b382086196fdd96": "Standarddistribution",
   "2b3e2ac45686413a": "Inmatningsfält: växla värd",
@@ -7928,6 +7930,7 @@
   "4b3d0128311d3d2f": ["Sortera och filtrera modeller: ", ["sort"]],
   "4b3db949f2222922": "Återställ instruktioner för granskningsguider till standard",
   "4b3dc7bfba1e244a": "Välj vilka händelser som ger aviseringar. Stäng av ljudet för ett enskilt projekt i dess projektinställningar.",
+  "4b4347a583a51a97": "Behöver dig",
   "4b45e056cfaefaf6": "Avfärda från tråden",
   "4b4e3f89847aaaef": [
     [
@@ -12342,6 +12345,7 @@
   "742e09370bcf1022": "Rendera matematik",
   "742ebcf8df19d4d8": "Kommentera",
   "7433f41a914b6582": "Den lokala miljön är inte tillgänglig. Aktivera den i T3 Code och försök igen.",
+  "7434809c62781474": "I kö",
   "7435b85fbb6eabfe": ["Laddar ned uppdateringen ", ["version"]],
   "7441e35397f92d39": "Block",
   "744327da29fbdb44": [
@@ -15131,6 +15135,7 @@
   "8f8ba5038bf094fa": [["count"], " s"],
   "8f8e68974908693e": "App",
   "8f9283941fb0dbdb": "Den valda miljön är inte ansluten.",
+  "8f978068b714399f": "Styr om den aktuella omgången när den kan ta emot ny inmatning. Annars fungerar det som ”Köa”, som startar en ny omgång när tråden är inaktiv.",
   "8f9fffc1bb483d73": [["count"], " enheter"],
   "8fa199f02cb1cd36": "Läser in ej committade ändringar...",
   "8fa405d27bb3180a": "Väntande. Skickas när du skickar granskningen",
@@ -15613,6 +15618,7 @@
   "94bf1f38fc8b649e": [["host"], " bekräftade inte meddelandet inom 60 sekunder."],
   "94c6908fba9b107a": "Sparat. Starta om servern för att tillämpa.",
   "94c7c92800f2c6d0": "Status: Alla",
+  "94d9357656f20c22": ["Väntar på dig · ", ["tasks"]],
   "94e485621988ab44": ["Sökväg: ", ["path"]],
   "94e68b57b9d38925": "Skrivskyddad anslutning. Osparade ändringar behålls tills skrivåtkomsten är tillbaka.",
   "94e8ebe792f1028b": "Det renderade dokumentet är för stort för att förhandsvisas.",
@@ -17314,6 +17320,7 @@
   "a47b852425d1385a": "Mergad",
   "a480b18658a30b68": "Öppna länk",
   "a48b34d1adb829b6": "Lägger till...",
+  "a49146194dd37d55": "Väntar tills den aktuella omgången är klar och startar sedan en ny omgång.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -18783,6 +18790,7 @@
   ],
   "b1c1e5a7e24221a9": ["Föregående worktree (", ["branch"], ")"],
   "b1c80ec795409e4f": "Attach pull request",
+  "b1ce6149856a7fd3": "Väntar på dig",
   "b1d47cb8da547ee1": "Trådarna stannar i sina nuvarande listor.",
   "b1d7c1ea891b7db5": "Utfällda",
   "b1e11250dc044737": "Rotera till liggande",
@@ -19838,6 +19846,7 @@
   "bbdf85f06b8cc315": "Ägaren ser ditt namn och godkänner varje meddelande innan agenten får det.",
   "bbe34284050132a0": "Öppna skapad tråd",
   "bbe74fb72b580e54": "Det gick inte att lägga till mappen",
+  "bbf04c5214fca9bb": "Leverans",
   "bbf692be592c65d3": [
     "Versionshanteringsåtgärden ”",
     ["action"],
@@ -21456,6 +21465,7 @@
     ["pid"],
     "? Processen kan inte hantera den."
   ],
+  "cb0cedce492117a7": "Cachad",
   "cb0e108b39b89905": [["provider"], " ", ["version"], " är känd för att vara trasig"],
   "cb0f6b15004a8e41": "Kunde inte slå på backenden",
   "cb116c139cdace98": "Inga kontroller rapporterade",
@@ -21486,6 +21496,7 @@
   "cb6401c0e520f909": "Commits",
   "cb675b95853cbb90": [["label"], ": Inte tillgänglig."],
   "cb68cc443bde7c35": "Använd en separat rensningsmodell",
+  "cb6e80b32c4159b4": "Köa",
   "cb7082b43eca91e3": "Läser in schemalagda uppgifter…",
   "cb72e63751de1bb6": "Devin nekade begäran. Ditt Devin-konto eller din nyckel behöver behörigheter för Devin Review i den här organisationen.",
   "cb786d50180baabf": "Öppna användning",
@@ -23306,6 +23317,7 @@
   "daf8daec701f0863": "Konto",
   "dafdcff7a36c60ef": "Grok Build-konto",
   "dafe71617c4db2a2": "Förgrund",
+  "db00c929f2ff47c0": "Styr om eller starta",
   "db046871e24073f1": "Idag",
   "db135655b9ec1f23": [["percent"], "% använt · 1 disk · ", ["name"]],
   "db156f54150910d9": [

@@ -2316,6 +2316,7 @@
   "2801b4df3a4d8ab8": "Diff auswählen",
   "2804d8a3ef971826": "Versuch einen anderen Namen.",
   "280c97ea2a4db41e": "Bild wird geladen…",
+  "280f5129804c69ed": [["label"], " (optional)"],
   "2820e65c890f459c": "nachricht senden",
   "282ea8ade30077e7": "Du",
   "283d4534fc9560c4": "Das Relay hat den Status eines anderen Umgebungsendpunkts zurückgegeben.",
@@ -3676,6 +3677,7 @@
   "3df28e6504fad0c4": "Verwende den Filter oben, um eine verbundene Umgebung auszuwählen.",
   "3dfb6a8ee0838fb4": "Desktop",
   "3e12875cfcd4c782": ["Nach ", ["branch"], " pushen"],
+  "3e1325a7c4923f84": "Braucht dich",
   "3e1fb0fa426dd629": "Kopiere ihn stattdessen.",
   "3e2baa73d40b4fe6": "Diese Adresse konnte nicht geöffnet werden",
   "3e2bfa1bf4ad5551": "Eine Produktentscheidung",
@@ -4147,7 +4149,6 @@
   "45ec8af7ad5160ba": "Transkriptionsmodelle konnten nicht geladen werden",
   "45f4453d2eb7f52c": "Notion-Seiten durchsucht",
   "45f8a509e1694a73": "version",
-  "45fa5f7cada5d246": "Wähle im Web oder auf dem Desktop in der Seitenleiste „Zur Gruppe hinzufügen…“ oder „In Gruppe verschieben…“ (ggf. unter „Organisieren“). Forks und vom Agenten gestartete Threads kommen automatisch dazu. Subagenten bleiben getrennt.",
   "45fefda8ed839d5d": "Der Thread konnte nicht synchronisiert werden.",
   "46031a631d8ffd36": "Agenten werden geladen…",
   "4614a422f1430cd7": "Name",
@@ -5385,6 +5386,7 @@
   "5ca269bd41ae5dd4": "Projekt",
   "5ca31f8a5e4fdd78": "Code & Diffs",
   "5ca851d41763ed6e": "Gib T3 Code in Systemeinstellungen → Datenschutz & Sicherheit den Festplattenvollzugriff und versuche es dann erneut.",
+  "5caab9cd43475707": ["Wartet auf dich · ", ["kind"]],
   "5cbeab7bc06cd98b": "Freigabe",
   "5cc512fd5cc02f57": "Die lokale Datei ist nicht verfügbar.",
   "5ccb5d6ac62fb4c4": "Der DPoP-Nachweis für die Relay-Anfrage konnte nicht erstellt werden.",
@@ -8727,6 +8729,7 @@
   "8f8642c009bcb299": [["environment"], " ist ausgeschaltet"],
   "8f87dd57633cf866": "Genehmigung nötig",
   "8f884f76c9a89ee7": "Starten von",
+  "8f978068b714399f": "Lenkt die aktuelle Runde um, wenn sie neue Eingaben annehmen kann. Andernfalls verhält es sich wie „Einreihen“, das eine neue Runde startet, wenn der Thread inaktiv ist.",
   "8f9d7e25b9257659": "Audio erneut versuchen",
   "8f9f08d81a3c0185": "Diese Nachricht hat bereits so viele Anhänge, wie sie aufnehmen kann.",
   "8f9fffc1bb483d73": [["count"], " Geräte"],
@@ -9042,6 +9045,7 @@
   "94bf1f38fc8b649e": [["host"], " hat die Nachricht nicht innerhalb von 60 Sekunden bestätigt."],
   "94cdb67e3a37baf6": "Kontodetails anzeigen",
   "94cfaf9b5d917194": "Zugewiesene Person…",
+  "94d9357656f20c22": ["Wartet auf dich · ", ["tasks"]],
   "94e2249f07c5618b": "Details zur Worktree-Einrichtung",
   "94e485621988ab44": ["Pfad: ", ["path"]],
   "94edf69eaf5edc87": "Gesamte Nutzung deines Tarifs in diesem Abrechnungszeitraum.",
@@ -10144,6 +10148,7 @@
   "a4737907fab5726a": "Der Ordner für Threads ohne Projekt ist noch nicht auf diesem Gerät angekommen. Versuche es erneut.",
   "a47b852425d1385a": "Gemergt",
   "a480b18658a30b68": "Link öffnen",
+  "a49146194dd37d55": "Wartet, bis die aktuelle Runde endet, und startet dann eine neue Runde.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -11402,6 +11407,7 @@
   "bbc2ccfdd524131e": ["Nächste Ausführung am ", ["date"], " um ", ["time"]],
   "bbc3826324ee9807": "Eine eingereihte Nachricht darf nicht leer sein.",
   "bbd1f0ff713dfe01": "Entsperren",
+  "bbf04c5214fca9bb": "Zustellung",
   "bbf692be592c65d3": [
     "Die Versionskontrollaktion „",
     ["action"],
@@ -12252,6 +12258,7 @@
     ]
   ],
   "cb03dfc4be3fd1f0": ["Das Relay konnte die Umgebung nicht verknüpfen (", ["reason"], ")."],
+  "cb0cedce492117a7": "Aus dem Cache",
   "cb0dfc74bf4b1a47": "Wähle ein Issue aus",
   "cb1112229fdd0e39": "Projekt hinzugefügt",
   "cb1660ea32c16e1b": "Wird ausgeführt…",
@@ -12271,6 +12278,7 @@
   "cb565eccaa34e3e7": "Speichern oder teilen",
   "cb57ef40756383ad": "Umgebungsvariablen nicht gespeichert",
   "cb6c176a5f29dbc6": "Geplante Aufgaben konnten nicht geladen werden.",
+  "cb6e80b32c4159b4": "Einreihen",
   "cb9080a589454d70": "Läuft in einem Worktree, kurz bevor T3 Code ihn entfernt.",
   "cb9df5ba8a245f8d": ["Verbindung zu ", ["environment"], " wird hergestellt..."],
   "cba52a6b34d8905d": "Unbegrenzt",
@@ -13332,6 +13340,7 @@
   "dad6d03305812b15": "Diese Verbindung kann keine Branches wechseln.",
   "dae732e30148d98c": "Aus",
   "daf7725a67ee91fe": "Die t3.json des Repositorys verwenden oder rekursiv initialisieren.",
+  "db00c929f2ff47c0": "Umlenken oder starten",
   "db0ba6dfd35ed1db": "Auswahl beenden",
   "db156f54150910d9": [
     [
@@ -14473,6 +14482,7 @@
   "ecdbc68ab1aca281": "Review-Leitfäden sind für diesen Server deaktiviert.",
   "ecdc22736c5a0c63": "Benenne das Theme, um eine Vorschau zu sehen.",
   "ece098da718ddc46": [["first"], " und ", ["last"]],
+  "ece450a743ee54dc": ["Wartet auf dich · ", { "i": 1, "v": "v" }],
   "ece74a6a5db59887": ["„", ["project"], "“ konnte nicht entfernt werden"],
   "ece7c59acc26a52f": "Deltas werden aufgelöst",
   "ecf70861f67aaf40": [

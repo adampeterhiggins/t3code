@@ -645,6 +645,7 @@ export function ThreadRelationshipsPanel(props: {
           runId: subagent.runId,
           nativeTaskRef: subagent.nativeTaskRef,
           nativeStatus: subagent.status,
+          parked: subagent.status === "idle" && subagent.parked === true,
           driver: subagent.driver,
           providerInstanceId: subagent.providerInstanceId,
           origin: subagent.origin,
@@ -1002,6 +1003,8 @@ export function ThreadRelationshipsPanel(props: {
       ? projectedAgent
       : (reconcileProjectedSubagent(projectedAgent, childThread) ?? undefined);
     const failed = rowStatus === "failed" || rowStatus === "error";
+    // A parked agent is idle but alive; it reads as waiting instead of its finished time.
+    const parked = projectedAgent?.parked === true;
     const canStop =
       agent &&
       (agent.origin === "app_owned" ||
@@ -1086,7 +1089,10 @@ export function ThreadRelationshipsPanel(props: {
         {agent ? null : (
           <ArrowRightIcon className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
         )}
-        {agent && !failed && (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
+        {agent &&
+        !failed &&
+        !parked &&
+        (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
           <span
             className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
           >
@@ -1102,7 +1108,7 @@ export function ThreadRelationshipsPanel(props: {
             }
           >
             {agent?.usage ? `${formatSubagentTokenCount(agent.usage.totalTokens)} · ` : null}
-            {threadRelationshipStatusLabel(rowStatus, m)}
+            {threadRelationshipStatusLabel(parked ? "waiting" : rowStatus, m)}
           </span>
         ) : null}
       </>
@@ -1182,7 +1188,7 @@ export function ThreadRelationshipsPanel(props: {
                 size="sm"
                 variant="ghost"
                 part="primary"
-                aria-label={`${threadTitle} ${agent?.usage ? `${formatSubagentTokenCount(agent.usage.totalTokens)} · ` : ""}${threadRelationshipStatusLabel(rowStatus, m)}`}
+                aria-label={`${threadTitle} ${agent?.usage ? `${formatSubagentTokenCount(agent.usage.totalTokens)} · ` : ""}${threadRelationshipStatusLabel(parked ? "waiting" : rowStatus, m)}`}
                 onClick={() => openThread(threadId)}
               >
                 {relationshipContent}
@@ -1221,7 +1227,7 @@ export function ThreadRelationshipsPanel(props: {
             />
             <span className="shrink-0 border border-transparent ps-1 pe-2.5 text-2xs font-medium text-muted-foreground">
               {agent?.usage ? `${formatSubagentTokenCount(agent.usage.totalTokens)} · ` : null}
-              {threadRelationshipStatusLabel(rowStatus, m)}
+              {threadRelationshipStatusLabel(parked ? "waiting" : rowStatus, m)}
             </span>
           </div>
         ) : (

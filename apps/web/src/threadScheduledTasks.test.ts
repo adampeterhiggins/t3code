@@ -18,6 +18,7 @@ function task(
   overrides: Partial<Pick<ScheduledTask, "threadId" | "schedule">> = {},
 ): ScheduledTask {
   return {
+    sendMode: "queue",
     id: ScheduledTaskId.make(id),
     title: id,
     prompt: "Write the brief.",

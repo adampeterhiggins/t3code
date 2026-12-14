@@ -90,7 +90,7 @@ import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { AgentUsageFooter } from "./AgentActivityParts";
-import { AgentElapsed } from "./AgentElapsed";
+import { AgentElapsed, WorkflowMemberElapsed } from "./AgentElapsed";
 import { attachAgentToChat } from "./agentReferences";
 import { useAgentContextMenu, type AgentMenuTarget } from "./agentContextMenu";
 import { SubagentActivityLine } from "./SubagentActivityLine";
@@ -280,7 +280,8 @@ function SubagentRowTrailing(props: {
   const m = useMessages();
   const failed = props.status === "failed";
   const hasElapsed = deriveSubagentElapsedMs(props.timing, 0) !== null;
-  const showLabel = props.active || failed || Boolean(props.attention) || !hasElapsed;
+  const showLabel =
+    props.active || failed || props.status === "waiting" || Boolean(props.attention) || !hasElapsed;
   return (
     <span
       className={cn(
@@ -606,6 +607,8 @@ function SubagentRowItem(props: {
             : null),
       );
   const timing = toSubagentElapsedInput(row);
+  // A parked agent is idle but alive; only its label and hover read as waiting.
+  const shownStatus = status === "idle" && rawSubagent?.parked === true ? "waiting" : status;
   const stopTarget = resolvePanelSubagentStopTarget({
     subagent: rawSubagent ?? subagent,
     childThreadId,
@@ -678,8 +681,13 @@ function SubagentRowItem(props: {
                 titleBadge={openDot(memberThreadId)}
                 trailing={
                   <span className={memberFailed ? "text-destructive" : "text-muted-foreground"}>
-                    {member.startedAt ? (
-                      <AgentElapsed agent={member} compact />
+                    {member.cached ? (
+                      <span className="sr-only">
+                        {threadRelationshipStatusLabel(member.status, m)}
+                      </span>
+                    ) : null}
+                    {member.cached || member.startedAt ? (
+                      <WorkflowMemberElapsed member={member} compact />
                     ) : (
                       threadRelationshipStatusLabel(member.status, m)
                     )}
@@ -779,7 +787,7 @@ function SubagentRowItem(props: {
         }
         trailing={
           <SubagentRowTrailing
-            status={status}
+            status={shownStatus}
             active={active}
             attention={attention}
             timing={timing}
@@ -833,7 +841,7 @@ function SubagentRowItem(props: {
             <TooltipPopup side="left">
               <span className="block font-medium">{title}</span>
               <span className="block text-muted-foreground">
-                {attention ?? threadRelationshipStatusLabel(status, m)}
+                {attention ?? threadRelationshipStatusLabel(shownStatus, m)}
               </span>
             </TooltipPopup>
           )

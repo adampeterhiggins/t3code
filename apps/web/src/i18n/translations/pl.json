@@ -4134,6 +4134,7 @@
   "28084be4401eb99b": "Lokalne",
   "2808dc7e629ca6a2": "Nieprawidłowy wskaźnik metadanych TIFF.",
   "280df613ec397982": "Checking credentials.",
+  "280f5129804c69ed": [["label"], " (opcjonalnie)"],
   "2817cd8f9d90912d": "Generowanie tekstu",
   "281d3070965b1ad3": "Czytaj ukończone odpowiedzi przyciskiem odtwarzania obok Kopiuj. Dostawcy hostowani otrzymują tekst odpowiedzi przez wybrane środowisko; model lokalny działa w nim.",
   "281e7a169c6ed2e3": "Preset…",
@@ -4457,6 +4458,7 @@
   "2b3277dfb1df94a4": "Aplikacja lub backend przechwytywania nie udostępnił zweryfikowanych danych dostępności.",
   "2b332e4dfe7a1c02": "Nie udało się wczytać przeglądarki plików. Zamknij ją i spróbuj ponownie.",
   "2b33bc0dc42e40c0": "Drag to reorder",
+  "2b33fbdee40824e8": "Czeka na ciebie",
   "2b36dc7c5be8ad4e": "Następne multimedia",
   "2b382086196fdd96": "Domyślna dystrybucja",
   "2b3e2ac45686413a": "Composer: Przełącz hosta",
@@ -8371,6 +8373,7 @@
   "4b3d0128311d3d2f": ["Sortuj i filtruj modele: ", ["sort"]],
   "4b3db949f2222922": "Zresetuj instrukcje przewodnika przeglądu do domyślnych",
   "4b3dc7bfba1e244a": "Choose which events alert you. Mute a single project from its project settings.",
+  "4b4347a583a51a97": "Czeka na ciebie",
   "4b45e056cfaefaf6": "Odrzuć z wątku",
   "4b4e3f89847aaaef": [
     [
@@ -13104,6 +13107,7 @@
   "742e09370bcf1022": "Renderowanie matematyki",
   "742ebcf8df19d4d8": "Skomentuj",
   "7433f41a914b6582": "The local environment is unavailable. Turn it on in T3 Code, then try again.",
+  "7434809c62781474": "W kolejce",
   "7435b85fbb6eabfe": ["Pobieranie aktualizacji ", ["version"]],
   "7441e35397f92d39": "Block",
   "744327da29fbdb44": [
@@ -16052,6 +16056,7 @@
   "8f8ba5038bf094fa": [["count"], "s"],
   "8f8e68974908693e": "Aplikacja",
   "8f9283941fb0dbdb": "Wybrane środowisko nie jest połączone.",
+  "8f978068b714399f": "Steruje bieżącą turą, gdy może ona przyjąć nowe dane. W przeciwnym razie działa jak Kolejkuj, czyli rozpoczyna nową turę, gdy wątek jest bezczynny.",
   "8f9fffc1bb483d73": ["Urządzenia (", ["count"], ")"],
   "8fa199f02cb1cd36": "Wczytywanie niezcommitowanych zmian...",
   "8fa405d27bb3180a": "Oczekuje. Wysłane po przesłaniu przeglądu",
@@ -16541,6 +16546,7 @@
   "94bf1f38fc8b649e": [["host"], " nie potwierdził wiadomości w ciągu 60 sekund."],
   "94c6908fba9b107a": "Zapisano. Uruchom serwer ponownie, aby zastosować.",
   "94c7c92800f2c6d0": "Status: Any",
+  "94d9357656f20c22": ["Czeka na ciebie · ", ["tasks"]],
   "94e485621988ab44": ["Ścieżka: ", ["path"]],
   "94e68b57b9d38925": "Połączenie tylko do odczytu. Niezapisane edycje są przechowywane do czasu powrotu dostępu do zapisu.",
   "94e8ebe792f1028b": "Wyrenderowany dokument jest zbyt duży do podglądu.",
@@ -18364,6 +18370,7 @@
   "a47b852425d1385a": "Scalone",
   "a480b18658a30b68": "Otwórz link",
   "a48b34d1adb829b6": "Dodawanie...",
+  "a49146194dd37d55": "Czeka na zakończenie bieżącej tury, a potem rozpoczyna nową turę.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -19966,6 +19973,7 @@
   ],
   "b1c1e5a7e24221a9": ["Poprzedni worktree (", ["branch"], ")"],
   "b1c80ec795409e4f": "Attach pull request",
+  "b1ce6149856a7fd3": "Czeka na ciebie",
   "b1d47cb8da547ee1": "Wątki pozostaną na obecnych listach.",
   "b1d7c1ea891b7db5": "Rozwinięte",
   "b1e11250dc044737": "Obróć do orientacji poziomej",
@@ -21098,6 +21106,7 @@
   "bbdf85f06b8cc315": "Właściciel widzi Twoje imię i zatwierdza każdą wiadomość, zanim dotrze ona do agenta.",
   "bbe34284050132a0": "Otwórz utworzony wątek",
   "bbe74fb72b580e54": "Nie udało się dodać folderu",
+  "bbf04c5214fca9bb": "Dostarczanie",
   "bbf692be592c65d3": [
     "Akcja kontroli wersji '",
     ["action"],
@@ -22886,6 +22895,7 @@
     ["pid"],
     "? Proces nie będzie mógł tego obsłużyć."
   ],
+  "cb0cedce492117a7": "Z pamięci podręcznej",
   "cb0e108b39b89905": [["provider"], " ", ["version"], " ma znane problemy"],
   "cb0f6b15004a8e41": "Nie udało się włączyć backendu",
   "cb116c139cdace98": "Brak zgłoszonych sprawdzeń",
@@ -22918,6 +22928,7 @@
   "cb6401c0e520f909": "Commity",
   "cb675b95853cbb90": [["label"], ": Niedostępne."],
   "cb68cc443bde7c35": "Użyj osobnego modelu czyszczenia",
+  "cb6e80b32c4159b4": "Kolejkuj",
   "cb7082b43eca91e3": "Ładowanie zaplanowanych zadań…",
   "cb72e63751de1bb6": "Devin refused the request. Your Devin account or key needs Devin Review permissions in this organization.",
   "cb786d50180baabf": "Otwórz użycie",
@@ -24854,6 +24865,7 @@
   "daf8daec701f0863": "Konto",
   "dafdcff7a36c60ef": "Konto Grok Build",
   "dafe71617c4db2a2": "Na pierwszym planie",
+  "db00c929f2ff47c0": "Steruj lub rozpocznij",
   "db046871e24073f1": "Today",
   "db135655b9ec1f23": ["Zajęto ", ["percent"], "% · 1 dysk · ", ["name"]],
   "db156f54150910d9": [

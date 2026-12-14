@@ -3969,6 +3969,7 @@
   "28084be4401eb99b": "Local",
   "2808dc7e629ca6a2": "Ponteiro de metadados TIFF inválido.",
   "280df613ec397982": "Verificando credenciais.",
+  "280f5129804c69ed": [["label"], " (opcional)"],
   "2817cd8f9d90912d": "Geração de texto",
   "281d3070965b1ad3": "Leia respostas concluídas com o botão de reproduzir ao lado de Copiar. Provedores hospedados recebem o texto pelo ambiente selecionado; um modelo local é executado nele.",
   "281e7a169c6ed2e3": "Predefinição…",
@@ -4286,6 +4287,7 @@
   "2b3277dfb1df94a4": "O app ou o backend de captura não forneceu dados de acessibilidade verificados.",
   "2b332e4dfe7a1c02": "Não foi possível carregar o visualizador de arquivos. Feche-o e tente novamente.",
   "2b33bc0dc42e40c0": "Arraste para reordenar",
+  "2b33fbdee40824e8": "Precisa de você",
   "2b36dc7c5be8ad4e": "Próxima mídia",
   "2b382086196fdd96": "Distro padrão",
   "2b3e2ac45686413a": "Editor: alternar host",
@@ -7976,6 +7978,7 @@
   "4b3d0128311d3d2f": ["Ordenar e filtrar modelos: ", ["sort"]],
   "4b3db949f2222922": "Redefinir as instruções dos guias de revisão para o padrão",
   "4b3dc7bfba1e244a": "Escolha quais eventos geram alertas. Silencie um único projeto nas configurações dele.",
+  "4b4347a583a51a97": "Precisa de você",
   "4b45e056cfaefaf6": "Dispensar da thread",
   "4b4e3f89847aaaef": [
     [
@@ -12428,6 +12431,7 @@
   "742e09370bcf1022": "Renderizar matemática",
   "742ebcf8df19d4d8": "Comentar",
   "7433f41a914b6582": "O ambiente local não está disponível. Ative-o no T3 Code e tente novamente.",
+  "7434809c62781474": "Na fila",
   "7435b85fbb6eabfe": ["Baixando a atualização ", ["version"]],
   "7441e35397f92d39": "Bloco",
   "744327da29fbdb44": [
@@ -15251,6 +15255,7 @@
   "8f8ba5038bf094fa": [["count"], "s"],
   "8f8e68974908693e": "App",
   "8f9283941fb0dbdb": "O ambiente selecionado não está conectado.",
+  "8f978068b714399f": "Direciona o turno atual quando ele pode receber novas instruções. Caso contrário, funciona como “Enfileirar”, que inicia um novo turno quando a thread está ociosa.",
   "8f9fffc1bb483d73": [["count"], " máquinas"],
   "8fa199f02cb1cd36": "Carregando alterações sem commit...",
   "8fa405d27bb3180a": "Pendente. Enviado quando você enviar a revisão",
@@ -15733,6 +15738,7 @@
   "94bf1f38fc8b649e": [["host"], " não confirmou a mensagem em 60 segundos."],
   "94c6908fba9b107a": "Salvo. Reinicie o servidor para aplicar.",
   "94c7c92800f2c6d0": "Status: qualquer",
+  "94d9357656f20c22": ["Aguardando você · ", ["tasks"]],
   "94e485621988ab44": ["Caminho: ", ["path"]],
   "94e68b57b9d38925": "Conexão somente leitura. As edições não salvas são mantidas até o acesso de gravação voltar.",
   "94e8ebe792f1028b": "O documento renderizado é grande demais para pré-visualizar.",
@@ -17447,6 +17453,7 @@
   "a47b852425d1385a": "Mesclado",
   "a480b18658a30b68": "Abrir link",
   "a48b34d1adb829b6": "Adicionando...",
+  "a49146194dd37d55": "Espera o turno atual terminar e então inicia um novo turno.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -18934,6 +18941,7 @@
   ],
   "b1c1e5a7e24221a9": ["Worktree anterior (", ["branch"], ")"],
   "b1c80ec795409e4f": "Attach pull request",
+  "b1ce6149856a7fd3": "Aguardando você",
   "b1d47cb8da547ee1": "As threads permanecem nas listas atuais.",
   "b1d7c1ea891b7db5": "Expandido",
   "b1e11250dc044737": "Girar para paisagem",
@@ -19989,6 +19997,7 @@
   "bbdf85f06b8cc315": "O proprietário vê seu nome e aprova cada mensagem antes que o agente a receba.",
   "bbe34284050132a0": "Abrir a thread criada",
   "bbe74fb72b580e54": "Não foi possível adicionar a pasta",
+  "bbf04c5214fca9bb": "Entrega",
   "bbf692be592c65d3": [
     "A ação de controle de versão '",
     ["action"],
@@ -21616,6 +21625,7 @@
     ["pid"],
     "? O processo não pode tratar este sinal."
   ],
+  "cb0cedce492117a7": "Em cache",
   "cb0e108b39b89905": [["provider"], " ", ["version"], " tem problemas conhecidos"],
   "cb0f6b15004a8e41": "Não foi possível ativar o backend",
   "cb116c139cdace98": "Nenhuma verificação informada",
@@ -21646,6 +21656,7 @@
   "cb6401c0e520f909": "Commits",
   "cb675b95853cbb90": [["label"], ": indisponível."],
   "cb68cc443bde7c35": "Usar um modelo de limpeza separado",
+  "cb6e80b32c4159b4": "Enfileirar",
   "cb7082b43eca91e3": "Carregando tarefas agendadas…",
   "cb72e63751de1bb6": "O Devin recusou a solicitação. Sua conta ou chave do Devin precisa de permissões do Devin Review nesta organização.",
   "cb786d50180baabf": "Abrir uso",
@@ -23474,6 +23485,7 @@
   "daf8daec701f0863": "Conta",
   "dafdcff7a36c60ef": "Conta do Grok Build",
   "dafe71617c4db2a2": "Em primeiro plano",
+  "db00c929f2ff47c0": "Direcionar ou iniciar",
   "db046871e24073f1": "Hoje",
   "db135655b9ec1f23": [["percent"], "% usado · 1 disco · ", ["name"]],
   "db156f54150910d9": [
