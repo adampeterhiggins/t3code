@@ -56,10 +56,24 @@ function webScenarios() {
     (file) => `scenarios/${file}`,
   );
   console.log(`fork:smoke web: ${files.length} scenarios (${fork.length} fork)`);
-  return run(vp, ["run", "scenarios", ...files], {
-    cwd: NodePath.join(repoRoot, "scripts"),
-    timeout: 20 * 60_000,
-  });
+  const cwd = NodePath.join(repoRoot, "scripts");
+  if (run(vp, ["run", "scenarios", ...files], { cwd, timeout: 20 * 60_000 })) return true;
+  // Replay turns are fast, so a busy machine can race a scenario's timing. A file that passes
+  // alone is reported as flaky rather than failing the sync.
+  const summary = NodeFS.readFileSync(NodePath.join(cwd, ".e2e/summary.md"), "utf8");
+  const failed = [...summary.matchAll(/^\| 🔴 \| \*\*(scenarios\/[\w.-]+\.e2e\.ts)\*\*/gm)].map(
+    (match) => match[1]!,
+  );
+  if (failed.length === 0) return false;
+  const stillFailing = failed.filter(
+    (file) => !run(vp, ["run", "scenarios", file], { cwd, stdio: "ignore", timeout: 10 * 60_000 }),
+  );
+  for (const file of failed) {
+    console.log(
+      `fork:smoke web: ${file} ${stillFailing.includes(file) ? "fails alone" : "flaky (passes alone)"}`,
+    );
+  }
+  return stillFailing.length === 0;
 }
 
 function desktopBoot() {

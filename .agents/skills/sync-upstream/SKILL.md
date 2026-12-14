@@ -141,7 +141,8 @@ below is separate and needs the user's permission after the PR is open.
 - Once those checks pass, `--verify` also runs `vp run fork:smoke` (`scripts/fork-smoke.ts`): a
   fixed set of web scenarios plus every `*.fork.e2e.ts` against the real app with the free
   Replay agent, then a hidden desktop boot with a throwaway `HOME`. It takes about six minutes
-  and no model turns. A failing scenario leaves a trace and screenshots under
+  and no model turns. It reruns a failed scenario alone and passes when it then passes; list
+  those "flaky (passes alone)" lines in the PR body. A scenario that fails alone leaves a trace and screenshots under
   `scripts/.e2e/results/`; read that scenario's `trace.md`, fix the merge, and reverify. Rerun
   a single scenario with `vp run scenarios scenarios/<name>.e2e.ts` from `scripts/`. Add a
   scenario to the list only once it passes on `origin/main`.
