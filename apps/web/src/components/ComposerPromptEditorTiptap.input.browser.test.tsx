@@ -263,6 +263,28 @@ it.each([
   expect(seen.at(-1)).toBe(code);
 });
 
+it("leaves Escape in an empty rich-text composer to chat unless dismissing a suggestion", async () => {
+  const dismiss = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+  await using screen = await mountEditor("", true, [], undefined, dismiss);
+  const editor = screen.editor.view.dom;
+  editor.focus();
+  const escape = () =>
+    new KeyboardEvent("keydown", {
+      key: "Escape",
+      code: "Escape",
+      keyCode: 27,
+      bubbles: true,
+      cancelable: true,
+    });
+  const first = escape();
+  editor.dispatchEvent(first);
+  expect(first.defaultPrevented).toBe(true);
+  const second = escape();
+  editor.dispatchEvent(second);
+  expect(second.defaultPrevented).toBe(false);
+  expect(dismiss).toHaveBeenCalledTimes(2);
+});
+
 it.each([["e", false, false]])(
   "leaves Mod+%s to an app command bound to it instead of formatting (composer command: %s, declined capture command: %s)",
   async (key, composerClaimsKey, declinedCapture) => {
