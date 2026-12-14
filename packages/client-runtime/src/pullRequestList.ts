@@ -108,7 +108,6 @@ export function pullRequestFilterChoices(input: {
 }): readonly string[] {
   const plain = input.query.trim().toLowerCase();
   const folded = foldPullRequestCompletionSearch(input.query.trim());
-  // Folding alone composes a stored "cafe\u0301" into "café", which "cafe" no longer reaches.
   const loaded = input.suggestions.filter(
     (value) =>
       value.toLowerCase().includes(plain) ||
@@ -281,7 +280,7 @@ function pullRequestListPredicate(
 ) {
   const normalize = (value: string) => value.toLowerCase();
   const parsed = parsePullRequestQuery(query);
-  const words = parsed.text.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean);
+  const words = foldPullRequestCompletionSearch(parsed.text).split(/\s+/).filter(Boolean);
   const filters = combinePullRequestFilters(controls.filters, parsed.filters);
   return (entry: ScopedPullRequestListEntry) => {
     if (controls.state !== "all" && entry.state !== controls.state) return false;
@@ -311,10 +310,9 @@ function pullRequestListPredicate(
       return false;
     if (filters.excludedLabels?.some((label) => labels.has(normalize(label)))) return false;
     if (words.length && localSearchHosts.has(viewerKey)) {
-      const text =
-        `${entry.repository} #${entry.number} ${entry.title} ${entry.author?.login ?? ""} ${entry.headBranch} ${entry.baseBranch} ${entry.labels.map((label) => label.name).join(" ")}`
-          .normalize("NFC")
-          .toLowerCase();
+      const text = foldPullRequestCompletionSearch(
+        `${entry.repository} #${entry.number} ${entry.title} ${entry.author?.login ?? ""} ${entry.headBranch} ${entry.baseBranch} ${entry.labels.map((label) => label.name).join(" ")}`,
+      );
       if (!words.every((word) => text.includes(word))) return false;
     }
     return true;

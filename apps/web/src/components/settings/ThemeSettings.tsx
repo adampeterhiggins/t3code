@@ -24,6 +24,7 @@ import { cn } from "../../lib/utils";
 import { primaryEnvironmentIdAtom } from "../../state/primaryEnvironment";
 import { themeServerEnvironmentThemesAtom, serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { textDirection } from "../../textDirection";
 import {
   environmentThemeFileFromDefinition,
   environmentThemeShareState,
@@ -393,6 +394,7 @@ function ThemeLibraryCard({
                   }
                   aria-pressed={isActive}
                   className="min-w-0 cursor-pointer truncate rounded-sm text-left text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                  dir={textDirection(variantNavigation?.collectionLabel ?? theme.label)}
                   type="button"
                   onClick={(event) => {
                     event.stopPropagation();

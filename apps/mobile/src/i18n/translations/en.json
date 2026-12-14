@@ -1005,7 +1005,6 @@
       }
     ]
   ],
-  "13ab80ef96f9c2ad": [["statusLabel"], " · Runs on its own"],
   "13ae98076a9970ef": ["Remove ", ["route"], "?"],
   "13bd2f6aaa42b18b": "Studio Mac",
   "13cfc0f405e9b0cf": ["The file was not found at ", ["path"], "."],
@@ -4268,7 +4267,6 @@
   "4a026afae5f2ff86": "Nothing to reset right now.",
   "4a0fe16bbac8d9cf": "Add a reaction",
   "4a2528bddfc4b083": "The request failed.",
-  "4a498d0b15b91d52": "User input needed",
   "4a5012f148aa9326": [
     [
       "status",
@@ -11494,33 +11492,6 @@
     ]
   ],
   "c13537d20c3ff6a9": ["Show connection details for ", ["title"]],
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " question"
-          ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " questions"
-        ]
-      },
-      "t": "p"
-    }
-  },
   "c147bd28217fd690": "Server",
   "c14ef1651db95d7f": "Open thread",
   "c153f5c952ec25fd": [["count"], " machines need attention"],
@@ -11875,7 +11846,6 @@
   "c7d81854deaeea8d": "No selection",
   "c7e754bdace59255": ["It may be deleted or not on ", ["environment"], "."],
   "c7f781342da64658": ["Even pace: ", ["elapsed"], "% used by now"],
-  "c7fbdfe4a3bb4ac9": "User input needed",
   "c800cb87b7a3067d": "Android Emulator screen",
   "c8167d85aa7c6334": "Could not change project",
   "c81b5fc1ee2bc0e6": ["Create ", ["shortLabel"], " is currently unavailable."],
@@ -13786,7 +13756,6 @@
   "e414418592c89ec9": "Leave submodules empty for a setup script.",
   "e415d3fa370ee1ca": "Open in Browser",
   "e41992e7a0c790d7": ["Couldn't load the ", ["document"]],
-  "e42976095384db57": [["label"], ", ", ["summary"]],
   "e43699e47fa07e86": [
     [
       "merged",
@@ -15407,5 +15376,68 @@
   "fff1c3d17603f394": "This provider accepts a reviewer ID but cannot list candidates.",
   "fff4b6509b14cce7": "Repository",
   "fffee9da1a1944db": "The device preference was saved. Update older environment servers to apply the setting there.",
-  "ffff5b6ffe33660d": "Show settled threads in groups"
+  "ffff5b6ffe33660d": "Show settled threads in groups",
+  "3d73d849ff490318": "Enable dictation",
+  "80495e728ff94d05": [["statusLabel"], ". It runs on its own and cannot take messages."],
+  "e383e5fef833243b": "Rename group",
+  "016a8894ec3445da": "Ungroup threads",
+  "0d3c18666db35887": ["Group actions for ", ["name"]],
+  "f5deed8066f7edd5": "Move to group",
+  "56b266bf0bdd0a1c": "Add to group",
+  "e94e473de6830d10": "Group",
+  "fd27cb192580730f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread could not be updated"],
+        "other": [["count"], " threads could not be updated"]
+      }
+    ]
+  ],
+  "2cec26b48868bb17": "Create",
+  "24f4b84c739c460f": ["Ungroup ", ["name"], "?"],
+  "3399ff8d8652ca56": "Threads stay in their current lists.",
+  "4ae50f4e814f3569": "Keep a machine's related threads together in the thread list, with threads from other projects and machines. Its agents can read and change groups. Turn it on for each machine. Long press a thread to add it to a group, or a group's heading to rename or ungroup it.",
+  "47cd1f3aafc890ef": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " thread"],
+        "other": [["shown"], " threads"]
+      }
+    ]
+  ],
+  "079c938b15263152": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " thread with a pull request"],
+        "other": [["shown"], " threads with a pull request"]
+      }
+    ]
+  ],
+  "3e9a8eef15d24479": "Shows the group's threads.",
+  "5de57696f3ecc2e5": "Hides the group's threads.",
+  "1055bdbfa8f7525f": "Threads in a group list together, also across projects and machines.",
+  "291741e84bb0c0fd": "Resize image attachments",
+  "602d54948e55dfc7": "Scale attached images to at most 2000px on the longest edge. Turn off to keep original dimensions up to 10 MB; some providers reject oversized images in long threads.",
+  "4daec1de835dc173": "attachments",
+  "5af6e43fb2e80520": "resize image attachments",
+  "5875fe560386f2e8": "image resizing",
+  "dc0b6c3b3e9d9c2c": "downscale",
+  "b871ee0fa3883270": "2000px",
+  "ff76abc4460e9be7": "full resolution",
+  "d54b1c23533a3a4c": "original size",
+  "652e3e4292197762": "Only when a thread needs you",
+  "c484a6192b725afd": "Approvals, questions and failures. Finished turns stay quiet.",
+  "733b1f24386eec96": "Couldn't update notifications",
+  "4c4d9a8e710982ea": [
+    "Your choice is saved, but this device could not reach ",
+    ["product"],
+    ". It will apply the next time you open the app."
+  ],
+  "eaf3beb8101eccd9": "None selected"
 }

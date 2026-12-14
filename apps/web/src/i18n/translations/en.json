@@ -4852,18 +4852,6 @@
   "30e0e6c6c14637ab": "Sign-in stopped.",
   "30eb15110eddb5cc": ["Open on ", ["provider"]],
   "30f0893e7ddf0666": "Reading device settings…",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Change request",
-        "mr": "Merge request",
-        "other": "Pull request"
-      }
-    ],
-    " approved"
-  ],
   "31024bdb03ce8c2e": "Add project base directory",
   "31088a333abb0a1b": [
     [
@@ -8344,7 +8332,6 @@
   ],
   "4f7ce0311aa2eebb": "Expected",
   "4f8c1ef245d85427": "Preview: Zoom In",
-  "4f9386d0bebc066a": ["More for ", ["server"]],
   "4f96b56e5ee2e4dc": "This environment was removed from T3 Connect. Turn it on to link it again.",
   "4f9941ad8ed5c541": "Try again when it connects.",
   "4f999b756625e3c9": ["This device's access to ", ["host"], " was revoked"],
@@ -19343,7 +19330,6 @@
   ],
   "b86ef3ff81126e2d": "Turn this on to set up snapshots.",
   "b873028b281c2720": "Copied!",
-  "b8754f7527d78d38": "Agents stop getting it from T3 Code, and T3 Code signs out of it.",
   "b8769de4131b9f99": "Allow agents to use the shared browser. Projects can override it.",
   "b876ee71d05a685c": "Too many redirects",
   "b87a3af9ef659e2f": [
@@ -26806,5 +26792,38 @@
   "3704e770a7910e5b": ["Thread group: ", ["group"]],
   "9630a589b2c20087": "Sidebar group for the new thread",
   "a6f6a778521f2637": "Start this thread in",
-  "ae4ea6adee0a9045": "Project default"
+  "ae4ea6adee0a9045": "Project default",
+  "49bebc42afdc9546": "This folder's name ends in whitespace, which project paths cannot keep. Rename the folder, then choose it again.",
+  "63765670d612e2c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " active agent"],
+        "other": [["count"], " active agents"]
+      }
+    ]
+  ],
+  "f398801cdffd7c63": "You approved",
+  "7a05b13179a956f4": "Without write access, your approval is visible but doesn't count toward required reviews.",
+  "88159ef0732ea254": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " MCP server needs attention"],
+        "other": [["count"], " MCP servers need attention"]
+      }
+    ]
+  ],
+  "7acaee18e3a7470e": [["provider"], " needs a sign-in"],
+  "30a9a76e5bc07697": ["Failed to start in ", ["provider"]],
+  "961326a902d7b9df": ["Remove ", ["server"], " from T3 Code"],
+  "84f36e855a325b37": "Agents in T3 Code will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
+  "1982fcdabf3508e7": "T3 Code signs out unless another configuration uses this sign-in.",
+  "291741e84bb0c0fd": "Resize image attachments",
+  "0385e3e3daecde0e": "Scale attached images to at most 2000px on the longest edge. Turn off to keep original dimensions up to 10 MB; some providers reject oversized images in long threads. Saved on this device.",
+  "1665f300c7036112": "Reset image attachment resizing to default",
+  "299583213d216715": "downscale scale 2000px original full resolution photo screenshot upload composer",
+  "eaf3beb8101eccd9": "None selected"
 }

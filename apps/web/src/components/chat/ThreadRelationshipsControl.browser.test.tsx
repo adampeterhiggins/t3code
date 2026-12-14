@@ -20,10 +20,25 @@ import { AsyncResult } from "effect/reactivity";
 import { expect, it, vi } from "vite-plus/test";
 import { page, commands } from "vite-plus/test/browser";
 
-vi.mock(import("../ThreadHoverCard"), async (original) => ({
-  ...(await original()),
-  ThreadPreview: ({ record }) => <span>{record.title}</span>,
-}));
+vi.mock(import("../ThreadHoverCard"), async (original) => {
+  const actual = await original();
+  return {
+    ...actual,
+    ThreadPreview: ({ record }) => (
+      <actual.ThreadPreview
+        record={record}
+        read={{
+          title: record.title,
+          status: null,
+          model: null,
+          branch: null,
+          items: [],
+          moreItems: 0,
+        }}
+      />
+    ),
+  };
+});
 
 vi.mock(import("./agentReferences"), async (original) => ({
   ...(await original()),
@@ -525,4 +540,43 @@ it("updates the lineage row icon, badge, and hover card when a delegated child s
     const popup = document.querySelector('[data-slot="preview-card-popup"]');
     expect(popup?.textContent).toContain("Gemini 2 · 4 Neon");
   });
+});
+
+it("lays a right-to-left parent thread title out right to left", async () => {
+  setup();
+  const parentTitle = "مراجعة صفحة الإعدادات قبل إطلاق النسخة الجديدة";
+  state.threadTitles = { source: parentTitle };
+  await using screen = await render(
+    <ThreadRelationshipsPanel
+      environmentId={environmentId}
+      threadId={threadId}
+      showLineage
+      showSideChats
+    />,
+  );
+  const title = screen.getByText(parentTitle, { exact: true });
+  await expect.element(title).toBeVisible();
+  expect(title.element().getAttribute("dir")).toBe("rtl");
+});
+
+it("lays a right-to-left title out right to left in the Lineage row tooltip", async () => {
+  setup();
+  const parentTitle = "مراجعة صفحة الإعدادات قبل إطلاق النسخة الجديدة (v2)";
+  state.threadTitles = { source: parentTitle };
+  await using screen = await render(
+    <ThreadRelationshipsPanel
+      environmentId={environmentId}
+      threadId={threadId}
+      showLineage
+      showSideChats
+    />,
+  );
+  await screen.getByText(parentTitle, { exact: true }).hover();
+  const tooltipTitle = page.getByText(parentTitle, { exact: true }).last();
+  await vi.waitFor(() => {
+    expect(page.getByText(parentTitle, { exact: true }).all()).toHaveLength(2);
+  });
+  await expect.element(tooltipTitle).toBeVisible();
+  expect(tooltipTitle.element().closest("button")).toBeNull();
+  expect(tooltipTitle.element().getAttribute("dir")).toBe("rtl");
 });

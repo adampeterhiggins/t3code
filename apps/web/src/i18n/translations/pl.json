@@ -5099,18 +5099,6 @@
   "30e0e6c6c14637ab": "Logowanie zatrzymane.",
   "30eb15110eddb5cc": ["Otwórz w ", ["provider"]],
   "30f0893e7ddf0666": "Odczytywanie ustawień urządzenia…",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Change request",
-        "mr": "Merge request",
-        "other": "Pull request"
-      }
-    ],
-    " zatwierdzony"
-  ],
   "31024bdb03ce8c2e": "Dodaj katalog bazowy projektu",
   "31088a333abb0a1b": [
     [
@@ -8866,7 +8854,6 @@
   ],
   "4f7ce0311aa2eebb": "Oczekiwane",
   "4f8c1ef245d85427": "Podgląd: Przybliż",
-  "4f9386d0bebc066a": ["Więcej dla ", ["server"]],
   "4f96b56e5ee2e4dc": "To środowisko zostało usunięte z T3 Connect. Włącz je, aby powiązać ponownie.",
   "4f9941ad8ed5c541": "Spróbuj ponownie, kiedy się połączy.",
   "4f999b756625e3c9": ["Dostęp tego urządzenia do ", ["host"], " został odwołany"],
@@ -20691,7 +20678,6 @@
   ],
   "b86ef3ff81126e2d": "Włącz to, aby skonfigurować snapshoty.",
   "b873028b281c2720": "Skopiowano!",
-  "b8754f7527d78d38": "Agenci przestają go dostawać od T3 Code, a T3 Code się z niego wylogowuje.",
   "b8769de4131b9f99": "Pozwól agentom korzystać z udostępnionej przeglądarki. Projekty mogą to nadpisać.",
   "b876ee71d05a685c": "Zbyt dużo przekierowań",
   "b87a3af9ef659e2f": [
@@ -28737,5 +28723,42 @@
   "3704e770a7910e5b": ["Grupa wątków: ", ["group"]],
   "9630a589b2c20087": "Grupa na pasku bocznym dla nowego wątku",
   "a6f6a778521f2637": "Rozpocznij ten wątek w",
-  "ae4ea6adee0a9045": "Domyślna projektu"
+  "ae4ea6adee0a9045": "Domyślna projektu",
+  "49bebc42afdc9546": "Nazwa tego folderu kończy się białym znakiem, którego nie można zachować w ścieżce projektu. Zmień nazwę folderu i wybierz go ponownie.",
+  "63765670d612e2c0": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " aktywne agenty"],
+        "many": [["count"], " aktywnych agentów"],
+        "one": [["count"], " aktywny agent"],
+        "other": [["count"], " aktywnych agentów"]
+      }
+    ]
+  ],
+  "f398801cdffd7c63": "Zatwierdzono przez Ciebie",
+  "7a05b13179a956f4": "Bez uprawnień do zapisu Twoje zatwierdzenie jest widoczne, ale nie liczy się do wymaganych przeglądów.",
+  "88159ef0732ea254": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " serwer MCP wymaga uwagi"],
+        "other": ["Serwery MCP wymagające uwagi (", ["count"], ")"],
+        "few": [["count"], " serwery MCP wymagają uwagi"],
+        "many": [["count"], " serwerów MCP wymaga uwagi"]
+      }
+    ]
+  ],
+  "7acaee18e3a7470e": ["Wymagane logowanie w ", ["provider"]],
+  "30a9a76e5bc07697": ["Nie udało się uruchomić w ", ["provider"]],
+  "961326a902d7b9df": ["Usuń ", ["server"], " z T3 Code"],
+  "84f36e855a325b37": "Agenci w T3 Code przestaną wczytywać ten serwer. Oryginalna konfiguracja pozostanie bez zmian. Możesz go ponownie włączyć w sekcji „Znalezione u Twoich agentów”.",
+  "1982fcdabf3508e7": "T3 Code wyloguje Cię, chyba że inna konfiguracja korzysta z tego logowania.",
+  "291741e84bb0c0fd": "Zmieniaj rozmiar załączonych obrazów",
+  "0385e3e3daecde0e": "Skaluj załączone obrazy do maksymalnie 2000px na dłuższym boku. Wyłącz, aby zachować oryginalne wymiary do 10 MB; niektórzy dostawcy odrzucają zbyt duże obrazy w długich wątkach. Zapisane na tym urządzeniu.",
+  "1665f300c7036112": "Przywróć domyślne skalowanie załączonych obrazów",
+  "299583213d216715": "skalowanie zmniejszanie 2000px oryginał pełna rozdzielczość zdjęcie zrzut ekranu przesyłanie edytor",
+  "eaf3beb8101eccd9": "Nic nie wybrano"
 }

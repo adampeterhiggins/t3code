@@ -23,9 +23,20 @@ const TARGET: DesktopSshEnvironmentTarget = {
 
 describe("floating chat connections", () => {
   it("registers only the primary local environment", () => {
-    const read = () => ({ _tag: "Failure" as const, cause: new Error("main window reads") });
-    expect(secondaryBootstrapsForWindow(true, read)).toEqual({ _tag: "Success", bootstraps: [] });
-    expect(secondaryBootstrapsForWindow(false, read)._tag).toBe("Failure");
+    const primary = {
+      id: "local",
+      label: "Local",
+      httpBaseUrl: "http://127.0.0.1:4000",
+      wsBaseUrl: "ws://127.0.0.1:4000",
+      bootstrapToken: "bootstrap-1",
+    };
+    const read = {
+      _tag: "Success" as const,
+      primary,
+      secondaries: [{ ...primary, id: "wsl:default" }],
+    };
+    expect(secondaryBootstrapsForWindow(true, read)).toEqual({ ...read, secondaries: [] });
+    expect(secondaryBootstrapsForWindow(false, read)).toBe(read);
   });
 
   it.effect("does not open an SSH tunnel", () =>
