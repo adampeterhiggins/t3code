@@ -3957,6 +3957,7 @@
   "28084be4401eb99b": "Local",
   "2808dc7e629ca6a2": "Puntero de metadatos TIFF no válido.",
   "280df613ec397982": "Comprobando credenciales.",
+  "280f5129804c69ed": [["label"], " (opcional)"],
   "2817cd8f9d90912d": "Generación de texto",
   "281d3070965b1ad3": "Lee las respuestas completadas con el botón de reproducir junto a Copiar. Los proveedores alojados reciben el texto a través del entorno seleccionado; un modelo local se ejecuta en él.",
   "281e7a169c6ed2e3": "Predefinida…",
@@ -4275,6 +4276,7 @@
   "2b3277dfb1df94a4": "La app o el backend de captura no proporcionó datos de accesibilidad verificados.",
   "2b332e4dfe7a1c02": "No se pudo cargar el visor de archivos. Ciérralo y vuelve a intentarlo.",
   "2b33bc0dc42e40c0": "Arrastra para reordenar",
+  "2b33fbdee40824e8": "Te necesita",
   "2b36dc7c5be8ad4e": "Elemento siguiente",
   "2b382086196fdd96": "Distro predeterminada",
   "2b3e2ac45686413a": "Cuadro de mensaje: cambiar de host",
@@ -7987,6 +7989,7 @@
   "4b3d0128311d3d2f": ["Ordenar y filtrar modelos: ", ["sort"]],
   "4b3db949f2222922": "Restablecer las instrucciones de guías de revisión al valor predeterminado",
   "4b3dc7bfba1e244a": "Elige qué eventos te avisan. Silencia un proyecto concreto desde sus ajustes.",
+  "4b4347a583a51a97": "Te necesita",
   "4b45e056cfaefaf6": "Descartar del hilo",
   "4b4e3f89847aaaef": [
     [
@@ -12432,6 +12435,7 @@
   "742e09370bcf1022": "Renderizar matemáticas",
   "742ebcf8df19d4d8": "Comentar",
   "7433f41a914b6582": "El entorno local no está disponible. Actívalo en T3 Code y vuelve a intentarlo.",
+  "7434809c62781474": "En cola",
   "7435b85fbb6eabfe": ["Descargando la actualización ", ["version"]],
   "7441e35397f92d39": "Bloque",
   "744327da29fbdb44": [
@@ -15243,6 +15247,7 @@
   "8f8ba5038bf094fa": [["count"], " s"],
   "8f8e68974908693e": "App",
   "8f9283941fb0dbdb": "El entorno seleccionado no está conectado.",
+  "8f978068b714399f": "Redirige el turno actual cuando puede recibir nuevas instrucciones. Si no, funciona como «En cola», que inicia un turno nuevo cuando el hilo está inactivo.",
   "8f9fffc1bb483d73": [["count"], " equipos"],
   "8fa199f02cb1cd36": "Cargando cambios sin commit...",
   "8fa405d27bb3180a": "Pendiente. Se envía cuando envíes la revisión",
@@ -15723,6 +15728,7 @@
   "94bf1f38fc8b649e": [["host"], " no confirmó el mensaje en 60 segundos."],
   "94c6908fba9b107a": "Guardado. Reinicia el servidor para aplicarlo.",
   "94c7c92800f2c6d0": "Estado: cualquiera",
+  "94d9357656f20c22": ["Esperándote · ", ["tasks"]],
   "94e485621988ab44": ["Ruta: ", ["path"]],
   "94e68b57b9d38925": "Conexión de solo lectura. Las ediciones sin guardar se conservan hasta que vuelva el acceso de escritura.",
   "94e8ebe792f1028b": "El documento renderizado es demasiado grande para previsualizarlo.",
@@ -17435,6 +17441,7 @@
   "a47b852425d1385a": "Fusionada",
   "a480b18658a30b68": "Abrir enlace",
   "a48b34d1adb829b6": "Añadiendo...",
+  "a49146194dd37d55": "Espera a que termine el turno actual y luego inicia un turno nuevo.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -18931,6 +18938,7 @@
   ],
   "b1c1e5a7e24221a9": ["Worktree anterior (", ["branch"], ")"],
   "b1c80ec795409e4f": "Attach pull request",
+  "b1ce6149856a7fd3": "Esperándote",
   "b1d47cb8da547ee1": "Los hilos se quedan en sus listas actuales.",
   "b1d7c1ea891b7db5": "Expandidos",
   "b1e11250dc044737": "Girar a horizontal",
@@ -19990,6 +19998,7 @@
   "bbdf85f06b8cc315": "El propietario ve tu nombre y aprueba cada mensaje antes de que le llegue al agente.",
   "bbe34284050132a0": "Abrir el hilo creado",
   "bbe74fb72b580e54": "No se puede añadir la carpeta",
+  "bbf04c5214fca9bb": "Entrega",
   "bbf692be592c65d3": [
     "La acción de control de versiones '",
     ["action"],
@@ -21613,6 +21622,7 @@
     ["pid"],
     "? El proceso no puede gestionarlo."
   ],
+  "cb0cedce492117a7": "En caché",
   "cb0e108b39b89905": ["Se sabe que ", ["provider"], " ", ["version"], " tiene fallos"],
   "cb0f6b15004a8e41": "No se pudo activar el backend",
   "cb116c139cdace98": "No se informó de ninguna comprobación",
@@ -21643,6 +21653,7 @@
   "cb6401c0e520f909": "Commits",
   "cb675b95853cbb90": [["label"], ": no disponible."],
   "cb68cc443bde7c35": "Usar un modelo de limpieza distinto",
+  "cb6e80b32c4159b4": "En cola",
   "cb7082b43eca91e3": "Cargando tareas programadas…",
   "cb72e63751de1bb6": "Devin rechazó la solicitud. Tu cuenta o clave de Devin necesita permisos de Devin Review en esta organización.",
   "cb786d50180baabf": "Abrir uso",
@@ -23457,6 +23468,7 @@
   "daf8daec701f0863": "Cuenta",
   "dafdcff7a36c60ef": "Cuenta de Grok Build",
   "dafe71617c4db2a2": "En primer plano",
+  "db00c929f2ff47c0": "Redirigir o iniciar",
   "db046871e24073f1": "Hoy",
   "db135655b9ec1f23": [["percent"], "% usado · 1 disco · ", ["name"]],
   "db156f54150910d9": [

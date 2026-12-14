@@ -2309,6 +2309,7 @@
   "2801b4df3a4d8ab8": "Seleccionar diff",
   "2804d8a3ef971826": "Prueba con otro nombre.",
   "280c97ea2a4db41e": "Cargando la imagen…",
+  "280f5129804c69ed": [["label"], " (opcional)"],
   "2820e65c890f459c": "enviar mensaje",
   "282ea8ade30077e7": "Tú",
   "283d4534fc9560c4": "El relay devolvió el estado de otro endpoint de entorno.",
@@ -3671,6 +3672,7 @@
   "3df28e6504fad0c4": "Usa el filtro de arriba para seleccionar un entorno conectado.",
   "3dfb6a8ee0838fb4": "Escritorio",
   "3e12875cfcd4c782": ["Push a ", ["branch"]],
+  "3e1325a7c4923f84": "Te necesita",
   "3e1fb0fa426dd629": "Cópialo en su lugar.",
   "3e2baa73d40b4fe6": "No se pudo abrir esta dirección",
   "3e2bfa1bf4ad5551": "Una decisión de producto",
@@ -4112,7 +4114,6 @@
   "45ec8af7ad5160ba": "No se pudieron cargar los modelos de transcripción",
   "45f4453d2eb7f52c": "Buscó páginas de Notion",
   "45f8a509e1694a73": "versión",
-  "45fa5f7cada5d246": "En la barra lateral de la web o la app de escritorio, elige «Añadir a un grupo…» o «Mover a un grupo…» (en «Organizar» si aparece). Las bifurcaciones y los hilos iniciados por el agente se añaden automáticamente. Los subagentes quedan aparte.",
   "45fefda8ed839d5d": "No se pudo sincronizar el hilo.",
   "46031a631d8ffd36": "Cargando agentes…",
   "4614a422f1430cd7": "Nombre",
@@ -5358,6 +5359,7 @@
   "5ca269bd41ae5dd4": "Proyecto",
   "5ca31f8a5e4fdd78": "Código y diffs",
   "5ca851d41763ed6e": "Concede a T3 Code acceso total al disco en Ajustes del Sistema → Privacidad y seguridad y vuelve a intentarlo.",
+  "5caab9cd43475707": ["Esperándote · ", ["kind"]],
   "5cbeab7bc06cd98b": "Se desbloquea",
   "5cc512fd5cc02f57": "El archivo local no está disponible.",
   "5ccb5d6ac62fb4c4": "No se pudo crear la prueba DPoP de la solicitud al relay.",
@@ -8715,6 +8717,7 @@
   "8f8642c009bcb299": [["environment"], " está desactivado"],
   "8f87dd57633cf866": "Necesita aprobación",
   "8f884f76c9a89ee7": "Empezar desde",
+  "8f978068b714399f": "Redirige el turno actual cuando puede recibir nuevas instrucciones. Si no, funciona como «En cola», que inicia un turno nuevo cuando el hilo está inactivo.",
   "8f9d7e25b9257659": "Reintentar audio",
   "8f9f08d81a3c0185": "Este mensaje ya tiene todos los adjuntos que admite.",
   "8f9fffc1bb483d73": [["count"], " equipos"],
@@ -9034,6 +9037,7 @@
   "94bf1f38fc8b649e": [["host"], " no confirmó el mensaje en 60 segundos."],
   "94cdb67e3a37baf6": "Mostrar detalles de la cuenta",
   "94cfaf9b5d917194": "Asignado…",
+  "94d9357656f20c22": ["Esperándote · ", ["tasks"]],
   "94e2249f07c5618b": "Detalles de la configuración del worktree",
   "94e485621988ab44": ["Ruta: ", ["path"]],
   "94edf69eaf5edc87": "Todo el uso de tu plan en este ciclo de facturación.",
@@ -10137,6 +10141,7 @@
   "a4737907fab5726a": "La carpeta de hilos sin proyecto aún no ha llegado a este dispositivo. Inténtalo de nuevo.",
   "a47b852425d1385a": "Fusionada",
   "a480b18658a30b68": "Abrir enlace",
+  "a49146194dd37d55": "Espera a que termine el turno actual y luego inicia un turno nuevo.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -11383,6 +11388,7 @@
   "bbc2ccfdd524131e": ["Próxima ejecución el ", ["date"], " a las ", ["time"]],
   "bbc3826324ee9807": "Un mensaje en cola no puede quedar vacío.",
   "bbd1f0ff713dfe01": "Desbloquear",
+  "bbf04c5214fca9bb": "Entrega",
   "bbf692be592c65d3": [
     "La acción de control de versiones '",
     ["action"],
@@ -12227,6 +12233,7 @@
     ]
   ],
   "cb03dfc4be3fd1f0": ["El relay no pudo vincular el entorno (", ["reason"], ")."],
+  "cb0cedce492117a7": "En caché",
   "cb0dfc74bf4b1a47": "Selecciona una issue",
   "cb1112229fdd0e39": "Proyecto añadido",
   "cb1660ea32c16e1b": "Trabajando…",
@@ -12246,6 +12253,7 @@
   "cb565eccaa34e3e7": "Guardar o compartir",
   "cb57ef40756383ad": "Variables de entorno no guardadas",
   "cb6c176a5f29dbc6": "No se pudieron cargar las tareas programadas.",
+  "cb6e80b32c4159b4": "En cola",
   "cb9080a589454d70": "Se ejecuta en un worktree justo antes de que T3 Code lo elimine.",
   "cb9df5ba8a245f8d": ["Conectando con ", ["environment"], "..."],
   "cba52a6b34d8905d": "Indefinidamente",
@@ -13300,6 +13308,7 @@
   "dad6d03305812b15": "Esta conexión no puede cambiar de rama.",
   "dae732e30148d98c": "Desactivado",
   "daf7725a67ee91fe": "Usa el t3.json del repositorio o inicializa de forma recursiva.",
+  "db00c929f2ff47c0": "Redirigir o iniciar",
   "db0ba6dfd35ed1db": "Terminar selección",
   "db156f54150910d9": [
     [
@@ -14438,6 +14447,7 @@
   "ecdbc68ab1aca281": "Las guías de revisión están desactivadas en este servidor.",
   "ecdc22736c5a0c63": "Ponle nombre al tema para previsualizarlo.",
   "ece098da718ddc46": [["first"], " y ", ["last"]],
+  "ece450a743ee54dc": ["Esperándote · ", { "i": 1, "v": "v" }],
   "ece74a6a5db59887": ["No se pudo quitar \"", ["project"], "\""],
   "ece7c59acc26a52f": "Resolviendo deltas",
   "ecf70861f67aaf40": [

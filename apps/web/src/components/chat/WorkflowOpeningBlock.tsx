@@ -20,7 +20,7 @@ import { cn } from "../../lib/utils";
 import ChatMarkdown from "../ChatMarkdown";
 import { ContextPreviewHover } from "../contextPreviewRegistry";
 import { Button } from "../ui/button";
-import { AgentElapsed } from "./AgentElapsed";
+import { WorkflowMemberElapsed } from "./AgentElapsed";
 import { findRevealRef } from "./markdownFindContext";
 
 import { useTallEnoughToFold } from "./useTallEnoughToFold";
@@ -153,7 +153,7 @@ function WorkflowMemberRow(props: {
       </span>
       {member.startedAt ? (
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          <AgentElapsed agent={member} />
+          <WorkflowMemberElapsed member={member} />
         </span>
       ) : null}
       {threadId !== null ? (

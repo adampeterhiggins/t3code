@@ -1,3 +1,4 @@
+import { weekdayShortLabel } from "@t3tools/client-runtime/weekday-label";
 import type { ScheduledTask } from "@t3tools/contracts";
 import { msg, plural, part, select } from "gt-react-native";
 
@@ -177,13 +178,6 @@ export function formatNextScheduledTaskRun(
 
 export const SCHEDULE_DAYS = [1, 2, 3, 4, 5, 6, 0].map((index) => ({ index }));
 
-// 2024-01-07 was a Sunday, so day index 0 to 6 maps onto Sunday to Saturday.
-export function weekdayLabel(index: number, locale: string = DEFAULT_LOCALE): string {
-  return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
-    Date.UTC(2024, 0, 7 + index),
-  );
-}
-
 export function describeSchedule(
   task: Pick<ScheduledTask, "schedule"> & Partial<Pick<ScheduledTask, "nextRunAt">>,
   timeZone?: string,
@@ -235,7 +229,7 @@ export function repeatLabel(
   if (isWeekdays(weekdays)) return resolve(msg("Weekdays"));
   return (
     SCHEDULE_DAYS.filter((day) => days.has(day.index))
-      .map((day) => weekdayLabel(day.index, locale))
+      .map((day) => weekdayShortLabel(day.index, locale))
       .join(", ") || resolve(msg("Choose days"))
   );
 }

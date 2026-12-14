@@ -918,6 +918,7 @@ describe("OrchestratorMcpService provider resolution", () => {
     const projectId = ProjectId.make("project:scheduled");
     const boundThreadId = ThreadId.make("thread:scheduled-bound");
     const task = (overrides: Partial<ScheduledTask>): ScheduledTask => ({
+      sendMode: "queue",
       id: ScheduledTaskId.make("scheduled-task:webhook"),
       title: "On push",
       prompt: "Do {{body.instruction}}",

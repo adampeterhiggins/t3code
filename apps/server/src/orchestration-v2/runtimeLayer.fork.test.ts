@@ -66,7 +66,7 @@ import * as PullRequestWatchReactor from "./PullRequestWatchReactor.ts";
 import { importForkPullRequestWatches } from "./forkPullRequestWatchImport.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
 import * as ProjectStore from "./ProjectStore.ts";
-import { layerNoTaskFolders } from "./ProviderTurnStartService.testkit.ts";
+import { layerNoTaskFolders } from "./testkit/ProviderTurnStartFixtures.ts";
 import * as RuntimeLayer from "./runtimeLayer.ts";
 import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";

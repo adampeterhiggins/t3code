@@ -3911,6 +3911,7 @@
   "28084be4401eb99b": "Local",
   "2808dc7e629ca6a2": "Invalid TIFF metadata pointer.",
   "280df613ec397982": "Checking credentials.",
+  "280f5129804c69ed": [["label"], " (optional)"],
   "2817cd8f9d90912d": "Text generation",
   "281d3070965b1ad3": "Read completed replies with the play button beside Copy. Hosted providers receive the response text through the selected environment; a local model runs on it.",
   "281e7a169c6ed2e3": "Preset…",
@@ -4228,6 +4229,7 @@
   "2b3277dfb1df94a4": "The app or capture backend did not provide verified accessibility data.",
   "2b332e4dfe7a1c02": "Could not load the file viewer. Close it and try again.",
   "2b33bc0dc42e40c0": "Drag to reorder",
+  "2b33fbdee40824e8": "Needs you",
   "2b36dc7c5be8ad4e": "Next media",
   "2b382086196fdd96": "Default distro",
   "2b3e2ac45686413a": "Composer: Cycle Host",
@@ -7897,6 +7899,7 @@
   "4b3d0128311d3d2f": ["Sort and filter models: ", ["sort"]],
   "4b3db949f2222922": "Reset review guide instructions to default",
   "4b3dc7bfba1e244a": "Choose which events alert you. Mute a single project from its project settings.",
+  "4b4347a583a51a97": "Needs you",
   "4b45e056cfaefaf6": "Dismiss from thread",
   "4b4e3f89847aaaef": [
     [
@@ -12278,6 +12281,7 @@
   "742e09370bcf1022": "Render math",
   "742ebcf8df19d4d8": "Comment",
   "7433f41a914b6582": "The local environment is unavailable. Turn it on in T3 Code, then try again.",
+  "7434809c62781474": "Queued",
   "7435b85fbb6eabfe": ["Downloading update ", ["version"]],
   "7441e35397f92d39": "Block",
   "744327da29fbdb44": [
@@ -15052,6 +15056,7 @@
   "8f8ba5038bf094fa": [["count"], "s"],
   "8f8e68974908693e": "App",
   "8f9283941fb0dbdb": "The selected environment is not connected.",
+  "8f978068b714399f": "Steers the current turn when it can take new input. Otherwise works like Queue, which starts a new turn when the thread is idle.",
   "8f9fffc1bb483d73": [["count"], " machines"],
   "8fa199f02cb1cd36": "Loading uncommitted changes...",
   "8fa405d27bb3180a": "Pending. Sent when you submit the review",
@@ -15531,6 +15536,7 @@
   "94bf1f38fc8b649e": [["host"], " did not confirm the message within 60 seconds."],
   "94c6908fba9b107a": "Saved. Restart the server to apply.",
   "94c7c92800f2c6d0": "Status: Any",
+  "94d9357656f20c22": ["Waiting on you · ", ["tasks"]],
   "94e485621988ab44": ["Path: ", ["path"]],
   "94e68b57b9d38925": "Read-only connection. Unsaved edits are kept until write access returns.",
   "94e8ebe792f1028b": "The rendered document is too large to preview.",
@@ -17224,6 +17230,7 @@
   "a47b852425d1385a": "Merged",
   "a480b18658a30b68": "Open link",
   "a48b34d1adb829b6": "Adding...",
+  "a49146194dd37d55": "Waits for the current turn to finish, then starts a new turn.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -18683,6 +18690,7 @@
   ],
   "b1c1e5a7e24221a9": ["Previous worktree (", ["branch"], ")"],
   "b1c80ec795409e4f": "Attach pull request",
+  "b1ce6149856a7fd3": "Waiting on you",
   "b1d47cb8da547ee1": "Threads stay in their current lists.",
   "b1d7c1ea891b7db5": "Expanded",
   "b1e11250dc044737": "Rotate to landscape",
@@ -19721,6 +19729,7 @@
   "bbdf85f06b8cc315": "The owner sees your name and approves each message before the agent gets it.",
   "bbe34284050132a0": "Open created thread",
   "bbe74fb72b580e54": "Unable to add folder",
+  "bbf04c5214fca9bb": "Delivery",
   "bbf692be592c65d3": ["Source control action '", ["action"], "' failed during ", ["phase"], "."],
   "bbf9419b8e6f5802": "Home",
   "bc03e11dd5872fd5": "Unable to load workspace image.",
@@ -21324,6 +21333,7 @@
     ["pid"],
     "? This cannot be handled by the process."
   ],
+  "cb0cedce492117a7": "Cached",
   "cb0e108b39b89905": [["provider"], " ", ["version"], " is known to be broken"],
   "cb0f6b15004a8e41": "Could not switch backend on",
   "cb116c139cdace98": "No checks reported",
@@ -21354,6 +21364,7 @@
   "cb6401c0e520f909": "Commits",
   "cb675b95853cbb90": [["label"], ": Unavailable."],
   "cb68cc443bde7c35": "Use a separate cleanup model",
+  "cb6e80b32c4159b4": "Queue",
   "cb7082b43eca91e3": "Loading scheduled tasks…",
   "cb72e63751de1bb6": "Devin refused the request. Your Devin account or key needs Devin Review permissions in this organization.",
   "cb786d50180baabf": "Open usage",
@@ -23165,6 +23176,7 @@
   "daf8daec701f0863": "Account",
   "dafdcff7a36c60ef": "Grok Build account",
   "dafe71617c4db2a2": "Foreground",
+  "db00c929f2ff47c0": "Steer or start",
   "db046871e24073f1": "Today",
   "db135655b9ec1f23": [["percent"], "% used · 1 disk · ", ["name"]],
   "db156f54150910d9": [

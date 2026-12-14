@@ -1,3 +1,4 @@
+import { UserExclamationIcon } from "../UserExclamationIcon";
 import {
   AlarmClockIcon,
   CircleAlertIcon,
@@ -20,6 +21,7 @@ const TOP_STATUS_ICONS = {
   working: CircleDashedIcon,
   waiting: CircleDotDashedIcon,
   input: MessageCircleQuestionIcon,
+  action: UserExclamationIcon,
   request: UserRoundIcon,
   approval: ShieldQuestionIcon,
   failed: CircleAlertIcon,
@@ -83,6 +85,17 @@ export function resolveSidebarTopStatus(
         label: resolve(msg({ context: "thread status, waiting for approval" })`Approval`),
         icon: "approval",
         className: "text-warning-foreground",
+      };
+    case "action":
+      return {
+        label: resolve(
+          msg({
+            context:
+              "thread status: the agent waits until the user does something outside the thread",
+          })`Needs you`,
+        ),
+        icon: "action",
+        className: "text-indigo-600 dark:text-indigo-300",
       };
     case "input":
       return {
