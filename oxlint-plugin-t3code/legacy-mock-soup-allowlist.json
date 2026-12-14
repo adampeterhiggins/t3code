@@ -366,6 +366,7 @@
   "apps/server/src/provider/Drivers/CodexDriver.test.ts",
   "apps/server/src/provider/ProviderAuthService.test.ts",
   "apps/server/src/provider/ProviderInstanceRegistry.test.ts",
+  "apps/server/src/provider/ProviderRegistry.fork.test.ts",
   "apps/server/src/provider/ProviderRegistry.test.ts",
   "apps/server/src/provider/providerInstallation.test.ts",
   "apps/server/src/provider/providerMaintenanceRunner.test.ts",
