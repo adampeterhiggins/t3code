@@ -358,6 +358,19 @@ export const docReaderTests = (files: ReadonlyArray<string>) =>
     ? ["apps/server/src/cloud/ConnectReachability.test.ts"]
     : [];
 
+// These exercise fork behavior across module boundaries, even after upstream
+// moves the caller away from the test. Missing files need an explicit replacement.
+export const syncRegressionTests = [
+  "apps/web/src/components/Sidebar.logic.test.ts",
+  "apps/web/src/components/sidebar/useSidebarTabs.browser.test.tsx",
+  "apps/web/src/components/threadActionMenu.logic.test.ts",
+  "apps/web/src/composer-logic.test.ts",
+  "apps/web/src/components/chat/forkComposerContexts.test.ts",
+  "apps/mobile/src/features/threads/threadListV2.test.ts",
+  "apps/server/src/threadTabs/sidebarRow.test.ts",
+  "apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.test.ts",
+];
+
 const checkChanged = Effect.fn("checkChanged")(function* (input: {
   readonly ref: Option.Option<string>;
   readonly concurrency: Option.Option<number>;
@@ -394,6 +407,12 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   const fork = Option.isSome(input.upstream)
     ? yield* forkChangedFiles(root, input.upstream.value)
     : undefined;
+  if (fork) {
+    for (const test of syncRegressionTests) {
+      if (!(yield* fs.exists(inRoot(test))))
+        return yield* Effect.fail(`Missing fork regression test: ${test}`);
+    }
+  }
   // --no-renames lists a rename as its old and new path, as CI does.
   const changedFiles = lines("diff", "--name-only", "--no-renames", base, "--");
   const untrackedFiles = lines("ls-files", "--others", "--exclude-standard");
@@ -404,7 +423,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   });
   let files = yield* listChangedFiles;
 
-  if (files.length === 0) {
+  if (files.length === 0 && !fork) {
     yield* Console.log(`check:changed: no changes since ${base.slice(0, 12)} (${ref}).`);
     return true;
   }
@@ -463,6 +482,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     const keyHash = NodeCrypto.createHash("sha256");
     // CI changes test behavior (vite.config.ts rejects .only under CI).
     keyHash.update(`${process.version}\0${base}\0${ci}\0${fork?.sha ?? ""}\0`);
+    if (fork) keyHash.update(yield* hashFiles(syncRegressionTests));
     for (const category of Object.keys(INPUT_CATEGORY_LABELS) as ReadonlyArray<InputCategory>) {
       keyHash.update(`${category}:${categories[category]}\0`);
     }
@@ -556,9 +576,9 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     const kept = new Set(testsTheForkChanges(tests, fork.files));
     for (const test of tests) if (!kept.has(test)) tests.delete(test);
     upstreamNote.push(
-      `  --upstream ${fork.sha.slice(0, 12)}: ran ${tests.size} of ${before} test files; ` +
-        "the rest match upstream, whose CI runs them",
+      `  --upstream ${fork.sha.slice(0, 12)}: selected ${tests.size} of ${before} nearby tests plus ${syncRegressionTests.length} fork regression files (deduplicated)`,
     );
+    for (const test of syncRegressionTests) tests.add(test);
   }
   for (const test of docReaderTests(files)) tests.add(test);
   // It reads files other than the ones beside it, so no changed file selects it.

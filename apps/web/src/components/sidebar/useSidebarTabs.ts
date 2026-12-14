@@ -1,5 +1,5 @@
 import { AuthOrchestrationOperateScope, type ScopedThreadRef } from "@t3tools/contracts";
-import { setThreadTabGroupName } from "@t3tools/client-runtime/thread-tabs";
+import { setThreadTabGroupName, threadTabGroupTarget } from "@t3tools/client-runtime/thread-tabs";
 import { requestThreadTabGroupName } from "../ThreadTabGroupNameDialog";
 import { readEnvironmentScope, readPreparedConnection } from "../../state/session";
 import { runtime } from "../../lib/runtime";
@@ -27,6 +27,8 @@ import {
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 
 import {
+  foldedSidebarTabThreads,
+  groupSidebarTabThreads,
   isSidebarTabGroupOpen,
   setSidebarTabGroupOverride,
   type SidebarTabGroupOverrides,
@@ -53,6 +55,7 @@ const TabGroupOverridesSchema = Schema.Struct({
   groups: Schema.Record(Schema.String, Schema.Boolean),
 });
 const NO_TAB_GROUP_OVERRIDES: SidebarTabGroupOverrides = {};
+const EMPTY_TABS_BY_ROW: ReadonlyMap<string, readonly EnvironmentThreadShell[]> = new Map();
 const INITIAL_TAB_GROUP_OVERRIDES = {
   showTabs: false,
   groups: NO_TAB_GROUP_OVERRIDES,
@@ -69,6 +72,7 @@ type SidebarTabLayout = ReturnType<typeof layoutSidebarTabs<EnvironmentThreadShe
 export function useSidebarTabs(
   threads: readonly EnvironmentThreadShell[],
   tabGroupNames: ReadonlyMap<string, string>,
+  tabThreadGroups: ReadonlyMap<string, string>,
 ) {
   const showTabs = useClientSettings((s) => s.sidebarShowTabs);
   const tabLimit = useClientSettings((s) => s.sidebarTabLimit);
@@ -96,6 +100,34 @@ export function useSidebarTabs(
     storedTabGroupOverrides.showTabs === showTabs
       ? storedTabGroupOverrides.groups
       : NO_TAB_GROUP_OVERRIDES;
+  const hiddenTabThreads = foldedSidebarTabThreads(tabThreadGroups, tabGroupOverrides, showTabs);
+  const tabsByRowKey =
+    tabThreadGroups.size === 0
+      ? EMPTY_TABS_BY_ROW
+      : groupSidebarTabThreads(
+          new Map(threads.map((thread) => [sidebarThreadKey(thread), thread] as const)),
+          tabThreadGroups,
+        );
+  const listedTabsByRowKey = (() => {
+    const listed = [...tabsByRowKey].filter(([rowKey]) =>
+      isSidebarTabGroupOpen(rowKey, tabGroupOverrides, showTabs),
+    );
+    return listed.length === 0 ? EMPTY_TABS_BY_ROW : new Map(listed);
+  })();
+  const displayTabsByRowKey = (() => {
+    const displayTabs = new Map<string, EnvironmentThreadShell>();
+    for (const [rowKey, tabs] of tabsByRowKey) {
+      if (listedTabsByRowKey.has(rowKey)) continue;
+      const targetKey = threadTabGroupTarget(
+        rowKey,
+        new Map(tabs.map((tab) => [sidebarThreadKey(tab), rowKey])),
+        openedAtByThreadKey,
+      );
+      const tab = tabs.find((tab) => sidebarThreadKey(tab) === targetKey);
+      if (tab) displayTabs.set(rowKey, tab);
+    }
+    return displayTabs;
+  })();
   // Changing Show tabs from anywhere overrides every group's own choice for good: dropped here,
   // a toggle back would otherwise revive them. Only once settings load, so a page load that
   // briefly reads the default never wipes them.
@@ -257,6 +289,10 @@ export function useSidebarTabs(
   };
 
   return {
+    hiddenTabThreads,
+    tabsByRowKey,
+    listedTabsByRowKey,
+    displayTabsByRowKey,
     layoutTabGroups,
     tabLayoutByRowKeyRef,
     commitTabLayout,

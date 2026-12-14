@@ -59,12 +59,19 @@ function Probe({ keys = ["a", "b", "c"] }: { keys?: string[] }) {
         createdAt: new Date(index * 1000).toISOString(),
       }) as EnvironmentThreadShell,
   );
-  const tabs = useSidebarTabs(threads, new Map());
-  const layout = tabs.layoutTabGroups(new Map([["local:group", threads]]), [], []);
+  const tabs = useSidebarTabs(
+    threads,
+    new Map(),
+    new Map(keys.map((key) => [`local:${key}`, "local:group"])),
+  );
+  const layout = tabs.layoutTabGroups(tabs.tabsByRowKey, [], []);
   useLayoutEffect(() => tabs.commitTabLayout(layout));
   return (
     <>
       <output aria-label="Overrides">{JSON.stringify(tabs.tabGroupOverrides)}</output>
+      <output aria-label="Listed tabs">
+        {tabs.listedTabsByRowKey.get("local:group")?.length ?? 0}
+      </output>
       <output aria-label="Order">
         {layout
           .get("local:group")
@@ -122,11 +129,14 @@ it("toggles only the chosen environment-scoped group", async () => {
     JSON.stringify({ showTabs: false, groups: { "remote:group": true } }),
   );
   await using screen = await render(<Probe />);
+  await expect.element(screen.getByLabelText("Listed tabs")).toHaveTextContent("0");
   await screen.getByRole("button", { name: "Toggle group" }).click();
+  await expect.element(screen.getByLabelText("Listed tabs")).toHaveTextContent("3");
   await expect
     .element(screen.getByLabelText("Overrides"))
     .toHaveTextContent('{"remote:group":true,"local:group":true}');
   await screen.getByRole("button", { name: "Toggle group" }).click();
+  await expect.element(screen.getByLabelText("Listed tabs")).toHaveTextContent("0");
   await expect
     .element(screen.getByLabelText("Overrides"))
     .toHaveTextContent('{"remote:group":true}');
