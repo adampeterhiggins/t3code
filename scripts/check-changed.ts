@@ -40,6 +40,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import { Argument, Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import { checkFeatureLinks, syncRegressionTests } from "./sync-features.ts";
 
 import { decide, readWorkspace } from "../.github/scripts/ci-changes.cjs";
 import { vitePlusCommand } from "./check-changed-command.ts";
@@ -358,21 +359,6 @@ export const docReaderTests = (files: ReadonlyArray<string>) =>
     ? ["apps/server/src/cloud/ConnectReachability.test.ts"]
     : [];
 
-// These exercise fork behavior across module boundaries, even after upstream
-// moves the caller away from the test. Missing files need an explicit replacement.
-export const syncRegressionTests = [
-  "apps/web/src/components/Sidebar.logic.test.ts",
-  "apps/web/src/components/sidebar/useSidebarTabs.browser.test.tsx",
-  "apps/web/src/components/threadActionMenu.logic.test.ts",
-  "apps/web/src/composer-logic.test.ts",
-  "apps/web/src/components/chat/forkComposerContexts.test.ts",
-  "apps/web/src/components/chat/composerReferenceMenu.logic.test.ts",
-  "apps/web/src/components/chat/providerAccountSelection.test.ts",
-  "apps/mobile/src/features/threads/threadListV2.test.ts",
-  "apps/server/src/threadTabs/sidebarRow.test.ts",
-  "apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.test.ts",
-];
-
 const checkChanged = Effect.fn("checkChanged")(function* (input: {
   readonly ref: Option.Option<string>;
   readonly concurrency: Option.Option<number>;
@@ -409,12 +395,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   const fork = Option.isSome(input.upstream)
     ? yield* forkChangedFiles(root, input.upstream.value)
     : undefined;
-  if (fork) {
-    for (const test of syncRegressionTests) {
-      if (!(yield* fs.exists(inRoot(test))))
-        return yield* Effect.fail(`Missing fork regression test: ${test}`);
-    }
-  }
+  if (fork) yield* checkFeatureLinks(root);
   // --no-renames lists a rename as its old and new path, as CI does.
   const changedFiles = lines("diff", "--name-only", "--no-renames", base, "--");
   const untrackedFiles = lines("ls-files", "--others", "--exclude-standard");

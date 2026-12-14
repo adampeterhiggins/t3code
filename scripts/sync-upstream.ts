@@ -14,6 +14,7 @@ import {
   prepareSync,
   remoteRange,
   revision,
+  showHotspots,
   showPlan,
 } from "./sync-plan.ts";
 import { verifySync } from "./sync-verify.ts";
@@ -70,6 +71,10 @@ if (import.meta.main) {
     "sync-upstream",
     {
       apply: Flag.Boolean("apply-catalogs").pipe(Flag.withDefault(false)),
+      hotspots: Flag.Boolean("hotspots").pipe(
+        Flag.withDefault(false),
+        Flag.withDescription("Rank recurring conflicts from recent sync merge messages."),
+      ),
       prepare: Flag.Boolean("prepare").pipe(
         Flag.withDefault(false),
         Flag.withDescription(
@@ -93,12 +98,13 @@ if (import.meta.main) {
         ),
       ),
     },
-    Effect.fn("sync.command")(function* ({ apply, prepare, plan, verify, baseline }) {
+    Effect.fn("sync.command")(function* ({ apply, prepare, plan, verify, baseline, hotspots }) {
       if (
-        [apply, prepare, plan, verify].filter(Boolean).length > 1 ||
+        [apply, prepare, plan, verify, hotspots].filter(Boolean).length > 1 ||
         (Option.isSome(baseline) && !verify)
       )
         return yield* Effect.fail("Choose one action; --baseline requires --verify.");
+      if (hotspots) return yield* showHotspots();
       if (prepare) return yield* prepareSync();
       if (verify) return yield* verifySync(Option.getOrUndefined(baseline));
       if (plan) return yield* showPlan((yield* currentRange()) ?? (yield* remoteRange()), false);

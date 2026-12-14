@@ -37,13 +37,22 @@ name, writes the plan under the worktree's Git directory, and starts a non-squas
 Rerun there after interruption: it keeps the pinned range and existing resolutions.
 Use `plan.json`'s `base` (fork), `target` (upstream) and `common` (merge base) throughout.
 `--plan` alone previews local refs without fetching or writing.
+Use `--hotspots` for maintenance work, not routine syncs: it ranks paths from the last ten
+sync merges with recorded conflicts on `origin/main`.
 
 If upstream has nothing new, stop and say so. Never force-push `main`, and never resolve a
 conflict by discarding a whole side (`-X ours`, `-X theirs`, `checkout --theirs .`).
 
 ## 2. Resolve conflicts
 
-Resolve and stage non-catalog conflicts first. With dependencies installed, run
+Resolve source conflicts first. If `agentContextBudget.json` conflicts, measure the merged
+source with `vp test run apps/server/src/provider/AgentContextBudget.test.ts`. Review the
+measured values against the fork base, including any growth (requires maintainer review,
+not automatic approval). For an untouched conflict, regenerate just that file with
+`vp test run apps/server/src/provider/AgentContextBudget.test.ts -t 'agent context matches the committed budget' -u`.
+Rerun without filters or `-u` before staging. Never run a blanket snapshot update.
+
+Stage non-catalog resolutions first. With dependencies installed, run
 `vp run fork:sync --apply-catalogs`. It scans the merged source once per affected app into
 temporary catalogs, then drafts translations from the three Git stages for just the messages
 still used. It never stages files. Review the English additions and removals, especially
@@ -74,6 +83,11 @@ Git does not follow code that upstream moves into new files. A fork edit inside 
 conflicts with a deletion, and taking upstream's version drops it without any error. Typecheck
 cannot see a missing feature, and upstream may have pruned the tests that would. The #415 sync lost
 the composer's account picker, the `#` menu tabs, and most command palette actions this way.
+
+`plan.json` lists affected features with their callers and tests. Verification checks
+the source anchors in `scripts/sync-features.ts` even on cache hits. If one disappears,
+verify the replacement behavior and move the anchor to its new caller. A matching string
+doesn't prove the UI is reachable. Add high-risk fork features to this index as they land.
 
 Review the runner's rename and shrink warnings even for clean merges. These are heuristics:
 also check smaller moves and rewrites among the shared paths. For each split file:

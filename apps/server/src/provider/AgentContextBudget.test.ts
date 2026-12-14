@@ -21,6 +21,7 @@ import * as ThreadViewers from "../orchestration-v2/ThreadViewers.ts";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as HandoffTestkit from "../peer/handoff/ThreadHandoff.testkit.ts";
 import { McpSchema, McpServer } from "effect/ai";
@@ -76,7 +77,6 @@ import { buildCodexAdditionalContext } from "./CodexDeveloperInstructions.ts";
 import { DocumentText } from "./DocumentText.ts";
 import { EnvironmentThemeService } from "../environmentTheme.ts";
 import { ProviderRegistry } from "./ProviderRegistry.ts";
-import budget from "./agentContextBudget.json" with { type: "json" };
 import { DevinReviews } from "../devinReview/DevinReviews.ts";
 
 // Registration only stores tool definitions, so the handlers' services are never called.
@@ -223,9 +223,15 @@ it.effect("agent context matches the committed budget", () =>
       ),
     };
 
-    expect(
-      measured,
-      "Set agentContextBudget.json to the measured values. Before you cut text to fit, run the evals that cover it (evals/README.md).",
-    ).toEqual(budget);
-  }).pipe(Effect.provide(layerAdvertisedTools)),
+    // Vitest would silently create a missing snapshot on a normal local run.
+    const fs = yield* FileSystem.FileSystem;
+    const file = `${import.meta.dirname}/agentContextBudget.json`;
+    expect((yield* fs.lstat(file)).type).toBe("File");
+    yield* Effect.promise(() =>
+      expect(
+        `${JSON.stringify(measured, null, 2)}\n`,
+        "Review growth before updating the budget with -u. Before cutting text, run the evals that cover it (evals/README.md).",
+      ).toMatchFileSnapshot(file),
+    );
+  }).pipe(Effect.provide(Layer.merge(layerAdvertisedTools, NodeServices.layer))),
 );

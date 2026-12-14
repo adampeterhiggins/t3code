@@ -5,6 +5,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { git, gitLines } from "./check-changed.ts";
+import { syncFeatures } from "./sync-features.ts";
 
 export interface SyncRange {
   readonly base: string;
@@ -12,6 +13,8 @@ export interface SyncRange {
 }
 
 export const encodeRecord = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+
+const pinnedBranch = /^t3code\/sync-upstream-\d{4}-\d\d-\d\d-([a-f0-9]{12})-([a-f0-9]{12})$/;
 
 export const pendingSyncs = Effect.fn("sync.pending")(function* () {
   const refs = ["--format=%(refname:short) %(worktreepath)", "refs/heads/t3code/sync-upstream-*"];
@@ -23,7 +26,19 @@ export const pendingSyncs = Effect.fn("sync.pending")(function* () {
     const cwd = row.slice(row.indexOf(" ") + 1);
     if (!cwd || pending.has(row)) continue;
     const merging = yield* git(cwd, ["rev-parse", "--verify", "MERGE_HEAD"]).pipe(Effect.isSuccess);
-    if (merging) pending.add(row);
+    if (merging) {
+      pending.add(row);
+      continue;
+    }
+    // A run can stop after branch creation but before Git writes MERGE_HEAD.
+    const branch = row.slice(0, row.indexOf(" "));
+    const pinned = pinnedBranch.exec(branch);
+    if (
+      pinned &&
+      (yield* revision(`refs/heads/${branch}`)).startsWith(pinned[1]!) &&
+      (yield* gitLines(".", ["rev-list", "-1", `origin/main..${pinned[2]}`])).length
+    )
+      pending.add(row);
   }
   return [...pending];
 });
@@ -64,9 +79,7 @@ const reportProgress = Effect.fn("sync.reportProgress")(function* () {
 export const currentRange = Effect.fn("sync.currentRange")(function* () {
   const branch = (yield* git(".", ["branch", "--show-current"])).toString().trim();
   // The branch itself checkpoints the inputs, even if a run stops before git merge.
-  const match = /^t3code\/sync-upstream-\d{4}-\d\d-\d\d-([a-f0-9]{12})-([a-f0-9]{12})$/.exec(
-    branch,
-  );
+  const match = pinnedBranch.exec(branch);
   if (!match) return undefined;
   return { base: yield* revision(match[1]!), target: yield* revision(match[2]!) };
 });
@@ -107,7 +120,43 @@ export const buildPlan = Effect.fn("sync.plan")(function* ({ base, target }: Syn
       return status?.startsWith("R") && from && fork.has(from);
     },
   );
-  return { base, target, common, commits, overlap, review, renames };
+  const changed = new Set(incoming.map((line) => line.split("\t")[2]));
+  const features = syncFeatures.filter(
+    ({ caller, test }) => changed.has(caller) || changed.has(test),
+  );
+  return { base, target, common, commits, overlap, review, renames, features };
+});
+
+export const showHotspots = Effect.fn("sync.hotspots")(function* () {
+  const log = yield* git(".", [
+    "log",
+    "origin/main",
+    "--merges",
+    "--all-match",
+    "--grep=^# Conflicts:",
+    "--grep=^.*\\(upstream/main\\|sync-upstream-\\)",
+    "-10",
+    "--format=%B%x00",
+  ]);
+  const counts = new Map<string, number>();
+  let merges = 0;
+  let conflicts = 0;
+  let catalogs = 0;
+  for (const message of log.toString().split("\0")) {
+    const paths = new Set([...message.matchAll(/^#\t(.+)$/gm)].map((match) => match[1]!));
+    if (!paths.size) continue;
+    merges++;
+    for (const file of paths) {
+      conflicts++;
+      if (file.includes("/i18n/translations/")) catalogs++;
+      else counts.set(file, (counts.get(file) ?? 0) + 1);
+    }
+  }
+  yield* Console.log(
+    `${merges} recorded sync merges: ${conflicts} conflicts including ${catalogs} translations`,
+  );
+  for (const [file, count] of [...counts].sort((a, b) => b[1] - a[1]).slice(0, 20))
+    yield* Console.log(`${count}/${merges} ${file}`);
 });
 
 export const showPlan = Effect.fn("sync.showPlan")(function* (range: SyncRange, save: boolean) {
@@ -116,6 +165,10 @@ export const showPlan = Effect.fn("sync.showPlan")(function* (range: SyncRange, 
     `${plan.base.slice(0, 12)} → ${plan.target.slice(0, 12)}: ${plan.commits.length} upstream non-merge commits, ${plan.overlap.length} shared paths`,
   );
   for (const row of plan.renames) yield* Console.log(row);
+  if (plan.features.length)
+    yield* Console.log(
+      `Changed integration points or tests: ${plan.features.map((f) => f.name).join(", ")}`,
+    );
   for (const item of plan.review)
     yield* Console.log(
       `Check moved behavior: ${item.file} +${item.added}/-${item.removed} (${item.commits.length} fork commits)`,
@@ -130,6 +183,8 @@ export const showPlan = Effect.fn("sync.showPlan")(function* (range: SyncRange, 
     `Fork base: ${plan.base}; upstream: ${plan.target}`,
     "## Upstream commits",
     ...plan.commits.map((line) => `- ${line.replace(/\(#(\d+)\)/g, "(pingdotgg/t3code#$1)")}`),
+    "## Fork features touched",
+    ...plan.features.map(({ name, caller, test }) => `- ${name}: \`${caller}\` → \`${test}\``),
     "## Port checklist",
     ...plan.review.flatMap(({ file, commits }) => [
       `### \`${file}\``,
