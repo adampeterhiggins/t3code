@@ -86,6 +86,7 @@ function Timeline({
   return (
     <div ref={setViewport} data-assistant-citation-viewport="true" className="relative h-96 p-4">
       <AssistantSelectionToolbar
+        isWorking={false}
         viewport={viewport}
         threadRef={threadRef}
         entries={entries}

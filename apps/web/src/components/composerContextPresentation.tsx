@@ -1,3 +1,4 @@
+import { InlineAudioPreview } from "./files/InlineAudioPreview";
 import type {
   CheckoutContextRecord,
   ElementContextRecord,
@@ -13,6 +14,7 @@ import type {
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { videoMimeType } from "@t3tools/shared/video";
+import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { MessageCircleIcon, MousePointerClickIcon } from "lucide-react";
 import { createContext, type ReactElement, type ComponentProps, use } from "react";
 import { msg, useGT, useMessages } from "gt-react";
@@ -283,6 +285,7 @@ function UnresolvedContextChip(props: { label: string }) {
 }
 
 export interface ComposerContextRenderContext {
+  onRemove?: (() => void) | undefined;
   label: string;
   actions: ComposerContextActions;
   resolvedTheme: "light" | "dark";
@@ -322,11 +325,46 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
       },
     },
     file: {
-      chip: (entry, { actions, resolvedTheme, resolve, locale }) => {
+      chip: (entry, { actions, resolvedTheme, resolve, locale, onRemove }) => {
         if (entry.kind !== "file") return null;
         const { record, upload } = entry;
         const needsReattach = composerFileNeedsReattach(record);
         const size = formatAttachmentSize(record.sizeBytes, resolve, locale);
+        const duration = voiceMessageDuration(record);
+        if (duration !== null && !needsReattach && upload?.status !== "failed") {
+          return {
+            trigger: (
+              <InlineAudioPreview
+                name={record.name}
+                voiceDuration={duration}
+                file={record.file}
+                environmentId={record.uploadEnvironmentId ?? actions.environmentId ?? undefined}
+                resource={
+                  !record.file && record.uploadedAttachmentId
+                    ? {
+                        _tag: "attachment",
+                        attachmentId: record.uploadedAttachmentId,
+                        fileName: record.name,
+                        mimeType: record.mimeType,
+                        disposition: "inline",
+                      }
+                    : undefined
+                }
+                onOpen={() => actions.openFile(record.id)}
+                onRemove={onRemove}
+              />
+            ),
+            accessibleLabel: resolve(msg("Voice")),
+            preview: {
+              name: record.name,
+              sizeBytes: record.sizeBytes,
+              mimeType: record.mimeType,
+              file: record.file ?? undefined,
+              failure: undefined,
+              needsReattach,
+            },
+          };
+        }
         const isVideo = videoMimeType(record) !== null;
         return {
           trigger: (
@@ -585,6 +623,7 @@ export function ComposerContextRecordChip(props: {
 
 /** Compact chip for one reference. Unknown kinds and missing records use the registry fallback. */
 export function ComposerContextReferenceChip(props: {
+  onRemove?: () => void;
   kind: string;
   contextId: string;
   label: string;
@@ -595,6 +634,7 @@ export function ComposerContextReferenceChip(props: {
   const resolve = useMessages();
   const locale = useFormattingLocale();
   return composerContextPresentationRegistry.render(props.kind, records.get(props.contextId), {
+    onRemove: props.onRemove,
     label: props.label,
     actions,
     resolvedTheme,

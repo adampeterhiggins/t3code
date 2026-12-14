@@ -87,7 +87,7 @@ import { useThreadListActions } from "../home/useThreadListActions";
 import { useFabScroll } from "../home/FabScrollContext";
 import { WorkspaceListHeader } from "../layout/workspace/WorkspaceListHeader";
 import { WorkspaceSidebarColumn } from "../layout/workspace/WorkspaceSidebarColumn";
-import { useThreadRowLayout } from "./thread-row-layout";
+import { useThreadRowLayout, useThreadSwipes } from "./thread-row-layout";
 import {
   ThreadListV2GroupSectionHeader,
   renderThreadListV2ProjectFolderRow,
@@ -168,6 +168,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const gt = useGT();
   const searchHistory = useThreadSearchHistory(props.onSearchQueryChange);
   const rowLayout = useThreadRowLayout();
+  const threadSwipes = useThreadSwipes();
   const messages = useMessages();
   const floatingTabsEnabled = useAndroidFloatingTabs();
   const { themeVariables: materialTheme } = useAppearancePreferences();
@@ -429,6 +430,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     items: threadListV2Items,
     contentOnlyThreadKeys,
     olderSettledShelf,
+    olderSettledFailed,
   } = useThreadListV2({
     threads: launchingThreads,
     pendingTasks,
@@ -491,7 +493,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             hiddenCount: threadListV2Layout.hiddenSettledCount,
             ...(olderSettledShelf.loading
               ? { state: "loading" as const }
-              : olderSettledShelf.failed
+              : olderSettledFailed
                 ? { state: "failed" as const }
                 : {}),
           },
@@ -606,6 +608,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     groupNames,
     groups,
     rowLayout,
+    threadSwipes,
     listedThreadGroups,
   };
   useThreadJumpShortcuts(threadListV2Items, handleSelectThread, props.onOpenPendingTask);
@@ -668,6 +671,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
           rowPermissionsByEnvironmentId.get(thread.environmentId) ?? DEFAULT_THREAD_ROW_PERMISSIONS;
         return (
           <ThreadListV2Row
+            threadSwipes={threadSwipes}
             rowLayout={rowLayout}
             selectionMode={selectionMode}
             multiSelected={selectedThreadKeys.has(threadKey)}
@@ -848,7 +852,9 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             pane="sidebar"
             hiddenCount={item.hiddenCount}
             {...(item.state === undefined ? {} : { state: item.state })}
-            onPress={() => showMoreOlderSettled(olderSettledShelf, showMoreSettled)}
+            onPress={() =>
+              showMoreOlderSettled(olderSettledShelf, olderSettledFailed, showMoreSettled)
+            }
           />
         );
     }

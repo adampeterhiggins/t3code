@@ -119,6 +119,10 @@ Use a completely separate **CODEX_HOME path**, with no shadow home, when you wan
 separate Codex sessions and configuration. That instance cannot continue threads
 from the other home.
 
+## Let Codex work longer
+
+Choose **Persistent** under **Reasoning** in the model picker to let Codex work longer on a task. This can use up your limits faster. Choose another level to turn it off. Only models and accounts that offer Persistent show it.
+
 ## Switch accounts in an existing thread
 
 Open the model picker and choose the other account from the account menu in its

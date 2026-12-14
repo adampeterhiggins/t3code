@@ -110,19 +110,15 @@ export function hasQuestionAnswer(answer: UserInputAttachmentAnswerPayload): boo
   );
 }
 
-export function getQuestionAnswerRows(answer: UserInputAttachmentAnswerPayload) {
-  const ids = new Set([
-    ...Object.keys(answer.questionTextById ?? {}),
-    ...Object.keys(answer.answers),
-    ...Object.keys(answer.attachmentsByQuestionId),
-  ]);
-  return Array.from(ids, (id) => ({
-    id,
-    question: answer.questionTextById?.[id]?.replace(/\s+/g, " ").trim() ?? id,
-    answer: (
-      getQuestionAnswerText(answer.answers[id]) ||
-      (answer.attachmentsByQuestionId[id] ?? []).map((attachment) => attachment.name).join(", ")
-    )
+export function getQuestionAnswerRows(
+  answer: UserInputAttachmentAnswerPayload,
+  questions?: ReturnType<typeof userInputRequestQuestions>,
+  resolve: M = mFallback,
+) {
+  return getQuestionAnswerHistory(answer, questions, resolve).entries.map((entry) => ({
+    id: entry.id,
+    question: entry.question?.replace(/\s+/g, " ").trim() ?? entry.id,
+    answer: (entry.text || entry.attachments.map((file) => file.name).join(", "))
       .replace(/\s+/g, " ")
       .trim(),
   }));

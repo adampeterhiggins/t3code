@@ -40,11 +40,6 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
   return { ...actual, layer: Layer.succeed(actual.ConnectionDriver, fakeDriver) };
 });
 
-vi.mock(import("~/rpc/requestLatencyState"), async (original) => ({
-  ...(await original()),
-  trackRpcRequestSent: () => {},
-}));
-
 it("a citation comment's @ menu and drops put their chips in the comment", async () => {
   using _environment = installFakeEnvironment([
     threadWithHistory("alpha", 1),

@@ -10,6 +10,7 @@ import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import { SideThreadsOpenContext, useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import { useLinkedThreadOpener } from "../../state/linkedThreadView";
 import { useAtomValue } from "@effect/atom-react";
+import { Atom } from "effect/reactivity";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { environmentThreadDetails } from "../../state/threads";
 import {
@@ -733,7 +734,6 @@ function ModelChangeRow(props: {
     <TimelineSystemDivider
       label={item.title ?? gt`Model changed`}
       icon={ArrowRightLeftIcon}
-      showDetailSeparator={false}
       detail={
         <span className="inline-flex min-w-0 flex-wrap items-center justify-center gap-1.5">
           <HandoffEndpoint
@@ -815,15 +815,19 @@ export function FreshSessionRow() {
   return <TimelineSystemDivider label={gt`New session`} icon={EraserIcon} />;
 }
 
+const noSwitchProviders = Atom.make(EMPTY_SERVER_PROVIDERS);
+
 /** A same-harness model or effort change. Shows only what changed. */
-export function ModelSwitchRow(props: {
-  readonly environmentId: EnvironmentId;
-  readonly modelSwitch: OrchestrationV2ModelSwitch;
-}) {
+export function useModelSwitchNote(
+  environmentId: EnvironmentId,
+  modelSwitch: OrchestrationV2ModelSwitch | undefined,
+) {
   const providers =
-    useAtomValue(serverEnvironment.providersValueAtom(props.environmentId)) ??
-    EMPTY_SERVER_PROVIDERS;
-  const change = resolveModelSwitchChange(props.modelSwitch, providers);
+    useAtomValue(
+      modelSwitch ? serverEnvironment.providersValueAtom(environmentId) : noSwitchProviders,
+    ) ?? EMPTY_SERVER_PROVIDERS;
+  if (!modelSwitch) return null;
+  const change = resolveModelSwitchChange(modelSwitch, providers);
   if (change === null) return null;
   const describe = (selection: ModelSelection, effort: string | undefined) => {
     const provider = providers.find((candidate) => candidate.instanceId === selection.instanceId);
@@ -831,11 +835,10 @@ export function ModelSwitchRow(props: {
     const modelName = model ? getTriggerDisplayModelName(model, provider?.driver) : selection.model;
     return [change.modelChanged ? modelName : null, effort].filter(Boolean).join(" ");
   };
-  const { from, to } = props.modelSwitch;
+  const { from, to } = modelSwitch;
+  const label = `${describe(from, change.effort?.from)} → ${describe(to, change.effort?.to)}`;
   return (
-    <TimelineSystemDivider
-      label={`${describe(from, change.effort?.from)} → ${describe(to, change.effort?.to)}`}
-    />
+    <span className="min-w-0 text-end text-xs text-muted-foreground wrap-break-word">{label}</span>
   );
 }
 
@@ -859,10 +862,9 @@ export function HandoffRow(props: {
     <TimelineSystemDivider
       label={props.pending ? gt`Context handoff pending` : gt`Context handoff`}
       icon={ArrowRightLeftIcon}
-      showDetailSeparator={false}
       tone={props.failed ? "danger" : "neutral"}
       detail={
-        <span className="inline-flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+        <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
           {fromEndpoints.map((endpoint, index) => (
             <span
               key={`${endpoint.instanceId}:${endpoint.model ?? ""}`}

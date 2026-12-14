@@ -1,3 +1,4 @@
+import { createModelSelection, normalizeSelectionOptions } from "@t3tools/shared/model";
 import { getProviderModelCapabilities } from "../../providerModels";
 import { preserveCompatibleOptions } from "../ChatView.modelOptions";
 import type { ProviderInteractionMode } from "@t3tools/contracts";
@@ -281,10 +282,11 @@ export function useComposerSelection(input: ComposerSelectionInput) {
                 ? getProviderModelCapabilities(entry.models, resolvedModel, entry.driver)
                 : null,
             );
-    const nextModelSelection: ModelSelection =
-      pickOptions !== undefined && pickOptions.length > 0
-        ? { instanceId, model: resolvedModel, options: [...pickOptions] }
-        : { instanceId, model: resolvedModel };
+    const nextModelSelection = normalizeSelectionOptions(
+      createModelSelection(instanceId, resolvedModel, pickOptions),
+      entry?.driver,
+      entry?.models.find((candidate) => candidate.slug === resolvedModel)?.capabilities,
+    );
     const modelChangeBlockReason = getStartedThreadModelChangeBlockReason({
       hasStartedSession: activeRuntime !== null,
       supportsProviderSwitchingViaHandoff,

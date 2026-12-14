@@ -1,3 +1,9 @@
+import { usePullRequestPreviewTarget } from "~/lib/openPullRequestLink";
+import { linkedPullRequestDetailAtom } from "~/state/pullRequests";
+import { useEnvironmentQuery } from "~/state/query";
+import { textDirection } from "~/textDirection";
+import { MiddleTruncate } from "../ui/middle-truncate";
+import { resolvePullRequestState } from "./pullRequestPresentation";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import {
   type LinkCandidate,
@@ -5,14 +11,14 @@ import {
   pullRequestLinkProject,
   resolveLinkPullRequestInput,
 } from "@t3tools/client-runtime/pull-request-link-input";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
 import {
   threadPullRequestKeyOf,
   visibleThreadPullRequests,
 } from "@t3tools/client-runtime/thread-pull-requests";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useAtomValue } from "@effect/atom-react";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, Var, useGT, useMessages } from "gt-react";
 import { type ReactNode, useRef, useState } from "react";
 
 import { m, type MessageResolver } from "~/i18n/messages";
@@ -121,6 +127,64 @@ function entryCandidate(entry: EnvironmentPullRequestEntry): LinkCandidate {
  * start as the thread's links, so unchecking one is how it is unlinked. An environment that holds
  * a single link keeps at most one row checked.
  */
+interface ResolvedLink {
+  readonly host: string;
+  readonly repository: string;
+  readonly number: number;
+  readonly url: string;
+}
+
+/**
+ * The pull request an input resolves to: its title, author and state once the host answers,
+ * and the bare host/repo #N line while it loads or when this environment can't read it.
+ */
+function LinkPullRequestPreview({
+  environmentId,
+  projectId,
+  link,
+}: {
+  environmentId: EnvironmentId;
+  projectId: ProjectId | undefined;
+  link: ResolvedLink;
+}) {
+  const messages = useMessages();
+  // Typing a URL resolves a new number per keystroke; only ask the host once it settles.
+  const settledUrl = useDebouncedValue(link.url, 300);
+  const target = usePullRequestPreviewTarget(environmentId, settledUrl, projectId);
+  const preview = useEnvironmentQuery(
+    target !== null && settledUrl === link.url ? linkedPullRequestDetailAtom(target) : null,
+  ).data;
+  const identity = (
+    <p className="flex min-w-0 items-baseline gap-1 text-muted-foreground text-xs">
+      <MiddleTruncate value={`${link.host}/${link.repository}`} />
+      <span className="shrink-0 tabular-nums">#{link.number}</span>
+    </p>
+  );
+  if (preview === null) return identity;
+  const state = resolvePullRequestState(
+    { state: preview.state, isDraft: preview.isDraft ?? false },
+    messages,
+  );
+  const author = preview.author?.login ?? "ghost";
+  return (
+    <div className="flex min-w-0 items-center gap-2.5 rounded-lg border px-3 py-2.5">
+      <state.Icon aria-hidden className={cn("size-4 shrink-0", state.toneClassName)} />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="truncate text-foreground text-sm" dir={textDirection(preview.title)}>
+          {preview.title}
+        </p>
+        {identity}
+        <p className="truncate text-muted-foreground text-xs">
+          <T>
+            <Var>{author}</Var> wants to merge into <Var>{preview.baseBranch}</Var>
+          </T>
+        </p>
+      </div>
+      <span className="shrink-0 text-muted-foreground text-xs">{state.label}</span>
+    </div>
+  );
+}
+
 function LinkPullRequestPicker({
   threadRef,
   onClose,
@@ -408,6 +472,13 @@ function LinkPullRequestPicker({
             setApplyError(null);
           }}
         >
+          {pasted && "link" in pasted ? (
+            <LinkPullRequestPreview
+              environmentId={threadRef.environmentId}
+              projectId={projectId ?? undefined}
+              link={pasted.link}
+            />
+          ) : null}
           {status !== null ? (
             <div className="py-10 text-center text-muted-foreground text-sm">{status}</div>
           ) : (

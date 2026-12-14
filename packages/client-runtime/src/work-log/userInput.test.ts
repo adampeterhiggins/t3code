@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  getQuestionAnswerHistory,
   getQuestionAnswerRows,
-  getQuestionAnswerPreview,
   getQuestionAnswerText,
 } from "./userInput.js";
 it("pairs multiple questions with their own answers by ID", () => {
@@ -37,7 +37,7 @@ describe("answers to questions whose option values differ from their labels", ()
       "Add focused tests, Refactor the module",
     );
     expect(
-      getQuestionAnswerPreview(
+      getQuestionAnswerHistory(
         {
           requestId: "request-1",
           answers: { q1: "1" },
@@ -45,7 +45,7 @@ describe("answers to questions whose option values differ from their labels", ()
           questionTextById: { q1: "What should happen next?" },
         },
         [numberedQuestion],
-      ),
+      ).preview,
     ).toBe("Add focused tests");
   });
 });
