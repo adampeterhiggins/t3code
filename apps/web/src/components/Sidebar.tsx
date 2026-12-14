@@ -92,10 +92,7 @@ import {
   threadRuntimeCanArchive,
   type EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
-import {
-  threadTabGroupHeaderTarget,
-  threadTabGroupTarget,
-} from "@t3tools/client-runtime/thread-tabs";
+import { threadTabGroupHeaderTarget } from "@t3tools/client-runtime/thread-tabs";
 import { useHiddenTabThreads } from "./sidebar/useHiddenTabThreads";
 import { resolveThreadTabTarget, useThreadTabRecencyStore } from "../threadTabRecencyStore";
 import {
@@ -256,9 +253,6 @@ import {
   buildBulkTitleRegenerationContextMenuItem,
   buildBulkUnpinContextMenuItem,
   deleteSelectedThreadEntries,
-  foldedSidebarTabThreads,
-  groupSidebarTabThreads,
-  isSidebarTabGroupOpen,
   sidebarTabToggleCount,
   sidebarTabGroupRowKey,
   sidebarTabNeighbourKey,
@@ -550,7 +544,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     expandedTabRowKey,
     setExpandedTabRowKey,
     openedAtByThreadKey,
-    tabGroupOverrides,
+    hiddenTabThreads,
+    tabsByRowKey,
+    listedTabsByRowKey,
+    displayTabsByRowKey,
     layoutTabGroups,
     toggleTabGroup,
     nameTabGroup,
@@ -563,8 +560,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     handleTabsShownChange,
     handleTabSortOrderChange,
     handleTabSortDirectionChange,
-  } = useSidebarTabs(threads, tabGroupNames);
-  const hiddenTabThreads = foldedSidebarTabThreads(tabThreadGroups, tabGroupOverrides, showTabs);
+  } = useSidebarTabs(threads, tabGroupNames, tabThreadGroups);
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebarMobile();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
@@ -1045,33 +1041,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       })();
     },
   );
-  const tabsByRowKey =
-    tabThreadGroups.size === 0
-      ? EMPTY_TABS_BY_ROW
-      : groupSidebarTabThreads(
-          new Map(threads.map((thread) => [sidebarThreadKey(thread), thread] as const)),
-          tabThreadGroups,
-        );
-  const listedTabsByRowKey = (() => {
-    const listed = [...tabsByRowKey].filter(([rowKey]) =>
-      isSidebarTabGroupOpen(rowKey, tabGroupOverrides, showTabs),
-    );
-    return listed.length === 0 ? EMPTY_TABS_BY_ROW : new Map(listed);
-  })();
-  const displayTabsByRowKey = (() => {
-    const displayTabs = new Map<string, EnvironmentThreadShell>();
-    for (const [rowKey, tabs] of tabsByRowKey) {
-      if (listedTabsByRowKey.has(rowKey)) continue;
-      const targetKey = threadTabGroupTarget(
-        rowKey,
-        new Map(tabs.map((tab) => [sidebarThreadKey(tab), rowKey])),
-        openedAtByThreadKey,
-      );
-      const tab = tabs.find((tab) => sidebarThreadKey(tab) === targetKey);
-      if (tab) displayTabs.set(rowKey, tab);
-    }
-    return displayTabs;
-  })();
   const threadSearchInputRef = useRef<HTMLInputElement>(null);
   const [isThreadSearchApplied, setIsThreadSearchApplied] = useState(false);
   const [searchHighlightKey, setSearchHighlightKey] = useState<string | null>(null);

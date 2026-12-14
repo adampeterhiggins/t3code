@@ -40,6 +40,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import { Argument, Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import { checkFeatureLinks, syncHotspots, syncRegressionTests } from "./sync-features.ts";
 
 import { decide, readWorkspace } from "../.github/scripts/ci-changes.cjs";
 import { vitePlusCommand } from "./check-changed-command.ts";
@@ -178,7 +179,8 @@ export const git = Effect.fn("checkChanged.git")(function* (
         [collectBytes(handle.stdout), collectBytes(handle.stderr), handle.exitCode],
         { concurrency: "unbounded" },
       );
-      if (exitCode !== 0) {
+      // merge-tree writes its result even when Git found conflicts (exit 1).
+      if (exitCode !== 0 && !(args[0] === "merge-tree" && exitCode === 1)) {
         return yield* Effect.fail(
           `check:changed: git ${args.join(" ")} exited with ${exitCode}: ${stderr.toString().trim()}`,
         );
@@ -189,6 +191,41 @@ export const git = Effect.fn("checkChanged.git")(function* (
 });
 export const gitLines = (cwd: string, args: ReadonlyArray<string>) =>
   git(cwd, args).pipe(Effect.map((stdout) => stdout.toString().split("\n").filter(Boolean)));
+
+const reportForkEdits = Effect.fn("checkChanged.reportForkEdits")(function* (
+  root: string,
+  base: string,
+) {
+  const common = yield* git(root, ["merge-base", base, "refs/remotes/upstream/main"]).pipe(
+    Effect.option,
+  );
+  if (Option.isNone(common)) return;
+  const upstream = new Set(
+    yield* gitLines(root, ["ls-tree", "-r", "--name-only", common.value.toString().trim()]),
+  );
+  const changes = yield* gitLines(root, [
+    "diff",
+    "--numstat",
+    "--no-renames",
+    base,
+    "--",
+    ".",
+    ":!**/i18n/translations/**",
+  ]);
+  let added = 0;
+  let removed = 0;
+  for (const line of changes) {
+    const [plus, minus, file] = line.split("\t");
+    if (!file || !upstream.has(file) || plus === "-") continue;
+    added += Number(plus);
+    removed += Number(minus);
+    if (syncHotspots.has(file) && Number(plus) - Number(minus) > 10)
+      yield* Console.log(
+        `Fork hotspot growing: ${file} +${plus}/-${minus}. Consider a fork-owned module.`,
+      );
+  }
+  yield* Console.log(`Edits to upstream files (excluding translations): +${added}/-${removed}`);
+});
 
 // Ignored files that checks read: generated sources, declarations, and env files.
 const generatedInput = /(^|\/)\.(generated|astro)\//;
@@ -394,6 +431,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   const fork = Option.isSome(input.upstream)
     ? yield* forkChangedFiles(root, input.upstream.value)
     : undefined;
+  if (fork) yield* checkFeatureLinks(root);
   // --no-renames lists a rename as its old and new path, as CI does.
   const changedFiles = lines("diff", "--name-only", "--no-renames", base, "--");
   const untrackedFiles = lines("ls-files", "--others", "--exclude-standard");
@@ -404,11 +442,12 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   });
   let files = yield* listChangedFiles;
 
-  if (files.length === 0) {
+  if (files.length === 0 && !fork) {
     yield* Console.log(`check:changed: no changes since ${base.slice(0, 12)} (${ref}).`);
     return true;
   }
   yield* Console.log(`check:changed: ${files.length} files since ${base.slice(0, 12)} (${ref})`);
+  if (!fork) yield* reportForkEdits(root, base);
 
   // Ignored generated sources, declarations, env files, and install state affect check results.
   // Hash each category separately so a post-run mismatch names which kind of input changed.
@@ -463,6 +502,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     const keyHash = NodeCrypto.createHash("sha256");
     // CI changes test behavior (vite.config.ts rejects .only under CI).
     keyHash.update(`${process.version}\0${base}\0${ci}\0${fork?.sha ?? ""}\0`);
+    if (fork) keyHash.update(yield* hashFiles(syncRegressionTests));
     for (const category of Object.keys(INPUT_CATEGORY_LABELS) as ReadonlyArray<InputCategory>) {
       keyHash.update(`${category}:${categories[category]}\0`);
     }
@@ -556,9 +596,9 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     const kept = new Set(testsTheForkChanges(tests, fork.files));
     for (const test of tests) if (!kept.has(test)) tests.delete(test);
     upstreamNote.push(
-      `  --upstream ${fork.sha.slice(0, 12)}: ran ${tests.size} of ${before} test files; ` +
-        "the rest match upstream, whose CI runs them",
+      `  --upstream ${fork.sha.slice(0, 12)}: selected ${tests.size} of ${before} nearby tests plus ${syncRegressionTests.length} fork regression files (deduplicated)`,
     );
+    for (const test of syncRegressionTests) tests.add(test);
   }
   for (const test of docReaderTests(files)) tests.add(test);
   // It reads files other than the ones beside it, so no changed file selects it.
