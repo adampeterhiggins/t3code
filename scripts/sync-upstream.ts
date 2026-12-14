@@ -7,6 +7,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import { Command, Flag } from "effect/cli";
 import { git, gitLines } from "./check-changed.ts";
+import { mergeCatalog, scanMessages } from "./sync-catalogs.ts";
 import {
   currentRange,
   pendingSyncs,
@@ -17,87 +18,50 @@ import {
 } from "./sync-plan.ts";
 import { verifySync } from "./sync-verify.ts";
 
-function catalog(text: string) {
-  const value: unknown = JSON.parse(text);
-  if (!value || typeof value !== "object" || Array.isArray(value)) return;
-  const entries = Object.entries(value);
-  if (entries.some(([key]) => !/^[a-f0-9]{16}$/.test(key))) return;
-  // Keep GT's compact arrays intact; never splice inside a plural or rich message.
-  const rows = text
-    .trim()
-    .slice(2, -2)
-    .split(/,\n(?=  ")/);
-  const result = new Map<string, string>();
-  for (const row of rows) {
-    const key = /^  "([a-f0-9]{16})": /.exec(row)?.[1];
-    if (!key || !Object.hasOwn(value, key)) return;
-    if (result.has(key) && result.get(key) !== row) return;
-    result.set(key, row);
-  }
-  if (result.size === entries.length) return result;
-  return undefined;
-}
-
-export function mergeCatalog(base: string, ours: string, theirs: string) {
-  const a = catalog(base);
-  const b = catalog(ours);
-  const c = catalog(theirs);
-  if (!a || !b || !c) return;
-  const result: string[] = [];
-  for (const key of [...new Set([...a.keys(), ...b.keys(), ...c.keys()])].sort()) {
-    const before = a.get(key);
-    const left = b.get(key);
-    const right = c.get(key);
-    if (left !== right && left !== before && right !== before) return;
-    const row = left === before ? right : left;
-    if (row !== undefined) result.push(row);
-  }
-  const output = `{\n${result.join(",\n")}\n}\n`;
-  if (catalog(output)) return output;
-  return undefined;
-}
-
 export const inspectSync = Effect.fn("sync.inspect")(function* (apply: boolean) {
   const fs = yield* FileSystem.FileSystem;
   const pending = yield* pendingSyncs();
   for (const line of pending) yield* Console.log(`Check before starting another sync: ${line}`);
   const files = yield* gitLines(".", ["diff", "--name-only", "--diff-filter=U"]);
   yield* Console.log(`${files.length} unresolved paths`);
-  if (!files.length) return;
-  if (apply) {
-    const range = yield* currentRange();
-    if (
-      !range ||
-      (yield* revision("HEAD")) !== range.base ||
-      (yield* revision("MERGE_HEAD")) !== range.target
-    )
-      return yield* Effect.fail("Not the pinned sync merge");
-  }
+  if (!files.length || !apply) return;
+  const range = yield* currentRange();
+  if (
+    !range ||
+    (yield* revision("HEAD")) !== range.base ||
+    (yield* revision("MERGE_HEAD")) !== range.target
+  )
+    return yield* Effect.fail("Not the pinned sync merge");
+  const catalogPath = /^(apps\/(?:web|mobile|desktop))\/src\/i18n\/translations\/[\w-]+\.json$/;
+  if (files.some((file) => !catalogPath.test(file)))
+    return yield* Effect.fail("Resolve and stage non-catalog conflicts before scanning messages.");
+  const scans = new Map<string, ReadonlyMap<string, string>>();
   for (const file of files) {
-    if (!/^apps\/(web|mobile|desktop)\/src\/i18n\/translations\/[\w-]+\.json$/.test(file)) continue;
+    const app = catalogPath.exec(file)?.[1];
+    if (!app) continue;
     const stages = yield* gitLines(".", ["ls-files", "-u", "--", file]);
     if (stages.length !== 3 || stages.some((line) => !line.startsWith("100644 "))) continue;
     const read = (stage: number) =>
       git(".", ["show", `:${stage}:${file}`]).pipe(Effect.map((bytes) => bytes.toString()));
     const inputs = yield* Effect.all([read(1), read(2), read(3)]);
+    const messages = scans.get(app) ?? (yield* scanMessages(app));
+    scans.set(app, messages);
     const merged = yield* Effect.try({
-      try: () => mergeCatalog(...inputs),
+      try: () => mergeCatalog(...inputs, messages, file.endsWith("/en.json")),
       catch: () => `Invalid catalog: ${file}`,
     }).pipe(Effect.orElseSucceed(() => undefined));
     if (!merged) {
       yield* Console.log(`Manual review: ${file}`);
       continue;
     }
-    if (apply) {
-      const original = yield* git(".", ["rev-parse", "--verify", `AUTO_MERGE:${file}`]);
-      const current = yield* git(".", ["hash-object", "--no-filters", "--", file]);
-      if (!current.equals(original) || (yield* fs.lstat(file)).type !== "File") {
-        yield* Console.log(`Already edited: ${file}`);
-        continue;
-      }
-      yield* fs.writeFileString(file, merged);
+    const original = yield* git(".", ["rev-parse", "--verify", `AUTO_MERGE:${file}`]);
+    const current = yield* git(".", ["hash-object", "--no-filters", "--", file]);
+    if (!current.equals(original) || (yield* fs.lstat(file)).type !== "File") {
+      yield* Console.log(`Already edited: ${file}`);
+      continue;
     }
-    yield* Console.log(`${apply ? "Wrote (unstaged)" : "Can merge"}: ${file}`);
+    yield* fs.writeFileString(file, merged);
+    yield* Console.log(`Wrote (unstaged): ${file}`);
   }
 });
 

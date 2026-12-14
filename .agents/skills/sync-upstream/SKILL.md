@@ -43,11 +43,12 @@ conflict by discarding a whole side (`-X ours`, `-X theirs`, `checkout --theirs 
 
 ## 2. Resolve conflicts
 
-Immediately after a conflicting merge, `node scripts/sync-upstream.ts --apply-catalogs` can
-draft unstaged catalogs from the three index stages. It skips ambiguous catalogs
-and edited files. Never treat the draft as final: after resolving source changes, run
-`vp run i18n:generate`, review added/removed messages and translations, then `vp run i18n:check`
-before staging catalogs. If the helper is unavailable or declines a file, resolve it manually.
+Resolve and stage non-catalog conflicts first. With dependencies installed, run
+`vp run fork:sync --apply-catalogs`. It scans the merged source once per affected app into
+temporary catalogs, then drafts translations from the three Git stages for just the messages
+still used. It never stages files. Review the English additions and removals, especially
+missing fork messages. Resolve skipped or ambiguous catalogs by hand. Run `vp run i18n:check`
+before staging. If needed run `vp run i18n:generate` from the affected app and translate new keys.
 
 Take upstream's structure and re-apply the fork's behavior on top of it. For each conflicted file,
 read both sides (`git diff "$common" "$base" -- <file>` shows what the fork added) and keep:
