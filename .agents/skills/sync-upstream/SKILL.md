@@ -73,6 +73,14 @@ read both sides (`git diff "$common" "$base" -- <file>` shows what the fork adde
 - Upstream's new fields and signatures, with the fork's call sites updated to match.
 - Both sides' tests, unless one tests behavior that no longer exists.
 
+Before keeping a fork condition over an upstream change, trace its origin. Compare the
+expression at `$common` with the wrapper or helper at `$base`. Use
+`git log -S '<old expression>' "$base" -- <path>` and
+`git log -S '<old expression>' "$common..$target" -- <path>` and inspect the relevant
+commits, including companion changes and tests. A renamed upstream rule is not a fork
+requirement. Apply upstream's new behavior and retain only the additional fork constraint.
+Check each caller separately: a shared flag may no longer mean the same thing for all of them.
+
 Then search for fork features that merged cleanly but are now dead, such as a provider missing from a
 newly added upstream switch. `git diff "$target" -- <path>` shows everything the fork still
 differs by.
