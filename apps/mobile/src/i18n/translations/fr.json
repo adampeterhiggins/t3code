@@ -2325,6 +2325,7 @@
   "2801b4df3a4d8ab8": "Sélectionner un diff",
   "2804d8a3ef971826": "Essayez un autre nom.",
   "280c97ea2a4db41e": "Chargement de l’image…",
+  "280f5129804c69ed": [["label"], " (facultatif)"],
   "2820e65c890f459c": "envoyer le message",
   "282ea8ade30077e7": "Vous",
   "283d4534fc9560c4": "Le relais a renvoyé le statut d’un autre point de terminaison d’environnement.",
@@ -3691,6 +3692,7 @@
   "3df28e6504fad0c4": "Utilisez le filtre ci-dessus pour sélectionner un environnement connecté.",
   "3dfb6a8ee0838fb4": "Bureau",
   "3e12875cfcd4c782": ["Pousser sur ", ["branch"]],
+  "3e1325a7c4923f84": "Attend ton action",
   "3e1fb0fa426dd629": "Copiez-le à la place.",
   "3e2baa73d40b4fe6": "Impossible d’ouvrir cette adresse",
   "3e2bfa1bf4ad5551": "Une décision produit",
@@ -4131,7 +4133,6 @@
   "45ec8af7ad5160ba": "Impossible de charger les modèles de transcription",
   "45f4453d2eb7f52c": "Pages Notion recherchées",
   "45f8a509e1694a73": "version",
-  "45fa5f7cada5d246": "Dans la barre latérale sur le web ou sur ordinateur, choisissez « Ajouter à un groupe… » ou « Déplacer vers un groupe… » (sous « Organiser » si présent). Les forks et les fils lancés par l’agent rejoignent automatiquement le groupe. Les sous-agents restent à part.",
   "45fefda8ed839d5d": "Impossible de synchroniser le fil.",
   "46031a631d8ffd36": "Chargement des agents…",
   "4614a422f1430cd7": "Nom",
@@ -5385,6 +5386,7 @@
   "5ca269bd41ae5dd4": "Projet",
   "5ca31f8a5e4fdd78": "Code et diffs",
   "5ca851d41763ed6e": "Accordez à T3 Code l’accès complet au disque dans Réglages Système → Confidentialité et sécurité, puis réessayez.",
+  "5caab9cd43475707": ["En attente de toi · ", ["kind"]],
   "5cbeab7bc06cd98b": "Déblocage",
   "5cc512fd5cc02f57": "Le fichier local n’est pas disponible.",
   "5ccb5d6ac62fb4c4": "Impossible de créer la preuve DPoP de la requête au relais.",
@@ -8750,6 +8752,7 @@
   "8f8642c009bcb299": [["environment"], " est désactivé"],
   "8f87dd57633cf866": "Approbation requise",
   "8f884f76c9a89ee7": "Démarrer depuis",
+  "8f978068b714399f": "Réoriente le tour en cours lorsqu’il peut recevoir de nouvelles instructions. Sinon, fonctionne comme « File d’attente », qui démarre un nouveau tour lorsque le fil est inactif.",
   "8f9d7e25b9257659": "Relancer l’audio",
   "8f9f08d81a3c0185": "Ce message a déjà le nombre maximal de pièces jointes.",
   "8f9fffc1bb483d73": [["count"], " machines"],
@@ -9069,6 +9072,7 @@
   "94bf1f38fc8b649e": [["host"], " n’a pas confirmé le message dans les 60 secondes."],
   "94cdb67e3a37baf6": "Afficher les détails du compte",
   "94cfaf9b5d917194": "Assigné…",
+  "94d9357656f20c22": ["En attente de toi · ", ["tasks"]],
   "94e2249f07c5618b": "Détails de la configuration du worktree",
   "94e485621988ab44": ["Chemin : ", ["path"]],
   "94edf69eaf5edc87": "Toute l’utilisation de votre forfait sur ce cycle de facturation.",
@@ -10171,6 +10175,7 @@
   "a4737907fab5726a": "Le dossier des fils sans projet n’est pas encore arrivé sur cet appareil. Réessayez.",
   "a47b852425d1385a": "Fusionnée",
   "a480b18658a30b68": "Ouvrir le lien",
+  "a49146194dd37d55": "Attend la fin du tour en cours, puis démarre un nouveau tour.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -11417,6 +11422,7 @@
   "bbc2ccfdd524131e": ["Prochaine exécution le ", ["date"], " à ", ["time"]],
   "bbc3826324ee9807": "Un message en file d’attente ne peut pas rester vide.",
   "bbd1f0ff713dfe01": "Déverrouiller",
+  "bbf04c5214fca9bb": "Envoi",
   "bbf692be592c65d3": [
     "L’action de gestion de versions « ",
     ["action"],
@@ -12262,6 +12268,7 @@
     ]
   ],
   "cb03dfc4be3fd1f0": ["Le relais n’a pas pu associer l’environnement (", ["reason"], ")."],
+  "cb0cedce492117a7": "En cache",
   "cb0dfc74bf4b1a47": "Sélectionnez un ticket",
   "cb1112229fdd0e39": "Projet ajouté",
   "cb1660ea32c16e1b": "En cours…",
@@ -12281,6 +12288,7 @@
   "cb565eccaa34e3e7": "Enregistrer ou partager",
   "cb57ef40756383ad": "Variables d’environnement non enregistrées",
   "cb6c176a5f29dbc6": "Impossible de charger les tâches planifiées.",
+  "cb6e80b32c4159b4": "File d’attente",
   "cb9080a589454d70": "S’exécute dans un worktree juste avant que T3 Code ne le supprime.",
   "cb9df5ba8a245f8d": ["Connexion à ", ["environment"], "..."],
   "cba52a6b34d8905d": "Indéfiniment",
@@ -13339,6 +13347,7 @@
   "dad6d03305812b15": "Cette connexion ne peut pas changer de branche.",
   "dae732e30148d98c": "Désactivé",
   "daf7725a67ee91fe": "Utilise le t3.json du dépôt, ou initialise de façon récursive.",
+  "db00c929f2ff47c0": "Réorienter ou démarrer",
   "db0ba6dfd35ed1db": "Sélection terminée",
   "db156f54150910d9": [
     [
@@ -14478,6 +14487,7 @@
   "ecdbc68ab1aca281": "Les guides de revue sont désactivés sur ce serveur.",
   "ecdc22736c5a0c63": "Nommez le thème pour le prévisualiser.",
   "ece098da718ddc46": [["first"], " et ", ["last"]],
+  "ece450a743ee54dc": ["En attente de toi · ", { "i": 1, "v": "v" }],
   "ece74a6a5db59887": ["Échec de la suppression de « ", ["project"], " »"],
   "ece7c59acc26a52f": "Résolution des deltas",
   "ecf70861f67aaf40": [

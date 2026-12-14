@@ -3964,6 +3964,7 @@
   "28084be4401eb99b": "Lokal",
   "2808dc7e629ca6a2": "Ungültiger TIFF-Metadatenzeiger.",
   "280df613ec397982": "Zugangsdaten werden geprüft.",
+  "280f5129804c69ed": [["label"], " (optional)"],
   "2817cd8f9d90912d": "Textgenerierung",
   "281d3070965b1ad3": "Lesen Sie fertige Antworten mit der Wiedergabe-Schaltfläche neben „Kopieren“ vor. Gehostete Anbieter erhalten den Antworttext über die ausgewählte Umgebung; ein lokales Modell läuft darauf.",
   "281e7a169c6ed2e3": "Vorlage…",
@@ -4278,6 +4279,7 @@
   "2b3277dfb1df94a4": "Die App oder das Aufnahme-Backend hat keine verifizierten Barrierefreiheitsdaten geliefert.",
   "2b332e4dfe7a1c02": "Der Dateibetrachter konnte nicht geladen werden. Schließe ihn und versuche es erneut.",
   "2b33bc0dc42e40c0": "Ziehen zum Neuordnen",
+  "2b33fbdee40824e8": "Braucht dich",
   "2b36dc7c5be8ad4e": "Nächstes Medium",
   "2b382086196fdd96": "Standard-Distribution",
   "2b3e2ac45686413a": "Eingabefeld: Host wechseln",
@@ -8011,6 +8013,7 @@
   "4b3d0128311d3d2f": ["Modelle sortieren und filtern: ", ["sort"]],
   "4b3db949f2222922": "Anweisungen für Review-Leitfäden auf Standard zurücksetzen",
   "4b3dc7bfba1e244a": "Wähle, welche Ereignisse dich benachrichtigen. Schalte einzelne Projekte in deren Projekteinstellungen stumm.",
+  "4b4347a583a51a97": "Braucht dich",
   "4b45e056cfaefaf6": "Aus dem Thread entfernen",
   "4b4e3f89847aaaef": [
     [
@@ -12459,6 +12462,7 @@
   "742e09370bcf1022": "Formeln darstellen",
   "742ebcf8df19d4d8": "Kommentieren",
   "7433f41a914b6582": "Die lokale Umgebung ist nicht verfügbar. Aktiviere sie in T3 Code und versuche es dann erneut.",
+  "7434809c62781474": "In Warteschlange",
   "7435b85fbb6eabfe": ["Update ", ["version"], " wird heruntergeladen"],
   "7441e35397f92d39": "Block",
   "744327da29fbdb44": [
@@ -15271,6 +15275,7 @@
   "8f8ba5038bf094fa": [["count"], " s"],
   "8f8e68974908693e": "App",
   "8f9283941fb0dbdb": "Die ausgewählte Umgebung ist nicht verbunden.",
+  "8f978068b714399f": "Lenkt die aktuelle Runde um, wenn sie neue Eingaben annehmen kann. Andernfalls verhält es sich wie „Einreihen“, das eine neue Runde startet, wenn der Thread inaktiv ist.",
   "8f9fffc1bb483d73": [["count"], " Geräte"],
   "8fa199f02cb1cd36": "Nicht committete Änderungen werden geladen...",
   "8fa405d27bb3180a": "Ausstehend. Wird gesendet, wenn du das Review abschickst",
@@ -15757,6 +15762,7 @@
   "94bf1f38fc8b649e": [["host"], " hat die Nachricht nicht innerhalb von 60 Sekunden bestätigt."],
   "94c6908fba9b107a": "Gespeichert. Starte den Server neu, um es anzuwenden.",
   "94c7c92800f2c6d0": "Status: Beliebig",
+  "94d9357656f20c22": ["Wartet auf dich · ", ["tasks"]],
   "94e485621988ab44": ["Pfad: ", ["path"]],
   "94e68b57b9d38925": "Schreibgeschützte Verbindung. Nicht gespeicherte Änderungen bleiben erhalten, bis Schreibzugriff zurückkehrt.",
   "94e8ebe792f1028b": "Das gerenderte Dokument ist zu groß für die Vorschau.",
@@ -17459,6 +17465,7 @@
   "a47b852425d1385a": "Gemergt",
   "a480b18658a30b68": "Link öffnen",
   "a48b34d1adb829b6": "Wird hinzugefügt...",
+  "a49146194dd37d55": "Wartet, bis die aktuelle Runde endet, und startet dann eine neue Runde.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -18974,6 +18981,7 @@
   ],
   "b1c1e5a7e24221a9": ["Vorheriger Worktree (", ["branch"], ")"],
   "b1c80ec795409e4f": "Attach pull request",
+  "b1ce6149856a7fd3": "Wartet auf dich",
   "b1d47cb8da547ee1": "Threads bleiben in ihren aktuellen Listen.",
   "b1d7c1ea891b7db5": "Ausgeklappt",
   "b1e11250dc044737": "Ins Querformat drehen",
@@ -20036,6 +20044,7 @@
   "bbdf85f06b8cc315": "Der Besitzer sieht deinen Namen und genehmigt jede Nachricht, bevor der Agent sie erhält.",
   "bbe34284050132a0": "Erstellten Thread öffnen",
   "bbe74fb72b580e54": "Ordner kann nicht hinzugefügt werden",
+  "bbf04c5214fca9bb": "Zustellung",
   "bbf692be592c65d3": [
     "Die Versionskontrollaktion „",
     ["action"],
@@ -21684,6 +21693,7 @@
     ["pid"],
     " senden? Der Prozess kann das nicht abfangen."
   ],
+  "cb0cedce492117a7": "Aus dem Cache",
   "cb0e108b39b89905": [["provider"], " ", ["version"], " ist bekanntermaßen defekt"],
   "cb0f6b15004a8e41": "Backend konnte nicht eingeschaltet werden",
   "cb116c139cdace98": "Keine Checks gemeldet",
@@ -21714,6 +21724,7 @@
   "cb6401c0e520f909": "Commits",
   "cb675b95853cbb90": [["label"], ": Nicht verfügbar."],
   "cb68cc443bde7c35": "Separates Bereinigungsmodell verwenden",
+  "cb6e80b32c4159b4": "Einreihen",
   "cb7082b43eca91e3": "Geplante Aufgaben werden geladen…",
   "cb72e63751de1bb6": "Devin hat die Anfrage abgelehnt. Dein Devin-Konto oder -Schlüssel benötigt Devin-Review-Berechtigungen in dieser Organisation.",
   "cb786d50180baabf": "Nutzung öffnen",
@@ -23536,6 +23547,7 @@
   "daf8daec701f0863": "Konto",
   "dafdcff7a36c60ef": "Grok Build-Konto",
   "dafe71617c4db2a2": "Vordergrund",
+  "db00c929f2ff47c0": "Umlenken oder starten",
   "db046871e24073f1": "Heute",
   "db135655b9ec1f23": [["percent"], "% belegt · 1 Festplatte · ", ["name"]],
   "db156f54150910d9": [

@@ -3974,6 +3974,7 @@
   "28084be4401eb99b": "Local",
   "2808dc7e629ca6a2": "Pointeur de métadonnées TIFF non valide.",
   "280df613ec397982": "Vérification des identifiants.",
+  "280f5129804c69ed": [["label"], " (facultatif)"],
   "2817cd8f9d90912d": "Génération de texte",
   "281d3070965b1ad3": "Lisez les réponses terminées avec le bouton de lecture à côté de Copier. Les fournisseurs hébergés reçoivent le texte via l’environnement sélectionné ; un modèle local s’y exécute.",
   "281e7a169c6ed2e3": "Préréglage…",
@@ -4292,6 +4293,7 @@
   "2b3277dfb1df94a4": "L’app ou le backend de capture n’a pas fourni de données d’accessibilité vérifiées.",
   "2b332e4dfe7a1c02": "Impossible de charger la visionneuse de fichiers. Fermez-la et réessayez.",
   "2b33bc0dc42e40c0": "Faites glisser pour réordonner",
+  "2b33fbdee40824e8": "Attend ton action",
   "2b36dc7c5be8ad4e": "Média suivant",
   "2b382086196fdd96": "Distribution par défaut",
   "2b3e2ac45686413a": "Zone de saisie : changer d’hôte",
@@ -8005,6 +8007,7 @@
   "4b3d0128311d3d2f": ["Trier et filtrer les modèles : ", ["sort"]],
   "4b3db949f2222922": "Réinitialiser les instructions des guides de revue à la valeur par défaut",
   "4b3dc7bfba1e244a": "Choisissez les événements qui vous alertent. Coupez un projet précis depuis ses paramètres.",
+  "4b4347a583a51a97": "Attend ton action",
   "4b45e056cfaefaf6": "Écarter du fil",
   "4b4e3f89847aaaef": [
     [
@@ -12472,6 +12475,7 @@
   "742e09370bcf1022": "Afficher les formules",
   "742ebcf8df19d4d8": "Commenter",
   "7433f41a914b6582": "L’environnement local n’est pas disponible. Activez-le dans T3 Code, puis réessayez.",
+  "7434809c62781474": "En file d’attente",
   "7435b85fbb6eabfe": ["Téléchargement de la mise à jour ", ["version"]],
   "7441e35397f92d39": "Bloc",
   "744327da29fbdb44": [
@@ -15281,6 +15285,7 @@
   "8f8ba5038bf094fa": [["count"], " s"],
   "8f8e68974908693e": "App",
   "8f9283941fb0dbdb": "L’environnement sélectionné n’est pas connecté.",
+  "8f978068b714399f": "Réoriente le tour en cours lorsqu’il peut recevoir de nouvelles instructions. Sinon, fonctionne comme « File d’attente », qui démarre un nouveau tour lorsque le fil est inactif.",
   "8f9fffc1bb483d73": [["count"], " machines"],
   "8fa199f02cb1cd36": "Chargement des modifications non commitées...",
   "8fa405d27bb3180a": "En attente. Envoyé quand vous soumettez la revue",
@@ -15771,6 +15776,7 @@
   "94bf1f38fc8b649e": [["host"], " n’a pas confirmé le message dans les 60 secondes."],
   "94c6908fba9b107a": "Enregistré. Redémarrez le serveur pour appliquer.",
   "94c7c92800f2c6d0": "Statut : tous",
+  "94d9357656f20c22": ["En attente de toi · ", ["tasks"]],
   "94e485621988ab44": ["Chemin : ", ["path"]],
   "94e68b57b9d38925": "Connexion en lecture seule. Les modifications non enregistrées sont conservées jusqu’au retour de l’accès en écriture.",
   "94e8ebe792f1028b": "Le document rendu est trop volumineux pour l’aperçu.",
@@ -17483,6 +17489,7 @@
   "a47b852425d1385a": "Fusionnée",
   "a480b18658a30b68": "Ouvrir le lien",
   "a48b34d1adb829b6": "Ajout...",
+  "a49146194dd37d55": "Attend la fin du tour en cours, puis démarre un nouveau tour.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -18985,6 +18992,7 @@
   ],
   "b1c1e5a7e24221a9": ["Worktree précédent (", ["branch"], ")"],
   "b1c80ec795409e4f": "Attach pull request",
+  "b1ce6149856a7fd3": "En attente de toi",
   "b1d47cb8da547ee1": "Les fils restent dans leurs listes actuelles.",
   "b1d7c1ea891b7db5": "Développés",
   "b1e11250dc044737": "Passer en paysage",
@@ -20044,6 +20052,7 @@
   "bbdf85f06b8cc315": "Le propriétaire voit votre nom et approuve chaque message avant qu’il parvienne à l’agent.",
   "bbe34284050132a0": "Ouvrir le fil créé",
   "bbe74fb72b580e54": "Impossible d’ajouter le dossier",
+  "bbf04c5214fca9bb": "Envoi",
   "bbf692be592c65d3": [
     "L’action de gestion de versions « ",
     ["action"],
@@ -21670,6 +21679,7 @@
     ["pid"],
     " ? Le processus ne peut pas l’intercepter."
   ],
+  "cb0cedce492117a7": "En cache",
   "cb0e108b39b89905": [["provider"], " ", ["version"], " est connu pour être défectueux"],
   "cb0f6b15004a8e41": "Impossible d’activer le backend",
   "cb116c139cdace98": "Aucun check signalé",
@@ -21700,6 +21710,7 @@
   "cb6401c0e520f909": "Commits",
   "cb675b95853cbb90": [["label"], " : indisponible."],
   "cb68cc443bde7c35": "Utiliser un modèle de nettoyage distinct",
+  "cb6e80b32c4159b4": "File d’attente",
   "cb7082b43eca91e3": "Chargement des tâches planifiées…",
   "cb72e63751de1bb6": "Devin a refusé la requête. Votre compte ou votre clé Devin doit disposer des autorisations Devin Review dans cette organisation.",
   "cb786d50180baabf": "Ouvrir l’utilisation",
@@ -23534,6 +23545,7 @@
   "daf8daec701f0863": "Compte",
   "dafdcff7a36c60ef": "Compte Grok Build",
   "dafe71617c4db2a2": "Premier plan",
+  "db00c929f2ff47c0": "Réorienter ou démarrer",
   "db046871e24073f1": "Aujourd’hui",
   "db135655b9ec1f23": [["percent"], " % utilisé · 1 disque · ", ["name"]],
   "db156f54150910d9": [

@@ -15,7 +15,7 @@ import { msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";
 import { ChevronDownIcon, SquareIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { AgentElapsed } from "./AgentElapsed";
+import { AgentElapsed, WorkflowMemberElapsed } from "./AgentElapsed";
 import { ContextPreviewHover } from "../contextPreviewRegistry";
 import { ThreadRelationshipIcon } from "./ThreadRelationshipIcon";
 import type { ProviderInstanceEntry } from "../../providerInstances";
@@ -125,7 +125,7 @@ function WorkflowMemberRow({
             <span className="sr-only">{member.status}</span>
             {member.startedAt ? (
               <span className="shrink-0 text-2xs font-normal tabular-nums text-muted-foreground">
-                <AgentElapsed agent={member} />
+                <WorkflowMemberElapsed member={member} />
               </span>
             ) : null}
           </ThreadDetailsControl>

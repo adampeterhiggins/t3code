@@ -2295,6 +2295,7 @@
   "2801b4df3a4d8ab8": "Välj diff",
   "2804d8a3ef971826": "Prova ett annat namn.",
   "280c97ea2a4db41e": "Läser in bild…",
+  "280f5129804c69ed": [["label"], " (valfritt)"],
   "2820e65c890f459c": "skicka meddelande",
   "282ea8ade30077e7": "Du",
   "283d4534fc9560c4": "Reläet returnerade status för en annan miljöslutpunkt.",
@@ -3645,6 +3646,7 @@
   "3df28e6504fad0c4": "Använd filtret ovan för att välja en ansluten miljö.",
   "3dfb6a8ee0838fb4": "Skrivbord",
   "3e12875cfcd4c782": ["Pusha till ", ["branch"]],
+  "3e1325a7c4923f84": "Behöver dig",
   "3e1fb0fa426dd629": "Kopiera den i stället.",
   "3e2baa73d40b4fe6": "Kunde inte öppna den här adressen",
   "3e2bfa1bf4ad5551": "Ett produktbeslut",
@@ -4081,7 +4083,6 @@
   "45ec8af7ad5160ba": "Det gick inte att läsa in transkriberingsmodeller",
   "45f4453d2eb7f52c": "Sökte i Notion-sidor",
   "45f8a509e1694a73": "version",
-  "45fa5f7cada5d246": "På webben eller i skrivbordsappen väljer du ”Lägg till i grupp…” eller ”Flytta till grupp…” i sidofältet (under ”Organisera” om det visas). Förgreningar och trådar som agenten startar läggs till automatiskt. Subagenter hålls åtskilda.",
   "45fefda8ed839d5d": "Kunde inte synkronisera tråden.",
   "46031a631d8ffd36": "Läser in agenter…",
   "4614a422f1430cd7": "Namn",
@@ -5311,6 +5312,7 @@
   "5ca269bd41ae5dd4": "Projekt",
   "5ca31f8a5e4fdd78": "Kod och diffar",
   "5ca851d41763ed6e": "Ge T3 Code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
+  "5caab9cd43475707": ["Väntar på dig · ", ["kind"]],
   "5cbeab7bc06cd98b": "Låser upp",
   "5cc512fd5cc02f57": "Den lokala filen är inte tillgänglig.",
   "5ccb5d6ac62fb4c4": "Kunde inte skapa DPoP-bevis för relä-begäran.",
@@ -8649,6 +8651,7 @@
   "8f8642c009bcb299": [["environment"], " är avstängd"],
   "8f87dd57633cf866": "Behöver godkännande",
   "8f884f76c9a89ee7": "Starta från",
+  "8f978068b714399f": "Styr om den aktuella omgången när den kan ta emot ny inmatning. Annars fungerar det som ”Köa”, som startar en ny omgång när tråden är inaktiv.",
   "8f9d7e25b9257659": "Försök spela ljudet igen",
   "8f9f08d81a3c0185": "Meddelandet har redan så många bilagor som det rymmer.",
   "8f9fffc1bb483d73": [["count"], " enheter"],
@@ -8965,6 +8968,7 @@
   "94bf1f38fc8b649e": [["host"], " bekräftade inte meddelandet inom 60 sekunder."],
   "94cdb67e3a37baf6": "Visa kontodetaljer",
   "94cfaf9b5d917194": "Tilldelad…",
+  "94d9357656f20c22": ["Väntar på dig · ", ["tasks"]],
   "94e2249f07c5618b": "Detaljer om konfiguration av worktree",
   "94e485621988ab44": ["Sökväg: ", ["path"]],
   "94edf69eaf5edc87": "All användning i din plan under den här faktureringsperioden.",
@@ -10069,6 +10073,7 @@
   "a4737907fab5726a": "Mappen för trådar utan projekt har inte nått den här enheten än. Försök igen.",
   "a47b852425d1385a": "Mergad",
   "a480b18658a30b68": "Öppna länk",
+  "a49146194dd37d55": "Väntar tills den aktuella omgången är klar och startar sedan en ny omgång.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -11300,6 +11305,7 @@
   "bbc2ccfdd524131e": ["Nästa körning ", ["date"], " kl. ", ["time"]],
   "bbc3826324ee9807": "Ett köat meddelande får inte vara tomt.",
   "bbd1f0ff713dfe01": "Lås upp",
+  "bbf04c5214fca9bb": "Leverans",
   "bbf692be592c65d3": [
     "Versionshanteringsåtgärden ”",
     ["action"],
@@ -12127,6 +12133,7 @@
     ]
   ],
   "cb03dfc4be3fd1f0": ["Reläet kunde inte länka miljön (", ["reason"], ")."],
+  "cb0cedce492117a7": "Cachad",
   "cb0dfc74bf4b1a47": "Välj ett ärende",
   "cb1112229fdd0e39": "Projektet lades till",
   "cb1660ea32c16e1b": "Arbetar…",
@@ -12146,6 +12153,7 @@
   "cb565eccaa34e3e7": "Spara eller dela",
   "cb57ef40756383ad": "Miljövariablerna sparades inte",
   "cb6c176a5f29dbc6": "Kunde inte läsa in schemalagda uppgifter.",
+  "cb6e80b32c4159b4": "Köa",
   "cb9080a589454d70": "Körs i en worktree precis innan T3 Code tar bort den.",
   "cb9df5ba8a245f8d": ["Ansluter till ", ["environment"], "..."],
   "cba52a6b34d8905d": "Tills vidare",
@@ -13195,6 +13203,7 @@
   "dad6d03305812b15": "Den här anslutningen kan inte byta gren.",
   "dae732e30148d98c": "Av",
   "daf7725a67ee91fe": "Använd repots t3.json, eller initiera rekursivt.",
+  "db00c929f2ff47c0": "Styr om eller starta",
   "db0ba6dfd35ed1db": "Klar med markering",
   "db156f54150910d9": [
     [
@@ -14312,6 +14321,7 @@
   "ecdbc68ab1aca281": "Granskningsguider är inaktiverade för den här servern.",
   "ecdc22736c5a0c63": "Namnge temat för att förhandsgranska det.",
   "ece098da718ddc46": [["first"], " och ", ["last"]],
+  "ece450a743ee54dc": ["Väntar på dig · ", { "i": 1, "v": "v" }],
   "ece74a6a5db59887": ["Kunde inte ta bort ”", ["project"], "”"],
   "ece7c59acc26a52f": "Löser deltan",
   "ecf70861f67aaf40": [

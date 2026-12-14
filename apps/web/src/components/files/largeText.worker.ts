@@ -169,7 +169,15 @@ async function open(input: Extract<TextPreviewRequest, { type: "open" }>) {
       if (size + value.length > limit) throw new PreviewError({ code: "document-too-large" });
       chunks.push({ start: size, blob: new Blob([value]) });
       await checkEncoding(value);
-      for (let i = 0; i < value.length; i++) {
+      const chunkLength = value.length;
+      for (let i = 0; i < chunkLength; i++) {
+        // Plain text past the BOM: skip a run of ordinary bytes, checking its length once.
+        if (!delimiter && !cr && size + i >= 3 && value[i]! > 13) {
+          const lastAllowed = at(entries - 1) + MAX_RECORD_BYTES - size;
+          while (i < chunkLength && value[i]! > 13) i++;
+          if (i - 1 > lastAllowed) throw new PreviewError({ code: "text-line-too-long" });
+          if (i === chunkLength) break;
+        }
         const byte = value[i]!;
         const pos = size + i;
         if (pos === bom && byte === [239, 187, 191][pos]) {
@@ -229,7 +237,7 @@ async function open(input: Extract<TextPreviewRequest, { type: "open" }>) {
           cr = byte === 13;
         } else fieldStart = false;
       }
-      size += value.length;
+      size += chunkLength;
       if (!first && entries > 1) {
         meta();
         await page(0);

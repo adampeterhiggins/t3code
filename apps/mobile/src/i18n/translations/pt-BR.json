@@ -2317,6 +2317,7 @@
   "2801b4df3a4d8ab8": "Selecionar diff",
   "2804d8a3ef971826": "Tente outro nome.",
   "280c97ea2a4db41e": "Carregando a imagem…",
+  "280f5129804c69ed": [["label"], " (opcional)"],
   "2820e65c890f459c": "enviar mensagem",
   "282ea8ade30077e7": "Você",
   "283d4534fc9560c4": "O relay retornou o status de outro endpoint de ambiente.",
@@ -3675,6 +3676,7 @@
   "3df28e6504fad0c4": "Use o filtro acima para selecionar um ambiente conectado.",
   "3dfb6a8ee0838fb4": "Desktop",
   "3e12875cfcd4c782": ["Push em ", ["branch"]],
+  "3e1325a7c4923f84": "Precisa de você",
   "3e1fb0fa426dd629": "Copie o link em vez disso.",
   "3e2baa73d40b4fe6": "Não foi possível abrir este endereço",
   "3e2bfa1bf4ad5551": "Uma decisão de produto",
@@ -4119,7 +4121,6 @@
   "45ec8af7ad5160ba": "Não foi possível carregar os modelos de transcrição",
   "45f4453d2eb7f52c": "Pesquisou páginas do Notion",
   "45f8a509e1694a73": "versão",
-  "45fa5f7cada5d246": "Na barra lateral da versão web ou desktop, escolha “Adicionar ao grupo…” ou “Mover para o grupo…” (em “Organizar”, se aparecer). Forks e threads iniciadas pelo agente entram automaticamente. Os subagentes ficam separados.",
   "45fefda8ed839d5d": "Não foi possível sincronizar a thread.",
   "46031a631d8ffd36": "Carregando agentes…",
   "4614a422f1430cd7": "Nome",
@@ -5361,6 +5362,7 @@
   "5ca269bd41ae5dd4": "Projeto",
   "5ca31f8a5e4fdd78": "Código e diffs",
   "5ca851d41763ed6e": "Dê ao T3 Code Acesso Total ao Disco em Ajustes do Sistema → Privacidade e Segurança e tente novamente.",
+  "5caab9cd43475707": ["Aguardando você · ", ["kind"]],
   "5cbeab7bc06cd98b": "Desbloqueia",
   "5cc512fd5cc02f57": "O arquivo local não está disponível.",
   "5ccb5d6ac62fb4c4": "Não foi possível criar a prova DPoP da solicitação ao relay.",
@@ -8709,6 +8711,7 @@
   "8f8642c009bcb299": [["environment"], " está desativado"],
   "8f87dd57633cf866": "Precisa de aprovação",
   "8f884f76c9a89ee7": "Começar a partir de",
+  "8f978068b714399f": "Direciona o turno atual quando ele pode receber novas instruções. Caso contrário, funciona como “Enfileirar”, que inicia um novo turno quando a thread está ociosa.",
   "8f9d7e25b9257659": "Tentar o áudio novamente",
   "8f9f08d81a3c0185": "Esta mensagem já tem o máximo de anexos possível.",
   "8f9fffc1bb483d73": [["count"], " máquinas"],
@@ -9033,6 +9036,7 @@
   "94bf1f38fc8b649e": [["host"], " não confirmou a mensagem em 60 segundos."],
   "94cdb67e3a37baf6": "Mostrar detalhes da conta",
   "94cfaf9b5d917194": "Responsável…",
+  "94d9357656f20c22": ["Aguardando você · ", ["tasks"]],
   "94e2249f07c5618b": "Detalhes da configuração do worktree",
   "94e485621988ab44": ["Caminho: ", ["path"]],
   "94edf69eaf5edc87": "Todo o uso do seu plano neste ciclo de cobrança.",
@@ -10137,6 +10141,7 @@
   "a4737907fab5726a": "A pasta das threads sem projeto ainda não chegou a este dispositivo. Tente novamente.",
   "a47b852425d1385a": "Mesclado",
   "a480b18658a30b68": "Abrir link",
+  "a49146194dd37d55": "Espera o turno atual terminar e então inicia um novo turno.",
   "a4929d2246c030dc": [
     [
       "count",
@@ -11373,6 +11378,7 @@
   "bbc2ccfdd524131e": ["Próxima execução em ", ["date"], " às ", ["time"]],
   "bbc3826324ee9807": "Uma mensagem da fila não pode ficar vazia.",
   "bbd1f0ff713dfe01": "Desbloquear",
+  "bbf04c5214fca9bb": "Entrega",
   "bbf692be592c65d3": [
     "A ação de controle de versão '",
     ["action"],
@@ -12219,6 +12225,7 @@
     ]
   ],
   "cb03dfc4be3fd1f0": ["O relay não conseguiu vincular o ambiente (", ["reason"], ")."],
+  "cb0cedce492117a7": "Em cache",
   "cb0dfc74bf4b1a47": "Selecione uma issue",
   "cb1112229fdd0e39": "Projeto adicionado",
   "cb1660ea32c16e1b": "Trabalhando…",
@@ -12238,6 +12245,7 @@
   "cb565eccaa34e3e7": "Salvar ou compartilhar",
   "cb57ef40756383ad": "Variáveis de ambiente não salvas",
   "cb6c176a5f29dbc6": "Não foi possível carregar as tarefas agendadas.",
+  "cb6e80b32c4159b4": "Enfileirar",
   "cb9080a589454d70": "Executa em um worktree logo antes de o T3 Code removê-lo.",
   "cb9df5ba8a245f8d": ["Conectando a ", ["environment"], "..."],
   "cba52a6b34d8905d": "Indefinidamente",
@@ -13286,6 +13294,7 @@
   "dad6d03305812b15": "Esta conexão não pode trocar de branch.",
   "dae732e30148d98c": "Desativado",
   "daf7725a67ee91fe": "Usa o t3.json do repositório ou inicializa recursivamente.",
+  "db00c929f2ff47c0": "Direcionar ou iniciar",
   "db0ba6dfd35ed1db": "Concluir seleção",
   "db156f54150910d9": [
     [
@@ -14416,6 +14425,7 @@
   "ecdbc68ab1aca281": "Os guias de revisão estão desativados neste servidor.",
   "ecdc22736c5a0c63": "Dê um nome ao tema para pré-visualizá-lo.",
   "ece098da718ddc46": [["first"], " e ", ["last"]],
+  "ece450a743ee54dc": ["Aguardando você · ", { "i": 1, "v": "v" }],
   "ece74a6a5db59887": ["Falha ao remover \"", ["project"], "\""],
   "ece7c59acc26a52f": "Resolvendo deltas",
   "ecf70861f67aaf40": [
