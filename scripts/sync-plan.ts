@@ -5,12 +5,81 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { git, gitLines } from "./check-changed.ts";
-import { syncFeatures } from "./sync-features.ts";
+import { syncFeatures, syncHotspots } from "./sync-features.ts";
 
 export interface SyncRange {
   readonly base: string;
   readonly target: string;
 }
+
+export interface SyncLimits {
+  readonly files: number | undefined;
+  readonly hotspots: number | undefined;
+}
+
+const forecast = Effect.fn("sync.forecast")(function* (range: SyncRange) {
+  const output = yield* git(".", [
+    "merge-tree",
+    "--write-tree",
+    "--name-only",
+    "--no-messages",
+    "-z",
+    range.base,
+    range.target,
+  ]);
+  const [tree, ...paths] = output.toString().split("\0");
+  if (!tree || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(tree) || paths.pop() !== "")
+    return yield* Effect.fail("Unexpected git merge-tree output. Cannot estimate sync size.");
+  const conflicts = [...new Set(paths)];
+  const hotspots = conflicts.filter((file) => syncHotspots.has(file));
+  const translations = conflicts.filter((file) => file.includes("/i18n/translations/")).length;
+  return { range, conflicts, hotspots, translations };
+});
+
+export const selectBatch = Effect.fn("sync.selectBatch")(function* (
+  range: SyncRange,
+  limits?: SyncLimits,
+) {
+  const full = yield* forecast(range);
+  const fits = (batch: typeof full) =>
+    batch.conflicts.length <= (limits?.files ?? Infinity) &&
+    batch.hotspots.length <= (limits?.hotspots ?? Infinity);
+  if (fits(full)) return full;
+  yield* Console.log(
+    `Full target ${range.target.slice(0, 12)}: ${full.conflicts.length} conflicts, ${full.hotspots.length} hotspots. Checking smaller batches.`,
+  );
+  const commits = yield* gitLines(".", [
+    "rev-list",
+    "--first-parent",
+    "--reverse",
+    `${range.base}..${range.target}`,
+  ]);
+  const common = (yield* git(".", ["merge-base", range.base, range.target])).toString().trim();
+  // A side-branch merge base may not be on the first-parent chain. Never pin a
+  // candidate that predates the upstream history we already incorporated.
+  if (commits.length < 2 || (yield* revision(`${commits[0]}^1`)) !== common)
+    return yield* Effect.fail("No safe first-parent split. Review the range or raise the limits.");
+  // Conflicts can disappear later. Only promise a measured fit, not the largest fit.
+  let low = 0;
+  let high = commits.length - 2;
+  let best: typeof full | undefined;
+  while (low <= high) {
+    const index = Math.floor((low + high) / 2);
+    const candidate = yield* forecast({ base: range.base, target: commits[index]! });
+    if (fits(candidate)) {
+      best = candidate;
+      low = index + 1;
+    } else high = index - 1;
+  }
+  if (!best)
+    return yield* Effect.fail(
+      "No sampled upstream batch fits. Raise the limits or review manually.",
+    );
+  yield* Console.log(
+    `Partial sync: pinned ${best.range.target.slice(0, 12)}; upstream work remains.`,
+  );
+  return best;
+});
 
 export const encodeRecord = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
@@ -159,15 +228,27 @@ export const showHotspots = Effect.fn("sync.hotspots")(function* () {
     yield* Console.log(`${count}/${merges} ${file}`);
 });
 
-export const showPlan = Effect.fn("sync.showPlan")(function* (range: SyncRange, save: boolean) {
+export const showPlan = Effect.fn("sync.showPlan")(function* (
+  batch: Effect.Success<ReturnType<typeof selectBatch>>,
+  save: boolean,
+) {
+  const { range, conflicts, hotspots, translations } = batch;
   const plan = yield* buildPlan(range);
+  const conflicted = new Set(conflicts);
+  const affected = plan.features.filter(
+    ({ caller, test }) => conflicted.has(caller) || conflicted.has(test),
+  );
   yield* Console.log(
     `${plan.base.slice(0, 12)} → ${plan.target.slice(0, 12)}: ${plan.commits.length} upstream non-merge commits, ${plan.overlap.length} shared paths`,
   );
   for (const row of plan.renames) yield* Console.log(row);
-  if (plan.features.length)
+  yield* Console.log(
+    `Forecast: ${conflicts.length} conflicted paths (translations: ${translations}, hotspots: ${hotspots.length})`,
+  );
+  if (hotspots.length) yield* Console.log(hotspots.join("\n"));
+  if (affected.length)
     yield* Console.log(
-      `Changed integration points or tests: ${plan.features.map((f) => f.name).join(", ")}`,
+      `Conflicted integration points or tests: ${affected.map((f) => f.name).join(", ")}`,
     );
   for (const item of plan.review)
     yield* Console.log(
@@ -178,13 +259,16 @@ export const showPlan = Effect.fn("sync.showPlan")(function* (range: SyncRange, 
   const path = yield* Path.Path;
   const dir = yield* syncDirectory();
   yield* fs.makeDirectory(dir, { recursive: true });
-  yield* fs.writeFileString(path.join(dir, "plan.json"), yield* encodeRecord(plan));
+  yield* fs.writeFileString(
+    path.join(dir, "plan.json"),
+    yield* encodeRecord({ ...plan, conflicts, hotspots, translations }),
+  );
   const notes = [
     `Fork base: ${plan.base}; upstream: ${plan.target}`,
     "## Upstream commits",
     ...plan.commits.map((line) => `- ${line.replace(/\(#(\d+)\)/g, "(pingdotgg/t3code#$1)")}`),
-    "## Fork features touched",
-    ...plan.features.map(({ name, caller, test }) => `- ${name}: \`${caller}\` → \`${test}\``),
+    "## Conflicted fork features",
+    ...affected.map(({ name, caller, test }) => `- ${name}: \`${caller}\` → \`${test}\``),
     "## Port checklist",
     ...plan.review.flatMap(({ file, commits }) => [
       `### \`${file}\``,
@@ -208,35 +292,46 @@ export const requireMerge = Effect.fn("sync.requireMerge")(function* ({ base, ta
     "log",
     "--first-parent",
     "--merges",
-    "--format=%P",
+    "--format=%H %P",
     `${base}..HEAD`,
   ]);
-  if (!parents.includes(`${base} ${target}`))
+  const merge = parents.find(
+    (line) => line.endsWith(` ${base} ${target}`) && line.split(" ").length === 3,
+  );
+  if (!merge)
     return yield* Effect.fail(
       "Pinned merge not found on this branch. Do not verify a different range.",
     );
+  return merge.split(" ")[0]!;
 });
 
-export const prepareSync = Effect.fn("sync.prepare")(function* () {
+export const prepareSync = Effect.fn("sync.prepare")(function* (limits?: SyncLimits) {
   const existing = yield* currentRange();
-  let range = existing;
-  if (!range) {
+  if (!existing) {
     yield* requireClean();
     yield* git(".", ["fetch", "origin"]);
     yield* git(".", ["fetch", "upstream"]);
-    range = yield* remoteRange();
-    if (!(yield* gitLines(".", ["rev-list", "-1", `${range.base}..${range.target}`])).length) {
+  }
+  const requested = existing ?? (yield* remoteRange());
+  if (!existing) {
+    if (
+      !(yield* gitLines(".", ["rev-list", "-1", `${requested.base}..${requested.target}`])).length
+    ) {
       return yield* Console.log("Already up to date.");
     }
     const pending = yield* pendingSyncs();
     const active = pending.filter((line) => line.trim().includes(" "));
     if (active.length)
       return yield* Effect.fail(`Check unfinished syncs before starting:\n${active.join("\n")}`);
+  }
+  const batch = yield* selectBatch(requested, existing ? undefined : limits);
+  const { range } = batch;
+  if (!existing) {
     const date = DateTime.formatIso(yield* DateTime.now).slice(0, 10);
     const branch = `t3code/sync-upstream-${date}-${range.base.slice(0, 12)}-${range.target.slice(0, 12)}`;
     yield* git(".", ["switch", "-c", branch, range.base]);
   }
-  yield* showPlan(range, true);
+  yield* showPlan(batch, true);
   const fs = yield* FileSystem.FileSystem;
   const mergeHead = (yield* git(".", ["rev-parse", "--git-path", "MERGE_HEAD"])).toString().trim();
   if (yield* fs.exists(mergeHead)) {

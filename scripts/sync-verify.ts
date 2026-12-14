@@ -5,6 +5,7 @@ import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { compactStepOutput, git, gitLines } from "./check-changed.ts";
+import { syncHotspots } from "./sync-features.ts";
 import { vitePlusCommand } from "./check-changed-command.ts";
 import {
   currentRange,
@@ -60,7 +61,7 @@ export function failures(output: string) {
 export const verifySync = Effect.fn("sync.verify")(function* (baseline?: string) {
   const range = yield* currentRange();
   if (!range) return yield* Effect.fail("Use the pinned sync branch created by --prepare.");
-  yield* requireMerge(range);
+  const merge = yield* requireMerge(range);
   yield* requireClean();
   const head = yield* revision("HEAD");
   const fs = yield* FileSystem.FileSystem;
@@ -132,6 +133,36 @@ export const verifySync = Effect.fn("sync.verify")(function* (baseline?: string)
     }
     return yield* Effect.fail(`Verification failed. See ${dir}/checks.log`);
   }
+  const footprint = (yield* git(".", [
+    "diff",
+    "--shortstat",
+    "--diff-filter=MDR",
+    range.target,
+    head,
+    "--",
+    ".",
+    ":!**/i18n/translations/**",
+  ]))
+    .toString()
+    .trim();
+  const resolutions = (yield* git(".", [
+    "show",
+    "--remerge-diff",
+    "--format=",
+    "--stat",
+    "--no-color",
+    merge,
+    "--",
+    ...syncHotspots,
+  ]))
+    .toString()
+    .trimEnd();
+  const review = [
+    `Fork changes to upstream files (excluding translations): ${footprint || "none"}.`,
+    `Hotspot resolutions: \`git show --remerge-diff ${merge}\` (merge only, excludes follow-up commits).`,
+    ...(resolutions ? ["```text", resolutions, "```"] : ["No hotspot resolutions."]),
+  ];
+  yield* fs.writeFileString(path.join(dir, "review.md"), review.join("\n") + "\n");
   yield* requireClean();
   if (
     (yield* revision("HEAD")) !== head ||
@@ -141,6 +172,6 @@ export const verifySync = Effect.fn("sync.verify")(function* (baseline?: string)
     yield* checkpoint("invalid", { summary });
     return yield* Effect.fail("Inputs changed during verification. Rerun before pushing.");
   }
-  yield* checkpoint("passed", { summary });
+  yield* checkpoint("passed", { summary, merge, footprint, resolutions });
   yield* Console.log(summary.join("\n"));
 });

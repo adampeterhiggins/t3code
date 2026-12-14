@@ -12,6 +12,14 @@ const mobile = "apps/mobile/src/features";
 const nitro = "apps/mobile-nitro/src/features";
 const server = "apps/server/src";
 
+export const syncHotspots = new Set([
+  `${web}/Sidebar.tsx`,
+  `${web}/sidebar/SidebarThreadRow.tsx`,
+  `${web}/ChatView.tsx`,
+  `${chat}/ChatComposer.tsx`,
+  `${web}/pullRequest/PullRequestDetailPanel.tsx`,
+]);
+
 // Track the consuming code, not the import: a surviving helper can still pass its own tests.
 export const syncFeatures = [
   feature(

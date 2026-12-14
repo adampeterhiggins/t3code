@@ -14,6 +14,7 @@ import {
   prepareSync,
   remoteRange,
   revision,
+  selectBatch,
   showHotspots,
   showPlan,
 } from "./sync-plan.ts";
@@ -84,8 +85,16 @@ if (import.meta.main) {
       plan: Flag.Boolean("plan").pipe(
         Flag.withDefault(false),
         Flag.withDescription(
-          "Inspect shared paths and potential upstream splits without changing Git state.",
+          "Forecast conflicts and potential upstream splits without changing branches or files.",
         ),
+      ),
+      files: Flag.Int("max-conflicts").pipe(
+        Flag.optional,
+        Flag.withDescription("Limit conflicted paths in a new --plan or --prepare batch."),
+      ),
+      hotspotLimit: Flag.Int("max-hotspots").pipe(
+        Flag.optional,
+        Flag.withDescription("Limit conflicted hotspot paths in a new --plan or --prepare batch."),
       ),
       verify: Flag.Boolean("verify").pipe(
         Flag.withDefault(false),
@@ -98,16 +107,42 @@ if (import.meta.main) {
         ),
       ),
     },
-    Effect.fn("sync.command")(function* ({ apply, prepare, plan, verify, baseline, hotspots }) {
+    Effect.fn("sync.command")(function* ({
+      apply,
+      prepare,
+      plan,
+      verify,
+      baseline,
+      hotspots,
+      files,
+      hotspotLimit,
+    }) {
       if (
         [apply, prepare, plan, verify, hotspots].filter(Boolean).length > 1 ||
         (Option.isSome(baseline) && !verify)
       )
         return yield* Effect.fail("Choose one action; --baseline requires --verify.");
+      const limits = {
+        files: Option.getOrUndefined(files),
+        hotspots: Option.getOrUndefined(hotspotLimit),
+      };
+      if (
+        Object.values(limits).some(
+          (value) => value !== undefined && (value < 0 || (!plan && !prepare)),
+        )
+      )
+        return yield* Effect.fail("Limits must be non-negative and require --plan or --prepare.");
       if (hotspots) return yield* showHotspots();
-      if (prepare) return yield* prepareSync();
+      if (prepare) return yield* prepareSync(limits);
       if (verify) return yield* verifySync(Option.getOrUndefined(baseline));
-      if (plan) return yield* showPlan((yield* currentRange()) ?? (yield* remoteRange()), false);
+      if (plan) {
+        const pinned = yield* currentRange();
+        const batch = yield* selectBatch(
+          pinned ?? (yield* remoteRange()),
+          pinned ? undefined : limits,
+        );
+        return yield* showPlan(batch, false);
+      }
       return yield* inspectSync(apply);
     }),
   );
