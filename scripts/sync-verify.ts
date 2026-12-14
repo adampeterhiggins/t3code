@@ -139,6 +139,19 @@ export const verifySync = Effect.fn("sync.verify")(function* (baseline?: string)
     }
     return yield* Effect.fail(`Verification failed. See ${dir}/checks.log`);
   }
+  yield* checkpoint("smoke", { summary });
+  const smokeRun = yield* run(["run", "fork:smoke"], ".", path.join(dir, "smoke.log"));
+  const smoke = smokeRun.output
+    .split("\n")
+    .filter((line) => /^fork:smoke|^\s+(?:FAIL|×|trace|[A-Z_]+:)/.test(line))
+    .slice(0, 40);
+  if (!smokeRun.ok) {
+    yield* checkpoint("failed", { summary, smoke });
+    yield* Console.log(smoke.join("\n"));
+    return yield* Effect.fail(
+      `Real-app smoke failed. See ${dir}/smoke.log and scripts/.e2e/results/ for traces and screenshots.`,
+    );
+  }
   const footprint = (yield* git(".", [
     "diff",
     "--shortstat",
@@ -178,6 +191,6 @@ export const verifySync = Effect.fn("sync.verify")(function* (baseline?: string)
     yield* checkpoint("invalid", { summary });
     return yield* Effect.fail("Inputs changed during verification. Rerun before pushing.");
   }
-  yield* checkpoint("passed", { summary, merge, footprint, resolutions });
-  yield* Console.log(summary.join("\n"));
+  yield* checkpoint("passed", { summary, smoke, merge, footprint, resolutions });
+  yield* Console.log([...summary, ...smoke].join("\n"));
 });

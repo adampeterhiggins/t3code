@@ -33,6 +33,7 @@
     "check": "vp run --filter @t3tools/marketing typecheck && effect-tsgo vp check",
     "check:changed": "node scripts/check-changed.ts",
     "fork:report": "node scripts/fork-maintenance-report.ts",
+    "fork:smoke": "node scripts/fork-smoke.ts",
     "fork:sync": "node scripts/sync-upstream.ts",
     "report:server": "node scripts/metrics/server/server-metrics.ts",
     "report:client": "node scripts/metrics/web/client-metrics.ts",
