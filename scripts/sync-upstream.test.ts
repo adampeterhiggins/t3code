@@ -4,6 +4,7 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { afterAll, assert, describe, it } from "@effect/vitest";
+import { failures } from "./sync-verify.ts";
 
 const root = NodeFS.realpathSync(NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-sync-")));
 afterAll(() => NodeFS.rmSync(root, { recursive: true, force: true }));
@@ -108,5 +109,20 @@ describe("fork:sync --prepare", () => {
       git(fork, "branch", "--show-current"),
       `t3code/sync-upstream-2026-01-02-${base.slice(0, 12)}-${target.slice(0, 12)}`,
     );
+  });
+});
+
+describe("fork:sync --verify failures", () => {
+  it("finds failing files that Vitest prints relative to their project", () => {
+    const output = [
+      " ❯ |@t3tools/web (browser) (chromium)| src/components/chat/MessagesTimeline.browser.test.tsx (73 tests | 1 failed) 11135ms",
+      " ❯ |t3| src/project/AgentSessionScanner.test.ts (40 tests | 1 failed) 956ms",
+      " FAIL  scripts/sync-upstream.test.ts > fork:sync",
+    ].join("\n");
+    assert.deepStrictEqual(failures(output).tests, [
+      "src/components/chat/MessagesTimeline.browser.test.tsx",
+      "src/project/AgentSessionScanner.test.ts",
+      "scripts/sync-upstream.test.ts",
+    ]);
   });
 });
