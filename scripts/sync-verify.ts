@@ -59,7 +59,7 @@ export function failures(output: string) {
 }
 
 export const verifySync = Effect.fn("sync.verify")(function* (baseline?: string) {
-  const range = yield* currentRange();
+  const range = yield* currentRange(true);
   if (!range) return yield* Effect.fail("Use the pinned sync branch created by --prepare.");
   const merge = yield* requireMerge(range);
   yield* requireClean();

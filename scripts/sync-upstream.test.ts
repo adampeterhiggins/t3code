@@ -79,4 +79,34 @@ describe("fork:sync --prepare", () => {
     );
     assert.strictEqual(git(next, "rev-parse", "HEAD^1", "HEAD^2"), `${parentHead}\n${second}`);
   });
+
+  it("adopts an interrupted sync branch named before pinned ranges", () => {
+    const upstream = NodePath.join(root, "legacy-upstream");
+    const fork = NodePath.join(root, "legacy-fork");
+    git(root, "init", upstream);
+    commit(upstream, "shared.txt");
+    git(root, "clone", "-q", "--bare", upstream, NodePath.join(root, "legacy-origin.git"));
+    git(root, "clone", "-q", NodePath.join(root, "legacy-origin.git"), fork);
+    git(fork, "remote", "add", "upstream", upstream);
+    const base = commit(fork, "fork.txt");
+    git(fork, "push", "-q", "origin", "main");
+    const target = commit(upstream, "upstream.txt");
+    git(fork, "fetch", "-q", "upstream");
+
+    git(fork, "switch", "-q", "-c", "t3code/sync-upstream-2026-01-02-abc1234", base);
+    git(fork, "merge", "-q", "--no-ff", target, "-m", "merge upstream/main into fork");
+    git(fork, "switch", "-q", "main");
+    commit(fork, "later-fork.txt");
+    git(fork, "push", "-q", "origin", "main");
+    git(fork, "switch", "-q", "t3code/sync-upstream-2026-01-02-abc1234");
+    git(fork, "merge", "-q", "--no-ff", "origin/main", "-m", "catch up with main");
+
+    const resumed = sync(fork);
+    assert.strictEqual(resumed.status, 0, resumed.stderr);
+    assert.include(resumed.stdout, "Merge already committed");
+    assert.strictEqual(
+      git(fork, "branch", "--show-current"),
+      `t3code/sync-upstream-2026-01-02-${base.slice(0, 12)}-${target.slice(0, 12)}`,
+    );
+  });
 });
