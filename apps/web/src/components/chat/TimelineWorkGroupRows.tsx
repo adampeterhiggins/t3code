@@ -1,6 +1,7 @@
 import {
   hasQuestionAnswer,
   getQuestionAnswerPreview,
+  userInputRequestQuestions,
 } from "@t3tools/client-runtime/work-log/user-input";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
@@ -778,6 +779,7 @@ export function LiveWorkEntryTimelineRow({
           ) : row.entry.questionAnswer && hasQuestionAnswer(row.entry.questionAnswer) ? (
             <QuestionAnswerLabel
               questionAnswer={row.entry.questionAnswer}
+              questions={userInputRequestQuestions(row.entry.structuredPayload)}
               question={label}
               answer={getQuestionAnswerPreview(row.entry.questionAnswer)}
             />

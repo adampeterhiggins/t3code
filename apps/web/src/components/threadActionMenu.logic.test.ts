@@ -100,6 +100,7 @@ describe("buildThreadActionMenuItems", () => {
     expect(denied.filter((item) => !item.disabled).map((item) => item.id)).toEqual([
       "new-thread-on-branch",
       "mark-unread",
+      "copy-thread",
       "copy",
       "export-transcript",
       "project-settings",
@@ -125,6 +126,7 @@ describe("buildThreadActionMenuItems", () => {
     ).toEqual([
       "rename",
       "mark-unread",
+      "copy-thread",
       "copy",
       "export-transcript",
       "link",

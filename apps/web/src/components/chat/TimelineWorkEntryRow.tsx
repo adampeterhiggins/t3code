@@ -909,6 +909,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         answerPreview !== null ? (
           <QuestionAnswerLabel
             questionAnswer={workEntry.questionAnswer}
+            questions={userInputRequestQuestions(workEntry.structuredPayload)}
             question={previewText}
             answer={answerPreview}
             className={headingClass}
@@ -1166,21 +1167,24 @@ function WorkEntryDuration({
 
 export function QuestionAnswerLabel({
   questionAnswer,
+  questions,
   question,
   answer,
   className,
   answerMuted = false,
 }: {
+  questions?: ReturnType<typeof userInputRequestQuestions>;
   questionAnswer?: import("@t3tools/contracts").UserInputAttachmentAnswerPayload | undefined;
   question: ReactNode;
   answer: string;
   className?: string | undefined;
   answerMuted?: boolean;
 }) {
+  const resolve = useMessages();
   if (questionAnswer) {
     return (
       <span className="flex min-w-0 flex-col gap-2">
-        {getQuestionAnswerRows(questionAnswer).map((row) => (
+        {getQuestionAnswerRows(questionAnswer, questions, resolve).map((row) => (
           <QuestionAnswerLabel
             key={row.id}
             question={row.question}

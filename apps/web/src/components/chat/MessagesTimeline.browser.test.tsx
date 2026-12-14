@@ -1522,7 +1522,8 @@ describe("MessagesTimeline work rows", () => {
       }),
     );
     const row = screen.button(/Which target\?/);
-    expect(row.textContent).toContain("Submit empty value · None selected");
+    expect(row.textContent).toContain("Which target?Submit empty value");
+    expect(row.textContent).toContain("Which extras?None selected");
     await click(row);
     await vi.waitFor(() => expect(screen.text()).toContain("Which extras?None selected"));
   });
