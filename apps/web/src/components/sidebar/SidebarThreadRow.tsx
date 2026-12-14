@@ -702,15 +702,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     isActive: props.isActive || props.groupFocused === true,
     isSelected,
   });
-  const resolvedTopStatus = resolveSidebarTopStatus(status, isWoke, isUnread, messages);
-  // A native /goal keeps the agent going across turns until it is met.
-  const topStatus =
-    resolvedTopStatus !== null && status === "working" && thread.goal?.status === "active"
-      ? {
-          ...resolvedTopStatus,
-          label: gt({ context: "thread status: working on a goal" })`Goal`,
-        }
-      : resolvedTopStatus;
+  const topStatus = resolveSidebarTopStatus(
+    status,
+    isWoke,
+    isUnread,
+    messages,
+    thread.goal?.status === "active",
+  );
   const isWokeStatus = topStatus?.icon === "woke";
   const prStatus = prStatusIndicator(pr, linkedPullRequestStatus?.sourceControlProvider, messages);
   // An unsent composer pick wins, so the icon follows the composer before the next turn.

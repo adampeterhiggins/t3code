@@ -146,6 +146,15 @@ describe("sidebar header new thread", () => {
     };
     const startThread = vi.fn().mockResolvedValue(null);
     vi.mocked(useProjects).mockReturnValue(projects);
+    const previousExpansion = useUiStateStore.getState().projectExpandedById;
+    stack.defer(() => useUiStateStore.setState({ projectExpandedById: previousExpansion }));
+    vi.mocked(useQuietThreadShells).mockReturnValue([
+      makeThreadFixture({
+        ...currentProjectRef,
+        id: ThreadId.make("folder-chat"),
+        title: "Folder chat",
+      }),
+    ]);
     vi.mocked(useHandleNewThread).mockReturnValue({
       activeDraftThread: null,
       activeThread: null,
@@ -162,6 +171,18 @@ describe("sidebar header new thread", () => {
       </SidebarProvider>,
     );
 
+    const folder = screen.getByTestId("sidebar-project-folder");
+    if (scenario.mode === "normal") {
+      await expect.element(folder).not.toBeInTheDocument();
+    } else {
+      const toggle = folder.getByRole("button", { name: /^active/ });
+      const chat = screen.getByText("Folder chat", { exact: true }).first();
+      await expect.element(chat).toBeVisible();
+      await userEvent.click(toggle);
+      await expect.element(chat).not.toBeInTheDocument();
+      await userEvent.click(toggle);
+      await expect.element(chat).toBeVisible();
+    }
     await userEvent.click(screen.getByRole("button", { name: "New thread", exact: true }), {
       modifiers: scenario.shift ? ["Shift"] : [],
     });
@@ -1492,6 +1513,7 @@ describe("sidebar thread card layout", () => {
       id: ThreadId.make("thread-working-solo"),
       projectId: proj.id,
       title: "Solo working thread",
+      goal: { status: "active", objective: "Verify the changes" },
       runtime: {
         status: "running",
         activeRunId: RunId.make("run-solo"),
@@ -1558,6 +1580,8 @@ describe("sidebar thread card layout", () => {
     expect(badge).not.toBeNull();
     expect(badge?.textContent).toBe("4");
     expect(withoutBadgeRow.querySelector('[role="img"][aria-label*="subagent"]')).toBeNull();
+    expect(withBadgeRow.textContent).toContain("Working");
+    expect(withoutBadgeRow.textContent).toContain("Goal");
   });
 });
 

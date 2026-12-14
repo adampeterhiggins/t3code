@@ -412,7 +412,7 @@ export function sidebarThreadShelf(
 }
 
 /** Whether a scheduled task's thread lists on Automations rather than leaving for Settled. */
-export function isSidebarAutomationThread(
+function isSidebarAutomationThread(
   thread: Pick<SidebarThreadSummary, "scheduledTaskId">,
   options: {
     /** Settled and not snoozed, so it would list on Settled. */
@@ -427,7 +427,7 @@ export function isSidebarAutomationThread(
 }
 
 /** Whether a thread's group takes it off the Threads, Snoozed and Settled pages. */
-export function isSidebarThreadGroupedAway(
+function isSidebarThreadGroupedAway(
   groupName: string | null | undefined,
   groupsShownInThreads: ReadonlySet<string> | undefined,
   options?: {

@@ -21,6 +21,12 @@ export const syncFeatures = [
     `${web}/Sidebar.logic.test.ts`,
   ),
   feature(
+    "Sidebar drop reconciliation",
+    `${web}/Sidebar.tsx`,
+    "isOptimisticDropReleased(",
+    `${web}/sidebar/partitionThreads.test.ts`,
+  ),
+  feature(
     "Sidebar tabs",
     `${web}/Sidebar.tsx`,
     "useSidebarTabs(",
