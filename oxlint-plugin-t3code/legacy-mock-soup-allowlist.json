@@ -492,6 +492,7 @@
   "apps/web/src/components/chat/MarkdownThreadLink.browser.test.tsx",
   "apps/web/src/components/chat/McpAppFrame.browser.test.tsx",
   "apps/web/src/components/chat/MessagesTimeline.browser.test.tsx",
+  "apps/web/src/components/chat/MessagesTimeline.fork.browser.test.tsx",
   "apps/web/src/components/chat/OpenInPicker.browser.test.tsx",
   "apps/web/src/components/chat/ProposedPlanCard.browser.test.tsx",
   "apps/web/src/components/chat/ProviderModelPicker.browser.test.tsx",
