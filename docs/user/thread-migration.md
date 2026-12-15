@@ -26,7 +26,7 @@ If you only have a copy of the old `userdata` folder, import that instead: `t3 h
 ### What comes across
 
 - **Included**: threads with their messages, tool activity, plans, attachments, tabs, groups, drafts, and archived, settled, or pinned state. Scheduled tasks come too, always switched off: check each one and turn it on. A webhook task gets a new URL.
-- **Not included**: sign-ins, secrets, settings, and provider accounts; deleted threads; browser captures; and checkpoint snapshots, which live in each repository, so older turns cannot be reverted on the new machine.
+- **Not included**: sign-ins, secrets, settings, and provider accounts; deleted threads; Home Screen widgets; browser captures; and checkpoint snapshots, which live in each repository, so older turns cannot be reverted on the new machine.
 
 ### Projects and paths
 

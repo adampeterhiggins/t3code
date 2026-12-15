@@ -268,6 +268,7 @@ interface ScheduledTaskRow {
   readonly last_run_status: string;
   readonly last_run_error: string | null;
   readonly last_run_queued: number;
+  readonly pending_outcome_message_id: MessageId | null;
   readonly run_count: number;
   readonly gate_script: string | null;
   readonly webhook_token: string | null;
@@ -481,6 +482,7 @@ const decodeRow = Effect.fnUntraced(
       lastRunStatus: row.last_run_status,
       lastRunError: row.last_run_error,
       ...(row.last_run_queued === 1 ? { lastRunQueued: true } : {}),
+      ...(row.pending_outcome_message_id === null ? {} : { lastRunInProgress: true }),
       runCount: row.run_count,
       ...(row.gate_script === null ? {} : { gateScript: row.gate_script }),
       ...(webhook === undefined ? {} : { webhook }),
@@ -630,6 +632,7 @@ export const layer = Layer.effect(
         last_run_status,
         last_run_error,
         last_run_queued,
+        pending_outcome_message_id,
         run_count,
         gate_script,
         webhook_token,
@@ -651,7 +654,7 @@ export const layer = Layer.effect(
     });
 
     const getRows = (id: ScheduledTaskId) =>
-      sql<ScheduledTaskRow & { readonly pending_outcome_message_id: MessageId | null }>`
+      sql<ScheduledTaskRow>`
       SELECT
         task_id,
         title,
@@ -1100,7 +1103,8 @@ export const layer = Layer.effect(
         UPDATE scheduled_tasks
         SET pending_outcome_thread_id = NULL, pending_outcome_message_id = NULL
         WHERE task_id = ${taskId} AND pending_outcome_message_id = ${messageId}
-      `;
+        RETURNING task_id
+      `.pipe(Effect.flatMap((rows) => (rows.length > 0 ? notifyChanged : Effect.void)));
       const shell = yield* threadManagement.getThreadShell(threadId);
       if (shell === null) return yield* finished;
       const thread = { projectId: shell.projectId, threadId };
@@ -1655,6 +1659,7 @@ export const layer = Layer.effect(
             lastRunStatus,
             lastRunError,
             lastRunQueued,
+            lastRunInProgress: threadId !== null,
             runCount: scheduleSource.runCount + 1,
           };
           if (current === null) return { recorded: completed, written: false };
@@ -1877,11 +1882,21 @@ export const layer = Layer.effect(
               const slot = task.enabled ? currentFixedTimeSlot(task.schedule, recoveryTime) : null;
               const scheduledNext =
                 task.nextRunAt === null ? Option.none() : DateTime.make(task.nextRunAt);
-              // A slot still on time that came after the interrupted run started was never sent.
+              // A slot still on time that came after the interrupted run started was never sent,
+              // unless an edit or re-enable during the run already saved a later occurrence. A
+              // stored time between the two (another host zone's today) still means today's slot.
+              const laterOccurrence =
+                slot === null ? null : nextScheduledRunAt(task.schedule, slot);
               const next =
                 slot !== null &&
                 Option.isSome(startedAt) &&
-                DateTime.toEpochMillis(startedAt.value) < DateTime.toEpochMillis(slot)
+                DateTime.toEpochMillis(startedAt.value) < DateTime.toEpochMillis(slot) &&
+                !(
+                  laterOccurrence !== null &&
+                  Option.isSome(scheduledNext) &&
+                  DateTime.toEpochMillis(scheduledNext.value) >=
+                    DateTime.toEpochMillis(laterOccurrence)
+                )
                   ? iso(slot)
                   : nextRunAfterRun(task, now);
               // A one-time run, a still-due fixed-time slot inside its grace period, or an interval
@@ -2194,6 +2209,7 @@ export const layer = Layer.effect(
         lastRunStatus: existingTask?.lastRunStatus ?? "never",
         lastRunError: existingTask?.lastRunError ?? null,
         ...(existingTask?.lastRunQueued === true ? { lastRunQueued: true } : {}),
+        ...(existingTask?.lastRunInProgress === true ? { lastRunInProgress: true } : {}),
         runCount: existingTask?.runCount ?? 0,
         ...(gateScript == null ? {} : { gateScript }),
       };

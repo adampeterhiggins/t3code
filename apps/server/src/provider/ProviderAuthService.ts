@@ -75,10 +75,11 @@ export class ProviderAuthService extends Context.Service<
   }
 >()("t3/provider/ProviderAuthService") {}
 
-const makeProviderAuthService = Effect.gen(function* () {
+export const makeWithRelease = Effect.fn("ProviderAuthService.makeWithRelease")(function* (
+  release: ProviderSessionManager.ProviderSessionManagerV2Shape["release"],
+) {
   const registry = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
-  const providerSessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
   const credentialChanges = yield* Semaphore.make(1);
 
   const getController = Effect.fn("ProviderAuthService.getController")(function* (
@@ -147,13 +148,11 @@ const makeProviderAuthService = Effect.gen(function* () {
                     )
                       return;
                   }
-                  yield* providerSessions
-                    .release({
-                      providerSessionId: session.id,
-                      reason: "manual_shutdown",
-                      detail: "Provider sign-in changed.",
-                    })
-                    .pipe(Effect.tap(() => Effect.sync(() => released.add(session.id))));
+                  yield* release({
+                    providerSessionId: session.id,
+                    reason: "manual_shutdown",
+                    detail: "Provider sign-in changed.",
+                  }).pipe(Effect.tap(() => Effect.sync(() => released.add(session.id))));
                 }),
               { discard: true },
             ),
@@ -333,6 +332,11 @@ const makeProviderAuthService = Effect.gen(function* () {
       },
     ),
   });
+});
+
+const makeProviderAuthService = Effect.gen(function* () {
+  const providerSessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
+  return yield* makeWithRelease(providerSessions.release);
 });
 
 export const layer = Layer.effect(ProviderAuthService, makeProviderAuthService);

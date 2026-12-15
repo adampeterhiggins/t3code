@@ -455,6 +455,16 @@
   "07f0df035a3cea89": "Input requested",
   "07f72dac46253206": "This environment can display stacks but cannot merge them.",
   "080216bcb7953282": "Preview browser",
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Deleted a Home Screen widget ", ["count"], " time"],
+        "other": ["Deleted Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
   "0803f6189c7dec81": "Tabs",
   "08155183d8929aa3": "Back",
   "083d5ea0ddfdc86c": "Could not read this file.",
@@ -1037,6 +1047,7 @@
   "13e55a6892ec9213": "Enable",
   "13e965fc3e0a3585": [["product"], " account consumption could not be loaded."],
   "13f7bdd4cffdd47c": "Model unavailable. Open model settings.",
+  "140118abcfb24271": "Recording video",
   "1404d82b59257b7b": "Left the worktree",
   "1409add0e5c69e07": "Use environment",
   "142615b813f083e3": "HTTP status",
@@ -1116,6 +1127,7 @@
   ],
   "157fff4c984665e4": "Checks failing",
   "1594d4e86e1d316e": "Double tap to hide the prompt.",
+  "159da61a487ae4d0": ["Sent to ", ["title"], "."],
   "15addf845885ce67": "This environment's server does not support snoozing yet. Update the server to wake this thread.",
   "15c195c21d74e854": [["tracker"], " ", ["scope"], " for ", ["project"]],
   "15c880499b66f931": "rocket",
@@ -1161,6 +1173,7 @@
     ["host"],
     "."
   ],
+  "16c8e9fab922a117": "This widget was deleted",
   "16cb762620e33d30": "The open-source license manifest has an unsupported format.",
   "16d1331d666983ae": "You can change this for each agent in web or desktop Settings → Providers.",
   "16da8b4d8924a6a2": "Chat",
@@ -1351,6 +1364,7 @@
   "1a4a8e845b1c3a17": "Select a project with a checkout on a connected environment.",
   "1a4c5a5a50fc2363": "New worktrees",
   "1a6b35db7df4873b": "Paste",
+  "1a6d5148c6afc7b2": "Loading widgets…",
   "1a7617a039b685ae": ["Close terminal \"", ["label"], "\"?"],
   "1a81ba3d88b688b6": "Select range end",
   "1a855e24dac40594": "Involvement",
@@ -1805,6 +1819,7 @@
   "1ff116090cdf42cb": "Add it to open this thread.",
   "2006e6c5be04829c": "new line",
   "200b118f02777c45": "Add",
+  "200b4b8a0e780bff": "That project didn't load. Check that its environment is connected.",
   "20102b1884591f73": "No agents yet",
   "201d23b39a70d0df": "Resume",
   "2021699b9ecf6823": "Dark",
@@ -2086,6 +2101,11 @@
   "24e2915aefdb45c2": ["Open on ", ["product"]],
   "24e530ea811e6a6a": "default",
   "24eea689f67a94a3": "Workflow started",
+  "24efeff49e81ac53": [
+    "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget. Search for T3 Code and add Custom Widget. Then touch and hold it, tap Edit Widget, and choose “",
+    ["title"],
+    "”."
+  ],
   "24f078c46b1fd531": "Allow session",
   "24f4b84c739c460f": ["Ungroup ", ["name"], "?"],
   "2509339fe338e38f": "thumbs down",
@@ -2119,6 +2139,7 @@
   "25ac3bfd75b701a9": ["New device signed in to ", ["environment"]],
   "25acf871e04fd9e1": ["Moving to ", ["machine"], " when this turn ends"],
   "25af1539f8172a76": "Tool",
+  "25bccb6a4e3571f5": "That thread didn't load. Check that its environment is connected.",
   "25c7d7571a5d3ccf": "Don't allow",
   "25d449961765212f": "Failed to read notification permissions.",
   "25d6c1f546c3d157": "Document template",
@@ -2550,6 +2571,7 @@
   "2c5ad3233c3687d6": "Signed in",
   "2c5bf0d0534bc852": "Could not load diff. Select the file to retry.",
   "2c810fe24aa3cabc": "Find a branch",
+  "2c8c9a369371dbc7": "Home Screen widgets aren't supported in this app.",
   "2c95dc28f3f82418": "Fri",
   "2c9688a7e941d0c6": "Copy quote",
   "2ca15ba9ec14d00b": "Copy trace ID",
@@ -2818,6 +2840,7 @@
   "3175535cfc53fc61": "Open the link again after the clone to get the prompt.",
   "3185100fcff5e9b5": "Commit is currently unavailable.",
   "318fbd1412159f16": "Project",
+  "3191668c53a48a74": "Stop recording video",
   "31951cb0a84889e1": "Home",
   "31a015355ca74dc7": "Thread unavailable",
   "31a3f2ccea99683f": "Requested",
@@ -3632,6 +3655,7 @@
     "."
   ],
   "3de25d9875977472": "Source control providers",
+  "3de27c47288a73e8": "Loading widget…",
   "3ded6bfe2657f258": "From a run",
   "3def8ad09982590d": "This file path is invalid.",
   "3df28e6504fad0c4": "Use the filter above to select a connected environment.",
@@ -4000,6 +4024,11 @@
   "441d41e912ca6434": "Could not unlink Slack thread",
   "4429ccae147b2b2f": "Paste the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
   "4430660a0919afca": "Skill",
+  "443675ffe9650859": [
+    "Touch and hold an empty spot on your Home Screen, tap Widgets, and add Custom Widget from T3 Code. Then choose “",
+    ["title"],
+    "”."
+  ],
   "44393bcb4395f090": ["Recommended for ", ["language"], " · ", ["size"]],
   "4453bd64f3953ed4": ["Config folder, e.g. ", ["path"]],
   "445661605472b56c": "Opens this agent's thread. Long press for actions.",
@@ -4219,7 +4248,18 @@
   "477da4673de3dc5d": "Too many context items",
   "47912c7ccc4026fa": "No tool calls.",
   "47918b4364fd4f57": "Terminal",
+  "4794fd5ae2302a97": [["count"], " always allowed"],
   "479890264f91101c": "Remove some context from this thread's draft, then try again.",
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to set a Home Screen widget ", ["count"], " time"],
+        "other": ["Tried to set Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
   "47acf44f8ce2e014": "No text changes available.",
   "47cd1f3aafc890ef": [
     [
@@ -4260,6 +4300,7 @@
       }
     ]
   ],
+  "48a6fa34da982072": "Allow microphone access in Settings to record video with sound.",
   "48af782b161a950c": [
     [
       "count",
@@ -4532,6 +4573,7 @@
     " without merging its changes?"
   ],
   "4d740e0fd35a516f": ["Retrying · attempt ", ["attempt"]],
+  "4d7489f5c0d58939": "This environment's server does not support Home Screen widgets yet.",
   "4d7716966bf6c040": "Name thread group…",
   "4d8592f80d61f581": "No files found",
   "4d9995da2f4bc2dc": "group projects",
@@ -4549,6 +4591,7 @@
     "?"
   ],
   "4daec1de835dc173": "attachments",
+  "4db0f99622091c2c": "This widget couldn't load. Check that its environment is connected.",
   "4db44b94b0c2ae1c": "Device stream returned an invalid answer. Retrying…",
   "4dc2eff55b627972": [
     "Segment ",
@@ -4633,7 +4676,6 @@
       }
     ]
   ],
-  "4fd2650e76e97386": "Transcribing",
   "4fd533f92a56594a": [
     [
       "kind",
@@ -4973,6 +5015,7 @@
   "550ec7c55c57f39b": "Could not open GitHub",
   "55122b5dbc32e6d1": "Provider discovery failed.",
   "551565c1486bab13": "Nothing has taken the app down during launch in the last 7 days.",
+  "551ac50634a4b00e": "Record video",
   "552052a11ae4c14c": "Idle",
   "552e139c0166cffe": "On pace",
   "552e6bb504844616": "Loading projects and threads from the saved environment.",
@@ -5054,6 +5097,7 @@
     ["scriptName"],
     ". Show setup progress."
   ],
+  "5743338afcf5b9ca": "Ask an agent in T3 Code to make a widget",
   "57496b93966ad0f7": "This thread is waiting on you. Respond to the pending request before snoozing it.",
   "574f50e3062ab501": "Checks need attention",
   "575601234743a0b1": "Host version",
@@ -5657,11 +5701,13 @@
   "62e60c21801387a4": "The thread could not be woken.",
   "62f9788402a6a6eb": "Voice input uses the first connected microphone in this list. Tap a row to reorder it. A wired or Bluetooth microphone is added by name when detected or used; swipe left on a named microphone to forget it.",
   "62f99ca5873199c0": [["open"], " open · ", ["linked"], " linked"],
+  "62fbb03140bb2a52": "T3 Code couldn't read the project's branches. Try again.",
   "62ff3379ea0e11a0": "Open in Google",
   "63017a5a1c6eb4e8": "Offline",
   "63023e9894d35df8": [["summary"], ": ", ["message"]],
   "6302509a41c43566": "Add an environment in Settings to browse its issues.",
   "6303d25312581389": "Retry diff",
+  "6310de4b0aa9e385": ["Started a chat in ", ["project"], "."],
   "63163a401eaea6cc": "Your prompt was kept in the project draft.",
   "631cdfb02e12bd33": "Unarchive project",
   "6321741d2a855181": "This environment does not have a saved connection endpoint.",
@@ -5938,6 +5984,7 @@
   "674a06a6b0479a5a": "Toggle sidebar",
   "674bfbf9dfdab430": "Was not watching",
   "6753deea17e91bf5": "ChatGPT shared usage",
+  "6759f4c70136add9": "Add to Home Screen",
   "675a7f43fe2f3eea": "Rename",
   "675ace56292fd9f2": "Filter by project",
   "676584420be8ac2f": [["product"], " page"],
@@ -7128,6 +7175,7 @@
   "78d84dfb70888176": "The environment request failed.",
   "78debc9b193a2bc2": "Reviewer login or ID",
   "78e71c35396e1200": "A VPN, firewall, or DNS filter on this device can block the tunnel.",
+  "78ec8705c8d14b46": "Updated {time}",
   "78f24f0bffc911e5": [["organization"], " limits threads to Supervised."],
   "78f92f77b25e0470": "Could not load PDF",
   "78fca6edbccf99f6": ["Renamed to “", ["title"], "”"],
@@ -7154,6 +7202,7 @@
     " for each Forgejo or Gitea server."
   ],
   "795f6b613f378165": "Remove",
+  "79660b93d914e497": "This widget was deleted.",
   "7972b771c0723991": "Not a Git repository",
   "79846f578813afa9": "Hide account label",
   "7989f0baf0758d24": [
@@ -7595,6 +7644,7 @@
   "80573729671bc914": "Cancel selection",
   "805d4132c9755233": "Versions have not been checked. Reconnect the host and check versions.",
   "8068c7a69e78a089": "Dismiss message",
+  "806f44c2bf6a1aa6": "T3 Code tools",
   "807d91669205d59a": [["branch"], " · Clean"],
   "80859620effebb80": "Tap to edit",
   "808874d374aa94c5": "Files",
@@ -7952,6 +8002,7 @@
   "87116d3aa4641da2": "Default permissions",
   "871e4b119ddaabd9": "This tab is working. Interrupt it first, then try again.",
   "8721fa7a02392088": "Next Sunday",
+  "872dfeaefa15511e": "Delete widget?",
   "872ff6a35b52bd14": [["start"], " to ", ["end"]],
   "8731715f1dd2fde8": "Detached HEAD",
   "8731a3896978fa9f": "The branch changed. Reload before adding line comments.",
@@ -8011,6 +8062,7 @@
   "87ccd096596c6b9f": "Excerpts are hidden until the guide is rewritten for the current head.",
   "87d593f7d18f1d57": "This is not a readable ZIP archive.",
   "87db335d17f1a59a": "Discovering sign-in methods…",
+  "87fb3f6be3f8e816": ["Revoke approval for ", ["tool"]],
   "8802e6b9ae8df7b9": [
     [
       "count",
@@ -8755,6 +8807,7 @@
   "90de47fa94f44b62": "Tap the first and last line to select a range.",
   "90e1ef609e516583": "linked environments",
   "90ecdfedb06bde94": "Check the environment connection and your settings permissions.",
+  "90edb9eecfedfd91": "Home Screen widgets",
   "90eecee7de5a621f": "Sign in to T3 Connect before linking T3 Chat.",
   "90f531e74be9f1ea": ["What should we build in ", ["project"], "?"],
   "90fc5f40ed8b2f39": "Off",
@@ -9102,6 +9155,7 @@
   "96206d46c7293cb4": ["Issue ", ["key"]],
   "962bf4b27886035b": "return key",
   "96416bed11a3cdfc": "Show code",
+  "96443cf98fb8d972": "T3 Code couldn't do that.",
   "96596a9c1cf43dcc": "Could not read aloud",
   "96622c2eb8a11cce": "inactive",
   "966344076c5c7f2a": "Measure size",
@@ -9842,6 +9896,16 @@
     " from this device and add it again."
   ],
   "a08dc15d5a75f0af": "Title",
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to list Home Screen widgets ", ["count"], " time"],
+        "other": ["Tried to list Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
   "a0ab6f156dfbd7cf": [
     [
       "count",
@@ -10665,6 +10729,7 @@
       }
     ]
   ],
+  "ae51556a21bc11d2": "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the T3 Code widget to your Home Screen and pick it.",
   "ae5217891f33d8de": "Agent access for 24h",
   "ae65496fcf2508bc": [
     [
@@ -10744,6 +10809,7 @@
     ]
   ],
   "aef62d5995a9efb9": "Could not link relay environment.",
+  "af14d98ea14638ce": ["Started ", ["title"], "."],
   "af202eef507795c9": "Failed",
   "af239bd38feaab96": "Time uses the environment's time zone, which may differ from your phone's. Catch up runs a missed time once when the environment is back, if it is still the same day.",
   "af303641e397a79c": "Disable notifications",
@@ -11068,6 +11134,16 @@
   "b4dc01021faf4127": "Link this environment to T3 Connect for a public URL.",
   "b4e8ff47ba680a19": "Keep workspace files",
   "b4ed06cfd051c3f4": "Wake thread",
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Set a Home Screen widget ", ["count"], " time"],
+        "other": ["Set Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
   "b4fec19564e34b1e": "Provider status unavailable. Open Source Control settings and rescan.",
   "b502327429c3d723": "Approval feedback",
   "b50416697e3ad34f": [
@@ -11289,6 +11365,16 @@
   "b971c34c2a6001c1": "Speed",
   "b9743b02c1cb496d": "The image could not be rendered.",
   "b97458947ebf9019": "clone into host folders",
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listed Home Screen widgets ", ["count"], " time"],
+        "other": ["Listed Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
   "b98c377bedb0388e": "Coalescing runs the latest payload when the window from the first delivery closes. Empty keys run normally.",
   "b98f498706dbc6e7": [["host"], " stopped responding for ", ["seconds"], "s."],
   "b99559550c8df6e7": ["Loading ", ["path"], "…"],
@@ -11446,6 +11532,11 @@
   "bdc4a6c3e2531ea9": "Save as draft",
   "bdd86981622f76e5": "Try another name or language.",
   "bddfc683c21e1362": "This is everything that leaves your machine. Nothing is sent unless you tap Send.",
+  "bde35a67a94a3e42": [
+    "Saved a chat in ",
+    ["project"],
+    ". It starts when the environment connects."
+  ],
   "bde787813659d239": "The ZIP wasn't downloaded. Try again to list its files.",
   "bded2f25f574dd1f": "Host",
   "bdfd50409fc94532": "Close floating preview",
@@ -11724,9 +11815,11 @@
   "c27e33e7e412e5de": [["product"], " prompt link"],
   "c28af7f82321f337": "Leave a comment",
   "c28d4acb59f3bc45": "messages queued to send",
+  "c28f422543af48ca": "Always allow in this project",
   "c28f63d5f6bd956f": "Could not resume the run",
   "c2907381c6545c71": "Couldn't read this file",
   "c2998382ff71411f": "The conversation stays with the thread. Files stay in their current folder.",
+  "c2b9464a71145c2c": "Choose a widget",
   "c2c58c0234355f79": "Subagent",
   "c2c6dc4b52093b02": [["used"], " tokens"],
   "c2cb29128044e0d2": "New group",
@@ -11761,6 +11854,7 @@
   "c35491a5a08e8fa5": "Site data",
   "c35628263e6e2ba7": "Speech API key",
   "c357fbf49a743a2a": ["Loading ", ["provider"], " hooks"],
+  "c3634a39f8c033a6": "Revoke",
   "c36c23be384f23a0": "Ask anything",
   "c378c8beacc25fb8": ["Could not configure environment relay access: ", ["detail"]],
   "c37bed0bc91263e4": "Ongoing activity unavailable",
@@ -11902,6 +11996,7 @@
   "c51b91f33e09ec5c": "default workspace",
   "c5385a5c132bc69a": "Stop sharing?",
   "c540c8703722af0a": "No additional linked cloud environments.",
+  "c543325e531ea56f": "The connection dropped before the widgets loaded.",
   "c574c9ec59fa6145": "usage limits",
   "c576ae38108ad78e": [["names"], " reacted with laugh emoji"],
   "c582e63ceef6b938": "Gate script (optional)",
@@ -12144,6 +12239,7 @@
   "c9a9c44c3e138c6e": "Linear is busy. Try again shortly.",
   "c9be494877701d18": "Worktree setup cancelled",
   "c9d86f68f5e2e61f": "Undo",
+  "c9dfe145a351c5d0": "Home Screen widget",
   "c9e7bc311a041f09": "Project",
   "c9f4b2721e589d9e": "User",
   "c9fdb65e43b1029c": "Voice",
@@ -12555,6 +12651,7 @@
   "d0711f8d3fc5ae83": ["Every ", ["duration"]],
   "d07aa654ac2eba29": ["Couldn't request a review from ", ["logins"]],
   "d07e2b7e8fb4477a": "The file could not be loaded. Reconnect and try again.",
+  "d0851f9b44862d3e": "Could not delete widget",
   "d08ab04f7b784240": "Cached environments",
   "d08ccb18ce9f350f": "The environment HTTP connection is not ready.",
   "d0a1e27871328805": [
@@ -12660,6 +12757,7 @@
   ],
   "d1e9fedec3944e77": "Comment on selection",
   "d1ea933de69c01dd": "Update environment?",
+  "d1ff4e050cceab22": "That took too long, so T3 Code didn't do it. Try again.",
   "d203713c8ff65b1e": "PRs",
   "d22b4d6374a64e2a": "Open in Linear",
   "d233ff3336e524e0": [["days"], " at ", ["time"]],
@@ -12913,6 +13011,7 @@
   ],
   "d640091c26cf252c": "Video",
   "d64bcf904bf52374": [["location"], " is not in the loaded diff."],
+  "d6515e16e908a762": "Take Photo or Video",
   "d65b72af52d06bad": "Goal blocked",
   "d65c9ce2327b587d": ["Cancel ", ["provider"], " sign-in"],
   "d6707b91ee1c9dbe": "terms",
@@ -13470,6 +13569,7 @@
   "dda9fdfd76d93cca": ["Running for ", ["elapsed"], "s"],
   "ddb7e6f8ce99e657": "Only someone who can run agents on this machine can send or decline it.",
   "ddc0929c7efc970d": "Restart turn",
+  "ddec2a75ea2105f3": "No widgets yet.",
   "de082c52595ec918": "hide tabs",
   "de0fac3298075778": [
     {
@@ -13979,6 +14079,7 @@
   "e4ca35dbacd06529": "Linear is not connected. Connect it in Settings > Linear.",
   "e4cc0c9d2dab4b7a": "This project has no saved scripts yet",
   "e4d92bc629fa85e2": "Google is busy. Try again shortly.",
+  "e4d992a3791defa9": "widget",
   "e4e3a0e32860a38a": "Your session there cannot create pairing codes",
   "e5019e8ccbb2fe6d": ["Searched in ", ["target"]],
   "e5033e74847fcc0b": "This context type is not supported by this version of the app. Its payload will be preserved when sent.",
@@ -14121,6 +14222,16 @@
   "e7de3d16bd9e7b26": "Current icon",
   "e7de49df44a55333": "Discard",
   "e7de4d2221b810ec": "Mobile",
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to delete a Home Screen widget ", ["count"], " time"],
+        "other": ["Tried to delete Home Screen widgets ", ["count"], " times"]
+      }
+    ]
+  ],
   "e801fd29a6a00ce7": "Some attachments could not be copied. Reconnect to the source environment and copy them again.",
   "e803b474c310159a": [
     [
@@ -14702,6 +14813,7 @@
   "f164c9289b344ca4": ["on ", ["label"]],
   "f1717c61ed32a017": "The page could not be loaded.",
   "f174b5d3c91658f9": "The thread moves with its conversation and its code, including commits you have not pushed and uncommitted changes. This copy becomes read-only.",
+  "f18e7c514079a1a3": "Tap for a photo or hold to record video with sound",
   "f1a5c9265c6696b0": "Declined command",
   "f1a84eb2e1519fa6": [
     [
@@ -14938,6 +15050,7 @@
   "f495f5756b11b4e4": "Branch",
   "f4abbd30baa9742f": "OpenRouter didn’t accept this code. Sign in again.",
   "f4ae9e9654a0e0dc": "Text size",
+  "f4b11cba3f95acdb": "Home Screen widget",
   "f4b94267b8a4b59d": "Dictation on an environment is off for this session. Save again before closing the app, or your previous choice may return when it restarts.",
   "f4cb675704a7484e": "Reload the changes before adding line comments.",
   "f4dc0aa066615c13": ["Diff ", ["status"]],
@@ -15617,6 +15730,7 @@
   ],
   "fff1c3d17603f394": "This provider accepts a reviewer ID but cannot list candidates.",
   "fff4b6509b14cce7": "Repository",
+  "fffe0c4762768026": "Reset all",
   "fffee9da1a1944db": "The device preference was saved. Update older environment servers to apply the setting there.",
   "ffff5b6ffe33660d": "Show settled threads in groups"
 }

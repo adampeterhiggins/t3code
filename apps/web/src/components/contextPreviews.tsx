@@ -1,3 +1,4 @@
+import { textDirection } from "~/textDirection";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import {
@@ -175,14 +176,18 @@ export interface ElementPreviewProps {
 }
 
 export function ElementPreview({ record }: ElementPreviewProps) {
+  const pageLabel = record.pageTitle?.trim() || record.pageUrl;
   const sourceLabel = record.source?.fileName
     ? `${record.source.fileName}${record.source.lineNumber === null ? "" : `:${record.source.lineNumber}`}`
     : null;
   return (
     <div className="max-w-full overflow-hidden rounded-lg border border-border/70 bg-background/70">
       <div className="border-b border-border/70 px-3 py-2.5">
-        <div className="truncate text-message-foreground text-xs font-medium">
-          {record.pageTitle?.trim() || record.pageUrl}
+        <div
+          className="truncate text-message-foreground text-xs font-medium"
+          dir={textDirection(pageLabel)}
+        >
+          {pageLabel}
         </div>
         <div className="mt-0.5 truncate text-secondary-label text-3xs">{record.pageUrl}</div>
       </div>
@@ -231,6 +236,7 @@ export function PreviewAnnotationPreview(props: PreviewAnnotationPreviewProps) {
   const { record } = props;
   const gt = useGT();
   const messages = useMessages();
+  const pageLabel = record.pageTitle?.trim() || record.pageUrl || gt`Preview annotation`;
   const elements = record.elements ?? [];
   const screenshot = props.screenshotUrl ? (
     <img
@@ -260,11 +266,16 @@ export function PreviewAnnotationPreview(props: PreviewAnnotationPreviewProps) {
         </div>
       )}
       <div className="min-w-0 px-3 py-2.5">
-        <div className="text-message-foreground text-xs font-medium">
-          {record.pageTitle?.trim() || record.pageUrl || gt`Preview annotation`}
+        <div className="text-message-foreground text-xs font-medium" dir={textDirection(pageLabel)}>
+          {pageLabel}
         </div>
         {record.comment ? (
-          <div className="mt-1 whitespace-pre-wrap wrap-break-word text-sm">{record.comment}</div>
+          <div
+            className="mt-1 whitespace-pre-wrap wrap-break-word text-sm"
+            dir={textDirection(record.comment)}
+          >
+            {record.comment}
+          </div>
         ) : null}
         <div className="mt-1 flex items-center gap-2 text-secondary-label text-3xs">
           {record.targetSummary ? (

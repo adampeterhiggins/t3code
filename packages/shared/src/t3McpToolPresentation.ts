@@ -67,6 +67,9 @@ export type T3McpToolSummaryAction =
   | "history-export"
   | "history-import"
   | "history-status"
+  | "widget-set"
+  | "widget-list"
+  | "widget-delete"
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
@@ -543,6 +546,12 @@ const T3_MCP_TOOL_DEFINITIONS = {
   t3_history_export: tool(["Export", "Exporting", "Exported", "thread history"], "history-export"),
   t3_history_import: tool(["Import", "Importing", "Imported", "thread history"], "history-import"),
   t3_history_status: tool(["Check", "Checking", "Checked", "a history transfer"], "history-status"),
+  t3_widget_set: tool(["Set", "Setting", "Set", "a Home Screen widget"], "widget-set"),
+  t3_widget_list: tool(["List", "Listing", "Listed", "Home Screen widgets"], "widget-list"),
+  t3_widget_delete: tool(
+    ["Delete", "Deleting", "Deleted", "a Home Screen widget"],
+    "widget-delete",
+  ),
   t3_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
   t3_mcp_server_update: tool(
     ["Set up", "Setting up", "Set up", "an MCP server"],

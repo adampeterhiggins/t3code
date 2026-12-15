@@ -194,6 +194,7 @@ function entryRow(
     case "event":
       return eventRow(entry.projectedItem, entry.createdAt, resolve);
     case "mcp-app":
+    case "home-widget":
       return null;
     case "html-render":
       return {

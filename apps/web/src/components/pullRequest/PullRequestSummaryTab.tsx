@@ -1410,7 +1410,6 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
           ) : null}
         </div>
         <WorkflowRunsAbout
-          environmentId={environmentId}
           item={{
             subject: detail.url,
             pullRequest: {
