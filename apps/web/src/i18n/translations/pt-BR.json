@@ -279,6 +279,7 @@
   "0252b24c45880c93": "Não foi possível registrar a Live Activity no relay.",
   "0255a98cce960cf6": "O T3 Code será reiniciado e vai iniciar só o backend do WSL. Seus projetos do lado do Windows ficarão inacessíveis até você desativar isso.",
   "02580e4a29a07979": "Aberto",
+  "025dcc42eb22e58a": "Abrir conversas na sua última mensagem",
   "026237597d7cf82d": "Aguardando um monitor",
   "0264b9a95fe02d2a": "All",
   "0265e6b55ffc201b": [
@@ -2669,6 +2670,7 @@
   "1b724aa461039271": "Negar",
   "1b8673101ad26dfd": "Não foi possível carregar o visualizador de texto. Feche o arquivo e tente novamente.",
   "1b8bff3c6b607a41": [["completed"], "/", ["total"], " concluídos"],
+  "1b8cfc667adcf52e": "Redefinir abrir conversas na sua última mensagem para o padrão",
   "1b8d383c042d6364": "Chamada bruta",
   "1b8e5125412bfefb": "Compartilhar com convidado",
   "1b8f492d69c748bf": "Não foi possível abrir no visualizador de arquivos",
@@ -6074,6 +6076,7 @@
   "3b21cf1c0ea2f677": "Informe um valor válido. Ele não foi salvo.",
   "3b240ec4e6df5717": "Desativado",
   "3b27f87b265de32a": "Descartar um anexo pendente",
+  "3b2d9ef9d4799c03": "Abrir conversas",
   "3b2eebfb215413ac": ["Enviar citação para: ", ["destination"]],
   "3b4e21681f58e79f": "Opções SSH",
   "3b5317146e63e24a": "Cota",
@@ -11262,6 +11265,7 @@
     ]
   ],
   "6a19ec67db3fa549": "Domingo",
+  "6a1b4100eb1d93cb": "Acessa todos os repositórios que sua conta Atlassian acessa.",
   "6a1d62b29c4562f0": "Os recursos do Labs não são estáveis",
   "6a1e2301a4037f65": [
     [
@@ -11434,6 +11438,7 @@
   "6b3d4937bd201f1a": "Nenhum ambiente conectado",
   "6b3e8bc1f3ded083": "Mensagem",
   "6b411a91562115ed": ["Adicionado a ", ["target"], " para ", ["environment"], "."],
+  "6b499328e2821246": "Carregar itens ignorados",
   "6b4bbecf3df324fa": "Tentar entrar novamente",
   "6b51a7f49ba4aec0": "Commits indisponíveis",
   "6b5f4968cdc321b8": [["count"], " parados"],
@@ -17478,6 +17483,7 @@
       }
     ]
   ],
+  "a4b4399b75cd2179": "Mostra sua última mensagem no topo com a resposta abaixo, em vez de pular para o fim.",
   "a4b5b7841fdcc45a": [
     [
       "status",
@@ -21686,7 +21692,6 @@
   "cbd74fb932556cd7": "Revise o comando e pressione Enter para executá-lo.",
   "cbd76164d9b3af6b": "Atualize para ter suporte completo.",
   "cbd886a9eb4918dc": "URL do MCP",
-  "cbe29abb29b7b6e7": "Ambiente e worktree",
   "cbe7b2d6bc34a814": ["Ainda não há threads em ", ["project"]],
   "cbe80eca0e698d0a": "Reiniciar e ativar",
   "cbe87b0ff0470f8e": "Vincular várias…",
@@ -21912,7 +21917,6 @@
   "cdda050d769e26c1": "Alternar painel de detalhes da thread",
   "cddc988a3dec56bf": "Usa o commit mais recente do branch remoto rastreado pelo branch base, mesmo que o nome seja diferente. Caso contrário, usa o branch de mesmo nome no origin. Usa seu branch local se esse branch remoto não existir.",
   "cddefc89c74b753c": "Falha ao atualizar os provedores",
-  "cdeb60d92a16086a": "Acessa todos os repositórios que sua conta Atlassian acessa. Dê a ele acesso de leitura e gravação a repositórios e pull requests, além de read:user:bitbucket e read:workspace:bitbucket.",
   "cdebc81b4e59c2bb": ["Agente, ", ["title"]],
   "cdf3d054142d3cdc": [
     ["label"],
@@ -22792,7 +22796,6 @@
     ]
   ],
   "d4f11bddd5433567": "Senha do arquivo",
-  "d4f75b155683fe16": "Carregando turnos ignorados…",
   "d4fac10615968b38": "current",
   "d5028d0a82898ae7": "Revisão",
   "d503b7b5c884e329": "títulos gerados de threads prompt estilo personalizado nomenclatura renomear gerar novamente",
@@ -23150,6 +23153,7 @@
   "d7c1110a3bd5cbdf": "Iniciar nova thread",
   "d7c1bbca6cd628f4": "O caminho do tema não é um caminho relativo seguro no pacote.",
   "d7c3604aabf0efed": "Executa em cada novo worktree depois que ele é criado.",
+  "d7cb45af5c78b157": "Checkout local ou worktree",
   "d7d075ebe8ad27f7": "Criar um cliente OAuth",
   "d7d74ac6a9f96f6a": "Parar",
   "d7dd8bda8962c48f": "Texto colado",
@@ -23308,7 +23312,6 @@
   "d97769037cd3f5c1": "Skill pessoal",
   "d97b3b273277772c": "Ajustar imagem",
   "d97bd3895f42af39": "O relay rejeitou uma prova de vínculo de ambiente expirada.",
-  "d97ed11658559960": "Carregar turnos ignorados",
   "d982aa7a55f924d6": [["minutes"], "min"],
   "d982ce66f5d5bfba": [
     ["range"],
@@ -24411,6 +24414,7 @@
   "e4955b221bd7c8ed": "Você atingiu o limite de perfis. Escolha um perfil existente para importar.",
   "e49886f521295c3e": "Comando copiado",
   "e49961fa6e1aa29c": ["Remover temas de ", ["collectionLabel"]],
+  "e49e4b1059a2797c": "rolagem posição âncora pular baixo fim última mensagem resposta início ler",
   "e4a5c813644623b8": "Já vinculada",
   "e4b7a74c4a832312": "Não foi possível carregar os worktrees. Atualize para tentar novamente.",
   "e4bca3524338cd7b": ["Movida para “", ["group"], "”"],
@@ -25946,6 +25950,7 @@
   "f2d69af8bb8ab95f": "Parada",
   "f2d73578c953931c": "Pull request: copiar número",
   "f2e0c3c599b75efd": "Reconectando a pré-visualização…",
+  "f2e105ed82b1ed6f": "Carregando itens ignorados…",
   "f2e60853b738f9df": "Listar simuladores e emuladores",
   "f2fa64d0e10aef83": "Hora",
   "f2fb5b61a63f3149": "Aceito",
@@ -26408,6 +26413,7 @@
   "f72516a40690ca9b": "Carregando vínculos…",
   "f73cafb0c66c7b0e": "Atribuídas a mim",
   "f73f0112ae73e143": "Sua revisão",
+  "f747f15315fb3022": "Criar um token de API",
   "f74b0efcb1853a53": "Não é possível executar tarefas filhas.",
   "f74bda2f439dc17e": [
     "O acesso deste dispositivo a ",

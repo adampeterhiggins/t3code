@@ -169,6 +169,7 @@
   "0252b24c45880c93": "No se pudo registrar la Actividad en directo en el relay.",
   "0252bf89fc49c890": "Apagado",
   "02533fda78c5c7fe": ["Dejar de buscar en ", ["label"]],
+  "025dcc42eb22e58a": "Abrir los hilos en tu último mensaje",
   "026237597d7cf82d": "Esperando a un monitor",
   "02696cd6db3aca1f": "Todos los entornos conectados",
   "0271e6dad3cf4bac": "Elegir una opción en el navegador de vista previa",
@@ -3497,6 +3498,7 @@
   "3b19d691f2c79ea8": [["names"], " reaccionó con el emoji de cohete"],
   "3b22f02b2bbd49c2": "Run after the current turn",
   "3b27f87b265de32a": "Descartar un adjunto pendiente",
+  "3b2d9ef9d4799c03": "Abrir hilos",
   "3b3b00b87a721ef5": "Notificaciones desactivadas",
   "3b3e92c2b7d50036": "Usar plantilla",
   "3b4425712658dc07": "Permite que T3 Code añada fotos en Ajustes.",
@@ -10156,6 +10158,7 @@
   "a4a5a4c55a65e00d": ["Acciones del mensaje en cola ", ["number"]],
   "a4a6198c6841fb28": "Guardando tarea",
   "a4af3e331ce6b0f1": "La salida del diff alcanzó el límite de tamaño del servidor. Se muestra el fragmento disponible.",
+  "a4b4399b75cd2179": "Muestra tu último mensaje arriba con la respuesta debajo, en lugar de saltar al final.",
   "a4b5b7841fdcc45a": [
     [
       "status",

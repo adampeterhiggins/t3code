@@ -274,6 +274,7 @@
   "0252b24c45880c93": "Die Live-Aktivität konnte nicht beim Relay registriert werden.",
   "0255a98cce960cf6": "T3 Code startet neu und startet nur das WSL-Backend. Deine Projekte auf der Windows-Seite sind nicht zugänglich, bis du dies wieder ausschaltest.",
   "02580e4a29a07979": "Offen",
+  "025dcc42eb22e58a": "Threads bei deiner letzten Nachricht öffnen",
   "026237597d7cf82d": "Wartet auf einen Monitor",
   "0264b9a95fe02d2a": "All",
   "0265e6b55ffc201b": [
@@ -2667,6 +2668,7 @@
   "1b724aa461039271": "Ablehnen",
   "1b8673101ad26dfd": "Der Textbetrachter konnte nicht geladen werden. Schließe die Datei und versuche es erneut.",
   "1b8bff3c6b607a41": [["completed"], "/", ["total"], " abgeschlossen"],
+  "1b8cfc667adcf52e": "Threads bei deiner letzten Nachricht öffnen auf Standard zurücksetzen",
   "1b8d383c042d6364": "Rohaufruf",
   "1b8e5125412bfefb": "Mit Gast teilen",
   "1b8f492d69c748bf": "Konnte nicht im Dateibetrachter geöffnet werden",
@@ -6075,6 +6077,7 @@
   "3b21cf1c0ea2f677": "Gib einen gültigen Wert ein. Er wurde nicht gespeichert.",
   "3b240ec4e6df5717": "Aus",
   "3b27f87b265de32a": "Ausstehenden Anhang verwerfen",
+  "3b2d9ef9d4799c03": "Threads öffnen",
   "3b2eebfb215413ac": ["Zitat senden an: ", ["destination"]],
   "3b4e21681f58e79f": "SSH-Optionen",
   "3b5317146e63e24a": "Quote",
@@ -11279,6 +11282,7 @@
     ]
   ],
   "6a19ec67db3fa549": "Sonntag",
+  "6a1b4100eb1d93cb": "Erreicht jedes Repository, auf das dein Atlassian-Konto zugreifen kann.",
   "6a1d62b29c4562f0": "Labs-Funktionen sind nicht stabil",
   "6a1e2301a4037f65": [
     [
@@ -11457,6 +11461,7 @@
   "6b3d4937bd201f1a": "Keine Umgebung verbunden",
   "6b3e8bc1f3ded083": "Nachricht",
   "6b411a91562115ed": ["Zu ", ["target"], " für ", ["environment"], " hinzugefügt."],
+  "6b499328e2821246": "Übersprungene Einträge laden",
   "6b4bbecf3df324fa": "Anmeldung wiederholen",
   "6b51a7f49ba4aec0": "Commits nicht verfügbar",
   "6b5f4968cdc321b8": [["count"], " gestoppt"],
@@ -17489,6 +17494,7 @@
       }
     ]
   ],
+  "a4b4399b75cd2179": "Zeigt deine letzte Nachricht oben und die Antwort darunter, statt ans Ende zu springen.",
   "a4b5b7841fdcc45a": [
     [
       "status",
@@ -21754,7 +21760,6 @@
   "cbd74fb932556cd7": "Prüfe den Befehl und drücke dann Enter, um ihn auszuführen.",
   "cbd76164d9b3af6b": "Aktualisiere für volle Unterstützung.",
   "cbd886a9eb4918dc": "MCP-URL",
-  "cbe29abb29b7b6e7": "Umgebung und Worktree",
   "cbe7b2d6bc34a814": ["Noch keine Threads in ", ["project"]],
   "cbe80eca0e698d0a": "Neu starten und aktivieren",
   "cbe87b0ff0470f8e": "Mehrere verknüpfen…",
@@ -21979,7 +21984,6 @@
   "cdda050d769e26c1": "Thread-Detailpanel umschalten",
   "cddc988a3dec56bf": "Verwendet den neuesten Commit des verfolgten Remote-Branches des Basis-Branches, auch wenn der Name abweicht. Andernfalls den gleichnamigen Branch auf origin. Fehlt dieser Remote-Branch, wird dein lokaler Branch verwendet.",
   "cddefc89c74b753c": "Anbieter-Updates fehlgeschlagen",
-  "cdeb60d92a16086a": "Erreicht jedes Repository, auf das dein Atlassian-Konto zugreifen kann. Gib ihm Lese- und Schreibzugriff auf Repositorys und Pull Requests sowie read:user:bitbucket und read:workspace:bitbucket.",
   "cdebc81b4e59c2bb": ["Agent, ", ["title"]],
   "cdf3d054142d3cdc": [
     ["label"],
@@ -22852,7 +22856,6 @@
     ]
   ],
   "d4f11bddd5433567": "Dateipasswort",
-  "d4f75b155683fe16": "Übersprungene Runden werden geladen…",
   "d4fac10615968b38": "current",
   "d5028d0a82898ae7": "Review",
   "d503b7b5c884e329": "generierte thread-titel prompt benutzerdefiniert stil benennung umbenennen neu generieren",
@@ -23209,6 +23212,7 @@
   "d7c1110a3bd5cbdf": "Neuen Thread starten",
   "d7c1bbca6cd628f4": "Der Design-Pfad ist kein sicherer relativer Paketpfad.",
   "d7c3604aabf0efed": "Läuft in jedem neuen Worktree, nachdem er erstellt wurde.",
+  "d7cb45af5c78b157": "Lokaler Checkout oder Worktree",
   "d7d075ebe8ad27f7": "OAuth-Client erstellen",
   "d7d74ac6a9f96f6a": "Stoppen",
   "d7dd8bda8962c48f": "Eingefügter Text",
@@ -23367,7 +23371,6 @@
   "d97769037cd3f5c1": "Persönlicher Skill",
   "d97b3b273277772c": "Bild einpassen",
   "d97bd3895f42af39": "Das Relay hat einen abgelaufenen Nachweis für die Umgebungsverknüpfung abgelehnt.",
-  "d97ed11658559960": "Übersprungene Runden laden",
   "d982aa7a55f924d6": [["minutes"], " Min."],
   "d982ce66f5d5bfba": [
     ["range"],
@@ -24482,6 +24485,7 @@
   "e4955b221bd7c8ed": "Du hast das Profillimit erreicht. Wähle ein vorhandenes Profil für den Import.",
   "e49886f521295c3e": "Befehl kopiert",
   "e49961fa6e1aa29c": ["Designs aus ", ["collectionLabel"], " entfernen"],
+  "e49e4b1059a2797c": "scrollen position anker springen unten ende letzte nachricht antwort anfang lesen",
   "e4a5c813644623b8": "Bereits verknüpft",
   "e4b7a74c4a832312": "Worktrees konnten nicht geladen werden. Aktualisiere, um es erneut zu versuchen.",
   "e4bca3524338cd7b": ["Nach „", ["group"], "“ verschoben"],
@@ -26000,6 +26004,7 @@
   "f2d69af8bb8ab95f": "Gestoppt",
   "f2d73578c953931c": "Pull Request: Nummer kopieren",
   "f2e0c3c599b75efd": "Vorschau wird neu verbunden…",
+  "f2e105ed82b1ed6f": "Übersprungene Einträge werden geladen…",
   "f2e60853b738f9df": "Simulatoren und Emulatoren auflisten",
   "f2fa64d0e10aef83": "Uhrzeit",
   "f2fb5b61a63f3149": "Angenommen",
@@ -26457,6 +26462,7 @@
   "f72516a40690ca9b": "Verknüpfungen werden geladen…",
   "f73cafb0c66c7b0e": "Mir zugewiesen",
   "f73f0112ae73e143": "Dein Review",
+  "f747f15315fb3022": "API-Token erstellen",
   "f74b0efcb1853a53": "Kann keine untergeordneten Aufgaben ausführen.",
   "f74bda2f439dc17e": [
     "Der Zugriff dieses Geräts auf ",

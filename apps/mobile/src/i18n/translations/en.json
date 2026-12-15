@@ -169,6 +169,7 @@
   "0252b24c45880c93": "Could not register relay live activity.",
   "0252bf89fc49c890": "Off",
   "02533fda78c5c7fe": ["Stop searching in ", ["label"]],
+  "025dcc42eb22e58a": "Open threads at your last message",
   "026237597d7cf82d": "Waiting on a monitor",
   "02696cd6db3aca1f": "All connected environments",
   "0271e6dad3cf4bac": "Choose an option in the preview browser",
@@ -3448,6 +3449,7 @@
   "3b19d691f2c79ea8": [["names"], " reacted with rocket emoji"],
   "3b22f02b2bbd49c2": "Run after the current turn",
   "3b27f87b265de32a": "Discard a pending attachment",
+  "3b2d9ef9d4799c03": "Opening threads",
   "3b3b00b87a721ef5": "Notifications disabled",
   "3b3e92c2b7d50036": "Use template",
   "3b4425712658dc07": "Allow T3 Code to add photos in Settings.",
@@ -10043,6 +10045,7 @@
   "a4a5a4c55a65e00d": ["Actions for queued message ", ["number"]],
   "a4a6198c6841fb28": "Saving task",
   "a4af3e331ce6b0f1": "Diff output hit the server size cap. Showing the available excerpt.",
+  "a4b4399b75cd2179": "Show your last message at the top with the reply below it, instead of jumping to the end.",
   "a4b5b7841fdcc45a": [
     [
       "status",

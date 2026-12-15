@@ -162,6 +162,7 @@ async function open(input: Extract<TextPreviewRequest, { type: "open" }>) {
       prefix = new Uint8Array(await new Blob(parts).arrayBuffer());
       delimiter = detected ?? detector.finish(false);
     }
+    const separator = delimiter?.charCodeAt(0);
     while (true) {
       const { value, done } = prefix ? { value: prefix, done: false } : await reader.read();
       prefix = undefined;
@@ -171,10 +172,17 @@ async function open(input: Extract<TextPreviewRequest, { type: "open" }>) {
       await checkEncoding(value);
       const chunkLength = value.length;
       for (let i = 0; i < chunkLength; i++) {
-        // Plain text past the BOM: skip a run of ordinary bytes, checking its length once.
-        if (!delimiter && !cr && size + i >= 3 && value[i]! > 13) {
+        // Past the BOM, check the record limit once per run of ordinary bytes.
+        if (!cr && state === 0 && size + i >= 3 && value[i]! > 13) {
           const lastAllowed = at(entries - 1) + MAX_RECORD_BYTES - size;
-          while (i < chunkLength && value[i]! > 13) i++;
+          if (separator === undefined) {
+            while (i < chunkLength && value[i]! > 13) i++;
+          } else {
+            const start = i;
+            while (i < chunkLength && value[i]! > 13 && value[i] !== separator && value[i] !== 34)
+              i++;
+            if (i > start) fieldStart = false;
+          }
           if (i - 1 > lastAllowed) throw new PreviewError({ code: "text-line-too-long" });
           if (i === chunkLength) break;
         }
@@ -216,7 +224,7 @@ async function open(input: Extract<TextPreviewRequest, { type: "open" }>) {
             fieldStart = false;
             continue;
           }
-          if (byte === delimiter.charCodeAt(0)) {
+          if (byte === separator) {
             rowColumns++;
             fieldStart = true;
             continue;

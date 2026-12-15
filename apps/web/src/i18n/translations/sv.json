@@ -273,6 +273,7 @@
   "0252b24c45880c93": "Kunde inte registrera liveaktivitet hos reläet.",
   "0255a98cce960cf6": "T3 Code startar om och startar bara WSL-backenden. Dina projekt på Windows-sidan är inte åtkomliga förrän du stänger av det här igen.",
   "02580e4a29a07979": "Öppen",
+  "025dcc42eb22e58a": "Öppna trådar vid ditt senaste meddelande",
   "026237597d7cf82d": "Väntar på en övervakare",
   "0264b9a95fe02d2a": "All",
   "0265e6b55ffc201b": [
@@ -2651,6 +2652,7 @@
   "1b724aa461039271": "Neka",
   "1b8673101ad26dfd": "Kunde inte läsa in textvisaren. Stäng filen och försök igen.",
   "1b8bff3c6b607a41": [["completed"], "/", ["total"], " slutförda"],
+  "1b8cfc667adcf52e": "Återställ öppna trådar vid ditt senaste meddelande",
   "1b8d383c042d6364": "Rått anrop",
   "1b8e5125412bfefb": "Dela med gäst",
   "1b8f492d69c748bf": "Kunde inte öppna i filvisaren",
@@ -6038,6 +6040,7 @@
   "3b21cf1c0ea2f677": "Ange ett giltigt värde. Det sparades inte.",
   "3b240ec4e6df5717": "Av",
   "3b27f87b265de32a": "Kasta en väntande bilaga",
+  "3b2d9ef9d4799c03": "Öppna trådar",
   "3b2eebfb215413ac": ["Skicka citat till: ", ["destination"]],
   "3b4e21681f58e79f": "SSH-alternativ",
   "3b5317146e63e24a": "Kvot",
@@ -11185,6 +11188,7 @@
     ]
   ],
   "6a19ec67db3fa549": "Söndag",
+  "6a1b4100eb1d93cb": "Når alla repon som ditt Atlassian-konto kan nå.",
   "6a1d62b29c4562f0": "Labs-funktioner är inte stabila",
   "6a1e2301a4037f65": [
     [
@@ -11359,6 +11363,7 @@
   "6b3d4937bd201f1a": "Ingen miljö ansluten",
   "6b3e8bc1f3ded083": "Meddelande",
   "6b411a91562115ed": ["Tillagd i ", ["target"], " för ", ["environment"], "."],
+  "6b499328e2821246": "Läs in överhoppade objekt",
   "6b4bbecf3df324fa": "Försök logga in igen",
   "6b51a7f49ba4aec0": "Commits är inte tillgängliga",
   "6b5f4968cdc321b8": [["count"], " stoppade"],
@@ -17345,6 +17350,7 @@
       }
     ]
   ],
+  "a4b4399b75cd2179": "Visar ditt senaste meddelande överst med svaret under, i stället för att hoppa till slutet.",
   "a4b5b7841fdcc45a": [
     [
       "status",
@@ -21526,7 +21532,6 @@
   "cbd74fb932556cd7": "Granska kommandot och tryck sedan på Enter för att köra det.",
   "cbd76164d9b3af6b": "Uppdatera för fullt stöd.",
   "cbd886a9eb4918dc": "MCP-URL",
-  "cbe29abb29b7b6e7": "Miljö och worktree",
   "cbe7b2d6bc34a814": ["Inga trådar i ", ["project"], " än"],
   "cbe80eca0e698d0a": "Starta om och aktivera",
   "cbe87b0ff0470f8e": "Länka flera…",
@@ -21752,7 +21757,6 @@
   "cdda050d769e26c1": "Växla panelen med tråddetaljer",
   "cddc988a3dec56bf": "Använder den senaste commiten i basgrenens spårade fjärrgren, även om namnet skiljer sig. Annars används grenen med samma namn på origin. Använder din lokala gren om fjärrgrenen saknas.",
   "cddefc89c74b753c": "Leverantörsuppdateringarna misslyckades",
-  "cdeb60d92a16086a": "Når alla repon som ditt Atlassian-konto kan nå. Ge den läs- och skrivåtkomst till repon och pull requests, plus read:user:bitbucket och read:workspace:bitbucket.",
   "cdebc81b4e59c2bb": ["Agent, ", ["title"]],
   "cdf3d054142d3cdc": [
     ["label"],
@@ -22621,7 +22625,6 @@
     ]
   ],
   "d4f11bddd5433567": "Filens lösenord",
-  "d4f75b155683fe16": "Läser in överhoppade omgångar…",
   "d4fac10615968b38": "current",
   "d5028d0a82898ae7": "Granskning",
   "d503b7b5c884e329": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
@@ -22981,6 +22984,7 @@
   "d7c1110a3bd5cbdf": "Starta ny tråd",
   "d7c1bbca6cd628f4": "Temasökvägen är inte en säker relativ paketsökväg.",
   "d7c3604aabf0efed": "Körs i varje ny worktree när den har skapats.",
+  "d7cb45af5c78b157": "Lokal utcheckning eller worktree",
   "d7d075ebe8ad27f7": "Skapa en OAuth-klient",
   "d7d74ac6a9f96f6a": "Stoppa",
   "d7dd8bda8962c48f": "Inklistrad text",
@@ -23136,7 +23140,6 @@
   "d97769037cd3f5c1": "Personlig färdighet",
   "d97b3b273277772c": "Anpassa bild",
   "d97bd3895f42af39": "Reläet avvisade ett utgånget bevis för miljölänken.",
-  "d97ed11658559960": "Läs in överhoppade omgångar",
   "d982aa7a55f924d6": [["minutes"], " min"],
   "d982ce66f5d5bfba": [
     ["range"],
@@ -24238,6 +24241,7 @@
   "e4955b221bd7c8ed": "Du har nått gränsen för profiler. Välj en befintlig profil att importera till.",
   "e49886f521295c3e": "Kommandot kopierades",
   "e49961fa6e1aa29c": ["Ta bort teman från ", ["collectionLabel"]],
+  "e49e4b1059a2797c": "rulla position ankare hoppa botten slut senaste meddelande svar början läsa",
   "e4a5c813644623b8": "Redan länkad",
   "e4b7a74c4a832312": "Kunde inte läsa in worktrees. Uppdatera för att försöka igen.",
   "e4bca3524338cd7b": ["Flyttad till ”", ["group"], "”"],
@@ -25757,6 +25761,7 @@
   "f2d69af8bb8ab95f": "Stoppad",
   "f2d73578c953931c": "Pull request: kopiera nummer",
   "f2e0c3c599b75efd": "Återansluter förhandsvisningen…",
+  "f2e105ed82b1ed6f": "Läser in överhoppade objekt…",
   "f2e60853b738f9df": "Lista simulatorer och emulatorer",
   "f2fa64d0e10aef83": "Tid",
   "f2fb5b61a63f3149": "Godkänd",
@@ -26207,6 +26212,7 @@
   "f72516a40690ca9b": "Läser in länkar…",
   "f73cafb0c66c7b0e": "Tilldelade till mig",
   "f73f0112ae73e143": "Din granskning",
+  "f747f15315fb3022": "Skapa en API-token",
   "f74b0efcb1853a53": "Kan inte köra underuppgifter.",
   "f74bda2f439dc17e": [
     "Den här enhetens åtkomst till ",

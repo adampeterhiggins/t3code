@@ -175,6 +175,7 @@
   "0252b24c45880c93": "Não foi possível registrar a Live Activity no relay.",
   "0252bf89fc49c890": "Desligado",
   "02533fda78c5c7fe": ["Parar de pesquisar em ", ["label"]],
+  "025dcc42eb22e58a": "Abrir conversas na sua última mensagem",
   "026237597d7cf82d": "Aguardando um monitor",
   "02696cd6db3aca1f": "Todos os ambientes conectados",
   "0271e6dad3cf4bac": "Escolher uma opção no navegador de pré-visualização",
@@ -3501,6 +3502,7 @@
   "3b19d691f2c79ea8": [["names"], " reagiu com o emoji de foguete"],
   "3b22f02b2bbd49c2": "Run after the current turn",
   "3b27f87b265de32a": "Descartar um anexo pendente",
+  "3b2d9ef9d4799c03": "Abrir conversas",
   "3b3b00b87a721ef5": "Notificações desativadas",
   "3b3e92c2b7d50036": "Usar modelo",
   "3b4425712658dc07": "Permita que o T3 Code adicione fotos nos Ajustes.",
@@ -10156,6 +10158,7 @@
   "a4a5a4c55a65e00d": ["Ações da mensagem da fila ", ["number"]],
   "a4a6198c6841fb28": "Salvando tarefa",
   "a4af3e331ce6b0f1": "A saída do diff atingiu o limite de tamanho do servidor. Mostrando o trecho disponível.",
+  "a4b4399b75cd2179": "Mostra sua última mensagem no topo com a resposta abaixo, em vez de pular para o fim.",
   "a4b5b7841fdcc45a": [
     [
       "status",

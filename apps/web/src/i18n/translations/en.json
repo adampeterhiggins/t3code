@@ -274,6 +274,7 @@
   "0252b24c45880c93": "Could not register relay live activity.",
   "0255a98cce960cf6": "T3 Code will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.",
   "02580e4a29a07979": "Open",
+  "025dcc42eb22e58a": "Open threads at your last message",
   "026237597d7cf82d": "Waiting on a monitor",
   "0264b9a95fe02d2a": "All",
   "0265e6b55ffc201b": [
@@ -2639,6 +2640,7 @@
   "1b724aa461039271": "Deny",
   "1b8673101ad26dfd": "Could not load the text viewer. Close the file and try again.",
   "1b8bff3c6b607a41": [["completed"], "/", ["total"], " completed"],
+  "1b8cfc667adcf52e": "Reset open threads at your last message to default",
   "1b8d383c042d6364": "Raw call",
   "1b8e5125412bfefb": "Share with guest",
   "1b8f492d69c748bf": "Could not open in file viewer",
@@ -6010,6 +6012,7 @@
   "3b21cf1c0ea2f677": "Enter a valid value. It was not saved.",
   "3b240ec4e6df5717": "Off",
   "3b27f87b265de32a": "Discard a pending attachment",
+  "3b2d9ef9d4799c03": "Opening threads",
   "3b2eebfb215413ac": ["Send citation to: ", ["destination"]],
   "3b4e21681f58e79f": "SSH options",
   "3b5317146e63e24a": "Quota",
@@ -11136,6 +11139,7 @@
     ]
   ],
   "6a19ec67db3fa549": "Sunday",
+  "6a1b4100eb1d93cb": "Reaches every repository your Atlassian account can.",
   "6a1d62b29c4562f0": "Labs features are not stable",
   "6a1e2301a4037f65": [
     [
@@ -11301,6 +11305,7 @@
   "6b3d4937bd201f1a": "No environment connected",
   "6b3e8bc1f3ded083": "Message",
   "6b411a91562115ed": ["Added to ", ["target"], " for ", ["environment"], "."],
+  "6b499328e2821246": "Load skipped items",
   "6b4bbecf3df324fa": "Retry sign-in",
   "6b51a7f49ba4aec0": "Commits unavailable",
   "6b5f4968cdc321b8": [["count"], " stopped"],
@@ -17255,6 +17260,7 @@
       }
     ]
   ],
+  "a4b4399b75cd2179": "Show your last message at the top with the reply below it, instead of jumping to the end.",
   "a4b5b7841fdcc45a": [
     [
       "status",
@@ -21394,7 +21400,6 @@
   "cbd74fb932556cd7": "Review the command, then press Enter to run it.",
   "cbd76164d9b3af6b": "Update for full support.",
   "cbd886a9eb4918dc": "MCP URL",
-  "cbe29abb29b7b6e7": "Environment and worktree",
   "cbe7b2d6bc34a814": ["No threads in ", ["project"], " yet"],
   "cbe80eca0e698d0a": "Restart and enable",
   "cbe87b0ff0470f8e": "Link several…",
@@ -21620,7 +21625,6 @@
   "cdda050d769e26c1": "Toggle thread details panel",
   "cddc988a3dec56bf": "Uses the latest commit of the base branch’s tracked remote branch, even if its name differs. Otherwise uses the same-named branch on origin. Uses your local branch if that remote branch is missing.",
   "cddefc89c74b753c": "Provider updates failed",
-  "cdeb60d92a16086a": "Reaches every repository your Atlassian account can. Give it read and write access to repositories and pull requests, plus read:user:bitbucket and read:workspace:bitbucket.",
   "cdebc81b4e59c2bb": ["Agent, ", ["title"]],
   "cdf3d054142d3cdc": [
     ["label"],
@@ -22483,7 +22487,6 @@
     ]
   ],
   "d4f11bddd5433567": "File password",
-  "d4f75b155683fe16": "Loading skipped turns…",
   "d4fac10615968b38": "current",
   "d5028d0a82898ae7": "Review",
   "d503b7b5c884e329": "generated thread titles prompt custom style naming rename regenerate",
@@ -22845,6 +22848,7 @@
   "d7c1110a3bd5cbdf": "Start new thread",
   "d7c1bbca6cd628f4": "Theme path is not a safe relative package path.",
   "d7c3604aabf0efed": "Runs in each new worktree after it is created.",
+  "d7cb45af5c78b157": "Local checkout or worktree",
   "d7d075ebe8ad27f7": "Create an OAuth client",
   "d7d74ac6a9f96f6a": "Stop",
   "d7dd8bda8962c48f": "Pasted text",
@@ -23000,7 +23004,6 @@
   "d97769037cd3f5c1": "Personal Skill",
   "d97b3b273277772c": "Fit image",
   "d97bd3895f42af39": "Relay rejected an expired environment link proof.",
-  "d97ed11658559960": "Load skipped turns",
   "d982aa7a55f924d6": [["minutes"], "m"],
   "d982ce66f5d5bfba": [
     ["range"],
@@ -24089,6 +24092,7 @@
   "e4955b221bd7c8ed": "You've reached the profile limit. Choose an existing profile to import into.",
   "e49886f521295c3e": "Command copied",
   "e49961fa6e1aa29c": ["Remove themes from ", ["collectionLabel"]],
+  "e49e4b1059a2797c": "scroll position anchor jump bottom end last message reply start reading",
   "e4a5c813644623b8": "Already linked",
   "e4b7a74c4a832312": "Could not load worktrees. Refresh to try again.",
   "e4bca3524338cd7b": ["Moved to “", ["group"], "”"],
@@ -25614,6 +25618,7 @@
   "f2d69af8bb8ab95f": "Stopped",
   "f2d73578c953931c": "Pull Request: Copy Number",
   "f2e0c3c599b75efd": "Reconnecting preview…",
+  "f2e105ed82b1ed6f": "Loading skipped items…",
   "f2e60853b738f9df": "List simulators and emulators",
   "f2fa64d0e10aef83": "Time",
   "f2fb5b61a63f3149": "Accepted",
@@ -26047,6 +26052,7 @@
   "f72516a40690ca9b": "Loading links…",
   "f73cafb0c66c7b0e": "Assigned to me",
   "f73f0112ae73e143": "Your review",
+  "f747f15315fb3022": "Create an API token",
   "f74b0efcb1853a53": "Can't run child tasks.",
   "f74bda2f439dc17e": [
     "This device's access to ",
