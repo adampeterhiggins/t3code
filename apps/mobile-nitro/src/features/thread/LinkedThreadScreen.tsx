@@ -1,3 +1,4 @@
+import { markdownWithTypedBullets } from "@t3tools/shared/markdownBullets";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import {
   isLinkedThreadWorking,
@@ -51,7 +52,8 @@ function LinkedThreadEntry(props: { readonly entry: ThreadFeedEntry }) {
       </View>
     );
   }
-  if (entry.type === "sent-message") return <Markdown text={entry.text} />;
+  if (entry.type === "sent-message")
+    return <Markdown text={markdownWithTypedBullets(entry.text)} />;
   if (entry.type !== "message" || entry.message.text.trim() === "") return null;
   return entry.message.role === "user" ? (
     <View
@@ -70,7 +72,7 @@ function LinkedThreadEntry(props: { readonly entry: ThreadFeedEntry }) {
       </Text>
     </View>
   ) : (
-    <Markdown text={entry.message.text} />
+    <Markdown text={markdownWithTypedBullets(entry.message.text)} />
   );
 }
 

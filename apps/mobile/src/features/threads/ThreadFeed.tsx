@@ -414,6 +414,7 @@ import { INLINE_SVG_DATA_URL } from "../../lib/svgDataUrl";
 import { ZoomableImagePressable } from "./ZoomableImagePressable";
 import { openSettings } from "../settings/settings-navigation";
 import { loopbackUrlForDevice } from "../browser/browserTabs";
+import { markdownWithTypedBullets } from "@t3tools/shared/markdownBullets";
 import { useOpenLocalPreview } from "../browser/useOpenLocalPreview";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import {
@@ -1484,13 +1485,14 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
 }) {
   const m = useMessages();
   const gt = useGT();
+  const source = markdownWithTypedBullets(props.markdown);
   const liveMarkdown = useReferenceLinks(
     useLiveThreadLinkLabels(
-      props.markdown,
+      source,
       props.environmentId,
       useLinkedEnvironments(
-        hasThreadLinks(props.markdown) ? props.environmentId : null,
-        linkedThreadEnvironmentIds(props.markdown, props.environmentId),
+        hasThreadLinks(source) ? props.environmentId : null,
+        linkedThreadEnvironmentIds(source, props.environmentId),
       ),
     ),
     props.environmentId,

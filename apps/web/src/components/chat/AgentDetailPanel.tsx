@@ -41,6 +41,7 @@ import type {
   TurnItemId,
 } from "@t3tools/contracts";
 import { shouldPreserveAssistantLineBreaks } from "@t3tools/shared/assistantInsights";
+import { markdownWithTypedBullets } from "@t3tools/shared/markdownBullets";
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowDownUpIcon,
@@ -923,7 +924,7 @@ export function AgentDetailPanel(props: {
                 preview={markdownPlainText(outcome.slice(0, 1_500))}
               >
                 <ChatMarkdown
-                  text={outcome}
+                  text={markdownWithTypedBullets(outcome)}
                   cwd={agentRoot ?? undefined}
                   threadRef={childRef ?? undefined}
                   lineBreaks={shouldPreserveAssistantLineBreaks(outcome)}

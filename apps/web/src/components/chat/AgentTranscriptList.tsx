@@ -35,6 +35,7 @@ import { formatSecondsTimestamp } from "~/timestampFormat";
 
 import { elapsedBetween } from "../AgentStatus";
 import { shouldPreserveAssistantLineBreaks } from "@t3tools/shared/assistantInsights";
+import { markdownWithTypedBullets } from "@t3tools/shared/markdownBullets";
 import ChatMarkdown from "../ChatMarkdown";
 import { TOOL_KIND_ICONS } from "./agentToolKinds";
 import { agentTranscriptToolRowIndex, type AgentTranscriptRow } from "./agentTranscript";
@@ -331,7 +332,7 @@ function MessageRow({ row }: { row: Extract<AgentTranscriptRow, { kind: "message
         </p>
       ) : (
         <ChatMarkdown
-          text={row.text}
+          text={markdownWithTypedBullets(row.text)}
           cwd={context.workspaceRoot}
           threadRef={context.childRef}
           isStreaming={row.streaming}

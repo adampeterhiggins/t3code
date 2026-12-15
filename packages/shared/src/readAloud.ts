@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { remarkCodexDirectives } from "./codexMarkdownDirectives.ts";
 import { remarkGithubAlerts } from "./markdownGithubAlerts.ts";
+import { markdownWithTypedBullets } from "./markdownBullets.ts";
 import { markdownMathRanges, mayContainMath } from "./markdownMath.ts";
 import {
   inlineCodeFilePathCandidate,
@@ -431,7 +432,7 @@ export function readAloudSpeech(
       for (const child of node.children) block(child);
   };
   const used = speakMath && mayContainMath(markdown) ? mathParser : parser;
-  const tree = used.parse(markdown);
+  const tree = used.parse(markdownWithTypedBullets(markdown));
   used.runSync(tree, { value: markdown });
   remarkGithubAlerts()(tree);
   block(tree);

@@ -612,6 +612,10 @@
       "types": "./src/markdownTaskList.ts",
       "import": "./src/markdownTaskList.ts"
     },
+    "./markdownBullets": {
+      "types": "./src/markdownBullets.ts",
+      "import": "./src/markdownBullets.ts"
+    },
     "./markdownListIndentation": {
       "types": "./src/markdownListIndentation.ts",
       "import": "./src/markdownListIndentation.ts"

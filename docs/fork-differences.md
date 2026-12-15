@@ -1797,6 +1797,15 @@ Code: `styledText` on `TerminalContextRecord` in
 [ThreadTerminalDrawer.tsx](../apps/web/src/components/ThreadTerminalDrawer.tsx) and shown by
 [TerminalContextPreview.tsx](../apps/web/src/components/chat/TerminalContextPreview.tsx).
 
+## Typed bullets in replies show as lists
+
+Agents drafting Slack messages often type `•` instead of a Markdown bullet. A line that starts with
+`•`, `◦`, `▪` or `▫` in an assistant reply shows as a list item, inside quotes too, on web, desktop
+and both mobile apps. Find in thread and read aloud follow the list. Code keeps the character, and
+copying the message gives the text the agent wrote. Upstream runs the lines together.
+
+Code: [markdownBullets.ts](../packages/shared/src/markdownBullets.ts).
+
 ## Citations keep their formatting
 
 Citing assistant text saves the selection as Markdown alongside its plain text, so lists, code
