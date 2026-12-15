@@ -11,6 +11,7 @@ import {
   withProviderServiceStatus,
 } from "./provider/providerServiceStatus.ts";
 import * as ConductorImporter from "./conductor/ConductorImporter.ts";
+import * as HistoryTransfer from "./historyTransfer/HistoryTransfer.ts";
 import {
   AgentToolsListError,
   GitCommandError,
@@ -3639,6 +3640,7 @@ const layerWsRpc = (
         });
 
         const conductorImporter = yield* ConductorImporter.ConductorImporter;
+        const historyTransfer = yield* HistoryTransfer.HistoryTransfer;
         const messageDrafts = yield* MessageDrafts.MessageDrafts;
         const contextRepositories = yield* ContextRepositories.ContextRepositories;
         const checkoutInspect = yield* CheckoutInspect.CheckoutInspect;
@@ -4328,6 +4330,11 @@ const layerWsRpc = (
           [WS_METHODS.conductorListWorkspaces]: (input) => conductorImporter.listWorkspaces(input),
           [WS_METHODS.conductorImportWorkspace]: (input) =>
             conductorImporter.importWorkspace(input),
+          [WS_METHODS.historyPreviewImport]: (input) => historyTransfer.preview(input),
+          [WS_METHODS.historyStartExport]: (input) => historyTransfer.startExport(input),
+          [WS_METHODS.historyStartImport]: (input) => historyTransfer.startImport(input),
+          [WS_METHODS.historyCancel]: () => historyTransfer.cancel,
+          [WS_METHODS.historySubscribe]: () => historyTransfer.changes,
           [WS_METHODS.worktreesList]: () => worktreeInventory.list,
           [WS_METHODS.worktreesSize]: (input) => worktreeInventory.size(input.path),
           [WS_METHODS.worktreesRemove]: (input) => worktreeInventory.remove(input),

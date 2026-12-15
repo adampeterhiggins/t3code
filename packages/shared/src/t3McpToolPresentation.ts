@@ -64,6 +64,9 @@ export type T3McpToolSummaryAction =
   | "environment-update"
   | "theme-read"
   | "theme-set"
+  | "history-export"
+  | "history-import"
+  | "history-status"
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
@@ -537,6 +540,9 @@ const T3_MCP_TOOL_DEFINITIONS = {
   ),
   t3_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
   t3_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
+  t3_history_export: tool(["Export", "Exporting", "Exported", "thread history"], "history-export"),
+  t3_history_import: tool(["Import", "Importing", "Imported", "thread history"], "history-import"),
+  t3_history_status: tool(["Check", "Checking", "Checked", "a history transfer"], "history-status"),
   t3_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
   t3_mcp_server_update: tool(
     ["Set up", "Setting up", "Set up", "an MCP server"],

@@ -117,6 +117,11 @@ const RPC_AGGREGATES = {
   [WS_METHODS.agentSessionsList]: "workspace",
   [WS_METHODS.conductorListWorkspaces]: "workspace",
   [WS_METHODS.conductorImportWorkspace]: "workspace",
+  [WS_METHODS.historyPreviewImport]: "server",
+  [WS_METHODS.historyStartExport]: "server",
+  [WS_METHODS.historyStartImport]: "server",
+  [WS_METHODS.historyCancel]: "server",
+  [WS_METHODS.historySubscribe]: "server",
 
   [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: "orchestrationV2",
   [ORCHESTRATION_V2_WS_METHODS.getWorkflowScript]: "orchestration",

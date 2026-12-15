@@ -109,6 +109,7 @@ export const withLiveRpc = Effect.fn("cli.withLiveRpc")(function* <A, E, R>(
   flags: { readonly baseDir: Option.Option<string> },
   label: string,
   run: (client: LiveRpcClient) => Effect.Effect<A, E, R>,
+  options?: { readonly ttl?: Duration.Duration },
 ) {
   const logLevel = yield* GlobalFlag.LogLevel;
   const config = yield* resolveCliAuthConfig(flags, logLevel);
@@ -122,7 +123,7 @@ export const withLiveRpc = Effect.fn("cli.withLiveRpc")(function* <A, E, R>(
       environmentAuth.issueSession({
         scopes: AuthStandardClientScopes,
         label,
-        ttl: SESSION_TTL,
+        ttl: options?.ttl ?? SESSION_TTL,
       }),
       (session) =>
         environmentAuth.revokeSession(session.sessionId).pipe(Effect.ignore({ log: true })),
