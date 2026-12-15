@@ -158,7 +158,7 @@ import {
 import {
   canTurnThreadIntoProject,
   readThreadSubscriptionLimitGuard,
-  useAcknowledgeThreadWoke,
+  useMarkThreadVisited,
   useThreadActions,
 } from "../hooks/useThreadActions";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
@@ -646,7 +646,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const clearSelection = useThreadSelectionStore((s) => s.clearSelection);
   const toggleThreadSelection = useThreadSelectionStore((s) => s.toggleThread);
   const rangeSelectTo = useThreadSelectionStore((s) => s.rangeSelectTo);
-  const acknowledgeWoke = useAcknowledgeThreadWoke();
+  const acknowledgeWoke = useMarkThreadVisited();
   // A Settings or Usage modal keeps the thread behind it current.
   const routeTarget = useShownThreadRouteTarget().shownTarget;
   // Read matches, not location, so this agrees with the params routeTarget reads.
@@ -664,6 +664,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     routeTarget?.kind === "draft" ? store.getPromotedDraftRedirect(routeTarget.draftId) : null,
   );
   const [scrollActiveSearchResult, setScrollActiveSearchResult] = useState(true);
+  const [isKeyboardSearchHighlight, setIsKeyboardSearchHighlight] = useState(false);
   const connectedEnvironmentIds = useConnectedEnvironmentIds();
   const threadListRef = useRef<HTMLUListElement | null>(null);
   const dragLabelOffsetRef = useRef(0);
@@ -1164,11 +1165,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       return match ? [[key, match] as const] : [];
     }),
   );
-  const moveSearchHighlight = (step: 1 | -1) => {
-    const count = threadSearchResults.length;
-    setScrollActiveSearchResult(true);
-    setActiveSearchResultIndex((activeSearchResultIndex + step + count) % count);
-  };
   const threadSearchResultKeys = threadSearchResults.map((thread) =>
     scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
   );
@@ -1295,6 +1291,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         ],
     openRowKeys,
   );
+  const moveSearchHighlight = (step: 1 | -1) => {
+    const count = threadSearchResults.length;
+    setScrollActiveSearchResult(true);
+    setIsKeyboardSearchHighlight(true);
+    setActiveSearchResultIndex((activeSearchResultIndex + step + count) % count);
+  };
 
   const shownTabsByRowKey =
     tabLayoutByRowKey.size === 0
@@ -1499,6 +1501,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     setThreadSearchQuery("");
     setScrollActiveSearchResult(true);
     setIsThreadSearchApplied(false);
+    setIsKeyboardSearchHighlight(false);
     setSearchHighlightKey(null);
   };
   const selectThreadSearchResult = (thread: EnvironmentThreadShell) => {
@@ -3905,6 +3908,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               onSearchQueryChange={(value) => {
                 setThreadSearchQuery(value);
                 setScrollActiveSearchResult(true);
+                setIsKeyboardSearchHighlight(false);
                 setSearchHighlightKey(null);
               }}
               onSearchKeyDown={handleThreadSearchKeyDown}
@@ -4015,6 +4019,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           ) ?? null
                         }
                         isHighlighted={isHighlighted}
+                        isKeyboardHighlighted={isHighlighted && isKeyboardSearchHighlight}
                         scrollIntoView={isHighlighted && scrollActiveSearchResult}
                         isRouteActive={highlightedRouteThreadKey === threadKey}
                         resultId={threadSearchResultId(index)}
@@ -4029,7 +4034,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         searchQuery={threadSearchQuery}
                         searchMatchQuery={threadSearch.query}
                         onHighlight={() => {
+                          if (activeSearchResultIndex === index) return;
                           setScrollActiveSearchResult(false);
+                          setIsKeyboardSearchHighlight(false);
                           setActiveSearchResultIndex(index);
                         }}
                         onSelect={() => selectThreadSearchResult(thread)}

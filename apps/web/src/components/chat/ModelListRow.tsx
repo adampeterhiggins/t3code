@@ -64,7 +64,9 @@ export const ModelListRow = memo(function ModelListRow(props: {
         acpRegistryAgentId={props.acpRegistryAgentId}
         acpRegistryIconUrl={props.acpRegistryIconUrl}
         className="size-4"
+        size="compact"
         iconClassName="size-4"
+        indicatorBackground="var(--popover)"
       />
       <div className="flex min-w-0 flex-1 items-center gap-2 text-left">
         <div

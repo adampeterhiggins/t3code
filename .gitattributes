@@ -11,3 +11,9 @@ packages/issue-tracker-linear/schema/** linguist-generated
 apps/server/schema/** linguist-generated
 **/*.graphql.ts linguist-generated
 patches/*.patch -whitespace
+# Preserve upstream whitespace in vendored fixtures, patches and changelogs.
+.repos/alchemy/packages/integration-tests/test/Docker/dockerfile-conformance/cases/** -whitespace
+.repos/alchemy/packages/integration-tests/test/GCP/DocumentAI/fixtures/bindings-host.ts -whitespace
+.repos/alchemy/website/src/content/docs/environments/secrets.mdx -whitespace
+.repos/effect/packages/**/CHANGELOG.md -whitespace
+.repos/effect/patches/*.patch -whitespace

@@ -1485,7 +1485,7 @@ Code: [`threadTranscript.ts`](../apps/web/src/lib/threadTranscript.ts),
 tool activity, plans, attachments, tabs, groups and drafts keep their ids. Import also reads a copy
 of a `userdata` folder. Threads already present are skipped, projects are matched by repository
 and then by folder, and scheduled tasks arrive switched off. Sign-ins, secrets, settings, live
-provider sessions and checkpoint snapshots stay behind. **Settings → Maintenance → Thread history**
+provider sessions, Home Screen widgets and checkpoint snapshots stay behind. **Settings → Maintenance → Thread history**
 does the same on web and desktop with a preview and progress, and agents have `t3_history_export`,
 `t3_history_import` and `t3_history_status`. All of them need the environment maintenance scope.
 Mobile does not offer it, because it cannot reach the folders on the server's disk.

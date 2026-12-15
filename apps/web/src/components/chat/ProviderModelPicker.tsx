@@ -174,6 +174,8 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   const activeEntry =
     props.instanceEntries.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
 
+  const showInstanceBadge =
+    activeEntry !== null && shouldShowInstanceBadge(activeEntry, props.instanceEntries);
   const activeInstanceId = props.activeInstanceId;
   const selectedInstanceOptions = props.modelOptionsByInstance.get(activeInstanceId) ?? [];
   const selectedModel =
@@ -461,13 +463,11 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                 accentColor={activeEntry.accentColor}
                 acpRegistryAgentId={activeEntry.acpRegistryAgentId}
                 acpRegistryIconUrl={activeEntry.acpRegistryIconUrl}
-                showBadge={shouldShowInstanceBadge(activeEntry, props.instanceEntries)}
-                className="size-4"
+                showBadge={showInstanceBadge}
+                // The account tab reaches past the icon; the margin keeps it off the label.
+                className={cn("size-4", showInstanceBadge && "mr-1")}
+                size="compact"
                 iconClassName={cn("size-4", props.activeProviderIconClassName)}
-                badgeClassName={cn(
-                  "right-[-0.125rem] bottom-[-0.125rem] h-3 min-w-3 px-0.5 text-5xs",
-                  size === "xs" && "shadow-none",
-                )}
                 indicatorBackground={props.instanceIndicatorBackground ?? "var(--contrast-input)"}
               />
             </span>

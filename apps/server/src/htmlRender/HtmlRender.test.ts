@@ -465,7 +465,9 @@ describe("HtmlRender", () => {
         .publish({ localImages: true, threadId, path: huge, title: "X", height: 200 })
         .pipe(Effect.flip);
       expect(tooLarge).toBeInstanceOf(HtmlRender.HtmlRenderFileTooLargeError);
-      expect(tooLarge.message).toContain("at most 25.0 MiB");
+      expect(tooLarge.message).toBe(
+        `${huge} is 25.1 MiB; each local file must be at most 25.0 MiB.`,
+      );
     }).pipe(Effect.provide(layerTest)),
   );
 

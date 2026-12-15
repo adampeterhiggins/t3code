@@ -462,6 +462,16 @@
   "07f0df035a3cea89": "Resposta solicitada",
   "07f72dac46253206": "Este ambiente pode exibir pilhas, mas não pode mesclá-las.",
   "080216bcb7953282": "Navegador de pré-visualização",
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Excluiu um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Excluiu widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "0803f6189c7dec81": "Abas",
   "08155183d8929aa3": "Voltar",
   "083d5ea0ddfdc86c": "Não foi possível ler este arquivo.",
@@ -1058,6 +1068,7 @@
   "13e55a6892ec9213": "Ativar",
   "13e965fc3e0a3585": ["Não foi possível carregar o consumo da conta ", ["product"], "."],
   "13f7bdd4cffdd47c": "Modelo indisponível. Abra as configurações de modelo.",
+  "140118abcfb24271": "Gravando vídeo",
   "1404d82b59257b7b": "Saiu do worktree",
   "1409add0e5c69e07": "Usar ambiente",
   "142615b813f083e3": "Status HTTP",
@@ -1137,6 +1148,7 @@
   ],
   "157fff4c984665e4": "Verificações falhando",
   "1594d4e86e1d316e": "Toque duas vezes para ocultar o prompt.",
+  "159da61a487ae4d0": ["Enviado para ", ["title"], "."],
   "15addf845885ce67": "O servidor deste ambiente ainda não suporta adiar. Atualize o servidor para despertar esta thread.",
   "15c195c21d74e854": [["scope"], " do ", ["tracker"], " para ", ["project"]],
   "15c880499b66f931": "foguete",
@@ -1182,6 +1194,7 @@
     ["host"],
     "."
   ],
+  "16c8e9fab922a117": "Este widget foi excluído",
   "16cb762620e33d30": "O manifesto de licenças de código aberto tem um formato não suportado.",
   "16d1331d666983ae": "Você pode mudar isso para cada agente em Configurações → Provedores, na web ou no desktop.",
   "16da8b4d8924a6a2": "Chat",
@@ -1376,6 +1389,7 @@
   "1a4a8e845b1c3a17": "Selecione um projeto com checkout em um ambiente conectado.",
   "1a4c5a5a50fc2363": "Novos worktrees",
   "1a6b35db7df4873b": "Colar",
+  "1a6d5148c6afc7b2": "Carregando widgets…",
   "1a7617a039b685ae": ["Fechar o terminal \"", ["label"], "\"?"],
   "1a81ba3d88b688b6": "Selecione o fim do intervalo",
   "1a855e24dac40594": "Envolvimento",
@@ -1836,6 +1850,7 @@
   "1ff116090cdf42cb": "Adicione-o para abrir esta thread.",
   "2006e6c5be04829c": "nova linha",
   "200b118f02777c45": "Adicionar",
+  "200b4b8a0e780bff": "Esse projeto não carregou. Verifique se o ambiente dele está conectado.",
   "20102b1884591f73": "Nenhum agente ainda",
   "201d23b39a70d0df": "Retomar",
   "2021699b9ecf6823": "Dark",
@@ -2118,6 +2133,11 @@
   "24e2915aefdb45c2": ["Abrir no ", ["product"]],
   "24e530ea811e6a6a": "default",
   "24eea689f67a94a3": "Workflow iniciado",
+  "24efeff49e81ac53": [
+    "Toque e segure um espaço vazio da Tela de Início, toque em Editar e depois em Adicionar Widget. Busque T3 Code e adicione Custom Widget. Depois, toque e segure o widget, toque em Editar Widget e escolha “",
+    ["title"],
+    "”."
+  ],
   "24f078c46b1fd531": "Permitir na sessão",
   "24f4b84c739c460f": ["Desagrupar ", ["name"], "?"],
   "2509339fe338e38f": "polegar para baixo",
@@ -2151,6 +2171,7 @@
   "25ac3bfd75b701a9": ["Novo dispositivo conectado a ", ["environment"]],
   "25acf871e04fd9e1": ["Será movida para ", ["machine"], " quando este turno terminar"],
   "25af1539f8172a76": "Tool",
+  "25bccb6a4e3571f5": "Essa conversa não carregou. Verifique se o ambiente dela está conectado.",
   "25c7d7571a5d3ccf": "Não permitir",
   "25d449961765212f": "Falha ao ler as permissões de notificação.",
   "25d6c1f546c3d157": "Modelo de documento",
@@ -2591,6 +2612,7 @@
   "2c5ad3233c3687d6": "Conectado",
   "2c5bf0d0534bc852": "Não foi possível carregar o diff. Selecione o arquivo para tentar novamente.",
   "2c810fe24aa3cabc": "Encontrar um branch",
+  "2c8c9a369371dbc7": "Widgets da Tela de Início não são compatíveis com este app.",
   "2c95dc28f3f82418": "Sex",
   "2c9688a7e941d0c6": "Copiar citação",
   "2ca15ba9ec14d00b": "Copiar ID de rastreamento",
@@ -2868,6 +2890,7 @@
   "3175535cfc53fc61": "Abra o link novamente depois da clonagem para obter o prompt.",
   "3185100fcff5e9b5": "O commit não está disponível no momento.",
   "318fbd1412159f16": "Project",
+  "3191668c53a48a74": "Parar de gravar vídeo",
   "31951cb0a84889e1": "Início",
   "31a015355ca74dc7": "Thread indisponível",
   "31a3f2ccea99683f": "Solicitado",
@@ -3686,6 +3709,7 @@
     "."
   ],
   "3de25d9875977472": "Provedores de controle de versão",
+  "3de27c47288a73e8": "Carregando widget…",
   "3ded6bfe2657f258": "A partir de uma execução",
   "3def8ad09982590d": "Este caminho de arquivo é inválido.",
   "3df28e6504fad0c4": "Use o filtro acima para selecionar um ambiente conectado.",
@@ -4062,6 +4086,11 @@
   "441d41e912ca6434": "Não foi possível desvincular a thread do Slack",
   "4429ccae147b2b2f": "Cole o relatório em uma issue do GitHub. Ele contém a versão do app, a mensagem de erro do JavaScript e a pilha de componentes. As mensagens de erro podem citar valores do app, então revise antes de compartilhar.",
   "4430660a0919afca": "Skill",
+  "443675ffe9650859": [
+    "Toque e segure um espaço vazio da tela inicial, toque em Widgets e adicione o Custom Widget do T3 Code. Depois, escolha “",
+    ["title"],
+    "”."
+  ],
   "44393bcb4395f090": ["Recomendado para ", ["language"], " · ", ["size"]],
   "4453bd64f3953ed4": ["Pasta de configuração, ex.: ", ["path"]],
   "445661605472b56c": "Abre a thread deste agente. Toque e segure para ver as ações.",
@@ -4280,7 +4309,18 @@
   "477da4673de3dc5d": "Itens de contexto demais",
   "47912c7ccc4026fa": "Nenhuma chamada de ferramenta.",
   "47918b4364fd4f57": "Terminal",
+  "4794fd5ae2302a97": ["Sempre permitidas: ", ["count"]],
   "479890264f91101c": "Remova parte do contexto do rascunho desta thread e tente novamente.",
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou definir um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Tentou definir widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "47acf44f8ce2e014": "Nenhuma alteração de texto disponível.",
   "47cd1f3aafc890ef": [
     [
@@ -4321,6 +4361,7 @@
       }
     ]
   ],
+  "48a6fa34da982072": "Permita o acesso ao microfone nos ajustes para gravar vídeos com som.",
   "48af782b161a950c": [
     [
       "count",
@@ -4593,6 +4634,7 @@
     " sem mesclar as alterações?"
   ],
   "4d740e0fd35a516f": ["Tentando novamente · tentativa ", ["attempt"]],
+  "4d7489f5c0d58939": "O servidor deste ambiente ainda não oferece suporte a widgets da Tela de Início.",
   "4d7716966bf6c040": "Nomear grupo de threads…",
   "4d8592f80d61f581": "Nenhum arquivo encontrado",
   "4d9995da2f4bc2dc": "agrupar projetos",
@@ -4610,6 +4652,7 @@
     "?"
   ],
   "4daec1de835dc173": "anexos",
+  "4db0f99622091c2c": "Não foi possível carregar este widget. Verifique se o ambiente dele está conectado.",
   "4db44b94b0c2ae1c": "O stream do dispositivo retornou uma resposta inválida. Tentando novamente…",
   "4dc2eff55b627972": [
     "Segmento ",
@@ -4694,7 +4737,6 @@
       }
     ]
   ],
-  "4fd2650e76e97386": "Transcrevendo",
   "4fd533f92a56594a": [
     [
       "kind",
@@ -5035,6 +5077,7 @@
   "550ec7c55c57f39b": "Não foi possível abrir o GitHub",
   "55122b5dbc32e6d1": "A descoberta de provedores falhou.",
   "551565c1486bab13": "Nada derrubou o app durante a inicialização nos últimos 7 dias.",
+  "551ac50634a4b00e": "Gravar vídeo",
   "552052a11ae4c14c": "Ocioso",
   "552e139c0166cffe": "No ritmo",
   "552e6bb504844616": "Carregando projetos e threads do ambiente salvo.",
@@ -5117,6 +5160,7 @@
     ["scriptName"],
     ". Mostrar o progresso."
   ],
+  "5743338afcf5b9ca": "Peça a um agente no T3 Code para criar um widget",
   "57496b93966ad0f7": "Esta thread está aguardando você. Responda à solicitação pendente antes de adiá-la.",
   "574f50e3062ab501": "As verificações precisam de atenção",
   "575601234743a0b1": "Versão do host",
@@ -5728,11 +5772,13 @@
   "62e60c21801387a4": "Não foi possível despertar a thread.",
   "62f9788402a6a6eb": "Voice input uses the first connected microphone in this list. Tap a row to reorder it. A wired or Bluetooth microphone is added by name when detected or used; swipe left on a named microphone to forget it.",
   "62f99ca5873199c0": [["open"], " abertos · ", ["linked"], " vinculados"],
+  "62fbb03140bb2a52": "O T3 Code não conseguiu ler as branches do projeto. Tente de novo.",
   "62ff3379ea0e11a0": "Abrir no Google",
   "63017a5a1c6eb4e8": "Offline",
   "63023e9894d35df8": [["summary"], ": ", ["message"]],
   "6302509a41c43566": "Adicione um ambiente em Configurações para navegar pelas issues dele.",
   "6303d25312581389": "Tentar o diff novamente",
+  "6310de4b0aa9e385": ["Chat iniciado em ", ["project"], "."],
   "63163a401eaea6cc": "Seu prompt foi mantido no rascunho do projeto.",
   "631cdfb02e12bd33": "Desarquivar projeto",
   "6321741d2a855181": "Este ambiente não tem um endpoint de conexão salvo.",
@@ -6008,6 +6054,7 @@
   "674a06a6b0479a5a": "Alternar barra lateral",
   "674bfbf9dfdab430": "Não estava acompanhando",
   "6753deea17e91bf5": "Uso compartilhado do ChatGPT",
+  "6759f4c70136add9": "Adicionar à Tela de Início",
   "675a7f43fe2f3eea": "Renomear",
   "675ace56292fd9f2": "Filtrar por projeto",
   "676584420be8ac2f": ["Página do ", ["product"]],
@@ -7215,6 +7262,7 @@
   "78d84dfb70888176": "A solicitação ao ambiente falhou.",
   "78debc9b193a2bc2": "Login ou ID do revisor",
   "78e71c35396e1200": "Uma VPN, um firewall ou um filtro de DNS neste dispositivo pode bloquear o túnel.",
+  "78ec8705c8d14b46": "Atualizado {time}",
   "78f24f0bffc911e5": [["organization"], " limita as threads a Supervisionado."],
   "78f92f77b25e0470": "Não foi possível carregar o PDF",
   "78fca6edbccf99f6": ["Renomeada para “", ["title"], "”"],
@@ -7241,6 +7289,7 @@
     " para cada servidor Forgejo ou Gitea."
   ],
   "795f6b613f378165": "Remover",
+  "79660b93d914e497": "Este widget foi excluído.",
   "7972b771c0723991": "Não é um repositório Git",
   "79846f578813afa9": "Ocultar rótulo da conta",
   "7989f0baf0758d24": [
@@ -7689,6 +7738,7 @@
   "80573729671bc914": "Cancelar seleção",
   "805d4132c9755233": "As versões não foram verificadas. Reconecte o host e verifique as versões.",
   "8068c7a69e78a089": "Dispensar mensagem",
+  "806f44c2bf6a1aa6": "Ferramentas do T3 Code",
   "807d91669205d59a": [["branch"], " · Limpo"],
   "80859620effebb80": "Toque para editar",
   "808874d374aa94c5": "Files",
@@ -8050,6 +8100,7 @@
   "87116d3aa4641da2": "Permissões padrão",
   "871e4b119ddaabd9": "Esta aba está trabalhando. Interrompa-a primeiro e tente novamente.",
   "8721fa7a02392088": "No próximo domingo",
+  "872dfeaefa15511e": "Excluir widget?",
   "872ff6a35b52bd14": [["start"], " a ", ["end"]],
   "8731715f1dd2fde8": "HEAD desanexado",
   "8731a3896978fa9f": "O branch mudou. Recarregue antes de adicionar comentários de linha.",
@@ -8113,6 +8164,7 @@
   "87ccd096596c6b9f": "Os trechos ficam ocultos até o guia ser reescrito para o head atual.",
   "87d593f7d18f1d57": "Este não é um arquivo ZIP legível.",
   "87db335d17f1a59a": "Descobrindo métodos de login…",
+  "87fb3f6be3f8e816": ["Revogar a aprovação de ", ["tool"]],
   "8802e6b9ae8df7b9": [
     [
       "count",
@@ -8860,6 +8912,7 @@
   "90de47fa94f44b62": "Toque na primeira e na última linha para selecionar um intervalo.",
   "90e1ef609e516583": "ambientes vinculados",
   "90ecdfedb06bde94": "Verifique a conexão com o ambiente e suas permissões nas configurações.",
+  "90edb9eecfedfd91": "Widgets da Tela de Início",
   "90eecee7de5a621f": "Entre no T3 Connect antes de vincular o T3 Chat.",
   "90f531e74be9f1ea": ["O que vamos construir em ", ["project"], "?"],
   "90fc5f40ed8b2f39": "Off",
@@ -9215,6 +9268,7 @@
   "96206d46c7293cb4": ["Issue ", ["key"]],
   "962bf4b27886035b": "tecla return",
   "96416bed11a3cdfc": "Mostrar código",
+  "96443cf98fb8d972": "O T3 Code não conseguiu fazer isso.",
   "96596a9c1cf43dcc": "Não foi possível ler em voz alta",
   "96622c2eb8a11cce": "inactive",
   "966344076c5c7f2a": "Medir tamanho",
@@ -9956,6 +10010,16 @@
     " deste dispositivo e adicione-o novamente."
   ],
   "a08dc15d5a75f0af": "Título",
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou listar os widgets da Tela de Início ", ["count"], " vez"],
+        "other": ["Tentou listar os widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "a0ab6f156dfbd7cf": [
     [
       "count",
@@ -10796,6 +10860,7 @@
       }
     ]
   ],
+  "ae51556a21bc11d2": "Peça um widget a um agente, como “um widget com meus PRs abertos”. Depois, adicione o widget do T3 Code à sua Tela de Início e selecione-o.",
   "ae5217891f33d8de": "Acesso do agente 24 h",
   "ae65496fcf2508bc": [
     [
@@ -10875,6 +10940,7 @@
     ]
   ],
   "aef62d5995a9efb9": "Não foi possível vincular o ambiente do relay.",
+  "af14d98ea14638ce": [["title"], " iniciado."],
   "af202eef507795c9": "Com falha",
   "af239bd38feaab96": "O horário usa o fuso horário do ambiente, que pode ser diferente do seu celular. Recuperar executa um horário perdido uma vez quando o ambiente voltar, se ainda for o mesmo dia.",
   "af303641e397a79c": "Desativar notificações",
@@ -11204,6 +11270,16 @@
   "b4dc01021faf4127": "Vincule este ambiente ao T3 Connect para ter uma URL pública.",
   "b4e8ff47ba680a19": "Manter os arquivos do workspace",
   "b4ed06cfd051c3f4": "Despertar thread",
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Definiu um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Definiu widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "b4fec19564e34b1e": "Status do provedor indisponível. Abra as configurações de Controle de versão e verifique novamente.",
   "b502327429c3d723": "Feedback da aprovação",
   "b50416697e3ad34f": [
@@ -11434,6 +11510,16 @@
   "b971c34c2a6001c1": "Velocidade",
   "b9743b02c1cb496d": "Não foi possível renderizar a imagem.",
   "b97458947ebf9019": "clonar em pastas por host",
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listou os widgets da Tela de Início ", ["count"], " vez"],
+        "other": ["Listou os widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "b98c377bedb0388e": "O agrupamento executa o payload mais recente quando a janela iniciada pela primeira entrega fecha. Chaves vazias executam normalmente.",
   "b98f498706dbc6e7": [["host"], " parou de responder por ", ["seconds"], " s."],
   "b99559550c8df6e7": ["Carregando ", ["path"], "…"],
@@ -11597,6 +11683,11 @@
   "bdc4a6c3e2531ea9": "Salvar como rascunho",
   "bdd86981622f76e5": "Tente outro nome ou idioma.",
   "bddfc683c21e1362": "Isto é tudo o que sai da sua máquina. Nada é enviado até você tocar em Enviar.",
+  "bde35a67a94a3e42": [
+    "Chat salvo em ",
+    ["project"],
+    ". Ele começa quando o ambiente se conectar."
+  ],
   "bde787813659d239": "O ZIP não foi baixado. Tente novamente para listar os arquivos dele.",
   "bded2f25f574dd1f": "Host",
   "bdfd50409fc94532": "Fechar a pré-visualização flutuante",
@@ -11883,9 +11974,11 @@
   "c27e33e7e412e5de": ["Link de prompt do ", ["product"]],
   "c28af7f82321f337": "Deixe um comentário",
   "c28d4acb59f3bc45": "mensagens na fila para envio",
+  "c28f422543af48ca": "Sempre permitir neste projeto",
   "c28f63d5f6bd956f": "Não foi possível retomar a execução",
   "c2907381c6545c71": "Não foi possível ler este arquivo",
   "c2998382ff71411f": "O histórico da conversa é mantido. Os arquivos ficam na pasta atual.",
+  "c2b9464a71145c2c": "Escolha um widget",
   "c2c58c0234355f79": "Subagente",
   "c2c6dc4b52093b02": [["used"], " tokens"],
   "c2cb29128044e0d2": "Novo grupo",
@@ -11920,6 +12013,7 @@
   "c35491a5a08e8fa5": "Dados do site",
   "c35628263e6e2ba7": "Chave de API de voz",
   "c357fbf49a743a2a": ["Carregando hooks do ", ["provider"]],
+  "c3634a39f8c033a6": "Revogar",
   "c36c23be384f23a0": "Pergunte qualquer coisa",
   "c378c8beacc25fb8": ["Não foi possível configurar o acesso do ambiente ao relay: ", ["detail"]],
   "c37bed0bc91263e4": "Atividade em andamento indisponível",
@@ -12067,6 +12161,7 @@
   "c51b91f33e09ec5c": "workspace padrão",
   "c5385a5c132bc69a": "Parar de compartilhar?",
   "c540c8703722af0a": "Nenhum outro ambiente na nuvem vinculado.",
+  "c543325e531ea56f": "A conexão caiu antes de os widgets carregarem.",
   "c574c9ec59fa6145": "limites de uso",
   "c576ae38108ad78e": [["names"], " reagiu com o emoji de risada"],
   "c582e63ceef6b938": "Script de verificação (opcional)",
@@ -12310,6 +12405,7 @@
   "c9a9c44c3e138c6e": "O Linear está ocupado. Tente novamente em breve.",
   "c9be494877701d18": "Configuração do worktree cancelada",
   "c9d86f68f5e2e61f": "Desfazer",
+  "c9dfe145a351c5d0": "Widget da Tela de Início",
   "c9e7bc311a041f09": "Projeto",
   "c9f4b2721e589d9e": "User",
   "c9fdb65e43b1029c": "Voz",
@@ -12721,6 +12817,7 @@
   "d0711f8d3fc5ae83": ["A cada ", ["duration"]],
   "d07aa654ac2eba29": ["Não foi possível solicitar uma revisão de ", ["logins"]],
   "d07e2b7e8fb4477a": "Não foi possível carregar o arquivo. Reconecte e tente novamente.",
+  "d0851f9b44862d3e": "Não foi possível excluir o widget",
   "d08ab04f7b784240": "Ambientes em cache",
   "d08ccb18ce9f350f": "A conexão HTTP do ambiente não está pronta.",
   "d0a1e27871328805": [
@@ -12826,6 +12923,7 @@
   ],
   "d1e9fedec3944e77": "Comentar seleção",
   "d1ea933de69c01dd": "Atualizar ambiente?",
+  "d1ff4e050cceab22": "Demorou demais, então o T3 Code não fez isso. Tente de novo.",
   "d203713c8ff65b1e": "PRs",
   "d22b4d6374a64e2a": "Abrir no Linear",
   "d233ff3336e524e0": [["days"], " às ", ["time"]],
@@ -13079,6 +13177,7 @@
   ],
   "d640091c26cf252c": "Vídeo",
   "d64bcf904bf52374": [["location"], " não está no diff carregado."],
+  "d6515e16e908a762": "Tirar foto ou gravar vídeo",
   "d65b72af52d06bad": "Objetivo bloqueado",
   "d65c9ce2327b587d": ["Cancelar login no ", ["provider"]],
   "d6707b91ee1c9dbe": "termos",
@@ -13651,6 +13750,7 @@
   "dda9fdfd76d93cca": ["Em execução há ", ["elapsed"], " s"],
   "ddb7e6f8ce99e657": "Somente quem pode executar agentes nesta máquina pode enviar ou recusar o relatório.",
   "ddc0929c7efc970d": "Reiniciar turno",
+  "ddec2a75ea2105f3": "Nenhum widget ainda.",
   "de082c52595ec918": "ocultar abas",
   "de0fac3298075778": [
     {
@@ -14167,6 +14267,7 @@
   "e4ca35dbacd06529": "O Linear não está conectado. Conecte-o em Configurações > Linear.",
   "e4cc0c9d2dab4b7a": "Este projeto ainda não tem scripts salvos",
   "e4d92bc629fa85e2": "O Google está ocupado. Tente novamente em breve.",
+  "e4d992a3791defa9": "widget",
   "e4e3a0e32860a38a": "Sua sessão lá não pode criar códigos de pareamento",
   "e5019e8ccbb2fe6d": ["Pesquisou em ", ["target"]],
   "e5033e74847fcc0b": "Este tipo de contexto não é suportado por esta versão do app. O conteúdo dele será preservado no envio.",
@@ -14317,6 +14418,16 @@
   "e7de3d16bd9e7b26": "Ícone atual",
   "e7de49df44a55333": "Descartar",
   "e7de4d2221b810ec": "Celular",
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou excluir um widget da Tela de Início ", ["count"], " vez"],
+        "other": ["Tentou excluir widgets da Tela de Início ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "e801fd29a6a00ce7": "Alguns anexos não puderam ser copiados. Reconecte ao ambiente de origem e copie-os novamente.",
   "e803b474c310159a": [
     [
@@ -14902,6 +15013,7 @@
   "f164c9289b344ca4": ["em ", ["label"]],
   "f1717c61ed32a017": "Não foi possível carregar a página.",
   "f174b5d3c91658f9": "A thread é movida com a conversa e o código, incluindo commits que você não enviou e alterações não commitadas. Esta cópia passa a ser somente leitura.",
+  "f18e7c514079a1a3": "Toque para tirar uma foto ou mantenha pressionado para gravar um vídeo com som",
   "f1a5c9265c6696b0": "Comando recusado",
   "f1a84eb2e1519fa6": [
     [
@@ -15144,6 +15256,7 @@
   "f495f5756b11b4e4": "Branch",
   "f4abbd30baa9742f": "O OpenRouter não aceitou este código. Entre novamente.",
   "f4ae9e9654a0e0dc": "Tamanho do texto",
+  "f4b11cba3f95acdb": "Widget da Tela de Início",
   "f4b94267b8a4b59d": "O ditado em um ambiente está desativado nesta sessão. Salve novamente antes de fechar o app, ou sua escolha anterior pode voltar quando ele reiniciar.",
   "f4cb675704a7484e": "Recarregue as alterações antes de adicionar comentários de linha.",
   "f4dc0aa066615c13": ["Diff ", ["status"]],
@@ -15835,6 +15948,7 @@
   ],
   "fff1c3d17603f394": "Este provedor aceita um ID de revisor, mas não consegue listar candidatos.",
   "fff4b6509b14cce7": "Repository",
+  "fffe0c4762768026": "Redefinir tudo",
   "fffee9da1a1944db": "A preferência do dispositivo foi salva. Atualize os servidores de ambientes antigos para aplicar a configuração neles.",
   "ffff5b6ffe33660d": "Mostrar threads concluídas nos grupos"
 }

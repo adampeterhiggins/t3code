@@ -458,10 +458,7 @@ const cleanupFixture = (
           return git.listWorktreePaths(cwd);
         },
       }),
-      Effect.provideService(ConductorWorkspace.ConductorWorkspace, {
-        prepareWorktree: () => Effect.die("storage cleanup never prepares worktrees"),
-        archiveWorktree: () => Effect.void,
-      }),
+      Effect.provide(ConductorWorkspace.layerNoop),
       Effect.provideService(Settings.ServerSettingsService, {
         getSettings: Effect.sync(() => settings),
         subscribeChanges: Effect.succeed(Stream.empty),
@@ -503,6 +500,8 @@ const cleanupFixture = (
             ),
           ),
         getThreadShell: (threadId: ThreadId) =>
+          Effect.sync(() => threads.find((thread) => thread.id === threadId) ?? null),
+        findThread: (threadId: ThreadId) =>
           Effect.sync(() => threads.find((thread) => thread.id === threadId) ?? null),
       } as unknown as ProjectionStore.ProjectionStoreV2["Service"]),
       Effect.provideService(ThreadManagement.ThreadManagementService, {
