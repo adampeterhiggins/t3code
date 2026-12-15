@@ -1,3 +1,4 @@
+import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
@@ -8,7 +9,6 @@ import {
   checkMigrationHistory,
   runMigrations,
 } from "../persistence/Migrations.ts";
-import { recordedMigrations } from "../persistence/databaseMigrationHead.ts";
 import { ensureForkSchema } from "../persistence/Sqlite.ts";
 import {
   GROUP_TABLES,
@@ -24,6 +24,15 @@ const PROGRESS_INTERVAL = 25;
 /** Sizes SQLite's page cache for the bulk copy; the default thrashes on random text keys. */
 const CACHE_KIB = 128 * 1024;
 
+/** A webhook's token and secret are credentials, and an awaited outcome belongs to a live task. */
+const TASK_COLUMNS_LEFT_OUT = [
+  "webhook_token",
+  "webhook_secret",
+  "last_run_webhook_delivery_id",
+  "pending_outcome_thread_id",
+  "pending_outcome_message_id",
+];
+
 export const quoteIdentifier = (name: string) => `"${name.replaceAll('"', '""')}"`;
 
 /** A `file:` URI that opens a database without ever writing to it. */
@@ -38,17 +47,29 @@ export function readOnlyDatabaseUri(path: string, options: { readonly immutable:
   return `file://${absolute}?mode=ro${options.immutable ? "&immutable=1" : ""}`;
 }
 
-/** The migration a source is at, or why this build cannot read it. */
+/** The migration a source is at, or why this build cannot read it. `filename` can be a URI. */
 export const readSchemaVersion = Effect.fn("HistoryArchive.readSchemaVersion")(function* (
-  databasePath: string,
+  filename: string,
 ) {
-  const recorded = recordedMigrations(databasePath);
-  if (recorded === null || "message" in recorded) {
-    return yield* new HistoryTransferError({
-      reason: "source",
-      detail: `${databasePath} is not a T3 Code database, or it is damaged.`,
-    });
-  }
+  const recorded = yield* Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    return yield* sql<{ readonly id: number; readonly name: string }>`
+      SELECT migration_id AS id, name FROM effect_sql_migrations ORDER BY migration_id
+    `;
+  }).pipe(
+    Effect.provide(NodeSqliteClient.layer({ filename, readonly: true }), { local: true }),
+    Effect.catchCause((cause) =>
+      Cause.hasInterruptsOnly(cause)
+        ? Effect.interrupt
+        : Effect.fail(
+            new HistoryTransferError({
+              reason: "source",
+              detail: "That is not a T3 Code database, or it is damaged.",
+              cause: Cause.squash(cause),
+            }),
+          ),
+    ),
+  );
   const head = recorded.at(-1)?.id ?? 0;
   if (head > BUILD_MIGRATION_HEAD) {
     return yield* new HistoryTransferError({
@@ -152,7 +173,7 @@ export function closeThreadSelection(
   return index.filter((thread) => selected.has(thread.threadId));
 }
 
-const tableColumns = Effect.fnUntraced(function* (
+export const tableColumns = Effect.fnUntraced(function* (
   sql: SqlClient.SqlClient,
   schema: "main" | "src",
   table: string,
@@ -185,7 +206,8 @@ export const buildArchiveDatabase = Effect.fn("HistoryArchive.build")(function* 
   ) => Effect.Effect<ReadonlyArray<ThreadIndexRow>, HistoryTransferError>;
   readonly onProgress?: (done: number, total: number) => Effect.Effect<void>;
 }) {
-  const schemaVersion = yield* readSchemaVersion(input.source);
+  const source = readOnlyDatabaseUri(input.source, { immutable: input.immutable });
+  const schemaVersion = yield* readSchemaVersion(source);
   const copied = yield* Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     // Nothing reads this file until it is complete, so a crash only costs a rerun.
@@ -210,13 +232,17 @@ export const buildArchiveDatabase = Effect.fn("HistoryArchive.build")(function* 
     for (const object of dropped) {
       yield* sql.unsafe(`DROP ${object.type} ${quoteIdentifier(object.name)}`);
     }
-    yield* sql.unsafe("ATTACH DATABASE ? AS src", [
-      readOnlyDatabaseUri(input.source, { immutable: input.immutable }),
-    ]);
-    const copyStatement = Effect.fnUntraced(function* (table: string, where: string) {
-      const source = yield* tableColumns(sql, "src", table);
+    yield* sql.unsafe("ATTACH DATABASE ? AS src", [source]);
+    const copyStatement = Effect.fnUntraced(function* (
+      table: string,
+      where: string,
+      omitted: ReadonlyArray<string> = [],
+    ) {
+      const available = yield* tableColumns(sql, "src", table);
       const target = new Set(yield* tableColumns(sql, "main", table));
-      const columns = source.filter((column) => target.has(column)).map(quoteIdentifier);
+      const columns = available
+        .filter((column) => target.has(column) && !omitted.includes(column))
+        .map(quoteIdentifier);
       return columns.length === 0
         ? null
         : `INSERT INTO main.${table} (${columns.join(", ")}) SELECT ${columns.join(", ")} FROM src.${table} ${where}`;
@@ -288,6 +314,7 @@ export const buildArchiveDatabase = Effect.fn("HistoryArchive.build")(function* 
             SCHEDULED_TASKS_TABLE,
             `WHERE project_id IN (SELECT project_id FROM main.${THREADS_TABLE})
                AND (thread_id IS NULL OR thread_id ${inSelection})`,
+            TASK_COLUMNS_LEFT_OUT,
           ),
         ]);
         for (const statement of statements) {
@@ -300,18 +327,6 @@ export const buildArchiveDatabase = Effect.fn("HistoryArchive.build")(function* 
           );
           if (statement !== null) yield* sql.unsafe(statement);
         }
-        // A webhook token is a credential, and an outcome to wait for belongs to a running task.
-        const taskColumns = new Set(yield* tableColumns(sql, "main", SCHEDULED_TASKS_TABLE));
-        const cleared = [
-          "webhook_token",
-          "webhook_secret",
-          "last_run_webhook_delivery_id",
-          "pending_outcome_thread_id",
-          "pending_outcome_message_id",
-        ].filter((column) => taskColumns.has(column));
-        yield* sql.unsafe(
-          `UPDATE main.${SCHEDULED_TASKS_TABLE} SET ${cleared.map((column) => `${column} = NULL`).join(", ")}`,
-        );
       }),
     );
     yield* sql`DETACH DATABASE src`;

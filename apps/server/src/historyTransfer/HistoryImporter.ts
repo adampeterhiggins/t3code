@@ -1,0 +1,811 @@
+import {
+  CommandId,
+  HistoryTransferError,
+  type HistoryImportInput,
+  type HistoryImportPreview,
+  type HistoryTransferJob,
+  type OrchestrationV2AppThread,
+  ProjectId,
+  ScheduledTaskUpsertInput,
+  ThreadId,
+} from "@t3tools/contracts";
+import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+import * as Cause from "effect/Cause";
+import * as Context from "effect/Context";
+import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as DateTime from "effect/DateTime";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Path from "effect/Path";
+import * as Schema from "effect/Schema";
+import * as Scope from "effect/Scope";
+import * as SqlClient from "effect/sql/SqlClient";
+
+import * as ServerConfig from "../config.ts";
+import * as EventSink from "../orchestration-v2/EventSink.ts";
+import { searchableThreadCondition } from "../orchestration-v2/messageSearchIndex.ts";
+import { BUILD_MIGRATION_HEAD } from "../persistence/Migrations.ts";
+import * as ProjectService from "../project/ProjectService.ts";
+import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
+import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
+import {
+  buildArchiveDatabase,
+  closeThreadSelection,
+  quoteIdentifier,
+  readOnlyDatabaseUri,
+  readSchemaVersion,
+  readThreadIndex,
+  tableColumns,
+  type ThreadIndexRow,
+} from "./archiveDatabase.ts";
+import {
+  type AttachmentFiles,
+  copyAttachment,
+  listAttachmentFiles,
+  threadAttachmentNames,
+} from "./attachmentFiles.ts";
+import { historyImportEventId } from "./historyImportEvent.ts";
+import {
+  type HistorySource,
+  locateHistorySource,
+  requireFreeSpace,
+  settleSourceDatabase,
+} from "./historySource.ts";
+import { importedRow, importedThread, UnreadableRow } from "./importedRows.ts";
+import {
+  matchProject,
+  type ProjectMatch,
+  readSourceProject,
+  type TargetProject,
+} from "./projectMatching.ts";
+import {
+  GROUP_TABLES,
+  PROJECTS_TABLE,
+  SCHEDULED_TASKS_TABLE,
+  THREAD_TABLES,
+  THREADS_TABLE,
+} from "./tables.ts";
+
+/** Bounds how much of a thread is in memory, and how long one write holds up the server's own. */
+const CHUNK_BYTES = 1024 * 1024;
+const CHUNK_ROWS = 500;
+const LISTED_FAILURES = 50;
+const FREE_SPACE_HEADROOM = 1.2;
+
+export type HistoryImportProgress = Partial<
+  Pick<
+    HistoryTransferJob,
+    | "phase"
+    | "threadsDone"
+    | "threadsTotal"
+    | "attachmentsCopied"
+    | "existingThreads"
+    | "projectsCreated"
+    | "scheduledTasks"
+    | "scheduledTasksSkipped"
+    | "failedThreads"
+    | "failedThreadCount"
+  >
+>;
+
+const isHistoryTransferError = Schema.is(HistoryTransferError);
+const decodeTask = Schema.decodeUnknownEffect(ScheduledTaskUpsertInput);
+const parseJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
+
+const toTransferError = (detail: string) => (cause: unknown) =>
+  isHistoryTransferError(cause)
+    ? cause
+    : new HistoryTransferError({ reason: "failed", detail, cause });
+
+export class HistoryImporter extends Context.Service<
+  HistoryImporter,
+  {
+    /** What an import of this folder would add, without changing anything. */
+    readonly preview: (
+      input: HistoryImportInput,
+    ) => Effect.Effect<HistoryImportPreview, HistoryTransferError>;
+    /** Adds the folder's threads that are not here yet. Stopping it keeps whole threads only. */
+    readonly import: (
+      input: HistoryImportInput,
+      onProgress?: (progress: HistoryImportProgress) => Effect.Effect<void>,
+    ) => Effect.Effect<void, HistoryTransferError>;
+    /** Removes or completes the thread an import was on when the server stopped. */
+    readonly recover: Effect.Effect<void, HistoryTransferError>;
+  }
+>()("t3/historyTransfer/HistoryImporter") {}
+
+interface OpenSource {
+  readonly source: HistorySource;
+  readonly databasePath: string;
+  readonly sql: SqlClient.SqlClient;
+  readonly needsUpgrade: boolean;
+  readonly index: ReadonlyArray<ThreadIndexRow>;
+}
+
+const make = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  const config = yield* ServerConfig.ServerConfig;
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const random = yield* SecureRandom.SecureRandom;
+  const eventSink = yield* EventSink.EventSinkV2;
+  const projects = yield* ProjectService.ProjectService;
+  const scheduledTasks = yield* ScheduledTaskService.ScheduledTaskService;
+  const repositories = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
+  const services = yield* Effect.context<
+    FileSystem.FileSystem | Path.Path | ServerConfig.ServerConfig
+  >();
+
+  const openDatabase = Effect.fnUntraced(function* (filename: string) {
+    const context = yield* Layer.build(
+      NodeSqliteClient.layer({ filename, readonly: true, writerWorker: true }),
+    );
+    const source = Context.get(context, SqlClient.SqlClient);
+    yield* source`PRAGMA trusted_schema = OFF`;
+    return source;
+  });
+
+  /** Opens the folder read-only for the enclosing scope. */
+  const openSource = Effect.fn("HistoryImporter.openSource")(function* (
+    requested: string,
+    workDir: Effect.Effect<string, HistoryTransferError, Scope.Scope>,
+  ) {
+    const source = yield* locateHistorySource(requested);
+    const databasePath =
+      source.kind === "archive" ? source.databasePath : yield* settle(source, workDir);
+    const uri = readOnlyDatabaseUri(databasePath, { immutable: true });
+    const needsUpgrade = (yield* readSchemaVersion(uri)) < BUILD_MIGRATION_HEAD;
+    const sourceSql = yield* openDatabase(uri);
+    const index = yield* readThreadIndex(sourceSql, "main");
+    return { source, databasePath, sql: sourceSql, needsUpgrade, index } satisfies OpenSource;
+  });
+
+  const settle = Effect.fnUntraced(function* (
+    source: HistorySource,
+    workDir: Effect.Effect<string, HistoryTransferError, Scope.Scope>,
+  ) {
+    const wal = yield* fileSystem
+      .stat(`${source.databasePath}-wal`)
+      .pipe(Effect.orElseSucceed(() => null));
+    return wal === null || Number(wal.size) === 0
+      ? source.databasePath
+      : yield* settleSourceDatabase(source, yield* workDir);
+  });
+
+  /** A temporary folder for the enclosing scope, made only when a source needs converting. */
+  const scopedWorkDir = Effect.cached(
+    Effect.acquireRelease(
+      Effect.gen(function* () {
+        const directory = path.join(
+          config.stateDir,
+          `history-import-${yield* random.uuidV4().pipe(Effect.orDie)}`,
+        );
+        yield* fileSystem.makeDirectory(directory, { mode: 0o700 });
+        return directory;
+      }).pipe(Effect.mapError(toTransferError("Could not create a temporary folder."))),
+      (directory) =>
+        fileSystem.remove(directory, { recursive: true, force: true }).pipe(Effect.ignore),
+    ),
+  );
+
+  const selectThreads = Effect.fn("HistoryImporter.selectThreads")(function* (
+    index: ReadonlyArray<ThreadIndexRow>,
+  ) {
+    const here = new Set(
+      (yield* sql.unsafe<{ readonly id: string }>(
+        `SELECT thread_id AS id FROM ${THREADS_TABLE}`,
+      )).map((row) => row.id),
+    );
+    const selected = closeThreadSelection(index, () => true);
+    return {
+      fresh: selected.filter((thread) => !here.has(thread.threadId)),
+      existing: selected.filter((thread) => here.has(thread.threadId)),
+      deleted: index.length - selected.length,
+    };
+  });
+
+  const matchProjects = Effect.fn("HistoryImporter.matchProjects")(function* (
+    open: Pick<OpenSource, "source" | "sql">,
+    projectIds: ReadonlySet<string>,
+  ) {
+    const targets: Array<TargetProject> = [];
+    for (let cursor: number | null = 0; cursor !== null;) {
+      const page: Effect.Success<ReturnType<typeof projects.listPage>> = yield* projects.listPage({
+        cursor,
+        limit: 100,
+      });
+      targets.push(
+        ...page.projects.map((project) => ({
+          id: project.id,
+          title: project.title,
+          workspaceRoot: project.workspaceRoot,
+          repositoryKey: project.repositoryIdentity?.canonicalKey ?? null,
+        })),
+      );
+      cursor = page.nextCursor;
+    }
+    const keys = new Map(
+      open.source.manifest?.projects.map((project) => [project.id, project.repositoryKey]),
+    );
+    const rows = yield* open.sql.unsafe<Record<string, unknown>>(
+      `SELECT * FROM ${PROJECTS_TABLE} ORDER BY created_at, project_id`,
+    );
+    const matches = new Map<string, ProjectMatch>();
+    for (const row of rows) {
+      const read = readSourceProject(row);
+      if (read === null || !projectIds.has(read.id)) continue;
+      const realRoot = yield* fileSystem
+        .realPath(read.workspaceRoot)
+        .pipe(Effect.orElseSucceed(() => null));
+      const repositoryKey =
+        keys.get(read.id) ??
+        (realRoot === null
+          ? null
+          : ((yield* repositories.resolve(realRoot).pipe(Effect.orElseSucceed(() => null)))
+              ?.canonicalKey ?? null));
+      const match = matchProject({ ...read, realRoot, repositoryKey }, targets);
+      matches.set(read.id, match);
+      // A later project at the same folder joins this one, as a folder has one project.
+      if (match.target === null) {
+        targets.push({
+          id: read.id,
+          title: read.title,
+          workspaceRoot: read.workspaceRoot,
+          repositoryKey: null,
+        });
+      }
+    }
+    return matches;
+  });
+
+  const readTasks = Effect.fn("HistoryImporter.readTasks")(function* (
+    source: SqlClient.SqlClient,
+    projectIds: ReadonlySet<string>,
+  ) {
+    const known = new Set(
+      (yield* sql<{ readonly id: string }>`
+        SELECT id FROM fork_history_imports WHERE kind = 'scheduled_task'
+        UNION SELECT task_id FROM scheduled_tasks
+      `).map((row) => row.id),
+    );
+    const rows = yield* source.unsafe<Record<string, unknown>>(
+      `SELECT * FROM ${SCHEDULED_TASKS_TABLE} ORDER BY created_at, task_id`,
+    );
+    return rows.filter(
+      (row) => projectIds.has(String(row.project_id)) && !known.has(String(row.task_id)),
+    );
+  });
+
+  const projectIdsOf = (threads: ReadonlyArray<ThreadIndexRow>) =>
+    new Set(threads.map((thread) => thread.projectId));
+
+  const preview: HistoryImporter["Service"]["preview"] = Effect.fn("HistoryImporter.preview")(
+    function* (input) {
+      const open = yield* openSource(input.source, yield* scopedWorkDir);
+      const { fresh, existing, deleted } = yield* selectThreads(open.index);
+      const used = projectIdsOf([...fresh, ...existing]);
+      const matches = yield* matchProjects(open, used);
+      const tasks = yield* readTasks(open.sql, used);
+      const inProject = (threads: ReadonlyArray<ThreadIndexRow>, id: string) =>
+        threads.filter((thread) => thread.projectId === id).length;
+      return {
+        kind: open.source.kind,
+        source: open.source.folder,
+        createdAt: open.source.manifest?.createdAt ?? null,
+        needsUpgrade: open.needsUpgrade,
+        newThreads: fresh.length,
+        existingThreads: existing.length,
+        deletedThreads: deleted,
+        scheduledTasks: tasks.length,
+        projects: [...matches.values()].map(({ source, match, target }) => ({
+          sourceProjectId: source.id,
+          title: source.title,
+          workspaceRoot: source.workspaceRoot,
+          match,
+          targetTitle: target?.title ?? null,
+          targetWorkspaceRoot: target?.workspaceRoot ?? null,
+          newThreads: inProject(fresh, source.id),
+          existingThreads: inProject(existing, source.id),
+        })),
+      };
+    },
+    Effect.scoped,
+    Effect.provide(services),
+    Effect.mapError(toTransferError("Could not read that history.")),
+  );
+
+  const threadRows = (threadId: string) =>
+    THREAD_TABLES.toReversed().map(({ name, thread }) =>
+      sql.unsafe(`DELETE FROM ${name} WHERE ${thread} = ?`, [threadId]),
+    );
+
+  const discardThread = (threadId: string) =>
+    sql.withTransaction(
+      sql.batch([
+        ...threadRows(threadId),
+        sql`DELETE FROM fork_history_imports WHERE kind = 'thread' AND id = ${threadId}`,
+      ]),
+    );
+
+  const completeThread = (threadId: string) =>
+    sql.withTransaction(
+      sql.batch([
+        // A fork shows the runs its source had when it was made, which the source's rows alone
+        // no longer say after a rollback.
+        sql.unsafe(
+          `UPDATE ${THREADS_TABLE} SET fork_run_ids_json = imported.fork_run_ids_json
+           FROM fork_history_imports AS imported
+           WHERE imported.kind = 'thread' AND imported.id = ? AND thread_id = imported.id
+             AND imported.fork_run_ids_json IS NOT NULL`,
+          [threadId],
+        ),
+        // Messages are indexed as they are written, before their thread says it is not searchable.
+        sql`
+          DELETE FROM orchestration_v2_message_search
+          WHERE rowid IN (
+            SELECT rowid FROM orchestration_v2_projection_messages
+            WHERE thread_id = ${threadId} AND streaming = 0
+          ) AND NOT EXISTS (
+            SELECT 1 FROM orchestration_v2_projection_threads AS threads
+            WHERE threads.thread_id = ${threadId} AND ${searchableThreadCondition(sql)}
+          )
+        `,
+        sql`
+          UPDATE fork_history_imports SET state = 'complete', fork_run_ids_json = NULL
+          WHERE kind = 'thread' AND id = ${threadId}
+        `,
+      ]),
+    );
+
+  const recover = Effect.gen(function* () {
+    const unfinished = yield* sql<{ readonly id: string; readonly landed: number }>`
+      SELECT id, EXISTS (
+        SELECT 1 FROM orchestration_v2_projection_threads WHERE thread_id = id
+      ) AS landed
+      FROM fork_history_imports WHERE kind = 'thread' AND state = 'copying'
+    `;
+    for (const { id, landed } of unfinished) {
+      yield* landed === 1 ? completeThread(id) : discardThread(id);
+    }
+  }).pipe(
+    Effect.mapError(toTransferError("Could not clear up an earlier import.")),
+    Effect.withSpan("HistoryImporter.recover"),
+  );
+
+  /** The rows of one thread in order, a bounded part at a time. */
+  const copyRows = Effect.fnUntraced(function* (
+    source: SqlClient.SqlClient,
+    tables: ReadonlyArray<{
+      readonly name: string;
+      readonly thread: string;
+      readonly columns: ReadonlyArray<string>;
+    }>,
+    thread: { readonly threadId: string; readonly endedAt: string },
+  ) {
+    const attachments = new Set<string>();
+    for (const table of tables) {
+      const quoted = table.columns.map(quoteIdentifier);
+      const size = quoted.map((column) => `COALESCE(octet_length(${column}), 0)`).join(" + ");
+      const rows = yield* source.unsafe<{ readonly id: number; readonly bytes: number }>(
+        `SELECT rowid AS id, ${size} AS bytes FROM ${table.name} WHERE ${table.thread} = ? ORDER BY rowid`,
+        [thread.threadId],
+      );
+      const insert = `INSERT INTO ${table.name} (${quoted.join(", ")}) VALUES (${quoted.map(() => "?").join(", ")})`;
+      for (let start = 0; start < rows.length;) {
+        let end = start;
+        for (
+          let bytes = 0;
+          end < rows.length && end - start < CHUNK_ROWS && (end === start || bytes < CHUNK_BYTES);
+          end++
+        ) {
+          bytes += rows[end]!.bytes;
+        }
+        const chunk = yield* source.unsafe<Record<string, unknown>>(
+          `SELECT ${quoted.join(", ")} FROM ${table.name}
+           WHERE rowid IN (SELECT value FROM json_each(?)) ORDER BY rowid`,
+          [
+            `[${rows
+              .slice(start, end)
+              .map((row) => row.id)
+              .join(",")}]`,
+          ],
+        );
+        start = end;
+        const ready: Array<Exclude<ReturnType<typeof importedRow>, UnreadableRow>> = [];
+        for (const row of chunk) {
+          const checked = importedRow(table.name, row, {
+            threadId: thread.threadId,
+            threadColumn: table.thread,
+            endedAt: thread.endedAt,
+          });
+          if (checked instanceof UnreadableRow) return yield* Effect.fail(checked);
+          ready.push(checked);
+          for (const id of checked.attachmentIds) attachments.add(id);
+        }
+        yield* sql.withTransaction(
+          sql.batch(
+            ready.map(({ row }) =>
+              sql.unsafe(
+                insert,
+                table.columns.map((column) => row[column] as string | number | null),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    return attachments;
+  });
+
+  /** A link's address opens in the browser, so only web addresses come across. */
+  const isSafeGroupRow = (row: Record<string, unknown>) =>
+    typeof row.url !== "string" || /^https?:\/\//i.test(row.url);
+
+  const importThread = Effect.fn("HistoryImporter.importThread")(function* (input: {
+    readonly source: SqlClient.SqlClient;
+    readonly tables: Parameters<typeof copyRows>[1];
+    readonly groupColumns: ReadonlyMap<string, ReadonlyArray<string>>;
+    readonly files: AttachmentFiles;
+    readonly threadId: ThreadId;
+    readonly projectId: ProjectId;
+    readonly archiveId: string | null;
+    readonly environmentId: string | null;
+  }) {
+    const { source, threadId } = input;
+    const [stored] = yield* source.unsafe<{
+      readonly payload_json: unknown;
+      readonly updated_at: string;
+      readonly fork_run_ids_json: string | null;
+    }>(
+      `SELECT payload_json, updated_at, fork_run_ids_json FROM ${THREADS_TABLE} WHERE thread_id = ?`,
+      [threadId],
+    );
+    const thread: OrchestrationV2AppThread | UnreadableRow = importedThread(stored?.payload_json, {
+      threadId,
+      projectId: input.projectId,
+    });
+    if (thread instanceof UnreadableRow) return yield* Effect.fail(thread);
+    const now = yield* DateTime.now;
+
+    // Everything written from here is undone by thread id, so nothing may be there already.
+    yield* sql.withTransaction(
+      Effect.gen(function* () {
+        const taken = yield* sql.unsafe<{ readonly taken: number }>(
+          `SELECT ${[
+            `EXISTS (SELECT 1 FROM ${THREADS_TABLE} WHERE thread_id = ?1)`,
+            ...THREAD_TABLES.map(
+              (table) => `EXISTS (SELECT 1 FROM ${table.name} WHERE ${table.thread} = ?1)`,
+            ),
+          ].join(" OR ")} AS taken`,
+          [threadId],
+        );
+        if (taken[0]?.taken !== 0) {
+          return yield* Effect.fail(
+            new UnreadableRow("This T3 Code already has something stored for it."),
+          );
+        }
+        yield* sql`
+          INSERT OR REPLACE INTO fork_history_imports
+            (kind, id, state, archive_id, source_environment_id, fork_run_ids_json, imported_at)
+          VALUES ('thread', ${threadId}, 'copying', ${input.archiveId}, ${input.environmentId},
+            ${stored!.fork_run_ids_json}, ${DateTime.formatIso(now)})
+        `;
+      }),
+    );
+
+    return yield* Effect.gen(function* () {
+      const attachmentIds = yield* copyRows(source, input.tables, {
+        threadId,
+        endedAt: stored!.updated_at,
+      });
+      for (const [table, columns] of input.groupColumns) {
+        const quoted = columns.map(quoteIdentifier).join(", ");
+        const rows = yield* source.unsafe<Record<string, unknown>>(
+          `SELECT ${quoted} FROM ${table}
+           WHERE group_id IN (SELECT group_id FROM fork_thread_tabs WHERE thread_id = ?)`,
+          [threadId],
+        );
+        for (const row of rows.filter(isSafeGroupRow)) {
+          yield* sql.unsafe(
+            `INSERT OR IGNORE INTO ${table} (${quoted}) VALUES (${columns.map(() => "?").join(", ")})`,
+            columns.map((column) => row[column] as string | number | null),
+          );
+        }
+      }
+      const copied = yield* Effect.forEach(
+        threadAttachmentNames(input.files, threadId, attachmentIds),
+        (name) => copyAttachment(name, input.files.directory, config.attachmentsDir),
+        { concurrency: 4 },
+      );
+      yield* eventSink
+        .write({
+          events: [
+            {
+              id: historyImportEventId(threadId),
+              type: "thread.created",
+              threadId,
+              providerInstanceId: thread.providerInstanceId,
+              occurredAt: now,
+              payload: thread,
+            },
+          ],
+        })
+        .pipe(Effect.andThen(completeThread(threadId)), Effect.uninterruptible);
+      return copied.filter(Boolean).length;
+    }).pipe(
+      Effect.onError(() =>
+        // A thread that landed is whole; only its bookkeeping is left, which the next start does.
+        sql.unsafe(`SELECT 1 FROM ${THREADS_TABLE} WHERE thread_id = ?`, [threadId]).pipe(
+          Effect.flatMap((landed) => (landed.length > 0 ? Effect.void : discardThread(threadId))),
+          Effect.catch((cause) =>
+            Effect.logWarning("could not remove a partly imported thread", { threadId, cause }),
+          ),
+        ),
+      ),
+    );
+  });
+
+  const createProject = Effect.fn("HistoryImporter.createProject")(function* ({
+    source,
+  }: ProjectMatch) {
+    const uuid = random.uuidV4().pipe(Effect.orDie);
+    const wanted = ProjectId.make(source.id);
+    const used = yield* projects.getById(wanted, { includeDeleted: true });
+    const projectId = Option.isNone(used)
+      ? wanted
+      : ProjectId.make(`project:history:${yield* uuid}`);
+    const create = {
+      projectId,
+      title: source.title,
+      workspaceRoot: source.workspaceRoot,
+      allowMissingWorkspaceRoot: true,
+      ...(source.defaultModelSelection === undefined
+        ? {}
+        : { defaultModelSelection: source.defaultModelSelection }),
+      ...(source.scripts.length === 0 ? {} : { scripts: source.scripts }),
+    };
+    yield* projects
+      .create({
+        ...create,
+        trackedFolders: source.trackedFolders,
+        commandId: CommandId.make(`history-import:project:${yield* uuid}`),
+      })
+      .pipe(
+        // Its extra folders or actions may not be valid here; its threads still need a home.
+        Effect.catchTags({
+          ProjectInvalidError: () =>
+            Effect.flatMap(uuid, (id) =>
+              projects.create({
+                projectId,
+                title: source.title,
+                workspaceRoot: source.workspaceRoot,
+                allowMissingWorkspaceRoot: true,
+                commandId: CommandId.make(`history-import:project:${id}`),
+              }),
+            ),
+        }),
+      );
+    yield* projects
+      .update({
+        projectId,
+        commandId: CommandId.make(`history-import:project:${yield* uuid}`),
+        ...(source.projectIcon === undefined ? {} : { projectIcon: source.projectIcon }),
+        ...(source.faviconPath === undefined ? {} : { faviconPath: source.faviconPath }),
+        ...(source.defaultThreadEnvMode === undefined
+          ? {}
+          : { defaultThreadEnvMode: source.defaultThreadEnvMode }),
+        ...(source.pinned ? { pinned: true } : {}),
+        ...(source.archived ? { archived: true } : {}),
+      })
+      .pipe(
+        Effect.catch((cause) =>
+          Effect.logWarning("an imported project kept only its name and folder", {
+            projectId,
+            cause,
+          }),
+        ),
+      );
+    return projectId;
+  });
+
+  /** Saves a task switched off, and without the thread when that did not come across. */
+  const importTask = Effect.fn("HistoryImporter.importTask")(function* (
+    row: Record<string, unknown>,
+    projectId: ProjectId,
+    archive: { readonly id: string | null; readonly environmentId: string | null },
+  ) {
+    const json = (value: unknown) => Option.getOrUndefined(parseJson(value));
+    const schedule = json(row.schedule_json);
+    const task = yield* decodeTask({
+      id: row.task_id,
+      title: row.title,
+      prompt: row.prompt,
+      enabled: false,
+      // The signing secret stays behind, and a signature check cannot be saved without one.
+      schedule:
+        typeof schedule === "object" &&
+        schedule !== null &&
+        "type" in schedule &&
+        schedule.type === "webhook"
+          ? { ...schedule, signature: null }
+          : schedule,
+      projectId,
+      threadId: row.thread_id,
+      threadMode: row.thread_mode,
+      sendMode: row.send_mode,
+      workspaceStrategy: json(row.workspace_strategy_json),
+      modelSelection: json(row.model_selection_json),
+      runtimeMode: row.runtime_mode,
+      interactionMode: row.interaction_mode,
+      createdBy: row.created_by,
+      creationSource: row.creation_source,
+      ...(row.gate_script == null ? {} : { gateScript: row.gate_script }),
+    });
+    yield* scheduledTasks
+      .upsert(task)
+      .pipe(
+        Effect.catch((error) =>
+          task.threadId == null
+            ? Effect.fail(error)
+            : scheduledTasks.upsert({ ...task, threadId: null }),
+        ),
+      );
+    yield* sql`
+      INSERT OR REPLACE INTO fork_history_imports
+        (kind, id, state, archive_id, source_environment_id, imported_at)
+      VALUES ('scheduled_task', ${task.id!}, 'complete', ${archive.id}, ${archive.environmentId},
+        ${DateTime.formatIso(yield* DateTime.now)})
+    `;
+  });
+
+  const importHistory: HistoryImporter["Service"]["import"] = Effect.fn("HistoryImporter.import")(
+    function* (input, onProgress = () => Effect.void) {
+      yield* recover;
+      const workDir = yield* scopedWorkDir;
+      const open = yield* openSource(input.source, workDir);
+      const { fresh, existing } = yield* selectThreads(open.index);
+      yield* onProgress({ threadsTotal: fresh.length, existingThreads: existing.length });
+
+      const files = yield* listAttachmentFiles(open.source.attachmentsDir);
+      const databaseSize = Number((yield* fileSystem.stat(open.databasePath)).size);
+      const share = open.index.length === 0 ? 0 : fresh.length / open.index.length;
+      yield* requireFreeSpace(
+        config.stateDir,
+        databaseSize * share * FREE_SPACE_HEADROOM * (open.needsUpgrade ? 2 : 1),
+      );
+
+      let source = open.sql;
+      if (open.needsUpgrade && fresh.length > 0) {
+        // Migrations write, so they run on a copy of the new threads and never on the source.
+        const upgraded = path.join(yield* workDir, "upgraded.sqlite");
+        const wanted = new Set(fresh.map((thread) => thread.threadId));
+        yield* buildArchiveDatabase({
+          source: open.databasePath,
+          immutable: true,
+          destination: upgraded,
+          choose: (index) => Effect.succeed(index.filter((thread) => wanted.has(thread.threadId))),
+        });
+        source = yield* openDatabase(readOnlyDatabaseUri(upgraded, { immutable: true }));
+      }
+
+      const used = projectIdsOf([...fresh, ...existing]);
+      const tasks = yield* readTasks(source, used);
+      const matches = yield* matchProjects(open, used);
+      const needed = new Set([
+        ...fresh.map((thread) => thread.projectId),
+        ...tasks.map((task) => String(task.project_id)),
+      ]);
+      const projectIds = new Map<string, ProjectId>();
+      let projectsCreated = 0;
+      for (const [id, match] of matches) {
+        if (!needed.has(id)) continue;
+        if (match.target !== null) {
+          // The target can itself be one this import has just created.
+          projectIds.set(id, projectIds.get(match.target.id) ?? ProjectId.make(match.target.id));
+          continue;
+        }
+        projectIds.set(id, yield* createProject(match));
+        yield* onProgress({ projectsCreated: ++projectsCreated });
+      }
+
+      const archiveId = open.source.manifest?.archiveId ?? null;
+      const environmentId = open.source.manifest?.sourceEnvironmentId ?? null;
+      const shared = Effect.fnUntraced(function* (table: string) {
+        const here = new Set(yield* tableColumns(sql, "main", table));
+        return (yield* tableColumns(source, "main", table)).filter((column) => here.has(column));
+      });
+      const tables = (yield* Effect.forEach(THREAD_TABLES, (table) =>
+        Effect.map(shared(table.name), (columns) => ({ ...table, columns })),
+      )).filter((table) => table.columns.length > 0);
+      const groupColumns = new Map(
+        (yield* Effect.forEach(GROUP_TABLES, (table) =>
+          Effect.map(shared(table), (columns) => [table, columns] as const),
+        )).filter(([, columns]) => columns.length > 0),
+      );
+
+      yield* fileSystem.makeDirectory(config.attachmentsDir, { recursive: true });
+      yield* onProgress({ phase: "threads" });
+      const failures: Array<HistoryTransferJob["failedThreads"][number]> = [];
+      let failed = 0;
+      let threadsDone = 0;
+      let attachmentsCopied = 0;
+      for (const { threadId, projectId, title } of fresh) {
+        const target = projectIds.get(projectId);
+        const result = yield* (
+          target === undefined
+            ? Effect.fail(new UnreadableRow("Its project is missing from this history."))
+            : importThread({
+                source,
+                tables,
+                groupColumns,
+                files,
+                threadId: ThreadId.make(threadId),
+                projectId: target,
+                archiveId,
+                environmentId,
+              })
+        ).pipe(
+          Effect.catchCause((cause) => {
+            if (Cause.hasInterrupts(cause)) return Effect.failCause(cause);
+            const error = Cause.squash(cause);
+            return Effect.logWarning("a thread was left out of a history import", {
+              threadId,
+              cause: error instanceof UnreadableRow ? error.reason : error,
+            }).pipe(
+              Effect.as(
+                error instanceof UnreadableRow
+                  ? error
+                  : new UnreadableRow("It could not be saved here. The server log says why."),
+              ),
+            );
+          }),
+        );
+        if (result instanceof UnreadableRow) {
+          failed += 1;
+          if (failures.length < LISTED_FAILURES) {
+            failures.push({ threadId, title, reason: result.reason });
+          }
+        } else {
+          threadsDone += 1;
+          attachmentsCopied += result;
+        }
+        yield* onProgress({
+          threadsDone,
+          attachmentsCopied,
+          failedThreadCount: failed,
+          ...(result instanceof UnreadableRow ? { failedThreads: [...failures] } : {}),
+        });
+      }
+
+      yield* onProgress({ phase: "finishing" });
+      let saved = 0;
+      let skipped = 0;
+      for (const task of tasks) {
+        const projectId = projectIds.get(String(task.project_id));
+        const ok =
+          projectId !== undefined &&
+          (yield* importTask(task, projectId, { id: archiveId, environmentId }).pipe(
+            Effect.as(true),
+            Effect.catch((cause) =>
+              Effect.logWarning("a scheduled task was left out of a history import", {
+                taskId: task.task_id,
+                cause,
+              }).pipe(Effect.as(false)),
+            ),
+          ));
+        if (ok) saved += 1;
+        else skipped += 1;
+      }
+      yield* onProgress({ scheduledTasks: saved, scheduledTasksSkipped: skipped });
+    },
+    Effect.scoped,
+    Effect.provide(services),
+    Effect.mapError(toTransferError("The import stopped. Threads already imported are kept.")),
+  );
+
+  return HistoryImporter.of({ preview, import: importHistory, recover });
+});
+
+export const layer = Layer.effect(HistoryImporter, make);

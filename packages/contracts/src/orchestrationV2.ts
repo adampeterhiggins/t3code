@@ -1480,6 +1480,8 @@ export const OrchestrationV2ProviderThreadNativeMetadata = Schema.Struct({
   itemIdentityVersion: Schema.optional(Schema.Literal(2)),
   /** A native session that already had turns when T3 imported it, so T3 resumes it. */
   importedNativeId: Schema.optional(TrimmedNonEmptyString),
+  /** A native session on the machine a history import came from, so T3 never resumes it here. */
+  foreignNativeId: Schema.optional(TrimmedNonEmptyString),
   forkHeadMessageId: Schema.optional(TrimmedNonEmptyString),
   claudeAttachmentBudget: Schema.optional(
     Schema.Struct({ bytesUsed: NonNegativeInt, pagesUsed: NonNegativeInt }),

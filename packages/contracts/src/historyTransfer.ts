@@ -52,8 +52,8 @@ export const HistoryImportProjectPlan = Schema.Struct({
   sourceProjectId: Schema.String,
   title: Schema.String,
   workspaceRoot: Schema.String,
-  /** How the project lands here: joined by repository or folder, or made at its original path. */
-  match: Schema.Literals(["repository", "path", "create"]),
+  /** How the project lands here: the same project, joined by repository or folder, or a new one. */
+  match: Schema.Literals(["same", "repository", "path", "create"]),
   targetTitle: Schema.NullOr(Schema.String),
   targetWorkspaceRoot: Schema.NullOr(Schema.String),
   newThreads: NonNegativeInt,
@@ -95,7 +95,9 @@ export const HistoryTransferJob = Schema.Struct({
   /** An import's threads that were already here. */
   existingThreads: NonNegativeInt,
   projectsCreated: NonNegativeInt,
+  /** Imported switched off. `scheduledTasksSkipped` could not be saved here. */
   scheduledTasks: NonNegativeInt,
+  scheduledTasksSkipped: NonNegativeInt,
   /** The first threads left out, each with why; `failedThreadCount` counts them all. */
   failedThreads: Schema.Array(HistoryTransferFailedThread),
   failedThreadCount: NonNegativeInt,

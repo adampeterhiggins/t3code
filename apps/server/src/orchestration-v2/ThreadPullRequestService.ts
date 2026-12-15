@@ -23,6 +23,7 @@ import * as Stream from "effect/Stream";
 
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as GitManager from "../git/GitManager.ts";
+import { isHistoryImportEvent } from "../historyTransfer/historyImportEvent.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ProjectStore from "./ProjectStore.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
@@ -566,8 +567,11 @@ export const make = Effect.gen(function* () {
     }
   };
 
+  // An import brings thousands of threads at once; the sweep looks at the active ones.
   const processEvent = (event: OrchestrationV2DomainEvent) =>
-    Effect.andThen(notifyLinkedThreads(event), refreshForEvent(event));
+    isHistoryImportEvent(event)
+      ? notifyLinkedThreads(event)
+      : Effect.andThen(notifyLinkedThreads(event), refreshForEvent(event));
 
   const refreshForEvent = (event: OrchestrationV2DomainEvent) => {
     switch (event.type) {

@@ -53,6 +53,7 @@ import {
 } from "../cloud/config.ts";
 import { EnvironmentSigningKey } from "../cloud/environmentKeys.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import { isHistoryImportEvent } from "../historyTransfer/historyImportEvent.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
 import { isSnoozed } from "../orchestration-v2/ThreadSettlementService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -76,7 +77,10 @@ function shouldPublishAgentAwarenessEvent(
   event: OrchestrationV2DomainEvent,
   foreground: boolean,
 ): boolean {
-  if (event.type === "thread.created" && event.payload.historyOrigin === "v1_import") {
+  if (
+    isHistoryImportEvent(event) ||
+    (event.type === "thread.created" && event.payload.historyOrigin === "v1_import")
+  ) {
     return false;
   }
   switch (event.type) {
