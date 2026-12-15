@@ -159,16 +159,25 @@ export function closeThreadSelection(
     thread.parentThreadId !== null && (thread.relationship === "subagent" || thread.sideChat);
   const children = Map.groupBy(index.filter(isChild), (thread) => thread.parentThreadId!);
   const selected = new Set<string>();
-  const pending = index.filter((thread) => !thread.deleted && chosen(thread));
-  for (let thread = pending.pop(); thread !== undefined; thread = pending.pop()) {
+  const descend = index.filter((thread) => !thread.deleted && chosen(thread));
+  const ascend: Array<ThreadIndexRow> = [];
+  for (let thread = descend.pop(); thread !== undefined; thread = descend.pop()) {
     if (selected.has(thread.threadId)) continue;
     selected.add(thread.threadId);
+    ascend.push(thread);
+    descend.push(...(children.get(thread.threadId) ?? []).filter((child) => !child.deleted));
+  }
+  // These come along only to be read from, so they do not bring their own subagents: a chosen
+  // subagent would otherwise bring every thread its parent ever started.
+  for (let thread = ascend.pop(); thread !== undefined; thread = ascend.pop()) {
     const parent = isChild(thread) ? byId.get(thread.parentThreadId!) : undefined;
     const source =
       thread.forkSourceThreadId === null ? undefined : byId.get(thread.forkSourceThreadId);
-    if (parent !== undefined) pending.push(parent);
-    if (source !== undefined) pending.push(source);
-    pending.push(...(children.get(thread.threadId) ?? []).filter((child) => !child.deleted));
+    for (const needed of [parent, source]) {
+      if (needed === undefined || selected.has(needed.threadId)) continue;
+      selected.add(needed.threadId);
+      ascend.push(needed);
+    }
   }
   return index.filter((thread) => selected.has(thread.threadId));
 }

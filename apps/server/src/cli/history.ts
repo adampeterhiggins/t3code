@@ -92,7 +92,8 @@ const exportCommand = Command.make("export", {
   Command.withHandler(
     Effect.fn("cli.history.export")(function* (flags) {
       const logLevel = yield* GlobalFlag.LogLevel;
-      const config = yield* resolveCliAuthConfig(flags, logLevel);
+      // Exporting only reads, so a mistyped --base-dir must not create a data folder.
+      const config = yield* resolveCliAuthConfig(flags, logLevel, { prepareDirectories: false });
       const selection = {
         ...(flags.project.length === 0
           ? {}

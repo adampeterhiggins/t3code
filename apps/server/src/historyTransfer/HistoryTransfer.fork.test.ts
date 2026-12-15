@@ -46,6 +46,7 @@ import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
 import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
+import { closeThreadSelection, type ThreadIndexRow } from "./archiveDatabase.ts";
 import * as HistoryExporter from "./HistoryExporter.ts";
 import * as HistoryImporter from "./HistoryImporter.ts";
 import { THREAD_TABLES, THREADS_TABLE } from "./tables.ts";
@@ -279,6 +280,30 @@ const makeArchive = (
   }).pipe(Effect.provide(machine(`${root}/old`)));
 
 describe("history export and import", () => {
+  it("takes a chosen subagent's parent without the parent's other subagents", () => {
+    const thread = (threadId: string, parentThreadId: string | null): ThreadIndexRow => ({
+      threadId,
+      projectId: "project",
+      title: threadId,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      deleted: false,
+      parentThreadId,
+      relationship: parentThreadId === null ? null : "subagent",
+      sideChat: false,
+      forkSourceThreadId: null,
+    });
+    const index = [
+      thread("root", null),
+      thread("chosen", "root"),
+      thread("sibling", "root"),
+      thread("grandchild", "chosen"),
+    ];
+    const select = (id: string) =>
+      closeThreadSelection(index, ({ threadId }) => threadId === id).map((row) => row.threadId);
+    expect(select("chosen")).toEqual(["root", "chosen", "grandchild"]);
+    expect(select("root")).toEqual(index.map((row) => row.threadId));
+  });
+
   it.effect("brings every copied row across and adds nothing the second time", () =>
     withFolder((root) =>
       Effect.gen(function* () {
