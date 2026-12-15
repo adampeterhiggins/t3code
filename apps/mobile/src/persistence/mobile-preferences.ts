@@ -202,6 +202,8 @@ export interface Preferences {
   readonly projectGroupingMode?: SidebarProjectGroupingMode;
   readonly planModeEnabled?: boolean;
   readonly toolCallVisibility?: ToolCallVisibility;
+  /** Unset means off; on, a thread opens at its last user message instead of its end. */
+  readonly openThreadsAtLastUserMessage?: boolean;
   readonly threadSwipes?: ThreadSwipePreferences;
   /** Thread list card layout, stored like the web client's `sidebarRowLayout`. */
   readonly threadRowLayout?: Readonly<Record<string, ReadonlyArray<string>>>;
@@ -324,6 +326,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     projectGroupingMode?: SidebarProjectGroupingMode;
     planModeEnabled?: boolean;
     toolCallVisibility?: ToolCallVisibility;
+    openThreadsAtLastUserMessage?: boolean;
     threadSwipes?: ThreadSwipePreferences;
     threadRowLayout?: Readonly<Record<string, ReadonlyArray<string>>>;
     workingShelfEnabled?: boolean;
@@ -537,6 +540,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (isToolCallVisibility(parsed.toolCallVisibility)) {
     preferences.toolCallVisibility = parsed.toolCallVisibility;
+  }
+  if (typeof parsed.openThreadsAtLastUserMessage === "boolean") {
+    preferences.openThreadsAtLastUserMessage = parsed.openThreadsAtLastUserMessage;
   }
   if (isThreadSwipePreferences(parsed.threadSwipes)) {
     preferences.threadSwipes = parsed.threadSwipes;

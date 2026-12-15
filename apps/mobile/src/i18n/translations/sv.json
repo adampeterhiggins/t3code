@@ -172,6 +172,7 @@
   "0252b24c45880c93": "Kunde inte registrera liveaktivitet hos reläet.",
   "0252bf89fc49c890": "Av",
   "02533fda78c5c7fe": ["Sluta söka i ", ["label"]],
+  "025dcc42eb22e58a": "Öppna trådar vid ditt senaste meddelande",
   "026237597d7cf82d": "Väntar på en övervakare",
   "02696cd6db3aca1f": "Alla anslutna miljöer",
   "0271e6dad3cf4bac": "Välj ett alternativ i förhandsvisningswebbläsaren",
@@ -3471,6 +3472,7 @@
   "3b19d691f2c79ea8": [["names"], " reagerade med raket-emoji"],
   "3b22f02b2bbd49c2": "Run after the current turn",
   "3b27f87b265de32a": "Kasta en väntande bilaga",
+  "3b2d9ef9d4799c03": "Öppna trådar",
   "3b3b00b87a721ef5": "Aviseringar inaktiverade",
   "3b3e92c2b7d50036": "Använd mall",
   "3b4425712658dc07": "Tillåt T3 Code att lägga till bilder i Inställningar.",
@@ -10088,6 +10090,7 @@
   "a4a5a4c55a65e00d": ["Åtgärder för köat meddelande ", ["number"]],
   "a4a6198c6841fb28": "Sparar uppgiften",
   "a4af3e331ce6b0f1": "Diff-utdata nådde serverns storleksgräns. Visar det tillgängliga utdraget.",
+  "a4b4399b75cd2179": "Visar ditt senaste meddelande överst med svaret under, i stället för att hoppa till slutet.",
   "a4b5b7841fdcc45a": [
     [
       "status",

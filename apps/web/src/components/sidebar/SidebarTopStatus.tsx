@@ -1,16 +1,13 @@
-import { UserExclamationIcon } from "../UserExclamationIcon";
 import {
-  AlarmClockIcon,
-  CircleAlertIcon,
-  CircleCheckIcon,
-  CircleDashedIcon,
-  CircleDotDashedIcon,
-  MessageCircleQuestionIcon,
-  ShieldQuestionIcon,
-  UnplugIcon,
-  UserRoundIcon,
-} from "lucide-react";
-
+  AlarmClockFilledIcon,
+  CircleAlertFilledIcon,
+  CircleCheckFilledIcon,
+  CircleHelpFilledIcon,
+  ShieldAlertFilledIcon,
+  UserAlertFilledIcon,
+  UserFilledIcon,
+} from "../Icons";
+import { CircleDashedIcon, CircleDotDashedIcon, UnplugIcon } from "lucide-react";
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
@@ -20,13 +17,13 @@ const TOP_STATUS_ICONS = {
   connection: UnplugIcon,
   working: CircleDashedIcon,
   waiting: CircleDotDashedIcon,
-  input: MessageCircleQuestionIcon,
-  action: UserExclamationIcon,
-  request: UserRoundIcon,
-  approval: ShieldQuestionIcon,
-  failed: CircleAlertIcon,
-  done: CircleCheckIcon,
-  woke: AlarmClockIcon,
+  input: CircleHelpFilledIcon,
+  action: UserAlertFilledIcon,
+  request: UserFilledIcon,
+  approval: ShieldAlertFilledIcon,
+  failed: CircleAlertFilledIcon,
+  done: CircleCheckFilledIcon,
+  woke: AlarmClockFilledIcon,
 } as const;
 
 export type SidebarTopStatus = {
@@ -126,7 +123,7 @@ export function resolveSidebarTopStatus(
     return {
       label: resolve(msg({ context: "thread status, woke from snooze" })`Woke`),
       icon: "woke",
-      className: "text-warning",
+      className: "text-info-foreground",
     };
   if (isUnread)
     return {
@@ -140,5 +137,5 @@ export function resolveSidebarTopStatus(
 export function SidebarTopStatusIcon(props: { icon: SidebarTopStatus["icon"]; className: string }) {
   if (props.icon === null) return null;
   const Icon = TOP_STATUS_ICONS[props.icon];
-  return <Icon aria-hidden className={props.className} />;
+  return <Icon aria-hidden className={`shrink-0 -translate-y-[0.5px] ${props.className}`} />;
 }

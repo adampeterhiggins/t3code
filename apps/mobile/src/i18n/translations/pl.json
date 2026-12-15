@@ -177,6 +177,7 @@
   "0252b24c45880c93": "Nie udało się zarejestrować Live Activity w relayu.",
   "0252bf89fc49c890": "Wyłączone",
   "02533fda78c5c7fe": ["Stop searching in ", ["label"]],
+  "025dcc42eb22e58a": "Otwieraj wątki od ostatniej wiadomości",
   "026237597d7cf82d": "Oczekiwanie na monitor",
   "02696cd6db3aca1f": "Wszystkie połączone środowiska",
   "0271e6dad3cf4bac": "Wybierz opcję w przeglądarce podglądu",
@@ -3627,6 +3628,7 @@
   "3b19d691f2c79ea8": [["names"], " zareagował emoji rakiety"],
   "3b22f02b2bbd49c2": "Run after the current turn",
   "3b27f87b265de32a": "Odrzuć oczekujący załącznik",
+  "3b2d9ef9d4799c03": "Otwieranie wątków",
   "3b3b00b87a721ef5": "Powiadomienia wyłączone",
   "3b3e92c2b7d50036": "Użyj szablonu",
   "3b4425712658dc07": "Zezwól aplikacji T3 Code na dodawanie zdjęć w Ustawieniach.",
@@ -10804,6 +10806,7 @@
   "a4a5a4c55a65e00d": ["Działania dla wiadomości w kolejce ", ["number"]],
   "a4a6198c6841fb28": "Zapisywanie zadania",
   "a4af3e331ce6b0f1": "Wczytaj diff",
+  "a4b4399b75cd2179": "Pokazuje Twoją ostatnią wiadomość u góry, a odpowiedź pod nią, zamiast przewijać na koniec.",
   "a4b5b7841fdcc45a": [
     [
       "status",

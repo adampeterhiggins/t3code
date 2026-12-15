@@ -81,6 +81,26 @@ describe("review comment context parsing", () => {
       "context",
     ]);
   });
+
+  it("keeps a decoded tab in the filename of a chat diff excerpt", () => {
+    const filePath = "review\tnotes.ts";
+    const comment = {
+      id: "comment-tab",
+      sectionId: "turn:1",
+      sectionTitle: "Turn 1",
+      filePath,
+      startIndex: 0,
+      endIndex: 1,
+      rangeLabel: "L1",
+      text: "Review this change",
+      diff: "@@ -1 +1 @@\n-before\n+after",
+    };
+    expect(reviewCommentCodeLines(comment)).toEqual([
+      { change: "delete", lineNumber: 1, content: "before" },
+      { change: "add", lineNumber: 1, content: "after" },
+    ]);
+  });
+
   it("formats mixed diff-side selections with the mobile review-comment contract", () => {
     const fileDiff = parsePatchFiles(
       [

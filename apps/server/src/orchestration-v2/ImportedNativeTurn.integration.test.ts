@@ -13,9 +13,9 @@ import {
 import * as EffectWorker from "./EffectWorker.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
-import * as Calls from "./testkit/story/Calls.ts";
-import * as StubAdapter from "./testkit/story/StubAdapter.ts";
-import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
+import * as Calls from "../../testkit/story/Calls.ts";
+import * as StubAdapter from "../../testkit/story/StubAdapter.ts";
+import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 
 it.effect.each([true, false])(
   "starts the first T3 turn with native history matching the import marker (%s)",

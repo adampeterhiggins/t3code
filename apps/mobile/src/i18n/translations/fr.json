@@ -176,6 +176,7 @@
   "0252b24c45880c93": "Impossible d’inscrire la Live Activity auprès du relais.",
   "0252bf89fc49c890": "Éteint",
   "02533fda78c5c7fe": ["Arrêter de rechercher dans ", ["label"]],
+  "025dcc42eb22e58a": "Ouvrir les fils à votre dernier message",
   "026237597d7cf82d": "En attente d’un moniteur",
   "02696cd6db3aca1f": "Tous les environnements connectés",
   "0271e6dad3cf4bac": "Choisir une option dans le navigateur d’aperçu",
@@ -3514,6 +3515,7 @@
   "3b19d691f2c79ea8": [["names"], " a réagi avec l’emoji fusée"],
   "3b22f02b2bbd49c2": "Run after the current turn",
   "3b27f87b265de32a": "Abandonner une pièce jointe en attente",
+  "3b2d9ef9d4799c03": "Ouverture des fils",
   "3b3b00b87a721ef5": "Notifications désactivées",
   "3b3e92c2b7d50036": "Utiliser le modèle",
   "3b4425712658dc07": "Autorisez T3 Code à ajouter des photos dans Réglages.",
@@ -10190,6 +10192,7 @@
   "a4a5a4c55a65e00d": ["Actions pour le message en file d’attente ", ["number"]],
   "a4a6198c6841fb28": "Enregistrement de la tâche",
   "a4af3e331ce6b0f1": "La sortie du diff a atteint la limite de taille du serveur. Affichage de l’extrait disponible.",
+  "a4b4399b75cd2179": "Affiche votre dernier message en haut avec la réponse en dessous, au lieu d’aller directement à la fin.",
   "a4b5b7841fdcc45a": [
     [
       "status",
