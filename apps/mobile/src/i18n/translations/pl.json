@@ -5221,6 +5221,18 @@
     ", aby relay mógł dostarczać aktualizacje na to urządzenie."
   ],
   "5494c0c76b288c83": ["Move to ", ["line"]],
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano sprawdzić przenoszenie historii ", ["count"], " razy"],
+        "many": ["Próbowano sprawdzić przenoszenie historii ", ["count"], " razy"],
+        "one": ["Próbowano sprawdzić przenoszenie historii ", ["count"], " raz"],
+        "other": ["Próbowano sprawdzić przenoszenie historii ", ["count"], " razy"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "Uruchamia się",
   "54aa046892677e0e": "Spróbuj ponownie",
   "54b1dcb4f1e09e57": "Ładowanie PDF...",
@@ -6435,6 +6447,18 @@
   "6a83bbe00d8ace94": ["Pominięto '", ["name"], "', ponieważ ten serwer nie obsługuje plików."],
   "6a8a218eb3d45efb": "Lokalny plik jest niedostępny. Załącz go ponownie.",
   "6a8ce5846e51d3bd": ["Wyłącz ", ["server"], " dla agentów w T3 Code"],
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano wyeksportować historię ", ["count"], " razy"],
+        "many": ["Próbowano wyeksportować historię ", ["count"], " razy"],
+        "one": ["Próbowano wyeksportować historię ", ["count"], " raz"],
+        "other": ["Próbowano wyeksportować historię ", ["count"], " razy"]
+      }
+    ]
+  ],
   "6aa38c9ff03e2b8f": [
     [
       "count",
@@ -8717,6 +8741,18 @@
   ],
   "8ae0bbf23e82945a": "Checkouty",
   "8aecbd38f1facf71": "Zatwierdź dostęp w przeglądarce. Następnie otworzy się strona, która może się nie wczytać: skopiuj adres tej strony i wklej go tutaj.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Sprawdzono przenoszenie historii ", ["count"], " razy"],
+        "many": ["Sprawdzono przenoszenie historii ", ["count"], " razy"],
+        "one": ["Sprawdzono przenoszenie historii ", ["count"], " raz"],
+        "other": ["Sprawdzono przenoszenie historii ", ["count"], " razy"]
+      }
+    ]
+  ],
   "8af593c82b059e4b": "Unsnoozed",
   "8afc7f11875713fa": "physical",
   "8b02c56cb2c0466e": "Zatwierdzone",
@@ -12125,6 +12161,18 @@
   "b90e87f4b7125237": "Szczegóły",
   "b9180a40ba90af63": "Zaimportowano pliki cookie, ale nie udało się zapisać nowego profilu. Spróbuj ponownie.",
   "b92ed6e2a1ff7185": "Worktree",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano zaimportować historię ", ["count"], " razy"],
+        "many": ["Próbowano zaimportować historię ", ["count"], " razy"],
+        "one": ["Próbowano zaimportować historię ", ["count"], " raz"],
+        "other": ["Próbowano zaimportować historię ", ["count"], " razy"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Linked Notion page: ", ["title"]],
   "b93991e0f6be998a": ["Aplikacja będzie automatycznie ponawiać próby. ", ["error"]],
   "b93a0fc300745519": "Nie udało się zsynchronizować wiadomości",
@@ -15323,6 +15371,18 @@
   "e7de49df44a55333": "Porzuć",
   "e7de4d2221b810ec": "Mobile",
   "e801fd29a6a00ce7": "Niektórych załączników nie udało się skopiować. Połącz się ponownie ze środowiskiem źródłowym i skopiuj je ponownie.",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Zaimportowano historię lub wyświetlono jej podgląd ", ["count"], " razy"],
+        "many": ["Zaimportowano historię lub wyświetlono jej podgląd ", ["count"], " razy"],
+        "one": ["Zaimportowano historię lub wyświetlono jej podgląd ", ["count"], " raz"],
+        "other": ["Zaimportowano historię lub wyświetlono jej podgląd ", ["count"], " razy"]
+      }
+    ]
+  ],
   "e80ac53c256085a3": "Pliki",
   "e80fbd234b8cb902": "dziennik pracy",
   "e81ec06986c421be": "Szukaj etykiet…",
@@ -15649,7 +15709,13 @@
   "ecdbc68ab1aca281": "Przewodniki przeglądu są wyłączone dla tego serwera.",
   "ecdc22736c5a0c63": "Name the theme to preview it.",
   "ece098da718ddc46": [["first"], " oraz ", ["last"]],
-  "ece450a743ee54dc": ["Czeka na ciebie · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Czeka na ciebie · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "ece74a6a5db59887": ["Nie udało się usunąć „", ["project"], "”"],
   "ece7c59acc26a52f": "Rozwiązywanie delt",
   "ecf70861f67aaf40": [
@@ -15991,6 +16057,18 @@
   "f24e1d71b62d1ed7": "Akcje multimedialne",
   "f26408ec993a0ee4": "wobec pełnych stawek za wejście",
   "f26da703ea1d3843": "Brak dostępnych limitów subskrypcji.",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Rozpoczęto eksport historii ", ["count"], " razy"],
+        "many": ["Rozpoczęto eksport historii ", ["count"], " razy"],
+        "one": ["Rozpoczęto eksport historii ", ["count"], " raz"],
+        "other": ["Rozpoczęto eksport historii ", ["count"], " razy"]
+      }
+    ]
+  ],
   "f286c9e7cc8566bc": "Zapisane komentarze są prywatne, dopóki nie wyślesz przeglądu.",
   "f299f44b785e5853": "Workflow run",
   "f2a7dbef3b6b611c": "Ponowne łączenie sterowania urządzeniem...",

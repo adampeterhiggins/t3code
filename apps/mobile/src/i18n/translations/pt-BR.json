@@ -5014,6 +5014,16 @@
     " para que o relay possa entregar atualizações a este dispositivo."
   ],
   "5494c0c76b288c83": ["Move to ", ["line"]],
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou verificar a transferência do histórico ", ["count"], " vez"],
+        "other": ["Tentou verificar a transferência do histórico ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "Executa em",
   "54aa046892677e0e": "Tentar novamente",
   "54b1dcb4f1e09e57": "Carregando PDF...",
@@ -6180,6 +6190,16 @@
   "6a83bbe00d8ace94": ["'", ["name"], "' foi ignorado porque este servidor não suporta arquivos."],
   "6a8a218eb3d45efb": "O arquivo local não está disponível. Anexe-o novamente.",
   "6a8ce5846e51d3bd": ["Desativar ", ["server"], " para os agentes no T3 Code"],
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou exportar o histórico ", ["count"], " vez"],
+        "other": ["Tentou exportar o histórico ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "6aa38c9ff03e2b8f": [
     [
       "count",
@@ -8247,6 +8267,16 @@
   ],
   "8ae0bbf23e82945a": "Checkouts",
   "8aecbd38f1facf71": "Aprove o acesso no navegador. Depois ele abre uma página que pode não carregar: copie o endereço dessa página e cole aqui.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Transferência do histórico verificada ", ["count"], " vez"],
+        "other": ["Transferência do histórico verificada ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "8af593c82b059e4b": "Adiamento removido",
   "8afc7f11875713fa": "físico",
   "8b02c56cb2c0466e": "Aprovou",
@@ -11379,6 +11409,16 @@
   "b90e87f4b7125237": "Detalhes",
   "b9180a40ba90af63": "Os cookies foram importados, mas não foi possível salvar o novo perfil. Tente novamente.",
   "b92ed6e2a1ff7185": "Worktree",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou importar o histórico ", ["count"], " vez"],
+        "other": ["Tentou importar o histórico ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Página do Notion vinculada: ", ["title"]],
   "b93991e0f6be998a": ["O app continuará tentando automaticamente. ", ["error"]],
   "b93a0fc300745519": "Não foi possível sincronizar as mensagens",
@@ -14278,6 +14318,16 @@
   "e7de49df44a55333": "Descartar",
   "e7de4d2221b810ec": "Celular",
   "e801fd29a6a00ce7": "Alguns anexos não puderam ser copiados. Reconecte ao ambiente de origem e copie-os novamente.",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Histórico importado ou pré-visualizado ", ["count"], " vez"],
+        "other": ["Histórico importado ou pré-visualizado ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "e80ac53c256085a3": "Arquivos",
   "e80fbd234b8cb902": "registro de trabalho",
   "e81ec06986c421be": "Pesquisar rótulos…",
@@ -14595,7 +14645,13 @@
   "ecdbc68ab1aca281": "Os guias de revisão estão desativados neste servidor.",
   "ecdc22736c5a0c63": "Dê um nome ao tema para pré-visualizá-lo.",
   "ece098da718ddc46": [["first"], " e ", ["last"]],
-  "ece450a743ee54dc": ["Aguardando você · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Aguardando você · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "ece74a6a5db59887": ["Falha ao remover \"", ["project"], "\""],
   "ece7c59acc26a52f": "Resolvendo deltas",
   "ecf70861f67aaf40": [
@@ -14926,6 +14982,16 @@
   "f24e1d71b62d1ed7": "Ações de mídia",
   "f26408ec993a0ee4": "em relação ao preço cheio de entrada",
   "f26da703ea1d3843": "Nenhum limite de assinatura disponível.",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Exportação do histórico iniciada ", ["count"], " vez"],
+        "other": ["Exportação do histórico iniciada ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "f286c9e7cc8566bc": "Os comentários salvos são privados até você enviar sua revisão.",
   "f299f44b785e5853": "Execução do workflow",
   "f2a7dbef3b6b611c": "Reconectando os controles do dispositivo...",

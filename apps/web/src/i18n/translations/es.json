@@ -386,6 +386,7 @@
   "033c5775e5fb5b00": "Usar solo WSL",
   "034099202926ab1d": "30 días",
   "034129c5fe38c1ab": ["Crear (", ["shortcut"], ")"],
+  "0343fa1552d572dc": "Exportar hilos",
   "034609141b80bfb0": "Panel derecho: alternar maximizado",
   "03473350af39c96c": "Dimensiones",
   "034c3b83bc55849a": ["en el canal ", ["channel"]],
@@ -819,6 +820,7 @@
   "08247dd39b0c85ff": "Asignado",
   "082c6baa31baf1c7": "Quitar modelo personalizado",
   "082d6b5048cbd8b4": "Usar una terminal",
+  "082ee2346de50786": "exportar importar mover migrar ordenador nuevo máquina copia de seguridad archivo restaurar combinar hilos",
   "08313078e159e90b": "Seleccionar ref",
   "0832a03c4dc5eac4": "Hilo creado",
   "0833aa7daf232bd4": ["Devin Review: ", ["status"], ", ", ["findings"]],
@@ -2321,6 +2323,14 @@
   "17465962a6b31078": "No hay hilos archivados que coincidan",
   "1751980789931c79": "Mostrar texto extraído",
   "1751d18a38fa7550": "No se pudo conectar a este dispositivo",
+  "175aaf4cb698a3eb": [
+    "Elige una carpeta en ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": una exportada por T3 Code o una copia de la carpeta userdata de otra máquina. La carpeta solo se lee."
+  ],
   "1764defd1d3b1deb": "Dispositivo",
   "17705d2a5c2f4986": "actualizar disponibilidad versiones estado de autenticación modelos sondeos en segundo plano segundos desactivado",
   "17720d4a8040901f": "Los grupos apartan hilos de tu lista activa.",
@@ -2358,6 +2368,7 @@
   "17d60a07476eb42f": "Revisores",
   "1802ae99e5708939": ["¿Usar ", ["name"], " para el dictado?"],
   "18040c4f55f3b533": "Versión",
+  "1807ef8f6fc478ed": "Exportación terminada",
   "181100a4197f076c": "Atrás",
   "1815b62081d354ef": "Instala la extensión",
   "1817a9b9c8fffb7b": "La API del portapapeles no está disponible al copiar el enlace de inicio de sesión de Google.",
@@ -2554,6 +2565,7 @@
   "1a1f6c37865a03ce": "Compilar",
   "1a201d56e2baf5a5": "Cuánto tiempo permanece oculta la ventana flotante antes de que el atajo abra un borrador nuevo en lugar del último. Abrir en la principal siempre inicia un borrador nuevo.",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
+  "1a2fbccafea810c7": "Importación terminada",
   "1a3f40c2574ecb68": "Fusión automática de la pila activada",
   "1a4a339d41cca074": [
     "No se pudo confirmar que este checkout esté en el último commit de la ",
@@ -3294,6 +3306,7 @@
   "21635a5557b02f68": "Muestra cuánto has usado de los límites de uso de cada proveedor en una barra en la parte inferior de la vista principal. Personalízala abajo o con los controles deslizantes del panel de la barra.",
   "216ab7514aea1d61": "Empezar sin agente",
   "216c59bf578a5308": "No se pudo mostrar el hilo",
+  "216cee46b7a6b126": "Misma carpeta",
   "216d99ba0ea4cc2f": "Project",
   "21737fd15a710fa9": "Abrir archivo",
   "21738b871a47876c": "Attach to parent chat",
@@ -4933,6 +4946,7 @@
   "30b696434167411f": "Vinculado",
   "30bad0c6cb77f288": "Ejecutable ACP personalizado. Déjalo vacío para seleccionarlo automáticamente.",
   "30cac4300861b79b": "La primera ejecución inicia un hilo con el espacio de trabajo y el modelo de abajo. Las siguientes continúan esa conversación.",
+  "30d3995d05545b76": "Mismo proyecto",
   "30da3cd3e5597bc9": "Qué probar",
   "30ddc1e7b6b674a5": "El borrador cambió mientras la entrada de voz estaba activa. No se añadió la transcripción.",
   "30e0e6c6c14637ab": "Inicio de sesión detenido.",
@@ -5031,6 +5045,7 @@
   "32441d85d8403ba4": "Copiar comando",
   "3245c3d5a462059a": ["Editar ", ["name"]],
   "324e032b346e5dd0": "La URL de DPoP no es válida.",
+  "324efddaac8d0f9e": "Elige una máquina para exportar o importar sus hilos.",
   "3251afd79525a3fd": "Exigir firma",
   "32579446d2d58b56": "Mostrar en el mapa",
   "32597d36fc24d5f2": "Inténtalo de nuevo u omítelo por ahora.",
@@ -6538,6 +6553,19 @@
     }
   ],
   "3ecbe98a5b3228bd": ["No clonado: ", ["path"], " lo impide"],
+  "3ecbeef0c9e0d299": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo añadido."],
+        "other": [["count"], " hilos añadidos."]
+      }
+    ],
+    " Ya estaban aquí: ",
+    ["existing"],
+    "."
+  ],
   "3ed7fdcf0e3fb353": [["host"], " inicia emuladores de Android en la nube con Expo Simulators."],
   "3ed82d8e7ae098b5": [
     [
@@ -6664,6 +6692,7 @@
   "3f671ca6449aa067": "Restablecer el formato de hora al valor predeterminado",
   "3f68651866780d98": "Show",
   "3f6cbae9912730a2": "Prueba un atajo como Ctrl+Shift+2.",
+  "3f6cd27c17336051": "La exportación falló",
   "3f6d72fd4277b411": "Añadir a un grupo",
   "3f7a4f552eb9ee75": "Conectado",
   "3f7cc599f76d9a2b": "Comprobando el acceso a los archivos…",
@@ -7075,6 +7104,7 @@
   "43751089d1c1e79a": "Usar el avatar de GitHub",
   "4376844b31638931": ["Ventana de contexto: ", ["tokens"], " tokens usados"],
   "43849f5989514f7f": "Configura tus agentes.",
+  "43928500b58d2fc6": "Mismo repositorio",
   "439345325a9ae520": [
     [
       "term",
@@ -7527,6 +7557,7 @@
     ]
   ],
   "46e0242e6910f932": "Intercambiar paneles",
+  "46ea6ec47d23f2a2": "Exportar hilos",
   "46f3ce2313cc1fbf": "Vincular al hilo",
   "46f452f48c809231": "Selecciona las variantes que quieres quitar. Puedes restaurarlas importando la extensión de nuevo.",
   "46f608cd8fa95054": "Worktree listo, falló el script de configuración",
@@ -9085,6 +9116,16 @@
   "5493cb026f922103": "Esperar a la respuesta completa",
   "5493cf82a84deb83": ["Se quitó ", ["item"], "."],
   "549d8157b9c49f9e": "No se pudo cerrar la configuración de captura",
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se intentó consultar la transferencia del historial ", ["count"], " vez"],
+        "other": ["Se intentó consultar la transferencia del historial ", ["count"], " veces"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "Se ejecuta en",
   "54aa046892677e0e": "Volver a intentar",
   "54aec45464f14415": [
@@ -10267,6 +10308,7 @@
   "6138c85625cbc814": "A este libro le falta una hoja.",
   "613eaeb9848690c9": "caffeinate reposo evitar mantener activo energía portátil tapa inhibir",
   "61483e3bf1a85123": "Etiqueta de texto",
+  "614a4819a94054dd": "Importando hilos",
   "614e27a2c78d96c2": "Reordenó la cola",
   "615119bd425385a3": "Configura el enrutamiento no secreto. Los encabezados son de solo escritura.",
   "615176df27d7c853": [
@@ -11336,6 +11378,16 @@
   "6a8e01b8ad05ad37": "voz habla limpieza perdón olvida eso corregir error",
   "6a8e08d9e4bed9f6": "Restablecer las cuentas del pie de uso a los valores predeterminados",
   "6a8eb002d70c2a5f": "Modelo predeterminado",
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se intentó exportar el historial ", ["count"], " vez"],
+        "other": ["Se intentó exportar el historial ", ["count"], " veces"]
+      }
+    ]
+  ],
   "6a994710fa6038b8": "Notificaciones en la app",
   "6a9c2e98a1163321": "Reintenta o quita las subidas fallidas antes de enviar.",
   "6aa38c9ff03e2b8f": [
@@ -14873,6 +14925,16 @@
   ],
   "8ae0bbf23e82945a": "Checkouts",
   "8aecbd38f1facf71": "Aprueba el acceso en tu navegador. Después abrirá una página que puede no cargar: copia la dirección de esa página y pégala aquí.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Transferencia del historial consultada ", ["count"], " vez"],
+        "other": ["Transferencia del historial consultada ", ["count"], " veces"]
+      }
+    ]
+  ],
   "8af18b4dc099e213": ["Lenguaje del código: ", ["language"]],
   "8af30949b262fc09": "El proyecto cuyo espacio de trabajo recibe la solicitud.",
   "8af3d20d36190e87": "No se pudo iniciar la entrada de voz",
@@ -15569,6 +15631,16 @@
   "922783a6b2755f58": "Falló la instalación.",
   "9228bdd403fe7f36": "Empezar desde una PR, rama, issue o automatización",
   "922ad738dc8c3f75": "Captura una ventana y adjúntala a tu borrador actual.",
+  "923010fdc3d0df9e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo no se pudo leer y se omitió."],
+        "other": [["count"], " hilos no se pudieron leer y se omitieron."]
+      }
+    ]
+  ],
   "92309553bd187d26": [
     [
       "count",
@@ -16217,11 +16289,13 @@
     " de reversión"
   ],
   "988ebb1f89990159": "No se pudo copiar el identificador",
+  "9896d451ca558ca0": "Historial de hilos",
   "989a6088ad746efc": "El almacenamiento del navegador rechazó la eliminación, así que este prompt podría volver a aparecer tras recargar.",
   "98a0becc7f98252b": "beta carpetas árbol de proyectos heredado antiguo clásico barra lateral",
   "98aa6e7833e2835c": ["Seleccionar ", ["name"]],
   "98ab3de98919a4ea": ["No se pudo verificar ", ["provider"], ". ", ["detail"]],
   "98afc858aabb8604": "Se ejecuta cuando se elimina el worktree de un hilo",
+  "98b28d934fd1a647": "Carpeta",
   "98bf1d8f67015315": "No se pudo copiar el ID de traza",
   "98c0fc8bd136c0ca": "Actualiza este entorno para eliminar repositorios de contexto.",
   "98c3e3f0f7430d74": [["count"], " respondidas en esta sesión. "],
@@ -16452,6 +16526,7 @@
   "9b670a4e1fb62e4a": "Quita algo de texto o un adjunto y vuelve a pegar.",
   "9b69b797e414b981": ["No se pudo iniciar sesión en ", ["agent"], "."],
   "9b71ef8d48c55e91": "Micrófono",
+  "9b7cd4e40a5fc8b7": "Copiando archivos adjuntos…",
   "9b854f5e338441ec": [
     [
       "count",
@@ -16515,6 +16590,7 @@
       }
     ]
   ],
+  "9c0f379c2345a2b0": "Importar…",
   "9c114c1920552200": "Perfil de actividad en segundo plano",
   "9c16b6c4dda2ddbd": "Ese paquete de extensión no tiene directorio ZIP.",
   "9c1ae7fa9c9b2d0d": "No se muestran los pasos anteriores.",
@@ -16888,6 +16964,7 @@
   "9f2c6d51d49ab51c": "No se pudo definir el modo de permisos del chat lateral.",
   "9f34376031ff77dd": "Volver a escanear el entorno del servidor",
   "9f35421f6edb658c": "Tu navegador predeterminado",
+  "9f3bcbfa2fa3b9db": ["Nuevos: ", ["count"], ", ya aquí: ", ["existing"]],
   "9f3e72b28dae0feb": "Vincular fuente",
   "9f3f07294dea7d56": "Activa la extensión",
   "9f41ca34c1f37ac1": [
@@ -16999,6 +17076,14 @@
     " te refieres."
   ],
   "a082cfba804653ff": ["Contexto: ", ["used"], " % usado"],
+  "a0850a3658997230": [
+    "La carpeta se guarda en ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Contiene tus chats completos, incluido todo lo que hayas pegado en ellos, así que mantenla en privado."
+  ],
   "a0853e7a9b995cd3": "Volver a la decisión",
   "a086e2c3cf2cb8b4": "Conserva los worktrees de este proyecto hasta que los elimines manualmente.",
   "a09e9567c6f08d66": ["T3 Code no conserva estos ajustes: ", ["settings"], "."],
@@ -17015,6 +17100,7 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agente",
+  "a0aee0a0f2f18814": "Guarda los hilos con sus archivos adjuntos en una carpeta para importarlos en otra máquina.",
   "a0b155f0ed235385": "Desvinculó la issue",
   "a0b4a113fd4995d4": "Reenviados",
   "a0b6b4d806b5ec1a": "Reinicia T3 Code para terminar de conectar tu atajo.",
@@ -18126,6 +18212,7 @@
   "a9985abc10c7d5b5": "El ejecutable es obligatorio.",
   "a99a4d9b381db58c": "El host de Expo no se guardó en todos los entornos",
   "a99a5c8c449b27f1": [["count"], " acumulados · caduca en ", ["duration"]],
+  "a99b417417bd186b": "Importación detenida",
   "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
   "a9a310f1ecb28055": "Cámbiate a Tailscale o da de baja un entorno que ya no uses (¡lo sentimos!)",
   "a9a7f56f27a80bf6": "Girar dispositivo",
@@ -18134,6 +18221,7 @@
   "a9af05b578d4140b": "Distro predeterminada",
   "a9b5c74da89b9a09": "Channel",
   "a9bc8e8efd5541e1": "Adjunta archivos de Google Drive, eventos de Calendar y conversaciones de Gmail. Desactívalo para mantener los enlaces de Google pegados como enlaces sin avisos de configuración. Tu cuenta conectada se conserva.",
+  "a9be6e1ed9cbff06": "Este historial es de una versión anterior de T3 Code. Sus hilos se convierten en una copia temporal.",
   "a9c009ddc444e832": "Descartar",
   "a9c0add2f73225a3": ["Editar en el cuadro de mensaje (", ["shortcut"], ")"],
   "a9c1096800fb7429": "Abrir en Slack",
@@ -18161,6 +18249,7 @@
   ],
   "a9daa49a2cea608e": "Volver a la pregunta",
   "a9de1f058a7e1f55": ["Salida: ", ["tokens"]],
+  "a9e031c872daac6b": "Finalizando…",
   "a9f5da1923809cf9": "Mostrando los primeros eventos de cada calendario. Busca por título para acotar los resultados.",
   "a9f93d88f46da966": [
     ["share"],
@@ -19022,6 +19111,19 @@
   "b1d47cb8da547ee1": "Los hilos se quedan en sus listas actuales.",
   "b1d7c1ea891b7db5": "Expandidos",
   "b1e11250dc044737": "Girar a horizontal",
+  "b1ea5d0faca2d77d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo nuevo."],
+        "other": [["count"], " hilos nuevos."]
+      }
+    ],
+    " Ya están aquí: ",
+    ["existing"],
+    "."
+  ],
   "b1ea9792207b9ce6": "Actualizar archivos del espacio de trabajo",
   "b1fce9712969aab1": [
     [
@@ -19273,6 +19375,7 @@
   "b3ca03ce18aecae6": ["Reiniciar en ", ["seconds"], " s"],
   "b3cc9547be2143e3": "Nombre o ruta del ejecutable en este entorno.",
   "b3d2b3bd057a5a42": [["language"], " (", ["unavailable"], ")"],
+  "b3dd865a998ef4bb": "Exportar",
   "b3ecd2fef85e360b": ["Ocultar cuentas de ", ["label"]],
   "b3ed76a98fa8e927": [
     [
@@ -19604,6 +19707,7 @@
     }
   ],
   "b745d481a18e6108": "Desactivado",
+  "b746ff89419e03ef": "Carpeta nueva",
   "b75105bef8f564a4": "Se muestran las primeras 1024 columnas. El código fuente y Guardar conservan todas las columnas.",
   "b751a2090c6d9411": "Se ejecuta antes de cada ejecución programada. El agente solo empieza si termina con 0.",
   "b752d257b98e76e8": "Repositorio Git",
@@ -19795,6 +19899,16 @@
   "b929b38be4ab615e": ["Descartar el aviso de ", ["provider"], " listo"],
   "b92ed6e2a1ff7185": "Worktree",
   "b92f8d767141ea49": "Fusión automática desactivada",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se intentó importar el historial ", ["count"], " vez"],
+        "other": ["Se intentó importar el historial ", ["count"], " veces"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Página de Notion vinculada: ", ["title"]],
   "b93a0fc300745519": "No se pudieron sincronizar los mensajes",
   "b94750dcbef2bb4d": ["Desfijar (", ["count"], ")"],
@@ -20083,6 +20197,7 @@
     ["phase"],
     "."
   ],
+  "bbf8ba6c3cef8d0b": "Esta conexión no tiene permiso para el mantenimiento de la máquina.",
   "bbf9419b8e6f5802": "Inicio",
   "bbfee7d6375fc94b": [["position"], " de ", ["count"]],
   "bc03e11dd5872fd5": "No se puede cargar la imagen del espacio de trabajo.",
@@ -20470,6 +20585,7 @@
     }
   ],
   "bfba63059dc42ac4": "No se encontraron archivos.",
+  "bfbd8215ed0d3c44": "Exportando hilos",
   "bfbd824ff16fcdc4": "Buscando issues de GitHub…",
   "bfbd9339bbb8bc6f": "Disponible cuando esta página se ejecuta dentro de la app de escritorio.",
   "bfc01d4f6a9097b3": "En Gemini, abre Ajustes y luego Apps conectadas.",
@@ -20477,6 +20593,7 @@
   "bfc39d8ddada60e9": "Puzle",
   "bfc52e098a1bbc97": "Seleccionar todos los worktrees eliminables mostrados",
   "bfd4ecb7c3b3287e": "Abrir descargas",
+  "bfd59dc0682dce72": "Leyendo el historial…",
   "bfd67f86669476ae": "No se guardó el modelo de escritura para el control de versiones",
   "bfe15d7f26aa7012": "Listar ramas del espacio de trabajo",
   "bfe26ebd9eb97d4f": "Predeterminado",
@@ -20963,6 +21080,16 @@
     ]
   ],
   "c4c0a9a5a182aa6b": [["label"], ": no está listo."],
+  "c4cc792c767cad54": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo guardado."],
+        "other": [["count"], " hilos guardados."]
+      }
+    ]
+  ],
   "c4cff8f4d61cd9fd": "Span",
   "c4d6af780a065085": [
     "Esto elimina ",
@@ -21105,6 +21232,7 @@
   "c641e18bae73f231": "90 días",
   "c64204c20545e11c": "Vínculo",
   "c6441dec648218e1": "Todos los agentes de este entorno lo reciben.",
+  "c6455dd5c68ae7fe": "La importación falló",
   "c648a02fee099321": "Este proveedor no informó de las llamadas a herramientas del agente.",
   "c64ab020a8d1c210": "Modelo",
   "c64f9defbc09b0ce": "Etiqueta de la opción",
@@ -21853,6 +21981,16 @@
   "ccc1e5c173b087a2": "Barra lateral simple (agrupar por proyecto)",
   "ccc2752d7196d198": "Este entorno ya no está disponible.",
   "ccc3d1ee721610e0": "Por 1 M de tokens",
+  "ccc9c3454958c95d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se añadirá ", ["count"], " tarea programada, desactivada."],
+        "other": ["Se añadirán ", ["count"], " tareas programadas, desactivadas."]
+      }
+    ]
+  ],
   "cccbc67e88e9a03d": "Cuenta de Slack",
   "cccc94379e723aa9": [
     [
@@ -22631,6 +22769,7 @@
   "d2b5993ea9857052": "No se pudieron listar los entornos gestionados por el relay:",
   "d2bbafbd1f0b3c3f": "Personalizar",
   "d2bf02a65704a71e": ["Usar variante clara, actual: ", ["label"]],
+  "d2c1df1d83f42b00": "Exportar…",
   "d2c450be66287f70": "Los proyectos fijados aparecen primero en los selectores de proyectos.",
   "d2c60c72dce56502": "Iniciar sesión",
   "d2c79b84220983ed": "Filtrar comentarios",
@@ -22822,6 +22961,7 @@
   "d485924edc843cf7": "No se pudo empezar sin proyecto",
   "d4891938718928e2": "Calendario",
   "d489f6ab9a0ef0cd": "Historial de recursos",
+  "d48e652b8353a270": "Añade los hilos de una carpeta exportada o de una copia de los datos de T3 Code de otra máquina. Los hilos que ya están aquí no cambian.",
   "d4928279c839faef": "Anulado para este proyecto. Mostrar de dónde viene este valor",
   "d493907255bf9f03": "Trabajar en local",
   "d493b42285367fe2": "Corregir",
@@ -23513,6 +23653,7 @@
   ],
   "da7ba91e9cef3d71": "El agente recibe el enlace en su lugar. Comprueba la conexión de Notion en Ajustes → Integraciones.",
   "da7dbb06eb0521bc": "Actualizado",
+  "da80817b35054f3a": [["done"], " de ", ["total"], " hilos"],
   "da8509a23eb7b26b": "Expande las llamadas a herramientas contraídas para verlos. Tu extracto guardado no cambia.",
   "da8a86d407f89058": "Expandir todas las carpetas",
   "da8bd88d16c6e986": "Biblioteca multimedia",
@@ -23928,6 +24069,16 @@
   "df16ec348abc57fe": ["Reenviado a :", ["port"]],
   "df1f1c41bacb6f2f": "https://… o myapp://",
   "df23678c28c56593": "Todos los proyectos están ocultos",
+  "df2a9fa8b140ec2d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se añadió ", ["count"], " tarea programada, desactivada."],
+        "other": ["Se añadieron ", ["count"], " tareas programadas, desactivadas."]
+      }
+    ]
+  ],
   "df30ff8c3f2734fa": ["No se pudo escribir el catálogo de conexiones local: ", ["cause"]],
   "df319c2f329d9589": "La ejecución",
   "df3222fe79bb95d2": "Alto de viewport predeterminado",
@@ -24169,6 +24320,7 @@
     ]
   ],
   "e17b3fddb19227d5": "Devin Reviews",
+  "e17f9689603be8f4": "Examinar…",
   "e18015e452847023": "La vista previa admite imágenes de disco con un volumen HFS+.",
   "e18b319fd0e2ab91": "Ma",
   "e18c29458a24c692": "Un mensaje en cola no puede pasar a un chat lateral. Quita /side o /btw para guardarlo.",
@@ -24317,6 +24469,7 @@
   "e2b388715f77b641": "Proveedor eliminado, pero quedan archivos gestionados",
   "e2b3e1ffabd297cf": "voz habla stt avanzado gpu cpu aceleración memoria descargar inactivo",
   "e2b5f170e6809236": [["guestName"], " es un invitado"],
+  "e2b7f65cb7e6d9a3": "Los hilos añadidos hasta ahora se conservan. Vuelve a importar para añadir el resto.",
   "e2bb7f93c5b18fec": "Ningún hilo coincide con estos filtros.",
   "e2bc2d1444889418": "Falló la acción sobre el hilo archivado",
   "e2be7dd4f6e5ecab": "Dejó de grabar",
@@ -24359,6 +24512,7 @@
       }
     ]
   ],
+  "e32ccc356b3d924b": "Importar hilos",
   "e3349eb2353ee27c": "La aprobación de nuevos dispositivos está desactivada, así que un dispositivo revocado con sesión iniciada en tu cuenta de T3 Connect puede volver a conectarse por sí solo.",
   "e339939e626a458a": "Confirmación al eliminar",
   "e339f34bb2e4ad66": "Cualquiera",
@@ -24505,6 +24659,16 @@
   "e53f6cbec5550e10": "reanudar en ejecución activo interrumpido trabajo reiniciar máquina fallo actualización de escritorio automáticamente",
   "e544353b2d8a5979": "Abriendo…",
   "e5463739226a8465": "Solo remota",
+  "e549e36f68bb634a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Importar ", ["count"], " hilo"],
+        "other": ["Importar ", ["count"], " hilos"]
+      }
+    ]
+  ],
   "e54f751c41b4342b": "Usa números no negativos para los precios.",
   "e55b6868eba798d4": "Sesión",
   "e5612e9fec20f0c9": "Cargando la carpeta…",
@@ -24774,6 +24938,16 @@
   "e7fa4b36cd271dda": "Equilibrio automático",
   "e8008eac68e87309": ["Ninguna máquina puede cambiar a ", ["label"], " ahora."],
   "e8026bc1ecebaeb9": "Días laborables a las 09:30",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Historial importado o previsualizado ", ["count"], " vez"],
+        "other": ["Historial importado o previsualizado ", ["count"], " veces"]
+      }
+    ]
+  ],
   "e8076cce71063ba4": "Sin hitos",
   "e8077c880effb48e": "Clic para ocultar la cuenta",
   "e80ac53c256085a3": "Archivos",
@@ -25520,6 +25694,7 @@
   "edd5611a96a67013": "Descartada",
   "edde0b7e8a04b15b": "Cargando commits...",
   "edde7bc751236d54": "Chat: elegir punto de inicio",
+  "ede2e7564c90201e": "Exportación detenida",
   "ede60430012b40b4": ["CPU máxima ", ["percent"], "%"],
   "edf15df3ca3a5494": ["Eliminar la instancia ", ["instanceId"]],
   "edf393ff951b533a": "Te damos la bienvenida a T3 Code",
@@ -25997,6 +26172,16 @@
   "f26deb509469b8fd": "Apariencia del mensaje rápido",
   "f26f56b87cc55f5d": "El mensaje ya no está en cola",
   "f26ff5861e819ae9": "Más proveedores",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Exportación del historial iniciada ", ["count"], " vez"],
+        "other": ["Exportación del historial iniciada ", ["count"], " veces"]
+      }
+    ]
+  ],
   "f27e279e67a9c931": "Backend añadido",
   "f280632a884eba1f": "Aparece en la barra lateral como un hilo, como cualquier otra ejecución.",
   "f29b5cd5f7b28391": "No se pudo leer ese archivo. Pega el JSON abajo.",
@@ -26203,6 +26388,7 @@
     " manualmente en este equipo."
   ],
   "f46ef5a6005bb954": "Dar de baja el servidor",
+  "f472c6cd157d4d7a": "Importar hilos",
   "f47380114fac24c5": "Elige qué proveedores, y con una entrada por cuenta qué cuentas, muestran el pie y su panel.",
   "f4746c09bca05263": "cola redirigir turno en ejecución enviar comportamiento predeterminado cuadro mensaje compositor",
   "f479c809a175ea47": [
@@ -26264,6 +26450,7 @@
   "f507d41f66760d83": "Predeterminado del proveedor",
   "f50c2c167df8c59e": "No se pudieron cargar los datos de T3 Connect.",
   "f50dec606ae09c8d": "El diff solo está disponible para hilos del servidor en repositorios Git.",
+  "f50fdff27277accd": "Se eliminó la carpeta incompleta.",
   "f51ea2facbb51ec2": [
     "Volver a ",
     {
@@ -26570,6 +26757,7 @@
   "f8abce94738017ae": "No se pudo compactar el contexto.",
   "f8aff030f772cdeb": "Máquina en la que continuar",
   "f8b3f2e302dc515d": "Ámbito de entornos",
+  "f8b5516397bb266c": "Comprobar carpeta",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " asigna este modelo. Quítalo de \"Aplicar a\" o borra antes su asignación."

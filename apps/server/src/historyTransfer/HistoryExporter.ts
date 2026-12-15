@@ -17,6 +17,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 
 import packageJson from "../../package.json" with { type: "json" };
 import * as ServerConfig from "../config.ts";
+import { expandHomePath } from "../os-jank.ts";
 import { formatDatabaseBytes } from "../persistence/DatabaseMaintenance.ts";
 import { BUILD_MIGRATION_HEAD } from "../persistence/Migrations.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
@@ -129,8 +130,11 @@ const make = Effect.gen(function* () {
   );
 
   const prepareDestination = Effect.fn("HistoryExporter.prepareDestination")(function* (
-    requested: string,
+    input: string,
   ) {
+    const requested = yield* expandHomePath(input.trim()).pipe(
+      Effect.provideService(Path.Path, path),
+    );
     if (!path.isAbsolute(requested)) {
       return yield* failure("destination", "Give the export folder as an absolute path.");
     }

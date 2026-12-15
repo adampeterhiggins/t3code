@@ -5038,6 +5038,16 @@
     ", damit das Relay Updates an dieses Gerät zustellen kann."
   ],
   "5494c0c76b288c83": ["Move to ", ["line"]],
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Mal versucht, eine Verlaufsübertragung zu prüfen"],
+        "other": [["count"], " Mal versucht, eine Verlaufsübertragung zu prüfen"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "Läuft auf",
   "54aa046892677e0e": "Erneut versuchen",
   "54b1dcb4f1e09e57": "PDF wird geladen...",
@@ -6203,6 +6213,16 @@
   ],
   "6a8a218eb3d45efb": "Die lokale Datei ist nicht verfügbar. Hänge sie erneut an.",
   "6a8ce5846e51d3bd": [["server"], " für Agenten in T3 Code deaktivieren"],
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Mal versucht, den Verlauf zu exportieren"],
+        "other": [["count"], " Mal versucht, den Verlauf zu exportieren"]
+      }
+    ]
+  ],
   "6aa38c9ff03e2b8f": [
     [
       "count",
@@ -8271,6 +8291,16 @@
   ],
   "8ae0bbf23e82945a": "Checkouts",
   "8aecbd38f1facf71": "Erlaube den Zugriff in deinem Browser. Danach öffnet er eine Seite, die vielleicht nicht lädt: Kopiere die Adresse dieser Seite und füge sie hier ein.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Verlaufsübertragung ", ["count"], " Mal geprüft"],
+        "other": ["Verlaufsübertragung ", ["count"], " Mal geprüft"]
+      }
+    ]
+  ],
   "8af593c82b059e4b": "Nicht mehr zurückgestellt",
   "8afc7f11875713fa": "physisch",
   "8b02c56cb2c0466e": "Genehmigt",
@@ -11395,6 +11425,16 @@
   "b90e87f4b7125237": "Details",
   "b9180a40ba90af63": "Die Cookies wurden importiert, aber das neue Profil konnte nicht gespeichert werden. Versuche es erneut.",
   "b92ed6e2a1ff7185": "Worktree",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Mal versucht, den Verlauf zu importieren"],
+        "other": [["count"], " Mal versucht, den Verlauf zu importieren"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Verknüpfte Notion-Seite: ", ["title"]],
   "b93991e0f6be998a": ["Die App versucht es automatisch weiter. ", ["error"]],
   "b93a0fc300745519": "Nachrichten konnten nicht synchronisiert werden",
@@ -14323,6 +14363,16 @@
   "e7de49df44a55333": "Verwerfen",
   "e7de4d2221b810ec": "Mobil",
   "e801fd29a6a00ce7": "Einige Anhänge konnten nicht kopiert werden. Verbinde dich erneut mit der Quellumgebung und kopiere sie noch einmal.",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Verlauf ", ["count"], " Mal importiert oder in der Vorschau angezeigt"],
+        "other": ["Verlauf ", ["count"], " Mal importiert oder in der Vorschau angezeigt"]
+      }
+    ]
+  ],
   "e80ac53c256085a3": "Dateien",
   "e80fbd234b8cb902": "arbeitsprotokoll",
   "e81ec06986c421be": "Labels suchen…",
@@ -14644,7 +14694,13 @@
   "ecdbc68ab1aca281": "Review-Leitfäden sind für diesen Server deaktiviert.",
   "ecdc22736c5a0c63": "Benenne das Theme, um eine Vorschau zu sehen.",
   "ece098da718ddc46": [["first"], " und ", ["last"]],
-  "ece450a743ee54dc": ["Wartet auf dich · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Wartet auf dich · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "ece74a6a5db59887": ["„", ["project"], "“ konnte nicht entfernt werden"],
   "ece7c59acc26a52f": "Deltas werden aufgelöst",
   "ecf70861f67aaf40": [
@@ -14982,6 +15038,16 @@
   "f24e1d71b62d1ed7": "Medienaktionen",
   "f26408ec993a0ee4": "gegenüber vollen Eingabepreisen",
   "f26da703ea1d3843": "Keine Abonnementlimits verfügbar.",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Verlaufsexport ", ["count"], " Mal gestartet"],
+        "other": ["Verlaufsexport ", ["count"], " Mal gestartet"]
+      }
+    ]
+  ],
   "f286c9e7cc8566bc": "Gespeicherte Kommentare sind privat, bis du dein Review absendest.",
   "f299f44b785e5853": "Workflow-Ausführung",
   "f2a7dbef3b6b611c": "Gerätesteuerung wird neu verbunden...",

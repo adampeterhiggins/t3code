@@ -389,6 +389,7 @@
   "033c5775e5fb5b00": "Usar só o WSL",
   "034099202926ab1d": "30 dias",
   "034129c5fe38c1ab": ["Criar (", ["shortcut"], ")"],
+  "0343fa1552d572dc": "Exportar threads",
   "034609141b80bfb0": "Painel direito: alternar maximizado",
   "03473350af39c96c": "Dimensões",
   "034c3b83bc55849a": ["no canal ", ["channel"]],
@@ -819,6 +820,7 @@
   "08247dd39b0c85ff": "Responsável",
   "082c6baa31baf1c7": "Remover modelo personalizado",
   "082d6b5048cbd8b4": "Usar um terminal",
+  "082ee2346de50786": "exportar importar mover migrar computador novo máquina backup arquivo restaurar mesclar threads",
   "08313078e159e90b": "Selecionar ref",
   "0832a03c4dc5eac4": "Thread criada",
   "0833aa7daf232bd4": ["Devin Review: ", ["status"], ", ", ["findings"]],
@@ -2319,6 +2321,14 @@
   "17465962a6b31078": "Nenhuma thread arquivada correspondente",
   "1751980789931c79": "Mostrar texto extraído",
   "1751d18a38fa7550": "Não foi possível conectar a este dispositivo",
+  "175aaf4cb698a3eb": [
+    "Escolha uma pasta em ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": uma exportada pelo T3 Code ou uma cópia da pasta userdata de outra máquina. A pasta é apenas lida."
+  ],
   "1764defd1d3b1deb": "Dispositivo",
   "17705d2a5c2f4986": "atualizar disponibilidade versões estado de autenticação modelos verificações em segundo plano segundos desativado",
   "17720d4a8040901f": "Os grupos guardam threads fora da sua lista ativa.",
@@ -2356,6 +2366,7 @@
   "17d60a07476eb42f": "Revisores",
   "1802ae99e5708939": ["Usar ", ["name"], " para ditado?"],
   "18040c4f55f3b533": "Versão",
+  "1807ef8f6fc478ed": "Exportação concluída",
   "181100a4197f076c": "Voltar",
   "1815b62081d354ef": "Instalar a extensão",
   "1817a9b9c8fffb7b": "A API da área de transferência não está disponível ao copiar o link de login do Google.",
@@ -2552,6 +2563,7 @@
   "1a1f6c37865a03ce": "Build",
   "1a201d56e2baf5a5": "Por quanto tempo a janela flutuante fica oculta antes de o atalho abrir um novo rascunho em vez do último. Abrir na janela principal sempre inicia um novo rascunho.",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
+  "1a2fbccafea810c7": "Importação concluída",
   "1a3f40c2574ecb68": "Merge automático da pilha ativado",
   "1a4a339d41cca074": [
     "Não foi possível confirmar este checkout no commit mais recente ",
@@ -3301,6 +3313,7 @@
   "21635a5557b02f68": "Mostre quanto dos limites de uso de cada provedor você já usou em uma barra na parte inferior da visualização principal. Personalize abaixo ou pelos controles deslizantes no painel da barra.",
   "216ab7514aea1d61": "Começar sem agente",
   "216c59bf578a5308": "Falha ao reexibir a thread",
+  "216cee46b7a6b126": "Mesma pasta",
   "216d99ba0ea4cc2f": "Project",
   "21737fd15a710fa9": "Abrir arquivo",
   "21738b871a47876c": "Attach to parent chat",
@@ -4933,6 +4946,7 @@
   "30b696434167411f": "Vinculado",
   "30bad0c6cb77f288": "Executável ACP personalizado. Deixe vazio para selecionar automaticamente.",
   "30cac4300861b79b": "A primeira execução inicia uma thread com o workspace e o modelo abaixo. As execuções seguintes continuam essa conversa.",
+  "30d3995d05545b76": "Mesmo projeto",
   "30da3cd3e5597bc9": "O que tentar",
   "30ddc1e7b6b674a5": "O rascunho mudou durante a entrada de voz. A transcrição não foi adicionada.",
   "30e0e6c6c14637ab": "Login interrompido.",
@@ -5031,6 +5045,7 @@
   "32441d85d8403ba4": "Copiar comando",
   "3245c3d5a462059a": ["Editar ", ["name"]],
   "324e032b346e5dd0": "A URL DPoP é inválida.",
+  "324efddaac8d0f9e": "Escolha uma máquina para exportar ou importar as threads dela.",
   "3251afd79525a3fd": "Exigir assinatura",
   "32579446d2d58b56": "Mostrar no mapa",
   "32597d36fc24d5f2": "Tente novamente ou pule por enquanto.",
@@ -6528,6 +6543,19 @@
     }
   ],
   "3ecbe98a5b3228bd": ["Não clonado: ", ["path"], " está no caminho"],
+  "3ecbeef0c9e0d299": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread adicionada."],
+        "other": [["count"], " threads adicionadas."]
+      }
+    ],
+    " Já estavam aqui: ",
+    ["existing"],
+    "."
+  ],
   "3ed7fdcf0e3fb353": [["host"], " inicia emuladores Android na nuvem com o Expo Simulators."],
   "3ed82d8e7ae098b5": [
     [
@@ -6654,6 +6682,7 @@
   "3f671ca6449aa067": "Redefinir o formato de horário para o padrão",
   "3f68651866780d98": "Show",
   "3f6cbae9912730a2": "Tente um atalho como Ctrl+Shift+2.",
+  "3f6cd27c17336051": "Falha na exportação",
   "3f6d72fd4277b411": "Adicionar ao grupo",
   "3f7a4f552eb9ee75": "Conectado",
   "3f7cc599f76d9a2b": "Verificando acesso aos arquivos…",
@@ -7065,6 +7094,7 @@
   "43751089d1c1e79a": "Usar avatar do GitHub",
   "4376844b31638931": [["tokens"], " tokens da janela de contexto usados"],
   "43849f5989514f7f": "Configure seus agentes.",
+  "43928500b58d2fc6": "Mesmo repositório",
   "439345325a9ae520": [
     [
       "term",
@@ -7516,6 +7546,7 @@
     ]
   ],
   "46e0242e6910f932": "Trocar painéis",
+  "46ea6ec47d23f2a2": "Exportar threads",
   "46f3ce2313cc1fbf": "Vincular à thread",
   "46f452f48c809231": "Selecione as variantes que deseja remover. Você pode restaurá-las importando a extensão novamente.",
   "46f608cd8fa95054": "Worktree pronto, falha no script de configuração",
@@ -9076,6 +9107,16 @@
   "5493cb026f922103": "Aguardar a resposta completa",
   "5493cf82a84deb83": [["item"], " removido."],
   "549d8157b9c49f9e": "Não foi possível fechar a configuração da captura",
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou verificar a transferência do histórico ", ["count"], " vez"],
+        "other": ["Tentou verificar a transferência do histórico ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "Executa em",
   "54aa046892677e0e": "Tentar novamente",
   "54aec45464f14415": [
@@ -10261,6 +10302,7 @@
   "6138c85625cbc814": "Falta uma planilha nesta pasta de trabalho.",
   "613eaeb9848690c9": "caffeinate repouso impedir manter acordado energia notebook tampa inibir",
   "61483e3bf1a85123": "Rótulo de texto",
+  "614a4819a94054dd": "Importando threads",
   "614e27a2c78d96c2": "Reordenou a fila",
   "615119bd425385a3": "Configure o roteamento não secreto. Os headers são somente gravação.",
   "615176df27d7c853": [
@@ -11337,6 +11379,16 @@
   "6a8e01b8ad05ad37": "fala voz limpeza desculpa esquece isso corrigir erro",
   "6a8e08d9e4bed9f6": "Redefinir as contas do rodapé de uso para o padrão",
   "6a8eb002d70c2a5f": "Modelo padrão",
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou exportar o histórico ", ["count"], " vez"],
+        "other": ["Tentou exportar o histórico ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "6a994710fa6038b8": "Notificações no app",
   "6a9c2e98a1163321": "Tente novamente ou remova os uploads com falha antes de enviar.",
   "6aa38c9ff03e2b8f": [
@@ -14881,6 +14933,16 @@
   ],
   "8ae0bbf23e82945a": "Checkouts",
   "8aecbd38f1facf71": "Aprove o acesso no navegador. Depois ele abre uma página que pode não carregar: copie o endereço dessa página e cole aqui.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Transferência do histórico verificada ", ["count"], " vez"],
+        "other": ["Transferência do histórico verificada ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "8af18b4dc099e213": ["Linguagem do código: ", ["language"]],
   "8af30949b262fc09": "O projeto cujo workspace recebe a solicitação.",
   "8af3d20d36190e87": "Não foi possível iniciar a entrada de voz",
@@ -15579,6 +15641,16 @@
   "922783a6b2755f58": "A instalação falhou.",
   "9228bdd403fe7f36": "Começar a partir de um PR, branch, issue ou automação",
   "922ad738dc8c3f75": "Capture uma janela e anexe-a ao seu rascunho atual.",
+  "923010fdc3d0df9e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread não pôde ser lida e ficou de fora."],
+        "other": [["count"], " threads não puderam ser lidas e ficaram de fora."]
+      }
+    ]
+  ],
   "92309553bd187d26": [
     [
       "count",
@@ -16227,11 +16299,13 @@
     " de reversão"
   ],
   "988ebb1f89990159": "Não foi possível copiar o handle",
+  "9896d451ca558ca0": "Histórico de threads",
   "989a6088ad746efc": "O armazenamento do navegador rejeitou a exclusão, então este prompt pode reaparecer após recarregar.",
   "98a0becc7f98252b": "beta pastas árvore de projetos legado antigo clássico barra lateral",
   "98aa6e7833e2835c": ["Selecionar ", ["name"]],
   "98ab3de98919a4ea": ["Não foi possível verificar o ", ["provider"], ". ", ["detail"]],
   "98afc858aabb8604": "Executado quando o worktree de uma thread é removido",
+  "98b28d934fd1a647": "Pasta",
   "98bf1d8f67015315": "Não foi possível copiar o ID do trace",
   "98c0fc8bd136c0ca": "Atualize este ambiente para remover repositórios de contexto.",
   "98c3e3f0f7430d74": [["count"], " respondidas nesta sessão. "],
@@ -16462,6 +16536,7 @@
   "9b670a4e1fb62e4a": "Remova parte do texto ou um anexo e cole novamente.",
   "9b69b797e414b981": ["Não foi possível iniciar o login em ", ["agent"], "."],
   "9b71ef8d48c55e91": "Microfone",
+  "9b7cd4e40a5fc8b7": "Copiando anexos…",
   "9b854f5e338441ec": [
     [
       "count",
@@ -16525,6 +16600,7 @@
       }
     ]
   ],
+  "9c0f379c2345a2b0": "Importar…",
   "9c114c1920552200": "Perfil de atividade em segundo plano",
   "9c16b6c4dda2ddbd": "Esse pacote de extensão não tem diretório ZIP.",
   "9c1ae7fa9c9b2d0d": "As etapas anteriores não são mostradas.",
@@ -16902,6 +16978,7 @@
   "9f2c6d51d49ab51c": "Não foi possível definir o modo de permissão do chat paralelo.",
   "9f34376031ff77dd": "Verificar novamente o ambiente do servidor",
   "9f35421f6edb658c": "Seu navegador padrão",
+  "9f3bcbfa2fa3b9db": ["Novas: ", ["count"], ", já aqui: ", ["existing"]],
   "9f3e72b28dae0feb": "Vincular fonte",
   "9f3f07294dea7d56": "Ativar a extensão",
   "9f41ca34c1f37ac1": [
@@ -17013,6 +17090,14 @@
     " você está falando."
   ],
   "a082cfba804653ff": ["Contexto: ", ["used"], "% usado"],
+  "a0850a3658997230": [
+    "A pasta é salva em ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Ela contém seus chats completos, incluindo tudo o que foi colado neles, então mantenha-a privada."
+  ],
   "a0853e7a9b995cd3": "Voltar para a decisão",
   "a086e2c3cf2cb8b4": "Mantém os worktrees deste projeto até você excluí-los manualmente.",
   "a09e9567c6f08d66": ["O T3 Code não mantém estas configurações: ", ["settings"], "."],
@@ -17029,6 +17114,7 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agente",
+  "a0aee0a0f2f18814": "Salva as threads com os anexos em uma pasta, para importar em outra máquina.",
   "a0b155f0ed235385": "Desvinculou a issue",
   "a0b4a113fd4995d4": "Encaminhadas",
   "a0b6b4d806b5ec1a": "Reinicie o T3 Code para concluir a conexão do seu atalho.",
@@ -18132,6 +18218,7 @@
   "a9985abc10c7d5b5": "O executável é obrigatório.",
   "a99a4d9b381db58c": "Host Expo não salvo em todos os ambientes",
   "a99a5c8c449b27f1": [["count"], " guardados · expira em ", ["duration"]],
+  "a99b417417bd186b": "Importação interrompida",
   "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
   "a9a310f1ecb28055": "Mude para o Tailscale ou cancele o registro de um ambiente que você não usa mais (desculpe!)",
   "a9a7f56f27a80bf6": "Girar o dispositivo",
@@ -18140,6 +18227,7 @@
   "a9af05b578d4140b": "Distro padrão",
   "a9b5c74da89b9a09": "Channel",
   "a9bc8e8efd5541e1": "Anexe arquivos do Google Drive, eventos do Agenda e conversas do Gmail. Desative para manter os links do Google colados como links, sem pedidos de configuração. Sua conta conectada é mantida.",
+  "a9be6e1ed9cbff06": "Este histórico é de uma versão mais antiga do T3 Code. As threads são convertidas em uma cópia temporária.",
   "a9c009ddc444e832": "Dispensar",
   "a9c0add2f73225a3": ["Editar no editor de mensagens (", ["shortcut"], ")"],
   "a9c1096800fb7429": "Abrir no Slack",
@@ -18167,6 +18255,7 @@
   ],
   "a9daa49a2cea608e": "Voltar para a pergunta",
   "a9de1f058a7e1f55": ["Saída: ", ["tokens"]],
+  "a9e031c872daac6b": "Finalizando…",
   "a9f5da1923809cf9": "Mostrando os primeiros eventos de cada agenda. Pesquise pelo título para refinar os resultados.",
   "a9f93d88f46da966": [
     ["share"],
@@ -19025,6 +19114,19 @@
   "b1d47cb8da547ee1": "As threads permanecem nas listas atuais.",
   "b1d7c1ea891b7db5": "Expandido",
   "b1e11250dc044737": "Girar para paisagem",
+  "b1ea5d0faca2d77d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread nova."],
+        "other": [["count"], " threads novas."]
+      }
+    ],
+    " Já estão aqui: ",
+    ["existing"],
+    "."
+  ],
   "b1ea9792207b9ce6": "Atualizar arquivos do workspace",
   "b1fce9712969aab1": [
     [
@@ -19276,6 +19378,7 @@
   "b3ca03ce18aecae6": ["Reiniciar em ", ["seconds"], " s"],
   "b3cc9547be2143e3": "Nome ou caminho do executável neste ambiente.",
   "b3d2b3bd057a5a42": [["language"], " (", ["unavailable"], ")"],
+  "b3dd865a998ef4bb": "Exportar",
   "b3ecd2fef85e360b": ["Ocultar contas do ", ["label"]],
   "b3ed76a98fa8e927": [
     [
@@ -19603,6 +19706,7 @@
     }
   ],
   "b745d481a18e6108": "Desativado",
+  "b746ff89419e03ef": "Nova pasta",
   "b75105bef8f564a4": "Mostrando as primeiras 1.024 colunas. O código-fonte e o arquivo salvo mantêm todas as colunas.",
   "b751a2090c6d9411": "Executa antes de cada execução agendada. O agente só começa se o script terminar com 0.",
   "b752d257b98e76e8": "Repositório Git",
@@ -19794,6 +19898,16 @@
   "b929b38be4ab615e": ["Dispensar aviso de provedor ", ["provider"], " pronto"],
   "b92ed6e2a1ff7185": "Worktree",
   "b92f8d767141ea49": "Merge automático desativado",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou importar o histórico ", ["count"], " vez"],
+        "other": ["Tentou importar o histórico ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Página do Notion vinculada: ", ["title"]],
   "b93a0fc300745519": "Não foi possível sincronizar as mensagens",
   "b94750dcbef2bb4d": ["Desafixar (", ["count"], ")"],
@@ -20082,6 +20196,7 @@
     ["phase"],
     "."
   ],
+  "bbf8ba6c3cef8d0b": "Esta conexão não tem permissão para fazer a manutenção da máquina.",
   "bbf9419b8e6f5802": "Início",
   "bbfee7d6375fc94b": [["position"], " de ", ["count"]],
   "bc03e11dd5872fd5": "Não foi possível carregar a imagem do workspace.",
@@ -20467,6 +20582,7 @@
     }
   ],
   "bfba63059dc42ac4": "Nenhum arquivo encontrado.",
+  "bfbd8215ed0d3c44": "Exportando threads",
   "bfbd824ff16fcdc4": "Pesquisando issues do GitHub…",
   "bfbd9339bbb8bc6f": "Disponível quando esta página roda dentro do app desktop.",
   "bfc01d4f6a9097b3": "No Gemini, abra Settings e depois Connected apps.",
@@ -20474,6 +20590,7 @@
   "bfc39d8ddada60e9": "Quebra-cabeça",
   "bfc52e098a1bbc97": "Selecionar todos os worktrees removíveis exibidos",
   "bfd4ecb7c3b3287e": "Abrir página de downloads",
+  "bfd59dc0682dce72": "Lendo o histórico…",
   "bfd67f86669476ae": "Modelo de escrita para controle de versão não salvo",
   "bfe15d7f26aa7012": "Listar os branches do workspace",
   "bfe26ebd9eb97d4f": "Padrão",
@@ -20966,6 +21083,16 @@
     ]
   ],
   "c4c0a9a5a182aa6b": [["label"], ": não está pronto."],
+  "c4cc792c767cad54": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread salva."],
+        "other": [["count"], " threads salvas."]
+      }
+    ]
+  ],
   "c4cff8f4d61cd9fd": "Span",
   "c4d6af780a065085": [
     "Isso exclui ",
@@ -21108,6 +21235,7 @@
   "c641e18bae73f231": "90 dias",
   "c64204c20545e11c": "Vínculo",
   "c6441dec648218e1": "Todo agente deste ambiente o recebe.",
+  "c6455dd5c68ae7fe": "Falha na importação",
   "c648a02fee099321": "Este provedor não informou as chamadas de ferramenta do agente.",
   "c64ab020a8d1c210": "Modelo",
   "c64f9defbc09b0ce": "Rótulo da opção",
@@ -21856,6 +21984,16 @@
   "ccc1e5c173b087a2": "Barra lateral sem graça (agrupar por projeto)",
   "ccc2752d7196d198": "Este ambiente não está mais disponível.",
   "ccc3d1ee721610e0": "Por 1M de tokens",
+  "ccc9c3454958c95d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tarefa agendada será adicionada, desativada."],
+        "other": [["count"], " tarefas agendadas serão adicionadas, desativadas."]
+      }
+    ]
+  ],
   "cccbc67e88e9a03d": "Conta do Slack",
   "cccc94379e723aa9": [
     [
@@ -22635,6 +22773,7 @@
   "d2b5993ea9857052": "Não foi possível listar os ambientes gerenciados pelo relay:",
   "d2bbafbd1f0b3c3f": "Personalizar",
   "d2bf02a65704a71e": ["Usar variante clara, atualmente ", ["label"]],
+  "d2c1df1d83f42b00": "Exportar…",
   "d2c450be66287f70": "Os projetos fixados aparecem primeiro nos seletores de projeto.",
   "d2c60c72dce56502": "Entrar",
   "d2c79b84220983ed": "Filtrar comentários",
@@ -22836,6 +22975,7 @@
   "d485924edc843cf7": "Não foi possível começar sem projeto",
   "d4891938718928e2": "Calendário",
   "d489f6ab9a0ef0cd": "Histórico de recursos",
+  "d48e652b8353a270": "Adiciona as threads de uma pasta exportada ou de uma cópia dos dados do T3 Code de outra máquina. As threads que já estão aqui não mudam.",
   "d4928279c839faef": "Substituído neste projeto. Mostrar de onde vem este valor",
   "d493907255bf9f03": "Trabalhar localmente",
   "d493b42285367fe2": "Corrigir",
@@ -23530,6 +23670,7 @@
   ],
   "da7ba91e9cef3d71": "O agente recebe o link no lugar. Verifique a conexão do Notion em Configurações → Integrações.",
   "da7dbb06eb0521bc": "Atualizado",
+  "da80817b35054f3a": [["done"], " de ", ["total"], " threads"],
   "da8509a23eb7b26b": "Expanda as chamadas de ferramenta recolhidas para vê-los. O trecho salvo não mudou.",
   "da8a86d407f89058": "Expandir todas as pastas",
   "da8bd88d16c6e986": "Biblioteca de mídia",
@@ -23945,6 +24086,16 @@
   "df16ec348abc57fe": ["Encaminhada para :", ["port"]],
   "df1f1c41bacb6f2f": "https://… ou myapp://",
   "df23678c28c56593": "Todos os projetos estão ocultos",
+  "df2a9fa8b140ec2d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tarefa agendada foi adicionada, desativada."],
+        "other": [["count"], " tarefas agendadas foram adicionadas, desativadas."]
+      }
+    ]
+  ],
   "df30ff8c3f2734fa": ["Não foi possível gravar o catálogo de conexões local: ", ["cause"]],
   "df319c2f329d9589": "A execução",
   "df3222fe79bb95d2": "Altura padrão do viewport",
@@ -24187,6 +24338,7 @@
     ]
   ],
   "e17b3fddb19227d5": "Devin Reviews",
+  "e17f9689603be8f4": "Procurar…",
   "e18015e452847023": "A pré-visualização é compatível com imagens de disco com um volume HFS+.",
   "e18b319fd0e2ab91": "Te",
   "e18c29458a24c692": "Uma mensagem na fila não pode ir para um chat paralelo. Remova /side ou /btw para salvá-la.",
@@ -24335,6 +24487,7 @@
   "e2b388715f77b641": "Provedor excluído, mas os arquivos gerenciados permanecem",
   "e2b3e1ffabd297cf": "fala voz stt avançado gpu cpu aceleração memória descarregar ocioso",
   "e2b5f170e6809236": [["guestName"], " é convidado"],
+  "e2b7f65cb7e6d9a3": "As threads já adicionadas permanecem. Importe de novo para adicionar o restante.",
   "e2bb7f93c5b18fec": "Nenhuma thread corresponde a estes filtros.",
   "e2bc2d1444889418": "Falha na ação da thread arquivada",
   "e2be7dd4f6e5ecab": "Parou a gravação",
@@ -24377,6 +24530,7 @@
       }
     ]
   ],
+  "e32ccc356b3d924b": "Importar threads",
   "e3349eb2353ee27c": "A aprovação de novos dispositivos está desativada, então um dispositivo revogado conectado à sua conta T3 Connect pode se conectar novamente sozinho.",
   "e339939e626a458a": "Confirmação ao excluir",
   "e339f34bb2e4ad66": "Qualquer",
@@ -24523,6 +24677,16 @@
   "e53f6cbec5550e10": "retomar em execução ativo interrompido trabalho reiniciar reboot máquina falha atualização do desktop automaticamente",
   "e544353b2d8a5979": "Abrindo…",
   "e5463739226a8465": "Só remoto",
+  "e549e36f68bb634a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Importar ", ["count"], " thread"],
+        "other": ["Importar ", ["count"], " threads"]
+      }
+    ]
+  ],
   "e54f751c41b4342b": "Use números não negativos para os preços.",
   "e55b6868eba798d4": "Sessão",
   "e5612e9fec20f0c9": "Carregando a pasta…",
@@ -24792,6 +24956,16 @@
   "e7fa4b36cd271dda": "Balanceamento automático",
   "e8008eac68e87309": ["Nenhuma máquina pode mudar para ", ["label"], " agora."],
   "e8026bc1ecebaeb9": "Dias úteis às 09:30",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Histórico importado ou pré-visualizado ", ["count"], " vez"],
+        "other": ["Histórico importado ou pré-visualizado ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "e8076cce71063ba4": "Nenhum marco",
   "e8077c880effb48e": "Clique para ocultar a conta",
   "e80ac53c256085a3": "Arquivos",
@@ -25538,6 +25712,7 @@
   "edd5611a96a67013": "Dispensado",
   "edde0b7e8a04b15b": "Carregando commits...",
   "edde7bc751236d54": "Chat: escolher ponto de partida",
+  "ede2e7564c90201e": "Exportação interrompida",
   "ede60430012b40b4": ["Pico de CPU ", ["percent"], "%"],
   "edf15df3ca3a5494": ["Excluir a instância ", ["instanceId"]],
   "edf393ff951b533a": "Boas-vindas ao T3 Code",
@@ -26019,6 +26194,16 @@
   "f26deb509469b8fd": "Aparência da mensagem rápida",
   "f26f56b87cc55f5d": "A mensagem não está mais na fila",
   "f26ff5861e819ae9": "Mais provedores",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Exportação do histórico iniciada ", ["count"], " vez"],
+        "other": ["Exportação do histórico iniciada ", ["count"], " vezes"]
+      }
+    ]
+  ],
   "f27e279e67a9c931": "Backend adicionado",
   "f280632a884eba1f": "Ela aparece na barra lateral como uma thread, como qualquer outra execução.",
   "f29b5cd5f7b28391": "Não foi possível ler esse arquivo. Cole o JSON abaixo.",
@@ -26225,6 +26410,7 @@
     " nesta máquina."
   ],
   "f46ef5a6005bb954": "Cancelar registro do servidor",
+  "f472c6cd157d4d7a": "Importar threads",
   "f47380114fac24c5": "Escolha quais provedores e, com uma entrada por conta, quais contas o rodapé e o painel dele mostram.",
   "f4746c09bca05263": "fila enfileirar direcionar turno em execução enviar comportamento padrão editor de mensagens",
   "f479c809a175ea47": [
@@ -26286,6 +26472,7 @@
   "f507d41f66760d83": "Padrão do provedor",
   "f50c2c167df8c59e": "Não foi possível carregar os dados do T3 Connect.",
   "f50dec606ae09c8d": "O diff só está disponível para threads do servidor em repositórios Git.",
+  "f50fdff27277accd": "A pasta incompleta foi removida.",
   "f51ea2facbb51ec2": [
     "Voltar para ",
     {
@@ -26592,6 +26779,7 @@
   "f8abce94738017ae": "Falha ao compactar o contexto.",
   "f8aff030f772cdeb": "Máquina na qual continuar",
   "f8b3f2e302dc515d": "Escopo de ambiente",
+  "f8b5516397bb266c": "Verificar pasta",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " mapeia este modelo. Remova-o de \"Aplicar a\" ou limpe o mapeamento dele primeiro."

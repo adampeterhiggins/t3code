@@ -14,6 +14,7 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 
 import * as ServerConfig from "../config.ts";
+import { expandHomePath } from "../os-jank.ts";
 import { formatDatabaseBytes } from "../persistence/DatabaseMaintenance.ts";
 import { cloneFile, freeBytes } from "./attachmentFiles.ts";
 import { ARCHIVE_ATTACHMENTS, ARCHIVE_DATABASE, ARCHIVE_MANIFEST } from "./HistoryExporter.ts";
@@ -53,10 +54,11 @@ const regularFileSize = (file: string) =>
     ),
   );
 
-export const locateHistorySource = Effect.fn("HistorySource.locate")(function* (requested: string) {
+export const locateHistorySource = Effect.fn("HistorySource.locate")(function* (input: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const config = yield* ServerConfig.ServerConfig;
+  const requested = yield* expandHomePath(input.trim());
   if (!path.isAbsolute(requested)) {
     return yield* sourceError("Give the folder to import as an absolute path.");
   }

@@ -1,0 +1,571 @@
+import {
+  type AtomCommandResult,
+  isAtomCommandInterrupted,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
+import {
+  AuthEnvironmentMaintainScope,
+  type EnvironmentId,
+  type HistoryImportPreview,
+  type HistoryTransferJob,
+  ProjectId,
+} from "@t3tools/contracts";
+import { msg, part, plural, T, useGT, useMessages, Var } from "gt-react";
+import { type ReactNode, useState } from "react";
+
+import type { MessageResolver } from "../../i18n/messages";
+import { isWindowsPlatform } from "../../lib/utils";
+import { readLocalApi } from "../../localApi";
+import { useProjects } from "../../state/entities";
+import { type EnvironmentPresentation, usePrimaryEnvironmentId } from "../../state/environments";
+import {
+  historyCancel,
+  historyPreviewImport,
+  historyStartExport,
+  historyStartImport,
+  historyTransferStatus,
+} from "../../state/historyTransfer";
+import { useEnvironmentQuery } from "../../state/query";
+import { useEnvironmentScope } from "../../state/session";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { Button } from "../ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "../ui/dialog";
+import { Input } from "../ui/input";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { SettingsRow, SettingsSection } from "./settingsLayout";
+import { useSettingsScope } from "./SettingsScopeContext";
+import { SettingsScopeNotice } from "./SettingsScopeNotice";
+
+const ALL_PROJECTS = "all";
+
+const MATCH_LABELS = {
+  same: msg("Same project"),
+  repository: msg("Same repository"),
+  path: msg("Same folder"),
+  create: msg("New project"),
+} satisfies Record<HistoryImportPreview["projects"][number]["match"], string>;
+
+const defaultExportName = () => `t3-history-${new Date().toISOString().slice(0, 10)}`;
+
+/** Moves threads between machines as a folder on the environment's own disk. */
+export function HistoryTransferSettings() {
+  const gt = useGT();
+  const { scope, connectedEnvironments } = useSettingsScope();
+  const supported = connectedEnvironments.filter(
+    (environment) => environment.serverConfig?.environment.capabilities.historyTransfer === true,
+  );
+  if (scope.kind === "project" || scope.kind === "checkout" || supported.length === 0) return null;
+  const [environment] = supported;
+  return (
+    <SettingsSection id="history-transfer" title={gt`Thread history`}>
+      {connectedEnvironments.length === 1 && environment ? (
+        <HistoryTransferRows key={environment.environmentId} environment={environment} />
+      ) : (
+        <SettingsScopeNotice
+          inline
+          target="environment"
+          eligibleEnvironmentIds={supported.map(({ environmentId }) => environmentId)}
+        >
+          {gt`Choose one machine to export or import its threads.`}
+        </SettingsScopeNotice>
+      )}
+    </SettingsSection>
+  );
+}
+
+function HistoryTransferRows({ environment }: { readonly environment: EnvironmentPresentation }) {
+  const gt = useGT();
+  const { environmentId } = environment;
+  const allowed = useEnvironmentScope(environmentId, AuthEnvironmentMaintainScope);
+  const status = useEnvironmentQuery(
+    allowed ? historyTransferStatus({ environmentId, input: {} }) : null,
+  );
+  const [dialog, setDialog] = useState<"export" | "import" | null>(null);
+  const job = status.data?.job ?? null;
+  const disabled = !allowed || status.data === null || job?.status === "running";
+  return (
+    <>
+      <SettingsRow
+        title={gt`Export threads`}
+        description={gt`Save threads with their attachments to a folder, to import on another machine.`}
+        status={allowed ? undefined : gt`This connection is not allowed to maintain the machine.`}
+        control={
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onClick={() => setDialog("export")}
+          >
+            <T>Export…</T>
+          </Button>
+        }
+      />
+      <SettingsRow
+        title={gt`Import threads`}
+        description={gt`Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads already here stay as they are.`}
+        control={
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onClick={() => setDialog("import")}
+          >
+            <T>Import…</T>
+          </Button>
+        }
+      />
+      {job ? <TransferRow environmentId={environmentId} job={job} /> : null}
+      <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
+        <DialogPopup>
+          {dialog === "export" ? (
+            <ExportForm environment={environment} onStarted={() => setDialog(null)} />
+          ) : null}
+          {dialog === "import" ? (
+            <ImportForm environment={environment} onStarted={() => setDialog(null)} />
+          ) : null}
+        </DialogPopup>
+      </Dialog>
+    </>
+  );
+}
+
+function jobTitle(job: HistoryTransferJob, resolve: MessageResolver) {
+  const exporting = job.kind === "export";
+  switch (job.status) {
+    case "running":
+      return resolve(exporting ? msg("Exporting threads") : msg("Importing threads"));
+    case "completed":
+      return resolve(exporting ? msg("Export finished") : msg("Import finished"));
+    case "cancelled":
+      return resolve(exporting ? msg("Export stopped") : msg("Import stopped"));
+    case "failed":
+      return resolve(exporting ? msg("Export failed") : msg("Import failed"));
+  }
+}
+
+function jobSummary(job: HistoryTransferJob, resolve: MessageResolver): string {
+  if (job.status === "failed") return job.error ?? resolve(msg("An error occurred."));
+  if (job.status === "cancelled") {
+    return resolve(
+      job.kind === "export"
+        ? msg("The unfinished folder was removed.")
+        : msg("The threads added so far stay. Import again to add the rest."),
+    );
+  }
+  if (job.status === "running") {
+    switch (job.phase) {
+      case "preparing":
+        return resolve(msg("Reading the history…"));
+      case "threads":
+        return resolve(
+          msg`${{ done: job.threadsDone + job.failedThreadCount }} of ${{ total: job.threadsTotal }} threads`,
+        );
+      case "attachments":
+        return resolve(msg("Copying attachments…"));
+      case "finishing":
+        return resolve(msg("Finishing…"));
+    }
+  }
+  const count = job.threadsDone;
+  if (job.kind === "export") {
+    return resolve(
+      msg`${plural({ count }, { one: part`${{ count }} thread saved.`, other: part`${{ count }} threads saved.` })}`,
+    );
+  }
+  return resolve(
+    msg`${plural({ count }, { one: part`${{ count }} thread added.`, other: part`${{ count }} threads added.` })} ${{ existing: job.existingThreads }} were already here.`,
+  );
+}
+
+function TransferRow({
+  environmentId,
+  job,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly job: HistoryTransferJob;
+}) {
+  const gt = useGT();
+  const messages = useMessages();
+  const cancel = useAtomCommand(historyCancel);
+  const tasks = job.kind === "import" ? job.scheduledTasks : 0;
+  const failed = job.failedThreadCount;
+  return (
+    <SettingsRow
+      title={jobTitle(job, messages)}
+      description={
+        <span className="wrap-anywhere tabular-nums">
+          {jobSummary(job, messages)} <span className="select-text font-mono">{job.path}</span>
+        </span>
+      }
+      status={
+        job.status === "running" || (tasks === 0 && failed === 0) ? undefined : (
+          <div className="space-y-1">
+            {tasks > 0 ? (
+              <p>
+                {gt`${plural(
+                  { count: tasks },
+                  {
+                    one: part`${{ count: tasks }} scheduled task was added, switched off.`,
+                    other: part`${{ count: tasks }} scheduled tasks were added, switched off.`,
+                  },
+                )}`}
+              </p>
+            ) : null}
+            {failed > 0 ? (
+              <details>
+                <summary className="cursor-pointer">
+                  {gt`${plural(
+                    { count: failed },
+                    {
+                      one: part`${{ count: failed }} thread could not be read and was left out.`,
+                      other: part`${{ count: failed }} threads could not be read and were left out.`,
+                    },
+                  )}`}
+                </summary>
+                <ul className="mt-1 space-y-0.5 select-text">
+                  {job.failedThreads.map((thread) => (
+                    <li key={thread.threadId}>{`${thread.title}: ${thread.reason}`}</li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </div>
+        )
+      }
+      control={
+        job.status === "running" ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void cancel({ environmentId, input: {} })}
+          >
+            <T>Stop</T>
+          </Button>
+        ) : undefined
+      }
+    />
+  );
+}
+
+function commandError(result: AtomCommandResult<unknown, unknown>, fallback: string) {
+  if (result._tag === "Success" || isAtomCommandInterrupted(result)) return null;
+  const error = squashAtomCommandFailure(result);
+  return error instanceof Error ? error.message : fallback;
+}
+
+/** The folder is on the environment's disk, so only the desktop app on that machine can browse for it. */
+function FolderField({
+  environment,
+  label,
+  value,
+  onChange,
+  onPick,
+  placeholder,
+  disabled,
+}: {
+  readonly environment: EnvironmentPresentation;
+  readonly label: string;
+  readonly value: string;
+  readonly onChange: (value: string) => void;
+  readonly onPick: (folder: string) => void;
+  readonly placeholder?: string;
+  readonly disabled: boolean;
+}) {
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const os = environment.serverConfig?.environment.platform.os;
+  const canBrowse =
+    window.desktopBridge !== undefined &&
+    environment.environmentId === primaryEnvironmentId &&
+    // A WSL backend cannot open the Windows path the picker returns.
+    !(os === "linux" && isWindowsPlatform(navigator.platform));
+  const browse = async () => {
+    const folder = await readLocalApi()?.dialogs.pickFolder();
+    if (folder) onPick(folder);
+  };
+  return (
+    <div className="space-y-1.5 text-sm">
+      <label htmlFor="history-transfer-folder">{label}</label>
+      <div className="flex gap-2">
+        <Input
+          id="history-transfer-folder"
+          required
+          autoFocus
+          spellCheck={false}
+          value={value}
+          placeholder={placeholder}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        {canBrowse ? (
+          <Button variant="outline" disabled={disabled} onClick={() => void browse()}>
+            <T>Browse…</T>
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function FormError({ children }: { readonly children: ReactNode }) {
+  return children ? (
+    <p role="alert" className="wrap-anywhere text-destructive-foreground text-sm">
+      {children}
+    </p>
+  ) : null;
+}
+
+function ExportForm({
+  environment,
+  onStarted,
+}: {
+  readonly environment: EnvironmentPresentation;
+  readonly onStarted: () => void;
+}) {
+  const gt = useGT();
+  const { environmentId, label } = environment;
+  const projects = useProjects().filter((project) => project.environmentId === environmentId);
+  const startExport = useAtomCommand(historyStartExport, { reportFailure: false });
+  const [destination, setDestination] = useState(() => `~/${defaultExportName()}`);
+  const [project, setProject] = useState<string>(ALL_PROJECTS);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const start = async () => {
+    setPending(true);
+    setError(null);
+    const result = await startExport({
+      environmentId,
+      input: {
+        destination,
+        ...(project === ALL_PROJECTS ? {} : { projectIds: [ProjectId.make(project)] }),
+      },
+    });
+    setPending(false);
+    if (result._tag === "Success") onStarted();
+    else setError(commandError(result, gt`An error occurred.`));
+  };
+  return (
+    <form
+      className="flex min-h-0 flex-col"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void start();
+      }}
+    >
+      <DialogHeader>
+        <DialogTitle>
+          <T>Export threads</T>
+        </DialogTitle>
+        <DialogDescription>
+          <T>
+            The folder is saved on <Var>{label}</Var>. It holds your chats in full, including
+            anything pasted into them, so keep it private.
+          </T>
+        </DialogDescription>
+      </DialogHeader>
+      <DialogPanel>
+        <FolderField
+          environment={environment}
+          label={gt`New folder`}
+          value={destination}
+          onChange={setDestination}
+          onPick={(folder) =>
+            setDestination(`${folder}${folder.includes("\\") ? "\\" : "/"}${defaultExportName()}`)
+          }
+          disabled={pending}
+        />
+        <div className="space-y-1.5 text-sm">
+          <span>
+            <T>Threads</T>
+          </span>
+          <Select
+            value={project}
+            onValueChange={(value) => setProject(value ?? ALL_PROJECTS)}
+            disabled={pending}
+          >
+            <SelectTrigger aria-label={gt`Threads`}>
+              <SelectValue>
+                {projects.find((candidate) => candidate.id === project)?.title ?? gt`All projects`}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectPopup>
+              <SelectItem value={ALL_PROJECTS}>
+                <T>All projects</T>
+              </SelectItem>
+              {projects.map((candidate) => (
+                <SelectItem key={candidate.id} value={candidate.id}>
+                  {candidate.title}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </div>
+        <FormError>{error}</FormError>
+      </DialogPanel>
+      <DialogFooter>
+        <DialogClose render={<Button variant="outline" />}>
+          <T>Cancel</T>
+        </DialogClose>
+        <Button type="submit" disabled={pending || destination.trim() === ""}>
+          <T>Export</T>
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+function ImportForm({
+  environment,
+  onStarted,
+}: {
+  readonly environment: EnvironmentPresentation;
+  readonly onStarted: () => void;
+}) {
+  const gt = useGT();
+  const { environmentId, label } = environment;
+  const previewImport = useAtomCommand(historyPreviewImport, { reportFailure: false });
+  const startImport = useAtomCommand(historyStartImport, { reportFailure: false });
+  const [source, setSource] = useState("");
+  const [preview, setPreview] = useState<HistoryImportPreview | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const changeSource = (value: string) => {
+    setSource(value);
+    setPreview(null);
+    setError(null);
+  };
+  const submit = async () => {
+    setPending(true);
+    setError(null);
+    if (preview === null) {
+      const result = await previewImport({ environmentId, input: { source } });
+      if (result._tag === "Success") setPreview(result.value);
+      else setError(commandError(result, gt`An error occurred.`));
+    } else {
+      const result = await startImport({ environmentId, input: { source } });
+      if (result._tag === "Success") onStarted();
+      else setError(commandError(result, gt`An error occurred.`));
+    }
+    setPending(false);
+  };
+  const count = preview?.newThreads ?? 0;
+  const nothingNew = preview !== null && count === 0 && preview.scheduledTasks === 0;
+  return (
+    <form
+      className="flex min-h-0 flex-col"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
+      <DialogHeader>
+        <DialogTitle>
+          <T>Import threads</T>
+        </DialogTitle>
+        <DialogDescription>
+          <T>
+            Choose a folder on <Var>{label}</Var>: one that T3 Code exported, or a copy of another
+            machine's userdata folder. The folder is only read.
+          </T>
+        </DialogDescription>
+      </DialogHeader>
+      <DialogPanel>
+        <FolderField
+          environment={environment}
+          label={gt`Folder`}
+          value={source}
+          placeholder="~/t3-history"
+          onChange={changeSource}
+          onPick={changeSource}
+          disabled={pending}
+        />
+        {preview ? <ImportPreview preview={preview} /> : null}
+        <FormError>{error}</FormError>
+      </DialogPanel>
+      <DialogFooter>
+        <DialogClose render={<Button variant="outline" />}>
+          <T>Cancel</T>
+        </DialogClose>
+        <Button type="submit" disabled={pending || source.trim() === "" || nothingNew}>
+          {preview === null
+            ? pending
+              ? gt`Checking…`
+              : gt`Check folder`
+            : gt`${plural(
+                { count },
+                {
+                  one: part`Import ${{ count }} thread`,
+                  other: part`Import ${{ count }} threads`,
+                },
+              )}`}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+function ImportPreview({ preview }: { readonly preview: HistoryImportPreview }) {
+  const gt = useGT();
+  const messages = useMessages();
+  const { newThreads, existingThreads, scheduledTasks, projects } = preview;
+  return (
+    <div className="space-y-3 text-sm">
+      <p>
+        {gt`${plural(
+          { count: newThreads },
+          {
+            one: part`${{ count: newThreads }} new thread.`,
+            other: part`${{ count: newThreads }} new threads.`,
+          },
+        )} ${{ existing: existingThreads }} already here.`}
+      </p>
+      <ul className="divide-y rounded-lg border">
+        {projects
+          .toSorted((left, right) => right.newThreads - left.newThreads)
+          .map((project) => (
+            <li key={project.sourceProjectId} className="space-y-0.5 px-3 py-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate font-medium">{project.title}</span>
+                <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+                  {gt`${{ count: project.newThreads }} new, ${{ existing: project.existingThreads }} here`}
+                </span>
+              </div>
+              <p className="wrap-anywhere text-muted-foreground text-xs">
+                {messages(MATCH_LABELS[project.match])}
+                {": "}
+                <span className="font-mono">
+                  {project.targetWorkspaceRoot ?? project.workspaceRoot}
+                </span>
+              </p>
+            </li>
+          ))}
+      </ul>
+      {scheduledTasks > 0 ? (
+        <p className="text-muted-foreground">
+          {gt`${plural(
+            { count: scheduledTasks },
+            {
+              one: part`${{ count: scheduledTasks }} scheduled task will be added, switched off.`,
+              other: part`${{ count: scheduledTasks }} scheduled tasks will be added, switched off.`,
+            },
+          )}`}
+        </p>
+      ) : null}
+      {preview.needsUpgrade ? (
+        <p className="text-muted-foreground">
+          <T>
+            This history is from an older T3 Code. Its threads are converted in a temporary copy.
+          </T>
+        </p>
+      ) : null}
+    </div>
+  );
+}

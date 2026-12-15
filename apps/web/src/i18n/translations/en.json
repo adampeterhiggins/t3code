@@ -395,6 +395,7 @@
   "033c5775e5fb5b00": "Use only WSL",
   "034099202926ab1d": "30 days",
   "034129c5fe38c1ab": ["Create (", ["shortcut"], ")"],
+  "0343fa1552d572dc": "Export threads",
   "034609141b80bfb0": "Right Panel: Toggle Maximized",
   "03473350af39c96c": "Dimensions",
   "034c3b83bc55849a": ["on the ", ["channel"], " channel"],
@@ -825,6 +826,7 @@
   "08247dd39b0c85ff": "Assignee",
   "082c6baa31baf1c7": "Remove custom model",
   "082d6b5048cbd8b4": "Use a terminal",
+  "082ee2346de50786": "export import move migrate new computer machine backup archive restore merge threads",
   "08313078e159e90b": "Select ref",
   "0832a03c4dc5eac4": "Created thread",
   "0833aa7daf232bd4": ["Devin Review: ", ["status"], ", ", ["findings"]],
@@ -2289,6 +2291,14 @@
   "17465962a6b31078": "No matching archived threads",
   "1751980789931c79": "Show extracted text",
   "1751d18a38fa7550": "Could not connect to this device",
+  "175aaf4cb698a3eb": [
+    "Choose a folder on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": one that T3 Code exported, or a copy of another machine's userdata folder. The folder is only read."
+  ],
   "1764defd1d3b1deb": "Device",
   "17705d2a5c2f4986": "refresh availability versions auth state models background probes seconds off",
   "17720d4a8040901f": "Groups file threads away from your live list.",
@@ -2326,6 +2336,7 @@
   "17d60a07476eb42f": "Reviewers",
   "1802ae99e5708939": ["Use ", ["name"], " for dictation?"],
   "18040c4f55f3b533": "Version",
+  "1807ef8f6fc478ed": "Export finished",
   "181100a4197f076c": "Back",
   "1815b62081d354ef": "Install the extension",
   "1817a9b9c8fffb7b": "Clipboard API is unavailable while copying Google sign-in link.",
@@ -2522,6 +2533,7 @@
   "1a1f6c37865a03ce": "Build",
   "1a201d56e2baf5a5": "How long the floating window stays hidden before the shortcut opens a new draft instead of the last one. Open in main always starts a new draft.",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
+  "1a2fbccafea810c7": "Import finished",
   "1a3f40c2574ecb68": "Stack auto-merge enabled",
   "1a4a339d41cca074": [
     "This checkout could not be confirmed at the ",
@@ -3256,6 +3268,7 @@
   "21635a5557b02f68": "Show how much of each provider's usage limits you have used in a bar along the bottom of the main view. Customize it below, or from the sliders in the bar's panel.",
   "216ab7514aea1d61": "Start without an agent",
   "216c59bf578a5308": "Failed to unhide thread",
+  "216cee46b7a6b126": "Same folder",
   "216d99ba0ea4cc2f": "Project",
   "21737fd15a710fa9": "Open file",
   "21738b871a47876c": "Attach to parent chat",
@@ -4876,6 +4889,7 @@
   "30b696434167411f": "Linked",
   "30bad0c6cb77f288": "Custom ACP executable. Leave empty to select automatically.",
   "30cac4300861b79b": "The first run starts a thread with the workspace and model below. Later runs continue that conversation.",
+  "30d3995d05545b76": "Same project",
   "30da3cd3e5597bc9": "What to try",
   "30ddc1e7b6b674a5": "The draft changed while voice input was running. The transcript was not added.",
   "30e0e6c6c14637ab": "Sign-in stopped.",
@@ -4974,6 +4988,7 @@
   "32441d85d8403ba4": "Copy command",
   "3245c3d5a462059a": ["Edit ", ["name"]],
   "324e032b346e5dd0": "DPoP URL is invalid.",
+  "324efddaac8d0f9e": "Choose one machine to export or import its threads.",
   "3251afd79525a3fd": "Require signature",
   "32579446d2d58b56": "Show on map",
   "32597d36fc24d5f2": "Try again, or skip for now.",
@@ -6454,6 +6469,19 @@
     }
   ],
   "3ecbe98a5b3228bd": ["Not cloned: ", ["path"], " is in the way"],
+  "3ecbeef0c9e0d299": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread added."],
+        "other": [["count"], " threads added."]
+      }
+    ],
+    " ",
+    ["existing"],
+    " were already here."
+  ],
   "3ed7fdcf0e3fb353": [["host"], " starts Android emulators in the cloud with Expo Simulators."],
   "3ed82d8e7ae098b5": [
     [
@@ -6582,6 +6610,7 @@
   "3f671ca6449aa067": "Reset time format to default",
   "3f68651866780d98": "Show",
   "3f6cbae9912730a2": "Try a shortcut such as Ctrl+Shift+2.",
+  "3f6cd27c17336051": "Export failed",
   "3f6d72fd4277b411": "Add to group",
   "3f7a4f552eb9ee75": "Connected",
   "3f7cc599f76d9a2b": "Checking file access…",
@@ -6989,6 +7018,7 @@
   "43751089d1c1e79a": "Use GitHub avatar",
   "4376844b31638931": ["Context window ", ["tokens"], " tokens used"],
   "43849f5989514f7f": "Set up your agents.",
+  "43928500b58d2fc6": "Same repository",
   "439345325a9ae520": [
     [
       "term",
@@ -7437,6 +7467,7 @@
     ]
   ],
   "46e0242e6910f932": "Swap panes",
+  "46ea6ec47d23f2a2": "Export threads",
   "46f3ce2313cc1fbf": "Link to thread",
   "46f452f48c809231": "Select the variants you want to remove. You can restore them by importing the extension again.",
   "46f608cd8fa95054": "Worktree ready, setup script failed",
@@ -8994,6 +9025,16 @@
   "5493cb026f922103": "Wait for the full response",
   "5493cf82a84deb83": ["Removed ", ["item"], "."],
   "549d8157b9c49f9e": "Couldn't close capture setup",
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check a history transfer ", ["count"], " time"],
+        "other": ["Tried to check a history transfer ", ["count"], " times"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "Runs on",
   "54aa046892677e0e": "Try again",
   "54aec45464f14415": [
@@ -10150,6 +10191,7 @@
   "6138c85625cbc814": "This workbook has a missing worksheet.",
   "613eaeb9848690c9": "caffeinate sleep prevent stay awake power laptop lid inhibit",
   "61483e3bf1a85123": "Text label",
+  "614a4819a94054dd": "Importing threads",
   "614e27a2c78d96c2": "Reordered the queue",
   "615119bd425385a3": "Configure non-secret routing. Headers are write-only.",
   "615176df27d7c853": [
@@ -11204,6 +11246,16 @@
   "6a8e01b8ad05ad37": "speech voice cleanup sorry scratch that fix mistake",
   "6a8e08d9e4bed9f6": "Reset usage footer accounts to default",
   "6a8eb002d70c2a5f": "Default model",
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to export history ", ["count"], " time"],
+        "other": ["Tried to export history ", ["count"], " times"]
+      }
+    ]
+  ],
   "6a994710fa6038b8": "In-app notifications",
   "6a9c2e98a1163321": "Retry or remove failed uploads before sending.",
   "6aa38c9ff03e2b8f": [
@@ -14685,6 +14737,16 @@
   ],
   "8ae0bbf23e82945a": "Checkouts",
   "8aecbd38f1facf71": "Approve access in your browser. It then opens a page that may not load: copy that page's address and paste it here.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked a history transfer ", ["count"], " time"],
+        "other": ["Checked a history transfer ", ["count"], " times"]
+      }
+    ]
+  ],
   "8af18b4dc099e213": ["Code language: ", ["language"]],
   "8af30949b262fc09": "The project whose workspace receives the request.",
   "8af3d20d36190e87": "Could not start voice input",
@@ -15377,6 +15439,16 @@
   "922783a6b2755f58": "Install failed.",
   "9228bdd403fe7f36": "Start from a PR, branch, issue, or automation",
   "922ad738dc8c3f75": "Capture a window and attach it to your current draft.",
+  "923010fdc3d0df9e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread could not be read and was left out."],
+        "other": [["count"], " threads could not be read and were left out."]
+      }
+    ]
+  ],
   "92309553bd187d26": [
     [
       "count",
@@ -16026,11 +16098,13 @@
     ]
   ],
   "988ebb1f89990159": "Could not copy the handle",
+  "9896d451ca558ca0": "Thread history",
   "989a6088ad746efc": "Browser storage rejected the delete, so this prompt could reappear after a reload.",
   "98a0becc7f98252b": "beta folders project tree legacy old classic sidebar",
   "98aa6e7833e2835c": ["Select ", ["name"]],
   "98ab3de98919a4ea": ["Could not verify ", ["provider"], ". ", ["detail"]],
   "98afc858aabb8604": "Runs when a thread's worktree is removed",
+  "98b28d934fd1a647": "Folder",
   "98bf1d8f67015315": "Could not copy trace ID",
   "98c0fc8bd136c0ca": "Update this environment to remove context repositories.",
   "98c3e3f0f7430d74": [["count"], " answered in this session. "],
@@ -16261,6 +16335,7 @@
   "9b670a4e1fb62e4a": "Remove some text or an attachment, then paste again.",
   "9b69b797e414b981": ["Could not start sign-in to ", ["agent"], "."],
   "9b71ef8d48c55e91": "Microphone",
+  "9b7cd4e40a5fc8b7": "Copying attachments…",
   "9b854f5e338441ec": [
     [
       "count",
@@ -16323,6 +16398,7 @@
       }
     ]
   ],
+  "9c0f379c2345a2b0": "Import…",
   "9c114c1920552200": "Background activity profile",
   "9c16b6c4dda2ddbd": "That extension package has no ZIP directory.",
   "9c1ae7fa9c9b2d0d": "Earlier steps are not shown.",
@@ -16684,6 +16760,7 @@
   "9f2c6d51d49ab51c": "Could not set the side chat's permission mode.",
   "9f34376031ff77dd": "Rescan server environment",
   "9f35421f6edb658c": "Your default browser",
+  "9f3bcbfa2fa3b9db": [["count"], " new, ", ["existing"], " here"],
   "9f3e72b28dae0feb": "Link source",
   "9f3f07294dea7d56": "Enable the extension",
   "9f41ca34c1f37ac1": [
@@ -16795,6 +16872,14 @@
     " you mean."
   ],
   "a082cfba804653ff": ["Context: ", ["used"], "% used"],
+  "a0850a3658997230": [
+    "The folder is saved on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". It holds your chats in full, including anything pasted into them, so keep it private."
+  ],
   "a0853e7a9b995cd3": "Back to decision",
   "a086e2c3cf2cb8b4": "Keep this project's worktrees until you delete them manually.",
   "a09e9567c6f08d66": ["T3 Code doesn't keep these settings: ", ["settings"], "."],
@@ -16811,6 +16896,7 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agent",
+  "a0aee0a0f2f18814": "Save threads with their attachments to a folder, to import on another machine.",
   "a0b155f0ed235385": "Unlinked the issue",
   "a0b4a113fd4995d4": "Forwarded",
   "a0b6b4d806b5ec1a": "Restart T3 Code to finish connecting your shortcut.",
@@ -17901,6 +17987,7 @@
   "a9985abc10c7d5b5": "Executable is required.",
   "a99a4d9b381db58c": "Expo host not saved everywhere",
   "a99a5c8c449b27f1": [["count"], " banked · expires in ", ["duration"]],
+  "a99b417417bd186b": "Import stopped",
   "a9a30551ce8c448f": "Simlock device hosts",
   "a9a310f1ecb28055": "Switch to Tailscale or deregister an environment you no longer use (sorry!)",
   "a9a7f56f27a80bf6": "Rotate device",
@@ -17909,6 +17996,7 @@
   "a9af05b578d4140b": "Default distro",
   "a9b5c74da89b9a09": "Channel",
   "a9bc8e8efd5541e1": "Attach Google Drive files, Calendar events and Gmail conversations. Turn off to keep pasted Google links as links without setup prompts. Your connected account is kept.",
+  "a9be6e1ed9cbff06": "This history is from an older T3 Code. Its threads are converted in a temporary copy.",
   "a9c009ddc444e832": "Dismiss",
   "a9c0add2f73225a3": ["Edit in the composer (", ["shortcut"], ")"],
   "a9c1096800fb7429": "Open in Slack",
@@ -17936,6 +18024,7 @@
   ],
   "a9daa49a2cea608e": "Back to question",
   "a9de1f058a7e1f55": ["Output: ", ["tokens"]],
+  "a9e031c872daac6b": "Finishing…",
   "a9f5da1923809cf9": "Showing the first events from each calendar. Search by title to narrow the results.",
   "a9f93d88f46da966": [
     ["share"],
@@ -18774,6 +18863,19 @@
   "b1d47cb8da547ee1": "Threads stay in their current lists.",
   "b1d7c1ea891b7db5": "Expanded",
   "b1e11250dc044737": "Rotate to landscape",
+  "b1ea5d0faca2d77d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " new thread."],
+        "other": [["count"], " new threads."]
+      }
+    ],
+    " ",
+    ["existing"],
+    " already here."
+  ],
   "b1ea9792207b9ce6": "Refresh workspace files",
   "b1fce9712969aab1": [
     [
@@ -19023,6 +19125,7 @@
   "b3ca03ce18aecae6": ["Restart in ", ["seconds"], "s"],
   "b3cc9547be2143e3": "Executable name or path on this environment.",
   "b3d2b3bd057a5a42": [["language"], " (", ["unavailable"], ")"],
+  "b3dd865a998ef4bb": "Export",
   "b3ecd2fef85e360b": ["Hide ", ["label"], " accounts"],
   "b3ed76a98fa8e927": [
     [
@@ -19345,6 +19448,7 @@
     }
   ],
   "b745d481a18e6108": "Off",
+  "b746ff89419e03ef": "New folder",
   "b75105bef8f564a4": "Showing the first 1,024 columns. Source and Save retain every column.",
   "b751a2090c6d9411": "Runs before each scheduled run. The agent starts only if it exits 0.",
   "b752d257b98e76e8": "Git repository",
@@ -19530,6 +19634,16 @@
   "b929b38be4ab615e": ["Dismiss ", ["provider"], " provider ready"],
   "b92ed6e2a1ff7185": "Worktree",
   "b92f8d767141ea49": "Auto-merge disabled",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to import history ", ["count"], " time"],
+        "other": ["Tried to import history ", ["count"], " times"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Linked Notion page: ", ["title"]],
   "b93a0fc300745519": "Could not sync messages",
   "b94750dcbef2bb4d": ["Unpin (", ["count"], ")"],
@@ -19808,6 +19922,7 @@
   "bbe74fb72b580e54": "Unable to add folder",
   "bbf04c5214fca9bb": "Delivery",
   "bbf692be592c65d3": ["Source control action '", ["action"], "' failed during ", ["phase"], "."],
+  "bbf8ba6c3cef8d0b": "This connection is not allowed to maintain the machine.",
   "bbf9419b8e6f5802": "Home",
   "bbfee7d6375fc94b": [["position"], " of ", ["count"]],
   "bc03e11dd5872fd5": "Unable to load workspace image.",
@@ -20187,6 +20302,7 @@
     }
   ],
   "bfba63059dc42ac4": "No files found.",
+  "bfbd8215ed0d3c44": "Exporting threads",
   "bfbd824ff16fcdc4": "Searching GitHub issues…",
   "bfbd9339bbb8bc6f": "Available when this page runs inside the desktop app.",
   "bfc01d4f6a9097b3": "In Gemini, open Settings, then Connected apps.",
@@ -20194,6 +20310,7 @@
   "bfc39d8ddada60e9": "Puzzle",
   "bfc52e098a1bbc97": "Select all removable worktrees shown",
   "bfd4ecb7c3b3287e": "Open downloads",
+  "bfd59dc0682dce72": "Reading the history…",
   "bfd67f86669476ae": "Source control writer model not saved",
   "bfe15d7f26aa7012": "List workspace branches",
   "bfe26ebd9eb97d4f": "Default",
@@ -20675,6 +20792,16 @@
     ]
   ],
   "c4c0a9a5a182aa6b": [["label"], ": Not ready."],
+  "c4cc792c767cad54": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread saved."],
+        "other": [["count"], " threads saved."]
+      }
+    ]
+  ],
   "c4cff8f4d61cd9fd": "Span",
   "c4d6af780a065085": [
     "This deletes ",
@@ -20817,6 +20944,7 @@
   "c641e18bae73f231": "90 days",
   "c64204c20545e11c": "Link",
   "c6441dec648218e1": "Every agent in this environment gets it.",
+  "c6455dd5c68ae7fe": "Import failed",
   "c648a02fee099321": "This provider did not report the agent's tool calls.",
   "c64ab020a8d1c210": "Model",
   "c64f9defbc09b0ce": "Option label",
@@ -21564,6 +21692,16 @@
   "ccc1e5c173b087a2": "Boring sidebar (group by project)",
   "ccc2752d7196d198": "This environment is no longer available.",
   "ccc3d1ee721610e0": "Per 1M tokens",
+  "ccc9c3454958c95d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " scheduled task will be added, switched off."],
+        "other": [["count"], " scheduled tasks will be added, switched off."]
+      }
+    ]
+  ],
   "cccbc67e88e9a03d": "Slack account",
   "cccc94379e723aa9": [
     [
@@ -22335,6 +22473,7 @@
   "d2b5993ea9857052": "Could not list relay-managed environments:",
   "d2bbafbd1f0b3c3f": "Customize",
   "d2bf02a65704a71e": ["Use light variant, currently ", ["label"]],
+  "d2c1df1d83f42b00": "Export…",
   "d2c450be66287f70": "Pinned projects come first in project pickers.",
   "d2c60c72dce56502": "Sign in",
   "d2c79b84220983ed": "Filter comments",
@@ -22527,6 +22666,7 @@
   "d485924edc843cf7": "Could not start without a project",
   "d4891938718928e2": "Calendar",
   "d489f6ab9a0ef0cd": "Resource History",
+  "d48e652b8353a270": "Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads already here stay as they are.",
   "d4928279c839faef": "Overridden for this project. Show where this value comes from",
   "d493907255bf9f03": "Work locally",
   "d493b42285367fe2": "Fix",
@@ -23221,6 +23361,7 @@
   ],
   "da7ba91e9cef3d71": "The agent gets the link instead. Check the Notion connection in Settings → Integrations.",
   "da7dbb06eb0521bc": "Up to date",
+  "da80817b35054f3a": [["done"], " of ", ["total"], " threads"],
   "da8509a23eb7b26b": "Expand the collapsed tool calls to see them. Your saved excerpt is unchanged.",
   "da8a86d407f89058": "Expand all folders",
   "da8bd88d16c6e986": "Media library",
@@ -23630,6 +23771,16 @@
   "df16ec348abc57fe": ["Forwarded to :", ["port"]],
   "df1f1c41bacb6f2f": "https://… or myapp://",
   "df23678c28c56593": "Every project is hidden",
+  "df2a9fa8b140ec2d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " scheduled task was added, switched off."],
+        "other": [["count"], " scheduled tasks were added, switched off."]
+      }
+    ]
+  ],
   "df30ff8c3f2734fa": ["Could not write the local connection catalog: ", ["cause"]],
   "df319c2f329d9589": "The run",
   "df3222fe79bb95d2": "Default viewport height",
@@ -23874,6 +24025,7 @@
     " conversation"
   ],
   "e17b3fddb19227d5": "Devin Reviews",
+  "e17f9689603be8f4": "Browse…",
   "e18015e452847023": "Previews support disk images with an HFS+ volume.",
   "e18b319fd0e2ab91": "Tu",
   "e18c29458a24c692": "A queued message can't move to a side chat. Remove /side or /btw to save it.",
@@ -24017,6 +24169,7 @@
   "e2b388715f77b641": "Provider deleted, but managed files remain",
   "e2b3e1ffabd297cf": "speech voice stt advanced gpu cpu acceleration memory unload idle",
   "e2b5f170e6809236": [["guestName"], " is a guest"],
+  "e2b7f65cb7e6d9a3": "The threads added so far stay. Import again to add the rest.",
   "e2bb7f93c5b18fec": "No threads match these filters.",
   "e2bc2d1444889418": "Archived thread action failed",
   "e2be7dd4f6e5ecab": "Stopped recording",
@@ -24059,6 +24212,7 @@
       }
     ]
   ],
+  "e32ccc356b3d924b": "Import threads",
   "e3349eb2353ee27c": "Approval for new devices is off, so a revoked device signed in to your T3 Connect account can connect again on its own.",
   "e339939e626a458a": "Delete confirmation",
   "e339f34bb2e4ad66": "Any",
@@ -24201,6 +24355,16 @@
   "e53f6cbec5550e10": "resume running active interrupted work restart reboot machine crash desktop update automatically",
   "e544353b2d8a5979": "Opening…",
   "e5463739226a8465": "Remote only",
+  "e549e36f68bb634a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Import ", ["count"], " thread"],
+        "other": ["Import ", ["count"], " threads"]
+      }
+    ]
+  ],
   "e54f751c41b4342b": "Use non-negative numbers for prices.",
   "e55b6868eba798d4": "Session",
   "e5612e9fec20f0c9": "Loading folder…",
@@ -24467,6 +24631,16 @@
   "e7fa4b36cd271dda": "Auto balance",
   "e8008eac68e87309": ["No machine can switch to ", ["label"], " now."],
   "e8026bc1ecebaeb9": "Weekdays at 09:30",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Imported or previewed history ", ["count"], " time"],
+        "other": ["Imported or previewed history ", ["count"], " times"]
+      }
+    ]
+  ],
   "e8076cce71063ba4": "No milestones",
   "e8077c880effb48e": "Click to hide account",
   "e80ac53c256085a3": "Files",
@@ -25210,6 +25384,7 @@
   "edd5611a96a67013": "Dismissed",
   "edde0b7e8a04b15b": "Loading commits...",
   "edde7bc751236d54": "Chat: Start From",
+  "ede2e7564c90201e": "Export stopped",
   "ede60430012b40b4": ["CPU peak ", ["percent"], "%"],
   "edf15df3ca3a5494": ["Delete instance ", ["instanceId"]],
   "edf393ff951b533a": "Welcome to T3 Code",
@@ -25687,6 +25862,16 @@
   "f26deb509469b8fd": "Quick message appearance",
   "f26f56b87cc55f5d": "Queued message is no longer queued",
   "f26ff5861e819ae9": "More providers",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Started a history export ", ["count"], " time"],
+        "other": ["Started a history export ", ["count"], " times"]
+      }
+    ]
+  ],
   "f27e279e67a9c931": "Backend added",
   "f280632a884eba1f": "It lands in the sidebar as a thread, like any other run.",
   "f29b5cd5f7b28391": "Could not read that file. Paste the JSON below instead.",
@@ -25876,6 +26061,7 @@
   "f459a1c3b4932459": ["Pull request ", ["number"], ", ", ["state"]],
   "f463760dbdf1e4fa": ["Update T3 Code to ", ["version"], " manually on this machine."],
   "f46ef5a6005bb954": "Deregister server",
+  "f472c6cd157d4d7a": "Import threads",
   "f47380114fac24c5": "Choose which providers, and with one entry per account which accounts, the footer and its panel show.",
   "f4746c09bca05263": "queue steer running turn send default behavior composer",
   "f479c809a175ea47": [
@@ -25933,6 +26119,7 @@
   "f507d41f66760d83": "Provider default",
   "f50c2c167df8c59e": "Could not load T3 Connect data.",
   "f50dec606ae09c8d": "Diff is only available for server threads in Git repositories.",
+  "f50fdff27277accd": "The unfinished folder was removed.",
   "f51ea2facbb51ec2": [
     "Back to ",
     {
@@ -26231,6 +26418,7 @@
   "f8abce94738017ae": "Failed to compact context.",
   "f8aff030f772cdeb": "Machine to continue on",
   "f8b3f2e302dc515d": "Environment scope",
+  "f8b5516397bb266c": "Check folder",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " maps this model. Remove it from \"Apply to\" or clear its mapping first."

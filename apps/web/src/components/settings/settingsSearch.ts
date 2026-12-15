@@ -355,6 +355,15 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "history-transfer",
+    title: msg("Thread history"),
+    to: "/settings/maintenance",
+    scope: "environment-defaults",
+    searchTerms: [
+      msg("export import move migrate new computer machine backup archive restore merge threads"),
+    ],
+  },
+  {
     id: "project-defaults",
     title: msg("Project defaults and overrides"),
     to: "/settings/threads",
