@@ -1,3 +1,4 @@
+import { markdownWithTypedBullets } from "@t3tools/shared/markdownBullets";
 import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import {
@@ -839,7 +840,7 @@ const AssistantMessage = memo(function AssistantMessage(props: {
       {hasText ? (
         <MessageMarkdown
           threadRef={threadRef}
-          text={text}
+          text={markdownWithTypedBullets(text)}
           streaming={message.streaming}
           mediaSizes={message.mediaSizes}
         />
@@ -1240,7 +1241,9 @@ function WorkRowDetail(props: {
             : m(msg("Loading output…"));
     return (
       <View layout={{ paddingLeft: 28, paddingTop: 4, paddingBottom: 4, gap: 6 }}>
-        {text ? <MessageMarkdown threadRef={threadRef} text={text} /> : null}
+        {text ? (
+          <MessageMarkdown threadRef={threadRef} text={markdownWithTypedBullets(text)} />
+        ) : null}
         {status ? <DetailText text={status} /> : null}
       </View>
     );
@@ -1902,7 +1905,7 @@ function SentMessageEntry(props: { readonly text: string }) {
   const { threadRef } = useActions();
   return (
     <View layout={SENT_MESSAGE_OUTER}>
-      <MessageMarkdown threadRef={threadRef} text={props.text} />
+      <MessageMarkdown threadRef={threadRef} text={markdownWithTypedBullets(props.text)} />
     </View>
   );
 }
