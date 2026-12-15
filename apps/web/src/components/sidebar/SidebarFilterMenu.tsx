@@ -16,6 +16,7 @@ import {
   ListFilterIcon,
   ListIcon,
   MinusIcon,
+  MonitorIcon,
   PlusIcon,
   SettingsIcon,
   SearchIcon,
@@ -27,7 +28,9 @@ import { type MouseEvent as ReactMouseEvent, type ReactNode, useRef, useState } 
 
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import type { ThreadGroups } from "@t3tools/contracts/settings";
-import type { OrganisationOption, SidebarPage } from "./organization.logic";
+import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+import type { OrganisationOption, SidebarPage, SidebarScope } from "./organization.logic";
 import { OrganisationIcon } from "./OrganisationIcon";
 import { ThreadGroupIcon } from "./ThreadGroupIcon";
 import { MenuChoiceLabel } from "../MenuChoiceLabel";
@@ -82,7 +85,7 @@ function ChoiceCount(props: { count: number }) {
   return <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{props.count}</span>;
 }
 
-/** A Projects or Organisations trigger's summary of what it keeps or leaves out. */
+/** A filter trigger's summary of what it keeps or leaves out. */
 function scopeSummary(
   picked: readonly string[],
   excluded: readonly string[],
@@ -326,8 +329,16 @@ function SidebarProjectFilter(props: {
   );
 }
 
-function SidebarOrganisationFilter(props: {
-  organisations: readonly OrganisationOption[];
+interface MachineFilter {
+  options: readonly { key: string; label: string; kind: EnvironmentMachineKind }[];
+  scope: SidebarScope;
+  onChange: (scope: SidebarScope) => void;
+  counts: ReadonlyMap<string, number>;
+}
+
+function SidebarScopeFilter(props: {
+  options: readonly (OrganisationOption | MachineFilter["options"][number])[];
+  machines?: boolean;
   counts: ReadonlyMap<string, number>;
   scopedKeys: readonly string[];
   onScopedKeysChange: (keys: readonly string[]) => void;
@@ -338,18 +349,20 @@ function SidebarOrganisationFilter(props: {
 }) {
   const scoped = new Set(props.scopedKeys);
   const excluded = new Set(props.excludedKeys);
-  const picked = props.organisations.filter((option) => scoped.has(option.key));
-  const left = props.organisations.filter((option) => excluded.has(option.key));
+  const picked = props.options.filter((option) => scoped.has(option.key));
+  const left = props.options.filter((option) => excluded.has(option.key));
   const navigate = useNavigate();
   const gt = useGT();
   const messages = useMessages();
   return (
     <MenuSub>
       <MenuSubTrigger>
-        <BuildingIcon aria-hidden className="size-3.5" />
-        <span className="flex-1">
-          <T>Organisations</T>
-        </span>
+        {props.machines ? (
+          <MonitorIcon aria-hidden className="size-3.5" />
+        ) : (
+          <BuildingIcon aria-hidden className="size-3.5" />
+        )}
+        <span className="flex-1">{props.machines ? <T>Machines</T> : <T>Organisations</T>}</span>
         <span className="min-w-0 max-w-32 truncate text-xs text-muted-foreground">
           {scopeSummary(
             picked.map((option) => option.label),
@@ -358,11 +371,17 @@ function SidebarOrganisationFilter(props: {
           )}
         </span>
       </MenuSubTrigger>
-      <MenuSubPopup className="max-w-[min(18rem,var(--available-width))] min-w-48">
+      <MenuSubPopup
+        className={
+          props.machines
+            ? "w-[min(23rem,var(--available-width))]"
+            : "max-w-[min(18rem,var(--available-width))] min-w-48"
+        }
+      >
         <MenuSearch
-          items={props.organisations}
+          items={props.options}
           getText={(option) => option.label}
-          placeholder={gt`Search organisations`}
+          placeholder={props.machines ? gt`Search` : gt`Search organisations`}
         >
           {(visible, query) => (
             <>
@@ -376,7 +395,7 @@ function SidebarOrganisationFilter(props: {
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <LayersIcon aria-hidden className="size-3.5 shrink-0" />
-                    <T>All organisations</T>
+                    {props.machines ? scopeSummary([], [], messages) : <T>All organisations</T>}
                   </span>
                 </MenuCheckboxItem>
               ) : null}
@@ -397,7 +416,11 @@ function SidebarOrganisationFilter(props: {
                   }
                 >
                   <span className="flex w-full min-w-0 items-center gap-2">
-                    <OrganisationIcon option={option} />
+                    {"kind" in option ? (
+                      <EnvironmentMachineIcon kind={option.kind} className="size-3.5 shrink-0" />
+                    ) : (
+                      <OrganisationIcon option={option} />
+                    )}
                     <MenuChoiceLabel
                       label={option.label}
                       query={query}
@@ -412,19 +435,23 @@ function SidebarOrganisationFilter(props: {
             </>
           )}
         </MenuSearch>
-        <MenuSeparator />
-        <MenuItem onClick={() => void navigate({ to: "/settings/organisations" })}>
-          <span className="flex min-w-0 items-center gap-2">
-            <SettingsIcon aria-hidden className="size-3.5 shrink-0" />
-            <T>Organisation settings…</T>
-          </span>
-        </MenuItem>
+        {props.machines ? null : (
+          <>
+            <MenuSeparator />
+            <MenuItem onClick={() => void navigate({ to: "/settings/organisations" })}>
+              <span className="flex min-w-0 items-center gap-2">
+                <SettingsIcon aria-hidden className="size-3.5 shrink-0" />
+                <T>Organisation settings…</T>
+              </span>
+            </MenuItem>
+          </>
+        )}
       </MenuSubPopup>
     </MenuSub>
   );
 }
 
-function FilterPreviewSection(props: { label: string; children: ReactNode }) {
+function FilterPreviewSection(props: { label: ReactNode; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-1">
       <div className="text-3xs font-semibold tracking-widest text-muted-foreground uppercase">
@@ -471,11 +498,21 @@ function scopedChoices<Choice>(
   return [...resolve(picked, false), ...resolve(excluded, true)];
 }
 
+function selectedMachines(filter: MachineFilter) {
+  return scopedChoices(
+    filter.options,
+    (option) => option.key,
+    filter.scope.picked,
+    filter.scope.excluded,
+  );
+}
+
 /** The selections off their default, named, so a narrowed list is readable without opening it. */
 function SidebarFilterPreview(props: {
   pages: readonly SidebarPage[];
   excludedPages: readonly SidebarPage[];
   groupStyles: ThreadGroups;
+  machineFilter: MachineFilter;
   organisations: readonly OrganisationOption[];
   scopedOrganisationKeys: readonly string[];
   excludedOrganisationKeys: readonly string[];
@@ -486,6 +523,7 @@ function SidebarFilterPreview(props: {
   const pagesFiltered =
     props.excludedPages.length > 0 || !(props.pages.length === 1 && props.pages[0] === "threads");
   const pageChoices = props.excludedPages.length > 0 ? props.excludedPages : props.pages;
+  const machines = selectedMachines(props.machineFilter);
   const organisations = scopedChoices(
     props.organisations,
     (option) => option.key,
@@ -522,6 +560,18 @@ function SidebarFilterPreview(props: {
             />
           ))}
           <FilterPreviewMore count={pageChoices.length - visiblePages.length} />
+        </FilterPreviewSection>
+      ) : null}
+      {machines.length > 0 ? (
+        <FilterPreviewSection label={<T>Machines</T>}>
+          {machines.slice(0, FILTER_PREVIEW_ROW_LIMIT).map(({ choice, excluded }) => (
+            <FilterPreviewName
+              key={choice.key}
+              icon={<EnvironmentMachineIcon kind={choice.kind} className="size-3.5" />}
+              label={excluded ? gt`Not ${{ name: choice.label }}` : choice.label}
+            />
+          ))}
+          <FilterPreviewMore count={machines.length - FILTER_PREVIEW_ROW_LIMIT} />
         </FilterPreviewSection>
       ) : null}
       {organisations.length > 0 ? (
@@ -561,6 +611,7 @@ export function SidebarFilterMenu(props: {
   excludedPages: readonly SidebarPage[];
   onExcludedPagesChange: (pages: readonly SidebarPage[]) => void;
   onNewGroup: () => void;
+  machineFilter: MachineFilter;
   organisations: readonly OrganisationOption[];
   organisationCounts: ReadonlyMap<string, number>;
   scopedOrganisationKeys: readonly string[];
@@ -578,12 +629,16 @@ export function SidebarFilterMenu(props: {
 }) {
   const pagesFiltered =
     props.excludedPages.length > 0 || !(props.pages.length === 1 && props.pages[0] === "threads");
+  const machines = selectedMachines(props.machineFilter);
   const organisationsFiltered =
     props.scopedOrganisationKeys.length > 0 || props.excludedOrganisationKeys.length > 0;
   const projectsFiltered =
     props.scopedProjectKeys.length > 0 || props.excludedProjectKeys.length > 0;
   const activeCount =
-    Number(pagesFiltered) + Number(organisationsFiltered) + Number(projectsFiltered);
+    Number(pagesFiltered) +
+    Number(machines.length > 0) +
+    Number(organisationsFiltered) +
+    Number(projectsFiltered);
   const gt = useGT();
   const pageLabel = sidebarPageLabeler(useMessages());
   const organisationScope = () =>
@@ -600,6 +655,9 @@ export function SidebarFilterMenu(props: {
         ? gt`Showing all but ${{ pages: props.excludedPages.map(pageLabel).join(", ") }}`
         : gt`Showing ${{ pages: props.pages.map(pageLabel).join(", ") }}`
       : null,
+    ...machines.map(({ choice, excluded }) =>
+      excluded ? gt`Not ${{ name: choice.label }}` : choice.label,
+    ),
     organisationsFiltered ? organisationScope() : null,
     projectsFiltered ? projectScope() : null,
   ]
@@ -662,6 +720,7 @@ export function SidebarFilterMenu(props: {
             pages={props.pages}
             excludedPages={props.excludedPages}
             groupStyles={props.groupStyles}
+            machineFilter={props.machineFilter}
             organisations={props.organisations}
             scopedOrganisationKeys={props.scopedOrganisationKeys}
             excludedOrganisationKeys={props.excludedOrganisationKeys}
@@ -693,9 +752,33 @@ export function SidebarFilterMenu(props: {
             closeMenu();
           }}
         />
+        {props.machineFilter.options.length > 0 ? (
+          <SidebarScopeFilter
+            machines
+            options={props.machineFilter.options}
+            counts={props.machineFilter.counts}
+            scopedKeys={props.machineFilter.scope.picked}
+            excludedKeys={props.machineFilter.scope.excluded}
+            onScopedKeysChange={(picked) => props.machineFilter.onChange({ picked, excluded: [] })}
+            onExcludedKeysChange={(excluded) =>
+              props.machineFilter.onChange({ picked: [], excluded })
+            }
+            onOnly={(key) => {
+              props.machineFilter.onChange({ picked: [key], excluded: [] });
+              closeMenu();
+            }}
+            onExclude={(key) => {
+              props.machineFilter.onChange({
+                picked: [],
+                excluded: [...new Set([...props.machineFilter.scope.excluded, key])],
+              });
+              closeMenu();
+            }}
+          />
+        ) : null}
         {props.organisations.length > 0 ? (
-          <SidebarOrganisationFilter
-            organisations={props.organisations}
+          <SidebarScopeFilter
+            options={props.organisations}
             counts={props.organisationCounts}
             scopedKeys={props.scopedOrganisationKeys}
             onScopedKeysChange={props.onScopedOrganisationKeysChange}
@@ -807,6 +890,7 @@ export function SidebarFilterPills(props: {
   onPagesChange: (pages: readonly SidebarPage[]) => void;
   excludedPages: readonly SidebarPage[];
   onExcludedPagesChange: (pages: readonly SidebarPage[]) => void;
+  machineFilter: MachineFilter;
   organisations: readonly OrganisationOption[];
   scopedOrganisationKeys: readonly string[];
   onScopedOrganisationKeysChange: (keys: readonly string[]) => void;
@@ -821,6 +905,7 @@ export function SidebarFilterPills(props: {
   // Live threads are the default page, so only the extra pages read as filters.
   const pages = props.pages.filter((page) => page !== "threads");
   const pagesExcluded = props.excludedPages.length > 0;
+  const machines = selectedMachines(props.machineFilter);
   const organisations = scopedChoices(
     props.organisations,
     (option) => option.key,
@@ -838,7 +923,11 @@ export function SidebarFilterPills(props: {
   const searchQuery = props.searchQuery.trim();
   const pageChoices = pagesExcluded ? props.excludedPages : pages;
   const pillCount =
-    pageChoices.length + organisations.length + projects.length + (searchQuery ? 1 : 0);
+    pageChoices.length +
+    machines.length +
+    organisations.length +
+    projects.length +
+    (searchQuery ? 1 : 0);
   if (pillCount === 0) return null;
 
   return (
@@ -866,6 +955,21 @@ export function SidebarFilterPills(props: {
             const next = props.pages.filter((candidate) => candidate !== page);
             // The list always shows something; dropping the last page falls back to the default.
             props.onPagesChange(next.length > 0 ? next : ["threads"]);
+          }}
+        />
+      ))}
+      {machines.map(({ choice, excluded }) => (
+        <SidebarFilterPill
+          key={choice.key}
+          icon={<EnvironmentMachineIcon kind={choice.kind} className="size-3.5" />}
+          label={choice.label}
+          excluded={excluded}
+          onRemove={() => {
+            const field = excluded ? "excluded" : "picked";
+            props.machineFilter.onChange({
+              ...props.machineFilter.scope,
+              [field]: props.machineFilter.scope[field].filter((key) => key !== choice.key),
+            });
           }}
         />
       ))}
@@ -909,6 +1013,7 @@ export function SidebarFilterPills(props: {
           className="cursor-pointer px-1.5 text-xs text-sidebar-muted-foreground hover:text-sidebar-foreground"
           onClick={() => {
             props.onClearSearch();
+            props.machineFilter.onChange({ picked: [], excluded: [] });
             props.onPagesChange(["threads"]);
             props.onScopedOrganisationKeysChange([]);
             props.onExcludedOrganisationKeysChange([]);

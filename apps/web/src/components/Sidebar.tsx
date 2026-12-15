@@ -796,8 +796,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projectScope,
     organisationScope,
     organisationOptions,
+    machineScope,
+    setMachineScope,
+    savedMachines,
     scopedProjectKeys: chosenScopeProjectKeys,
-  } = useSidebarProjectScope(projectGroups, projectGroupingSettings);
+  } = useSidebarProjectScope(
+    [...environmentLabelById.keys()],
+    projectGroups,
+    projectGroupingSettings,
+  );
   const routeRevealKey =
     sidebarRouteThreadKey ??
     (routeTarget?.kind === "draft"
@@ -825,6 +832,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     setExcludedProjectKeys([]);
     setOrganisationKeys([]);
     setExcludedOrganisationKeys([]);
+    setMachineScope({ picked: [], excluded: [] });
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- persists the widened scope after route navigation
   useEffect(() => {
@@ -856,6 +864,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const draftTerminalLabels = useDraftTerminalLabels();
   const selectionScope = {
     clearSelection,
+    savedMachines,
     projectScopeKeys,
     scopedOrganisationKeys,
     storedExcludedProjectKeys,
@@ -1204,7 +1213,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     sidebarPages,
   );
   const [settledVisibleCount, setSettledVisibleCount] = useState(SETTLED_TAIL_INITIAL_COUNT);
-  const settledResetKey = JSON.stringify([projectScope, organisationScope]);
+  const settledResetKey = JSON.stringify([projectScope, organisationScope, machineScope]);
   const [lastSettledResetKey, setLastSettledResetKey] = useState(settledResetKey);
   if (lastSettledResetKey !== settledResetKey) {
     setLastSettledResetKey(settledResetKey);
@@ -1233,14 +1242,25 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   })();
   const hiddenSettledCount = settledCount - visibleSettledThreads.length;
   const showMoreSettled = () => setSettledVisibleCount((count) => count + SETTLED_TAIL_PAGE_COUNT);
-  // Show, Organisations and Projects each count the threads the other two let through.
+
   const filterFacets = buildSidebarFilterFacets({
     threads: facetThreads,
     projects: projectGroups,
     pages: sidebarPages,
     projectScope,
     organisationScope,
+    machineScope,
   });
+  const machineFilter = {
+    options: environments.map((environment) => ({
+      key: environment.environmentId,
+      label: environment.label,
+      kind: environmentMachineById.get(environment.environmentId) ?? ("server" as const),
+    })),
+    scope: machineScope,
+    onChange: setMachineScope,
+    counts: filterFacets.machineCounts,
+  };
   const pageCounts = new Map(filterFacets.pageCounts);
   pageCounts.set("settled", settledCount);
   const filterOrganisationOptions = organisationOptions.filter((option) =>
@@ -3923,6 +3943,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   pageCounts={pageCounts}
                   groupStyles={threadGroups}
                   onNewGroup={createThreadGroup}
+                  machineFilter={machineFilter}
                   organisations={filterOrganisationOptions}
                   organisationCounts={filterFacets.organisationCounts}
                   scopedOrganisationKeys={scopedOrganisationKeys}
@@ -3966,6 +3987,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               onPagesChange={pickSidebarPages}
               excludedPages={excludedPages}
               onExcludedPagesChange={setExcludedPages}
+              machineFilter={machineFilter}
               organisations={organisationOptions}
               scopedOrganisationKeys={scopedOrganisationKeys}
               onScopedOrganisationKeysChange={setOrganisationKeys}
