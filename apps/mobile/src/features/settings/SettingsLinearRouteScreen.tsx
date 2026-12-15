@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text, AppTextInput } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useProjects } from "../../state/entities";
@@ -73,7 +73,7 @@ export function SettingsLinearRouteScreen() {
   );
 }
 
-function describeConnection(state: LinearConnectionState, resolve: MessageResolver = m): string {
+function describeConnection(state: LinearConnectionState, resolve: MessageResolver): string {
   switch (state.phase) {
     case "connected":
       return state.account

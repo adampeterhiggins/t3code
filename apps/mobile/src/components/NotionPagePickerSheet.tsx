@@ -12,7 +12,7 @@ import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { relativeTime } from "../lib/time";
 import { useEnvironmentServerConfig } from "../state/entities";
 import { notionEnvironment } from "../state/notion";
@@ -31,11 +31,7 @@ import { PickerSheet } from "./PickerSheet";
 const SEARCH_DEBOUNCE_MS = 400;
 
 /** Notion's failures carry a reason; a rate limit deserves a clearer hint than its detail. */
-function notionErrorMessage(
-  error: unknown,
-  fallback: string,
-  resolve: MessageResolver = m,
-): string {
+function notionErrorMessage(error: unknown, fallback: string, resolve: MessageResolver): string {
   if (typeof error === "object" && error !== null && "reason" in error) {
     if (error.reason === "rate-limited") return resolve(msg("Notion is busy. Try again shortly."));
     if (error.reason === "not-connected" || error.reason === "revoked") {
@@ -131,6 +127,7 @@ function NotionPagePickerSheet(props: OpenedNotionPagePicker & { readonly onClos
 }
 
 function NotionPageSearch(props: OpenedNotionPagePicker & { readonly onClose: () => void }) {
+  const resolve = useMessages();
   const gt = useGT();
   const [query, setQuery] = useState("");
   const trimmed = query.trim();
@@ -152,8 +149,8 @@ function NotionPageSearch(props: OpenedNotionPagePicker & { readonly onClose: ()
     });
     if (result._tag === "Failure") {
       Alert.alert(
-        m(msg("Could not link Notion page")),
-        notionErrorMessage(squashAtomCommandFailure(result), m(msg("Try again."))),
+        resolve(msg("Could not link Notion page")),
+        notionErrorMessage(squashAtomCommandFailure(result), resolve(msg("Try again.")), resolve),
       );
       return;
     }
@@ -171,8 +168,8 @@ function NotionPageSearch(props: OpenedNotionPagePicker & { readonly onClose: ()
     });
     if (fetched._tag === "Failure") {
       Alert.alert(
-        m(msg("Could not attach Notion page")),
-        notionErrorMessage(squashAtomCommandFailure(fetched), m(msg("Try again."))),
+        resolve(msg("Could not attach Notion page")),
+        notionErrorMessage(squashAtomCommandFailure(fetched), resolve(msg("Try again.")), resolve),
       );
       return;
     }
@@ -188,8 +185,8 @@ function NotionPageSearch(props: OpenedNotionPagePicker & { readonly onClose: ()
       )
     ) {
       Alert.alert(
-        m(msg("Too many context items")),
-        m(msg("Remove some context from the draft and try again.")),
+        resolve(msg("Too many context items")),
+        resolve(msg("Remove some context from the draft and try again.")),
       );
       return;
     }

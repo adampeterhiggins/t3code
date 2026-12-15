@@ -8,10 +8,10 @@ import { filterFacets } from "@t3tools/shared/filterFacets";
 
 import { scopedProjectKey } from "../../lib/scopedEntities";
 import {
-  threadListV2MatchesSearch,
-  threadListV2Pages,
+  threadListMatchesSearch,
+  threadListPages,
   type ThreadListPage,
-} from "../threads/threadListV2";
+} from "../threads/threadList";
 import type { HomeListFilterMenuProject } from "./home-list-filter-menu";
 import { buildHomeProjectScopes, findHomeProjectScope } from "./homeThreadList";
 import {
@@ -45,8 +45,8 @@ export function buildThreadListFilterFacets(input: {
   readonly pages: ReadonlyArray<ThreadListPage>;
   readonly searchQuery: string;
   readonly matchedThreadKeys?: ReadonlySet<string>;
-  /** How threads sort into Show pages; see threadListV2Pages. */
-  readonly classification: Parameters<typeof threadListV2Pages>[1];
+  /** How threads sort into Show pages; see threadListPages. */
+  readonly classification: Parameters<typeof threadListPages>[1];
 }): ThreadListFilterFacets {
   // Every environment's scopes, so a thread counts under its project whichever environment
   // is picked; the Project menu still offers only the picked environment's.
@@ -81,7 +81,7 @@ export function buildThreadListFilterFacets(input: {
     (thread) =>
       thread.archivedAt === null &&
       isListedThreadLineage(thread.lineage) &&
-      threadListV2MatchesSearch(thread, query, input.matchedThreadKeys),
+      threadListMatchesSearch(thread, query, input.matchedThreadKeys),
   );
   const facets = filterFacets(threads, {
     environment: {
@@ -98,7 +98,7 @@ export function buildThreadListFilterFacets(input: {
       selected: input.organisationKeys,
     },
     page: {
-      values: (thread) => threadListV2Pages(thread, input.classification),
+      values: (thread) => threadListPages(thread, input.classification),
       selected: input.pages,
     },
   });

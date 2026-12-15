@@ -83,7 +83,7 @@ import {
 } from "@t3tools/client-runtime/composer-model-mentions";
 import { useAtomRefresh } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
-import { msg, useGT, useMessages } from "gt-react-native";
+import { mSource, msg, useGT, useMessages } from "gt-react-native";
 import { useEffect, useState } from "react";
 
 import type { ComposerEditorSelection } from "../../components/ComposerEditor";
@@ -94,7 +94,7 @@ import {
   useThreadSearch,
 } from "../../state/queries";
 import type { ModelOption } from "../../lib/modelOptions";
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import type { ComposerCommandItem, ComposerPathTab } from "./ComposerCommandPopover";
 import { scoreSlashSkillQuery } from "./composerSlashSkillSearch";
 
@@ -161,7 +161,7 @@ export function buildComposerSlashCommandItems(
       "driver" | "slashCommands" | "showInteractionModeToggle"
     > | null;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ComposerCommandItem[] {
   const query = input.query.toLowerCase();
   const allowInteractionMode =

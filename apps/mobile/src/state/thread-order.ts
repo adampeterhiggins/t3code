@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { createPendingThreadOrderHold } from "@t3tools/client-runtime/state/thread-order-hold";
 import { Atom } from "effect/reactivity";
 
-import { getThreadListV2OrderedSection } from "../features/threads/threadListV2";
+import { getThreadListOrderedSection } from "../features/threads/threadList";
 import { appAtomRegistry } from "./atom-registry";
 import { threadListEnvironmentsAtom } from "./presentation";
 import { environmentServerConfigsAtom } from "./server";
@@ -22,7 +22,7 @@ export const { pendingThreadOrderAtom, getPendingThreadOrder, beginPendingThread
     orderedSection: (input) => {
       const { groupsShownInThreads, groupsHidingSettled, automationsHidingSettledEnvironmentIds } =
         appAtomRegistry.get(threadListEnvironmentsAtom);
-      return getThreadListV2OrderedSection({
+      return getThreadListOrderedSection({
         ...input,
         groupsShownInThreads,
         groupsHidingSettled,

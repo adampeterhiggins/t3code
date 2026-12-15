@@ -32,7 +32,7 @@ import {
   withSubscriptionLimitOption,
 } from "@t3tools/provider-core/server/SubscriptionLimitPolicy";
 import { makeCursorTextGeneration } from "./textGeneration.ts";
-import { makeCursorAdapterV2, type CursorAdapterV2DriverEnv } from "./adapter.ts";
+import { makeCursorAdapter, type CursorAdapterDriverEnv } from "./adapter.ts";
 import {
   authMethodDescriptors,
   makeCliProviderAuth,
@@ -80,7 +80,7 @@ const MAINTENANCE_CAPABILITIES = makeManualOnlyProviderMaintenanceCapabilities({
 });
 
 export type CursorDriverEnv =
-  | CursorAdapterV2DriverEnv
+  | CursorAdapterDriverEnv
   | SecureRandom.SecureRandom
   | FileSystem.FileSystem
   | Path.Path
@@ -386,7 +386,7 @@ export const CursorDriver: ProviderDriver<
     // The status check needs api.cursor.com, so a failure Cursor did not answer with a 4xx
     // (a network outage, timeout or 5xx) is retried soon, not after a full interval.
     let catalogRejected = false;
-    const orchestrationAdapter = yield* makeCursorAdapterV2({
+    const orchestrationAdapter = yield* makeCursorAdapter({
       instanceId,
       environment: processEnv,
       getModels: () => catalogModels,

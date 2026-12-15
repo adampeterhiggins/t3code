@@ -810,7 +810,7 @@ export function LiveWorkEntryTimelineRow({
           )
         }
         wrapLabel={Boolean(row.entry.questionAnswer && hasQuestionAnswer(row.entry.questionAnswer))}
-        iconName={workEntryIconName(row.entry)}
+        iconName={workEntryIconName(row.entry, m)}
         toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
         failed={failed}
         active={row.active}

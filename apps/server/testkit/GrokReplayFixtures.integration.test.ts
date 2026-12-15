@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { describe } from "@effect/vitest";
 
-import { GrokOrchestratorReplayHarness } from "../src/orchestration-v2/Adapters/GrokAdapterV2.testkit.ts";
+import { GrokOrchestratorReplayHarness } from "../src/orchestration-v2/Adapters/GrokAdapter.testkit.ts";
 import { itRunsReplayFixtures, runReplayFixture } from "./ProviderReplayFixtures.ts";
 
 describe("Grok replay fixtures", () => {

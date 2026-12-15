@@ -7,7 +7,7 @@ import {
   createEnvironmentServerConfigsAtom,
   createEnvironmentShellSummaryAtom,
 } from "@t3tools/client-runtime/state/shell";
-import { nextSnoozeWakeAfter } from "@t3tools/client-runtime/state/thread-list-v2";
+import { nextSnoozeWakeAfter } from "@t3tools/client-runtime/state/thread-list";
 import { createThreadListEnvironmentsAtom } from "@t3tools/client-runtime/state/thread-list-environments";
 import {
   createThreadSearchResultsAtomFamily,

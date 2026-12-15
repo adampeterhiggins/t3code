@@ -12,7 +12,7 @@ import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { relativeTime } from "../lib/time";
 import { discordEnvironment } from "../state/discord";
 import { useEnvironmentServerConfig } from "../state/entities";
@@ -31,11 +31,7 @@ import { PickerSheet } from "./PickerSheet";
 const SEARCH_DEBOUNCE_MS = 400;
 
 /** Discord's failures carry a reason; a rate limit deserves a clearer hint than its detail. */
-function discordErrorMessage(
-  error: unknown,
-  fallback: string,
-  resolve: MessageResolver = m,
-): string {
+function discordErrorMessage(error: unknown, fallback: string, resolve: MessageResolver): string {
   if (typeof error === "object" && error !== null && "reason" in error) {
     if (error.reason === "rate-limited") return resolve(msg("Discord is busy. Try again shortly."));
     if (error.reason === "not-connected" || error.reason === "revoked") {
@@ -136,6 +132,7 @@ function DiscordMessagePickerSheet(
 function DiscordMessageSearch(
   props: OpenedDiscordMessagePicker & { readonly onClose: () => void },
 ) {
+  const resolve = useMessages();
   const gt = useGT();
   const [query, setQuery] = useState("");
   const trimmed = query.trim();
@@ -163,8 +160,8 @@ function DiscordMessageSearch(
     });
     if (result._tag === "Failure") {
       Alert.alert(
-        m(msg("Could not link Discord thread")),
-        discordErrorMessage(squashAtomCommandFailure(result), m(msg("Try again."))),
+        resolve(msg("Could not link Discord thread")),
+        discordErrorMessage(squashAtomCommandFailure(result), resolve(msg("Try again.")), resolve),
       );
       return;
     }
@@ -188,8 +185,8 @@ function DiscordMessageSearch(
     });
     if (fetched._tag === "Failure") {
       Alert.alert(
-        m(msg("Could not attach Discord message")),
-        discordErrorMessage(squashAtomCommandFailure(fetched), m(msg("Try again."))),
+        resolve(msg("Could not attach Discord message")),
+        discordErrorMessage(squashAtomCommandFailure(fetched), resolve(msg("Try again.")), resolve),
       );
       return;
     }
@@ -205,8 +202,8 @@ function DiscordMessageSearch(
       )
     ) {
       Alert.alert(
-        m(msg("Too many context items")),
-        m(msg("Remove some context from the draft and try again.")),
+        resolve(msg("Too many context items")),
+        resolve(msg("Remove some context from the draft and try again.")),
       );
       return;
     }

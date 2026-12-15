@@ -1,5 +1,5 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import { scopeThreadRef } from "../environment/scoped.ts";
@@ -22,7 +22,7 @@ export function startedByThreadRef(thread: StartedByThread | null): ScopedThread
 export function resolveStartedBy(
   thread: StartedByThread | null,
   starter: Pick<EnvironmentThreadShell, "title"> | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): {
   readonly label: string;
   readonly description: string;

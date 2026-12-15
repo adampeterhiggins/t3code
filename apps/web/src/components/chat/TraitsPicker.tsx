@@ -23,7 +23,7 @@ import {
   isClaudeUltrathinkPrompt,
   resolveSelectableModel,
 } from "@t3tools/shared/model";
-import { msg, T, useMessages, type Msg } from "gt-react";
+import { type M, mSource, msg, T, useMessages, type Msg } from "gt-react";
 import { memo, type ReactNode, useRef } from "react";
 import { GaugeIcon, ZapIcon } from "lucide-react";
 import {
@@ -37,7 +37,7 @@ import {
 } from "../ui/menu";
 import { useComposerDraftStore, DraftId } from "../../composerDraftStore";
 import { getProviderModelCapabilities, keepsUnavailableModelOptions } from "../../providerModels";
-import { m, type MessageResolver } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { Badge } from "../ui/badge";
 import { ComposerControl, ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
@@ -77,7 +77,7 @@ function savedOptionLabel(id: string, resolve: MessageResolver): string {
 
 export function buildUnavailableModelOptionDescriptors(
   selections: ProviderOptions | null | undefined,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ProviderOptionDescriptor> {
   return (selections ?? []).map((selection) =>
     typeof selection.value === "boolean"
@@ -128,7 +128,7 @@ function getSelectedTraits(
   allowPromptInjectedEffort: boolean,
   planModeEnabled: boolean,
   descriptorIds: ReadonlyArray<string> | undefined,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ) {
   const caps = getProviderModelCapabilities(models, model, provider, planModeEnabled);
   const modelIsUnavailable =
@@ -257,17 +257,20 @@ export function getTraitsSectionVisibility(input: {
  * `withImplicitFastModeDefault`) so the persisted selection matches what the
  * picker would write.
  */
-export function getReasoningTraitStep(input: {
-  provider: ProviderDriverKind;
-  instanceId: ProviderInstanceId;
-  model: string;
-  models: ReadonlyArray<ServerProviderModel>;
-  modelOptions: ProviderOptions | undefined;
-  reportedModelSelection: ModelSelection | null | undefined;
-  prompt: string;
-  planModeEnabled: boolean;
-  direction: 1 | -1;
-}) {
+export function getReasoningTraitStep(
+  input: {
+    provider: ProviderDriverKind;
+    instanceId: ProviderInstanceId;
+    model: string;
+    models: ReadonlyArray<ServerProviderModel>;
+    modelOptions: ProviderOptions | undefined;
+    reportedModelSelection: ModelSelection | null | undefined;
+    prompt: string;
+    planModeEnabled: boolean;
+    direction: 1 | -1;
+  },
+  m: M,
+) {
   const selected = getSelectedTraits(
     input.provider,
     input.models,
@@ -277,6 +280,7 @@ export function getReasoningTraitStep(input: {
     true,
     input.planModeEnabled,
     undefined,
+    m,
   );
   if (selected.modelIsUnavailable || selected.ultrathinkInBodyText) return null;
   const descriptor = selected.selectDescriptors.find(isReasoningSelect);

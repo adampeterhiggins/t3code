@@ -1,9 +1,9 @@
 import { weekdayShortLabel } from "@t3tools/client-runtime/weekday-label";
 import type { ScheduledTask } from "@t3tools/contracts";
-import { msg, plural, part, select } from "gt-react-native";
+import { mSource, msg, plural, part, select } from "gt-react-native";
 
 import { scheduleTimeZoneLabel } from "@t3tools/client-runtime/scheduled-task-time-zone";
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { DEFAULT_LOCALE } from "../../i18n/locales";
 
 const MINUTE = 60_000;
@@ -85,7 +85,10 @@ const INTERVAL_UNITS = [
   ],
 ] as const;
 
-export function formatScheduledTaskInterval(everyMs: number, resolve: MessageResolver = m): string {
+export function formatScheduledTaskInterval(
+  everyMs: number,
+  resolve: MessageResolver = mSource,
+): string {
   let remaining = everyMs;
   const parts: string[] = [];
   for (const [size, every, amount] of INTERVAL_UNITS) {
@@ -116,7 +119,7 @@ const WEEKDAY_KEYS = [
 export function formatNextScheduledTaskRun(
   nextRunAt: string,
   now: number,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   const next = new Date(nextRunAt);
   const current = new Date(now);
@@ -181,7 +184,7 @@ export const SCHEDULE_DAYS = [1, 2, 3, 4, 5, 6, 0].map((index) => ({ index }));
 export function describeSchedule(
   task: Pick<ScheduledTask, "schedule"> & Partial<Pick<ScheduledTask, "nextRunAt">>,
   timeZone?: string,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
   locale: string = DEFAULT_LOCALE,
 ): string {
   if (task.schedule.type === "webhook") return resolve(msg("On webhook"));
@@ -221,7 +224,7 @@ export function isWeekdays(weekdays: ReadonlyArray<number>): boolean {
 
 export function repeatLabel(
   weekdays: ReadonlyArray<number>,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
   locale: string = DEFAULT_LOCALE,
 ): string {
   const days = new Set(weekdays);

@@ -17,7 +17,7 @@ cost, split by token type and by speed. These estimates are not your subscriptio
 split, such as a provider-reported cost for a model without public rates, shows as **Other**.
 Select a model under **Breakdown** to see its trend, cache hit rate, and cost per million tokens.
 
-- **Usage access** lets T3 Code read local history for the agents you allow. On desktop and web, **Limits** shows available balances even if another agent still needs permission. Open **Cost** or **Tokens** to answer pending requests. You can change your answer in **Settings → Providers → Usage access**. Grok Build, OpenCode Go, and Antigravity limits, Claude reset credits, and matching Claude limits to your account read the agent's sign-in, so they also wait for this permission.
+- **Usage access**: T3 Code reads an agent's local history only for agents you have turned on and allowed. The first time you open Usage, it asks which agents to include; change your answer per agent in **Settings → Providers → Usage access** (web/desktop). Grok Build, OpenCode Go, and Antigravity limits, Claude reset credits, and matching Claude limits to your account read the agent's sign-in, so they also wait for this permission.
 - **Retention**: Servers keep scanned usage history for **92 days** by default (preserving Claude history after Claude's 30-day cleanup). Change `usageHistoryRetentionDays` in `<t3-home>/userdata/settings.json` (e.g. `365` or `"unlimited"`; views show up to 90 days).
 - **Legacy Grok Build ACP**: Usage history stays visible for instances previously granted usage access.
 - **Custom data directories**: Honors `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `GROK_HOME`, `PI_CODING_AGENT_DIR` / `PI_CODING_AGENT_SESSION_DIR`, `OPENCODE_DATA_DIR`, `ANTIGRAVITY_DATA_DIR`, and `XDG_DATA_HOME` (Muse). Use absolute or `~/` paths. Set `T3CODE_HOST_ID` to pin a container's host identity.
@@ -136,20 +136,18 @@ setting removes it from `settings.json`.
 
 ## Track subscription limits
 
-Open **Usage → Limits** to see each account’s available balances and reset times. Use the
-environment and provider filters to narrow the list. If Claude, Codex, Cursor, Devin, or Grok
-reports a service problem, select the warning to open the provider’s status page.
+Open **Usage → Limits** to see pooled subscription quotas by provider across connected
+environments and hubs. Use the environment and provider filters to narrow the list.
+If Claude, Codex, Cursor, Devin, or Grok reports a service problem, select the warning
+to open the provider’s status page.
 
-A **locked** balance becomes usable when the other limit clears. Its own refill can happen
-at a different time. **Last reported** means the reset time has passed. Refresh to get a
-current reading. Turn on **Settings → General → Display → Show usage consumed** to see
-how much you’ve used. Select **Use reset** beside a banked Codex or Claude credit and
-confirm to spend it. Claude resets are unavailable with macOS Keychain logins.
+Select an account segment or row to inspect its plan and reset times. Select **Use reset**
+and confirm to spend a banked Codex or Claude credit. Claude resets are unavailable with
+macOS Keychain logins.
 
-If several machines report the same account, the latest reading appears once. Separate
-workspaces stay separate even when they share an email. Antigravity 1.5.22 or newer
-reports Gemini and shared Claude/GPT limits for Google sign-ins. Without an email, the
-same account may appear on several machines.
+T3 Code counts the same account once across machines when it can match the sign-ins.
+Antigravity 1.5.22 or newer reports Gemini and shared Claude/GPT limits for Google
+sign-ins. The same Google account can appear once per environment.
 
 Opening Limits checks the selected connected environments automatically. Each client waits at
 least five minutes between automatic checks of an environment, including after a failed check.

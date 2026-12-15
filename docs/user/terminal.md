@@ -27,6 +27,8 @@ This setting belongs to the machine hosting the server, including when you
 connect from another device. It does not change provider-run commands or the
 shell used by automatic project setup and settle scripts.
 
+To paste into a terminal, use Cmd+V on macOS, Ctrl+V on Windows, or Ctrl+Shift+V on Linux.
+
 ## Terminal history
 
 Each terminal keeps up to 5,000 lines and 8 MiB of scrollback on its environment

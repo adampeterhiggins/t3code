@@ -14,8 +14,8 @@ vi.mock("gt-react", async (importOriginal) => {
           ? R
           : never[]
       ) =>
-        actual.mFallback(actual.msg(strings, ...values)),
-    useMessages: () => actual.mFallback,
+        actual.mSource(actual.msg(strings, ...values)),
+    useMessages: () => actual.mSource,
   };
 });
 

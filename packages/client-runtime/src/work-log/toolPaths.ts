@@ -7,7 +7,7 @@ import {
 import { isWindowsAbsolutePath } from "@t3tools/shared/path";
 import { collectToolFilePaths } from "@t3tools/shared/toolActivity";
 import { Atom } from "effect/reactivity";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import { toolGroupAction, type WorkLogPresentationEntry } from "./presentation.ts";
@@ -76,7 +76,7 @@ export function resolveToolPath(
   path: string,
   workspaceRoot: string | null | undefined,
   roots: ReadonlyArray<ToolPathRoot> = [],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ) {
   const windows =
     isWindowsAbsolutePath(path) || Boolean(workspaceRoot && isWindowsAbsolutePath(workspaceRoot));
@@ -197,7 +197,7 @@ export function toolPathTextParts(
   workspaceRoot: string | null | undefined,
   roots: ReadonlyArray<ToolPathRoot> = [],
   targets: ReadonlyArray<string> = [],
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<ToolPathPart> {
   // Quoted absolute targets can contain spaces; unquoted shell paths stop at syntax delimiters.
   const pattern =

@@ -50,12 +50,18 @@ started on 1.x continue on 2.x.
 
 ## Compaction
 
-OpenCode compacts long conversations itself, and T3 Code has no setting for it. On
+OpenCode compacts long conversations automatically. On
 OpenCode 2, change it under `compaction` in an OpenCode configuration file, such as
 `opencode.json`: `auto` turns
 automatic compaction on or off, `buffer` sets the token headroom, and `keep.tokens`
 sets how much recent context stays. OpenCode 1.x configures compaction differently.
 Send `/compact` to compact a thread yourself.
+
+- **Background compaction**: Turn on **Settings → Labs → Background compaction** to prepare a summary before the context fills up. Preparing a summary uses tokens even if you never need it.
+  - On OpenCode 1.x, T3 Code prepares the summary in a copy of the session.
+  - On OpenCode 2.3.1+, OpenCode prepares the summary itself. The switch takes effect the next time T3 Code starts the OpenCode server. It leaves running sessions alone and respects `compaction.background: false` and `compaction.auto: false`. If you set **Server URL**, configure background compaction on that server instead.
+    - If T3 Code can't parse `OPENCODE_CONFIG_CONTENT`, for example because it contains an unquoted `{env:CONFIG}` substitution, it passes the value to OpenCode unchanged. Background compaction can stay on even with Labs off. To disable it, set `compaction.background` to `false` in OpenCode's configuration.
+  - On OpenCode 2.1.4 through 2.3.0, only OpenCode's experimental `background_compaction` flag controls this feature. Earlier 2.x versions lack it. Upgrade to 2.3.1 or later to use the Labs switch.
 
 ## Local or external server
 
@@ -102,7 +108,7 @@ does not stop the whole turn.
 
 ## Refresh models, commands, and skills
 
-After changing an OpenCode login or configuration, use **Refresh provider status**
+After upgrading OpenCode or changing a login or configuration, use **Refresh provider status**
 in **Settings > Providers** for that environment. On mobile, use **Refresh models**
 in the thread settings. Reconnecting also refreshes the catalog; periodic provider
 health checks do not.

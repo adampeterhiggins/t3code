@@ -6,8 +6,8 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 
-import { GrokOrchestratorReplayHarness } from "../src/orchestration-v2/Adapters/GrokAdapterV2.testkit.ts";
-import { materializeMuseReplayWorkspace } from "../src/orchestration-v2/Adapters/MuseAdapterV2.testkit.ts";
+import { GrokOrchestratorReplayHarness } from "../src/orchestration-v2/Adapters/GrokAdapter.testkit.ts";
+import { materializeMuseReplayWorkspace } from "../src/orchestration-v2/Adapters/MuseAdapter.testkit.ts";
 import { subagentUsageFromChildTurns } from "@t3tools/provider-core/server/subagentProjection";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";

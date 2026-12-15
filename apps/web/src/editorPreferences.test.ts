@@ -16,6 +16,11 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@effect/atom-react", () => ({ useAtomValue: () => undefined }));
 vi.mock("./state/server", () => ({ serverEnvironment: { configValueAtom: () => null } }));
+vi.mock("gt-react", async (importOriginal) => {
+  const gt = await importOriginal<typeof import("gt-react")>();
+  return { ...gt, useMessages: () => gt.mSource };
+});
+vi.mock("react", () => ({ useCallback: (callback: unknown) => callback }));
 vi.mock("./state/shell", () => ({ shellEnvironment: { openInEditor: "openInEditor" } }));
 vi.mock("./state/use-atom-command", () => ({ useAtomCommand: () => state.run }));
 vi.mock("./state/session", () => ({

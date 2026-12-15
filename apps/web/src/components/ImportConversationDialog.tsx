@@ -862,7 +862,7 @@ function ImportConversationList({
           {pending ? (
             <Spinner size="md" tone="muted" />
           ) : failure?._tag === "Failure" ? (
-            formatEnvironmentQueryError(failure.cause)
+            formatEnvironmentQueryError(failure.cause, messages)
           ) : null}
         </div>
       ) : visibleRows.length === 0 ? (

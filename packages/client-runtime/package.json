@@ -891,10 +891,6 @@
       "types": "./src/state/notificationRules.ts",
       "default": "./src/state/notificationRules.ts"
     },
-    "./state/thread-list-v2": {
-      "types": "./src/state/threadListV2.ts",
-      "default": "./src/state/threadListV2.ts"
-    },
     "./work-log/web-tool": {
       "types": "./src/work-log/webTool.ts",
       "default": "./src/work-log/webTool.ts"
@@ -955,7 +951,7 @@
     "@zip.js/zip.js": "2.25.0",
     "effect": "catalog:",
     "emojibase-data": "18.0.0",
-    "gt-i18n": "2.0.0-samsara.15",
+    "gt-i18n": "12.0.0-samsara.21",
     "jszip": "3.10.1",
     "three": "0.180.0",
     "unbash": "^5.0.0"

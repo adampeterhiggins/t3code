@@ -9,7 +9,7 @@ import type {
   TurnItemId,
 } from "@t3tools/contracts";
 import { isWindowsAbsolutePath } from "@t3tools/shared/path";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 import * as DateTime from "effect/DateTime";
 import { copySorted } from "@t3tools/shared/Array";
@@ -369,7 +369,7 @@ function rawToolCallFromItem(item: OrchestrationV2TurnItem, resolve: M): RawTool
 
 /** The tool family of a turn item, as agent rows mark it; null for non-tool items. */
 export function subagentToolKindOfItem(item: OrchestrationV2TurnItem): SubagentToolKind | null {
-  return rawToolCallFromItem(item, mFallback)?.kind ?? null;
+  return rawToolCallFromItem(item, mSource)?.kind ?? null;
 }
 
 function rawToolCallText(call: RawToolCall): string {
@@ -540,7 +540,7 @@ function rawToolCalls(items: ReadonlyArray<OrchestrationV2TurnItem>, resolve: M)
 export function deriveSubagentToolCalls(
   items: ReadonlyArray<OrchestrationV2TurnItem>,
   workspaceRoot?: string | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<SubagentToolCall> {
   const calls = rawToolCalls(items, resolve);
   const sibling = subagentSiblingCheckout(
@@ -559,7 +559,7 @@ export function subagentWorkspaceRoot(
   items: ReadonlyArray<OrchestrationV2TurnItem>,
   workspaceRoot?: string | null,
 ): string | null {
-  const texts = rawToolCalls(items, mFallback).map(({ raw }) => rawToolCallText(raw));
+  const texts = rawToolCalls(items, mSource).map(({ raw }) => rawToolCallText(raw));
   const worktrees = new Map<string, number>();
   for (const text of texts) {
     const worktree = CLAUDE_AGENT_WORKTREE.exec(text)?.[0];
@@ -585,7 +585,7 @@ export function subagentEmptyToolCallsText(
     readonly reportedToolUses: number | undefined;
     readonly progress: string | null;
   },
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   const unreported = input.recordedItems === 0 || (input.reportedToolUses ?? 0) > 0;
   if (!unreported) {
@@ -601,7 +601,7 @@ export function subagentEmptyToolCallsText(
 export function latestSubagentToolCall(
   items: ReadonlyArray<OrchestrationV2TurnItem>,
   workspaceRoot?: string | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): SubagentToolCall | null {
   const calls = rawToolCalls(items, resolve);
   const latest = calls.at(-1);

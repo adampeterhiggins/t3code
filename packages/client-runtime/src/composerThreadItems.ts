@@ -11,7 +11,7 @@ import { fileBasename } from "@t3tools/shared/path";
 
 import type { EnvironmentProject, EnvironmentThreadShell } from "./state/models.ts";
 import { threadSearchSubject, type ThreadSearchShell } from "./state/threadSearch.ts";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 const COMPOSER_THREAD_RESULT_LIMIT = 20;
@@ -78,7 +78,7 @@ export function matchComposerThreadItems(
     now: number;
     projectTitles?: ReadonlyMap<ProjectId, string>;
   },
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ComposerThreadItem[] {
   const query = foldSearchQuery(input.query);
   // Closing an unused side chat deletes it, so only one with a message is offered.
@@ -155,7 +155,7 @@ export function matchComposerEnvironmentItems(
     environmentId: EnvironmentId;
     query: string;
   },
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ComposerEnvironmentItem[] {
   const query = foldSearchQuery(input.query);
   if (query.length === 0) return [];

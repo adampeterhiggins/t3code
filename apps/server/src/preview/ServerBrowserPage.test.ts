@@ -397,14 +397,13 @@ describe("server browser element refs", () => {
     await expect(ServerBrowserPage.click(page, { locator })).rejects.toThrow(/stale/);
   });
 
-  it.each(["aria-ref=e1"])(
-    "does not allow native refs to bypass generation validation (%s)",
-    async (locator) => {
-      await page.setContent("<button>continue</button>");
-      await takeSnapshot();
-      await expect(ServerBrowserPage.click(page, { locator })).rejects.toThrow(/stale/);
-    },
-  );
+  it("does not allow native refs to bypass generation validation", async () => {
+    await page.setContent("<button>continue</button>");
+    await takeSnapshot();
+    await expect(ServerBrowserPage.click(page, { locator: "aria-ref=e1" })).rejects.toThrow(
+      /stale/,
+    );
+  });
 
   it("stops an evaluation at its deadline so the page answers the next one", async () => {
     await expect(

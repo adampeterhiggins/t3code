@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 vi.mock("gt-react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("gt-react")>();
   const translate = (strings: TemplateStringsArray, ...values: unknown[]) =>
-    actual.mFallback(actual.msg(strings, ...(values as never[])));
+    actual.mSource(actual.msg(strings, ...(values as never[])));
   return {
     ...actual,
     // Supports both gt`text` and gt({ context })`text`.
@@ -15,7 +15,7 @@ vi.mock("gt-react", async (importOriginal) => {
         Array.isArray(first)
           ? translate(first as unknown as TemplateStringsArray, ...values)
           : (strings: TemplateStringsArray, ...rest: unknown[]) => translate(strings, ...rest),
-    useMessages: () => actual.mFallback,
+    useMessages: () => actual.mSource,
     T: ({ children }: { children: ReactNode }) => children,
   };
 });

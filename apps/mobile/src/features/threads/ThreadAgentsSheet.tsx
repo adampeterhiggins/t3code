@@ -231,7 +231,7 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
   };
 
   const attachInChat = (subagent: OrchestrationV2Subagent, reference: AgentReference) => {
-    if (!attachAgentToChat(target.environmentId, subagent, reference)) return;
+    if (!attachAgentToChat(target.environmentId, subagent, reference, messages)) return;
     void Haptics.selectionAsync();
     if (closeInspectorSheet !== null) closeInspectorSheet();
     else navigation.goBack();
@@ -588,7 +588,7 @@ function AgentElapsed(props: {
   );
 }
 
-function useSubagentElapsed(
+export function useSubagentElapsed(
   timing: Pick<ThreadSubagentOverviewRow, "status" | "startedAt" | "completedAt">,
   tickSeconds: boolean,
 ): string | null {

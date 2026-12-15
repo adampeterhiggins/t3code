@@ -1,6 +1,6 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { ThreadGroups } from "@t3tools/contracts/settings";
-import type { ThreadListPage } from "../threads/threadListV2";
+import type { ThreadListPage } from "../threads/threadList";
 import type { ThreadListOrganisation } from "./thread-list-organisations";
 import type {
   HomeListFilterMenuEnvironment,

@@ -22,7 +22,7 @@ import {
 import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import { replaceThreadLinks, threadLinkCandidates } from "@t3tools/shared/threadLinks";
 import * as DateTime from "effect/DateTime";
-import { mFallback, msg, part as gtPart, plural as gtPlural } from "gt-i18n";
+import { mSource, msg, part as gtPart, plural as gtPlural } from "gt-i18n";
 import type { M } from "gt-i18n";
 import { webToolView } from "./webTool.ts";
 
@@ -473,7 +473,7 @@ function readStartLine(input: Record<string, unknown>): number | null {
 }
 
 /** Fork: a file read's line range from its tool input: `Lines 10–49`, `From line 10`, `First 40 lines`. */
-export function toolReadRangeLabel(input: unknown, resolve: M = mFallback): string | null {
+export function toolReadRangeLabel(input: unknown, resolve: M = mSource): string | null {
   if (!isRecord(input)) return null;
   const start = readStartLine(input);
   const end = positiveInteger(input.end_line ?? input.endLine);

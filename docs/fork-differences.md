@@ -101,7 +101,7 @@ client-owned terminals) and adds the rest.
 - The Welcome page lists Devin with a **Turn on** action. It can open the CLI installer in a terminal when Devin uses its default binary path.
 
 Code: [`DevinDriver.ts`](../apps/server/src/provider/Drivers/DevinDriver.ts),
-[`DevinAdapterV2.ts`](../apps/server/src/orchestration-v2/Adapters/DevinAdapterV2.ts),
+[`DevinAdapter.ts`](../apps/server/src/orchestration-v2/Adapters/DevinAdapter.ts),
 [`DevinAcpSupport.ts`](../apps/server/src/provider/acp/DevinAcpSupport.ts),
 `apps/server/src/provider/**/Devin*`, `apps/server/src/provider/devinModelCatalog.ts`,
 `apps/server/src/textGeneration/DevinTextGeneration.ts`, `apps/server/src/usage/devinAccountUsage.ts`,
@@ -127,7 +127,7 @@ added instance is one agent; there is no default instance.
 - No sign-in flow, updates, text generation, rewind, or usage accounting.
 
 Code: [`CustomAcpDriver.ts`](../apps/server/src/provider/Drivers/CustomAcpDriver.ts),
-[`CustomAcpAdapterV2.ts`](../apps/server/src/orchestration-v2/Adapters/CustomAcpAdapterV2.ts),
+[`CustomAcpAdapter.ts`](../apps/server/src/orchestration-v2/Adapters/CustomAcpAdapter.ts),
 `apps/server/src/provider/**/CustomAcp*`, `apps/server/src/provider/acp/AcpCommandCatalog.ts`,
 and `CustomAcpSettings` in `packages/contracts/src/settings.ts`. User guide:
 [providers-custom-acp.md](./user/providers-custom-acp.md).
@@ -320,14 +320,14 @@ rows, avatars, workflow phases, remote rows and stop button stay as they are.
   show none. Other native subagents leave these empty.
   A Claude workflow member's usage is the tokens, tool calls and duration from its progress entry,
   because those agents never appear on the event stream (`claudeWorkflowMemberUsage` in
-  [`ClaudeAdapterV2.ts`](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts)).
+  [`ClaudeAdapter.ts`](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts)).
 - **Per model call.** Each Claude tool call carries `modelCallId`, the Anthropic message id of
   the response that produced it. The lowest-ordinal tool call of that response also carries
   `modelCallUsage`: input with cache included, cached input, and output once the CLI has
   finalized it. A delegated Claude thread (the main agent of its own thread) takes output from
   `message_delta`, including when that delta arrives after the tool result. A native subagent's
   snapshots repeat the opening output count and never receive that delta, so those items leave
-  `outputTokens` off. Code: [`ClaudeAdapterV2.ts`](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts).
+  `outputTokens` off. Code: [`ClaudeAdapter.ts`](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts).
 - **Agent detail.** Clicking an agent in the Subagents panel inspects it in place, with **Back** to
   the list. The header has the agent's status, compact model with effort (from its child thread's
   model selection), `run N` past its first run, elapsed time, the prompt clamped to four lines
@@ -450,7 +450,7 @@ Code: [`agentListView.ts`](../packages/client-runtime/src/state/agentListView.ts
 [`agentDrillStore.ts`](../apps/web/src/agentDrillStore.ts),
 [`agentChatActions.ts`](../apps/web/src/components/chat/agentChatActions.ts), the `agent`
 surface in [`rightPanelStore.ts`](../apps/web/src/rightPanelStore.ts), the record
-field mapping in `ClaudeAdapterV2.ts` and `CodexAdapterV2.ts`, and `finalizeAppOwnedSubagent` in
+field mapping in `ClaudeAdapter.ts` and `CodexAdapter.ts`, and `finalizeAppOwnedSubagent` in
 [`Orchestrator.ts`](../apps/server/src/orchestration-v2/Orchestrator.ts). User guide:
 [thread-sidebar.md](./user/thread-sidebar.md#inspect-agent-work).
 
@@ -905,7 +905,7 @@ Code: `thread.scheduled-task.set` in
 [`Orchestrator.ts`](../apps/server/src/orchestration-v2/Orchestrator.ts), `fileThread` in
 [`ScheduledTaskService.ts`](../apps/server/src/scheduledTasks/ScheduledTaskService.ts),
 `resolveSidebarThreadSection` in [`organization.logic.ts`](../apps/web/src/components/sidebar/organization.logic.ts),
-and mobile's [`threadListV2.ts`](../apps/mobile/src/features/threads/threadListV2.ts). User guide:
+and mobile's [`threadList.ts`](../apps/mobile/src/features/threads/threadList.ts). User guide:
 [thread-sidebar.md](./user/thread-sidebar.md#automation-threads).
 
 ## Auto project
@@ -974,7 +974,7 @@ script holds the subagent until it exits. Claude Code still creates and removes 
 so no archive script runs. Only the Claude adapter does this.
 
 Code: `makeSubagentWorktreeSetupHooks` in
-[`ClaudeAdapterV2.ts`](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts) and
+[`ClaudeAdapter.ts`](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts) and
 [`SubagentWorktreeSetup.ts`](../apps/server/src/project/SubagentWorktreeSetup.ts). User guide:
 [project-settings.md](./user/project-settings.md#repositories-set-up-for-conductor).
 
@@ -987,7 +987,7 @@ description still says the directory persists, so the prompt note is what change
 providers are unchanged; Codex already runs each command in a fresh shell.
 
 Code: `CLAUDE_SHELL_ENVIRONMENT` and `CLAUDE_SHELL_INSTRUCTIONS` in
-[`ClaudeAdapterV2.ts`](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts).
+[`ClaudeAdapter.ts`](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts).
 
 ## Issue and pull request references in chat
 
@@ -2178,7 +2178,7 @@ move. The destination must allow the thread's provider.
 Code: [thread tools](../apps/server/src/mcp/toolkits/thread/tools.ts),
 [Orchestrator.ts](../apps/server/src/orchestration-v2/Orchestrator.ts),
 [threadActionMenu.logic.ts](../apps/web/src/components/threadActionMenu.logic.ts),
-[thread-list-v2-items.tsx](../apps/mobile/src/features/threads/thread-list-v2-items.tsx).
+[thread-list-items.tsx](../apps/mobile/src/features/threads/thread-list-items.tsx).
 User guide: [Move a thread on the same machine](user/thread-sidebar.md#move-a-thread-on-the-same-machine).
 
 ## Agents move their thread between worktrees
@@ -2215,7 +2215,7 @@ tab mirrors across the group's other live tabs. Agents reach it through `t3_thre
 Code: `thread.hidden.set` in [`Orchestrator.ts`](../apps/server/src/orchestration-v2/Orchestrator.ts),
 [`sidebarRow.ts`](../apps/server/src/threadTabs/sidebarRow.ts),
 the `hidden` section in [`organization.logic.ts`](../apps/web/src/components/sidebar/organization.logic.ts) and
-mobile's [`threadListV2.ts`](../apps/mobile/src/features/threads/threadListV2.ts). User guide:
+mobile's [`threadList.ts`](../apps/mobile/src/features/threads/threadList.ts). User guide:
 [thread-sidebar.md](./user/thread-sidebar.md#hide-a-thread).
 
 ## Named sidebar groups
@@ -2258,7 +2258,7 @@ Code: `thread.group.set` in [`Orchestrator.ts`](../apps/server/src/orchestration
 `resolveSidebarPages` in [`organization.logic.ts`](../apps/web/src/components/sidebar/organization.logic.ts), the
 menu in [`threadActionMenu.logic.ts`](../apps/web/src/components/threadActionMenu.logic.ts),
 [`useThreadGroups.ts`](../apps/web/src/hooks/useThreadGroups.ts), and
-mobile's [`threadListV2.ts`](../apps/mobile/src/features/threads/threadListV2.ts). User guide:
+mobile's [`threadList.ts`](../apps/mobile/src/features/threads/threadList.ts). User guide:
 [thread-sidebar.md](./user/thread-sidebar.md#group-threads).
 
 ## Attention inbox
@@ -2367,8 +2367,8 @@ not a hard billing cap.
 
 Code: [shared policy](../packages/provider-core/src/server/SubscriptionLimitPolicy.ts),
 [live thread guard](../apps/server/src/orchestration-v2/SubscriptionLimitGuardSync.ts),
-[Claude adapter](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts),
-[Codex adapter](../apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts),
+[Claude adapter](../apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts),
+[Codex adapter](../apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts),
 [Cursor adapter](../packages/provider-cursor/src/server/adapter.ts), and
 [thread menu toggle](../packages/client-runtime/src/state/subscriptionLimitGuard.ts).
 User guide: [Stop at subscription limits](./user/usage.md#stop-at-subscription-limits).

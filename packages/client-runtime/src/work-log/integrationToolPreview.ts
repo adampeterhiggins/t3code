@@ -1,5 +1,5 @@
 import * as DateTime from "effect/DateTime";
-import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import { mSource, msg, part, plural as gtPlural } from "gt-i18n";
 import type { M } from "gt-i18n";
 import type { DocumentToolPreview, PreviewRecord, ToolPreview } from "./toolPreview.ts";
 import { forgeToolPreview } from "./forgeToolPreview.ts";
@@ -899,7 +899,7 @@ export function integrationToolPreview(
   input: Record_,
   result: unknown,
   text: string | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ToolPreview | null {
   const name = splitIntegrationToolName(toolName);
   if (!name) return null;
@@ -916,7 +916,7 @@ export function integrationToolPreview(
  */
 export function oversizedResultPreview(
   text: string | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ToolPreview | null {
   const match =
     /^Error: result \(([\d,]+) characters\) exceeds maximum allowed tokens\. Output has been saved to (\S+?)\.?\n/.exec(
@@ -993,7 +993,7 @@ export function agentUtilityToolPreview(
   input: Record_,
   result: unknown,
   text: string | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   switch (toolName) {

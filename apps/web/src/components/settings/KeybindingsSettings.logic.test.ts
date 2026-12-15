@@ -1,4 +1,5 @@
 import { groupKeybindingRows } from "./KeybindingsSettings.logic";
+import { mSource } from "gt-react";
 import { assert, describe, expect, it } from "vite-plus/test";
 import { type ResolvedKeybindingsConfig } from "@t3tools/contracts";
 import {
@@ -9,7 +10,7 @@ import {
 
 import { m } from "../../i18n/messages";
 import { resolveShortcutCommand } from "../../keybindings";
-import { type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 
 import {
   buildKeybindingCommandOptions,
@@ -150,7 +151,10 @@ describe("KeybindingsSettings.logic", () => {
       compileResolvedKeybindingsConfig([{ command: "chat.new", key: "mod+shift+o" }]),
       "Linux x86_64",
     );
-    const french = (() => "Créer une discussion") as MessageResolver;
+    const french = ((message) =>
+      mSource(message) === "Chat: New"
+        ? "Créer une discussion"
+        : mSource(message)) as MessageResolver;
     for (const query of ["creer", "Cre\u0301er"]) {
       expect(
         filterKeybindingRows(rows, query, french, "Linux x86_64").map((row) => row.command),
@@ -366,7 +370,7 @@ describe("KeybindingsSettings.logic", () => {
   });
 
   it("reports conflicting shortcuts that share an active when context", () => {
-    const rows = buildKeybindingRows([
+    const config = [
       {
         command: "chat.new",
         shortcut: {
@@ -397,19 +401,21 @@ describe("KeybindingsSettings.logic", () => {
           node: { type: "identifier", name: "terminalFocus" },
         },
       },
-    ] satisfies ResolvedKeybindingsConfig);
+    ] as const satisfies ResolvedKeybindingsConfig;
+    const rows = buildKeybindingRows(config);
+    const chatNew = rows.find((row) => row.command === "chat.new");
 
-    expect(rows[0]?.conflicts).toEqual(["Chat: New Local"]);
+    expect(chatNew?.conflicts).toEqual(["Chat: New Local"]);
     const disabledRows = buildKeybindingRows([
-      rows[0]!.binding,
-      { ...rows[1]!.binding, whenAst: { type: "identifier", name: "false" } },
+      config[0],
+      { ...config[1], whenAst: { type: "identifier", name: "false" } },
     ]);
     expect(disabledRows.find((row) => row.when === "false")?.previewLabels).toEqual([]);
-    expect(disabledRows.map((row) => row.conflicts)).toEqual([[], []]);
+    expect(disabledRows.flatMap((row) => row.conflicts)).toEqual([]);
 
     expect(
       keybindingConflictLabels(rows, {
-        rowId: rows[0]?.id ?? "",
+        rowId: chatNew?.id ?? "",
         key: "mod+n",
         when: "",
       }),

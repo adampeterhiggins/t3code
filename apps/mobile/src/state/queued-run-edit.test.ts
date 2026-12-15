@@ -1,3 +1,4 @@
+import { mSource } from "gt-react-native";
 import { startQueuedRunEditSave } from "./queued-run-edit";
 import { EnvironmentId, ThreadId, ProviderInstanceId } from "@t3tools/contracts";
 import { scopedThreadKey } from "../lib/scopedEntities";
@@ -196,9 +197,9 @@ it("blocks model and option picks while a queued edit save is in flight", () => 
     model: "changed",
     options: [{ id: "effort", value: "high" }],
   };
-  selectThreadModel({ ...ref, draftKey }, changed, []);
+  selectThreadModel({ ...ref, draftKey }, changed, [], mSource);
   expect(getComposerDraftSnapshot(draftKey).modelSelection).toEqual(originalSelection);
   finishSave(false);
-  selectThreadModel({ ...ref, draftKey }, changed, []);
+  selectThreadModel({ ...ref, draftKey }, changed, [], mSource);
   expect(getComposerDraftSnapshot(draftKey).modelSelection).toEqual(changed);
 });

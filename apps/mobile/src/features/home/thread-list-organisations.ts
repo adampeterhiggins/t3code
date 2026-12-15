@@ -5,9 +5,9 @@ import {
   type RepositoryIdentity,
 } from "@t3tools/contracts";
 import type { Organisations } from "@t3tools/contracts/settings";
-import { msg } from "gt-react-native";
+import { mSource, msg } from "gt-react-native";
 
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 
 export interface ThreadListOrganisation {
   readonly key: string;
@@ -59,7 +59,7 @@ export function repositoryOrganisationKeyOf(
 export function buildOrganisationOptions(
   projects: ReadonlyArray<Pick<OrganisationProject, "repositoryIdentity">>,
   organisations: Organisations = {},
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ThreadListOrganisation> {
   const byKey = new Map<string, ThreadListOrganisation>();
   for (const project of projects) {

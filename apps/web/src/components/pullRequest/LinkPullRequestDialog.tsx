@@ -24,7 +24,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { m, type MessageResolver } from "~/i18n/messages";
 import { cn, isMacPlatform } from "~/lib/utils";
 
-import { useProjects, useServerConfigs, useThreadShell } from "~/state/entities";
+import { useProjects, useServerConfigs, useQuietThreadShell } from "~/state/entities";
 import { usePullRequestLinking } from "~/hooks/usePullRequestLinking";
 import { usePullRequestList } from "~/state/pullRequests";
 import { useDebouncedValue } from "~/state/queries";
@@ -194,7 +194,7 @@ function LinkPullRequestPicker({
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const thread = useThreadShell(threadRef);
+  const thread = useQuietThreadShell(threadRef);
   const projectId = thread?.projectId ?? null;
   const linking = usePullRequestLinking(threadRef.environmentId);
   const multiple = linking.mode === "multiple";

@@ -21,14 +21,14 @@ import * as Result from "effect/Result";
 import { planProjectCommand } from "./ProjectCommands.ts";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
-import { ClaudeProviderCapabilitiesV2 } from "./Adapters/ClaudeAdapterV2.ts";
+import { ClaudeProviderCapabilities } from "./Adapters/ClaudeAdapter.ts";
 import * as EffectWorker from "./EffectWorker.ts";
 import * as EventSink from "./EventSink.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import type {
-  ProviderAdapterV2,
-  ProviderAdapterV2Event,
-  ProviderAdapterV2TurnInput,
+  ProviderAdapter,
+  ProviderAdapterEvent,
+  ProviderAdapterTurnInput,
 } from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
@@ -52,15 +52,15 @@ it.effect.each([
       Effect.gen(function* () {
         const cwd = yield* checkpointWorkspace("workspace-change-detach");
         const worktreePath = yield* checkpointWorkspace("workspace-change-detach-worktree");
-        const started: ProviderAdapterV2TurnInput[] = [];
-        const adapter: ProviderAdapterV2["Service"] = {
+        const started: ProviderAdapterTurnInput[] = [];
+        const adapter: ProviderAdapter["Service"] = {
           instanceId,
           driver,
-          getCapabilities: () => Effect.succeed(ClaudeProviderCapabilitiesV2),
+          getCapabilities: () => Effect.succeed(ClaudeProviderCapabilities),
           planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
           openSession: (input) =>
             Effect.gen(function* () {
-              const events = yield* Queue.unbounded<ProviderAdapterV2Event>();
+              const events = yield* Queue.unbounded<ProviderAdapterEvent>();
               const now = yield* DateTime.now;
               return {
                 instanceId,
@@ -73,7 +73,7 @@ it.effect.each([
                   status: "ready",
                   cwd: input.runtimePolicy.cwd ?? cwd,
                   model: modelSelection.model,
-                  capabilities: ClaudeProviderCapabilitiesV2,
+                  capabilities: ClaudeProviderCapabilities,
                   createdAt: now,
                   updatedAt: now,
                   lastError: null,

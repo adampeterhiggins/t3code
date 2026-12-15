@@ -9,7 +9,7 @@ import { useNavigationThreadShells } from "../../../state/entities";
 import { serverEnvironment } from "../../../state/server";
 import { threadListEnvironmentsAtom } from "../../../state/presentation";
 import { useAtomCommand } from "../../../state/use-atom-command";
-import { collectThreadGroupNames } from "../../threads/threadListV2";
+import { collectThreadGroupNames } from "../../threads/threadList";
 import { useThreadGroups } from "../../threads/use-thread-groups";
 import type { SettingsTarget } from "../settings-environment-filter";
 import {

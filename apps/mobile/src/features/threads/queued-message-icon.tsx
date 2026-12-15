@@ -2,7 +2,7 @@ import { View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
-import { selectedThreadRowColors } from "./thread-list-v2-row-appearance";
+import { selectedThreadRowColors } from "./thread-list-row-appearance";
 
 export function QueuedMessageIcon({ selected = false }: { readonly selected?: boolean }) {
   return (

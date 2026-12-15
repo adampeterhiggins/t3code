@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { claudeFileChangeDiff } from "./ClaudeAdapterV2.ts";
+import { claudeFileChangeDiff } from "./ClaudeAdapter.ts";
 
 const fileName = "/repo/scratch/alpha.ts";
 const record = (value: Record<string, unknown>) => ({ type: "record" as const, value });

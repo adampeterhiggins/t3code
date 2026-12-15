@@ -12,7 +12,7 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 
 import { makeThreadShellFixture } from "../../test-fixtures";
-import type { ThreadListPage } from "../threads/threadListV2";
+import type { ThreadListPage } from "../threads/threadList";
 import { buildThreadListFilterFacets } from "./thread-list-filter-facets";
 import { buildOrganisationOptions } from "./thread-list-organisations";
 

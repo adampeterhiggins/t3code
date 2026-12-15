@@ -1,3 +1,4 @@
+import { getMessages } from "gt-react";
 import { WORKING_EXIT_GRACE_MS } from "@t3tools/client-runtime/state/thread-inbox";
 import { fakeTimers } from "../../test/render";
 import type { ClientSettings } from "@t3tools/contracts/settings";
@@ -208,12 +209,13 @@ async function render() {
       subscribe: () => () => {},
     } as unknown as AnyRouter);
   for (const listener of settingsListeners) listener();
+  await getMessages();
 }
 
 async function complete() {
   state.completedAt = "2026-09-13T10:00:00.000Z";
   await render();
-  vi.advanceTimersByTime(WORKING_EXIT_GRACE_MS);
+  await vi.advanceTimersByTimeAsync(WORKING_EXIT_GRACE_MS);
 }
 
 function setup() {
@@ -364,7 +366,7 @@ describe("thread notifications", () => {
     expect(state.add).not.toHaveBeenCalled();
     state.background = [{ taskId: "dev", kind: "command" }];
     await render();
-    vi.advanceTimersByTime(WORKING_EXIT_GRACE_MS);
+    await vi.advanceTimersByTimeAsync(WORKING_EXIT_GRACE_MS);
     expect(state.add).toHaveBeenCalledTimes(1);
     expect(state.add).toHaveBeenLastCalledWith(
       expect.objectContaining({ title: "Thread completed" }),

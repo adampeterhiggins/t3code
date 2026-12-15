@@ -6,11 +6,11 @@ import {
   sortWorkingThreadsBySend,
 } from "@t3tools/client-runtime/state/thread-inbox";
 import {
-  getThreadListV2OrderedSection,
-  THREAD_LIST_V2_SETTLED_INITIAL_COUNT,
-  THREAD_LIST_V2_SETTLED_PAGE_COUNT,
+  getThreadListOrderedSection,
+  THREAD_LIST_SETTLED_INITIAL_COUNT,
+  THREAD_LIST_SETTLED_PAGE_COUNT,
   threadListInboxReturns,
-} from "@t3tools/client-runtime/state/thread-list-v2";
+} from "@t3tools/client-runtime/state/thread-list";
 import {
   createThreadMovePlanner,
   threadDragAction,
@@ -214,9 +214,7 @@ export function ThreadArrangementSheet() {
   const boringSidebarEnabled = useAtomValue(preferencesAtom, (prefs) => prefs.boringSidebarEnabled);
   const now = useThreadListNow(threads);
   const [expanded, setExpanded] = useState({ snoozed: false, settled: false });
-  const [settledVisibleCount, setSettledVisibleCount] = useState(
-    THREAD_LIST_V2_SETTLED_INITIAL_COUNT,
-  );
+  const [settledVisibleCount, setSettledVisibleCount] = useState(THREAD_LIST_SETTLED_INITIAL_COUNT);
 
   const sections = useMemo(() => {
     const shared = {
@@ -226,8 +224,8 @@ export function ThreadArrangementSheet() {
       settlementEnvironmentIds: new Set(configs.keys()),
       snoozeEnvironmentIds: new Set(configs.keys()),
     };
-    const pinned = getThreadListV2OrderedSection({ ...shared, section: "pinned" });
-    const active = getThreadListV2OrderedSection({ ...shared, section: "active" });
+    const pinned = getThreadListOrderedSection({ ...shared, section: "pinned" });
+    const active = getThreadListOrderedSection({ ...shared, section: "active" });
     const visible = new Set([...pinned, ...active].map(keyOf));
     const parked = threads.filter(
       (thread) => thread.archivedAt === null && !visible.has(keyOf(thread)),
@@ -575,7 +573,7 @@ export function ThreadArrangementSheet() {
                   ) : item.more ? (
                     <Pressable
                       onPress={() =>
-                        setSettledVisibleCount((count) => count + THREAD_LIST_V2_SETTLED_PAGE_COUNT)
+                        setSettledVisibleCount((count) => count + THREAD_LIST_SETTLED_PAGE_COUNT)
                       }
                       layout={{ flex: 1, height: item.height, justifyContent: "center" }}
                     >

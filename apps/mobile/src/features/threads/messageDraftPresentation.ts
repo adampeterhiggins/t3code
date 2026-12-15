@@ -1,9 +1,9 @@
 import type { Msg } from "gt-react-native";
 import type { MessageDraftOrigin, MessageDraftSendMode } from "@t3tools/contracts";
 import { draftMenuLabel } from "@t3tools/client-runtime/state/send-menu";
-import { msg } from "gt-react-native";
+import { mSource, msg } from "gt-react-native";
 
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import type { FollowUpBehavior } from "../../lib/followUpBehavior";
 
 /** What the tray's send button does: the same choice the composer's send button would make. */
@@ -30,7 +30,7 @@ export function messageDraftRowPresentation(
     readonly attachments: ReadonlyArray<unknown>;
     readonly origin: MessageDraftOrigin;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): {
   readonly title: string;
   readonly attachmentCount: number;
