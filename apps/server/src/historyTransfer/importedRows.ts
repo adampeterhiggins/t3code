@@ -19,6 +19,8 @@ import {
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import type { MapPath } from "./homePaths.ts";
+
 type Json = Record<string, unknown>;
 export type ImportedRow = Record<string, unknown>;
 
@@ -35,6 +37,8 @@ interface PayloadTable {
   readonly id: string;
   /** Ends whatever the row says is still going on. `endedAt` is when its thread last changed. */
   readonly settle?: (payload: Json, endedAt: string) => Json;
+  /** Moves the folders the app works in. Paths in messages and tool calls are a record, so they stay. */
+  readonly relocate?: (payload: Json, mapPath: MapPath) => Json;
   /** Columns that repeat a payload field, so a settled payload updates both. */
   readonly columns?: (payload: Json) => ImportedRow;
 }
@@ -61,6 +65,41 @@ function without(payload: Json, ...keys: ReadonlyArray<string>): Json {
   for (const key of keys) delete rest[key];
   return rest;
 }
+
+const relocateFields =
+  (...fields: ReadonlyArray<string>) =>
+  (payload: Json, mapPath: MapPath): Json => {
+    const moved = { ...payload };
+    for (const field of fields) {
+      const value = moved[field];
+      if (typeof value === "string") moved[field] = mapPath(value);
+    }
+    return moved;
+  };
+
+/** Where a run or a scheduled task works: a worktree, and the folders that get one. */
+export function relocateStrategy(strategy: unknown, mapPath: MapPath): unknown {
+  if (!isRecord(strategy)) return strategy;
+  const { repositories } = strategy;
+  return {
+    ...relocateFields("worktreePath")(strategy, mapPath),
+    ...(Array.isArray(repositories)
+      ? {
+          repositories: repositories.map((repository: unknown) =>
+            isRecord(repository) ? relocateFields("path")(repository, mapPath) : repository,
+          ),
+        }
+      : {}),
+  };
+}
+
+const relocateRun = (payload: Json, mapPath: MapPath): Json =>
+  payload.workspacePreparation === undefined
+    ? payload
+    : {
+        ...payload,
+        workspacePreparation: relocateStrategy(payload.workspacePreparation, mapPath),
+      };
 
 function settleRun(payload: Json, endedAt: string): Json {
   // A waiting run has its answer and only awaits a checkpoint, which will not come here.
@@ -149,6 +188,7 @@ const PAYLOAD_TABLES: Readonly<Record<string, PayloadTable>> = {
     schema: OrchestrationV2RunJson,
     id: "run_id",
     settle: settleRun,
+    relocate: relocateRun,
     columns: statusColumns,
   },
   orchestration_v2_projection_run_attempts: {
@@ -216,6 +256,7 @@ const PAYLOAD_TABLES: Readonly<Record<string, PayloadTable>> = {
   orchestration_v2_projection_checkpoint_scopes: {
     schema: OrchestrationV2CheckpointScopeJson,
     id: "scope_id",
+    relocate: relocateFields("cwd", "repositoryPath"),
   },
   orchestration_v2_projection_checkpoints: {
     schema: OrchestrationV2CheckpointJson,
@@ -267,7 +308,12 @@ function attachmentIds(attachments: unknown): ReadonlyArray<string> | Unreadable
 export function importedRow(
   table: string,
   row: ImportedRow,
-  input: { readonly threadId: string; readonly threadColumn: string; readonly endedAt: string },
+  input: {
+    readonly threadId: string;
+    readonly threadColumn: string;
+    readonly endedAt: string;
+    readonly mapPath: MapPath | null;
+  },
 ): { readonly row: ImportedRow; readonly attachmentIds: ReadonlyArray<string> } | UnreadableRow {
   if (row[input.threadColumn] !== input.threadId) {
     return new UnreadableRow(`A row of ${table} belongs to another thread.`);
@@ -286,7 +332,9 @@ export function importedRow(
   }
   const ids = attachmentIds(payload.attachments);
   if (ids instanceof UnreadableRow) return ids;
-  const settled = reader.settle?.(payload, input.endedAt) ?? payload;
+  const ended = reader.settle?.(payload, input.endedAt) ?? payload;
+  const settled =
+    input.mapPath === null ? ended : (reader.relocate?.(ended, input.mapPath) ?? ended);
   if (Option.isNone(reader.isReadable(settled))) {
     return new UnreadableRow(`A row of ${table} is in a form this T3 Code cannot read.`);
   }
@@ -308,7 +356,11 @@ const decodeThread = Schema.decodeUnknownOption(OrchestrationV2AppThreadJson);
  */
 export function importedThread(
   payloadJson: unknown,
-  input: { readonly threadId: string; readonly projectId: ProjectId },
+  input: {
+    readonly threadId: string;
+    readonly projectId: ProjectId;
+    readonly mapPath: MapPath | null;
+  },
 ) {
   const payload = parsePayload(payloadJson);
   if (payload === null || payload.id !== input.threadId) {
@@ -334,7 +386,9 @@ export function importedThread(
       : {}),
   };
   return Option.getOrElse(
-    decodeThread(settled),
+    decodeThread(
+      input.mapPath === null ? settled : relocateFields("worktreePath")(settled, input.mapPath),
+    ),
     () => new UnreadableRow("The thread's own record is in a form this T3 Code cannot read."),
   );
 }

@@ -11,6 +11,8 @@ import { normalizeProjectPathForComparison } from "@t3tools/shared/path";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import type { MapPath } from "./homePaths.ts";
+
 /** A project of the source, with whatever of its settings this T3 Code can still read. */
 export interface SourceProject {
   readonly id: string;
@@ -47,10 +49,14 @@ const text = (value: unknown) =>
 /** Older databases lack some of these columns, so each is read on its own. */
 export function readSourceProject(
   row: Readonly<Record<string, unknown>>,
+  mapPath: MapPath | null,
 ): Omit<SourceProject, "realRoot" | "repositoryKey"> | null {
   const id = text(row.project_id);
-  const workspaceRoot = text(row.workspace_root);
-  if (id === undefined || workspaceRoot === undefined) return null;
+  const storedRoot = text(row.workspace_root);
+  if (id === undefined || storedRoot === undefined) return null;
+  const moved = (path: string) => mapPath?.(path) ?? path;
+  const workspaceRoot = moved(storedRoot);
+  const faviconPath = text(row.favicon_path);
   return {
     id,
     title: text(row.title) ?? workspaceRoot,
@@ -58,7 +64,7 @@ export function readSourceProject(
     defaultModelSelection: readModel(row.default_model_selection_json),
     defaultThreadEnvMode: Option.getOrUndefined(readEnvMode(row.default_thread_env_mode)),
     projectIcon: readIcon(row.project_icon_json),
-    faviconPath: text(row.favicon_path),
+    faviconPath: faviconPath === undefined ? undefined : moved(faviconPath),
     // A script from elsewhere runs when someone presses it, never by itself.
     scripts: (readScripts(row.scripts_json) ?? []).map((script) => ({
       ...script,
@@ -66,9 +72,9 @@ export function readSourceProject(
       runOnSettle: false,
       autoOpenPreview: false,
     })),
-    trackedFolders: (readFolders(row.tracked_folders_json) ?? []).filter(
-      (folder) => folder.discovered !== true,
-    ),
+    trackedFolders: (readFolders(row.tracked_folders_json) ?? [])
+      .filter((folder) => folder.discovered !== true)
+      .map((folder) => ({ ...folder, path: moved(folder.path) })),
     pinned: row.pinned_at != null,
     archived: row.archived_at != null,
   };
