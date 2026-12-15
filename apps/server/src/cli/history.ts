@@ -91,7 +91,8 @@ const exportCommand = Command.make("export", {
   ),
   Command.withHandler(
     Effect.fn("cli.history.export")(function* (flags) {
-      const config = yield* resolveCliAuthConfig(flags, yield* GlobalFlag.LogLevel);
+      const logLevel = yield* GlobalFlag.LogLevel;
+      const config = yield* resolveCliAuthConfig(flags, logLevel);
       const selection = {
         ...(flags.project.length === 0
           ? {}
@@ -137,8 +138,11 @@ const exportCommand = Command.make("export", {
             Layer.provide(ProcessRunner.layer),
             Layer.provide(ServerConfig.layer(config)),
             Layer.provideMerge(NodeCrypto.layer),
-            Layer.provide(Layer.succeed(References.MinimumLogLevel, config.logLevel)),
           ),
+        ),
+        Effect.provideService(
+          References.MinimumLogLevel,
+          Option.getOrElse(logLevel, () => "Warn" as const),
         ),
       );
     }, reportLiveErrors),
