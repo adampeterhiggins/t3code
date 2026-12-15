@@ -232,7 +232,7 @@ function SidebarProjectFilter(props: {
           )}
         </span>
       </MenuSubTrigger>
-      <MenuSubPopup className="max-w-[min(18rem,var(--available-width))] min-w-56">
+      <MenuSubPopup className="w-[min(28rem,var(--available-width))]">
         <MenuSearch
           items={projects}
           getText={(project) => project.displayName}
