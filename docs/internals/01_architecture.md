@@ -46,6 +46,13 @@ The event log retains only a bounded replay window, so projections cannot be reb
 from the log. Retained events must remain decodable across upgrades: schema changes affect stored
 history at startup, not just live RPC traffic.
 
+A history import is the one path that writes projection rows without events, because an exported
+database has none to replay. It writes a thread's rows, then commits a single `thread.created` event
+for it so connected clients see the thread. Consumers of that event that act on new threads, such as
+push notifications and pull request sync, must skip it
+([`isHistoryImportEvent`](../../apps/server/src/historyTransfer/historyImportEvent.ts)), or an import
+of thousands of threads sets off thousands of side effects.
+
 ## Turn completion and checkpoints
 
 A provider turn ending and follow-up work settling (checkpoints, diffs, PR sync) are separate

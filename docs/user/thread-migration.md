@@ -1,19 +1,61 @@
-# Threads from older T3 Code versions
+# Move and migrate threads
+
+## Move threads to another machine
+
+Export your threads to a folder on the old machine, copy the folder across, and import it on the new one. Importing merges: the new machine keeps everything it has, and threads already there are skipped, so you can run it again or import from several machines.
+
+In **Settings → Maintenance → Thread history** on web or desktop, choose **Export…** on the old machine and **Import…** on the new one. Before importing, T3 Code shows how many threads are new and which project each one joins. Or use the command line:
+
+```sh
+# Old machine. T3 Code can keep running.
+t3 history export ~/t3-history
+
+# New machine, with T3 Code running. See what would happen, then import.
+t3 history import --dry-run ~/t3-history
+t3 history import ~/t3-history
+```
+
+`t3 history export` also takes `--project <id>` or `--thread <id>`, repeatable, to export only some threads. Subagent threads come with their parent. Both machines need a version with this command, and the new one must be at least as new as the old one.
+
+The folder holds your chats in full, including anything secret that was pasted into them or printed by a command. Keep it private and delete it when you are done.
+
+### Import from a backup
+
+If you only have a copy of the old `userdata` folder, import that instead: `t3 history import /path/to/userdata`. Quit T3 Code before you copy `userdata`, so the copy is complete. The folder is only read. Settings, sign-ins, and secrets in it are ignored.
+
+### What comes across
+
+- **Included**: threads with their messages, tool activity, plans, attachments, tabs, groups, drafts, and archived, settled, or pinned state. Scheduled tasks come too, always switched off: check each one and turn it on. A webhook task gets a new URL.
+- **Not included**: sign-ins, secrets, settings, and provider accounts; deleted threads; browser captures; and checkpoint snapshots, which live in each repository, so older turns cannot be reverted on the new machine.
+
+### Projects and paths
+
+A thread joins the project with the same Git repository, then one at the same folder. Otherwise its project is added at its original path, even if that folder does not exist yet. Clone or add your repositories on the new machine first to have threads land in them.
+
+Paths inside threads stay as they were. If your account name changed, links to files under the old home folder will not open, and threads that ran in a worktree still point at it. A symlink from the old home folder to the new one fixes both for folders you have copied.
+
+### Continue an imported thread
+
+Your next message starts a fresh provider session with the thread's history as context, within the [portable handoff budget](./portable-handoffs.md). A thread that was running when you exported it arrives stopped. If it used a custom provider that the new machine does not have, choose a model first.
+
+An import that is stopped or interrupted leaves no half-imported threads. Run it again to add the rest. Messages sent on the old machine after a thread was imported are not added later.
+
+## Threads from older T3 Code versions
 
 On your first V2 launch, T3 Code automatically copies your V1 database (`state.sqlite`) to `statev2.sqlite` in the same data directory and migrates it. V1 and V2 stay independent afterward (changes in one do not sync to the other), while settings, attachments, and workspace files remain shared.
 
-## What migrates
+### What migrates
 
 - **Included**: Thread metadata (title, project, provider/model, modes, branch/worktree, archive/settle/snooze/pin state, linked PR), user/assistant messages, timestamps, and supported attachments. On desktop, first launch also copies V1 stashed prompts, drafts, layout, and theme (browser cookies/caches do not carry over).
 - **Not included**: Live provider sessions, old run records, checkpoints/diffs, tool activity, approvals, and proposed plan history.
 
-## Continuing a migrated thread
+### Continuing a migrated thread
 
 Sending your first message starts a fresh provider session using the [portable handoff budget](./portable-handoffs.md). Omitted text remains saved in the thread and readable by the agent, though for long or critical threads it's worth restating key constraints—or starting a fresh thread with a short summary.
 
-## Keeping a recovery copy
+### Keeping a recovery copy
 
-T3 Code does not have a whole-thread export command. Before a major server update, stop the server and back up your `userdata` directory (`~/.t3/userdata` by default, or `<base-dir>/userdata`).
+Before a major server update, stop the server and back up your `userdata` directory (`~/.t3/userdata` by default, or `<base-dir>/userdata`).
 
 If a migrated transcript is missing, inspect your backup read-only without pointing a server at it:
 
