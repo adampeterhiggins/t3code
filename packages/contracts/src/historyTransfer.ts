@@ -42,9 +42,18 @@ export const HistoryExportInput = Schema.Struct({
 });
 export type HistoryExportInput = typeof HistoryExportInput.Type;
 
+/** The home folder on the machine the history is from, and the one that replaces it here. */
+export const HistoryImportHome = Schema.Struct({
+  from: Schema.String.check(Schema.isMinLength(1)),
+  to: Schema.String.check(Schema.isMinLength(1)),
+});
+export type HistoryImportHome = typeof HistoryImportHome.Type;
+
 export const HistoryImportInput = Schema.Struct({
   /** An exported archive, or a backup folder holding `statev2.sqlite` and `attachments/`. */
   source: Schema.String.check(Schema.isMinLength(1)),
+  /** Moves project, worktree and checkpoint folders to this home. Chat text is never changed. */
+  mapHome: Schema.optionalKey(HistoryImportHome),
 });
 export type HistoryImportInput = typeof HistoryImportInput.Type;
 

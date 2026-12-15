@@ -184,12 +184,29 @@ const formatImported = (job: HistoryTransferJob) => [
   ...job.failedThreads.map((thread) => `  ${thread.title} (${thread.threadId}): ${thread.reason}`),
 ];
 
+const parseMapHome = (value: string) => {
+  const split = value.indexOf("=");
+  return split < 1 || split === value.length - 1
+    ? Effect.fail(
+        new LiveUsageError({
+          detail: "Write --map-home as OLD=NEW, such as /Users/old=/Users/new.",
+        }),
+      )
+    : Effect.succeed({ from: value.slice(0, split), to: value.slice(split + 1) });
+};
+
 const importCommand = Command.make("import", {
   ...liveLocationFlags,
   folder: Argument.String("folder").pipe(
     Argument.withDescription(
       "A folder from `t3 history export`, or a copy of another T3 Code's `userdata` folder.",
     ),
+  ),
+  mapHome: Flag.String("map-home").pipe(
+    Flag.withDescription(
+      "OLD=NEW: the home folder on the old machine and the one here, when they differ. Moves project, worktree and checkpoint folders; chat text stays as it was.",
+    ),
+    Flag.optional,
   ),
   dryRun: dryRunFlag,
   json: jsonFlag,
@@ -202,14 +219,19 @@ const importCommand = Command.make("import", {
       flags,
       "t3 history cli",
       Effect.fn("cli.history.import")(function* (client) {
-        const source = yield* resolveFolder(flags.folder);
+        const input = {
+          source: yield* resolveFolder(flags.folder),
+          ...(Option.isNone(flags.mapHome)
+            ? {}
+            : { mapHome: yield* parseMapHome(flags.mapHome.value) }),
+        };
         if (flags.dryRun) {
-          const preview = yield* rpc(client[WS_METHODS.historyPreviewImport]({ source }));
+          const preview = yield* rpc(client[WS_METHODS.historyPreviewImport](input));
           if (flags.json) return yield* printJson(preview);
           for (const line of formatPreview(preview)) yield* Console.log(line);
           return;
         }
-        const started = yield* rpc(client[WS_METHODS.historyStartImport]({ source }));
+        const started = yield* rpc(client[WS_METHODS.historyStartImport](input));
         const progress = makeProgress();
         const last = yield* rpc(
           client[WS_METHODS.historySubscribe]({}).pipe(

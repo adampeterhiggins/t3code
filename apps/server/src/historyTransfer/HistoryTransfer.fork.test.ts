@@ -2,6 +2,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import {
+  type HistoryImportInput,
   MessageId,
   NodeId,
   type Project,
@@ -244,11 +245,11 @@ const findable = Effect.gen(function* () {
   return rows.map((row) => row.id);
 });
 
-const importFrom = (source: string) =>
+const importFrom = (source: string, options: Omit<HistoryImportInput, "source"> = {}) =>
   Effect.gen(function* () {
     const importer = yield* HistoryImporter.HistoryImporter;
     let last: HistoryImporter.HistoryImportProgress = {};
-    yield* importer.import({ source }, (progress) =>
+    yield* importer.import({ source, ...options }, (progress) =>
       Effect.sync(() => {
         last = { ...last, ...progress };
       }),
@@ -472,6 +473,136 @@ describe("history export and import", () => {
         );
         expect(yield* listing).toEqual(before);
         expect(yield* fileSystem.readFile(`${root}/backup/statev2.sqlite`)).toEqual(bytes);
+      }),
+    ),
+  );
+
+  it.effect("moves the folders it works in to a new home and leaves the chat as it was", () =>
+    withFolder((root) =>
+      Effect.gen(function* () {
+        const scopes = "orchestration_v2_projection_checkpoint_scopes";
+        yield* Effect.gen(function* () {
+          const sql = yield* SqlClient.SqlClient;
+          yield* seedProject("widgets", "/Users/old/code/widgets");
+          yield* seedProject("elsewhere", "/Users/older/code/elsewhere");
+          yield* sql`
+            UPDATE projection_projects SET tracked_folders_json = '[{"path":"/Users/old/code/lib","name":"lib"}]'
+            WHERE project_id = 'widgets'
+          `;
+          yield* seedThread("one");
+          yield* seedThread("two", { projectId: "elsewhere" });
+          yield* sql`
+            UPDATE orchestration_v2_projection_threads
+            SET payload_json = json_set(payload_json, '$.worktreePath', '/Users/old/.t3/worktrees/one')
+            WHERE thread_id = 'one'
+          `;
+          yield* sql`
+            UPDATE orchestration_v2_projection_runs
+            SET payload_json = json_set(payload_json, '$.workspacePreparation',
+              json('{"type":"worktree","baseRef":"main","repositories":[{"path":"/Users/old/code/lib"}]}'))
+            WHERE thread_id = 'one'
+          `;
+          yield* sql`
+            UPDATE orchestration_v2_projection_messages
+            SET payload_json = json_set(payload_json, '$.text', '/Users/old/code/widgets/a.ts')
+            WHERE thread_id = 'one'
+          `;
+          const now = DateTime.formatIso(at);
+          yield* sql`
+            INSERT INTO scheduled_tasks (task_id, title, prompt, enabled, schedule_json, project_id,
+              workspace_strategy_json, model_selection_json, runtime_mode, interaction_mode,
+              created_by, creation_source, created_at, updated_at, next_run_at, last_run_status,
+              run_count)
+            VALUES ('task', 'Nightly', 'Look in /Users/old', 1, '{"type":"interval","everyMs":3600000}',
+              'widgets', '{"type":"existing_worktree","worktreePath":"/Users/old/.t3/worktrees/one"}',
+              '{"instanceId":"codex","model":"gpt-5.4"}', 'full-access', 'default', 'user', 'web',
+              ${now}, ${now}, NULL, 'never', 0)
+          `;
+          const scope = {
+            id: "scope:one",
+            threadId: "one",
+            runId: null,
+            nodeId: "node:one",
+            parentScopeId: null,
+            providerThreadId: null,
+            kind: "root_run",
+            ordinalWithinParent: 0,
+            advancesAppRunCount: true,
+            cwd: "/Users/old/.t3/worktrees/one",
+            repositoryPath: "/Users/old/code/lib",
+            createdAt: DateTime.formatIso(at),
+          };
+          const columns = yield* sql.unsafe<{ readonly name: string; readonly notnull: number }>(
+            `SELECT name, "notnull" FROM pragma_table_info('${scopes}')`,
+          );
+          const values: Record<string, unknown> = {
+            scope_id: scope.id,
+            thread_id: scope.threadId,
+            node_id: scope.nodeId,
+            kind: scope.kind,
+            payload_json: JSON.stringify(scope),
+          };
+          const set = columns.filter(({ name, notnull }) => name in values || notnull === 1);
+          yield* sql.unsafe(
+            `INSERT INTO ${scopes} (${set.map(({ name }) => name).join(", ")})
+             VALUES (${set.map(() => "?").join(", ")})`,
+            set.map(({ name }) => (values[name] ?? 0) as string | number),
+          );
+          yield* exportTo(`${root}/archive`);
+        }).pipe(Effect.provide(machine(`${root}/old`)));
+
+        const savedTasks: Array<ScheduledTaskUpsertInput> = [];
+        const createdProjects: Array<ProjectService.ProjectCreateInput> = [];
+        yield* Effect.gen(function* () {
+          const sql = yield* SqlClient.SqlClient;
+          const importer = yield* HistoryImporter.HistoryImporter;
+          const input = {
+            source: `${root}/archive`,
+            mapHome: { from: "/Users/old/", to: "/Users/new" },
+          };
+          const roots = (yield* importer.preview(input)).projects.map(
+            (project) => project.workspaceRoot,
+          );
+          expect(roots.toSorted()).toEqual([
+            "/Users/new/code/widgets",
+            "/Users/older/code/elsewhere",
+          ]);
+          expect(yield* importFrom(input.source, { mapHome: input.mapHome })).toMatchObject({
+            threadsDone: 2,
+            failedThreadCount: 0,
+          });
+          expect(createdProjects.find((project) => project.projectId === "widgets")).toMatchObject({
+            workspaceRoot: "/Users/new/code/widgets",
+            trackedFolders: [{ path: "/Users/new/code/lib" }],
+          });
+          const payload = (table: string) =>
+            Effect.map(
+              sql.unsafe<{ readonly payload_json: string }>(
+                `SELECT payload_json FROM ${table} WHERE thread_id = 'one'`,
+              ),
+              (rows) => rows.map((row) => JSON.parse(row.payload_json)),
+            );
+          const worktreePath = "/Users/new/.t3/worktrees/one";
+          expect(yield* payload(THREADS_TABLE)).toMatchObject([{ worktreePath }]);
+          expect(yield* payload("orchestration_v2_projection_runs")).toMatchObject([
+            {
+              workspacePreparation: { repositories: [{ path: "/Users/new/code/lib" }] },
+            },
+          ]);
+          expect(yield* payload(scopes)).toMatchObject([
+            { cwd: worktreePath, repositoryPath: "/Users/new/code/lib" },
+          ]);
+          expect(yield* payload("orchestration_v2_projection_messages")).toMatchObject([
+            { text: "/Users/old/code/widgets/a.ts" },
+          ]);
+          expect(savedTasks).toMatchObject([
+            { prompt: "Look in /Users/old", workspaceStrategy: { worktreePath } },
+          ]);
+          const refused = yield* Effect.flip(
+            importer.preview({ ...input, mapHome: { from: "/Users/old", to: "new" } }),
+          );
+          expect(refused).toMatchObject({ reason: "selection" });
+        }).pipe(Effect.provide(machine(`${root}/new`, { createdProjects, savedTasks })));
       }),
     ),
   );

@@ -32,7 +32,15 @@ If you only have a copy of the old `userdata` folder, import that instead: `t3 h
 
 A thread joins the project with the same Git repository, then one at the same folder. Otherwise its project is added at its original path, even if that folder does not exist yet. Clone or add your repositories on the new machine first to have threads land in them.
 
-Paths inside threads stay as they were. If your account name changed, links to files under the old home folder will not open, and threads that ran in a worktree still point at it. A symlink from the old home folder to the new one fixes both for folders you have copied.
+If your account name changed, tell the import both home folders:
+
+```sh
+t3 history import --map-home /Users/old=/Users/new ~/t3-history
+```
+
+Projects, worktrees, and checkpoints then point at the new home. Add it to the first import, because threads that are already there are not changed by a later one. It moves no files, so copy or clone the folders yourself.
+
+Messages and tool output keep the paths they were written with, so links to files under the old home folder will not open. A symlink from the old home folder to the new one fixes those for folders you have copied.
 
 ### Continue an imported thread
 

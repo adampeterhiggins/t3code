@@ -53,7 +53,8 @@ import {
   requireFreeSpace,
   settleSourceDatabase,
 } from "./historySource.ts";
-import { importedRow, importedThread, UnreadableRow } from "./importedRows.ts";
+import { type MapPath, makeMapPath } from "./homePaths.ts";
+import { importedRow, importedThread, relocateStrategy, UnreadableRow } from "./importedRows.ts";
 import {
   matchProject,
   type ProjectMatch,
@@ -209,6 +210,7 @@ const make = Effect.gen(function* () {
   const matchProjects = Effect.fn("HistoryImporter.matchProjects")(function* (
     open: Pick<OpenSource, "source" | "sql">,
     projectIds: ReadonlySet<string>,
+    mapPath: MapPath | null,
   ) {
     const targets: Array<TargetProject> = [];
     for (let cursor: number | null = 0; cursor !== null;) {
@@ -234,7 +236,7 @@ const make = Effect.gen(function* () {
     );
     const matches = new Map<string, ProjectMatch>();
     for (const row of rows) {
-      const read = readSourceProject(row);
+      const read = readSourceProject(row, mapPath);
       if (read === null || !projectIds.has(read.id)) continue;
       const realRoot = yield* fileSystem
         .realPath(read.workspaceRoot)
@@ -283,10 +285,11 @@ const make = Effect.gen(function* () {
 
   const preview: HistoryImporter["Service"]["preview"] = Effect.fn("HistoryImporter.preview")(
     function* (input) {
+      const mapPath = yield* makeMapPath(input.mapHome);
       const open = yield* openSource(input.source, yield* scopedWorkDir);
       const { fresh, existing, deleted } = yield* selectThreads(open.index);
       const used = projectIdsOf([...fresh, ...existing]);
-      const matches = yield* matchProjects(open, used);
+      const matches = yield* matchProjects(open, used, mapPath);
       const tasks = yield* readTasks(open.sql, used);
       const inProject = (threads: ReadonlyArray<ThreadIndexRow>, id: string) =>
         threads.filter((thread) => thread.projectId === id).length;
@@ -382,7 +385,11 @@ const make = Effect.gen(function* () {
       readonly thread: string;
       readonly columns: ReadonlyArray<string>;
     }>,
-    thread: { readonly threadId: string; readonly endedAt: string },
+    thread: {
+      readonly threadId: string;
+      readonly endedAt: string;
+      readonly mapPath: MapPath | null;
+    },
   ) {
     const attachments = new Set<string>();
     for (const table of tables) {
@@ -419,6 +426,7 @@ const make = Effect.gen(function* () {
             threadId: thread.threadId,
             threadColumn: table.thread,
             endedAt: thread.endedAt,
+            mapPath: thread.mapPath,
           });
           if (checked instanceof UnreadableRow) return yield* Effect.fail(checked);
           ready.push(checked);
@@ -452,6 +460,7 @@ const make = Effect.gen(function* () {
     readonly projectId: ProjectId;
     readonly archiveId: string | null;
     readonly environmentId: string | null;
+    readonly mapPath: MapPath | null;
   }) {
     const { source, threadId } = input;
     const [stored] = yield* source.unsafe<{
@@ -465,6 +474,7 @@ const make = Effect.gen(function* () {
     const thread: OrchestrationV2AppThread | UnreadableRow = importedThread(stored?.payload_json, {
       threadId,
       projectId: input.projectId,
+      mapPath: input.mapPath,
     });
     if (thread instanceof UnreadableRow) return yield* Effect.fail(thread);
     const now = yield* DateTime.now;
@@ -499,6 +509,7 @@ const make = Effect.gen(function* () {
       const attachmentIds = yield* copyRows(source, input.tables, {
         threadId,
         endedAt: stored!.updated_at,
+        mapPath: input.mapPath,
       });
       for (const [table, columns] of input.groupColumns) {
         const quoted = columns.map(quoteIdentifier).join(", ");
@@ -615,9 +626,11 @@ const make = Effect.gen(function* () {
     row: Record<string, unknown>,
     projectId: ProjectId,
     archive: { readonly id: string | null; readonly environmentId: string | null },
+    mapPath: MapPath | null,
   ) {
     const json = (value: unknown) => Option.getOrUndefined(parseJson(value));
     const schedule = json(row.schedule_json);
+    const strategy = json(row.workspace_strategy_json);
     const task = yield* decodeTask({
       id: row.task_id,
       title: row.title,
@@ -635,7 +648,7 @@ const make = Effect.gen(function* () {
       threadId: row.thread_id,
       threadMode: row.thread_mode,
       sendMode: row.send_mode,
-      workspaceStrategy: json(row.workspace_strategy_json),
+      workspaceStrategy: mapPath === null ? strategy : relocateStrategy(strategy, mapPath),
       modelSelection: json(row.model_selection_json),
       runtimeMode: row.runtime_mode,
       interactionMode: row.interaction_mode,
@@ -662,6 +675,7 @@ const make = Effect.gen(function* () {
 
   const importHistory: HistoryImporter["Service"]["import"] = Effect.fn("HistoryImporter.import")(
     function* (input, onProgress = () => Effect.void) {
+      const mapPath = yield* makeMapPath(input.mapHome);
       yield* recover;
       const workDir = yield* scopedWorkDir;
       const open = yield* openSource(input.source, workDir);
@@ -692,7 +706,7 @@ const make = Effect.gen(function* () {
 
       const used = projectIdsOf([...fresh, ...existing]);
       const tasks = yield* readTasks(source, used);
-      const matches = yield* matchProjects(open, used);
+      const matches = yield* matchProjects(open, used, mapPath);
       const needed = new Set([
         ...fresh.map((thread) => thread.projectId),
         ...tasks.map((task) => String(task.project_id)),
@@ -745,6 +759,7 @@ const make = Effect.gen(function* () {
                 projectId: target,
                 archiveId,
                 environmentId,
+                mapPath,
               })
         ).pipe(
           Effect.catchCause((cause) => {
@@ -786,7 +801,7 @@ const make = Effect.gen(function* () {
         const projectId = projectIds.get(String(task.project_id));
         const ok =
           projectId !== undefined &&
-          (yield* importTask(task, projectId, { id: archiveId, environmentId }).pipe(
+          (yield* importTask(task, projectId, { id: archiveId, environmentId }, mapPath).pipe(
             Effect.as(true),
             Effect.catch((cause) =>
               Effect.logWarning("a scheduled task was left out of a history import", {
