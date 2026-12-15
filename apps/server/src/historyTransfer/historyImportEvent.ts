@@ -1,0 +1,11 @@
+import { EventId, type OrchestrationV2DomainEvent, type ThreadId } from "@t3tools/contracts";
+
+const EVENT_PREFIX = "history-import:";
+
+/** The id of the one event that makes an imported thread appear. */
+export const historyImportEventId = (threadId: ThreadId) =>
+  EventId.make(`${EVENT_PREFIX}${threadId}:created`);
+
+/** A thread that arrives with its work already done, so nothing should react to it as new. */
+export const isHistoryImportEvent = (event: Pick<OrchestrationV2DomainEvent, "id">) =>
+  event.id.startsWith(EVENT_PREFIX);

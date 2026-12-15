@@ -177,6 +177,14 @@ import {
   ConductorWorkspaceListResult,
 } from "./conductor.ts";
 import {
+  HistoryExportInput,
+  HistoryImportInput,
+  HistoryImportPreview,
+  HistoryTransferError,
+  HistoryTransferJob,
+  HistoryTransferStatus,
+} from "./historyTransfer.ts";
+import {
   AssetAccessError,
   AssetCreateUrlInput,
   AssetCreateUrlResult,
@@ -588,6 +596,11 @@ export const WS_METHODS = {
   agentSessionsList: "agentSessions.list",
   conductorListWorkspaces: "conductor.listWorkspaces",
   conductorImportWorkspace: "conductor.importWorkspace",
+  historyPreviewImport: "history.previewImport",
+  historyStartExport: "history.startExport",
+  historyStartImport: "history.startImport",
+  historyCancel: "history.cancel",
+  historySubscribe: "history.subscribe",
   assetsCreateUrl: "assets.createUrl",
   assetsPersistChatAttachments: "assets.persistChatAttachments",
   attachmentsCreateUploadUrl: "attachments.createUploadUrl",
@@ -2095,6 +2108,37 @@ const WsConductorImportWorkspaceRpc = Rpc.make(WS_METHODS.conductorImportWorkspa
   error: Schema.Union([ConductorImportError, EnvironmentAuthorizationError]),
 });
 
+const WsHistoryPreviewImportRpc = Rpc.make(WS_METHODS.historyPreviewImport, {
+  payload: HistoryImportInput,
+  success: HistoryImportPreview,
+  error: Schema.Union([HistoryTransferError, EnvironmentAuthorizationError]),
+});
+
+const WsHistoryStartExportRpc = Rpc.make(WS_METHODS.historyStartExport, {
+  payload: HistoryExportInput,
+  success: HistoryTransferJob,
+  error: Schema.Union([HistoryTransferError, EnvironmentAuthorizationError]),
+});
+
+const WsHistoryStartImportRpc = Rpc.make(WS_METHODS.historyStartImport, {
+  payload: HistoryImportInput,
+  success: HistoryTransferJob,
+  error: Schema.Union([HistoryTransferError, EnvironmentAuthorizationError]),
+});
+
+const WsHistoryCancelRpc = Rpc.make(WS_METHODS.historyCancel, {
+  payload: Schema.Struct({}),
+  success: HistoryTransferStatus,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsHistorySubscribeRpc = Rpc.make(WS_METHODS.historySubscribe, {
+  payload: Schema.Struct({}),
+  success: HistoryTransferStatus,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
 const WsAgentSessionsListRpc = Rpc.make(WS_METHODS.agentSessionsList, {
   payload: AgentSessionListInput,
   success: AgentSessionListResult,
@@ -3104,6 +3148,11 @@ export const WsRpcGroup = RpcGroup.make(
   WsAgentSessionsListRpc,
   WsConductorListWorkspacesRpc,
   WsConductorImportWorkspaceRpc,
+  WsHistoryPreviewImportRpc,
+  WsHistoryStartExportRpc,
+  WsHistoryStartImportRpc,
+  WsHistoryCancelRpc,
+  WsHistorySubscribeRpc,
   WsAssetsCreateUrlRpc,
   WsAssetsPersistChatAttachmentsRpc,
   WsAttachmentsCreateUploadUrlRpc,

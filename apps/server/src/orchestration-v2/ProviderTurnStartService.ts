@@ -2553,8 +2553,12 @@ export const layer: Layer.Layer<
             retryRunId: run.id,
           });
         }
+        const foreignNativeSession =
+          providerThread.nativeMetadata?.foreignNativeId !== undefined &&
+          providerThread.nativeMetadata.foreignNativeId === providerThread.nativeThreadRef.nativeId;
         const resumed = yield* Effect.result(
           uncertainDelivery ||
+            foreignNativeSession ||
             (nativeSessionLacksKeptTurns && !nativeSessionUnprompted) ||
             rejectedHistory
             ? Effect.fail(
@@ -2565,9 +2569,11 @@ export const layer: Layer.Layer<
                   runId,
                   cause: uncertainDelivery
                     ? "Uncertain native history injection"
-                    : nativeSessionLacksKeptTurns
-                      ? "Native session holds none of the kept conversation"
-                      : "Rejected native history",
+                    : foreignNativeSession
+                      ? "Native session belongs to the machine this history came from"
+                      : nativeSessionLacksKeptTurns
+                        ? "Native session holds none of the kept conversation"
+                        : "Rejected native history",
                 }),
               )
             : session.resumeThread({
@@ -2652,13 +2658,15 @@ export const layer: Layer.Layer<
           runId,
           reason: uncertainDelivery
             ? "uncertain_history_delivery"
-            : nativeSessionLacksKeptTurns
-              ? "native_session_lacks_kept_turns"
-              : rejectedHistory
-                ? "rejected_native_history"
-                : resumed._tag === "Success"
-                  ? "handoff_budget_exhausted"
-                  : "resume_failed",
+            : foreignNativeSession
+              ? "history_import"
+              : nativeSessionLacksKeptTurns
+                ? "native_session_lacks_kept_turns"
+                : rejectedHistory
+                  ? "rejected_native_history"
+                  : resumed._tag === "Success"
+                    ? "handoff_budget_exhausted"
+                    : "resume_failed",
           errorTag: resumed._tag === "Failure" ? resumed.failure._tag : "ContextHandoffBudgetError",
         });
         // Until a replacement starts, a retry must not resume or prompt the abandoned native

@@ -1620,6 +1620,75 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "history-export": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Started a history export ${{ count }} time`,
+                other: part`Started a history export ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to export history ${{ count }} time`,
+                other: part`Tried to export history ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "history-import": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Imported or previewed history ${{ count }} time`,
+                other: part`Imported or previewed history ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to import history ${{ count }} time`,
+                other: part`Tried to import history ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "history-status": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Checked a history transfer ${{ count }} time`,
+                other: part`Checked a history transfer ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to check a history transfer ${{ count }} time`,
+                other: part`Tried to check a history transfer ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "mcp-server-list": {
       const count = selected.length;
       label = done

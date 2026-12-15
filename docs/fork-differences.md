@@ -1478,6 +1478,27 @@ Code: [`threadTranscript.ts`](../apps/web/src/lib/threadTranscript.ts),
 `saveTextFile` in [`window.ts`](../apps/desktop/src/ipc/methods/window.ts). User guide:
 [thread-sidebar.md](./user/thread-sidebar.md#export-a-transcript).
 
+## Move thread history between machines
+
+`t3 history export` writes every thread, or chosen projects or threads, to a folder, and
+`t3 history import` merges that folder into a running server. It is lossless for threads: messages,
+tool activity, plans, attachments, tabs, groups and drafts keep their ids. Import also reads a copy
+of a `userdata` folder. Threads already present are skipped, projects are matched by repository
+and then by folder, and scheduled tasks arrive switched off. Sign-ins, secrets, settings, live
+provider sessions and checkpoint snapshots stay behind. **Settings → Maintenance → Thread history**
+does the same on web and desktop with a preview and progress, and agents have `t3_history_export`,
+`t3_history_import` and `t3_history_status`. All of them need the environment maintenance scope.
+Mobile does not offer it, because it cannot reach the folders on the server's disk.
+
+Every table that holds thread data must be classified in
+[`tables.ts`](../apps/server/src/historyTransfer/tables.ts), and a test fails when an upstream sync
+adds one that is not. Upstream can only hand a single thread's text to another machine.
+
+Code: [`historyTransfer/`](../apps/server/src/historyTransfer),
+[`history.ts`](../apps/server/src/cli/history.ts), and
+[`HistoryTransferSettings.tsx`](../apps/web/src/components/settings/HistoryTransferSettings.tsx).
+User guide: [thread-migration.md](./user/thread-migration.md#move-threads-to-another-machine).
+
 ## Import a CLI conversation
 
 Upstream imports recent Claude Code, Codex, Pi, and ACP native history in bulk from the Welcome page. The

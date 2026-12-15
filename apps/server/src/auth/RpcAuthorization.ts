@@ -317,6 +317,12 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.agentSessionsList]: AuthOrchestrationReadScope,
   [WS_METHODS.conductorListWorkspaces]: AuthOrchestrationReadScope,
   [WS_METHODS.conductorImportWorkspace]: AuthOrchestrationOperateScope,
+  // These read and write whole folders of chats on the machine.
+  [WS_METHODS.historyPreviewImport]: AuthEnvironmentMaintainScope,
+  [WS_METHODS.historyStartExport]: AuthEnvironmentMaintainScope,
+  [WS_METHODS.historyStartImport]: AuthEnvironmentMaintainScope,
+  [WS_METHODS.historyCancel]: AuthEnvironmentMaintainScope,
+  [WS_METHODS.historySubscribe]: AuthEnvironmentMaintainScope,
   [WS_METHODS.assetsCreateUrl]: AuthOrchestrationReadScope,
   [WS_METHODS.assetsPersistChatAttachments]: AuthOrchestrationOperateScope,
   [WS_METHODS.attachmentsCreateUploadUrl]: AuthOrchestrationOperateScope,

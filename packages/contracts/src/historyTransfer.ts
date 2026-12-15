@@ -1,0 +1,133 @@
+import * as Schema from "effect/Schema";
+
+import { IsoDateTime, NonNegativeInt, ProjectId, ThreadId } from "./baseSchemas.ts";
+
+/** Bumped when an older T3 Code could not read a newer archive even with the same schema. */
+export const HISTORY_ARCHIVE_FORMAT_VERSION = 1;
+
+const HistoryArchiveProject = Schema.Struct({
+  id: Schema.String,
+  title: Schema.String,
+  workspaceRoot: Schema.String,
+  /** `RepositoryIdentity.canonicalKey` where the archive was made; null without a remote. */
+  repositoryKey: Schema.NullOr(Schema.String),
+  threadCount: NonNegativeInt,
+});
+
+export const HistoryArchiveManifest = Schema.Struct({
+  format: Schema.Literal("t3-history"),
+  formatVersion: Schema.Int,
+  archiveId: Schema.String,
+  createdAt: IsoDateTime,
+  appVersion: Schema.String,
+  /** The database migration `history.sqlite` is at. */
+  schemaVersion: Schema.Int,
+  sourceEnvironmentId: Schema.NullOr(Schema.String),
+  counts: Schema.Struct({
+    threads: NonNegativeInt,
+    messages: NonNegativeInt,
+    attachments: NonNegativeInt,
+    scheduledTasks: NonNegativeInt,
+  }),
+  projects: Schema.Array(HistoryArchiveProject),
+});
+export type HistoryArchiveManifest = typeof HistoryArchiveManifest.Type;
+
+export const HistoryExportInput = Schema.Struct({
+  /** Absolute path of a folder that does not exist yet, or is empty. */
+  destination: Schema.String.check(Schema.isMinLength(1)),
+  /** With both lists left out, every thread. */
+  projectIds: Schema.optional(Schema.Array(ProjectId)),
+  threadIds: Schema.optional(Schema.Array(ThreadId)),
+});
+export type HistoryExportInput = typeof HistoryExportInput.Type;
+
+export const HistoryImportInput = Schema.Struct({
+  /** An exported archive, or a backup folder holding `statev2.sqlite` and `attachments/`. */
+  source: Schema.String.check(Schema.isMinLength(1)),
+});
+export type HistoryImportInput = typeof HistoryImportInput.Type;
+
+export const HistoryImportProjectPlan = Schema.Struct({
+  sourceProjectId: Schema.String,
+  title: Schema.String,
+  workspaceRoot: Schema.String,
+  /** How the project lands here: the same project, joined by repository or folder, or a new one. */
+  match: Schema.Literals(["same", "repository", "path", "create"]),
+  targetTitle: Schema.NullOr(Schema.String),
+  targetWorkspaceRoot: Schema.NullOr(Schema.String),
+  newThreads: NonNegativeInt,
+  existingThreads: NonNegativeInt,
+});
+export type HistoryImportProjectPlan = typeof HistoryImportProjectPlan.Type;
+
+export const HistoryImportPreview = Schema.Struct({
+  kind: Schema.Literals(["archive", "backup"]),
+  source: Schema.String,
+  createdAt: Schema.NullOr(IsoDateTime),
+  /** The source's schema is older, so its new threads are converted in a temporary copy first. */
+  needsUpgrade: Schema.Boolean,
+  newThreads: NonNegativeInt,
+  existingThreads: NonNegativeInt,
+  /** Deleted threads stay behind, apart from those a kept thread shows history from. */
+  deletedThreads: NonNegativeInt,
+  scheduledTasks: NonNegativeInt,
+  projects: Schema.Array(HistoryImportProjectPlan),
+});
+export type HistoryImportPreview = typeof HistoryImportPreview.Type;
+
+export const HistoryTransferFailedThread = Schema.Struct({
+  threadId: Schema.String,
+  title: Schema.String,
+  reason: Schema.String,
+});
+export type HistoryTransferFailedThread = typeof HistoryTransferFailedThread.Type;
+
+export const HistoryTransferJob = Schema.Struct({
+  id: Schema.String,
+  kind: Schema.Literals(["export", "import"]),
+  path: Schema.String,
+  status: Schema.Literals(["running", "completed", "failed", "cancelled"]),
+  phase: Schema.Literals(["preparing", "threads", "attachments", "finishing"]),
+  threadsDone: NonNegativeInt,
+  threadsTotal: NonNegativeInt,
+  attachmentsCopied: NonNegativeInt,
+  /** An import's threads that were already here. */
+  existingThreads: NonNegativeInt,
+  projectsCreated: NonNegativeInt,
+  /** Imported switched off. `scheduledTasksSkipped` could not be saved here. */
+  scheduledTasks: NonNegativeInt,
+  scheduledTasksSkipped: NonNegativeInt,
+  /** The first threads left out, each with why; `failedThreadCount` counts them all. */
+  failedThreads: Schema.Array(HistoryTransferFailedThread),
+  failedThreadCount: NonNegativeInt,
+  error: Schema.NullOr(Schema.String),
+  startedAt: IsoDateTime,
+  finishedAt: Schema.NullOr(IsoDateTime),
+});
+export type HistoryTransferJob = typeof HistoryTransferJob.Type;
+
+export const HistoryTransferStatus = Schema.Struct({ job: Schema.NullOr(HistoryTransferJob) });
+export type HistoryTransferStatus = typeof HistoryTransferStatus.Type;
+
+export class HistoryTransferError extends Schema.TaggedError<HistoryTransferError>()(
+  "HistoryTransferError",
+  {
+    reason: Schema.Literals([
+      "busy",
+      "destination",
+      "source",
+      "newer-schema",
+      "unsupported-schema",
+      "selection",
+      "disk-space",
+      "failed",
+    ]),
+    detail: Schema.String,
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return this.detail;
+  }
+}

@@ -5011,6 +5011,16 @@
     " para que el relay pueda enviarlas a este dispositivo."
   ],
   "5494c0c76b288c83": ["Move to ", ["line"]],
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se intentó consultar la transferencia del historial ", ["count"], " vez"],
+        "other": ["Se intentó consultar la transferencia del historial ", ["count"], " veces"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "Se ejecuta en",
   "54aa046892677e0e": "Volver a intentar",
   "54b1dcb4f1e09e57": "Cargando PDF...",
@@ -6178,6 +6188,16 @@
   "6a83bbe00d8ace94": ["Se omitió «", ["name"], "» porque este servidor no admite archivos."],
   "6a8a218eb3d45efb": "El archivo local no está disponible. Vuelve a adjuntarlo.",
   "6a8ce5846e51d3bd": ["Desactivar ", ["server"], " para los agentes en T3 Code"],
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se intentó exportar el historial ", ["count"], " vez"],
+        "other": ["Se intentó exportar el historial ", ["count"], " veces"]
+      }
+    ]
+  ],
   "6aa38c9ff03e2b8f": [
     [
       "count",
@@ -8253,6 +8273,16 @@
   ],
   "8ae0bbf23e82945a": "Checkouts",
   "8aecbd38f1facf71": "Aprueba el acceso en tu navegador. Después abrirá una página que puede no cargar: copia la dirección de esa página y pégala aquí.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Transferencia del historial consultada ", ["count"], " vez"],
+        "other": ["Transferencia del historial consultada ", ["count"], " veces"]
+      }
+    ]
+  ],
   "8af593c82b059e4b": "Ya no pospuesto",
   "8afc7f11875713fa": "físico",
   "8b02c56cb2c0466e": "Aprobada",
@@ -11389,6 +11419,16 @@
   "b90e87f4b7125237": "Detalles",
   "b9180a40ba90af63": "Las cookies se importaron, pero no se pudo guardar el nuevo perfil. Inténtalo de nuevo.",
   "b92ed6e2a1ff7185": "Worktree",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se intentó importar el historial ", ["count"], " vez"],
+        "other": ["Se intentó importar el historial ", ["count"], " veces"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Página de Notion vinculada: ", ["title"]],
   "b93991e0f6be998a": ["La app seguirá reintentándolo automáticamente. ", ["error"]],
   "b93a0fc300745519": "No se pudieron sincronizar los mensajes",
@@ -14300,6 +14340,16 @@
   "e7de49df44a55333": "Descartar",
   "e7de4d2221b810ec": "Móvil",
   "e801fd29a6a00ce7": "No se pudieron copiar algunos adjuntos. Vuelve a conectarte al entorno de origen y cópialos de nuevo.",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Historial importado o previsualizado ", ["count"], " vez"],
+        "other": ["Historial importado o previsualizado ", ["count"], " veces"]
+      }
+    ]
+  ],
   "e80ac53c256085a3": "Archivos",
   "e80fbd234b8cb902": "registro de trabajo",
   "e81ec06986c421be": "Buscar etiquetas…",
@@ -14617,7 +14667,13 @@
   "ecdbc68ab1aca281": "Las guías de revisión están desactivadas en este servidor.",
   "ecdc22736c5a0c63": "Ponle nombre al tema para previsualizarlo.",
   "ece098da718ddc46": [["first"], " y ", ["last"]],
-  "ece450a743ee54dc": ["Esperándote · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Esperándote · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "ece74a6a5db59887": ["No se pudo quitar \"", ["project"], "\""],
   "ece7c59acc26a52f": "Resolviendo deltas",
   "ecf70861f67aaf40": [
@@ -14952,6 +15008,16 @@
   "f24e1d71b62d1ed7": "Acciones del contenido multimedia",
   "f26408ec993a0ee4": "frente a precios de entrada completos",
   "f26da703ea1d3843": "No hay límites de suscripción disponibles.",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Exportación del historial iniciada ", ["count"], " vez"],
+        "other": ["Exportación del historial iniciada ", ["count"], " veces"]
+      }
+    ]
+  ],
   "f286c9e7cc8566bc": "Los comentarios guardados son privados hasta que envíes tu revisión.",
   "f299f44b785e5853": "Ejecución del flujo de trabajo",
   "f2a7dbef3b6b611c": "Reconectando los controles del dispositivo...",

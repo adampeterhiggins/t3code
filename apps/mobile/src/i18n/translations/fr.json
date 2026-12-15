@@ -5038,6 +5038,16 @@
     " pour que le relais puisse les envoyer sur cet appareil."
   ],
   "5494c0c76b288c83": ["Move to ", ["line"]],
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative de vérification du transfert de l’historique ", ["count"], " fois"],
+        "other": ["Tentative de vérification du transfert de l’historique ", ["count"], " fois"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "S’exécute sur",
   "54aa046892677e0e": "Réessayer",
   "54b1dcb4f1e09e57": "Chargement du PDF...",
@@ -6208,6 +6218,16 @@
   ],
   "6a8a218eb3d45efb": "Le fichier local n’est pas disponible. Joignez-le à nouveau.",
   "6a8ce5846e51d3bd": ["Désactiver ", ["server"], " pour les agents dans T3 Code"],
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative d’export de l’historique ", ["count"], " fois"],
+        "other": ["Tentative d’export de l’historique ", ["count"], " fois"]
+      }
+    ]
+  ],
   "6aa38c9ff03e2b8f": [
     [
       "count",
@@ -8288,6 +8308,16 @@
   ],
   "8ae0bbf23e82945a": "Checkouts",
   "8aecbd38f1facf71": "Autorisez l’accès dans votre navigateur. Il ouvre ensuite une page qui peut ne pas se charger : copiez l’adresse de cette page et collez-la ici.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Transfert de l’historique vérifié ", ["count"], " fois"],
+        "other": ["Transfert de l’historique vérifié ", ["count"], " fois"]
+      }
+    ]
+  ],
   "8af593c82b059e4b": "Report annulé",
   "8afc7f11875713fa": "physique",
   "8b02c56cb2c0466e": "Approuvée",
@@ -11415,6 +11445,16 @@
   "b90e87f4b7125237": "Détails",
   "b9180a40ba90af63": "Les cookies ont été importés, mais le nouveau profil n’a pas pu être enregistré. Réessayez.",
   "b92ed6e2a1ff7185": "Worktree",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative d’import de l’historique ", ["count"], " fois"],
+        "other": ["Tentative d’import de l’historique ", ["count"], " fois"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Page Notion associée : ", ["title"]],
   "b93991e0f6be998a": ["L’app continue de réessayer automatiquement. ", ["error"]],
   "b93a0fc300745519": "Impossible de synchroniser les messages",
@@ -14332,6 +14372,16 @@
   "e7de49df44a55333": "Abandonner",
   "e7de4d2221b810ec": "Mobile",
   "e801fd29a6a00ce7": "Certaines pièces jointes n’ont pas pu être copiées. Reconnectez-vous à l’environnement source et copiez-les à nouveau.",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Historique importé ou prévisualisé ", ["count"], " fois"],
+        "other": ["Historique importé ou prévisualisé ", ["count"], " fois"]
+      }
+    ]
+  ],
   "e80ac53c256085a3": "Fichiers",
   "e80fbd234b8cb902": "journal de travail",
   "e81ec06986c421be": "Rechercher des libellés…",
@@ -14649,7 +14699,13 @@
   "ecdbc68ab1aca281": "Les guides de revue sont désactivés sur ce serveur.",
   "ecdc22736c5a0c63": "Nommez le thème pour le prévisualiser.",
   "ece098da718ddc46": [["first"], " et ", ["last"]],
-  "ece450a743ee54dc": ["En attente de toi · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "En attente de toi · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "ece74a6a5db59887": ["Échec de la suppression de « ", ["project"], " »"],
   "ece7c59acc26a52f": "Résolution des deltas",
   "ecf70861f67aaf40": [
@@ -14988,6 +15044,16 @@
   "f24e1d71b62d1ed7": "Actions sur le média",
   "f26408ec993a0ee4": "par rapport aux tarifs d’entrée pleins",
   "f26da703ea1d3843": "Aucune limite d’abonnement disponible.",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Export de l’historique lancé ", ["count"], " fois"],
+        "other": ["Export de l’historique lancé ", ["count"], " fois"]
+      }
+    ]
+  ],
   "f286c9e7cc8566bc": "Les commentaires enregistrés restent privés jusqu’à l’envoi de votre revue.",
   "f299f44b785e5853": "Exécution de workflow",
   "f2a7dbef3b6b611c": "Reconnexion des commandes de l’appareil...",

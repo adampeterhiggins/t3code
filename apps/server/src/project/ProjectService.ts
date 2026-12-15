@@ -57,6 +57,8 @@ import {
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 
 export interface ProjectCreateInput extends ProjectCreatePayload {
+  /** Keeps a folder that is not on this machine: the project shows as missing until it is. */
+  readonly allowMissingWorkspaceRoot?: boolean;
   readonly commandId: CommandId;
   readonly projectId: ProjectId;
 }
@@ -643,16 +645,24 @@ export const make = Effect.gen(function* () {
   const create: ProjectService["Service"]["create"] = Effect.fn("ProjectService.create")(
     function* (input) {
       yield* rejectWslSharePath(input.projectId, input.workspaceRoot);
-      const workspaceRoot = yield* normalizeWorkspaceRoot({
-        projectId: input.projectId,
-        workspaceRoot: input.workspaceRoot,
-        createIfMissing: input.createWorkspaceRootIfMissing ?? false,
-      });
-      yield* rejectWorktreeContainer(input.projectId, workspaceRoot);
+      const missing =
+        input.allowMissingWorkspaceRoot === true &&
+        !(yield* fileSystem
+          .exists(input.workspaceRoot.trim())
+          .pipe(Effect.orElseSucceed(() => false)));
+      const workspaceRoot = missing
+        ? path.resolve(input.workspaceRoot.trim())
+        : yield* normalizeWorkspaceRoot({
+            projectId: input.projectId,
+            workspaceRoot: input.workspaceRoot,
+            createIfMissing: input.createWorkspaceRootIfMissing ?? false,
+          });
+      if (!missing) yield* rejectWorktreeContainer(input.projectId, workspaceRoot);
       const trackedFolders = yield* normalizeTrackedFolders(
         input.projectId,
         workspaceRoot,
         input.trackedFolders ?? [],
+        input.allowMissingWorkspaceRoot === true ? input.trackedFolders : [],
       );
       yield* commit(
         {

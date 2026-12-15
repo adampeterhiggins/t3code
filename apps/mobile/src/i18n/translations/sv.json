@@ -4967,6 +4967,16 @@
     " så att reläet kan leverera uppdateringar till den här enheten."
   ],
   "5494c0c76b288c83": ["Move to ", ["line"]],
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte kontrollera en historiköverföring ", ["count"], " gång"],
+        "other": ["Försökte kontrollera en historiköverföring ", ["count"], " gånger"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "Körs på",
   "54aa046892677e0e": "Försök igen",
   "54b1dcb4f1e09e57": "Läser in PDF...",
@@ -6119,6 +6129,16 @@
   "6a83bbe00d8ace94": ["'", ["name"], "' hoppades över eftersom servern inte stöder filer."],
   "6a8a218eb3d45efb": "Den lokala filen är inte tillgänglig. Bifoga den igen.",
   "6a8ce5846e51d3bd": ["Stäng av ", ["server"], " för agenter i T3 Code"],
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte exportera historik ", ["count"], " gång"],
+        "other": ["Försökte exportera historik ", ["count"], " gånger"]
+      }
+    ]
+  ],
   "6aa38c9ff03e2b8f": [
     [
       "count",
@@ -8187,6 +8207,16 @@
   ],
   "8ae0bbf23e82945a": "Utcheckningar",
   "8aecbd38f1facf71": "Godkänn åtkomsten i webbläsaren. Den öppnar sedan en sida som kanske inte laddas: kopiera sidans adress och klistra in den här.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kontrollerade en historiköverföring ", ["count"], " gång"],
+        "other": ["Kontrollerade en historiköverföring ", ["count"], " gånger"]
+      }
+    ]
+  ],
   "8af593c82b059e4b": "Snooze avslutad",
   "8afc7f11875713fa": "fysisk",
   "8b02c56cb2c0466e": "Godkänd",
@@ -11298,6 +11328,16 @@
   "b90e87f4b7125237": "Detaljer",
   "b9180a40ba90af63": "Cookies importerades, men den nya profilen kunde inte sparas. Försök igen.",
   "b92ed6e2a1ff7185": "Worktree",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte importera historik ", ["count"], " gång"],
+        "other": ["Försökte importera historik ", ["count"], " gånger"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Länkad Notion-sida: ", ["title"]],
   "b93991e0f6be998a": ["Appen fortsätter att försöka automatiskt. ", ["error"]],
   "b93a0fc300745519": "Det gick inte att synkronisera meddelanden",
@@ -14166,6 +14206,16 @@
   "e7de49df44a55333": "Kasta",
   "e7de4d2221b810ec": "Mobil",
   "e801fd29a6a00ce7": "Vissa bilagor kunde inte kopieras. Återanslut till källmiljön och kopiera dem igen.",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Importerade eller förhandsgranskade historik ", ["count"], " gång"],
+        "other": ["Importerade eller förhandsgranskade historik ", ["count"], " gånger"]
+      }
+    ]
+  ],
   "e80ac53c256085a3": "Filer",
   "e80fbd234b8cb902": "arbetslogg",
   "e81ec06986c421be": "Sök etiketter…",
@@ -14483,7 +14533,13 @@
   "ecdbc68ab1aca281": "Granskningsguider är inaktiverade för den här servern.",
   "ecdc22736c5a0c63": "Namnge temat för att förhandsgranska det.",
   "ece098da718ddc46": [["first"], " och ", ["last"]],
-  "ece450a743ee54dc": ["Väntar på dig · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Väntar på dig · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "ece74a6a5db59887": ["Kunde inte ta bort ”", ["project"], "”"],
   "ece7c59acc26a52f": "Löser deltan",
   "ecf70861f67aaf40": [
@@ -14815,6 +14871,16 @@
   "f24e1d71b62d1ed7": "Medieåtgärder",
   "f26408ec993a0ee4": "jämfört med fullt inmatningspris",
   "f26da703ea1d3843": "Inga prenumerationsgränser tillgängliga.",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Startade en historikexport ", ["count"], " gång"],
+        "other": ["Startade en historikexport ", ["count"], " gånger"]
+      }
+    ]
+  ],
   "f286c9e7cc8566bc": "Sparade kommentarer är privata tills du skickar din granskning.",
   "f299f44b785e5853": "Arbetsflödeskörning",
   "f2a7dbef3b6b611c": "Ansluter enhetsstyrningen igen...",

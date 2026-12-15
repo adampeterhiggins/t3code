@@ -31,6 +31,7 @@ import { settingsCommand } from "./cli/settings.ts";
 import { providerCommand } from "./cli/provider.ts";
 import { integrationCommand } from "./cli/integrations.ts";
 import { usageCommand } from "./cli/usage.ts";
+import { historyCommand } from "./cli/history.ts";
 import { importCommand } from "./cli/importSessions.ts";
 import { worktreeCommand } from "./cli/worktree.ts";
 import { feedbackCommand } from "./cli/feedback.ts";
@@ -116,6 +117,7 @@ export const makeCli = ({ cloudEnabled = hasCloudPublicConfig } = {}) =>
       providerCommand,
       integrationCommand,
       usageCommand,
+      historyCommand,
       importCommand,
       worktreeCommand,
       feedbackCommand,

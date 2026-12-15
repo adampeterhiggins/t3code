@@ -86,7 +86,7 @@ are more than five minutes apart. A completed turn or a planned shutdown resets
 that limit.
 
 Updates from the previous orchestration system preserve conversation transcripts but cannot carry
-every kind of runtime history forward. Read [Threads from older T3 Code versions](./thread-migration.md)
+every kind of runtime history forward. Read [Threads from older T3 Code versions](./thread-migration.md#threads-from-older-t3-code-versions)
 before continuing an important older thread.
 
 ## When versions don't match

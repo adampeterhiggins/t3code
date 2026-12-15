@@ -391,6 +391,7 @@
   "033c5775e5fb5b00": "Utiliser uniquement WSL",
   "034099202926ab1d": "30 jours",
   "034129c5fe38c1ab": ["Créer (", ["shortcut"], ")"],
+  "0343fa1552d572dc": "Exporter les conversations",
   "034609141b80bfb0": "Panneau de droite : agrandir/restaurer",
   "03473350af39c96c": "Dimensions",
   "034c3b83bc55849a": ["sur le canal ", ["channel"]],
@@ -825,6 +826,7 @@
   "08247dd39b0c85ff": "Assigné",
   "082c6baa31baf1c7": "Supprimer le modèle personnalisé",
   "082d6b5048cbd8b4": "Utiliser un terminal",
+  "082ee2346de50786": "exporter importer déplacer migrer nouvel ordinateur machine sauvegarde archive restaurer fusionner conversations",
   "08313078e159e90b": "Sélectionner une ref",
   "0832a03c4dc5eac4": "Fil créé",
   "0833aa7daf232bd4": ["Devin Review : ", ["status"], ", ", ["findings"]],
@@ -2332,6 +2334,14 @@
   "17465962a6b31078": "Aucun fil archivé correspondant",
   "1751980789931c79": "Afficher le texte extrait",
   "1751d18a38fa7550": "Impossible de se connecter à cet appareil",
+  "175aaf4cb698a3eb": [
+    "Choisissez un dossier sur ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " : un dossier exporté par T3 Code ou une copie du dossier userdata d’une autre machine. Le dossier est seulement lu."
+  ],
   "1764defd1d3b1deb": "Appareil",
   "17705d2a5c2f4986": "actualiser disponibilité versions état d’authentification modèles sondes en arrière-plan secondes désactivé",
   "17720d4a8040901f": "Les groupes rangent des fils hors de votre liste active.",
@@ -2369,6 +2379,7 @@
   "17d60a07476eb42f": "Relecteurs",
   "1802ae99e5708939": ["Utiliser ", ["name"], " pour la dictée ?"],
   "18040c4f55f3b533": "Version",
+  "1807ef8f6fc478ed": "Export terminé",
   "181100a4197f076c": "Retour",
   "1815b62081d354ef": "Installer l’extension",
   "1817a9b9c8fffb7b": "L’API Presse-papiers n’est pas disponible lors de la copie du lien de connexion Google.",
@@ -2565,6 +2576,7 @@
   "1a1f6c37865a03ce": "Compiler",
   "1a201d56e2baf5a5": "Durée pendant laquelle la fenêtre flottante reste masquée avant que le raccourci n’ouvre un nouveau brouillon au lieu du dernier. « Ouvrir dans la fenêtre principale » démarre toujours un nouveau brouillon.",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
+  "1a2fbccafea810c7": "Import terminé",
   "1a3f40c2574ecb68": "Fusion automatique de la pile activée",
   "1a4a339d41cca074": [
     "Cette extraction n’a pas pu être confirmée sur le dernier commit de la ",
@@ -3315,6 +3327,7 @@
   "21635a5557b02f68": "Afficher la part utilisée des limites d’utilisation de chaque fournisseur dans une barre en bas de la vue principale. Personnalisez-la ci-dessous, ou depuis les curseurs du panneau de la barre.",
   "216ab7514aea1d61": "Commencer sans agent",
   "216c59bf578a5308": "Échec de l’affichage du fil",
+  "216cee46b7a6b126": "Même dossier",
   "216d99ba0ea4cc2f": "Project",
   "21737fd15a710fa9": "Ouvrir le fichier",
   "21738b871a47876c": "Attach to parent chat",
@@ -4945,6 +4958,7 @@
   "30b696434167411f": "Associé",
   "30bad0c6cb77f288": "Exécutable ACP personnalisé. Laissez vide pour une sélection automatique.",
   "30cac4300861b79b": "La première exécution démarre un fil avec l’espace de travail et le modèle ci-dessous. Les suivantes poursuivent cette conversation.",
+  "30d3995d05545b76": "Même projet",
   "30da3cd3e5597bc9": "À essayer",
   "30ddc1e7b6b674a5": "Le brouillon a changé pendant la saisie vocale. La transcription n’a pas été ajoutée.",
   "30e0e6c6c14637ab": "Connexion arrêtée.",
@@ -5043,6 +5057,7 @@
   "32441d85d8403ba4": "Copier la commande",
   "3245c3d5a462059a": ["Modifier ", ["name"]],
   "324e032b346e5dd0": "L’URL DPoP n’est pas valide.",
+  "324efddaac8d0f9e": "Choisissez une machine pour exporter ou importer ses conversations.",
   "3251afd79525a3fd": "Exiger une signature",
   "32579446d2d58b56": "Afficher sur la carte",
   "32597d36fc24d5f2": "Réessayez ou passez cette étape pour l’instant.",
@@ -6549,6 +6564,19 @@
     }
   ],
   "3ecbe98a5b3228bd": ["Non cloné : ", ["path"], " est occupé"],
+  "3ecbeef0c9e0d299": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " conversation ajoutée."],
+        "other": [["count"], " conversations ajoutées."]
+      }
+    ],
+    " Déjà présentes : ",
+    ["existing"],
+    "."
+  ],
   "3ed7fdcf0e3fb353": [
     ["host"],
     " démarre des émulateurs Android dans le cloud avec Expo Simulators."
@@ -6678,6 +6706,7 @@
   "3f671ca6449aa067": "Réinitialiser le format de l’heure à la valeur par défaut",
   "3f68651866780d98": "Show",
   "3f6cbae9912730a2": "Essayez un raccourci comme Ctrl+Shift+2.",
+  "3f6cd27c17336051": "Échec de l’export",
   "3f6d72fd4277b411": "Ajouter à un groupe",
   "3f7a4f552eb9ee75": "Connecté",
   "3f7cc599f76d9a2b": "Vérification de l’accès aux fichiers…",
@@ -7089,6 +7118,7 @@
   "43751089d1c1e79a": "Utiliser l’avatar GitHub",
   "4376844b31638931": ["Fenêtre de contexte : ", ["tokens"], " jetons utilisés"],
   "43849f5989514f7f": "Configurez vos agents.",
+  "43928500b58d2fc6": "Même dépôt",
   "439345325a9ae520": [
     [
       "term",
@@ -7541,6 +7571,7 @@
     ]
   ],
   "46e0242e6910f932": "Échanger les volets",
+  "46ea6ec47d23f2a2": "Exporter les conversations",
   "46f3ce2313cc1fbf": "Associer au fil",
   "46f452f48c809231": "Sélectionnez les variantes à supprimer. Vous pourrez les restaurer en important à nouveau l’extension.",
   "46f608cd8fa95054": "Worktree prêt, échec du script de configuration",
@@ -9113,6 +9144,16 @@
   "5493cb026f922103": "Attendre la réponse complète",
   "5493cf82a84deb83": [["item"], " retiré."],
   "549d8157b9c49f9e": "Impossible de fermer la configuration de la capture",
+  "54a137306f2a3107": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative de vérification du transfert de l’historique ", ["count"], " fois"],
+        "other": ["Tentative de vérification du transfert de l’historique ", ["count"], " fois"]
+      }
+    ]
+  ],
   "54a91ff60df73f67": "S’exécute sur",
   "54aa046892677e0e": "Réessayer",
   "54aec45464f14415": [
@@ -10298,6 +10339,7 @@
   "6138c85625cbc814": "Il manque une feuille dans ce classeur.",
   "613eaeb9848690c9": "caffeinate veille empêcher rester éveillé alimentation portable capot inhiber",
   "61483e3bf1a85123": "Étiquette de texte",
+  "614a4819a94054dd": "Import des conversations",
   "614e27a2c78d96c2": "File d’attente réordonnée",
   "615119bd425385a3": "Configurez le routage non secret. Les en-têtes sont en écriture seule.",
   "615176df27d7c853": [
@@ -11366,6 +11408,16 @@
   "6a8e01b8ad05ad37": "parole voix nettoyage pardon oublie ça corriger erreur",
   "6a8e08d9e4bed9f6": "Réinitialiser les comptes du pied de page d’utilisation",
   "6a8eb002d70c2a5f": "Modèle par défaut",
+  "6a91cc0364dd1fb6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative d’export de l’historique ", ["count"], " fois"],
+        "other": ["Tentative d’export de l’historique ", ["count"], " fois"]
+      }
+    ]
+  ],
   "6a994710fa6038b8": "Notifications dans l’app",
   "6a9c2e98a1163321": "Relancez ou retirez les envois en échec avant d’envoyer.",
   "6aa38c9ff03e2b8f": [
@@ -14911,6 +14963,16 @@
   ],
   "8ae0bbf23e82945a": "Checkouts",
   "8aecbd38f1facf71": "Autorisez l’accès dans votre navigateur. Il ouvre ensuite une page qui peut ne pas se charger : copiez l’adresse de cette page et collez-la ici.",
+  "8af0cd11a43f6cfd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Transfert de l’historique vérifié ", ["count"], " fois"],
+        "other": ["Transfert de l’historique vérifié ", ["count"], " fois"]
+      }
+    ]
+  ],
   "8af18b4dc099e213": ["Langage du code : ", ["language"]],
   "8af30949b262fc09": "Le projet dont l’espace de travail reçoit la demande.",
   "8af3d20d36190e87": "Impossible de démarrer la saisie vocale",
@@ -15613,6 +15675,16 @@
   "922783a6b2755f58": "L’installation a échoué.",
   "9228bdd403fe7f36": "Démarrer depuis une PR, une branche, un ticket ou une automatisation",
   "922ad738dc8c3f75": "Capturez une fenêtre et joignez-la à votre brouillon actuel.",
+  "923010fdc3d0df9e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " conversation illisible a été laissée de côté."],
+        "other": [["count"], " conversations illisibles ont été laissées de côté."]
+      }
+    ]
+  ],
   "92309553bd187d26": [
     [
       "count",
@@ -16265,11 +16337,13 @@
     " de revert"
   ],
   "988ebb1f89990159": "Impossible de copier l’identifiant",
+  "9896d451ca558ca0": "Historique des conversations",
   "989a6088ad746efc": "Le stockage du navigateur a refusé la suppression ; ce prompt pourrait donc réapparaître après un rechargement.",
   "98a0becc7f98252b": "bêta dossiers arborescence projet ancien classique barre latérale",
   "98aa6e7833e2835c": ["Sélectionner ", ["name"]],
   "98ab3de98919a4ea": ["Impossible de vérifier ", ["provider"], ". ", ["detail"]],
   "98afc858aabb8604": "S’exécute à la suppression du worktree d’un fil",
+  "98b28d934fd1a647": "Dossier",
   "98bf1d8f67015315": "Impossible de copier l’ID de trace",
   "98c0fc8bd136c0ca": "Mettez à jour cet environnement pour supprimer des dépôts de contexte.",
   "98c3e3f0f7430d74": [["count"], " répondues dans cette session. "],
@@ -16500,6 +16574,7 @@
   "9b670a4e1fb62e4a": "Retirez du texte ou une pièce jointe, puis collez à nouveau.",
   "9b69b797e414b981": ["Impossible de lancer la connexion à ", ["agent"], "."],
   "9b71ef8d48c55e91": "Micro",
+  "9b7cd4e40a5fc8b7": "Copie des pièces jointes…",
   "9b854f5e338441ec": [
     [
       "count",
@@ -16563,6 +16638,7 @@
       }
     ]
   ],
+  "9c0f379c2345a2b0": "Importer…",
   "9c114c1920552200": "Profil d’activité en arrière-plan",
   "9c16b6c4dda2ddbd": "Ce paquet d’extension n’a pas de répertoire ZIP.",
   "9c1ae7fa9c9b2d0d": "Les étapes précédentes ne sont pas affichées.",
@@ -16936,6 +17012,7 @@
   "9f2c6d51d49ab51c": "Impossible de définir le mode d’autorisation de la discussion annexe.",
   "9f34376031ff77dd": "Analyser à nouveau l’environnement serveur",
   "9f35421f6edb658c": "Votre navigateur par défaut",
+  "9f3bcbfa2fa3b9db": ["Nouvelles : ", ["count"], ", déjà ici : ", ["existing"]],
   "9f3e72b28dae0feb": "Associer une source",
   "9f3f07294dea7d56": "Activer l’extension",
   "9f41ca34c1f37ac1": [
@@ -17047,6 +17124,14 @@
     " vous parlez."
   ],
   "a082cfba804653ff": ["Contexte : ", ["used"], " % utilisé"],
+  "a0850a3658997230": [
+    "Le dossier est enregistré sur ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Il contient l’intégralité de vos discussions, y compris tout ce que vous y avez collé : gardez-le privé."
+  ],
   "a0853e7a9b995cd3": "Retour à la décision",
   "a086e2c3cf2cb8b4": "Conserve les worktrees de ce projet jusqu’à ce que vous les supprimiez manuellement.",
   "a09e9567c6f08d66": ["T3 Code ne conserve pas ces réglages : ", ["settings"], "."],
@@ -17063,6 +17148,7 @@
     ]
   ],
   "a0ad371da6de2f3a": "Agent",
+  "a0aee0a0f2f18814": "Enregistre les conversations et leurs pièces jointes dans un dossier, à importer sur une autre machine.",
   "a0b155f0ed235385": "Ticket dissocié",
   "a0b4a113fd4995d4": "Redirigés",
   "a0b6b4d806b5ec1a": "Redémarrez T3 Code pour terminer la connexion de votre raccourci.",
@@ -18175,6 +18261,7 @@
   "a9985abc10c7d5b5": "L’exécutable est obligatoire.",
   "a99a4d9b381db58c": "Hôte Expo non enregistré partout",
   "a99a5c8c449b27f1": [["count"], " en réserve · expire dans ", ["duration"]],
+  "a99b417417bd186b": "Import arrêté",
   "a9a30551ce8c448f": "Hôtes d’appareils Simlock",
   "a9a310f1ecb28055": "Passez à Tailscale ou désinscrivez un environnement que vous n’utilisez plus (désolé !)",
   "a9a7f56f27a80bf6": "Faire pivoter l’appareil",
@@ -18183,6 +18270,7 @@
   "a9af05b578d4140b": "Distribution par défaut",
   "a9b5c74da89b9a09": "Channel",
   "a9bc8e8efd5541e1": "Joignez des fichiers Google Drive, des événements Agenda et des conversations Gmail. Désactivez pour conserver les liens Google collés comme liens, sans invitation de configuration. Votre compte connecté est conservé.",
+  "a9be6e1ed9cbff06": "Cet historique provient d’une version antérieure de T3 Code. Ses conversations sont converties dans une copie temporaire.",
   "a9c009ddc444e832": "Ignorer",
   "a9c0add2f73225a3": ["Modifier dans la zone de saisie (", ["shortcut"], ")"],
   "a9c1096800fb7429": "Ouvrir dans Slack",
@@ -18210,6 +18298,7 @@
   ],
   "a9daa49a2cea608e": "Retour à la question",
   "a9de1f058a7e1f55": ["Sortie : ", ["tokens"]],
+  "a9e031c872daac6b": "Finalisation…",
   "a9f5da1923809cf9": "Affichage des premiers événements de chaque agenda. Recherchez par titre pour affiner les résultats.",
   "a9f93d88f46da966": [
     ["share"],
@@ -19076,6 +19165,19 @@
   "b1d47cb8da547ee1": "Les fils restent dans leurs listes actuelles.",
   "b1d7c1ea891b7db5": "Développés",
   "b1e11250dc044737": "Passer en paysage",
+  "b1ea5d0faca2d77d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " nouvelle conversation."],
+        "other": [["count"], " nouvelles conversations."]
+      }
+    ],
+    " Déjà présentes : ",
+    ["existing"],
+    "."
+  ],
   "b1ea9792207b9ce6": "Actualiser les fichiers de l’espace de travail",
   "b1fce9712969aab1": [
     [
@@ -19327,6 +19429,7 @@
   "b3ca03ce18aecae6": ["Redémarrage dans ", ["seconds"], " s"],
   "b3cc9547be2143e3": "Nom ou chemin de l’exécutable dans cet environnement.",
   "b3d2b3bd057a5a42": [["language"], " (", ["unavailable"], ")"],
+  "b3dd865a998ef4bb": "Exporter",
   "b3ecd2fef85e360b": ["Masquer les comptes ", ["label"]],
   "b3ed76a98fa8e927": [
     [
@@ -19658,6 +19761,7 @@
     }
   ],
   "b745d481a18e6108": "Désactivé",
+  "b746ff89419e03ef": "Nouveau dossier",
   "b75105bef8f564a4": "Affichage des 1 024 premières colonnes. Source et Enregistrer conservent toutes les colonnes.",
   "b751a2090c6d9411": "S'exécute avant chaque exécution planifiée. L'agent ne démarre que si le script se termine avec 0.",
   "b752d257b98e76e8": "Dépôt Git",
@@ -19849,6 +19953,16 @@
   "b929b38be4ab615e": ["Ignorer l’avis « fournisseur ", ["provider"], " prêt »"],
   "b92ed6e2a1ff7185": "Worktree",
   "b92f8d767141ea49": "Fusion automatique désactivée",
+  "b931d0434917063d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative d’import de l’historique ", ["count"], " fois"],
+        "other": ["Tentative d’import de l’historique ", ["count"], " fois"]
+      }
+    ]
+  ],
   "b9363f7b8cfbdad7": ["Page Notion associée : ", ["title"]],
   "b93a0fc300745519": "Impossible de synchroniser les messages",
   "b94750dcbef2bb4d": ["Désépingler (", ["count"], ")"],
@@ -20137,6 +20251,7 @@
     ["phase"],
     "."
   ],
+  "bbf8ba6c3cef8d0b": "Cette connexion n’est pas autorisée à effectuer la maintenance de la machine.",
   "bbf9419b8e6f5802": "Accueil",
   "bbfee7d6375fc94b": [["position"], " sur ", ["count"]],
   "bc03e11dd5872fd5": "Impossible de charger l’image de l’espace de travail.",
@@ -20519,6 +20634,7 @@
     }
   ],
   "bfba63059dc42ac4": "Aucun fichier trouvé.",
+  "bfbd8215ed0d3c44": "Export des conversations",
   "bfbd824ff16fcdc4": "Recherche de tickets GitHub…",
   "bfbd9339bbb8bc6f": "Disponible quand cette page s’exécute dans l’app de bureau.",
   "bfc01d4f6a9097b3": "Dans Gemini, ouvrez Paramètres, puis Applications connectées.",
@@ -20526,6 +20642,7 @@
   "bfc39d8ddada60e9": "Puzzle",
   "bfc52e098a1bbc97": "Sélectionner tous les worktrees supprimables affichés",
   "bfd4ecb7c3b3287e": "Voir les téléchargements",
+  "bfd59dc0682dce72": "Lecture de l’historique…",
   "bfd67f86669476ae": "Modèle de rédaction pour la gestion de versions non enregistré",
   "bfe15d7f26aa7012": "Lister les branches de l’espace de travail",
   "bfe26ebd9eb97d4f": "Par défaut",
@@ -21015,6 +21132,16 @@
     ]
   ],
   "c4c0a9a5a182aa6b": [["label"], " : pas prêt."],
+  "c4cc792c767cad54": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " conversation enregistrée."],
+        "other": [["count"], " conversations enregistrées."]
+      }
+    ]
+  ],
   "c4cff8f4d61cd9fd": "Span",
   "c4d6af780a065085": [
     "Cela supprime ",
@@ -21157,6 +21284,7 @@
   "c641e18bae73f231": "90 jours",
   "c64204c20545e11c": "Association",
   "c6441dec648218e1": "Chaque agent de cet environnement le reçoit.",
+  "c6455dd5c68ae7fe": "Échec de l’import",
   "c648a02fee099321": "Ce fournisseur n’a pas signalé les appels d’outils de l’agent.",
   "c64ab020a8d1c210": "Modèle",
   "c64f9defbc09b0ce": "Libellé de l’option",
@@ -21910,6 +22038,16 @@
   "ccc1e5c173b087a2": "Barre latérale classique (regrouper par projet)",
   "ccc2752d7196d198": "Cet environnement n’est plus disponible.",
   "ccc3d1ee721610e0": "Pour 1 M de tokens",
+  "ccc9c3454958c95d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tâche planifiée sera ajoutée, désactivée."],
+        "other": [["count"], " tâches planifiées seront ajoutées, désactivées."]
+      }
+    ]
+  ],
   "cccbc67e88e9a03d": "Compte Slack",
   "cccc94379e723aa9": [
     [
@@ -22691,6 +22829,7 @@
   "d2b5993ea9857052": "Impossible de lister les environnements gérés par le relais :",
   "d2bbafbd1f0b3c3f": "Personnaliser",
   "d2bf02a65704a71e": ["Utiliser la variante claire, actuellement ", ["label"]],
+  "d2c1df1d83f42b00": "Exporter…",
   "d2c450be66287f70": "Les projets épinglés apparaissent en premier dans les sélecteurs de projet.",
   "d2c60c72dce56502": "Se connecter",
   "d2c79b84220983ed": "Filtrer les commentaires",
@@ -22892,6 +23031,7 @@
   "d485924edc843cf7": "Impossible de démarrer sans projet",
   "d4891938718928e2": "Calendrier",
   "d489f6ab9a0ef0cd": "Historique des ressources",
+  "d48e652b8353a270": "Ajoute les conversations d’un dossier exporté ou d’une copie des données T3 Code d’une autre machine. Les conversations déjà présentes ne changent pas.",
   "d4928279c839faef": "Remplacé pour ce projet. Afficher l’origine de cette valeur",
   "d493907255bf9f03": "Travailler en local",
   "d493b42285367fe2": "Corriger",
@@ -23590,6 +23730,7 @@
   ],
   "da7ba91e9cef3d71": "L’agent reçoit le lien à la place. Vérifiez la connexion Notion dans Paramètres → Intégrations.",
   "da7dbb06eb0521bc": "À jour",
+  "da80817b35054f3a": [["done"], " conversations sur ", ["total"]],
   "da8509a23eb7b26b": "Développez les appels d’outils réduits pour les voir. Votre extrait enregistré n’a pas changé.",
   "da8a86d407f89058": "Développer tous les dossiers",
   "da8bd88d16c6e986": "Médiathèque",
@@ -24005,6 +24146,16 @@
   "df16ec348abc57fe": ["Redirigé vers :", ["port"]],
   "df1f1c41bacb6f2f": "https://… ou myapp://",
   "df23678c28c56593": "Tous les projets sont masqués",
+  "df2a9fa8b140ec2d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tâche planifiée a été ajoutée, désactivée."],
+        "other": [["count"], " tâches planifiées ont été ajoutées, désactivées."]
+      }
+    ]
+  ],
   "df30ff8c3f2734fa": ["Impossible d’écrire le catalogue de connexions local : ", ["cause"]],
   "df319c2f329d9589": "L'exécution",
   "df3222fe79bb95d2": "Hauteur d’affichage par défaut",
@@ -24247,6 +24398,7 @@
     ]
   ],
   "e17b3fddb19227d5": "Devin Reviews",
+  "e17f9689603be8f4": "Parcourir…",
   "e18015e452847023": "L’aperçu prend en charge les images disque contenant un volume HFS+.",
   "e18b319fd0e2ab91": "Ma",
   "e18c29458a24c692": "Un message en file d’attente ne peut pas passer dans une discussion annexe. Retirez /side ou /btw pour l’enregistrer.",
@@ -24395,6 +24547,7 @@
   "e2b388715f77b641": "Fournisseur supprimé, mais des fichiers gérés restent",
   "e2b3e1ffabd297cf": "parole voix stt avancé gpu cpu accélération mémoire décharger inactif",
   "e2b5f170e6809236": [["guestName"], " est invité"],
+  "e2b7f65cb7e6d9a3": "Les conversations déjà ajoutées restent. Relancez l’import pour ajouter les autres.",
   "e2bb7f93c5b18fec": "Aucun fil ne correspond à ces filtres.",
   "e2bc2d1444889418": "Échec de l’action sur le fil archivé",
   "e2be7dd4f6e5ecab": "Enregistrement arrêté",
@@ -24437,6 +24590,7 @@
       }
     ]
   ],
+  "e32ccc356b3d924b": "Importer des conversations",
   "e3349eb2353ee27c": "L’approbation des nouveaux appareils est désactivée : un appareil révoqué connecté à votre compte T3 Connect peut donc se reconnecter de lui-même.",
   "e339939e626a458a": "Confirmation de la suppression",
   "e339f34bb2e4ad66": "Tous",
@@ -24583,6 +24737,16 @@
   "e53f6cbec5550e10": "reprendre en cours actif interrompu travail redémarrer redémarrage machine plantage mise à jour bureau automatiquement",
   "e544353b2d8a5979": "Ouverture…",
   "e5463739226a8465": "Distant uniquement",
+  "e549e36f68bb634a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Importer ", ["count"], " conversation"],
+        "other": ["Importer ", ["count"], " conversations"]
+      }
+    ]
+  ],
   "e54f751c41b4342b": "Utilisez des nombres positifs ou nuls pour les prix.",
   "e55b6868eba798d4": "Session",
   "e5612e9fec20f0c9": "Chargement du dossier…",
@@ -24856,6 +25020,16 @@
   "e7fa4b36cd271dda": "Répartition automatique",
   "e8008eac68e87309": ["Aucune machine ne peut passer à ", ["label"], " pour l’instant."],
   "e8026bc1ecebaeb9": "En semaine à 09:30",
+  "e803b474c310159a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Historique importé ou prévisualisé ", ["count"], " fois"],
+        "other": ["Historique importé ou prévisualisé ", ["count"], " fois"]
+      }
+    ]
+  ],
   "e8076cce71063ba4": "Aucun jalon",
   "e8077c880effb48e": "Cliquez pour masquer le compte",
   "e80ac53c256085a3": "Fichiers",
@@ -25606,6 +25780,7 @@
   "edd5611a96a67013": "Écartée",
   "edde0b7e8a04b15b": "Chargement des commits...",
   "edde7bc751236d54": "Chat : choisir le point de départ",
+  "ede2e7564c90201e": "Export arrêté",
   "ede60430012b40b4": ["Pic CPU ", ["percent"], " %"],
   "edf15df3ca3a5494": ["Supprimer l’instance ", ["instanceId"]],
   "edf393ff951b533a": "Bienvenue dans T3 Code",
@@ -26091,6 +26266,16 @@
   "f26deb509469b8fd": "Apparence du message rapide",
   "f26f56b87cc55f5d": "Le message n’est plus en file d’attente",
   "f26ff5861e819ae9": "Plus de fournisseurs",
+  "f27d1a59b5a46628": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Export de l’historique lancé ", ["count"], " fois"],
+        "other": ["Export de l’historique lancé ", ["count"], " fois"]
+      }
+    ]
+  ],
   "f27e279e67a9c931": "Backend ajouté",
   "f280632a884eba1f": "Elle arrive dans la barre latérale comme un fil, comme toute autre exécution.",
   "f29b5cd5f7b28391": "Impossible de lire ce fichier. Collez plutôt le JSON ci-dessous.",
@@ -26297,6 +26482,7 @@
     "."
   ],
   "f46ef5a6005bb954": "Désinscrire le serveur",
+  "f472c6cd157d4d7a": "Importer des conversations",
   "f47380114fac24c5": "Choisissez quels fournisseurs, et avec une entrée par compte quels comptes, le pied de page et son panneau affichent.",
   "f4746c09bca05263": "file d’attente réorienter tour en cours envoyer comportement par défaut zone de saisie",
   "f479c809a175ea47": [
@@ -26358,6 +26544,7 @@
   "f507d41f66760d83": "Valeur par défaut du fournisseur",
   "f50c2c167df8c59e": "Impossible de charger les données T3 Connect.",
   "f50dec606ae09c8d": "Le diff n’est disponible que pour les fils de serveur dans des dépôts Git.",
+  "f50fdff27277accd": "Le dossier inachevé a été supprimé.",
   "f51ea2facbb51ec2": [
     "Retour à ",
     {
@@ -26664,6 +26851,7 @@
   "f8abce94738017ae": "Échec du compactage du contexte.",
   "f8aff030f772cdeb": "Machine sur laquelle continuer",
   "f8b3f2e302dc515d": "Portée des environnements",
+  "f8b5516397bb266c": "Vérifier le dossier",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " fait correspondre ce modèle. Retirez-le de « Appliquer à » ou effacez d’abord sa correspondance."

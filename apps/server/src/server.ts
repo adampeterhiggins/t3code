@@ -319,6 +319,7 @@ import * as ProjectHttp from "./project/http.ts";
 import * as ThreadTabsHttp from "./threadTabs/http.ts";
 import * as ThreadTabs from "./threadTabs/ThreadTabs.ts";
 import * as ConductorImporter from "./conductor/ConductorImporter.ts";
+import * as HistoryTransfer from "./historyTransfer/HistoryTransfer.ts";
 import * as ThreadTabSidebarRowReactor from "./threadTabs/sidebarRow.ts";
 import * as ThreadTabSettlementReactor from "./threadTabs/settlement.ts";
 import * as NetService from "@t3tools/shared/Net";
@@ -961,7 +962,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   .pipe(
     // Imports Conductor workspaces as tab groups; tabs refresh the issue links below.
     Layer.provideMerge(
-      ConductorImporter.layer.pipe(
+      Layer.merge(ConductorImporter.layer, HistoryTransfer.layer).pipe(
         Layer.provide(
           Layer.mergeAll(ThreadTabs.layer, RuntimeLayer.layerEventSink, IdAllocator.layer),
         ),
