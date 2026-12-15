@@ -145,7 +145,7 @@ const passesScope = (scope: SidebarScope, key: string | undefined) =>
 const scopeIsOff = (scope: SidebarScope) =>
   scope.picked.length === 0 && scope.excluded.length === 0;
 
-/** The checkouts the Projects and Organisations filters let through, or null while both are off. */
+/** The checkouts allowed by the active filters, or null when unrestricted. */
 export function sidebarScopedMemberKeys(input: {
   readonly projects: ReadonlyArray<{
     readonly projectKey: string;
@@ -157,18 +157,26 @@ export function sidebarScopedMemberKeys(input: {
   }>;
   readonly projectScope: SidebarScope;
   readonly organisationScope: SidebarScope;
+  readonly machineScope: SidebarScope;
 }): Set<string> | null {
-  if (scopeIsOff(input.projectScope) && scopeIsOff(input.organisationScope)) return null;
+  if (
+    scopeIsOff(input.projectScope) &&
+    scopeIsOff(input.organisationScope) &&
+    scopeIsOff(input.machineScope)
+  )
+    return null;
   return new Set(
     input.projects
       .filter((project) => passesScope(input.projectScope, project.projectKey))
       .flatMap((project) =>
         project.memberProjects
-          .filter((member) =>
-            passesScope(
-              input.organisationScope,
-              repositoryOrganisationKeyOf(member.repositoryIdentity),
-            ),
+          .filter(
+            (member) =>
+              passesScope(input.machineScope, member.environmentId) &&
+              passesScope(
+                input.organisationScope,
+                repositoryOrganisationKeyOf(member.repositoryIdentity),
+              ),
           )
           .map((member) => `${member.environmentId}:${member.id}`),
       ),
@@ -230,9 +238,11 @@ export function buildSidebarFilterFacets<
   readonly pages: readonly SidebarPage[];
   readonly projectScope: SidebarScope;
   readonly organisationScope: SidebarScope;
+  readonly machineScope: SidebarScope;
 }): {
   pageCounts: ReadonlyMap<SidebarPage, number>;
   projectCounts: ReadonlyMap<string, number>;
+  machineCounts: ReadonlyMap<string, number>;
   organisationCounts: ReadonlyMap<string, number>;
   projects: Project[];
   organisationKeys: ReadonlySet<string>;
@@ -248,6 +258,11 @@ export function buildSidebarFilterFacets<
   }
   const memberKey = (thread: SidebarFacetThread) => `${thread.environmentId}:${thread.projectId}`;
   const facets = filterFacets(input.threads, {
+    machine: {
+      values: (thread) => [thread.environmentId],
+      selected: input.machineScope.picked,
+      matches: (thread) => passesScope(input.machineScope, thread.environmentId),
+    },
     page: { values: (thread) => thread.pages, selected: input.pages },
     project: {
       values: (thread) => {
@@ -273,16 +288,20 @@ export function buildSidebarFilterFacets<
 
   const pickedProjects = new Set(input.projectScope.picked);
   const memberOrganisations = (project: Project) =>
-    project.memberProjects.map((member) => repositoryOrganisationKeyOf(member.repositoryIdentity));
+    project.memberProjects
+      .filter((member) => passesScope(input.machineScope, member.environmentId))
+      .map((member) => repositoryOrganisationKeyOf(member.repositoryIdentity));
   const projects = input.projects.filter(
     (project) =>
       pickedProjects.has(project.projectKey) ||
       input.projectScope.excluded.includes(project.projectKey) ||
-      project.memberProjects.some((member) =>
-        passesScope(
-          input.organisationScope,
-          repositoryOrganisationKeyOf(member.repositoryIdentity),
-        ),
+      project.memberProjects.some(
+        (member) =>
+          passesScope(input.machineScope, member.environmentId) &&
+          passesScope(
+            input.organisationScope,
+            repositoryOrganisationKeyOf(member.repositoryIdentity),
+          ),
       ),
   );
   const organisationKeys = new Set([
@@ -294,6 +313,7 @@ export function buildSidebarFilterFacets<
     for (const key of memberOrganisations(project)) organisationKeys.add(key);
   }
   return {
+    machineCounts: counts(facets.machine),
     pageCounts: counts<SidebarPage>(facets.page),
     projectCounts: counts(facets.project),
     organisationCounts: counts(facets.organisation),

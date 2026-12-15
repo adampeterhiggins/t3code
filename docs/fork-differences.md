@@ -843,15 +843,15 @@ Code: [`Sidebar.tsx`](../apps/web/src/components/Sidebar.tsx),
 
 On web and desktop, one filter button in the sidebar header replaces upstream's project picker.
 Each row opens a multi-select submenu, like the pull request filters: **Show** picks which of
-Threads, your thread groups, Automations, Snoozed, Hidden, and Settled the list holds; **Organisations** scopes
+Threads, your thread groups, Automations, Snoozed, Hidden, and Settled the list holds. **Machines** filters by the environment hosting each thread, even when one project groups checkouts on several machines. **Organisations** scopes
 it to repository owners, read per checkout from `repositoryIdentity` (a fork counts under its own
 remote), with **No organisation** for checkouts without a remote owner, also on mobile; and **Projects** scopes it to some projects. Project rows offer pin and unpin; pinned projects come first, and archived projects leave the picker. Each choice shows how many threads picking it
-would leave under the other two rows, and Organisations and Projects offer only the choices the
+would leave under the other filters, and Organisations and Projects offer only the choices the
 other one leaves (an organisation that owns a picked project, a project in a picked organisation);
 a pick the others exclude stays listed at 0 so it can be unticked, and a picked organisation with
 no checkout left keeps narrowing the list until it is dropped. **Only**, on the highlighted row,
 picks just that one and closes the menu; **Exclude** beside it leaves that one out instead,
-keeping everything else, including groups, organisations and projects added later. Exclusions are
+keeping everything else, including groups, machines, organisations and projects added later. Exclusions are
 struck through in the submenu and pilled dashed with a minus badge (a dimension holds picks or exclusions, never
 both, saved per client in
 [`useSidebarOrganization.ts`](../apps/web/src/components/sidebar/useSidebarOrganization.ts) and
@@ -862,11 +862,11 @@ live work, and the drag targets for settling and waking are gone. On web and des
 section's title collapses it to a count, remembered per client; the open thread stays listed under a
 collapsed title. Dragging to pin or reorder
 works while only Threads, or Threads and Automations, are shown. The button shows a count of narrowings off their default,
-and hovering it lists the selected pages, organisations, and projects. Under the header, each
+and hovering it lists the selected pages, machines, organisations, and projects. Under the header, each
 of those selections shows as a pill with an × that drops it, plus **Clear all** once there are
 several. Selecting a sidebar search result keeps the search applied as a removable pill;
 clicking the search field edits it, and **Clear all** removes it with the other filters.
-Opening a thread through history, the command palette, or a link clears project and organisation
+Opening a thread through history, the command palette, or a link clears machine, project and organisation
 filters when they hide that thread, then scrolls its row into view.
 **Settings → Organisations** gives an organisation a display name and an icon (github.com organisations show their GitHub avatar until given one), saved as the
 shared `organisations` server setting so every environment and mobile's filter use them. A thread's **Filter by

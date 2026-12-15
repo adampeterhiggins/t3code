@@ -1932,11 +1932,37 @@ describe("buildSidebarFilterFacets", () => {
       projects,
       pages: input.pages ?? ["threads"],
       projectScope: { picked: input.projects ?? [], excluded: input.excludedProjects ?? [] },
+      machineScope: { picked: [], excluded: [] },
       organisationScope: {
         picked: input.organisations ?? [],
         excluded: input.excludedOrganisations ?? [],
       },
     });
+
+  it("separates identical project IDs on different machines within one project group", () => {
+    const input = {
+      projects: [
+        {
+          projectKey: "shared",
+          memberProjects: ["local", "remote"].map((environmentId) => ({
+            environmentId,
+            id: "site",
+          })),
+        },
+      ],
+      projectScope: { picked: ["shared"], excluded: [] },
+      organisationScope: { picked: [], excluded: [] },
+      machineScope: { picked: [], excluded: ["remote"] },
+    };
+    expect(sidebarScopedMemberKeys(input)).toEqual(new Set(["local:site"]));
+    const result = buildSidebarFilterFacets({
+      ...input,
+      pages: ["threads"],
+      threads: ["local", "remote"].map((environmentId) => ({ ...thread("site"), environmentId })),
+    });
+    expect(result.projectCounts.get("shared")).toBe(1);
+    expect(Object.fromEntries(result.machineCounts)).toEqual({ local: 1, remote: 1 });
+  });
 
   it("counts each dimension under the others but not itself", () => {
     const result = facets({ pages: ["threads"], organisations: ["github.com/me"] });
@@ -1974,6 +2000,7 @@ describe("buildSidebarFilterFacets", () => {
       projects: [...projects, local],
       pages: ["threads"],
       projectScope: { picked: [], excluded: [] },
+      machineScope: { picked: [], excluded: [] },
       organisationScope: { picked: [NO_ORGANISATION_KEY], excluded: [] },
     });
     expect(result.organisationCounts.get(NO_ORGANISATION_KEY)).toBe(2);
@@ -2004,6 +2031,7 @@ describe("buildSidebarFilterFacets", () => {
       const keys = sidebarScopedMemberKeys({
         projects,
         projectScope: input.projects ?? { picked: [], excluded: [] },
+        machineScope: { picked: [], excluded: [] },
         organisationScope: input.organisations ?? { picked: [], excluded: [] },
       });
       return keys === null ? null : [...keys];
@@ -2031,6 +2059,7 @@ describe("buildSidebarFilterFacets", () => {
       projects,
       pages: ["group:Docs"],
       projectScope: { picked: [], excluded: [] },
+      machineScope: { picked: [], excluded: [] },
       organisationScope: { picked: [], excluded: [] },
     });
     expect(Object.fromEntries(result.pageCounts)).toEqual({

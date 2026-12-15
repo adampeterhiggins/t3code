@@ -17,10 +17,14 @@ import { buildSidebarOrganisationOptions, sidebarScopedMemberKeys } from "./orga
 const SIDEBAR_ORGANISATIONS_KEY = "t3code:sidebar:organisations";
 const SIDEBAR_EXCLUDED_ORGANISATIONS_KEY = "t3code:sidebar:excluded-organisations";
 const SIDEBAR_EXCLUDED_PROJECTS_KEY = "t3code:sidebar:excluded-projects";
-const NO_ORGANISATION_KEYS: readonly string[] = [];
-const ORGANISATION_KEYS_SCHEMA = Schema.Array(Schema.String);
+const EMPTY_KEYS: readonly string[] = [];
+const KEYS_SCHEMA = Schema.Array(Schema.String);
+
+const MACHINE_SCOPE_SCHEMA = Schema.Struct({ picked: KEYS_SCHEMA, excluded: KEYS_SCHEMA });
+const ALL_MACHINES = { picked: EMPTY_KEYS, excluded: EMPTY_KEYS };
 
 export function useSidebarProjectScope(
+  machineIds: readonly string[],
   projectGroups: readonly SidebarProjectSnapshot[],
   projectGroupingSettings: NonNullable<
     Parameters<typeof resolveSidebarProjectScopeKey>[0]["settings"]
@@ -33,12 +37,12 @@ export function useSidebarProjectScope(
   // and organisations still show. A dimension holds picks or exclusions, never both.
   const [storedExcludedProjectKeys, setStoredExcludedProjectKeys] = useLocalStorage(
     SIDEBAR_EXCLUDED_PROJECTS_KEY,
-    NO_ORGANISATION_KEYS,
-    ORGANISATION_KEYS_SCHEMA,
+    EMPTY_KEYS,
+    KEYS_SCHEMA,
   );
   const setProjectScopeKeys = (keys: readonly string[]) => {
     setPickedProjectKeys(keys);
-    if (keys.length > 0) setStoredExcludedProjectKeys(NO_ORGANISATION_KEYS);
+    if (keys.length > 0) setStoredExcludedProjectKeys(EMPTY_KEYS);
   };
   const setExcludedProjectKeys = (keys: readonly string[]) => {
     setStoredExcludedProjectKeys(keys);
@@ -62,31 +66,30 @@ export function useSidebarProjectScope(
   // checkouts from a fork and its upstream, which belong to different owners.
   const [storedOrganisationKeys, setStoredOrganisationKeys] = useLocalStorage(
     SIDEBAR_ORGANISATIONS_KEY,
-    NO_ORGANISATION_KEYS,
-    ORGANISATION_KEYS_SCHEMA,
+    EMPTY_KEYS,
+    KEYS_SCHEMA,
   );
   const [storedExcludedOrganisationKeys, setStoredExcludedOrganisationKeys] = useLocalStorage(
     SIDEBAR_EXCLUDED_ORGANISATIONS_KEY,
-    NO_ORGANISATION_KEYS,
-    ORGANISATION_KEYS_SCHEMA,
+    EMPTY_KEYS,
+    KEYS_SCHEMA,
   );
   const setOrganisationKeys = (keys: readonly string[]) => {
     setStoredOrganisationKeys(keys);
-    if (keys.length > 0) setStoredExcludedOrganisationKeys(NO_ORGANISATION_KEYS);
+    if (keys.length > 0) setStoredExcludedOrganisationKeys(EMPTY_KEYS);
   };
   const setExcludedOrganisationKeys = (keys: readonly string[]) => {
     setStoredExcludedOrganisationKeys(keys);
-    if (keys.length > 0) setStoredOrganisationKeys(NO_ORGANISATION_KEYS);
+    if (keys.length > 0) setStoredOrganisationKeys(EMPTY_KEYS);
   };
   const { organisations } = useOrganisations();
   // A picked organisation with no checkout left still narrows the list, so it stays offered
   // (and pilled) until it is dropped rather than silently coming back with a new checkout.
   // Until projects load nothing has an organisation yet, so the saved picks wait rather than
   // emptying the list for a moment.
-  const scopedOrganisationKeys =
-    projectGroups.length === 0 ? NO_ORGANISATION_KEYS : storedOrganisationKeys;
+  const scopedOrganisationKeys = projectGroups.length === 0 ? EMPTY_KEYS : storedOrganisationKeys;
   const excludedOrganisationKeys =
-    projectGroups.length === 0 ? NO_ORGANISATION_KEYS : storedExcludedOrganisationKeys;
+    projectGroups.length === 0 ? EMPTY_KEYS : storedExcludedOrganisationKeys;
   const organisationOptions = buildSidebarOrganisationOptions(
     projectGroups.flatMap((project) =>
       project.memberProjects.map((member) => member.repositoryIdentity),
@@ -115,10 +118,20 @@ export function useSidebarProjectScope(
     picked: scopedOrganisationKeys,
     excluded: excludedOrganisationKeys,
   };
+  const [savedMachines, setMachineScope] = useLocalStorage(
+    "t3code:sidebar:machines",
+    ALL_MACHINES,
+    MACHINE_SCOPE_SCHEMA,
+  );
+  const machineScope = {
+    picked: savedMachines.picked.filter((key) => machineIds.includes(key)),
+    excluded: savedMachines.excluded.filter((key) => machineIds.includes(key)),
+  };
   const scopedProjectKeys = sidebarScopedMemberKeys({
     projects: projectGroups,
     projectScope,
     organisationScope,
+    machineScope,
   });
   // Scoped projects that are gone drop out of the scope. Configs identify
   // scratch projects, so both they and live project snapshots must arrive
@@ -156,6 +169,9 @@ export function useSidebarProjectScope(
     setPickedProjectKeys,
   ]);
   return {
+    machineScope,
+    setMachineScope,
+    savedMachines,
     persistedProjectScopeKeys,
     setProjectScopeKeys,
     projectScopeKeys,
