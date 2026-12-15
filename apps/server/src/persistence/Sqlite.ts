@@ -29,6 +29,7 @@ import { ensureSlackThreadLinksSchema } from "../slack/threadLinksSchema.ts";
 import { ensureThreadLinkWatchesSchema } from "../threadLinkWatch/threadLinkWatchSchema.ts";
 import { ensureDiscordThreadLinksSchema } from "../discord/threadLinksSchema.ts";
 import { ensureMessageDraftsSchema } from "../messageDrafts/schema.ts";
+import { ensureHistoryImportSchema } from "../historyTransfer/historyImportSchema.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerOwnership from "../serverOwnership.ts";
 
@@ -86,6 +87,22 @@ const runMigrationsAsOwner = Effect.fn("SqlitePersistence.runMigrationsAsOwner")
   yield* runMigrations();
 }, Effect.scoped);
 
+/** Fork tables live outside the upstream ledger; thread tabs creates fork_schema_migrations. */
+export const ensureForkSchema = Effect.fn("SqlitePersistence.ensureForkSchema")(function* () {
+  yield* ensureThreadTabsSchema();
+  yield* ensureLinearThreadLinksSchema();
+  yield* ensureLinearAssignmentTriggerSchema();
+  yield* ensureGitHubIssueThreadLinksSchema();
+  yield* ensureSlackThreadLinksSchema();
+  yield* ensureDiscordThreadLinksSchema();
+  yield* ensureNotionThreadLinksSchema();
+  yield* ensureGoogleThreadLinksSchema();
+  yield* ensureGranolaThreadLinksSchema();
+  yield* ensureThreadLinkWatchesSchema();
+  yield* ensureMessageDraftsSchema();
+  yield* ensureHistoryImportSchema();
+});
+
 const makeLayerSetup = <E, R>(migrate: Effect.Effect<unknown, E, R>) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
@@ -111,18 +128,7 @@ const makeLayerSetup = <E, R>(migrate: Effect.Effect<unknown, E, R>) =>
       // PASSIVE checkpoints retain peak WAL size until the last connection closes.
       yield* sql.unsafe(`PRAGMA journal_size_limit = ${WAL_SIZE_LIMIT_BYTES};`);
       if (latest < BUILD_MIGRATION_HEAD) yield* migrate;
-      // Fork tables live outside the upstream ledger; thread tabs creates fork_schema_migrations.
-      yield* ensureThreadTabsSchema();
-      yield* ensureLinearThreadLinksSchema();
-      yield* ensureLinearAssignmentTriggerSchema();
-      yield* ensureGitHubIssueThreadLinksSchema();
-      yield* ensureSlackThreadLinksSchema();
-      yield* ensureDiscordThreadLinksSchema();
-      yield* ensureNotionThreadLinksSchema();
-      yield* ensureGoogleThreadLinksSchema();
-      yield* ensureGranolaThreadLinksSchema();
-      yield* ensureThreadLinkWatchesSchema();
-      yield* ensureMessageDraftsSchema();
+      yield* ensureForkSchema();
 
       // Collecting stats scans every page, and stale small-table stats cause scans after growth; use indexes by default.
       // Connections cache stats; reload after deleting them.

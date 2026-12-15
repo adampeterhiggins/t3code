@@ -1,0 +1,385 @@
+import * as Effect from "effect/Effect";
+import * as SqlClient from "effect/sql/SqlClient";
+import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+import { HistoryTransferError } from "@t3tools/contracts";
+
+import {
+  BUILD_MIGRATION_HEAD,
+  checkMigrationHistory,
+  runMigrations,
+} from "../persistence/Migrations.ts";
+import { recordedMigrations } from "../persistence/databaseMigrationHead.ts";
+import { ensureForkSchema } from "../persistence/Sqlite.ts";
+import {
+  GROUP_TABLES,
+  PROJECTS_TABLE,
+  SCHEDULED_TASKS_TABLE,
+  THREAD_TABLES,
+  THREADS_TABLE,
+} from "./tables.ts";
+
+/** The first migration with the tables an archive copies. */
+const FIRST_ARCHIVE_MIGRATION = 55;
+const PROGRESS_INTERVAL = 25;
+/** Sizes SQLite's page cache for the bulk copy; the default thrashes on random text keys. */
+const CACHE_KIB = 128 * 1024;
+
+export const quoteIdentifier = (name: string) => `"${name.replaceAll('"', '""')}"`;
+
+/** A `file:` URI that opens a database without ever writing to it. */
+export function readOnlyDatabaseUri(path: string, options: { readonly immutable: boolean }) {
+  const encoded = path
+    .replaceAll("\\", "/")
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  const absolute = encoded.startsWith("/") ? encoded : `/${encoded.replace("%3A", ":")}`;
+  // `immutable` also stops SQLite creating -shm files beside a backup it may not write to.
+  return `file://${absolute}?mode=ro${options.immutable ? "&immutable=1" : ""}`;
+}
+
+/** The migration a source is at, or why this build cannot read it. */
+export const readSchemaVersion = Effect.fn("HistoryArchive.readSchemaVersion")(function* (
+  databasePath: string,
+) {
+  const recorded = recordedMigrations(databasePath);
+  if (recorded === null || "message" in recorded) {
+    return yield* new HistoryTransferError({
+      reason: "source",
+      detail: `${databasePath} is not a T3 Code database, or it is damaged.`,
+    });
+  }
+  const head = recorded.at(-1)?.id ?? 0;
+  if (head > BUILD_MIGRATION_HEAD) {
+    return yield* new HistoryTransferError({
+      reason: "newer-schema",
+      detail: `This history was written by a newer T3 Code (database version ${head}; this one reads up to ${BUILD_MIGRATION_HEAD}). Update T3 Code here, then try again.`,
+    });
+  }
+  if (head < FIRST_ARCHIVE_MIGRATION) {
+    return yield* new HistoryTransferError({
+      reason: "unsupported-schema",
+      detail:
+        "This history predates the current thread format. Open it once with a current T3 Code, which converts it, then try again.",
+    });
+  }
+  const checked = checkMigrationHistory(recorded);
+  if (checked.reason !== undefined) {
+    return yield* new HistoryTransferError({
+      reason: "unsupported-schema",
+      detail: checked.reason,
+    });
+  }
+  return checked.latest;
+});
+
+export interface ThreadIndexRow {
+  readonly threadId: string;
+  readonly projectId: string;
+  readonly title: string;
+  readonly createdAt: string;
+  readonly deleted: boolean;
+  readonly parentThreadId: string | null;
+  readonly relationship: string | null;
+  readonly sideChat: boolean;
+  readonly forkSourceThreadId: string | null;
+}
+
+/** Every thread of a database, oldest first. `schema` is `main`, or the name it is attached as. */
+export const readThreadIndex = Effect.fn("HistoryArchive.readThreadIndex")(function* (
+  sql: SqlClient.SqlClient,
+  schema: "main" | "src",
+) {
+  const rows = yield* sql.unsafe<{
+    readonly thread_id: string;
+    readonly project_id: string;
+    readonly title: string;
+    readonly created_at: string;
+    readonly deleted_at: string | null;
+    readonly parent: string | null;
+    readonly relationship: string | null;
+    readonly side_chat: number | null;
+    readonly fork_source: string | null;
+  }>(`
+    SELECT thread_id, project_id, title, created_at, deleted_at,
+      json_extract(payload_json, '$.lineage.parentThreadId') AS parent,
+      json_extract(payload_json, '$.lineage.relationshipToParent') AS relationship,
+      json_extract(payload_json, '$.lineage.sideChat') AS side_chat,
+      CASE WHEN json_extract(payload_json, '$.forkedFrom.type') = 'run'
+        THEN json_extract(payload_json, '$.forkedFrom.threadId') END AS fork_source
+    FROM ${schema}.${THREADS_TABLE}
+    WHERE json_valid(payload_json)
+    ORDER BY created_at, thread_id
+  `);
+  return rows.map((row): ThreadIndexRow => ({
+    threadId: row.thread_id,
+    projectId: row.project_id,
+    title: row.title,
+    createdAt: row.created_at,
+    deleted: row.deleted_at !== null,
+    parentThreadId: row.parent,
+    relationship: row.relationship,
+    sideChat: row.side_chat === 1,
+    forkSourceThreadId: row.fork_source,
+  }));
+});
+
+/**
+ * The chosen threads, plus the ones they cannot be read without: their subagents and side chats,
+ * the thread a chosen subagent belongs to, and the threads a fork shows its earlier runs from,
+ * which can be deleted ones.
+ */
+export function closeThreadSelection(
+  index: ReadonlyArray<ThreadIndexRow>,
+  chosen: (thread: ThreadIndexRow) => boolean,
+): ReadonlyArray<ThreadIndexRow> {
+  const byId = new Map(index.map((thread) => [thread.threadId, thread]));
+  const isChild = (thread: ThreadIndexRow) =>
+    thread.parentThreadId !== null && (thread.relationship === "subagent" || thread.sideChat);
+  const children = Map.groupBy(index.filter(isChild), (thread) => thread.parentThreadId!);
+  const selected = new Set<string>();
+  const pending = index.filter((thread) => !thread.deleted && chosen(thread));
+  for (let thread = pending.pop(); thread !== undefined; thread = pending.pop()) {
+    if (selected.has(thread.threadId)) continue;
+    selected.add(thread.threadId);
+    const parent = isChild(thread) ? byId.get(thread.parentThreadId!) : undefined;
+    const source =
+      thread.forkSourceThreadId === null ? undefined : byId.get(thread.forkSourceThreadId);
+    if (parent !== undefined) pending.push(parent);
+    if (source !== undefined) pending.push(source);
+    pending.push(...(children.get(thread.threadId) ?? []).filter((child) => !child.deleted));
+  }
+  return index.filter((thread) => selected.has(thread.threadId));
+}
+
+const tableColumns = Effect.fnUntraced(function* (
+  sql: SqlClient.SqlClient,
+  schema: "main" | "src",
+  table: string,
+) {
+  // A view or virtual table under a copied table's name is not something T3 Code wrote.
+  const real = yield* sql.unsafe(
+    `SELECT 1 FROM ${schema}.sqlite_master WHERE type = 'table' AND name = ? AND sql NOT LIKE 'CREATE VIRTUAL%'`,
+    [table],
+  );
+  if (real.length === 0) return [];
+  const rows = yield* sql.unsafe<{ readonly name: string; readonly hidden: number }>(
+    `SELECT name, hidden FROM pragma_table_xinfo(?, ?)`,
+    [table, schema],
+  );
+  return rows.filter((row) => row.hidden === 0).map((row) => row.name);
+});
+
+/**
+ * Writes the chosen threads of `source` to a new database at `destination`, then brings that
+ * copy up to this build's schema. `source` stays open for writing by its server: it is read in
+ * one short transaction a thread, because a long one would stop the server's write-ahead log
+ * from shrinking and stall it.
+ */
+export const buildArchiveDatabase = Effect.fn("HistoryArchive.build")(function* (input: {
+  readonly source: string;
+  readonly immutable: boolean;
+  readonly destination: string;
+  readonly choose: (
+    index: ReadonlyArray<ThreadIndexRow>,
+  ) => Effect.Effect<ReadonlyArray<ThreadIndexRow>, HistoryTransferError>;
+  readonly onProgress?: (done: number, total: number) => Effect.Effect<void>;
+}) {
+  const schemaVersion = yield* readSchemaVersion(input.source);
+  const copied = yield* Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    // Nothing reads this file until it is complete, so a crash only costs a rerun.
+    yield* sql`PRAGMA journal_mode = WAL`;
+    yield* sql`PRAGMA synchronous = OFF`;
+    yield* sql`PRAGMA temp_store = MEMORY`;
+    yield* sql.unsafe(`PRAGMA cache_size = -${CACHE_KIB}`);
+    yield* runMigrations({ toMigrationInclusive: schemaVersion });
+    yield* ensureForkSchema();
+    const migrates = schemaVersion < BUILD_MIGRATION_HEAD;
+    // Triggers rebuild what an import rebuilds anyway, and indexes cost more than the rows. Only
+    // later migrations need both back.
+    const dropped = yield* sql<{
+      readonly type: string;
+      readonly name: string;
+      readonly sql: string;
+    }>`
+      SELECT type, name, sql FROM sqlite_master
+      WHERE type IN ('trigger', 'index') AND sql IS NOT NULL
+      ORDER BY type
+    `;
+    for (const object of dropped) {
+      yield* sql.unsafe(`DROP ${object.type} ${quoteIdentifier(object.name)}`);
+    }
+    yield* sql.unsafe("ATTACH DATABASE ? AS src", [
+      readOnlyDatabaseUri(input.source, { immutable: input.immutable }),
+    ]);
+    const copyStatement = Effect.fnUntraced(function* (table: string, where: string) {
+      const source = yield* tableColumns(sql, "src", table);
+      const target = new Set(yield* tableColumns(sql, "main", table));
+      const columns = source.filter((column) => target.has(column)).map(quoteIdentifier);
+      return columns.length === 0
+        ? null
+        : `INSERT INTO main.${table} (${columns.join(", ")}) SELECT ${columns.join(", ")} FROM src.${table} ${where}`;
+    });
+    const perThread = (yield* Effect.forEach(
+      [
+        { name: THREADS_TABLE, thread: "thread_id" },
+        ...THREAD_TABLES.filter((table) => table.heavy),
+      ],
+      ({ name, thread }) =>
+        Effect.map(copyStatement(name, `WHERE ${thread} = ?`), (copy) => ({
+          copy,
+          remove: `DELETE FROM main.${name} WHERE ${thread} = ?`,
+        })),
+    )).flatMap(({ copy, remove }) => (copy === null ? [] : [{ copy, remove }]));
+    const copyThread = (threadId: string) =>
+      sql.batch(perThread.map(({ copy }) => sql.unsafe(copy, [threadId])));
+
+    const startSequence = (yield* sql.unsafe<{ readonly sequence: number }>(
+      `SELECT COALESCE(MAX(sequence), 0) AS sequence FROM src.orchestration_events`,
+    ))[0]!.sequence;
+    const first = yield* input.choose(yield* readThreadIndex(sql, "src"));
+    const done = new Set<string>();
+    for (const { threadId } of first) {
+      yield* sql.withTransaction(copyThread(threadId));
+      done.add(threadId);
+      if (done.size % PROGRESS_INTERVAL === 0) {
+        yield* input.onProgress?.(done.size, first.length) ?? Effect.void;
+      }
+    }
+    yield* input.onProgress?.(done.size, first.length) ?? Effect.void;
+
+    const indexThreads = Effect.forEach(
+      THREAD_TABLES,
+      ({ name, thread }) =>
+        sql.unsafe(`CREATE INDEX IF NOT EXISTS history_${name} ON ${name} (${thread})`),
+      { discard: true },
+    );
+    yield* indexThreads;
+
+    // One last read sees everything at a single moment: threads that changed since their copy, new
+    // ones, and the small tables that change without an event.
+    yield* sql.withTransaction(
+      Effect.gen(function* () {
+        const changed = yield* sql.unsafe<{ readonly id: string }>(
+          `SELECT DISTINCT stream_id AS id FROM src.orchestration_events WHERE sequence > ? AND aggregate_kind = 'thread'`,
+          [startSequence],
+        );
+        const final = new Set(
+          (yield* input.choose(yield* readThreadIndex(sql, "src"))).map((row) => row.threadId),
+        );
+        const stale = new Set(changed.map((row) => row.id).filter((id) => done.has(id)));
+        for (const id of done) if (!final.has(id)) stale.add(id);
+        for (const id of stale) {
+          yield* sql.batch(perThread.map(({ remove }) => sql.unsafe(remove, [id])));
+        }
+        for (const id of final) if (!done.has(id) || stale.has(id)) yield* copyThread(id);
+
+        const inSelection = `IN (SELECT thread_id FROM main.${THREADS_TABLE})`;
+        const statements = yield* Effect.all([
+          ...THREAD_TABLES.filter((table) => !table.heavy).map(({ name, thread }) =>
+            copyStatement(name, `WHERE ${thread} ${inSelection}`),
+          ),
+          copyStatement(
+            PROJECTS_TABLE,
+            `WHERE project_id IN (SELECT project_id FROM main.${THREADS_TABLE})`,
+          ),
+          copyStatement(
+            SCHEDULED_TASKS_TABLE,
+            `WHERE project_id IN (SELECT project_id FROM main.${THREADS_TABLE})
+               AND (thread_id IS NULL OR thread_id ${inSelection})`,
+          ),
+        ]);
+        for (const statement of statements) {
+          if (statement !== null) yield* sql.unsafe(statement);
+        }
+        for (const table of GROUP_TABLES) {
+          const statement = yield* copyStatement(
+            table,
+            "WHERE group_id IN (SELECT group_id FROM main.fork_thread_tabs)",
+          );
+          if (statement !== null) yield* sql.unsafe(statement);
+        }
+        // A webhook token is a credential, and an outcome to wait for belongs to a running task.
+        const taskColumns = new Set(yield* tableColumns(sql, "main", SCHEDULED_TASKS_TABLE));
+        const cleared = [
+          "webhook_token",
+          "webhook_secret",
+          "last_run_webhook_delivery_id",
+          "pending_outcome_thread_id",
+          "pending_outcome_message_id",
+        ].filter((column) => taskColumns.has(column));
+        yield* sql.unsafe(
+          `UPDATE main.${SCHEDULED_TASKS_TABLE} SET ${cleared.map((column) => `${column} = NULL`).join(", ")}`,
+        );
+      }),
+    );
+    yield* sql`DETACH DATABASE src`;
+    if (migrates) {
+      for (const object of dropped) yield* sql.unsafe(object.sql);
+      yield* runMigrations();
+      // A migration that rebuilds a table drops its indexes.
+      yield* indexThreads;
+    }
+    const [counts] = yield* sql.unsafe<{
+      readonly threads: number;
+      readonly messages: number;
+      readonly scheduledTasks: number;
+    }>(`
+      SELECT (SELECT COUNT(*) FROM ${THREADS_TABLE}) AS threads,
+        (SELECT COUNT(*) FROM orchestration_v2_projection_messages) AS messages,
+        (SELECT COUNT(*) FROM ${SCHEDULED_TASKS_TABLE}) AS scheduledTasks
+    `);
+    return counts!;
+  }).pipe(
+    Effect.provide(NodeSqliteClient.layer({ filename: input.destination, writerWorker: true }), {
+      local: true,
+    }),
+  );
+  // Outside WAL the archive is one file, and opens from a read-only disk.
+  yield* Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`PRAGMA journal_mode = DELETE`;
+  }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: input.destination }), { local: true }));
+  return copied;
+});
+
+/** What a finished archive database refers to outside itself. */
+export const readArchiveContents = Effect.fn("HistoryArchive.readContents")(function* (
+  databasePath: string,
+) {
+  return yield* Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    const threads = yield* sql.unsafe<{ readonly id: string }>(
+      `SELECT thread_id AS id FROM ${THREADS_TABLE}`,
+    );
+    const attachments = yield* sql.unsafe<{ readonly id: string }>(`
+      SELECT DISTINCT json_extract(attachment.value, '$.id') AS id
+      FROM orchestration_v2_projection_messages AS message,
+        json_each(message.payload_json, '$.attachments') AS attachment
+      WHERE json_valid(message.payload_json) AND id IS NOT NULL
+    `);
+    const projects = yield* sql.unsafe<{
+      readonly id: string;
+      readonly title: string;
+      readonly workspaceRoot: string;
+      readonly threadCount: number;
+    }>(`
+      SELECT project.project_id AS id, project.title, project.workspace_root AS workspaceRoot,
+        (SELECT COUNT(*) FROM ${THREADS_TABLE} AS thread
+         WHERE thread.project_id = project.project_id) AS threadCount
+      FROM ${PROJECTS_TABLE} AS project
+      ORDER BY project.created_at, project.project_id
+    `);
+    return {
+      threadIds: threads.map((row) => row.id),
+      attachmentIds: attachments.map((row) => String(row.id)),
+      projects: projects.map((row) => ({ ...row })),
+    };
+  }).pipe(
+    Effect.provide(
+      NodeSqliteClient.layer({ filename: databasePath, readonly: true, writerWorker: true }),
+      { local: true },
+    ),
+  );
+});
