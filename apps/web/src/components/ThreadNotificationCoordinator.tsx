@@ -1,5 +1,4 @@
-import { msg } from "gt-react";
-import { m } from "../i18n/messages";
+import { getMessages, msg, mSource } from "gt-react";
 import {
   type EnvironmentThreadShell,
   type PendingSubagentRequest,
@@ -184,13 +183,18 @@ export function startThreadNotifications(
     setNotificationBadge(0);
   };
 
-  const present = (
+  const present = async (
     environmentId: EnvironmentId,
     state: NotificationState,
     kind: ThreadNotificationKind,
+    entry: WatchedEnvironment,
     override?: ThreadNotificationEvent,
   ) => {
+    const m = await getMessages();
+    if (watched.get(environmentId) !== entry) return;
     const { thread, status } = state;
+    const current = entry.previous.get(thread.id);
+    if (!current || visitedAtMs(current.thread) > visitedAtMs(thread)) return;
     if (
       !inProjectScope(environmentId, thread) ||
       registry
@@ -449,7 +453,7 @@ export function startThreadNotifications(
           { mutedNotificationEvents, mutedNotificationProjects },
           { environmentId, projectId: state.thread.projectId },
         );
-        if (event === "pull-request") present(environmentId, state, "input", event);
+        if (event === "pull-request") void present(environmentId, state, "input", entry, event);
       }
     }
   };
@@ -461,7 +465,7 @@ export function startThreadNotifications(
       unsubscribe: () => {},
       gate: createThreadNotificationGate<ThreadId>((threadId, kind) => {
         const state = entry.previous.get(threadId);
-        if (state) present(environmentId, state, kind);
+        if (state) void present(environmentId, state, kind, entry);
       }),
     };
     let threads: ReadonlyArray<OrchestrationV2ThreadShell> | null = null;
@@ -565,13 +569,16 @@ export function startThreadNotifications(
 
   const syncProjectScope = () => {
     const settings = selectProjectGroupingSettings(getClientSettings());
-    const groups = buildSidebarProjectSnapshots({
-      projects: registry.get(environmentProjects.projectsAtom),
-      settings,
-      groupScratchProjects: true,
-      primaryEnvironmentId: registry.get(primaryEnvironmentIdAtom),
-      resolveEnvironmentLabel: () => null,
-    });
+    const groups = buildSidebarProjectSnapshots(
+      {
+        projects: registry.get(environmentProjects.projectsAtom),
+        settings,
+        groupScratchProjects: true,
+        primaryEnvironmentId: registry.get(primaryEnvironmentIdAtom),
+        resolveEnvironmentLabel: () => null,
+      },
+      mSource,
+    );
     const scope = resolveSidebarProjectScope({
       groups,
       keys: useUiStateStore.getState().sidebarProjectScopeKeys,

@@ -4,7 +4,7 @@ import { Atom, type AtomRegistry } from "effect/reactivity";
 
 import { deadlineStore, minuteTick } from "../clock.ts";
 import type { EnvironmentThreadShell } from "./models.ts";
-import { getThreadListV2OrderedSection, nextSnoozeWakeAfter } from "./threadListV2.ts";
+import { getThreadListOrderedSection, nextSnoozeWakeAfter } from "./threadList.ts";
 import { reconcilePendingThreadOrder, type PendingThreadOrder } from "./threadOrder.ts";
 
 export interface PendingThreadOrderHold {
@@ -25,11 +25,11 @@ export function createPendingThreadOrderHold(input: {
   /** The environments whose server config is loaded, keyed by id. */
   readonly serverConfigsAtom: Atom.Atom<ReadonlyMap<EnvironmentId, unknown>>;
   readonly queuedThreadKeysAtom?: Atom.Atom<ReadonlySet<string>>;
-  readonly orderedSection?: typeof getThreadListV2OrderedSection;
+  readonly orderedSection?: typeof getThreadListOrderedSection;
   readonly label: string;
 }) {
   const { registry } = input;
-  const orderedSection = input.orderedSection ?? getThreadListV2OrderedSection;
+  const orderedSection = input.orderedSection ?? getThreadListOrderedSection;
   const pendingThreadOrderAtom = Atom.make<PendingThreadOrder | null>(null).pipe(
     Atom.keepAlive,
     Atom.withLabel(input.label),

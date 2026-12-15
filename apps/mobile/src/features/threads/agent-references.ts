@@ -10,9 +10,8 @@ import type { EnvironmentId, OrchestrationV2Subagent, ThreadId } from "@t3tools/
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import { useCallback, useMemo } from "react";
 import { Alert } from "react-native";
-import { msg } from "gt-react-native";
+import { type M, msg } from "gt-react-native";
 
-import { m } from "../../i18n/messages";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { environmentThreadShells } from "../../state/threads";
 import { insertComposerDraftContext } from "../../state/use-composer-drafts";
@@ -74,6 +73,7 @@ export function attachAgentToChat(
   environmentId: EnvironmentId,
   subagent: OrchestrationV2Subagent,
   reference: AgentReference,
+  m: M,
 ): boolean {
   const record = subagentContextRecord({ environmentId, subagent, ...reference });
   const inserted = insertComposerDraftContext(scopedThreadKey(environmentId, subagent.threadId), {

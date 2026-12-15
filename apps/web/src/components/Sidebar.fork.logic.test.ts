@@ -11,7 +11,7 @@ import {
   buildMultiSelectThreadContextMenuItems,
   createThreadJumpHintVisibilityController,
   deleteSelectedThreadEntries,
-  filterSidebarV2VisibleThreads,
+  filterSidebarVisibleThreads,
   foldedSidebarTabThreads,
   formatWorkingDurationLabel,
   groupSidebarTabThreads,
@@ -33,7 +33,7 @@ import {
   resolveSidebarStageBadgeLabel,
   resolveSidebarRowAccessibility,
   resolveSidebarThreadStatus,
-  resolveSidebarV2TopStatus,
+  resolveSidebarTopStatus,
   resolveThreadLastVisitedAt,
   resolveThreadStatusPill,
   resolveWindowTitleThreadStatus,
@@ -41,7 +41,7 @@ import {
   pullRequestMatchesSearchQuery,
   searchSidebarThreads,
   shouldClearThreadSelectionOnMouseDown,
-  shouldShowSidebarV2Duration,
+  shouldShowSidebarDuration,
   shouldRecedeSidebarThread,
   sortLogicalProjectsForSidebar,
   resolveSidebarDropTarget,
@@ -388,7 +388,7 @@ describe("sidebar thread lineage helpers", () => {
     });
 
     expect(
-      filterSidebarV2VisibleThreads(
+      filterSidebarVisibleThreads(
         [root, subagent, fork, archived, otherProject],
         new Set([`${environmentId}:${projectId}`]),
       ).map((thread) => thread.id),
@@ -1231,14 +1231,14 @@ describe("resolveSidebarThreadStatus", () => {
   });
 
   it("keeps a waiting runtime visible ahead of unread and woke presentation", () => {
-    expect(resolveSidebarV2TopStatus({ status: "waiting", isUnread: true, isWoke: true })).toBe(
+    expect(resolveSidebarTopStatus({ status: "waiting", isUnread: true, isWoke: true })).toBe(
       "waiting",
     );
   });
 
   it("keeps Waiting static while Working shows elapsed duration", () => {
-    expect(shouldShowSidebarV2Duration("waiting")).toBe(false);
-    expect(shouldShowSidebarV2Duration("working")).toBe(true);
+    expect(shouldShowSidebarDuration("waiting")).toBe(false);
+    expect(shouldShowSidebarDuration("working")).toBe(true);
   });
 });
 

@@ -150,7 +150,7 @@ const run = <A, E>(
           get: (instanceId) =>
             Effect.succeed({
               instanceId,
-            } as unknown as ProviderAdapter.ProviderAdapterV2["Service"]),
+            } as unknown as ProviderAdapter.ProviderAdapter["Service"]),
         }),
       ),
       Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),

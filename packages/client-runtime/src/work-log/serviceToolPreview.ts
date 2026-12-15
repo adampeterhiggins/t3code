@@ -1,4 +1,4 @@
-import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import { mSource, msg, part, plural as gtPlural } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import type { PreviewRecord, PullRequestToolPreview, ToolPreview } from "./toolPreview.ts";
@@ -272,7 +272,7 @@ export function serviceToolPreview(
   input: Record_,
   result: unknown,
   text: string | null,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ToolPreview | null {
   if (server.startsWith("posthog") && tool === "exec")
     return postHogPreview(input, result, text, resolve);

@@ -1,4 +1,4 @@
-import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import { mSource, msg, part, plural as gtPlural } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import type { PreviewRecord, ThreadActionToolPreview, ToolPreview } from "./toolPreview.ts";
@@ -173,7 +173,7 @@ export function forgeToolPreview(
   tool: string,
   input: Record_,
   result: unknown,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ToolPreview | null {
   const inner = unwrap(result);
   if (typeof inner === "string") {

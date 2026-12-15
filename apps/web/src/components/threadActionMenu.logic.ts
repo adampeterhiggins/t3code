@@ -1,9 +1,9 @@
 import type { ContextMenuItem, KeybindingCommand, ThreadGroup } from "@t3tools/contracts";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import type { ThreadSubscriptionLimitGuard } from "@t3tools/client-runtime/state/subscription-limit-guard";
-import { msg } from "gt-react";
+import { msg, mSource } from "gt-react";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 
 export type ThreadActionMenuId =
   | "name-tab-group"
@@ -81,7 +81,7 @@ export function buildDraftActionMenuItems(
     readonly hasBranch: boolean;
     readonly hasProject: boolean;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<DraftActionMenuId>> {
   return [
     {
@@ -269,7 +269,7 @@ export function buildGroupMenuItems(
     readonly groups: ReadonlyArray<ThreadGroup>;
     readonly disabled?: boolean;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<GroupMenuId>> {
   const { grouped, groups } = state;
   const lock = state.disabled ? { disabled: true } : {};
@@ -401,7 +401,7 @@ function lockForReadOnly(
 
 export function buildThreadActionMenuItems(
   state: ThreadActionMenuState,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   const menuItems: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> = [
     // The way back leads a popped-out thread's menu.
@@ -802,4 +802,17 @@ export function resolveThreadGroupMenuPick(
 export function resolveThreadProjectMenuPick(id: ThreadActionMenuId): string | undefined {
   const prefix = "move-to-project:";
   return id.startsWith(prefix) ? id.slice(prefix.length) : undefined;
+}
+
+/** Joins groups of items with a separator before each group after the first non-empty one. */
+export function joinMenuGroups<T extends string>(
+  groups: ReadonlyArray<ReadonlyArray<ContextMenuItem<T>>>,
+): ReadonlyArray<ContextMenuItem<T>> {
+  return groups
+    .filter((group) => group.length > 0)
+    .flatMap((group, index) =>
+      group.map((item, itemIndex) =>
+        index > 0 && itemIndex === 0 ? { ...item, separatorBefore: true } : item,
+      ),
+    );
 }

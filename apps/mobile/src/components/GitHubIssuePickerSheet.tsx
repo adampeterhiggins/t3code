@@ -25,7 +25,7 @@ import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { useThreadShells } from "../state/entities";
 import { gitHubIssueEnvironment } from "../state/githubIssues";
 import { useDebouncedValue } from "../state/queries";
@@ -54,7 +54,7 @@ const STATE_OPTIONS = [
 function gitHubIssueErrorMessage(
   error: unknown,
   fallback: string,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver,
 ): string {
   if (typeof error === "object" && error !== null && "reason" in error) {
     if (error.reason === "rate-limited") return resolve(msg("GitHub is busy. Try again shortly."));
@@ -234,8 +234,12 @@ function GitHubIssuePickerSheet(props: OpenedGitHubIssuePicker & { readonly onCl
       });
       if (linked._tag === "Failure") {
         Alert.alert(
-          m(msg("Could not link issue")),
-          gitHubIssueErrorMessage(squashAtomCommandFailure(linked), m(msg("Try again."))),
+          resolve(msg("Could not link issue")),
+          gitHubIssueErrorMessage(
+            squashAtomCommandFailure(linked),
+            resolve(msg("Try again.")),
+            resolve,
+          ),
         );
         return;
       }
@@ -248,8 +252,12 @@ function GitHubIssuePickerSheet(props: OpenedGitHubIssuePicker & { readonly onCl
     });
     if (fetched._tag === "Failure") {
       Alert.alert(
-        m(msg("Could not attach issue")),
-        gitHubIssueErrorMessage(squashAtomCommandFailure(fetched), m(msg("Try again."))),
+        resolve(msg("Could not attach issue")),
+        gitHubIssueErrorMessage(
+          squashAtomCommandFailure(fetched),
+          resolve(msg("Try again.")),
+          resolve,
+        ),
       );
       return;
     }
@@ -265,8 +273,8 @@ function GitHubIssuePickerSheet(props: OpenedGitHubIssuePicker & { readonly onCl
       )
     ) {
       Alert.alert(
-        m(msg("Too many context items")),
-        m(msg("Remove some context from the draft and try again.")),
+        resolve(msg("Too many context items")),
+        resolve(msg("Remove some context from the draft and try again.")),
       );
       return;
     }

@@ -6,10 +6,10 @@ import { readThreadTabContextRecords } from "../../threadTabContextStore";
 import { readIssueContextRecords } from "../../issueContextStore";
 import { readCheckoutContextRecords } from "../../checkoutContextStore";
 import { readRepositoryContextRecords } from "../../repositoryContextStore";
-import { msg } from "gt-react";
+import { getMessages, useMessages, msg } from "gt-react";
 import { trimMessageText } from "@t3tools/shared/model";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { m } from "~/i18n/messages";
+
 import { useAtomValue } from "@effect/atom-react";
 import {
   makeQueuedRunEditStore,
@@ -172,6 +172,7 @@ async function submitQueuedRunEdit(input: {
   readonly editQueuedRun: ReturnType<typeof useEditQueuedRunCommand>;
   readonly draftChanged: () => boolean;
 }): Promise<string | null> {
+  const m = await getMessages();
   const { environmentId, draftTarget, editing, content } = input;
   const editText = trimMessageText(content.prompt);
   try {
@@ -231,6 +232,7 @@ export function useQueuedRunEdit(input: {
   readonly promptRef: { current: string };
   readonly composerRef: RefObject<ChatComposerHandle | null>;
 }) {
+  const m = useMessages();
   const {
     environmentId,
     routeThreadRef,

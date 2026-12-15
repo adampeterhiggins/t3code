@@ -8,7 +8,7 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { ChildProcessSpawner } from "effect/process";
 
-import { makeCustomAcpAdapterV2 } from "../../orchestration-v2/Adapters/CustomAcpAdapterV2.ts";
+import { makeCustomAcpAdapter } from "../../orchestration-v2/Adapters/CustomAcpAdapter.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { ProviderHost } from "@t3tools/provider-core/server/ProviderHost";
@@ -144,7 +144,7 @@ export const CustomAcpDriver: ProviderDriver<CustomAcpSettings, CustomAcpDriverE
     const { snapshot, onAvailableCommands, snapshotForCwd } =
       yield* makeAcpCommandCatalog(managedSnapshot);
 
-    const orchestrationAdapter = yield* makeCustomAcpAdapterV2({
+    const orchestrationAdapter = yield* makeCustomAcpAdapter({
       instanceId,
       settings: effectiveConfig,
       harness: displayName ?? "Custom ACP agent",

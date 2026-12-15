@@ -12,8 +12,8 @@ import {
   CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
 } from "@t3tools/shared/usageLimits";
 import * as Clipboard from "expo-clipboard";
-import { msg, T, useGT } from "gt-react-native";
-import { m } from "../../i18n/messages";
+import { useMessages, T, useGT } from "gt-react-native";
+
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
@@ -25,10 +25,6 @@ import { notifyClipboardWriteStart } from "../../lib/clipboardWriteObserver";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 
-function resumeFailureMessage(cause: unknown): string {
-  return cause instanceof Error ? cause.message : m(msg("Could not resume."));
-}
-
 export function UsageLimitRecoveryCard({
   thread,
   environmentId,
@@ -36,6 +32,7 @@ export function UsageLimitRecoveryCard({
   thread: EnvironmentThreadShell;
   environmentId: EnvironmentId;
 }) {
+  const m = useMessages();
   const gt = useGT();
   const updateMetadata = useAtomCommand(threadEnvironment.updateMetadata);
   const resumeUsageLimited = useAtomCommand(threadEnvironment.resumeUsageLimited, {
@@ -104,6 +101,10 @@ export function UsageLimitRecoveryCard({
       recovery,
       snoozedUntil: thread.snoozedUntil,
     }) && !resetPassed;
+  function resumeFailureMessage(cause: unknown): string {
+    return cause instanceof Error ? cause.message : gt`Could not resume.`;
+  }
+
   async function resumeNow() {
     if (!runId) return;
     setPending(true);

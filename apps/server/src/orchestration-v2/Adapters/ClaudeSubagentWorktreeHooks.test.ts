@@ -9,7 +9,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 
 import type * as SubagentWorktreeSetup from "../../project/SubagentWorktreeSetup.ts";
-import { makeSubagentWorktreeSetupHooks } from "./ClaudeAdapterV2.ts";
+import { makeSubagentWorktreeSetupHooks } from "./ClaudeAdapter.ts";
 
 const THREAD_ID = ThreadId.make("thread-subagent-hooks");
 

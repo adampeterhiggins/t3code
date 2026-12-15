@@ -20,7 +20,7 @@ import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { openSettings } from "../features/settings/settings-navigation";
 import { useThreadShells } from "../state/entities";
 import { linearEnvironment } from "../state/linear";
@@ -40,11 +40,7 @@ import { PickerSheet } from "./PickerSheet";
 const SEARCH_DEBOUNCE_MS = 300;
 
 /** Linear's failures carry a reason; a rate limit deserves a clearer hint than its detail. */
-function linearErrorMessage(
-  error: unknown,
-  fallback: string,
-  resolve: MessageResolver = m,
-): string {
+function linearErrorMessage(error: unknown, fallback: string, resolve: MessageResolver): string {
   if (typeof error === "object" && error !== null && "reason" in error) {
     if (error.reason === "rate-limited") return resolve(msg("Linear is busy. Try again shortly."));
     if (error.reason === "not-connected" || error.reason === "revoked") {
@@ -256,8 +252,8 @@ function LinearIssueSearch(props: OpenedLinearIssuePicker & { readonly onClose: 
       });
       if (linked._tag === "Failure") {
         Alert.alert(
-          m(msg("Could not link issue")),
-          linearErrorMessage(squashAtomCommandFailure(linked), m(msg("Try again."))),
+          resolve(msg("Could not link issue")),
+          linearErrorMessage(squashAtomCommandFailure(linked), resolve(msg("Try again.")), resolve),
         );
         return;
       }
@@ -270,8 +266,8 @@ function LinearIssueSearch(props: OpenedLinearIssuePicker & { readonly onClose: 
     });
     if (fetched._tag === "Failure") {
       Alert.alert(
-        m(msg("Could not attach issue")),
-        linearErrorMessage(squashAtomCommandFailure(fetched), m(msg("Try again."))),
+        resolve(msg("Could not attach issue")),
+        linearErrorMessage(squashAtomCommandFailure(fetched), resolve(msg("Try again.")), resolve),
       );
       return;
     }
@@ -287,8 +283,8 @@ function LinearIssueSearch(props: OpenedLinearIssuePicker & { readonly onClose: 
       )
     ) {
       Alert.alert(
-        m(msg("Too many context items")),
-        m(msg("Remove some context from the draft and try again.")),
+        resolve(msg("Too many context items")),
+        resolve(msg("Remove some context from the draft and try again.")),
       );
       return;
     }

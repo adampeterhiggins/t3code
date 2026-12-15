@@ -1,3 +1,4 @@
+import { m } from "~/i18n/messages";
 import {
   parsePullRequestAnchor,
   pullRequestAnchorMatchesUrl,
@@ -25,7 +26,6 @@ import {
 } from "lucide-react";
 import { msg, T, useGT, useMessages, Var, plural, part, select } from "gt-react";
 
-import { m } from "~/i18n/messages";
 import {
   useEffect,
   useEffectEvent,
@@ -267,6 +267,7 @@ function ConversationCard({
   reply?: boolean;
   resolveButton?: ReactNode;
 }) {
+  const m = useMessages();
   const gt = useGT();
   const canReact = reactions.canReact(event);
   const [editing, setEditing] = useState(false);

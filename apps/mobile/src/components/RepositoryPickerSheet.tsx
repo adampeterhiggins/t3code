@@ -18,7 +18,6 @@ import { useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { m } from "../i18n/messages";
 import { useEnvironmentServerConfig } from "../state/entities";
 import { useDebouncedValue } from "../state/queries";
 import { useEnvironmentQuery } from "../state/query";
@@ -128,8 +127,8 @@ function RepositoryPickerSheet(props: OpenedRepositoryPicker & { readonly onClos
       )
     ) {
       Alert.alert(
-        m(msg("Too many context items")),
-        m(msg("Remove some context from the draft and try again.")),
+        resolve(msg("Too many context items")),
+        resolve(msg("Remove some context from the draft and try again.")),
       );
       return;
     }

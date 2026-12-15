@@ -111,14 +111,12 @@ it("opens full command details for short labels and keeps pending tasks current"
   await expect.element(page.getByText("Command output stream")).not.toBeInTheDocument();
 
   await screen.rerender(view(command));
-  await expect.element(page.getByRole("heading", { name: "Command", exact: true })).toBeVisible();
+  expect(page.getByRole("dialog").element().textContent).toContain(command);
   await screen.rerender(view());
-  await expect.element(page.getByRole("heading", { name: "Command", exact: true })).toBeVisible();
+  expect(page.getByRole("dialog").element().textContent).toContain(command);
 
   await screen.rerender(view("Check remaining modules", "running"));
-  await expect
-    .element(page.getByRole("heading", { name: "Check remaining modules" }))
-    .toBeVisible();
+  await expect.element(page.getByRole("dialog").getByText("Check remaining modules")).toBeVisible();
   await expect.element(page.getByText("Command output stream")).toBeVisible();
   await screen.rerender(view("Native fallback", "completed", false));
   await expect.element(page.getByText("Command output stream")).toBeVisible();
@@ -126,7 +124,7 @@ it("opens full command details for short labels and keeps pending tasks current"
   await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
 });
 
-it("gives a subagent the same status as the background work line", async () => {
+it("distinguishes waiting for a subagent from its unknown thread status", async () => {
   await using screen = await render(
     <ThreadNow
       attention={null}
@@ -156,7 +154,7 @@ it("gives a subagent the same status as the background work line", async () => {
   await expect.element(page.getByText("Waiting · Review refactor diffs")).toBeVisible();
   await screen.getByRole("button", { name: "Details", exact: true }).click();
   await expect
-    .element(page.getByRole("dialog").getByText("Waiting", { exact: true }))
+    .element(page.getByRole("dialog").getByText("Unknown", { exact: true }))
     .toBeVisible();
 });
 
@@ -191,7 +189,7 @@ it("offers to open a subagent running in a linked environment", async () => {
               ordinal: 1,
               status: "running",
               title: "Implement Anzen",
-              startedAt: null,
+              startedAt: DateTime.makeUnsafe("2026-11-09T00:00:00Z"),
               completedAt: null,
               updatedAt: DateTime.makeUnsafe("2026-11-09T00:00:00Z"),
               type: "subagent",
@@ -218,9 +216,10 @@ it("offers to open a subagent running in a linked environment", async () => {
     />,
   );
   await screen.getByRole("button", { name: "Details", exact: true }).click();
-  await expect
-    .element(page.getByRole("dialog").getByRole("button", { name: "Open subagent" }))
-    .toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect.element(dialog.getByRole("heading", { name: "Subagents" })).toBeVisible();
+  const agent = dialog.getByRole("button", { name: "Open subagent: Implement Anzen" });
+  await expect.element(agent.getByText("Running")).toBeVisible();
 });
 
 it("offers Details for a task the line already shows only when the line is cut off", async () => {

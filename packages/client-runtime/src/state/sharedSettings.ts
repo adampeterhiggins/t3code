@@ -1,173 +1,12 @@
-import type {
-  EnvironmentId,
-  ExecutionEnvironmentCapabilities,
-  ServerSettings,
-  ServerSettingsPatch,
-} from "@t3tools/contracts";
-import { isModelSelectionProviderEnabled } from "@t3tools/shared/serverSettings";
-import * as Equal from "effect/Equal";
+import type { ExecutionEnvironmentCapabilities, ServerSettingsPatch } from "@t3tools/contracts";
 import * as Struct from "effect/Struct";
-
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";
-
-const SHARED_SERVER_SETTING_KEYS = [
-  "continueThreadsAfterServerUpdate",
-  "sidebarAutoSettleAfterDays",
-  "sidebarAutoSettleOnMerge",
-  "threadGroups",
-  "automationsShowSettled",
-  "organisations",
-  "stopAtSubscriptionLimit",
-  "autoResumeLimitedThreads",
-  "snoozeLimitedThreads",
-  "snoozePresets",
-  "newWorktreesStartFromOrigin",
-  "sourceControlWritingStyle",
-  "textGenerationModelSelection",
-] as const satisfies ReadonlyArray<keyof ServerSettings & keyof ServerSettingsPatch>;
-
-const SHARED_KEY_SET = new Set<string>(SHARED_SERVER_SETTING_KEYS);
-
-export function splitSharedServerPatch(patch: ServerSettingsPatch): {
-  sharedPatch: ServerSettingsPatch;
-  localPatch: ServerSettingsPatch;
-} {
-  const sharedPatch: Record<string, unknown> = {};
-  const localPatch: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(patch)) {
-    if (SHARED_KEY_SET.has(key)) {
-      sharedPatch[key] = value;
-    } else {
-      localPatch[key] = value;
-    }
-  }
-  return {
-    sharedPatch: sharedPatch as ServerSettingsPatch,
-    localPatch: localPatch as ServerSettingsPatch,
-  };
-}
-
-export function filterSharedServerPatch(
-  patch: ServerSettingsPatch,
-  capabilities:
-    | Pick<
-        ExecutionEnvironmentCapabilities,
-        "threadRestartContinuation" | "threadGroups" | "organisationStyles"
-      >
-    | undefined,
-  settings?: ServerSettings,
-  sourceSettings = settings,
-  targetIsSource = false,
-): ServerSettingsPatch {
-  const instanceId =
-    patch.textGenerationModelSelection?.instanceId ??
-    sourceSettings?.textGenerationModelSelection.instanceId;
-  if (
-    !targetIsSource &&
-    patch.textGenerationModelSelection &&
-    (!settings ||
-      (instanceId !== undefined &&
-        (sourceSettings?.providerInstances[instanceId]?.driver ?? instanceId) !==
-          (settings.providerInstances[instanceId]?.driver ?? instanceId)) ||
-      !isModelSelectionProviderEnabled(settings, {
-        ...settings.textGenerationModelSelection,
-        ...patch.textGenerationModelSelection,
-      }))
-  ) {
-    patch = Struct.omit(patch, ["textGenerationModelSelection"]);
-  }
-  // Servers that predate thread groups have no field to hold their styles.
-  if (capabilities?.threadGroups !== true) patch = Struct.omit(patch, ["threadGroups"]);
-  if (capabilities?.organisationStyles !== true) patch = Struct.omit(patch, ["organisations"]);
-  return capabilities?.threadRestartContinuation === true
-    ? patch
-    : Struct.omit(patch, ["continueThreadsAfterServerUpdate"]);
-}
-
-export function pickSharedServerSettings(
-  settings: ServerSettings,
-  capabilities?: Pick<
-    ExecutionEnvironmentCapabilities,
-    "threadRestartContinuation" | "threadGroups" | "organisationStyles"
-  >,
-): ServerSettingsPatch {
-  return filterSharedServerPatch(
-    Struct.pick(settings, SHARED_SERVER_SETTING_KEYS),
-    capabilities,
-    settings,
-  );
-}
 
 export function supportsSharedSettingsSync(environment: {
   readonly connection: { readonly phase: EnvironmentConnectionPhase };
   readonly serverConfig: object | null;
 }): boolean {
   return environment.connection.phase === "connected" && environment.serverConfig !== null;
-}
-
-export interface SharedSettingsEnvironment {
-  readonly environmentId: EnvironmentId;
-  readonly label: string;
-  readonly syncEligible: boolean;
-  readonly settings: ServerSettings | null;
-  readonly capabilities?:
-    | Pick<ExecutionEnvironmentCapabilities, "threadRestartContinuation">
-    | undefined;
-}
-
-/**
- * Callers must pass the real loaded settings, never a default fallback, or
- * "apply to all" would push defaults over real values.
- */
-export function findSharedSettingsMismatches(input: {
-  readonly primaryEnvironmentId: EnvironmentId | null;
-  readonly primarySettings: ServerSettings | null;
-  readonly primaryCapabilities?:
-    | Pick<ExecutionEnvironmentCapabilities, "threadRestartContinuation">
-    | undefined;
-  readonly environments: ReadonlyArray<SharedSettingsEnvironment>;
-}): ReadonlyArray<{
-  readonly environmentId: EnvironmentId;
-  readonly label: string;
-}> {
-  if (input.primaryEnvironmentId === null || input.primarySettings === null) {
-    return [];
-  }
-  const primarySettings = pickSharedServerSettings(
-    input.primarySettings,
-    input.primaryCapabilities,
-  );
-  return input.environments.flatMap((environment) => {
-    if (
-      environment.environmentId === input.primaryEnvironmentId ||
-      !environment.syncEligible ||
-      environment.settings === null
-    ) {
-      return [];
-    }
-    const expected = filterSharedServerPatch(
-      primarySettings,
-      environment.capabilities,
-      environment.settings,
-      input.primarySettings ?? undefined,
-    );
-    let actual = filterSharedServerPatch(
-      pickSharedServerSettings(environment.settings, environment.capabilities),
-      input.primaryCapabilities,
-      environment.settings,
-    );
-    if (!expected.textGenerationModelSelection) {
-      actual = Struct.omit(actual, ["textGenerationModelSelection"]);
-    }
-    return Equal.equals(actual, expected)
-      ? []
-      : [
-          {
-            environmentId: environment.environmentId,
-            label: environment.label,
-          },
-        ];
-  });
 }
 
 /**
@@ -184,4 +23,28 @@ export function mergeSharedSettingMaps<Value>(
     }
   }
   return Object.fromEntries(merged);
+}
+
+const SHARED_SERVER_SETTING_KEYS = [
+  "threadGroups",
+  "automationsShowSettled",
+  "organisations",
+  "stopAtSubscriptionLimit",
+] as const satisfies ReadonlyArray<keyof ServerSettingsPatch>;
+
+export function splitSharedServerPatch(patch: ServerSettingsPatch) {
+  return {
+    sharedPatch: Struct.pick(patch, SHARED_SERVER_SETTING_KEYS),
+    localPatch: Struct.omit(patch, SHARED_SERVER_SETTING_KEYS),
+  };
+}
+export function filterSharedServerPatch(
+  patch: ServerSettingsPatch,
+  capabilities:
+    | Pick<ExecutionEnvironmentCapabilities, "threadGroups" | "organisationStyles">
+    | undefined,
+): ServerSettingsPatch {
+  if (capabilities?.threadGroups !== true) patch = Struct.omit(patch, ["threadGroups"]);
+  if (capabilities?.organisationStyles !== true) patch = Struct.omit(patch, ["organisations"]);
+  return patch;
 }

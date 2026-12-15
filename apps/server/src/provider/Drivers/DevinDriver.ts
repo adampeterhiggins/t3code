@@ -22,7 +22,7 @@ import { AcpTransportError } from "effect-acp/errors";
 
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import { makeDevinAdapterV2 } from "../../orchestration-v2/Adapters/DevinAdapterV2.ts";
+import { makeDevinAdapter } from "../../orchestration-v2/Adapters/DevinAdapter.ts";
 import { ProviderHost } from "@t3tools/provider-core/server/ProviderHost";
 import { ProviderDriverError } from "../Errors.ts";
 import { makeAcpNativeLoggerFactory } from "@t3tools/provider-acp/server/nativeLogging";
@@ -192,7 +192,7 @@ export const DevinDriver: ProviderDriver<DevinSettings, DevinDriverEnv, DevinUsa
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
         Effect.provideService(Path.Path, path),
       );
-    const orchestrationAdapter = yield* makeDevinAdapterV2({
+    const orchestrationAdapter = yield* makeDevinAdapter({
       instanceId,
       settings: effectiveConfig,
       environment: processEnv,

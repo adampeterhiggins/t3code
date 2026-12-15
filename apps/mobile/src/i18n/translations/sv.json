@@ -446,16 +446,6 @@
       }
     ]
   ],
-  "079c938b15263152": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["shown"], " tråd med pull request"],
-        "other": [["shown"], " trådar med pull request"]
-      }
-    ]
-  ],
   "07a774f89818bc8f": "Lägg till kommentar",
   "07b88f0e514ec75b": "Färgschema",
   "07bd953b903252a7": "I eftermiddag",
@@ -629,6 +619,20 @@
   "0bb45e49433354bd": "Meddelandet har redan startat, så redigeringen kastades.",
   "0bb9ca714b49888b": "Tap again to clear startup crashes",
   "0bb9f236205a2fd7": ["Kunde inte hämta miljöns länkbevis: ", ["detail"]],
+  "0bbbf11cb77ddc50": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Sökte bland T3-verktyg",
+        "declined": "Avböjde att söka bland T3-verktyg",
+        "failed": "Kunde inte söka bland T3-verktyg",
+        "inProgress": "Söker bland T3-verktyg",
+        "other": "Söker bland T3-verktyg",
+        "stopped": "Slutade söka bland T3-verktyg"
+      }
+    ]
+  ],
   "0bc681fd24f62161": [
     [
       "n",
@@ -838,7 +842,6 @@
   "0f01679cbd70c2eb": "Tidsgränsen nåddes vid listning av reläets klientenheter.",
   "0f06b04571a97324": "Den här körningen finns inte i listan",
   "0f07629ec19e8b16": "Det finns inget tillgängligt projekt på den här maskinen.",
-  "0f0acb687c7477c6": ["Låses upp ", ["time"]],
   "0f1e41a02b11074e": "Ta bort delad API-nyckel",
   "0f31682a17c49180": [["used"], " % använt"],
   "0f383e3376d7de0b": ["Kontrollerar åtkomst på ", ["target"], "…"],
@@ -913,6 +916,17 @@
       "v": "v"
     },
     ". Öppna ett lager för att granska det eller merga stacken till och med det lagret."
+  ],
+  "10dd7f02db88e9bd": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    " % kvar, ",
+    ["timeLeft"],
+    " % av fönstret kvar"
   ],
   "10de548c96c85de5": "Returtangent",
   "10f33cd033e597a3": [["environment"], " har inga projekt än."],
@@ -1042,7 +1056,6 @@
   "142615b813f083e3": "HTTP-status",
   "1436d705d1050f37": "ändrade status",
   "144142ac0ee6dd52": ["Spela upp ", ["name"]],
-  "1457610d73b621a6": "Om inget mer används",
   "14667782b208ab22": "fäst",
   "146f0153eea600a0": "Projektnamn",
   "14818869352bed1b": "Rösttranskriberingen kunde inte förbereda det här språket.",
@@ -1148,7 +1161,6 @@
       }
     ]
   ],
-  "167d2f02c9a0f1d7": "Tid kvar",
   "16b4c53c12aac779": "Välj mapp",
   "16bc6f6dc21e6167": "Välj en ansluten miljö.",
   "16c02d4e869171fd": "Kontexten komprimerades",
@@ -1293,7 +1305,6 @@
     ]
   ],
   "19362c6f48113a9b": "Link",
-  "194095a54a185d97": ["Senaste värdet från ", ["machine"]],
   "19421fc405cb78f7": "Snoozed",
   "19457e00ddb1a4bb": "begärde ändringar",
   "194fed109e210208": "Ny automatisering från utkast",
@@ -1515,7 +1526,6 @@
     ]
   ],
   "1c3550ca6f3e631a": "Agenter rapporterar även problem med T3 Code som de själva stöter på.",
-  "1c398ff47bd0c86e": "Visa e-postadresser",
   "1c4e9b198e796a3b": "Lista",
   "1c536540feb64924": "Uppdatera köat meddelande",
   "1c58480c6ab4f8f5": [
@@ -1571,13 +1581,20 @@
   "1d14864a4e15c953": "Kunde inte slutföra röstinspelningen.",
   "1d1e6fb25d47cdb5": "Läser in grenstatus…",
   "1d27750e85c2b8dc": "Konto",
-  "1d3c43da6f19c73b": "Uppdatering behövs",
   "1d4678e717f592ad": "Kunde inte läsa in videon.",
   "1d4fe4a2df94e744": "Schemalagd uppgift togs inte bort",
   "1d532ae8b2574e59": [
     "Den här prompten är längre än ",
     ["maxLength"],
     " tecken, så T3 Code öppnade den inte."
+  ],
+  "1d5449700a1a967e": [
+    "Återställs",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
   ],
   "1d6570e528c6fab4": [
     [
@@ -2245,7 +2262,6 @@
   "27462e1470f4846e": "Förbereder röstinmatning",
   "27466aeeff56956a": ["Uppdatera ", ["environment"], "?"],
   "2766377be360c044": "Kunde inte spara inställningarna",
-  "276acd81f29d4716": "Förfluten tid",
   "276b8f37e4b18bd0": "Ändra storlek på granskaren",
   "276c164b589875ce": "Miljö",
   "27846e85774afe71": "Dubbeltryck för att dölja alla detaljer. Tryck länge för att kopiera.",
@@ -2482,7 +2498,6 @@
     ]
   ],
   "2b67961487eb9bbd": ["Hexfärg för ", ["color"]],
-  "2b6ecc8373491465": ["Gränsen för ", ["limit"], " har nåtts"],
   "2b79cc41a1d0bc6a": "Vänta tills uppgiften har sparats innan du lämnar.",
   "2b7d3f3d55346760": "Visa tangentbordet",
   "2b800200b8ee6077": "Inkludera kontext från:",
@@ -2769,8 +2784,6 @@
     ]
   ],
   "306dc7a7b3d1ea18": [["host"], " frös i ", ["seconds"], " s"],
-  "306dd5e42c1a131d": "Viktat efter abonnemang",
-  "3072c40642c7d8b0": [["current"], "/", ["accounts"], " aktuella"],
   "307416b42698c471": "Ärenden",
   "30744965b7824336": "Av",
   "307c583bfaf5f4a3": "Försökte söka i Slack",
@@ -3238,7 +3251,6 @@
   "380ac33a4ff9f22e": "Läser in miljöer",
   "380b52407948a23a": "Starta, uppdatera och stoppa uppgifter.",
   "380dc66692d92857": "Desktop",
-  "380fb413605f5c81": "Sök konto",
   "3819e28f9f4791d8": ["Öppna eller starta om T3 Code på ", ["host"], "."],
   "381a989d1c911bf6": ["Redigera ", ["title"]],
   "381cb077d77f652c": "Avbruten",
@@ -3296,6 +3308,7 @@
   "38b9653646d9f760": [["label"], ": ", ["summary"]],
   "38c6c6f018794713": "Laddar ned ZIP-filen så att dess filer kan listas.",
   "38d3b175ee996092": "Kontots användning från Cursor",
+  "38d68ba0b865e92e": ["Segment ", ["index"], ", ", ["account"], ", ", ["used"], " % använt"],
   "38d7dab5d4d934bd": "Parkoppla direkt",
   "38e12614234123c2": "Det kan redan ha startat. Din redigering finns kvar i inmatningsfältet.",
   "38eeb45ad3f80152": [
@@ -4409,7 +4422,6 @@
   "4bd35765a78a3771": ["Hantera ", ["environment"]],
   "4bd5e84ea39b7c8b": "Ingen tilldelad",
   "4be158f9c86c2b99": "Inga matchande omnämnanden.",
-  "4bf6211e5871f29b": ["Fylls på ", ["time"]],
   "4bfa5e884d46125d": "ögon",
   "4c021f76b1e2d51b": [
     [
@@ -4553,10 +4565,28 @@
   ],
   "4daec1de835dc173": "bilagor",
   "4db44b94b0c2ae1c": "Enhetsströmmen returnerade ett ogiltigt svar. Försöker igen…",
+  "4dc2eff55b627972": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    " % kvar, ",
+    ["resetsIn"],
+    ", ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " återställningskredit sparad"],
+        "other": [["credits"], " återställningskrediter sparade"]
+      }
+    ]
+  ],
   "4dd0ee6dfdf759be": "Byt modell",
   "4dd1e2dd1d52ded5": "Uppdatera miljöinställningar",
   "4dea9f4f2a3499b3": "pull requests",
-  "4dfd4d0da31e7372": "Kvot kvar",
   "4dff75c6cde64b6e": "T3 Code, trådar",
   "4e00c150291d7944": "Ladda upp filer till förhandsvisningswebbläsaren",
   "4e0710d19dfc2e7e": "Skicka den här rapporten till T3-teamet?",
@@ -4827,7 +4857,6 @@
   "52e0f2acd8eefc92": "Bifogad bild",
   "52e32ff8e57a6026": "Återanslut för att ändra etiketter.",
   "52e33943213027a8": ["Logga in på ", ["product"]],
-  "52e452daee895624": "Schema",
   "52e489b7fd529344": "Licensmeddelanden är inte tillgängliga i den här versionen.",
   "52e7d684c3a53745": [
     [
@@ -4994,7 +5023,6 @@
   "562eeedc0de805fe": "Inga andra repon",
   "562f3a1269599da9": "Commit",
   "56388d93abb92245": "Tråden har ingen arbetsyterot än, så det finns ingenstans att öppna ett skal.",
-  "56391cb324474b10": "Annan avläsning",
   "565e362437d7ca22": "Länka ett ärende",
   "5661986afecc9e5e": "Omstyrning · väntar på att läsas",
   "566760c4134d895e": "Vissa trådar kunde inte flyttas.",
@@ -5311,11 +5339,11 @@
   "5c9546c1890c92e4": "Inställningar",
   "5c9c90869136d851": "Uppdatering körs",
   "5c9d185d1bf7a872": "Redigera kommentar",
+  "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "5ca269bd41ae5dd4": "Projekt",
   "5ca31f8a5e4fdd78": "Kod och diffar",
   "5ca851d41763ed6e": "Ge T3 Code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
   "5caab9cd43475707": ["Väntar på dig · ", ["kind"]],
-  "5cbeab7bc06cd98b": "Låser upp",
   "5cc512fd5cc02f57": "Den lokala filen är inte tillgänglig.",
   "5ccb5d6ac62fb4c4": "Kunde inte skapa DPoP-bevis för relä-begäran.",
   "5cd31e4a180d5252": [["count"], " klara"],
@@ -5424,7 +5452,6 @@
     ]
   ],
   "5e946a2bd66ec004": "Blockcitat",
-  "5eb8c8980296dbfb": "Nästa",
   "5ec2998fb2e355f4": "Läser in modeller…",
   "5ec39810fe974f5c": ["T3 Connect kunde inte nå tunneln för ", ["host"]],
   "5ed26a9d09ec7a64": "Starta från ärende",
@@ -5456,7 +5483,6 @@
       }
     ]
   ],
-  "5fa0a44d11531c75": "Okänd upplåsningstid",
   "5fa7273019fa7f27": "Clear crash log",
   "5fa8f1eec56e4cc5": ["Pusha och skapa ", ["shortLabel"], " från standardgrenen?"],
   "5faec3ddac1f17be": "Skärmen kunde inte visas",
@@ -6214,7 +6240,6 @@
   "6b9d2b7e175ebfa0": "Kontrollerar medlemskap i stacken…",
   "6bae5d80b652cf5b": "Referenser",
   "6bbcee8617171c8e": [["label"], ". Visa konfigurationsdetaljer."],
-  "6bbf019322d4310a": "Gräns på 0 USD",
   "6bcab932555ed08c": "Rapporter skickas till T3-teamet. En rapport du ber om visas för dig först i ett kort med en översikt över de senaste omgångarna. Slå på Ta med konversationen där för att lägga till meddelandena från de omgångar rapporten gäller.",
   "6be8c19493f7e7de": [["scope"], " · Offline"],
   "6bf12b3580787d49": "Urklipp är tomt.",
@@ -6521,7 +6546,6 @@
   "6f99299bcc321604": "Den här miljöns T3-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
   "6f9afd26b0a99540": "Välj dator…",
   "6fb105d8ba07eb13": "All",
-  "6fbe3421e2527dd8": "Okänd återställningstid",
   "6fc1033f8bf7f4ed": "Intervall",
   "6fc38d4f0413a5d5": "För många datorer väntar på den här adressen.",
   "6fcc0620a55897f5": [
@@ -6924,6 +6948,16 @@
   "7680872380257a67": "Bryt rader",
   "768276567a03861e": "Markera som klar",
   "7683b63e2ea3d965": "pågår",
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Sökte bland T3-verktyg ", ["count"], " gång"],
+        "other": ["Sökte bland T3-verktyg ", ["count"], " gånger"]
+      }
+    ]
+  ],
   "7695b309fcb3dad0": "Videon är inte tillgänglig",
   "76a4114404a71d1e": "Någon",
   "76a590ec14e574b9": "Kunde inte öppna leverantörens dokumentation.",
@@ -7013,7 +7047,6 @@
   "77a5a402f217da4b": "Permissions",
   "77a5ed2fca169850": "Körningar hamnar i",
   "77a81425efc4d055": "Kommentarens synlighet",
-  "77b53011404ee47b": "Använd kvot",
   "77bfb17e3c5d60b2": "Guiden har skrivits om. Gå tillbaka för att starta den nya rundturen.",
   "77c421d90fa5745b": "Snooze-läge",
   "77c48c3c35e9fdd6": [
@@ -7487,11 +7520,6 @@
       }
     ]
   ],
-  "7f077a6f7a5a8548": [
-    "Förbered kontexten medan agenten arbetar med ",
-    ["providers"],
-    ". I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
-  ],
   "7f1fbbeca06af652": [["host"], " är inte länkad till ditt T3 Connect-konto"],
   "7f209eb6bb209579": "Rutter",
   "7f259835c8818a22": "Ange en URL",
@@ -7662,6 +7690,7 @@
   "81e765a9d8205e0d": "Miljöns server stöder inte omordning av de här trådarna. Uppdatera servern för att ordna dem.",
   "81e88eb7eb09297d": [["repository"], " · Offline"],
   "820956969bef9b61": "projekt",
+  "820ab9da43259b4a": "Öppna fråga",
   "820c3ac983ea2d1f": "API-nyckeln sparades",
   "822380c2ff0a8309": ["Ta bort nyckeln för ", ["company"], "?"],
   "82410ee7e0b0a43f": "Ingen adress som en annan dator kan nå",
@@ -7682,7 +7711,6 @@
     ]
   ],
   "8291edd601f8134e": "Projektet är inte tillgängligt",
-  "82a7e6d3551f8e04": "Medräknat",
   "82aeb2358dc16045": ["Väntar på ", ["groups"]],
   "82bae19370780d87": "Kontrollera igen",
   "82bcca755b3375da": "Förhandsgranskningstunneln är avstängd där, så dess lokala servrar öppnas bara i den strömmade webbläsaren.",
@@ -7914,7 +7942,6 @@
   "862d00ab76b04937": "Skapa etiketter hos leverantören för att använda dem här.",
   "863a6af8f7742c8a": "Återanslut för att spara ändringar.",
   "8644905e6409f91f": [["url"], " misslyckades"],
-  "864a3c4e018e6a72": "Lite kvar",
   "864ca44018ff0359": "Rensa sökhistorik",
   "86542df2932ed704": "Svep hela vägen för att aktivera den första knappen. Snooza öppnar en tidsväljare.",
   "8657b4fbc05cc08e": "Verifiera Google-konto",
@@ -8004,7 +8031,6 @@
   "87bf9917a9349f91": [["hours"], " h ", ["minutes"], " min"],
   "87c10abe82b4aaef": "Sökte i filer",
   "87ccd096596c6b9f": "Utdrag är dolda tills guiden har skrivits om för det aktuella huvudet.",
-  "87d200a35fe8a47f": "Dölj e-postadresser",
   "87d593f7d18f1d57": "Det här är inget läsbart ZIP-arkiv.",
   "87db335d17f1a59a": "Söker efter inloggningsmetoder…",
   "8802e6b9ae8df7b9": [
@@ -8417,7 +8443,6 @@
   ],
   "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
   "8d57196a7854d2e7": "Tidsgränsen nåddes vid registrering av mobil enhet hos reläet.",
-  "8d5e528dbc9f8bd6": [["percent"], " % låst"],
   "8d6121f852cb7856": "Lista köade meddelanden",
   "8d666f2c01cecc2c": ["Ett projekt kan omfatta upp till ", ["max"], " mappar."],
   "8d8b53f61fcb4f53": [
@@ -8433,6 +8458,16 @@
   "8d8c6560ae7c6983": "Sessionstoken för T3 Connect är inte tillgänglig.",
   "8d962e28492f3fd6": [["minutes"], " min"],
   "8d9b42a23f666cab": "Länka Google-fil, händelse eller e-post",
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte söka bland T3-verktyg ", ["count"], " gång"],
+        "other": ["Försökte söka bland T3-verktyg ", ["count"], " gånger"]
+      }
+    ]
+  ],
   "8dcb8bfee463ca18": [
     "Filter ",
     {
@@ -8656,7 +8691,6 @@
   "8f978068b714399f": "Styr om den aktuella omgången när den kan ta emot ny inmatning. Annars fungerar det som ”Köa”, som startar en ny omgång när tråden är inaktiv.",
   "8f9d7e25b9257659": "Försök spela ljudet igen",
   "8f9f08d81a3c0185": "Meddelandet har redan så många bilagor som det rymmer.",
-  "8f9fffc1bb483d73": [["count"], " enheter"],
   "8fa4930dcd63cbe2": [
     [
       "count",
@@ -8741,7 +8775,6 @@
   "90fc5f40ed8b2f39": "Off",
   "9102cb0042528fe0": "Körläge",
   "9119c0596650dc8e": "Försök igen senare.",
-  "9119efe941b9fc8c": "Låst",
   "911b77a46c079035": ["Bytte till ", ["model"]],
   "911cf331aff7a987": "Redigera etiketter",
   "911df238f32f635f": "Öppna juridiska dokument i extern webbläsare",
@@ -9054,6 +9087,7 @@
   ],
   "95893f3af79e8bf9": ["Modellen för ", ["provider"], " är inte tillgänglig"],
   "958ec4f90d68fdc9": "Versionshanteringsåtgärden misslyckades.",
+  "95937b8d260b6a03": [["timeLeft"], " % av fönstret kvar"],
   "95954cda3130bded": "Skicka feedback om godkännandet utan bilagor eller tillagd kontext.",
   "9596ea2497ab3328": "Lägg till en Bitbucket-token i Inställningar → Versionshantering och ärenden.",
   "959db46811a67482": "Kontrollera att den här enheten är inloggad på samma T3 Connect-konto som värden.",
@@ -9156,6 +9190,17 @@
   "9779e0598b05a0ea": ["Ta bort projektet ”", ["label"], "”?"],
   "97979066245a093e": ["Visa ", ["count"], " till"],
   "97a2c67c2d848980": "Läs in ändringarna igen",
+  "97ae0f5d60afd341": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    " % använt, ",
+    ["timeLeft"],
+    " % av fönstret kvar"
+  ],
   "97b1c933652c3404": "Anslutningen bröts innan uppgifterna lästes in.",
   "97bbd19475dc182c": [
     "Prompten kan använda ",
@@ -9171,7 +9216,6 @@
     ". Den ifyllda prompten är allt agenten ser."
   ],
   "97be0bc26acbaf9b": "Kunde inte flytta tråden",
-  "97c571f70aed6998": "Senast rapporterat",
   "97c5edf5963a188d": "Lista MCP-servrar",
   "97ca312070819945": "Körs redan",
   "97d101d919c70e1e": "Searching messages…",
@@ -9349,7 +9393,6 @@
     " behöver en sökväg under body, headers eller query och minst ett värde."
   ],
   "99764ff16fb386f2": ["Den här enheten har inte behörighet att komma åt ", ["host"]],
-  "9977241166f6d901": "Tillgängligt nu",
   "997b866d34d43eda": ["+", ["count"], " rader till"],
   "99910f405516c793": [
     [
@@ -9384,6 +9427,20 @@
   "99cecd2c46bc6ed7": "Fork skapad",
   "99d14fc7983cfb3c": "Anslut en miljö först.",
   "99d18c196f32dd0e": ["Dölj ", ["tab"]],
+  "99d5c1ebf7b55fa5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skrev T3-feedback",
+        "declined": "Avböjde att skriva T3-feedback",
+        "failed": "Kunde inte skriva T3-feedback",
+        "inProgress": "Skriver T3-feedback",
+        "other": "Skriver T3-feedback",
+        "stopped": "Slutade skriva T3-feedback"
+      }
+    ]
+  ],
   "99efdf5c165f63db": [
     ["environment"],
     " laddar ned ",
@@ -9433,6 +9490,7 @@
     "Det gick inte att kontrollera vilka datorer som redan är länkade, så ingen kan väljas: ",
     ["error"]
   ],
+  "9a471246c0b75e69": "Underagenter",
   "9a4c4e1a10272353": [
     "Rapporterat: ",
     ["platform"],
@@ -9456,6 +9514,7 @@
   "9aaf46b24c3eeb6f": "Förhandsvisningen är begränsad till den första 1 MB. Spara eller dela filen för att läsa hela.",
   "9ab86e201b2ca9e1": "lade till en etikett",
   "9ade536105186bfc": "Den här miljöns server stöder inte fästning än. Uppdatera servern för att använda Fäst.",
+  "9aea90dd2673afd1": "Ändra höjd på kommandots utdata",
   "9aede2e3f482a399": "Kunde inte ta bort länken till T3 Chat-kontot:",
   "9af34f01e4a7048c": "ljudingång",
   "9af9e6e0695e3e0d": [["subject"], " har redan en tråd"],
@@ -9496,6 +9555,25 @@
   "9bc8966d1eed635d": "pull request",
   "9bd65e8739cd06ae": "Vissa miljöer rapporterar fortfarande. Summorna är ofullständiga.",
   "9bf7e48e6694d2cf": ["Se till att ", ["host"], " är vaken och online."],
+  "9bf9b364249a5911": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    " % använt, ",
+    ["resetsIn"],
+    ", ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " återställningskredit sparad"],
+        "other": [["credits"], " återställningskrediter sparade"]
+      }
+    ]
+  ],
   "9c14882e16c9eef8": "Skriv i Markdown…",
   "9c1ae7fa9c9b2d0d": "Tidigare steg visas inte.",
   "9c1bd163f5d267d7": "Förfrågan",
@@ -9521,7 +9599,6 @@
   "9cbc96d69df9a53a": "Snoozed",
   "9cbfb8fc9be6b579": ["Bevakar pull requests ", ["references"]],
   "9cc3c721b0c8d818": "Det är ännu inte känt om den är länkad",
-  "9cdef6d684681d39": "Per månad",
   "9ce481a7fc9fd402": "Starta ett till skal för den här tråden",
   "9ce864da2f04844a": "tummen upp",
   "9cf0f8efc3906636": "misslyckades",
@@ -10355,6 +10432,7 @@
   "a963fea8bd4a3bd0": "Sökväg till Python-tolk",
   "a96c8598ac960564": "Kasta ändringar",
   "a979130bd6707a45": ["Ändringar i #", ["number"]],
+  "a97a2bca7216d622": "Öppna godkännande",
   "a98430e73239726f": "Lägg till projekt",
   "a98dd2820514f1f8": "Uppdatering köad",
   "a99762758256cd75": "Skapa en grupp från en tråds meny eller trådlistans filter för att välja den här.",
@@ -10433,6 +10511,7 @@
   "ab1555e69ea98628": "Ny tråd på gren",
   "ab1791be94df42b5": "Granska anslutningen för det hanterade reläet.",
   "ab1925265e8f195c": "Minuter",
+  "ab1e5c251a7e98be": ["Segment ", ["index"], ", ", ["account"], ", ", ["remaining"], " % kvar"],
   "ab2bc227a65b87d3": "Välj en annan miljö eller skapa en ny uppgift.",
   "ab3942bf93ba68fc": "Transkriberar",
   "ab5a84914ebe86c8": "Repot har inga etiketter",
@@ -10801,6 +10880,13 @@
     ]
   ],
   "b13035c4c3e6ccae": ["Pusha och skapa ", ["shortLabel"]],
+  "b13dfb8a465528df": [
+    "Förbered kontexten medan agenten arbetar med ",
+    ["providers"],
+    ". För ",
+    ["openCode"],
+    " börjar ändringarna gälla nästa gång T3 Code startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
+  ],
   "b152a7ea4ea18e5b": "Granska dina användningsinställningar i ChatGPT.",
   "b153ba11b13829e6": [
     "Godkänn den här enheten på ",
@@ -10835,13 +10921,22 @@
   "b1be806dc7b23b2f": "Kunde inte läsa in det här ärendet",
   "b1c9b9106ce7b55e": "Skapar gren",
   "b1da843da12c2933": ["Senaste körningen misslyckades: ", ["error"]],
-  "b1f90e0f1b4b84fc": "Gruppens snitt",
   "b20b211e83d282ce": "köa",
   "b20c254fc4f4c948": "Kör en subagent",
   "b21176a27c782f61": "Sök efter personer och team med åtkomst till repot.",
   "b2278352631abb42": "Ändringar begärda",
   "b2411fafaa51b406": ["Appen ", ["server"], " lämnade sin sida och stoppades"],
   "b24786c2d168ef2b": "Öppnar tråden. Svep åt vänster för att markera som klar eller snooza.",
+  "b25a746a5575150c": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    " % kvar, ",
+    ["resetsIn"]
+  ],
   "b25c8e5689b78802": "Ljud",
   "b2768f0a5a8b84e9": "Kunde inte flytta till utkast",
   "b27e46db0aa49b8b": "Svara",
@@ -10923,7 +11018,6 @@
   "b3b574a4fc90cc14": [["items"], " och ", ["last"]],
   "b3ba5706e76376b1": "Flytta utkastet till den här raden",
   "b3e9819921187846": "Det gick inte att öppna kameran.",
-  "b3f11f03195b5d6b": "Per vecka",
   "b3fa1369256921f6": "Terminalen är inte tillgänglig",
   "b3fb340aca1c3cf1": "Anslut den här enheten till internet. T3 Code återansluter av sig själv.",
   "b3fbb70881591bcc": "projektnamn",
@@ -11033,7 +11127,6 @@
   "b55a208cde6310e5": [["host"], " svarade inte i tid"],
   "b55a46e7bc8068f6": [["environment"], " delar inte sin localhost"],
   "b561996028a5987a": "ren",
-  "b56f8aa608e67c48": "Återställningstid",
   "b586099637c674fd": [
     [
       "status",
@@ -11295,7 +11388,6 @@
   "bb5a5ea74c0d66a4": "Snabb och Ultrasnabb är inte tillgängliga med den här ChatGPT-anslutningen. Använd en befintlig Codex CLI-inloggning för de hastighetsalternativ ditt konto stöder.",
   "bb65b41e1b95fb8b": "Direkt",
   "bb69bfede12c1c8b": "Ta bort",
-  "bb6aa9672acc773d": "Återställs senare än vanligt",
   "bb794d9162d42d48": "Iris",
   "bb85590a7cccb3ff": "Inte ett Git-repo",
   "bb860c7dc11e782b": "Omgången är klar",
@@ -11320,7 +11412,6 @@
   "bbfd19b994a8eb4f": "Discord är inte anslutet i den här miljön. Anslut det från Inställningar > Integrationer på datorn eller webben.",
   "bc0dcdbb4f9af70b": "Det meddelandet är borta eller inte synligt för dig.",
   "bc0ec82591aee086": "Senaste plan",
-  "bc16681dd895f297": [["ready"], " av ", ["total"], " tillgängliga nu"],
   "bc1744e3ef64b892": "Kommentaren gör meddelandet för långt för att skickas. Korta ned den för att spara och stänga.",
   "bc17c6e4a11ac701": ["Nästa · ", ["position"], " av ", ["total"]],
   "bc1e9f13486ec3a5": [["host"], " väntar på att någon ska godkänna den här enheten"],
@@ -11522,7 +11613,6 @@
   "bf8f51da569244c6": "Inloggning",
   "bf906b400e5d467b": "Forkade tråden",
   "bf9237df788d3b3c": "Sortera efter arkiveringsdatum",
-  "bf936b6d699babfd": [["provider"], " · Schema"],
   "bf97ec2bcc7c633a": [
     "Det försvinner från modellväljaren på ",
     ["environment"],
@@ -11682,6 +11772,23 @@
   "c2e2e420465925fb": "Alla personer",
   "c2e9b932ea44799a": "Avsluta bild-i-bild",
   "c2f7de4a878c120e": "Mål",
+  "c305b8ae86a6c84e": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    " % kvar, ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " återställningskredit sparad"],
+        "other": [["credits"], " återställningskrediter sparade"]
+      }
+    ]
+  ],
   "c308e920ea5b5be3": "Visa förhandsvisning",
   "c3190af064a382a4": "Stoppad av användaren",
   "c32e8b907cbdc263": "Aviseringar aktiverades inte.",
@@ -11829,7 +11936,6 @@
   "c51b91f33e09ec5c": "standardarbetsyta",
   "c5385a5c132bc69a": "Sluta dela?",
   "c540c8703722af0a": "Inga ytterligare länkade molnmiljöer.",
-  "c56ece1ac6850be6": [["current"], " av ", ["accounts"], " rapporterar"],
   "c574c9ec59fa6145": "användningsgränser",
   "c576ae38108ad78e": [["names"], " reagerade med skratt-emoji"],
   "c582e63ceef6b938": "Kontrollskript (valfritt)",
@@ -11954,7 +12060,6 @@
   "c81f48a1488d2e78": "Ta bort tråden?",
   "c86301c5839b837a": "Continue one thread",
   "c868b348e6b2f4b0": "Ta bort från kön",
-  "c869bd16674a6906": [["ready"], " tillgängliga · ", ["blocked"], " spärrade"],
   "c86bded629290a45": [
     [
       "count",
@@ -11965,7 +12070,6 @@
       }
     ]
   ],
-  "c89b3fb569acc63f": [["current"], " av ", ["accounts"], " aktuella"],
   "c89d8c9ab933775f": "Repot har inga tillgängliga merge-metoder.",
   "c8ada5773ef2b87e": ["Stack, ", ["position"], " av ", ["total"], ", visar sparad stack"],
   "c8b06dca3b7a562b": [
@@ -12209,7 +12313,6 @@
   "cca73d77b4caa2c8": ["Kunde inte läsa in den lokala anslutningskatalogen: ", ["cause"]],
   "cca98c0d56cffc58": "Filen kunde inte öppnas. Kontrollera anslutningen och försök igen.",
   "ccb1bd8c7385aa66": "Läser in ärende",
-  "ccb97879b506c43f": "Inga matchande konton",
   "ccc1e5c173b087a2": "Enkelt sidofält (gruppera per projekt)",
   "cccc94379e723aa9": [
     [
@@ -12235,7 +12338,6 @@
   "cceac3a5f47e5ff0": "Forkad från konversation",
   "ccebb91c05069165": "Kunde inte importera delat innehåll.",
   "ccecc3433092778f": "kontrast",
-  "ccef55b7b4072319": [["amount"], " av ", ["capacity"], " motsvarande ", ["plan"], "-konton"],
   "ccf0fba658268586": "Skriv en kommentar...",
   "ccf2eaa2a0d8c2af": "Bilagan är inte tillgänglig. Återanslut och försök igen.",
   "cd04c4ccb9803931": "Tabs",
@@ -12506,6 +12608,14 @@
       }
     ]
   ],
+  "d0c561575b60fb4c": [
+    "Jämn takt: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " % kvar vid det här laget"
+  ],
   "d0d51de28c6c1199": "Långtryck på skicka, som använder det andra alternativet en gång, är inte tillgängligt än.",
   "d0d71d3cd006e0d1": "Arkivera projekt",
   "d0d9c69b2d8345d7": "Skapa ny länk",
@@ -12533,6 +12643,16 @@
   "d177d2651b64a130": "Prompten kom från en länk. Läs den innan du skickar.",
   "d179fae673996bf1": "Tar bort projektposten och dess trådar. Filer på disken berörs inte.",
   "d17f0d32825215a6": "Nyaste först",
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Skrev ", ["count"], " T3-feedbackrapport"],
+        "other": ["Skrev ", ["count"], " T3-feedbackrapporter"]
+      }
+    ]
+  ],
   "d18a37db2d462005": ["Fil: ", ["name"]],
   "d18b054508621cf8": [
     [
@@ -12807,7 +12927,6 @@
       "t": "s"
     }
   },
-  "d6139ba34dc6f626": [["percent"], " % tillgängligt"],
   "d614e1263207ab30": [
     [
       "count",
@@ -13403,7 +13522,6 @@
       "v": "v"
     }
   ],
-  "de16fd676666f667": [["amount"], "× ett helt kontos kvot"],
   "de1ad9640b872c27": "Inbyggd mikrofon",
   "de1ce76602af2a2d": "Ett konto till",
   "de336a36ed3702e1": "Gäller inmatningsfältet när ett fysiskt tangentbord är anslutet.",
@@ -13432,6 +13550,16 @@
   "de704e778acd2c95": "Använda terminaler",
   "de748d475a22455f": [["count"], " MB"],
   "de8c535b20542f32": "Glöm",
+  "de9f2cc636afcbcc": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    " % använt, ",
+    ["resetsIn"]
+  ],
   "dea49c81fa97b424": "Labs-funktioner är inte stabila",
   "dea79845757b440c": "Kunde inte ta bort länken till relämiljön.",
   "deb41defe99b5896": "Anslut alla datorer med det här projektet för att ändra detta.",
@@ -13836,7 +13964,14 @@
     ]
   ],
   "e383e5fef833243b": "Byt namn på grupp",
-  "e3850871b1b234e2": "Ofullständig avläsning",
+  "e38451cf750023a4": [
+    "Jämn takt: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " % använt vid det här laget"
+  ],
   "e395a22746810e5d": "Den här OpenRouter-inloggningen har gått ut. Logga in igen.",
   "e3a01750ea5d09a5": ["Ange ", ["code"]],
   "e3bd74271920fc48": ["Fäll ut detaljer för ", ["environment"]],
@@ -13902,8 +14037,24 @@
   "e5303c69b96c06dc": "Granska ändringar",
   "e53054b98f9108bc": "Läser in guiden…",
   "e530f384a0d19632": "Avbryt diktering",
+  "e5335fa1b7001d1d": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    " % använt, ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " återställningskredit sparad"],
+        "other": [["credits"], " återställningskrediter sparade"]
+      }
+    ]
+  ],
   "e53efea34895f488": "Uppdatering klar",
-  "e55b6868eba798d4": "Session",
   "e5680bbaf9f83c44": "Projekt",
   "e56ad0fd25259308": "Server",
   "e5739bec88e46560": "Lägg till en miljö för att läsa in projekt och starta kodsessioner.",
@@ -14001,6 +14152,16 @@
   "e7b09b2e4c6c3bf5": ["Sökte efter filer ", ["glob"], " i ", ["target"]],
   "e7b903477a595cf7": "Pusha",
   "e7bd97e7e42f893c": "Välj en arbetsmapp",
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte skriva ", ["count"], " T3-feedbackrapport"],
+        "other": ["Försökte skriva ", ["count"], " T3-feedbackrapporter"]
+      }
+    ]
+  ],
   "e7de3d16bd9e7b26": "Aktuell ikon",
   "e7de49df44a55333": "Kasta",
   "e7de4d2221b810ec": "Mobil",
@@ -14046,7 +14207,6 @@
   "e893a8622cbc024f": "översikt",
   "e89422a28c0fd585": "Det delade innehållet finns inte längre i inkorgen.",
   "e899c19bd86a5f78": "Mappen för trådar utan projekt kunde inte skapas.",
-  "e8a75e18a8125e39": ["Visa alla ", ["count"], " konton"],
   "e8ca66826fa1869f": "Visa ändrade filer",
   "e8dda92caec01b81": [
     [
@@ -14213,7 +14373,6 @@
   ],
   "ea8d76c3f56f18e5": ["Bifoga ", ["name"]],
   "ea920c951eb5d3d8": "Lös konflikter",
-  "ea9e126a6642207e": "Nedräkning",
   "eaa192350a5a77de": "Snabb utcheckning av worktree",
   "eaa57dd5e649793e": ["Aktivera på ", ["environment"]],
   "eabde1a0196f1873": "projekt saknas",
@@ -14423,12 +14582,10 @@
   "ee478f4526b4ca8f": "Tråd",
   "ee4d104c54e60bd3": "Agenter",
   "ee4e0ab2332a0cc5": "Skapa terminaler och skicka indata till skal som körs.",
-  "ee52e0a89639448b": "För hög takt",
   "ee5965c6551e270b": "Gå till aktuell plats",
   "ee5ae0984a30bebf": "Tidsgränsen nåddes när datorbegäranden lästes in.",
   "ee5d3169444bf0f9": "Det gick inte att ta bort projektet",
   "ee5f6b8da41888ad": "Cachad data är fortfarande tillgänglig. Granskningen läses in när anslutningen är tillbaka.",
-  "ee67c737bd70c2ea": [["ready"], "/", ["accounts"], " tillgängliga"],
   "ee6a5c96043bf82d": "Ej committat",
   "ee6b6776980467f8": "Uppdaterade egenskaper",
   "ee6c5844f9bfa854": "Dela med en gäst",
@@ -14542,6 +14699,14 @@
     ["host"],
     ", en annan dator. Lägg till den som en egen miljö i stället."
   ],
+  "f0dc6d49a7bbbd01": [
+    "Återställer ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " % av poolen"
+  ],
   "f0df050ba6a6a622": [
     [
       "count",
@@ -14646,7 +14811,6 @@
   ],
   "f2364cf2e915fb11": "Kunde inte skapa auktoriseringsbeviset för websocket.",
   "f2377bd6fc122a43": "Bilagans URL är inte tillgänglig",
-  "f23bdd9e60895d3b": ["Öppna subagenten ", ["label"]],
   "f2435b5aff67d882": "Reläet är offline.",
   "f24e1d71b62d1ed7": "Medieåtgärder",
   "f26408ec993a0ee4": "jämfört med fullt inmatningspris",
@@ -15219,7 +15383,6 @@
   "fc064ca26ee7531b": "Lägg till en valfri kommentar…",
   "fc080539514cc277": "Sök kommandon, projekt och trådar",
   "fc09b2c29743bc12": "Rensa radmarkering",
-  "fc18083961f52b71": "Vissa modeller är tillgängliga",
   "fc1c573f44c6329b": "Tråden kunde inte startas.",
   "fc230b458d2e6847": ["Ingen ", ["channel"], "-version hittades."],
   "fc262e20cab5e51e": [

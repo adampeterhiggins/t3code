@@ -4,8 +4,8 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import * as ClaudeAdapterV2 from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
-import * as CodexAdapterV2 from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
+import * as ClaudeAdapter from "../orchestration-v2/Adapters/ClaudeAdapter.ts";
+import * as CodexAdapter from "../orchestration-v2/Adapters/CodexAdapter.ts";
 import * as ProviderProcesses from "../process/providerProcesses.ts";
 import type * as CursorAgentSdk from "@t3tools/provider-cursor/server/CursorAgentSdk";
 import * as CursorAgentSdkProcessRunner from "@t3tools/provider-cursor/server/CursorAgentSdkProcessRunner";
@@ -15,8 +15,8 @@ import * as ProviderContinuationRequests from "@t3tools/provider-core/server/Pro
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 export type ProviderOrchestrationAdapterInfrastructure =
-  | ClaudeAdapterV2.ClaudeAgentSdkQueryRunner
-  | CodexAdapterV2.CodexAppServerClientFactory
+  | ClaudeAdapter.ClaudeAgentSdkQueryRunner
+  | CodexAdapter.CodexAppServerClientFactory
   | CursorAgentSdk.CursorAgentSdkRunner
   | CursorKeychain.CursorKeychain
   | CursorSdk.CursorSdk
@@ -65,8 +65,8 @@ const resolveCursorWorkerLaunch = Effect.gen(function* () {
 // layers can still be undefined when this module first evaluates.
 export const layer = Layer.suspend(() =>
   Layer.mergeAll(
-    ClaudeAdapterV2.layerQueryRunner,
-    CodexAdapterV2.layerAppServerClientFactory,
+    ClaudeAdapter.layerQueryRunner,
+    CodexAdapter.layerAppServerClientFactory,
     Layer.unwrap(
       Effect.gen(function* () {
         const path = yield* Path.Path;

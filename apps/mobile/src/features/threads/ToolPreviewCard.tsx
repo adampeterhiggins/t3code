@@ -8,7 +8,7 @@ import { useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/cn";
 import { tryOpenExternalUrl, type ExternalUrlTarget } from "../../lib/openExternalUrl";
 import {
@@ -173,7 +173,7 @@ const WEEKDAYS = [
   msg({ context: "weekday abbreviation" })`Sat`,
 ] as const;
 
-function scheduleText(schedule: ScheduledTaskSchedule, resolve: MessageResolver = m): string {
+function scheduleText(schedule: ScheduledTaskSchedule, resolve: MessageResolver): string {
   if (schedule.type === "once") return describeSchedule({ schedule }, undefined, resolve);
   if (schedule.type === "webhook") return resolve(msg("On webhook"));
   if (schedule.type === "interval") return formatScheduledTaskInterval(schedule.everyMs, resolve);

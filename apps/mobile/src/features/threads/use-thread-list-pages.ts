@@ -11,7 +11,7 @@ import {
   threadListGroupPage,
   toggleThreadListPage,
   type ThreadListPage,
-} from "./threadListV2";
+} from "./threadList";
 import { useThreadGroups } from "./use-thread-groups";
 
 /**

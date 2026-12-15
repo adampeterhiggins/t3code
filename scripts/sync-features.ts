@@ -66,7 +66,7 @@ export const syncFeatures = [
   ),
   feature(
     "Palette shortcuts",
-    "apps/web/src/appInit.tsx",
+    "apps/web/src/AppRoot.tsx",
     "installCommandPaletteCommands(",
     "apps/web/src/shortcuts/commandPaletteCommands.browser.test.tsx",
   ),
@@ -108,9 +108,9 @@ export const syncFeatures = [
   ),
   feature(
     "Mobile threads",
-    `${mobile}/threads/useThreadListV2.ts`,
-    "buildThreadListV2Items(",
-    `${mobile}/threads/threadListV2.test.ts`,
+    `${mobile}/threads/useThreadList.ts`,
+    "buildThreadListItems(",
+    `${mobile}/threads/threadList.test.ts`,
   ),
   feature(
     "Mobile PR tasks",

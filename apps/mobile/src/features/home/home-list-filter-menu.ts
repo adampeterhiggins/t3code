@@ -4,13 +4,13 @@ import * as Arr from "effect/Array";
 import * as Order from "effect/Order";
 
 import type { ThreadGroups } from "@t3tools/contracts/settings";
-import { msg } from "gt-react-native";
+import { mSource, msg } from "gt-react-native";
 
-import { threadListPageLabel, type ThreadListPage } from "../threads/threadListV2";
+import { threadListPageLabel, type ThreadListPage } from "../threads/threadList";
 import type { ThreadListOrganisation } from "./thread-list-organisations";
 import { ENVIRONMENT_MACHINE_SYMBOLS } from "../../components/environmentMachineIcons";
 import type { AppBarMenuItem } from "../../components/ui/AppBar.types";
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import type { WorkspaceEnvironment } from "../../state/workspaceModel";
 
 export interface HomeListFilterMenuEnvironment {
@@ -81,7 +81,7 @@ export function buildHomeListFilterMenuItems(
     readonly onClearOrganisations: () => void;
     readonly onSelectThreads?: () => void;
   },
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): AppBarMenuItem[] {
   const items: AppBarMenuItem[] = [];
 

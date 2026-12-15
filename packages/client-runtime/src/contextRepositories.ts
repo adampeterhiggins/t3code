@@ -5,7 +5,7 @@ import {
   type ContextRepositoryGitStatus,
   type ContextRepositoryOutcome,
 } from "@t3tools/contracts";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 export { repositoryContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";
@@ -87,7 +87,7 @@ export function contextRepositoryListInput(owners: ReadonlyArray<string>) {
 /** Names a list of owners for picker copy: `acme`, `acme and me`, `acme, me and 2 more`. */
 export function describeContextRepositoryOwners(
   owners: ReadonlyArray<string>,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   if (owners.length <= 1) return owners[0] ?? "";
   if (owners.length === 2) {
@@ -180,7 +180,7 @@ export function findContextRepositoryClone(
 /** Compact git state for a chip or picker row: `main · 3 behind · 2 changed`. */
 export function describeContextRepositoryGitStatus(
   git: ContextRepositoryGitStatus,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   const parts = [
     git.branch ??
@@ -201,7 +201,7 @@ export function describeContextRepositoryGitStatus(
 
 export function contextRepositoryOutcomeLabel(
   outcome: ContextRepositoryOutcome,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string {
   switch (outcome.status) {
     case "cloned":

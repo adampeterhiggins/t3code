@@ -70,19 +70,20 @@ export function ActivityShimmerOverlay({
 export function ElapsedTimer({ since }: { since: string }) {
   const textRef = useRef<HTMLSpanElement>(null);
   const { activeThreadEnvironmentId } = use(TimelineRowCtx);
-  const initialText = formatWorkingTimerNow(since, activeThreadEnvironmentId);
+  const m = useMessages();
+  const initialText = formatWorkingTimerNow(since, activeThreadEnvironmentId, m);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- updates the timer DOM text once a second without rerendering its timeline row
   useEffect(() => {
     const updateText = () => {
       if (textRef.current) {
-        textRef.current.textContent = formatWorkingTimerNow(since, activeThreadEnvironmentId);
+        textRef.current.textContent = formatWorkingTimerNow(since, activeThreadEnvironmentId, m);
       }
     };
     updateText();
     const id = setInterval(updateText, 1000);
     return () => clearInterval(id);
-  }, [since, activeThreadEnvironmentId]);
+  }, [since, activeThreadEnvironmentId, m]);
 
   return (
     <span ref={textRef} className="tabular-nums">

@@ -10,12 +10,11 @@ import {
   looksLikeCheckoutPath,
   rankCheckoutCandidates,
 } from "@t3tools/shared/checkouts";
-import { msg, useGT, part, plural as gtPlural } from "gt-react-native";
+import { useMessages, msg, useGT, part, plural as gtPlural } from "gt-react-native";
 import { useState, type ReactNode } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { m } from "../i18n/messages";
 import { useEnvironmentServerConfig, useProjects, useThreadShells } from "../state/entities";
 import { useDebouncedValue } from "../state/queries";
 import { useEnvironmentQuery } from "../state/query";
@@ -54,6 +53,7 @@ export function useCheckoutPicker(target: CheckoutPickerTarget | null): {
 }
 
 function CheckoutPickerSheet(props: OpenedCheckoutPicker & { readonly onClose: () => void }) {
+  const resolve = useMessages();
   const gt = useGT();
   const insets = useSafeAreaInsets();
   const projects = useProjects();
@@ -130,8 +130,8 @@ function CheckoutPickerSheet(props: OpenedCheckoutPicker & { readonly onClose: (
       )
     ) {
       Alert.alert(
-        m(msg("Too many context items")),
-        m(msg("Remove some context from the draft and try again.")),
+        resolve(msg("Too many context items")),
+        resolve(msg("Remove some context from the draft and try again.")),
       );
       return;
     }

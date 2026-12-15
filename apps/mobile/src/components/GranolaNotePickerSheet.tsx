@@ -12,7 +12,7 @@ import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { m, type MessageResolver } from "../i18n/messages";
+import type { MessageResolver } from "../i18n/messages";
 import { useEnvironmentServerConfig } from "../state/entities";
 import { granolaEnvironment } from "../state/granola";
 import { useDebouncedValue } from "../state/queries";
@@ -57,11 +57,7 @@ export function granolaNoteDetail(note: {
 }
 
 /** Granola's failures carry a reason; a rate limit deserves a clearer hint than its detail. */
-function granolaErrorMessage(
-  error: unknown,
-  fallback: string,
-  resolve: MessageResolver = m,
-): string {
+function granolaErrorMessage(error: unknown, fallback: string, resolve: MessageResolver): string {
   if (typeof error === "object" && error !== null && "reason" in error) {
     if (error.reason === "rate-limited") return resolve(msg("Granola is busy. Try again shortly."));
     if (error.reason === "not-connected" || error.reason === "revoked") {
@@ -155,6 +151,7 @@ function GranolaNotePickerSheet(props: OpenedGranolaNotePicker & { readonly onCl
 }
 
 function GranolaNoteSearch(props: OpenedGranolaNotePicker & { readonly onClose: () => void }) {
+  const resolve = useMessages();
   const gt = useGT();
   const [query, setQuery] = useState("");
   const trimmed = query.trim();
@@ -176,8 +173,8 @@ function GranolaNoteSearch(props: OpenedGranolaNotePicker & { readonly onClose: 
     });
     if (result._tag === "Failure") {
       Alert.alert(
-        m(msg("Could not link Granola note")),
-        granolaErrorMessage(squashAtomCommandFailure(result), m(msg("Try again."))),
+        resolve(msg("Could not link Granola note")),
+        granolaErrorMessage(squashAtomCommandFailure(result), resolve(msg("Try again.")), resolve),
       );
       return;
     }
@@ -195,8 +192,8 @@ function GranolaNoteSearch(props: OpenedGranolaNotePicker & { readonly onClose: 
     });
     if (fetched._tag === "Failure") {
       Alert.alert(
-        m(msg("Could not attach Granola note")),
-        granolaErrorMessage(squashAtomCommandFailure(fetched), m(msg("Try again."))),
+        resolve(msg("Could not attach Granola note")),
+        granolaErrorMessage(squashAtomCommandFailure(fetched), resolve(msg("Try again.")), resolve),
       );
       return;
     }
@@ -212,8 +209,8 @@ function GranolaNoteSearch(props: OpenedGranolaNotePicker & { readonly onClose: 
       )
     ) {
       Alert.alert(
-        m(msg("Too many context items")),
-        m(msg("Remove some context from the draft and try again.")),
+        resolve(msg("Too many context items")),
+        resolve(msg("Remove some context from the draft and try again.")),
       );
       return;
     }

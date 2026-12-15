@@ -1,4 +1,4 @@
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import type { ActiveTurnComposerAction } from "./composerDispatch.ts";
@@ -46,7 +46,7 @@ export interface ComposerSendMenuInput {
 
 const DRAFT_LABEL_MAX = 48;
 
-export function draftMenuLabel(text: string, resolve: M = mFallback): string {
+export function draftMenuLabel(text: string, resolve: M = mSource): string {
   const firstLine = text.trim().split("\n")[0]?.trim() ?? "";
   if (firstLine.length === 0) return resolve(msg("Untitled draft"));
   return firstLine.length > DRAFT_LABEL_MAX
@@ -67,7 +67,7 @@ function item(
   };
 }
 
-export function saveDraftMenuItem(resolve: M = mFallback): ComposerSendMenuItem {
+export function saveDraftMenuItem(resolve: M = mSource): ComposerSendMenuItem {
   return item({ type: "save-draft" }, resolve(msg("Save as draft")), { icon: "file-text" });
 }
 
@@ -76,7 +76,7 @@ export const SAVE_DRAFT_MENU_ITEM = saveDraftMenuItem();
 
 export function resolveComposerSendMenu(
   input: ComposerSendMenuInput,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ComposerSendMenuItem[] {
   const sendState = input.sendDisabled ? { disabled: true } : {};
   if (input.isEditingQueuedMessage) {

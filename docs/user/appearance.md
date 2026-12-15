@@ -116,6 +116,11 @@ an [environment theme](#environment-themes) with colors and CSS, and web and des
 server switch to it. It can also switch them to light, dark, or system mode. The thread must run
 in Full access. Ask the agent to set a built-in theme to undo it.
 
+You can also ask the agent to arrange thread rows in the sidebar and mobile thread list.
+Try “put the branch on the top line and hide the project name.” Each device applies the layout
+once. Later edits in **Settings → Appearance** or **Settings → Thread rows** on mobile take
+precedence.
+
 ## Environment themes
 
 Environment themes and defaults come from the server serving your web app or the desktop app's

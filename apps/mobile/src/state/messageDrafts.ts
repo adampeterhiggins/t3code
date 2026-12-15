@@ -6,10 +6,9 @@ import type { EnvironmentId, MessageDraft, ThreadId } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useAtomValue } from "@effect/atom-react";
-import { msg } from "gt-react-native";
+import { type M, mSource, msg } from "gt-react-native";
 
 import { connectionAtomRuntime } from "../connection/runtime";
-import { m } from "../i18n/messages";
 import { scopedThreadKey } from "../lib/scopedEntities";
 import { environmentPresentations } from "./presentation";
 import { useEnvironmentQuery } from "./query";
@@ -66,7 +65,7 @@ export function useThreadMessageDraftList(
 }
 
 /** Opening and sending race other devices; say so instead of a raw server message. */
-export function messageDraftFailureMessage(error: unknown): string {
+export function messageDraftFailureMessage(error: unknown, m: M = mSource): string {
   if (
     typeof error === "object" &&
     error !== null &&

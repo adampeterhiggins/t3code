@@ -8,7 +8,7 @@ import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import { mSource, msg, part, plural as gtPlural } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import {
@@ -371,7 +371,7 @@ function threadActivityText(type: string, item: Record_): string | null {
  */
 export function latestThreadPreviewItems(
   messages: ReadonlyArray<OrchestrationV2ConversationMessage>,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ReadonlyArray<ThreadPreviewItem> {
   const items: ThreadPreviewItem[] = [];
   for (let index = messages.length - 1; index >= 0 && items.length < MAX_THREAD_ITEMS; index--) {
@@ -1269,7 +1269,7 @@ function withoutIdRows(preview: ToolPreview | null): ToolPreview | null {
 /** A dynamic tool call's preview, or null when the generic body says it best. */
 export function resolveToolPreview(
   item: OrchestrationV2TurnItem,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ToolPreview | null {
   if (item.type !== "dynamic_tool" || item.status === "failed") return null;
   const input = toolCallArgs(item.input);

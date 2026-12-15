@@ -4,7 +4,7 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import { Chip } from "../../components/ui/Chip";
 import { ListFilterMenu } from "../layout/workspace/ListFilterMenu";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
-import { isDefaultThreadListPages, threadListPageLabel } from "../threads/threadListV2";
+import { isDefaultThreadListPages, threadListPageLabel } from "../threads/threadList";
 import { filterChoiceTitle } from "./home-list-filter-menu";
 import type { HomeHeaderProps } from "./ThreadListFilters.types";
 

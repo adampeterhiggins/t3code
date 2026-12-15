@@ -46,7 +46,7 @@ import {
   cursorRunFailure,
   cursorRuntimeAgentPolicy,
   cursorSdkModelSelection,
-  makeCursorAdapterV2,
+  makeCursorAdapter,
   makeCursorAgentOptions,
   nestedToolCallFromEnvelope,
 } from "./adapter.ts";
@@ -155,7 +155,7 @@ const seedMcpSession = Effect.fn("CursorTest.seedMcpSession")(function* (
   return mcpSessions;
 });
 
-describe("CursorAdapterV2", () => {
+describe("CursorAdapter", () => {
   it.effect.each([
     { status: "finished", model: undefined },
     { status: "cancelled", model: "claude-opus-4-6" },
@@ -1596,10 +1596,7 @@ describe("CursorAdapterV2", () => {
         );
 
         const formatUpdate = (
-          event: Extract<
-            ProviderAdapter.ProviderAdapterV2Event,
-            { type: "provider_thread.updated" }
-          >,
+          event: Extract<ProviderAdapter.ProviderAdapterEvent, { type: "provider_thread.updated" }>,
         ) => ({
           tasks: (event.providerThread.pendingBackgroundTasks ?? []).map(
             ({ taskId, awaited }) => `${taskId}${awaited === true ? " awaited" : ""}`,
@@ -2038,7 +2035,7 @@ describe("CursorAdapterV2", () => {
           }),
         );
         const sendTurn = (
-          runtimeMode?: ProviderAdapter.ProviderAdapterV2RuntimePolicy["runtimeMode"],
+          runtimeMode?: ProviderAdapter.ProviderAdapterRuntimePolicy["runtimeMode"],
         ) =>
           withHomeEnv(
             Effect.exit(
@@ -2328,7 +2325,7 @@ describe("CursorAdapterV2", () => {
   );
 });
 
-describe("CursorAdapterV2 subscription-limit guard", () => {
+describe("CursorAdapter subscription-limit guard", () => {
   const usage = (percents: Readonly<Record<string, number>>) => Ref.make(percents);
 
   const makeGuardedSession = Effect.fn(function* (input: {
@@ -2343,13 +2340,13 @@ describe("CursorAdapterV2 subscription-limit guard", () => {
     const instanceId = ProviderInstanceId.make("cursor");
     const threadId = ThreadId.make(`cursor-guard-${input.name}`);
     const modelSelection = { instanceId, model: input.model ?? "composer-2.5" };
-    const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
+    const runtimePolicy = ProviderAdapter.ProviderAdapterRuntimePolicy.make({
       runtimeMode: "full-access",
       interactionMode: "default",
       cwd: workspace,
     });
     const sends = yield* Ref.make(0);
-    const adapter = yield* makeCursorAdapterV2({
+    const adapter = yield* makeCursorAdapter({
       instanceId,
       environment: { HOME: workspace },
       subscriptionLimit: {

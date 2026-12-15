@@ -445,16 +445,6 @@
       }
     ]
   ],
-  "079c938b15263152": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["shown"], " Thread mit Pull Request"],
-        "other": [["shown"], " Threads mit Pull Request"]
-      }
-    ]
-  ],
   "07a774f89818bc8f": "Kommentar hinzufügen",
   "07b88f0e514ec75b": "Farbschema",
   "07bd953b903252a7": "Heute Nachmittag",
@@ -631,6 +621,20 @@
   "0bb9f236205a2fd7": [
     "Verknüpfungsnachweis der Umgebung konnte nicht abgerufen werden: ",
     ["detail"]
+  ],
+  "0bbbf11cb77ddc50": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "T3-Tools durchsucht",
+        "declined": "Durchsuchen von T3-Tools abgelehnt",
+        "failed": "T3-Tools konnten nicht durchsucht werden",
+        "inProgress": "T3-Tools werden durchsucht",
+        "other": "T3-Tools werden durchsucht",
+        "stopped": "Durchsuchen von T3-Tools abgebrochen"
+      }
+    ]
   ],
   "0bc681fd24f62161": [
     [
@@ -845,7 +849,6 @@
   "0f01679cbd70c2eb": "Zeitüberschreitung beim Auflisten der Relay-Client-Geräte.",
   "0f06b04571a97324": "Diese Ausführung steht nicht in der Liste",
   "0f07629ec19e8b16": "Auf diesem Rechner ist kein Projekt verfügbar.",
-  "0f0acb687c7477c6": ["Freigabe ", ["time"]],
   "0f1e41a02b11074e": "Geteilten API-Schlüssel entfernen",
   "0f31682a17c49180": [["used"], " % verbraucht"],
   "0f383e3376d7de0b": ["Zugriff auf ", ["target"], " wird geprüft…"],
@@ -920,6 +923,17 @@
       "v": "v"
     },
     ". Öffne eine Ebene, um sie zu prüfen oder den Stack bis zu dieser Ebene zu mergen."
+  ],
+  "10dd7f02db88e9bd": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    " % übrig, ",
+    ["timeLeft"],
+    " % des Zeitfensters übrig"
   ],
   "10de548c96c85de5": "Eingabetaste",
   "10f33cd033e597a3": [["environment"], " hat noch keine Projekte."],
@@ -1053,7 +1067,6 @@
   "142615b813f083e3": "HTTP-Status",
   "1436d705d1050f37": "hat den Status geändert",
   "144142ac0ee6dd52": [["name"], " abspielen"],
-  "1457610d73b621a6": "Ohne weiteren Verbrauch",
   "14667782b208ab22": "anheften",
   "146f0153eea600a0": "Projektname",
   "14818869352bed1b": "Die Sprachtranskription konnte diese Sprache nicht vorbereiten.",
@@ -1163,7 +1176,6 @@
       }
     ]
   ],
-  "167d2f02c9a0f1d7": "Verbleibende Zeit",
   "16b4c53c12aac779": "Ordner auswählen",
   "16bc6f6dc21e6167": "Wähle eine verbundene Umgebung.",
   "16c02d4e869171fd": "Kontext komprimiert",
@@ -1313,7 +1325,6 @@
     ]
   ],
   "19362c6f48113a9b": "Link",
-  "194095a54a185d97": ["Neueste Daten von ", ["machine"]],
   "19421fc405cb78f7": "Snoozed",
   "19457e00ddb1a4bb": "hat Änderungen angefordert",
   "194fed109e210208": "Neue Automatisierung aus Entwurf",
@@ -1528,7 +1539,6 @@
     ]
   ],
   "1c3550ca6f3e631a": "Agenten melden auch selbstständig Probleme mit T3 Code, auf die sie stoßen.",
-  "1c398ff47bd0c86e": "E-Mail-Adressen anzeigen",
   "1c4e9b198e796a3b": "Liste",
   "1c536540feb64924": "Nachricht in der Warteschlange aktualisieren",
   "1c58480c6ab4f8f5": [
@@ -1588,13 +1598,20 @@
   "1d14864a4e15c953": "Die Sprachaufnahme konnte nicht abgeschlossen werden.",
   "1d1e6fb25d47cdb5": "Branch-Status wird geladen…",
   "1d27750e85c2b8dc": "Konto",
-  "1d3c43da6f19c73b": "Aktualisierung nötig",
   "1d4678e717f592ad": "Dieses Video konnte nicht geladen werden.",
   "1d4fe4a2df94e744": "Geplante Aufgabe nicht gelöscht",
   "1d532ae8b2574e59": [
     "Dieser Prompt ist länger als ",
     ["maxLength"],
     " Zeichen, daher hat T3 Code ihn nicht geöffnet."
+  ],
+  "1d5449700a1a967e": [
+    "Zurückgesetzt",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
   ],
   "1d6570e528c6fab4": [
     [
@@ -2267,7 +2284,6 @@
   "27462e1470f4846e": "Spracheingabe wird vorbereitet",
   "27466aeeff56956a": [["environment"], " aktualisieren?"],
   "2766377be360c044": "Einstellungen konnten nicht gespeichert werden",
-  "276acd81f29d4716": "Vergangene Zeit",
   "276b8f37e4b18bd0": "Inspektor skalieren",
   "276c164b589875ce": "Umgebung",
   "27846e85774afe71": "Doppeltippen, um alle Details auszublenden. Lange drücken zum Kopieren.",
@@ -2503,7 +2519,6 @@
     ]
   ],
   "2b67961487eb9bbd": ["Hex-Farbe für ", ["color"]],
-  "2b6ecc8373491465": ["Limit für ", ["limit"], " erreicht"],
   "2b79cc41a1d0bc6a": "Warte, bis die Aufgabe gespeichert ist, bevor du die Ansicht verlässt.",
   "2b7d3f3d55346760": "Tastatur anzeigen",
   "2b800200b8ee6077": "Kontext einbeziehen aus:",
@@ -2790,8 +2805,6 @@
     ]
   ],
   "306dc7a7b3d1ea18": [["host"], " war ", ["seconds"], " s lang eingefroren"],
-  "306dd5e42c1a131d": "Nach Tarif gewichtet",
-  "3072c40642c7d8b0": [["current"], "/", ["accounts"], " aktuell"],
   "307416b42698c471": "Issues",
   "30744965b7824336": "Aus",
   "307c583bfaf5f4a3": "Versucht, Slack zu durchsuchen",
@@ -3263,7 +3276,6 @@
   "380ac33a4ff9f22e": "Umgebungen werden geladen",
   "380b52407948a23a": "Aufgaben starten, aktualisieren und stoppen.",
   "380dc66692d92857": "Desktop",
-  "380fb413605f5c81": "Konto suchen",
   "3819e28f9f4791d8": ["Öffne T3 Code auf ", ["host"], " oder starte es neu."],
   "381a989d1c911bf6": [["title"], " bearbeiten"],
   "381cb077d77f652c": "Abgebrochen",
@@ -3325,6 +3337,7 @@
   "38b9653646d9f760": [["label"], ": ", ["summary"]],
   "38c6c6f018794713": "Die ZIP-Datei wird heruntergeladen, damit ihre Dateien aufgelistet werden können.",
   "38d3b175ee996092": "Kontonutzung von Cursor",
+  "38d68ba0b865e92e": ["Segment ", ["index"], ", ", ["account"], ", ", ["used"], " % verbraucht"],
   "38d7dab5d4d934bd": "Direkt koppeln",
   "38e12614234123c2": "Sie wurde möglicherweise bereits gestartet. Deine Bearbeitung ist noch im Eingabefeld.",
   "38eeb45ad3f80152": [
@@ -4483,7 +4496,6 @@
   "4bd35765a78a3771": [["environment"], " verwalten"],
   "4bd5e84ea39b7c8b": "Niemand zugewiesen",
   "4be158f9c86c2b99": "Keine passenden Erwähnungen.",
-  "4bf6211e5871f29b": ["Auffüllung ", ["time"]],
   "4bfa5e884d46125d": "Augen",
   "4c021f76b1e2d51b": [
     [
@@ -4623,10 +4635,28 @@
   ],
   "4daec1de835dc173": "anhänge",
   "4db44b94b0c2ae1c": "Der Gerätestream hat eine ungültige Antwort zurückgegeben. Neuer Versuch…",
+  "4dc2eff55b627972": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    " % übrig, ",
+    ["resetsIn"],
+    ", ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " Reset-Guthaben angespart"],
+        "other": [["credits"], " Reset-Guthaben angespart"]
+      }
+    ]
+  ],
   "4dd0ee6dfdf759be": "Modell wechseln",
   "4dd1e2dd1d52ded5": "Umgebungseinstellungen aktualisieren",
   "4dea9f4f2a3499b3": "pull requests",
-  "4dfd4d0da31e7372": "Verbleibend",
   "4dff75c6cde64b6e": "T3 Code, Threads",
   "4e00c150291d7944": "Dateien in den Vorschaubrowser hochladen",
   "4e0710d19dfc2e7e": "Diesen Bericht an das T3-Team senden?",
@@ -4897,7 +4927,6 @@
   "52e0f2acd8eefc92": "Angehängtes Bild",
   "52e32ff8e57a6026": "Verbinde dich erneut, um Labels zu ändern.",
   "52e33943213027a8": ["Bei ", ["product"], " anmelden"],
-  "52e452daee895624": "Zeitplan",
   "52e489b7fd529344": "Lizenzhinweise sind in diesem Build nicht verfügbar.",
   "52e7d684c3a53745": [
     [
@@ -5065,7 +5094,6 @@
   "562eeedc0de805fe": "Keine weiteren Repositorys",
   "562f3a1269599da9": "Commit",
   "56388d93abb92245": "Dieser Thread hat noch kein Arbeitsbereich-Stammverzeichnis, daher gibt es keinen Ort, um eine Shell zu öffnen.",
-  "56391cb324474b10": "Weitere Messung",
   "565e362437d7ca22": "Ein Issue verknüpfen",
   "5661986afecc9e5e": "Umlenkung · wartet darauf, gelesen zu werden",
   "566760c4134d895e": "Einige Threads konnten nicht verschoben werden.",
@@ -5385,11 +5413,11 @@
   "5c9546c1890c92e4": "Einstellungen",
   "5c9c90869136d851": "Update läuft",
   "5c9d185d1bf7a872": "Kommentar bearbeiten",
+  "5ca008b1629ffacb": ["Pull Requests: ", ["count"]],
   "5ca269bd41ae5dd4": "Projekt",
   "5ca31f8a5e4fdd78": "Code & Diffs",
   "5ca851d41763ed6e": "Gib T3 Code in Systemeinstellungen → Datenschutz & Sicherheit den Festplattenvollzugriff und versuche es dann erneut.",
   "5caab9cd43475707": ["Wartet auf dich · ", ["kind"]],
-  "5cbeab7bc06cd98b": "Freigabe",
   "5cc512fd5cc02f57": "Die lokale Datei ist nicht verfügbar.",
   "5ccb5d6ac62fb4c4": "Der DPoP-Nachweis für die Relay-Anfrage konnte nicht erstellt werden.",
   "5cd31e4a180d5252": [["count"], " fertig"],
@@ -5497,7 +5525,6 @@
     ]
   ],
   "5e946a2bd66ec004": "Zitat",
-  "5eb8c8980296dbfb": "Als Nächstes",
   "5ec2998fb2e355f4": "Modelle werden geladen…",
   "5ec39810fe974f5c": ["T3 Connect konnte den Tunnel von ", ["host"], " nicht erreichen"],
   "5ed26a9d09ec7a64": "Von Issue starten",
@@ -5529,7 +5556,6 @@
       }
     ]
   ],
-  "5fa0a44d11531c75": "Freigabezeit unbekannt",
   "5fa7273019fa7f27": "Clear crash log",
   "5fa8f1eec56e4cc5": ["Pushen & ", ["shortLabel"], " aus dem Standard-Branch erstellen?"],
   "5faec3ddac1f17be": "Diese Ansicht konnte nicht angezeigt werden",
@@ -6298,7 +6324,6 @@
   "6b9d2b7e175ebfa0": "Zugehörigkeit zum Stack wird geprüft…",
   "6bae5d80b652cf5b": "Referenzen",
   "6bbcee8617171c8e": [["label"], ". Einrichtungsdetails anzeigen."],
-  "6bbf019322d4310a": "Limit von 0 $",
   "6bcab932555ed08c": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "6be8c19493f7e7de": [["scope"], " · Offline"],
   "6bf12b3580787d49": "Die Zwischenablage ist leer.",
@@ -6604,7 +6629,6 @@
   "6f99299bcc321604": "Der T3-Server dieser Umgebung wählt die Versionen der Geräte-Tools für sich und seine SSH-Hosts selbst. Aktualisiere diesen Server, um neuere Tool-Versionen zu erhalten; ein Update nur deines Browsers oder der mobilen App aktualisiert keinen Remote-Server.",
   "6f9afd26b0a99540": "Rechner wählen…",
   "6fb105d8ba07eb13": "All",
-  "6fbe3421e2527dd8": "Zeitpunkt der Rücksetzung unbekannt",
   "6fc1033f8bf7f4ed": "Intervall",
   "6fc38d4f0413a5d5": "Für diese Adresse warten zu viele Rechner.",
   "6fcc0620a55897f5": [
@@ -7009,6 +7033,16 @@
   "7680872380257a67": "Zeilen umbrechen",
   "768276567a03861e": "Erledigen",
   "7683b63e2ea3d965": "läuft",
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["T3-Tools ", ["count"], "-mal durchsucht"],
+        "other": ["T3-Tools ", ["count"], "-mal durchsucht"]
+      }
+    ]
+  ],
   "7695b309fcb3dad0": "Video nicht verfügbar",
   "76a4114404a71d1e": "Jemand",
   "76a590ec14e574b9": "Die Anbieter-Dokumentation konnte nicht geöffnet werden.",
@@ -7101,7 +7135,6 @@
   "77a5a402f217da4b": "Permissions",
   "77a5ed2fca169850": "Ausführungen gehen an",
   "77a81425efc4d055": "Sichtbarkeit des Kommentars",
-  "77b53011404ee47b": "Verbraucht",
   "77bfb17e3c5d60b2": "Dieser Leitfaden wurde neu geschrieben. Geh zurück, um die neue Tour zu starten.",
   "77c421d90fa5745b": "Art des Zurückstellens",
   "77c48c3c35e9fdd6": [
@@ -7576,11 +7609,6 @@
       }
     ]
   ],
-  "7f077a6f7a5a8548": [
-    "Kontext vorbereiten, während der Agent mit ",
-    ["providers"],
-    " arbeitet. In Codex-Tests sanken Pausen von 7–8 Sekunden auf etwa 20 ms. Codex benötigt Remote-Kompaktierung v2 und übernimmt Änderungen im nächsten Zug."
-  ],
   "7f1fbbeca06af652": [["host"], " ist nicht mit deinem T3-Connect-Konto verknüpft"],
   "7f209eb6bb209579": "Routen",
   "7f259835c8818a22": "URL eingeben",
@@ -7752,6 +7780,7 @@
   "81e765a9d8205e0d": "Der Server dieser Umgebung unterstützt das Neuordnen dieser Threads nicht. Aktualisiere den Server, um sie anzuordnen.",
   "81e88eb7eb09297d": [["repository"], " · Offline"],
   "820956969bef9b61": "projekt",
+  "820ab9da43259b4a": "Frage öffnen",
   "820c3ac983ea2d1f": "API-Schlüssel gespeichert",
   "822380c2ff0a8309": [["company"], "-Schlüssel entfernen?"],
   "82410ee7e0b0a43f": "Keine Adresse, die ein anderer Rechner erreichen kann",
@@ -7772,7 +7801,6 @@
     ]
   ],
   "8291edd601f8134e": "Projekt nicht verfügbar",
-  "82a7e6d3551f8e04": "Gezählt",
   "82aeb2358dc16045": ["Wartet auf ", ["groups"]],
   "82bae19370780d87": "Erneut prüfen",
   "82bcca755b3375da": "Der Vorschau-Tunnel ist dort ausgeschaltet, daher öffnen sich seine lokalen Server nur im gestreamten Browser.",
@@ -8000,7 +8028,6 @@
   "862d00ab76b04937": "Erstelle Labels beim Anbieter, um sie hier zu nutzen.",
   "863a6af8f7742c8a": "Verbinde dich erneut, um Änderungen zu speichern.",
   "8644905e6409f91f": [["url"], " fehlgeschlagen"],
-  "864a3c4e018e6a72": "Wenig übrig",
   "864ca44018ff0359": "Suchverlauf löschen",
   "86542df2932ed704": "Ganzes Wischen löst die erste Taste aus. Bei „Zurückstellen“ wählst du eine Uhrzeit.",
   "8657b4fbc05cc08e": "Google-Konto bestätigen",
@@ -8090,7 +8117,6 @@
   "87bf9917a9349f91": [["hours"], " Std. ", ["minutes"], " Min."],
   "87c10abe82b4aaef": "Dateien durchsucht",
   "87ccd096596c6b9f": "Auszüge sind ausgeblendet, bis der Leitfaden für den aktuellen Head neu geschrieben ist.",
-  "87d200a35fe8a47f": "E-Mail-Adressen ausblenden",
   "87d593f7d18f1d57": "Dies ist kein lesbares ZIP-Archiv.",
   "87db335d17f1a59a": "Anmeldemethoden werden ermittelt…",
   "8802e6b9ae8df7b9": [
@@ -8499,7 +8525,6 @@
   ],
   "8d545d54c0a9e950": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt.",
   "8d57196a7854d2e7": "Zeitüberschreitung bei der Registrierung des Mobilgeräts beim Relay.",
-  "8d5e528dbc9f8bd6": [["percent"], " % gesperrt"],
   "8d6121f852cb7856": "Eingereihte Nachrichten auflisten",
   "8d666f2c01cecc2c": ["Ein Projekt kann bis zu ", ["max"], " Ordner umfassen."],
   "8d8b53f61fcb4f53": [
@@ -8515,6 +8540,16 @@
   "8d8c6560ae7c6983": "Das Sitzungstoken für T3 Connect ist nicht verfügbar.",
   "8d962e28492f3fd6": [["minutes"], " Min."],
   "8d9b42a23f666cab": "Google-Datei, -Termin oder -E-Mail verknüpfen",
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, T3-Tools ", ["count"], "-mal zu durchsuchen"],
+        "other": ["Versucht, T3-Tools ", ["count"], "-mal zu durchsuchen"]
+      }
+    ]
+  ],
   "8dcb8bfee463ca18": [
     "Filter ",
     {
@@ -8734,7 +8769,6 @@
   "8f978068b714399f": "Lenkt die aktuelle Runde um, wenn sie neue Eingaben annehmen kann. Andernfalls verhält es sich wie „Einreihen“, das eine neue Runde startet, wenn der Thread inaktiv ist.",
   "8f9d7e25b9257659": "Audio erneut versuchen",
   "8f9f08d81a3c0185": "Diese Nachricht hat bereits so viele Anhänge, wie sie aufnehmen kann.",
-  "8f9fffc1bb483d73": [["count"], " Geräte"],
   "8fa4930dcd63cbe2": [
     [
       "count",
@@ -8822,7 +8856,6 @@
   "90fc5f40ed8b2f39": "Off",
   "9102cb0042528fe0": "Laufzeit",
   "9119c0596650dc8e": "Versuche es später erneut.",
-  "9119efe941b9fc8c": "Gesperrt",
   "911b77a46c079035": ["Zu ", ["model"], " gewechselt"],
   "911cf331aff7a987": "Labels bearbeiten",
   "911df238f32f635f": "Rechtsdokumente im externen Browser öffnen",
@@ -9133,6 +9166,7 @@
   ],
   "95893f3af79e8bf9": [["provider"], "-Modell nicht verfügbar"],
   "958ec4f90d68fdc9": "Die Versionskontrollaktion ist fehlgeschlagen.",
+  "95937b8d260b6a03": [["timeLeft"], " % des Zeitfensters übrig"],
   "95954cda3130bded": "Sende Feedback zur Genehmigung ohne Anhänge oder zusätzlichen Kontext.",
   "9596ea2497ab3328": "Füge unter Einstellungen → Versionskontrolle & Issues ein Bitbucket-Token hinzu.",
   "959db46811a67482": "Prüfe, ob dieses Gerät beim selben T3-Connect-Konto angemeldet ist wie der Host.",
@@ -9235,6 +9269,17 @@
   "9779e0598b05a0ea": ["Projekt „", ["label"], "“ entfernen?"],
   "97979066245a093e": [["count"], " weitere anzeigen"],
   "97a2c67c2d848980": "Änderungen neu laden",
+  "97ae0f5d60afd341": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    " % verbraucht, ",
+    ["timeLeft"],
+    " % des Zeitfensters übrig"
+  ],
   "97b1c933652c3404": "Die Verbindung brach ab, bevor die Aufgaben geladen waren.",
   "97bbd19475dc182c": [
     "Der Prompt kann ",
@@ -9250,7 +9295,6 @@
     " verwenden. Der ausgefüllte Prompt ist alles, was der Agent sieht."
   ],
   "97be0bc26acbaf9b": "Thread konnte nicht verschoben werden",
-  "97c571f70aed6998": "Letzte Meldung",
   "97c5edf5963a188d": "MCP-Server auflisten",
   "97ca312070819945": "Läuft bereits",
   "97d101d919c70e1e": "Searching messages…",
@@ -9424,7 +9468,6 @@
     " braucht einen Pfad unter body, headers oder query und mindestens einen Wert."
   ],
   "99764ff16fb386f2": ["Dieses Gerät hat keine Berechtigung für den Zugriff auf ", ["host"]],
-  "9977241166f6d901": "Jetzt bereit",
   "997b866d34d43eda": ["+", ["count"], " weitere Zeilen"],
   "99910f405516c793": [
     [
@@ -9459,6 +9502,20 @@
   "99cecd2c46bc6ed7": "Fork erstellt",
   "99d14fc7983cfb3c": "Verbinde zuerst eine Umgebung.",
   "99d18c196f32dd0e": [["tab"], " ausblenden"],
+  "99d5c1ebf7b55fa5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "T3-Feedback verfasst",
+        "declined": "Verfassen von T3-Feedback abgelehnt",
+        "failed": "T3-Feedback konnte nicht verfasst werden",
+        "inProgress": "T3-Feedback wird verfasst",
+        "other": "T3-Feedback wird verfasst",
+        "stopped": "Verfassen von T3-Feedback abgebrochen"
+      }
+    ]
+  ],
   "99efdf5c165f63db": [
     ["environment"],
     " lädt ",
@@ -9508,6 +9565,7 @@
     "Es konnte nicht geprüft werden, welche Rechner bereits verknüpft sind, daher kann keiner ausgewählt werden: ",
     ["error"]
   ],
+  "9a471246c0b75e69": "Subagenten",
   "9a4c4e1a10272353": [
     "Gemeldet: ",
     ["platform"],
@@ -9531,6 +9589,7 @@
   "9aaf46b24c3eeb6f": "Vorschau auf das erste 1 MB begrenzt. Speichere oder teile die Datei, um sie vollständig zu lesen.",
   "9ab86e201b2ca9e1": "hat ein Label hinzugefügt",
   "9ade536105186bfc": "Der Server dieser Umgebung unterstützt das Anheften noch nicht. Aktualisiere den Server, um „Anheften“ zu nutzen.",
+  "9aea90dd2673afd1": "Höhe der Befehlsausgabe ändern",
   "9aede2e3f482a399": "Das T3-Chat-Konto konnte nicht getrennt werden:",
   "9af34f01e4a7048c": "audioeingang",
   "9af9e6e0695e3e0d": [["subject"], " hat bereits einen Thread"],
@@ -9571,6 +9630,25 @@
   "9bc8966d1eed635d": "Pull Request",
   "9bd65e8739cd06ae": "Einige Umgebungen melden noch. Die Summen sind unvollständig.",
   "9bf7e48e6694d2cf": ["Stelle sicher, dass ", ["host"], " wach und online ist."],
+  "9bf9b364249a5911": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    " % verbraucht, ",
+    ["resetsIn"],
+    ", ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " Reset-Guthaben angespart"],
+        "other": [["credits"], " Reset-Guthaben angespart"]
+      }
+    ]
+  ],
   "9c14882e16c9eef8": "In Markdown schreiben…",
   "9c1ae7fa9c9b2d0d": "Frühere Schritte werden nicht angezeigt.",
   "9c1bd163f5d267d7": "Anfrage",
@@ -9596,7 +9674,6 @@
   "9cbc96d69df9a53a": "Snoozed",
   "9cbfb8fc9be6b579": ["Pull Requests ", ["references"], " werden beobachtet"],
   "9cc3c721b0c8d818": "Noch nicht bekannt, ob er verknüpft ist",
-  "9cdef6d684681d39": "Monatlich",
   "9ce481a7fc9fd402": "Weitere Shell für diesen Thread starten",
   "9ce864da2f04844a": "Daumen hoch",
   "9cf0f8efc3906636": "fehlgeschlagen",
@@ -10437,6 +10514,7 @@
   "a963fea8bd4a3bd0": "Pfad zum Python-Interpreter",
   "a96c8598ac960564": "Änderungen verwerfen",
   "a979130bd6707a45": ["Änderungen in #", ["number"]],
+  "a97a2bca7216d622": "Genehmigung öffnen",
   "a98430e73239726f": "Projekt hinzufügen",
   "a98dd2820514f1f8": "Update eingereiht",
   "a99762758256cd75": "Erstelle eine Gruppe über das Menü eines Threads oder den Filter der Thread-Liste, um sie hier auszuwählen.",
@@ -10515,6 +10593,7 @@
   "ab1555e69ea98628": "Neuer Thread auf Branch",
   "ab1791be94df42b5": "Die Konnektivität des verwalteten Relays prüfen.",
   "ab1925265e8f195c": "Minuten",
+  "ab1e5c251a7e98be": ["Segment ", ["index"], ", ", ["account"], ", ", ["remaining"], " % übrig"],
   "ab2bc227a65b87d3": "Wähle eine andere Umgebung oder erstelle eine neue Aufgabe.",
   "ab3942bf93ba68fc": "Wird transkribiert",
   "ab5a84914ebe86c8": "Dieses Repository hat keine Labels",
@@ -10897,6 +10976,13 @@
     ]
   ],
   "b13035c4c3e6ccae": ["Pushen & ", ["shortLabel"], " erstellen"],
+  "b13dfb8a465528df": [
+    "Kontext vorbereiten, während der Agent mit ",
+    ["providers"],
+    " arbeitet. Für ",
+    ["openCode"],
+    " werden Änderungen beim nächsten Start des Servers durch T3 Code wirksam. In Codex-Tests sanken Pausen von 7–8 Sekunden auf etwa 20 ms. Codex benötigt Remote-Kompaktierung v2 und übernimmt Änderungen im nächsten Zug."
+  ],
   "b152a7ea4ea18e5b": "Prüfe deine Nutzungseinstellungen in ChatGPT.",
   "b153ba11b13829e6": [
     "Genehmige dieses Gerät auf ",
@@ -10931,13 +11017,22 @@
   "b1be806dc7b23b2f": "Dieses Issue konnte nicht geladen werden",
   "b1c9b9106ce7b55e": "Branch wird erstellt",
   "b1da843da12c2933": ["Letzte Ausführung fehlgeschlagen: ", ["error"]],
-  "b1f90e0f1b4b84fc": "Pool-Mittelwert",
   "b20b211e83d282ce": "warteschlange",
   "b20c254fc4f4c948": "Führt einen Subagenten aus",
   "b21176a27c782f61": "Suche Personen und Teams mit Zugriff auf dieses Repository.",
   "b2278352631abb42": "Änderungen angefordert",
   "b2411fafaa51b406": ["Die ", ["server"], "-App hat ihre Seite verlassen und wurde gestoppt"],
   "b24786c2d168ef2b": "Öffnet den Thread. Nach links wischen für Erledigen und Zurückstellen.",
+  "b25a746a5575150c": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    " % übrig, ",
+    ["resetsIn"]
+  ],
   "b25c8e5689b78802": "Audio",
   "b2768f0a5a8b84e9": "Konnte nicht in Entwürfe verschoben werden",
   "b27e46db0aa49b8b": "Antworten",
@@ -11016,7 +11111,6 @@
   "b3b574a4fc90cc14": [["items"], " und ", ["last"]],
   "b3ba5706e76376b1": "Entwurf in diese Zeile verschieben",
   "b3e9819921187846": "Die Kamera konnte nicht geöffnet werden.",
-  "b3f11f03195b5d6b": "Wöchentlich",
   "b3fa1369256921f6": "Terminal nicht verfügbar",
   "b3fb340aca1c3cf1": "Verbinde dieses Gerät mit dem Internet. T3 Code verbindet sich von selbst neu.",
   "b3fbb70881591bcc": "Projektname",
@@ -11126,7 +11220,6 @@
   "b55a208cde6310e5": [["host"], " hat nicht rechtzeitig geantwortet"],
   "b55a46e7bc8068f6": [["environment"], " teilt seinen localhost nicht"],
   "b561996028a5987a": "sauber",
-  "b56f8aa608e67c48": "Rücksetzung um",
   "b586099637c674fd": [
     [
       "status",
@@ -11397,7 +11490,6 @@
   "bb5a5ea74c0d66a4": "Fast und Ultrafast sind mit dieser ChatGPT-Verbindung nicht verfügbar. Verwende ein vorhandenes Codex-CLI-Login für die Geschwindigkeitsoptionen, die dein Konto unterstützt.",
   "bb65b41e1b95fb8b": "Direkt",
   "bb69bfede12c1c8b": "Löschen",
-  "bb6aa9672acc773d": "Rücksetzung später als üblich",
   "bb794d9162d42d48": "Iris",
   "bb85590a7cccb3ff": "Kein Git-Repository",
   "bb860c7dc11e782b": "Turn beendet",
@@ -11422,7 +11514,6 @@
   "bbfd19b994a8eb4f": "Discord ist in dieser Umgebung nicht verbunden. Verbinde es unter Einstellungen > Integrationen auf dem Desktop oder im Web.",
   "bc0dcdbb4f9af70b": "Diese Nachricht existiert nicht mehr oder ist für dich nicht sichtbar.",
   "bc0ec82591aee086": "Neuester Plan",
-  "bc16681dd895f297": [["ready"], " von ", ["total"], " jetzt bereit"],
   "bc1744e3ef64b892": "Durch diesen Kommentar wird die Nachricht zu lang zum Senden. Kürze ihn, um zu speichern und zu schließen.",
   "bc17c6e4a11ac701": ["Weiter · ", ["position"], " von ", ["total"]],
   "bc1e9f13486ec3a5": [["host"], " wartet darauf, dass jemand dieses Gerät genehmigt"],
@@ -11623,7 +11714,6 @@
   "bf8f51da569244c6": "Anmelden",
   "bf906b400e5d467b": "Thread geforkt",
   "bf9237df788d3b3c": "Nach Archivierungsdatum sortieren",
-  "bf936b6d699babfd": [["provider"], " · Zeitplan"],
   "bf97ec2bcc7c633a": [
     "Es verschwindet aus der Modellauswahl auf ",
     ["environment"],
@@ -11786,6 +11876,23 @@
   "c2e2e420465925fb": "Alle Personen",
   "c2e9b932ea44799a": "Bild-in-Bild beenden",
   "c2f7de4a878c120e": "Ziel",
+  "c305b8ae86a6c84e": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["remaining"],
+    " % übrig, ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " Reset-Guthaben angespart"],
+        "other": [["credits"], " Reset-Guthaben angespart"]
+      }
+    ]
+  ],
   "c308e920ea5b5be3": "Vorschau anzeigen",
   "c3190af064a382a4": "Vom Benutzer gestoppt",
   "c32e8b907cbdc263": "Benachrichtigungen wurden nicht aktiviert.",
@@ -11932,7 +12039,6 @@
   "c51b91f33e09ec5c": "standard-arbeitsbereich",
   "c5385a5c132bc69a": "Freigabe beenden?",
   "c540c8703722af0a": "Keine weiteren verknüpften Cloud-Umgebungen.",
-  "c56ece1ac6850be6": [["current"], " von ", ["accounts"], " melden Daten"],
   "c574c9ec59fa6145": "nutzungslimits",
   "c576ae38108ad78e": [["names"], " hat mit „Lachen“ reagiert"],
   "c582e63ceef6b938": "Gate-Skript (optional)",
@@ -12064,7 +12170,6 @@
   "c81f48a1488d2e78": "Thread löschen?",
   "c86301c5839b837a": "Continue one thread",
   "c868b348e6b2f4b0": "Aus Warteschlange entfernen",
-  "c869bd16674a6906": [["ready"], " bereit · ", ["blocked"], " gesperrt"],
   "c86bded629290a45": [
     [
       "count",
@@ -12075,7 +12180,6 @@
       }
     ]
   ],
-  "c89b3fb569acc63f": [["current"], " von ", ["accounts"], " aktuell"],
   "c89d8c9ab933775f": "Dieses Repository hat keine verfügbaren Merge-Methoden.",
   "c8ada5773ef2b87e": [
     "Stack, ",
@@ -12333,7 +12437,6 @@
   "cca73d77b4caa2c8": ["Der lokale Verbindungskatalog konnte nicht geladen werden: ", ["cause"]],
   "cca98c0d56cffc58": "Die Datei konnte nicht geöffnet werden. Prüfe die Verbindung und versuch es erneut.",
   "ccb1bd8c7385aa66": "Issue wird geladen",
-  "ccb97879b506c43f": "Keine passenden Konten",
   "ccc1e5c173b087a2": "Schlichte Seitenleiste (nach Projekt gruppieren)",
   "cccc94379e723aa9": [
     [
@@ -12359,7 +12462,6 @@
   "cceac3a5f47e5ff0": "Aus Unterhaltung geforkt",
   "ccebb91c05069165": "Geteilte Inhalte konnten nicht importiert werden.",
   "ccecc3433092778f": "kontrast",
-  "ccef55b7b4072319": [["amount"], " von ", ["capacity"], " ", ["plan"], "-Einheiten"],
   "ccf0fba658268586": "Hinterlasse einen Kommentar...",
   "ccf2eaa2a0d8c2af": "Anhang nicht verfügbar. Verbinde dich erneut und versuch es noch einmal.",
   "cd04c4ccb9803931": "Tabs",
@@ -12638,6 +12740,14 @@
       }
     ]
   ],
+  "d0c561575b60fb4c": [
+    "Gleichmäßiges Tempo: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " % sollten jetzt übrig sein"
+  ],
   "d0d51de28c6c1199": "Langes Drücken auf Senden, das einmalig die andere Option verwendet, ist noch nicht verfügbar.",
   "d0d71d3cd006e0d1": "Projekt archivieren",
   "d0d9c69b2d8345d7": "Neuen Link erstellen",
@@ -12665,6 +12775,16 @@
   "d177d2651b64a130": "Dieser Prompt stammt aus einem Link. Lies ihn, bevor du ihn sendest.",
   "d179fae673996bf1": "Löscht den Projekteintrag und seine Threads. Dateien auf der Festplatte bleiben unberührt.",
   "d17f0d32825215a6": "Neueste zuerst",
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " T3-Feedbackbericht verfasst"],
+        "other": [["count"], " T3-Feedbackberichte verfasst"]
+      }
+    ]
+  ],
   "d18a37db2d462005": ["Datei: ", ["name"]],
   "d18b054508621cf8": [
     [
@@ -12937,7 +13057,6 @@
       "t": "s"
     }
   },
-  "d6139ba34dc6f626": [["percent"], " % verfügbar"],
   "d614e1263207ab30": [
     [
       "count",
@@ -13545,7 +13664,6 @@
       "v": "v"
     }
   ],
-  "de16fd676666f667": [["amount"], "× das volle Kontingent"],
   "de1ad9640b872c27": "Integriertes Mikrofon",
   "de1ce76602af2a2d": "Weiteres Konto",
   "de336a36ed3702e1": "Gilt für das Eingabefeld, wenn eine Hardware-Tastatur verbunden ist.",
@@ -13574,6 +13692,16 @@
   "de704e778acd2c95": "Terminals verwenden",
   "de748d475a22455f": [["count"], " MB"],
   "de8c535b20542f32": "Vergessen",
+  "de9f2cc636afcbcc": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    " % verbraucht, ",
+    ["resetsIn"]
+  ],
   "dea49c81fa97b424": "Labs-Funktionen sind nicht stabil",
   "dea79845757b440c": "Die Verknüpfung der Relay-Umgebung konnte nicht aufgehoben werden.",
   "deb41defe99b5896": "Verbinde jeden Rechner mit diesem Projekt, um das zu ändern.",
@@ -13985,7 +14113,14 @@
     ]
   ],
   "e383e5fef833243b": "Gruppe umbenennen",
-  "e3850871b1b234e2": "Unvollständige Daten",
+  "e38451cf750023a4": [
+    "Gleichmäßiges Tempo: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " % sollten jetzt verbraucht sein"
+  ],
   "e395a22746810e5d": "Diese OpenRouter-Anmeldung ist abgelaufen. Melde dich erneut an.",
   "e3a01750ea5d09a5": [["code"], " eingeben"],
   "e3bd74271920fc48": ["Details für ", ["environment"], " ausklappen"],
@@ -14051,8 +14186,24 @@
   "e5303c69b96c06dc": "Änderungen prüfen",
   "e53054b98f9108bc": "Leitfaden wird geladen…",
   "e530f384a0d19632": "Diktieren abbrechen",
+  "e5335fa1b7001d1d": [
+    "Segment ",
+    ["index"],
+    ", ",
+    ["account"],
+    ", ",
+    ["used"],
+    " % verbraucht, ",
+    [
+      "credits",
+      "plural",
+      {
+        "one": [["credits"], " Reset-Guthaben angespart"],
+        "other": [["credits"], " Reset-Guthaben angespart"]
+      }
+    ]
+  ],
   "e53efea34895f488": "Update bereit",
-  "e55b6868eba798d4": "Sitzung",
   "e5680bbaf9f83c44": "Projekt",
   "e56ad0fd25259308": "Server",
   "e5739bec88e46560": "Füge eine Umgebung hinzu, um Projekte zu laden und Coding-Sitzungen zu starten.",
@@ -14158,6 +14309,16 @@
   "e7b09b2e4c6c3bf5": ["Dateien ", ["glob"], " in ", ["target"], " gesucht"],
   "e7b903477a595cf7": "Pushen",
   "e7bd97e7e42f893c": "Arbeitsordner auswählen",
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, ", ["count"], " T3-Feedbackbericht zu verfassen"],
+        "other": ["Versucht, ", ["count"], " T3-Feedbackberichte zu verfassen"]
+      }
+    ]
+  ],
   "e7de3d16bd9e7b26": "Aktuelles Symbol",
   "e7de49df44a55333": "Verwerfen",
   "e7de4d2221b810ec": "Mobil",
@@ -14203,7 +14364,6 @@
   "e893a8622cbc024f": "übersicht",
   "e89422a28c0fd585": "Die geteilten Inhalte sind nicht mehr im Posteingang.",
   "e899c19bd86a5f78": "Der Ordner für Threads ohne Projekt konnte nicht erstellt werden.",
-  "e8a75e18a8125e39": ["Alle ", ["count"], " Konten anzeigen"],
   "e8ca66826fa1869f": "Geänderte Dateien anzeigen",
   "e8dda92caec01b81": [
     [
@@ -14370,7 +14530,6 @@
   ],
   "ea8d76c3f56f18e5": [["name"], " anhängen"],
   "ea920c951eb5d3d8": "Konflikte auflösen",
-  "ea9e126a6642207e": "Countdown",
   "eaa192350a5a77de": "Schneller Worktree-Checkout",
   "eaa57dd5e649793e": ["Auf ", ["environment"], " aktivieren"],
   "eabde1a0196f1873": "fehlendes Projekt",
@@ -14588,12 +14747,10 @@
   "ee478f4526b4ca8f": "Thread",
   "ee4d104c54e60bd3": "Agenten",
   "ee4e0ab2332a0cc5": "Terminals erstellen und Eingaben an laufende Shells senden.",
-  "ee52e0a89639448b": "Verbrauch zu hoch",
   "ee5965c6551e270b": "Zur aktuellen Stelle",
   "ee5ae0984a30bebf": "Zeitüberschreitung beim Laden der Rechneranfragen.",
   "ee5d3169444bf0f9": "Projekt konnte nicht entfernt werden",
   "ee5f6b8da41888ad": "Zwischengespeicherte Daten bleiben verfügbar. Das Review wird geladen, sobald deine Verbindung zurück ist.",
-  "ee67c737bd70c2ea": [["ready"], "/", ["accounts"], " bereit"],
   "ee6a5c96043bf82d": "Lokal",
   "ee6b6776980467f8": "Eigenschaften aktualisiert",
   "ee6c5844f9bfa854": "Mit Gast teilen",
@@ -14709,6 +14866,14 @@
     ["host"],
     ", einem anderen Rechner. Füge sie stattdessen als eigene Umgebung hinzu."
   ],
+  "f0dc6d49a7bbbd01": [
+    "Stellt ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " % des Kontingents wieder her"
+  ],
   "f0df050ba6a6a622": [
     [
       "count",
@@ -14813,7 +14978,6 @@
   ],
   "f2364cf2e915fb11": "Der Autorisierungsnachweis für die WebSocket-Verbindung konnte nicht erstellt werden.",
   "f2377bd6fc122a43": "Anhang-URL nicht verfügbar",
-  "f23bdd9e60895d3b": ["Subagent ", ["label"], " öffnen"],
   "f2435b5aff67d882": "Relay ist offline.",
   "f24e1d71b62d1ed7": "Medienaktionen",
   "f26408ec993a0ee4": "gegenüber vollen Eingabepreisen",
@@ -15397,7 +15561,6 @@
   "fc064ca26ee7531b": "Optionalen Kommentar hinzufügen…",
   "fc080539514cc277": "Befehle, Projekte und Threads durchsuchen",
   "fc09b2c29743bc12": "Zeilenauswahl aufheben",
-  "fc18083961f52b71": "Einige Modelle verfügbar",
   "fc1c573f44c6329b": "Der Thread konnte nicht gestartet werden.",
   "fc230b458d2e6847": ["Kein ", ["channel"], "-Release gefunden."],
   "fc262e20cab5e51e": [

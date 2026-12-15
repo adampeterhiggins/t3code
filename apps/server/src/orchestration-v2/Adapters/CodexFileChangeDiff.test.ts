@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { codexFileChangeDiff } from "./CodexAdapterV2.ts";
+import { codexFileChangeDiff } from "./CodexAdapter.ts";
 
 const path = "/tmp/exercise/activity.py";
 

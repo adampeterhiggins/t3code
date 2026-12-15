@@ -8,8 +8,8 @@ import * as Ref from "effect/Ref";
 import {
   CLAUDE_DEFAULT_INSTANCE_ID,
   CLAUDE_PROVIDER,
-  ClaudeProviderCapabilitiesV2,
-} from "./Adapters/ClaudeAdapterV2.ts";
+  ClaudeProviderCapabilities,
+} from "./Adapters/ClaudeAdapter.ts";
 import * as EffectWorker from "./EffectWorker.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
@@ -25,12 +25,10 @@ it.effect.each([true, false])(
       const threadId = ThreadId.make(`thread:${name}`);
       const nativeId = "imported-claude-session";
       const modelSelection = { instanceId: CLAUDE_DEFAULT_INSTANCE_ID, model: "claude-sonnet-4-6" };
-      const started = yield* Ref.make<ReadonlyArray<ProviderAdapter.ProviderAdapterV2TurnInput>>(
-        [],
-      );
+      const started = yield* Ref.make<ReadonlyArray<ProviderAdapter.ProviderAdapterTurnInput>>([]);
       const baseAdapter = StubAdapter.make({
         key: CLAUDE_DEFAULT_INSTANCE_ID,
-        config: { driver: CLAUDE_PROVIDER, capabilities: ClaudeProviderCapabilitiesV2 },
+        config: { driver: CLAUDE_PROVIDER, capabilities: ClaudeProviderCapabilities },
         calls: Calls.make(makeController().tracker),
         turns: new Map(),
       });

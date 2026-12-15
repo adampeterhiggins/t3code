@@ -12,7 +12,7 @@ import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environ
 import type { EnvironmentId, ServerConfig, ThreadGroup } from "@t3tools/contracts";
 import {
   applySidebarThreadDrop,
-  filterSidebarV2VisibleThreads,
+  filterSidebarVisibleThreads,
   firstValidTimestampMs,
   orderItemsByPreferredIds,
   sortInboxThreadsByReturn,
@@ -76,7 +76,7 @@ export function partitionSidebarThreads(input: {
   // list under their group's row instead of as rows of their own.
   // Every project's threads are classified, so the filter menu can count the ones outside
   // the current scope; only scoped threads reach the shelves.
-  const visible = filterSidebarV2VisibleThreads(threads, null, delegatedUnderParent).filter(
+  const visible = filterSidebarVisibleThreads(threads, null, delegatedUnderParent).filter(
     (thread) => !tabThreadGroups.has(`${thread.environmentId}:${thread.id}`),
   );
   const inboxObservation = inboxReturns.observe(workingShelfEnabled ? threads : null);

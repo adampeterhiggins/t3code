@@ -19,11 +19,10 @@ import type * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import { uploadComposerAttachmentShared } from "../../state/composer-attachment-uploads";
 import { AsyncResult } from "effect/reactivity";
-import { msg } from "gt-react-native";
+import { useMessages, msg } from "gt-react-native";
 import { useRef, useState } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { m } from "../../i18n/messages";
 import { prepareTurnAttachments, type UploadedMobileAttachment } from "../../lib/attachmentUpload";
 import { uploadedComposerContext } from "../../lib/composerContext";
 import type { DraftComposerAttachment } from "../../lib/composerImages";
@@ -53,10 +52,6 @@ import {
 } from "../../state/use-composer-drafts";
 import { buildCancelQueuedRunCommand } from "./threadQueueControlPresentation";
 
-function failureText(result: { readonly cause: Cause.Cause<unknown> }): string {
-  return messageDraftFailureMessage(squashAtomCommandFailure(result));
-}
-
 /**
  * Saving, opening, and sending the thread's server-side drafts. Mobile composer drafts keep local
  * files, so saving uploads them first and opening downloads the draft's attachments back.
@@ -67,6 +62,10 @@ export function useThreadMessageDrafts(input: {
   readonly serverConfig: ServerConfig | null;
   readonly onOpened?: () => void;
 }) {
+  const m = useMessages();
+  function failureText(result: { readonly cause: Cause.Cause<unknown> }): string {
+    return messageDraftFailureMessage(squashAtomCommandFailure(result), m);
+  }
   const { environmentId, threadId } = input;
   const threadKey = scopedThreadKey(environmentId, threadId);
   const loadedDrafts = useThreadMessageDraftList(environmentId, threadId);

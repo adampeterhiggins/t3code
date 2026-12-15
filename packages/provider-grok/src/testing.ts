@@ -2,8 +2,8 @@ export {
   GROK_DEFAULT_INSTANCE_ID,
   GROK_PROVIDER,
   makeGrokAcpAdapterFlavor,
-  makeGrokAdapterV2,
-  type GrokAdapterV2Options,
+  makeGrokAdapter,
+  type GrokAdapterOptions,
 } from "./server/adapter.ts";
 export { GROK_ACP_CANCEL_META, GROK_ACP_INITIALIZE_META } from "./server/acpSupport.ts";
 export {

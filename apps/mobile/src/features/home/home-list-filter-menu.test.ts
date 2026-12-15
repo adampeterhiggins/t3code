@@ -6,7 +6,7 @@ function select(item: AppBarMenuItem | undefined) {
   if (item && "onPress" in item) item.onPress?.();
 }
 
-import { availableThreadListPages } from "../threads/threadListV2";
+import { availableThreadListPages } from "../threads/threadList";
 import { buildHomeListFilterMenuItems } from "./home-list-filter-menu";
 
 describe("buildHomeListFilterMenuItems", () => {

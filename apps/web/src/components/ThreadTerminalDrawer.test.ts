@@ -1,3 +1,4 @@
+import { mSource } from "gt-react";
 import { expect, it, vi, afterEach, describe } from "vite-plus/test";
 import {
   applyTerminalAttachStreamEvent,
@@ -52,8 +53,11 @@ describe("terminal drawer height", () => {
 
 describe("terminal selection menus", () => {
   it("omits Add to chat when the terminal has no chat target", () => {
-    expect(terminalSelectionMenuItems().map(({ id }) => id)).toEqual(["add-to-chat", "copy"]);
-    expect(terminalContextMenuItems({ hasSelection: true }).map(({ id }) => id)).toEqual([
+    expect(terminalSelectionMenuItems(mSource).map(({ id }) => id)).toEqual([
+      "add-to-chat",
+      "copy",
+    ]);
+    expect(terminalContextMenuItems(mSource, { hasSelection: true }).map(({ id }) => id)).toEqual([
       "add-to-chat",
       "copy",
       "paste",
@@ -61,16 +65,18 @@ describe("terminal selection menus", () => {
       "scroll-to-bottom",
     ]);
 
-    expect(terminalSelectionMenuItems({ canAddToChat: false }).map(({ id }) => id)).toEqual([
-      "copy",
-    ]);
     expect(
-      terminalContextMenuItems({ hasSelection: true, canAddToChat: false }).map(({ id }) => id),
+      terminalSelectionMenuItems(mSource, { canAddToChat: false }).map(({ id }) => id),
+    ).toEqual(["copy"]);
+    expect(
+      terminalContextMenuItems(mSource, { hasSelection: true, canAddToChat: false }).map(
+        ({ id }) => id,
+      ),
     ).toEqual(["copy", "paste", "select-all", "scroll-to-bottom"]);
   });
 
   it("keeps local viewing actions available to a read-only observer", () => {
-    const items = terminalContextMenuItems({ hasSelection: false, readOnly: true });
+    const items = terminalContextMenuItems(mSource, { hasSelection: false, readOnly: true });
     expect(items.filter((item) => item.disabled).map((item) => item.id)).toEqual([
       "add-to-chat",
       "copy",

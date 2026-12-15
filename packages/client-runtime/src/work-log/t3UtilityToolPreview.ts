@@ -1,4 +1,4 @@
-import { mFallback, msg, part, plural as gtPlural } from "gt-i18n";
+import { mSource, msg, part, plural as gtPlural } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import type {
@@ -160,7 +160,7 @@ export function t3UtilityToolPreview(
   tool: string,
   input: Record_,
   result: unknown,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): ToolPreview | null {
   const data = isRecord(result) ? result : null;
   switch (tool) {
