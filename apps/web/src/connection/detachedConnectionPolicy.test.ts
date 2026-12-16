@@ -79,10 +79,12 @@ describe("floating chat connections", () => {
           list: Effect.succeed([relay, ssh, savedUrl]),
           listDisabled: Effect.succeed([relay.environmentId]),
           listRemoved: Effect.succeed([]),
+          listLastConnectedRoutes: Effect.succeed(new Map()),
           listPinned: Effect.succeed([]),
         },
         registrations: {
           forgetRemoved: Effect.void,
+          setLastConnectedRoute: () => Effect.void,
           setPinned: () => Effect.void,
           register: () =>
             Effect.sync(() => {
