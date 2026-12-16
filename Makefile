@@ -27,7 +27,8 @@ IDENTITY ?= T3 Code Local Signing
 MOCK_DIR := release-mock
 MANIFEST := $(MOCK_DIR)/latest-mac.yml
 # Fingerprint of the source the last mock release was built from: HEAD plus
-# uncommitted and untracked changes, so local edits count as changes too.
+# uncommitted and untracked changes, so local edits count as changes too. The
+# second line is that HEAD, so a later build can tell if it would drop commits.
 SOURCE_STAMP := $(MOCK_DIR)/.source-fingerprint
 SOURCE_FINGERPRINT = { git rev-parse HEAD; git diff HEAD; git ls-files --others --exclude-standard | git hash-object --stdin-paths; } | shasum | cut -d' ' -f1
 
@@ -40,6 +41,19 @@ FORCE ?= 0
 # Builds kept in release-mock after each build (~150 MB each). Whatever a feed
 # manifest or the installed app points at is always kept on top of these.
 KEEP_RELEASES ?= 3
+# A second Mac that gets a copy of every build, so either one can build and each
+# serves its own app. Set PEER_SSH (user@host) and PEER_DIR (its checkout) in this
+# per-machine file; without them nothing is copied. Both Macs must sign with the
+# same certificate.
+-include $(HOME)/.config/t3code/update-peer.mk
+PEER_SSH ?=
+PEER_DIR ?=
+PEER_KEY ?= $(HOME)/.ssh/t3_update_sync
+PEER_SSH_CMD = ssh -i $(PEER_KEY) -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=10
+PEER_MOCK = $(PEER_DIR)/$(MOCK_DIR)
+# Fails only when the other Mac cannot be read; no manifest there reads as empty.
+PEER_MANIFEST = $(PEER_SSH_CMD) $(PEER_SSH) 'ls $(PEER_DIR) >/dev/null && if [ -e $(PEER_MOCK)/latest-mac.yml ]; then cat $(PEER_MOCK)/latest-mac.yml; fi'
+REQUIRE_PEER = if [ -z "$(PEER_SSH)" ] || [ -z "$(PEER_DIR)" ]; then echo "No other Mac configured: set PEER_SSH and PEER_DIR in ~/.config/t3code/update-peer.mk"; exit 1; fi
 # The repo's pinned vite-plus, not whatever `vp` is on PATH: an older global
 # install can't parse newer task configs and fails to load the task graph.
 # Deferred so a fresh checkout falls back to the global one for its first
@@ -48,7 +62,7 @@ VP = $(if $(wildcard node_modules/.bin/vp),./node_modules/.bin/vp,vp)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help deps phone update-cert update-install update-next update-prune update-serve update-serve-stop update-status
+.PHONY: help deps phone update-cert update-install update-next update-prune update-pull update-push update-serve update-serve-stop update-status
 
 ##@ Local update loop
 
@@ -126,7 +140,7 @@ update-build-%: deps ## Build version % into release-mock (signed, mock feed, zi
 	  --mock-updates --mock-update-server-port $(PORT) \
 	  $(if $(filter 1,$(SKIP_BUILD)),--skip-build,) \
 	  --build-version $*
-	@$(SOURCE_FINGERPRINT) > $(SOURCE_STAMP)
+	@{ $(SOURCE_FINGERPRINT); git rev-parse HEAD; } > $(SOURCE_STAMP)
 	@echo "--> $(MANIFEST) now advertises $*"
 	@$(MAKE) --no-print-directory update-prune
 
@@ -144,18 +158,83 @@ update-prune: ## Delete all but the newest $(KEEP_RELEASES) builds in release-mo
 
 update-next: ## Build the next upstream-based dated fork version
 	@set -e; \
+	if [ -n "$(PEER_SSH)" ]; then \
+		$(MAKE) --no-print-directory update-pull || \
+			echo "!!  Could not check the other Mac. If it has a newer build, this version number may be reused."; \
+	fi; \
 	CUR="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null)"; \
 	if [ -z "$$CUR" ]; then \
 		echo "No $(MANIFEST) — run 'make update-build-X.Y.Z' to seed it first."; \
 		exit 1; \
 	fi; \
-	if [ "$(FORCE)" != 1 ] && [ "$$($(SOURCE_FINGERPRINT))" = "$$(cat $(SOURCE_STAMP) 2>/dev/null)" ]; then \
+	if [ "$(FORCE)" != 1 ] && [ "$$($(SOURCE_FINGERPRINT))" = "$$(sed -n 1p $(SOURCE_STAMP) 2>/dev/null)" ]; then \
 		echo "No changes since $$CUR was built — nothing to release. FORCE=1 to rebuild anyway."; \
 		exit 1; \
 	fi; \
+	RELEASED="$$(sed -n 2p $(SOURCE_STAMP) 2>/dev/null || true)"; \
+	if [ -n "$$RELEASED" ] && [ "$(FORCE)" != 1 ]; then \
+		git cat-file -e "$$RELEASED^{commit}" 2>/dev/null || git fetch -q origin || true; \
+		MISSING="$$(git rev-list --count "HEAD..$$RELEASED" 2>/dev/null || echo unknown)"; \
+		if [ "$$MISSING" = unknown ]; then \
+			echo "$$CUR was built from $$RELEASED, which is not on origin. Push it from the other Mac, or FORCE=1 to build anyway."; \
+			exit 1; \
+		elif [ "$$MISSING" != 0 ]; then \
+			echo "This checkout is missing $$MISSING commits that $$CUR was built with, so it would ship older code as a newer version."; \
+			echo "Update it to include $$RELEASED, or FORCE=1 to build anyway."; \
+			exit 1; \
+		fi; \
+	fi; \
 	NEXT="$$(CUR="$$CUR" RELEASE_DATE="$$(date +%Y%m%d)" node --input-type=module -e 'import pkg from "./apps/server/package.json" with { type: "json" }; import { nextForkVersion } from "./scripts/next-fork-version.ts"; console.log(nextForkVersion(pkg.version, process.env.CUR, process.env.RELEASE_DATE))')"; \
 	echo "--> $$CUR -> $$NEXT"; \
-	$(MAKE) --no-print-directory update-build-$$NEXT SKIP_BUILD=$(SKIP_BUILD)
+	$(MAKE) --no-print-directory update-build-$$NEXT SKIP_BUILD=$(SKIP_BUILD); \
+	if [ -n "$(PEER_SSH)" ]; then \
+		$(MAKE) --no-print-directory update-push || \
+			echo "!!  $$NEXT is ready here but did not reach the other Mac. Run 'make update-push' when it is awake."; \
+	fi
+
+# The manifest goes last in both directions, so a feed never advertises a build
+# that has not finished copying. The fingerprint travels with it so the other Mac
+# also knows that source is already released.
+update-pull: ## Copy the other Mac's build here if it is newer
+	@set -e; $(REQUIRE_PEER); \
+	REMOTE="$$($(PEER_MANIFEST))"; \
+	THEIRS="$$(printf '%s\n' "$$REMOTE" | awk '/^version:/{print $$2; exit}')"; \
+	OURS="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null || true)"; \
+	if [ -z "$$THEIRS" ] || [ "$$(printf '%s\n' "$$OURS" "$$THEIRS" | sort -V | tail -n 1)" = "$$OURS" ]; then \
+		echo "  ok    nothing newer on the other Mac"; exit 0; \
+	fi; \
+	ZIP="$$(printf '%s\n' "$$REMOTE" | awk '/^path:/{print $$2; exit}')"; \
+	echo "--> Copying $$THEIRS from the other Mac"; \
+	mkdir -p $(MOCK_DIR); \
+	for f in "$$ZIP" "$$ZIP.blockmap" .source-fingerprint latest-mac.yml; do \
+		rsync -t -e "$(PEER_SSH_CMD)" "$(PEER_SSH):$(PEER_MOCK)/$$f" $(MOCK_DIR)/; \
+	done; \
+	echo "--> $(MANIFEST) now advertises $$THEIRS"
+
+update-push: ## Copy this Mac's build to the other Mac
+	@set -e; $(REQUIRE_PEER); \
+	OURS="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null || true)"; \
+	if [ -z "$$OURS" ]; then echo "No $(MANIFEST) — run 'make update-next' first."; exit 1; fi; \
+	REMOTE="$$($(PEER_MANIFEST))"; \
+	THEIRS="$$(printf '%s\n' "$$REMOTE" | awk '/^version:/{print $$2; exit}')"; \
+	if [ "$$REMOTE" = "$$(cat $(MANIFEST))" ]; then \
+		echo "  ok    the other Mac already has $$OURS"; exit 0; \
+	fi; \
+	if [ "$$OURS" = "$$THEIRS" ]; then \
+		echo "The other Mac has a different build also called $$OURS. Run 'make update-next FORCE=1' to replace both."; exit 1; \
+	fi; \
+	if [ "$$(printf '%s\n' "$$OURS" "$$THEIRS" | sort -V | tail -n 1)" != "$$OURS" ]; then \
+		echo "The other Mac has a newer build ($$THEIRS) — run 'make update-pull' instead."; exit 1; \
+	fi; \
+	ZIP="$$(awk '/^path:/{print $$2; exit}' $(MANIFEST))"; \
+	echo "--> Copying $$OURS to the other Mac"; \
+	$(PEER_SSH_CMD) $(PEER_SSH) 'mkdir -p $(PEER_MOCK)'; \
+	for f in "$$ZIP" "$$ZIP.blockmap" .source-fingerprint latest-mac.yml; do \
+		rsync -t -e "$(PEER_SSH_CMD)" "$(MOCK_DIR)/$$f" "$(PEER_SSH):$(PEER_MOCK)/"; \
+	done; \
+	echo "--> The other Mac now advertises $$OURS"; \
+	$(PEER_SSH_CMD) $(PEER_SSH) "make -C $(PEER_DIR) --no-print-directory update-prune APP_NAME='$(APP_NAME)' 2>/dev/null" || \
+		echo "!!  Copied, but old builds there were not pruned."
 
 # The app holds its single-instance lock on the running process, so the new
 # bundle must be swapped in while it is not running; osascript quits cleanly.

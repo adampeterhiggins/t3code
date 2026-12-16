@@ -1985,6 +1985,13 @@ The install and status targets follow the desktop package's product name, with `
 `APP_PATH` overrides for another installation. These targets build and serve locally; publishing a
 GitHub release remains a separate step.
 
+With a second Mac set in `~/.config/t3code/update-peer.mk` (`PEER_SSH` and `PEER_DIR`),
+`make update-next` first copies over a newer build from that Mac, then sends the new build to it, so
+either Mac can build and each serves its own app. If the other Mac is unreachable the build still
+finishes; `make update-push` and `make update-pull` copy it later. Both Macs must sign with the same
+certificate. `make update-next` refuses a checkout that lacks commits the latest release was built
+with, which would offer older code as a newer version; `FORCE=1` overrides it.
+
 ## Personal iPhone updates
 
 [`make phone`](../Makefile) builds and installs a self-contained Personal Team Release app onto a
