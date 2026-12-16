@@ -20,6 +20,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { DispatchModeLimit } from "./DispatchModeLimit.ts";
@@ -138,6 +139,10 @@ const make = Effect.gen(function* () {
         if (existing === null) {
           const workspace = input.workspace === undefined ? undefined : yield* input.workspace;
           const now = yield* DateTime.now;
+          const settledAt =
+            input.settledAt === undefined
+              ? null
+              : Option.getOrElse(DateTime.make(input.settledAt), () => now);
           const thread: OrchestrationV2AppThread = {
             createdBy: "agent",
             creationSource: "mcp",
@@ -166,8 +171,8 @@ const make = Effect.gen(function* () {
             createdAt: now,
             updatedAt: now,
             archivedAt: null,
-            settledOverride: null,
-            settledAt: null,
+            settledOverride: settledAt === null ? null : "settled",
+            settledAt,
             unsettledAt: null,
             snoozedUntil: null,
             snoozedAt: null,

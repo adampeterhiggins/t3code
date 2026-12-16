@@ -395,7 +395,12 @@ export const readArchiveContents = Effect.fn("HistoryArchive.readContents")(func
       FROM ${PROJECTS_TABLE} AS project
       ORDER BY project.created_at, project.project_id
     `);
+    const groups = yield* sql.unsafe<{ readonly name: string }>(`
+      SELECT DISTINCT json_extract(payload_json, '$.groupName') AS name FROM ${THREADS_TABLE}
+      WHERE json_valid(payload_json) AND name IS NOT NULL
+    `);
     return {
+      groupNames: groups.map((row) => row.name),
       threadIds: threads.map((row) => row.id),
       attachmentIds: attachments.map((row) => String(row.id)),
       projects: projects.map((row) => ({ ...row })),

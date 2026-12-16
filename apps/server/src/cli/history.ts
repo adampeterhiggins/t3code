@@ -157,8 +157,24 @@ const MATCHES: Record<HistoryImportPreview["projects"][number]["match"], string>
   create: "new project",
 };
 
+const formatUpdates = (counts: {
+  readonly updatedThreads: number;
+  readonly updatedGroups: number;
+}) =>
+  counts.updatedThreads === 0 && counts.updatedGroups === 0
+    ? []
+    : [
+        `Group or settled status updated: ${count(counts.updatedThreads, "thread")}. Group settings added or updated: ${count(counts.updatedGroups, "group")}.`,
+      ];
+
 const formatPreview = (preview: HistoryImportPreview) => [
   `${count(preview.newThreads, "new thread")}; ${preview.existingThreads} already here.`,
+  ...formatUpdates(preview),
+  ...(preview.keptThreads === 0 && preview.keptGroups === 0
+    ? []
+    : [
+        `Changed here, so kept: ${count(preview.keptThreads, "thread")} and ${count(preview.keptGroups, "thread group")}. Use --overwrite to replace them.`,
+      ]),
   ...preview.projects.map((project) => {
     const target = project.targetWorkspaceRoot ?? project.workspaceRoot;
     return `  ${project.title}: ${count(project.newThreads, "new thread")} -> ${target} (${MATCHES[project.match]})`;
@@ -173,6 +189,7 @@ const formatPreview = (preview: HistoryImportPreview) => [
 
 const formatImported = (job: HistoryTransferJob) => [
   `Imported ${count(job.threadsDone, "thread")} and ${count(job.attachmentsCopied, "attachment")}; ${job.existingThreads} were already here.`,
+  ...formatUpdates(job),
   ...(job.projectsCreated === 0 ? [] : [`Added ${count(job.projectsCreated, "project")}.`]),
   ...(job.scheduledTasks === 0
     ? []
@@ -208,11 +225,17 @@ const importCommand = Command.make("import", {
     ),
     Flag.optional,
   ),
+  overwrite: Flag.Boolean("overwrite").pipe(
+    Flag.withDescription(
+      "Take group, settled status and group settings from the folder even where they were changed here. Messages are never replaced.",
+    ),
+    Flag.withDefault(false),
+  ),
   dryRun: dryRunFlag,
   json: jsonFlag,
 }).pipe(
   Command.withDescription(
-    "Add another machine's threads to the running T3 Code. Threads already there stay as they are, so it is safe to run again.",
+    "Add another machine's threads to the running T3 Code. Threads already there only get a newer group or settled status, so it is safe to run again.",
   ),
   Command.withHandler((flags) =>
     withLiveRpc(
@@ -221,6 +244,7 @@ const importCommand = Command.make("import", {
       Effect.fn("cli.history.import")(function* (client) {
         const input = {
           source: yield* resolveFolder(flags.folder),
+          ...(flags.overwrite ? { overwrite: true } : {}),
           ...(Option.isNone(flags.mapHome)
             ? {}
             : { mapHome: yield* parseMapHome(flags.mapHome.value) }),

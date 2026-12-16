@@ -29,6 +29,7 @@ import { useEnvironmentQuery } from "../../state/query";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -111,7 +112,7 @@ function HistoryTransferRows({ environment }: { readonly environment: Environmen
       />
       <SettingsRow
         title={gt`Import threads`}
-        description={gt`Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads already here stay as they are.`}
+        description={gt`Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads already here keep their messages and get a newer group or settled status.`}
         control={
           <Button
             variant="outline"
@@ -198,6 +199,8 @@ function TransferRow({
   const cancel = useAtomCommand(historyCancel);
   const tasks = job.kind === "import" ? job.scheduledTasks : 0;
   const failed = job.failedThreadCount;
+  const updated = job.kind === "import" ? job.updatedThreads : 0;
+  const groups = job.kind === "import" ? job.updatedGroups : 0;
   return (
     <SettingsRow
       title={jobTitle(job, messages)}
@@ -207,8 +210,30 @@ function TransferRow({
         </span>
       }
       status={
-        job.status === "running" || (tasks === 0 && failed === 0) ? undefined : (
+        job.status === "running" || tasks + failed + updated + groups === 0 ? undefined : (
           <div className="space-y-1">
+            {updated > 0 ? (
+              <p>
+                {gt`${plural(
+                  { count: updated },
+                  {
+                    one: part`${{ count: updated }} thread already here got its new group or settled status.`,
+                    other: part`${{ count: updated }} threads already here got their new group or settled status.`,
+                  },
+                )}`}
+              </p>
+            ) : null}
+            {groups > 0 ? (
+              <p>
+                {gt`${plural(
+                  { count: groups },
+                  {
+                    one: part`Settings for ${{ count: groups }} thread group were brought over.`,
+                    other: part`Settings for ${{ count: groups }} thread groups were brought over.`,
+                  },
+                )}`}
+              </p>
+            ) : null}
             {tasks > 0 ? (
               <p>
                 {gt`${plural(
@@ -435,11 +460,13 @@ function ImportForm({
   const startImport = useAtomCommand(historyStartImport, { reportFailure: false });
   const [source, setSource] = useState("");
   const [preview, setPreview] = useState<HistoryImportPreview | null>(null);
+  const [overwrite, setOverwrite] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const changeSource = (value: string) => {
     setSource(value);
     setPreview(null);
+    setOverwrite(false);
     setError(null);
   };
   const submit = async () => {
@@ -450,14 +477,22 @@ function ImportForm({
       if (result._tag === "Success") setPreview(result.value);
       else setError(commandError(result, gt`An error occurred.`));
     } else {
-      const result = await startImport({ environmentId, input: { source } });
+      const result = await startImport({
+        environmentId,
+        input: { source, ...(overwrite ? { overwrite } : {}) },
+      });
       if (result._tag === "Success") onStarted();
       else setError(commandError(result, gt`An error occurred.`));
     }
     setPending(false);
   };
   const count = preview?.newThreads ?? 0;
-  const nothingNew = preview !== null && count === 0 && preview.scheduledTasks === 0;
+  const nothingNew =
+    preview !== null &&
+    count === 0 &&
+    preview.scheduledTasks === 0 &&
+    preview.updatedThreads + preview.updatedGroups === 0 &&
+    !overwrite;
   return (
     <form
       className="flex min-h-0 flex-col"
@@ -487,7 +522,14 @@ function ImportForm({
           onPick={changeSource}
           disabled={pending}
         />
-        {preview ? <ImportPreview preview={preview} /> : null}
+        {preview ? (
+          <ImportPreview
+            preview={preview}
+            overwrite={overwrite}
+            onOverwriteChange={setOverwrite}
+            disabled={pending}
+          />
+        ) : null}
         <FormError>{error}</FormError>
       </DialogPanel>
       <DialogFooter>
@@ -499,23 +541,36 @@ function ImportForm({
             ? pending
               ? gt`Checking…`
               : gt`Check folder`
-            : gt`${plural(
-                { count },
-                {
-                  one: part`Import ${{ count }} thread`,
-                  other: part`Import ${{ count }} threads`,
-                },
-              )}`}
+            : count === 0 && !nothingNew
+              ? gt`Import`
+              : gt`${plural(
+                  { count },
+                  {
+                    one: part`Import ${{ count }} thread`,
+                    other: part`Import ${{ count }} threads`,
+                  },
+                )}`}
         </Button>
       </DialogFooter>
     </form>
   );
 }
 
-function ImportPreview({ preview }: { readonly preview: HistoryImportPreview }) {
+function ImportPreview({
+  preview,
+  overwrite,
+  onOverwriteChange,
+  disabled,
+}: {
+  readonly preview: HistoryImportPreview;
+  readonly overwrite: boolean;
+  readonly onOverwriteChange: (overwrite: boolean) => void;
+  readonly disabled: boolean;
+}) {
   const gt = useGT();
   const messages = useMessages();
-  const { newThreads, existingThreads, scheduledTasks, projects } = preview;
+  const { newThreads, existingThreads, updatedThreads, updatedGroups, scheduledTasks, projects } =
+    preview;
   return (
     <div className="space-y-3 text-sm">
       <p>
@@ -527,6 +582,46 @@ function ImportPreview({ preview }: { readonly preview: HistoryImportPreview }) 
           },
         )} ${{ existing: existingThreads }} already here.`}
       </p>
+      {updatedThreads > 0 ? (
+        <p>
+          {gt`${plural(
+            { count: updatedThreads },
+            {
+              one: part`${{ count: updatedThreads }} thread already here will get its new group or settled status.`,
+              other: part`${{ count: updatedThreads }} threads already here will get their new group or settled status.`,
+            },
+          )}`}
+        </p>
+      ) : null}
+      {updatedGroups > 0 ? (
+        <p>
+          {gt`${plural(
+            { count: updatedGroups },
+            {
+              one: part`Settings for ${{ count: updatedGroups }} thread group will be brought over.`,
+              other: part`Settings for ${{ count: updatedGroups }} thread groups will be brought over.`,
+            },
+          )}`}
+        </p>
+      ) : null}
+      {preview.keptThreads + preview.keptGroups > 0 ? (
+        <label className="flex cursor-pointer items-start gap-3">
+          <Checkbox
+            className="mt-0.5"
+            checked={overwrite}
+            disabled={disabled}
+            onCheckedChange={(checked) => onOverwriteChange(checked === true)}
+          />
+          <span className="min-w-0 space-y-0.5">
+            <span className="block font-medium">
+              <T>Overwrite changes made here</T>
+            </span>
+            <span className="block text-muted-foreground text-xs">
+              {gt`Groups or settled status differ here for threads: ${{ threads: preview.keptThreads }}. Thread groups with different settings: ${{ groups: preview.keptGroups }}. Messages are not replaced.`}
+            </span>
+          </span>
+        </label>
+      ) : null}
       <ul className="divide-y rounded-lg border">
         {projects
           .toSorted((left, right) => right.newThreads - left.newThreads)

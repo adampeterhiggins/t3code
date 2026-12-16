@@ -34,6 +34,7 @@ import {
   listAttachmentFiles,
   threadAttachmentNames,
 } from "./attachmentFiles.ts";
+import { readThreadGroups } from "./organizationSync.ts";
 
 export const ARCHIVE_DATABASE = "history.sqlite";
 export const ARCHIVE_MANIFEST = "manifest.json";
@@ -259,6 +260,10 @@ const make = Effect.gen(function* () {
         const environmentId = yield* fileSystem
           .readFileString(config.environmentIdPath)
           .pipe(Effect.orElseSucceed(() => ""));
+        const groups = yield* readThreadGroups(config.settingsPath).pipe(
+          Effect.provideService(FileSystem.FileSystem, fileSystem),
+        );
+        const used = new Set(contents.groupNames);
         const manifest: HistoryArchiveManifest = {
           format: "t3-history",
           formatVersion: HISTORY_ARCHIVE_FORMAT_VERSION,
@@ -269,6 +274,9 @@ const make = Effect.gen(function* () {
           sourceEnvironmentId: environmentId.trim() || null,
           counts: { ...counts, attachments: names.size },
           projects,
+          threadGroups: Object.fromEntries(
+            Object.entries(groups).filter(([name]) => everything || used.has(name)),
+          ),
         };
         yield* fileSystem.writeFileString(
           path.join(working, ARCHIVE_MANIFEST),

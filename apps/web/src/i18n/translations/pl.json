@@ -2432,6 +2432,7 @@
     },
     ": wyeksportowany przez T3 Code albo kopię folderu userdata z innego komputera. Folder jest tylko odczytywany."
   ],
+  "3260ce0e11fb33ea": "Zastąp zmiany wprowadzone tutaj",
   "1764defd1d3b1deb": "Urządzenie",
   "17705d2a5c2f4986": "odśwież dostępność wersje stan uwierzytelniania modele sondy w tle sekundy wyłączone",
   "17720d4a8040901f": "Groups file threads away from your live list.",
@@ -20224,6 +20225,53 @@
     ["existing"],
     "."
   ],
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [
+          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "many": [
+          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "one": [
+          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "other": [
+          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ]
+      }
+    ]
+  ],
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."],
+        "many": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."],
+        "one": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."],
+        "other": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."]
+      }
+    ]
+  ],
+  "e5487608c6599e0b": [
+    "Wątki z inną grupą lub stanem dokończenia tutaj: ",
+    ["threads"],
+    ". Grupy wątków z innymi ustawieniami: ",
+    ["groups"],
+    ". Wiadomości nie są zastępowane."
+  ],
   "b1ea9792207b9ce6": "Odśwież pliki obszaru roboczego",
   "b1fce9712969aab1": [
     [
@@ -24433,7 +24481,6 @@
   "d485924edc843cf7": "Nie udało się rozpocząć bez projektu",
   "d4891938718928e2": "Kalendarz",
   "d489f6ab9a0ef0cd": "Historia zasobów",
-  "d48e652b8353a270": "Dodaje wątki z wyeksportowanego folderu lub z kopii danych T3 Code z innego komputera. Wątki, które już tu są, pozostają bez zmian.",
   "d4928279c839faef": "Nadpisane dla tego projektu. Pokaż, skąd pochodzi ta wartość",
   "d493907255bf9f03": "Pracuj lokalnie",
   "d493b42285367fe2": "Napraw",
@@ -28038,6 +28085,47 @@
   ],
   "f46ef5a6005bb954": "Wyrejestruj serwer",
   "f472c6cd157d4d7a": "Importuj wątki",
+  "ad57469ca4c59228": "Dodaje wątki z wyeksportowanego folderu lub z kopii danych T3 Code z innego komputera. Wątki, które już tu są, zachowują wiadomości i otrzymują nowszą grupę lub stan dokończenia.",
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [
+          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "many": [
+          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "one": [
+          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "other": [
+          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ]
+      }
+    ]
+  ],
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."],
+        "many": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."],
+        "one": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."],
+        "other": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."]
+      }
+    ]
+  ],
   "f47380114fac24c5": "Choose which providers, and with one entry per account which accounts, the footer and its panel show.",
   "f4746c09bca05263": "kolejka steruj uruchomione tura wyślij domyślne zachowanie composer",
   "f479c809a175ea47": [
@@ -28422,6 +28510,7 @@
   "f8aff030f772cdeb": "Komputer, na którym kontynuować",
   "f8b3f2e302dc515d": "Zakres środowisk",
   "f8b5516397bb266c": "Sprawdź folder",
+  "fbecd088fa73cff9": "Importuj",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " mapuje ten model. Najpierw usuń go z „Zastosuj do” lub wyczyść jego mapowanie."

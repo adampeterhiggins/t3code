@@ -727,6 +727,11 @@ const make = Effect.gen(function* () {
         : extras.some((extra) => extra.commit !== null && extra.lfs)
           ? ` Some moved subagent branches contain Git LFS pointers. ${LFS_DOWNLOAD_GUIDANCE}`
           : "";
+      // Finished work has nothing to continue, and a first message there would reopen it.
+      const settledAt =
+        thread.settledOverride === "settled" && handoff.continuationPrompt === undefined
+          ? (thread.settledAt ?? thread.updatedAt)
+          : null;
       const importArgs = {
         source: {
           environmentId: hereId,
@@ -739,40 +744,43 @@ const make = Effect.gen(function* () {
         runtimeMode: yield* modeWithinLink(handoff.environmentId, thread.runtimeMode),
         interactionMode: thread.interactionMode,
         messages: yield* conversation(threadId, subagentReports(subagents, extras)),
-        continuationPrompt: continuation.slice(0, 120_000 - lfsNotice.length) + lfsNotice,
+        ...(settledAt === null
+          ? { continuationPrompt: continuation.slice(0, 120_000 - lfsNotice.length) + lfsNotice }
+          : {}),
         ...(subagentBranches.length === 0 ? {} : { subagentBranches }),
         ...(bundle === undefined ? {} : { bundle }),
       };
-      type ImportGroups = { readonly group?: ThreadGroup; readonly groupName?: string };
-      // An older machine refuses a group it does not know; the thread still moves without it.
+      type Filing = {
+        readonly group?: ThreadGroup;
+        readonly groupName?: string;
+        readonly settledAt?: string;
+      };
+      // An older machine refuses what it does not know; the thread still moves without it.
       const importWith = (
-        groups: ImportGroups,
+        filing: Filing,
       ): ReturnType<typeof forwarding.call<typeof ProjectToolkit.tools.t3_thread_import>> =>
         forwarding
           .call(scope, ProjectToolkit.tools.t3_thread_import, handoff.environmentId, {
             ...importArgs,
-            ...groups,
+            ...filing,
           })
           .pipe(
             Effect.catchIf(
               (error) =>
                 !refusesArgument(error, "subagentBranches") &&
-                ((groups.group !== undefined && refusesArgument(error, "group")) ||
-                  (groups.groupName !== undefined && refusesArgument(error, "groupName"))),
+                Object.keys(filing).some((name) => refusesArgument(error, name)),
               (error) =>
-                importWith({
-                  ...(groups.group === undefined || refusesArgument(error, "group")
-                    ? {}
-                    : { group: groups.group }),
-                  ...(groups.groupName === undefined || refusesArgument(error, "groupName")
-                    ? {}
-                    : { groupName: groups.groupName }),
-                }),
+                importWith(
+                  Object.fromEntries(
+                    Object.entries(filing).filter(([name]) => !refusesArgument(error, name)),
+                  ),
+                ),
             ),
           );
       const importThere = importWith({
         ...(thread.group ? { group: thread.group } : {}),
         ...(thread.groupName ? { groupName: thread.groupName } : {}),
+        ...(settledAt === null ? {} : { settledAt: DateTime.formatIso(settledAt) }),
       });
       // Persist the fence before sending an import whose reply may be lost.
       if (handoff.confirmingImport !== true) {

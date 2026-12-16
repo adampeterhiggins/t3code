@@ -1,9 +1,14 @@
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import { IsoDateTime, NonNegativeInt, ProjectId, ThreadId } from "./baseSchemas.ts";
+import { ThreadGroups } from "./settings.ts";
 
 /** Bumped when an older T3 Code could not read a newer archive even with the same schema. */
 export const HISTORY_ARCHIVE_FORMAT_VERSION = 1;
+
+/** Left out by servers from before imports updated what was already here. */
+const CountSinceUpdates = NonNegativeInt.pipe(Schema.withDecodingDefault(Effect.succeed(0)));
 
 const HistoryArchiveProject = Schema.Struct({
   id: Schema.String,
@@ -30,6 +35,8 @@ export const HistoryArchiveManifest = Schema.Struct({
     scheduledTasks: NonNegativeInt,
   }),
   projects: Schema.Array(HistoryArchiveProject),
+  /** The exported threads' sidebar groups, with how each looks and lists. */
+  threadGroups: Schema.optionalKey(ThreadGroups),
 });
 export type HistoryArchiveManifest = typeof HistoryArchiveManifest.Type;
 
@@ -54,6 +61,11 @@ export const HistoryImportInput = Schema.Struct({
   source: Schema.String.check(Schema.isMinLength(1)),
   /** Moves project, worktree and checkpoint folders to this home. Chat text is never changed. */
   mapHome: Schema.optionalKey(HistoryImportHome),
+  /**
+   * Threads already here take their group and settled state from the source, and thread groups
+   * their settings, even when those were changed here since. Messages are never replaced.
+   */
+  overwrite: Schema.optionalKey(Schema.Boolean),
 });
 export type HistoryImportInput = typeof HistoryImportInput.Type;
 
@@ -78,6 +90,13 @@ export const HistoryImportPreview = Schema.Struct({
   needsUpgrade: Schema.Boolean,
   newThreads: NonNegativeInt,
   existingThreads: NonNegativeInt,
+  /** Threads already here whose group or settled state changes to the source's. */
+  updatedThreads: CountSinceUpdates,
+  /** Threads already here that differ but were changed here, which only `overwrite` replaces. */
+  keptThreads: CountSinceUpdates,
+  /** Thread groups whose settings are added or updated, and those changed here and kept. */
+  updatedGroups: CountSinceUpdates,
+  keptGroups: CountSinceUpdates,
   /** Deleted threads stay behind, apart from those a kept thread shows history from. */
   deletedThreads: NonNegativeInt,
   scheduledTasks: NonNegativeInt,
@@ -103,6 +122,8 @@ export const HistoryTransferJob = Schema.Struct({
   attachmentsCopied: NonNegativeInt,
   /** An import's threads that were already here. */
   existingThreads: NonNegativeInt,
+  updatedThreads: CountSinceUpdates,
+  updatedGroups: CountSinceUpdates,
   projectsCreated: NonNegativeInt,
   /** Imported switched off. `scheduledTasksSkipped` could not be saved here. */
   scheduledTasks: NonNegativeInt,

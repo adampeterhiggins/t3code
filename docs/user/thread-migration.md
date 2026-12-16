@@ -2,7 +2,7 @@
 
 ## Move threads to another machine
 
-Export your threads to a folder on the old machine, copy the folder across, and import it on the new one. Importing merges: the new machine keeps everything it has, and threads already there are skipped, so you can run it again or import from several machines.
+Export your threads to a folder on the old machine, copy the folder across, and import it on the new one. Importing merges: the new machine keeps everything it has, so you can run it again or import from several machines.
 
 In **Settings → Maintenance → Thread history** on web or desktop, choose **Export…** on the old machine and **Import…** on the new one. Before importing, T3 Code shows how many threads are new and which project each one joins. Or use the command line:
 
@@ -19,14 +19,20 @@ t3 history import ~/t3-history
 
 The folder holds your chats in full, including anything secret that was pasted into them or printed by a command. Keep it private and delete it when you are done.
 
+### Import again
+
+Export and import again to bring over new threads. Threads already on the new machine keep their messages there, and take the old machine's newer sidebar group and settled status. Thread groups take their newer icon, colour, and list settings.
+
+Anything you changed on the new machine since the last import stays as it is, and so does the settled status of a thread you have carried on there. To replace those changes too, tick **Overwrite changes made here** after checking the folder, or add `--overwrite` to the command. It never replaces messages, and leaves the settled status of a thread that is running.
+
 ### Import from a backup
 
-If you only have a copy of the old `userdata` folder, import that instead: `t3 history import /path/to/userdata`. Quit T3 Code before you copy `userdata`, so the copy is complete. The folder is only read. Settings, sign-ins, and secrets in it are ignored.
+If you only have a copy of the old `userdata` folder, import that instead: `t3 history import /path/to/userdata`. Quit T3 Code before you copy `userdata`, so the copy is complete. The folder is only read. Sign-ins, secrets, and settings other than your thread groups are ignored.
 
 ### What comes across
 
-- **Included**: threads with their messages, tool activity, plans, attachments, tabs, groups, drafts, and archived, settled, or pinned state. Scheduled tasks come too, always switched off: check each one and turn it on. A webhook task gets a new URL.
-- **Not included**: sign-ins, secrets, settings, and provider accounts; deleted threads; Home Screen widgets; browser captures; and checkpoint snapshots, which live in each repository, so older turns cannot be reverted on the new machine.
+- **Included**: threads with their messages, tool activity, plans, attachments, tabs, groups, drafts, and archived, settled, or pinned state. Your thread groups keep their icon, colour, and list settings. Scheduled tasks come too, always switched off: check each one and turn it on. A webhook task gets a new URL.
+- **Not included**: sign-ins, secrets, other settings, and provider accounts; deleted threads; Home Screen widgets; browser captures; and checkpoint snapshots, which live in each repository, so older turns cannot be reverted on the new machine.
 
 ### Projects and paths
 

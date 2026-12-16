@@ -2345,6 +2345,7 @@
     },
     ": una exportada por T3 Code o una copia de la carpeta userdata de otra máquina. La carpeta solo se lee."
   ],
+  "3260ce0e11fb33ea": "Sobrescribir los cambios hechos aquí",
   "1764defd1d3b1deb": "Dispositivo",
   "17705d2a5c2f4986": "actualizar disponibilidad versiones estado de autenticación modelos sondeos en segundo plano segundos desactivado",
   "17720d4a8040901f": "Los grupos apartan hilos de tu lista activa.",
@@ -19169,6 +19170,36 @@
     ["existing"],
     "."
   ],
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo que ya está aquí recibirá su nuevo grupo o estado de resuelto."],
+        "other": [
+          ["count"],
+          " hilos que ya están aquí recibirán su nuevo grupo o estado de resuelto."
+        ]
+      }
+    ]
+  ],
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se traerán los ajustes de ", ["count"], " grupo de hilos."],
+        "other": ["Se traerán los ajustes de ", ["count"], " grupos de hilos."]
+      }
+    ]
+  ],
+  "e5487608c6599e0b": [
+    "Hilos con otro grupo o estado de resuelto aquí: ",
+    ["threads"],
+    ". Grupos de hilos con otros ajustes: ",
+    ["groups"],
+    ". Los mensajes no se reemplazan."
+  ],
   "b1ea9792207b9ce6": "Actualizar archivos del espacio de trabajo",
   "b1fce9712969aab1": [
     [
@@ -23028,7 +23059,6 @@
   "d485924edc843cf7": "No se pudo empezar sin proyecto",
   "d4891938718928e2": "Calendario",
   "d489f6ab9a0ef0cd": "Historial de recursos",
-  "d48e652b8353a270": "Añade los hilos de una carpeta exportada o de una copia de los datos de T3 Code de otra máquina. Los hilos que ya están aquí no cambian.",
   "d4928279c839faef": "Anulado para este proyecto. Mostrar de dónde viene este valor",
   "d493907255bf9f03": "Trabajar en local",
   "d493b42285367fe2": "Corregir",
@@ -26467,6 +26497,30 @@
   ],
   "f46ef5a6005bb954": "Dar de baja el servidor",
   "f472c6cd157d4d7a": "Importar hilos",
+  "ad57469ca4c59228": "Añade los hilos de una carpeta exportada o de una copia de los datos de T3 Code de otra máquina. Los hilos que ya están aquí conservan sus mensajes y reciben un grupo o estado de resuelto más reciente.",
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo que ya estaba aquí recibió su nuevo grupo o estado de resuelto."],
+        "other": [
+          ["count"],
+          " hilos que ya estaban aquí recibieron su nuevo grupo o estado de resuelto."
+        ]
+      }
+    ]
+  ],
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se trajeron los ajustes de ", ["count"], " grupo de hilos."],
+        "other": ["Se trajeron los ajustes de ", ["count"], " grupos de hilos."]
+      }
+    ]
+  ],
   "f47380114fac24c5": "Elige qué proveedores, y con una entrada por cuenta qué cuentas, muestran el pie y su panel.",
   "f4746c09bca05263": "cola redirigir turno en ejecución enviar comportamiento predeterminado cuadro mensaje compositor",
   "f479c809a175ea47": [
@@ -26837,6 +26891,7 @@
   "f8aff030f772cdeb": "Máquina en la que continuar",
   "f8b3f2e302dc515d": "Ámbito de entornos",
   "f8b5516397bb266c": "Comprobar carpeta",
+  "fbecd088fa73cff9": "Importar",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " asigna este modelo. Quítalo de \"Aplicar a\" o borra antes su asignación."

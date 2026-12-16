@@ -2321,6 +2321,7 @@
     },
     ": en som T3 Code har exporterat, eller en kopia av en annan dators userdata-mapp. Mappen läses bara."
   ],
+  "3260ce0e11fb33ea": "Skriv över ändringar som gjorts här",
   "1764defd1d3b1deb": "Enhet",
   "17705d2a5c2f4986": "uppdatera tillgänglighet versioner autentiseringsstatus modeller bakgrundskontroller sekunder av",
   "17720d4a8040901f": "Grupper flyttar undan trådar från din aktiva lista.",
@@ -19021,6 +19022,33 @@
     ["existing"],
     "."
   ],
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd som redan finns här får sin nya grupp eller klar-status."],
+        "other": [["count"], " trådar som redan finns här får sin nya grupp eller klar-status."]
+      }
+    ]
+  ],
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Inställningar för ", ["count"], " trådgrupp tas över."],
+        "other": ["Inställningar för ", ["count"], " trådgrupper tas över."]
+      }
+    ]
+  ],
+  "e5487608c6599e0b": [
+    "Trådar med annan grupp eller klar-status här: ",
+    ["threads"],
+    ". Trådgrupper med andra inställningar: ",
+    ["groups"],
+    ". Meddelanden ersätts inte."
+  ],
   "b1ea9792207b9ce6": "Uppdatera arbetsytans filer",
   "b1fce9712969aab1": [
     [
@@ -22871,7 +22899,6 @@
   "d485924edc843cf7": "Kunde inte starta utan ett projekt",
   "d4891938718928e2": "Kalender",
   "d489f6ab9a0ef0cd": "Resurshistorik",
-  "d48e652b8353a270": "Lägger till trådarna från en exporterad mapp eller från en kopia av en annan dators T3 Code-data. Trådar som redan finns här ändras inte.",
   "d4928279c839faef": "Åsidosatt för det här projektet. Visa var värdet kommer ifrån",
   "d493907255bf9f03": "Arbeta lokalt",
   "d493b42285367fe2": "Åtgärda",
@@ -26296,6 +26323,27 @@
   "f463760dbdf1e4fa": ["Uppdatera T3 Code till ", ["version"], " manuellt på den här datorn."],
   "f46ef5a6005bb954": "Avregistrera server",
   "f472c6cd157d4d7a": "Importera trådar",
+  "ad57469ca4c59228": "Lägger till trådarna från en exporterad mapp eller från en kopia av en annan dators T3 Code-data. Trådar som redan finns här behåller sina meddelanden och får en nyare grupp eller klar-status.",
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd som redan fanns här fick sin nya grupp eller klar-status."],
+        "other": [["count"], " trådar som redan fanns här fick sin nya grupp eller klar-status."]
+      }
+    ]
+  ],
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Inställningar för ", ["count"], " trådgrupp togs över."],
+        "other": ["Inställningar för ", ["count"], " trådgrupper togs över."]
+      }
+    ]
+  ],
   "f47380114fac24c5": "Välj vilka leverantörer, och med en post per konto vilka konton, som foten och dess panel visar.",
   "f4746c09bca05263": "kö styr om pågående omgång skicka standardbeteende inmatningsfält",
   "f479c809a175ea47": [
@@ -26659,6 +26707,7 @@
   "f8aff030f772cdeb": "Dator att fortsätta på",
   "f8b3f2e302dc515d": "Miljöomfång",
   "f8b5516397bb266c": "Kontrollera mappen",
+  "fbecd088fa73cff9": "Importera",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " mappar den här modellen. Ta bort den från ”Tillämpa på” eller rensa dess mappning först."

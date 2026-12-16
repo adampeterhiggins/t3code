@@ -2343,6 +2343,7 @@
     },
     ": uma exportada pelo T3 Code ou uma cópia da pasta userdata de outra máquina. A pasta é apenas lida."
   ],
+  "3260ce0e11fb33ea": "Substituir as alterações feitas aqui",
   "1764defd1d3b1deb": "Dispositivo",
   "17705d2a5c2f4986": "atualizar disponibilidade versões estado de autenticação modelos verificações em segundo plano segundos desativado",
   "17720d4a8040901f": "Os grupos guardam threads fora da sua lista ativa.",
@@ -19172,6 +19173,39 @@
     ["existing"],
     "."
   ],
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " thread que já está aqui receberá o novo grupo ou status de concluída."
+        ],
+        "other": [
+          ["count"],
+          " threads que já estão aqui receberão o novo grupo ou status de concluída."
+        ]
+      }
+    ]
+  ],
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["As configurações de ", ["count"], " grupo de threads serão trazidas."],
+        "other": ["As configurações de ", ["count"], " grupos de threads serão trazidas."]
+      }
+    ]
+  ],
+  "e5487608c6599e0b": [
+    "Threads com outro grupo ou status de concluída aqui: ",
+    ["threads"],
+    ". Grupos de threads com outras configurações: ",
+    ["groups"],
+    ". As mensagens não são substituídas."
+  ],
   "b1ea9792207b9ce6": "Atualizar arquivos do workspace",
   "b1fce9712969aab1": [
     [
@@ -23042,7 +23076,6 @@
   "d485924edc843cf7": "Não foi possível começar sem projeto",
   "d4891938718928e2": "Calendário",
   "d489f6ab9a0ef0cd": "Histórico de recursos",
-  "d48e652b8353a270": "Adiciona as threads de uma pasta exportada ou de uma cópia dos dados do T3 Code de outra máquina. As threads que já estão aqui não mudam.",
   "d4928279c839faef": "Substituído neste projeto. Mostrar de onde vem este valor",
   "d493907255bf9f03": "Trabalhar localmente",
   "d493b42285367fe2": "Corrigir",
@@ -26489,6 +26522,33 @@
   ],
   "f46ef5a6005bb954": "Cancelar registro do servidor",
   "f472c6cd157d4d7a": "Importar threads",
+  "ad57469ca4c59228": "Adiciona as threads de uma pasta exportada ou de uma cópia dos dados do T3 Code de outra máquina. As threads que já estão aqui mantêm suas mensagens e recebem um grupo ou status de concluída mais recente.",
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " thread que já estava aqui recebeu o novo grupo ou status de concluída."
+        ],
+        "other": [
+          ["count"],
+          " threads que já estavam aqui receberam o novo grupo ou status de concluída."
+        ]
+      }
+    ]
+  ],
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["As configurações de ", ["count"], " grupo de threads foram trazidas."],
+        "other": ["As configurações de ", ["count"], " grupos de threads foram trazidas."]
+      }
+    ]
+  ],
   "f47380114fac24c5": "Escolha quais provedores e, com uma entrada por conta, quais contas o rodapé e o painel dele mostram.",
   "f4746c09bca05263": "fila enfileirar direcionar turno em execução enviar comportamento padrão editor de mensagens",
   "f479c809a175ea47": [
@@ -26859,6 +26919,7 @@
   "f8aff030f772cdeb": "Máquina na qual continuar",
   "f8b3f2e302dc515d": "Escopo de ambiente",
   "f8b5516397bb266c": "Verificar pasta",
+  "fbecd088fa73cff9": "Importar",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " mapeia este modelo. Remova-o de \"Aplicar a\" ou limpe o mapeamento dele primeiro."
