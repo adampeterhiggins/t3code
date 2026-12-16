@@ -1,4 +1,6 @@
+import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { ThreadContextRecord, ProjectId } from "@t3tools/contracts";
 import { Link } from "@tanstack/react-router";
 import { MessagesSquareIcon } from "lucide-react";
@@ -7,11 +9,17 @@ import { useGT } from "gt-react";
 
 import { useSideChatThreadLinkClick } from "~/lib/sideChatPane";
 import { textDirection } from "~/textDirection";
-import { useProject, useQuietThreadShell } from "~/state/entities";
+import { useProject } from "~/state/entities";
 import { orchestrationEnvironment } from "~/state/orchestration";
 import { useEnvironmentQuery } from "~/state/query";
+import { environmentThreadShells } from "~/state/threads";
 import { ContextChip, ContextChipLabel } from "./ContextChip";
 import { ProjectFavicon } from "./ProjectFavicon";
+
+const selectShellTitle = (shell: EnvironmentThreadShell | null) =>
+  shell === null ? null : shell.title.trim();
+const selectShellProjectId = (shell: EnvironmentThreadShell | null) =>
+  shell === null ? null : shell.projectId;
 
 /** A referenced thread's chip, titled as the thread is now. The thread preview is its hover. */
 export function ThreadChipTrigger({
@@ -28,9 +36,12 @@ export function ThreadChipTrigger({
 }) {
   const gt = useGT();
   const { environmentId, threadId } = record;
-  const shell = useQuietThreadShell({ environmentId, threadId });
+  const threadRef = { environmentId, threadId };
+  const shellAtom = environmentThreadShells.quietThreadShellAtom(threadRef);
+  const shellTitle = useAtomValue(shellAtom, selectShellTitle);
+  const shellProjectId = useAtomValue(shellAtom, selectShellProjectId);
   const lookup = useEnvironmentQuery(
-    shell === null && linkedProjectId === undefined
+    shellTitle === null && linkedProjectId === undefined
       ? orchestrationEnvironment.threadLinkMetadata({
           environmentId,
           input: { threadIds: [threadId] },
@@ -38,10 +49,10 @@ export function ThreadChipTrigger({
       : null,
   );
   const metadata = lookup.data?.[threadId];
-  const projectId = shell?.projectId ?? linkedProjectId ?? metadata?.projectId;
+  const projectId = shellProjectId ?? linkedProjectId ?? metadata?.projectId;
   const project = useProject(projectId ? scopeProjectRef(environmentId, projectId) : null);
-  const onLinkClick = useSideChatThreadLinkClick({ environmentId, threadId }, shell);
-  const title = shell?.title?.trim() || metadata?.title.trim() || record.title;
+  const onLinkClick = useSideChatThreadLinkClick(threadRef);
+  const title = shellTitle || metadata?.title.trim() || record.title;
   return (
     <ContextChip
       kind="thread"

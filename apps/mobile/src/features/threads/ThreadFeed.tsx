@@ -372,6 +372,7 @@ import {
   useLiveThreadLinkLabels,
   useProject,
   useQuietThreadShell,
+  useQuietThreadShellSelector,
   useThreadChipIcons,
 } from "../../state/entities";
 import { githubRepositoryUrl } from "@t3tools/shared/githubIssueReferences";
@@ -1800,6 +1801,9 @@ function useMarkdownStyles(): MarkdownStyleSets {
   };
 }
 
+const selectShellTitle = (shell: { readonly title: string } | null) =>
+  shell === null ? null : shell.title.trim();
+
 /** Messages from other agents fold to one line so the user's own messages stay easy to find. */
 function AgentMessageFoldHeader(props: {
   readonly environmentId: EnvironmentId;
@@ -1811,11 +1815,12 @@ function AgentMessageFoldHeader(props: {
   readonly onToggle: () => void;
   readonly iconSubtleColor: ColorValue;
 }) {
-  const senderShell = useQuietThreadShell(
+  const senderShellTitle = useQuietThreadShellSelector(
     props.senderThreadId ? scopeThreadRef(props.environmentId, props.senderThreadId) : null,
+    selectShellTitle,
   );
   const gt = useGT();
-  const label = senderShell?.title.trim() || props.senderTitle?.trim() || gt`Agent`;
+  const label = senderShellTitle || props.senderTitle?.trim() || gt`Agent`;
   return (
     <Pressable
       accessibilityRole="button"
@@ -3786,11 +3791,13 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     reply: MarkdownLinkReply | undefined,
   ): Promise<string> => {
     const relativePath = resolveWorkspaceRelativeFilePath(props.workspaceRoot, path);
+    // A `./` path names its file exactly: never searched for, but an agent's folder can have it.
+    const exactPath = linkPath.replace(/^(?:\.[\\/]+)+/, "");
     if (
       !props.workspaceRoot ||
       !relativePath ||
       /[\\/]$/.test(linkPath) ||
-      workspaceLinkLookupQuery(linkPath, props.workspaceRoot) === null ||
+      workspaceLinkLookupQuery(exactPath, props.workspaceRoot) === null ||
       !readEnvironmentScope(props.environmentId, AuthFilesystemReadScope)
     ) {
       return relativePath ?? path;
@@ -3799,7 +3806,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     const basenameLookup = needsWorkspaceBasenameLookup(relativePath);
     const originalPath = resolveWorkspaceFilePath(workspaceRoot, relativePath);
     const queryOptions = { signal, reportFailure: false, reportDefect: false };
-    const searchRoot = (root: string) =>
+    const searchFiles = (root: string) =>
       executeAtomQuery(
         appAtomRegistry,
         projectEnvironment.searchEntries({
@@ -3816,6 +3823,8 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
         root,
         entries: result._tag === "Success" ? result.value.entries : [],
       }));
+    const searchRoot =
+      exactPath === linkPath ? searchFiles : async (root: string) => ({ root, entries: [] });
     const metadataOf = (target: string) =>
       executeAtomQuery(
         appAtomRegistry,

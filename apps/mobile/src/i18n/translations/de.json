@@ -1270,6 +1270,7 @@
   "182f9f0359f6e72d": [["denial"], " Wechsle den Modus dieses Threads, um fortzufahren."],
   "18457433acb0b0d5": [["host"], " erneut versuchen"],
   "18472ab165b6dce3": ["Keine Threads für „", ["query"], "“."],
+  "184a922d82984a2b": "Diese Skill-Anweisungen würden die Nachricht zu lang zum Senden machen. Kürze den Entwurf oder wähle einen kürzeren Skill.",
   "184c28e16922152d": "Das ist T3 Code. Die Antwort Ihres Agenten kann jetzt vorgelesen werden.",
   "184c8e3ca6fa77ec": ["hinter ", ["branch"]],
   "184ef2c4573aad26": "Delegierte Aufgabe",
@@ -1612,6 +1613,7 @@
   "1d14864a4e15c953": "Die Sprachaufnahme konnte nicht abgeschlossen werden.",
   "1d1e6fb25d47cdb5": "Branch-Status wird geladen…",
   "1d27750e85c2b8dc": "Konto",
+  "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
   "1d4678e717f592ad": "Dieses Video konnte nicht geladen werden.",
   "1d4fe4a2df94e744": "Geplante Aufgabe nicht gelöscht",
   "1d532ae8b2574e59": [
@@ -9034,6 +9036,7 @@
     }
   ],
   "9291d0f6e8eeb956": "Fotomediathek",
+  "929573e3cfc82ae9": "Es kann immer nur ein Modell gleichzeitig heruntergeladen oder geändert werden. Warten Sie, bis der aktuelle Vorgang abgeschlossen ist, und versuchen Sie es dann erneut.",
   "92ab5b1acc97af8b": "Neue Terminals aktivieren die Python-Umgebung des Projekts.",
   "92b38d7625968c1e": "Falsches Passwort. Versuche es erneut.",
   "92be104537cb5f65": "Thread wird gestartet…",

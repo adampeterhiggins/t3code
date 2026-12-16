@@ -2345,7 +2345,6 @@
     },
     ": una exportada por T3 Code o una copia de la carpeta userdata de otra máquina. La carpeta solo se lee."
   ],
-  "3260ce0e11fb33ea": "Sobrescribir los cambios hechos aquí",
   "1764defd1d3b1deb": "Dispositivo",
   "17705d2a5c2f4986": "actualizar disponibilidad versiones estado de autenticación modelos sondeos en segundo plano segundos desactivado",
   "17720d4a8040901f": "Los grupos apartan hilos de tu lista activa.",
@@ -2908,6 +2907,7 @@
   ],
   "1d33877ef8ea3559": "Reintentar la carga de la clave de API",
   "1d372f6d555dde3c": "Detener todos los dispositivos",
+  "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "1d3bc8986b445201": "El agente recibe el enlace en su lugar. Conecta Slack en Ajustes → Integraciones.",
   "1d45e88138b4a837": "Actualización lista para descargar",
   "1d487dc5b3bc2704": ["Activar ", ["name"]],
@@ -3060,6 +3060,7 @@
   "1ebdd631272d5865": ["No se pudieron cargar las refs de VCS: ", ["cause"]],
   "1ec7e7bb272d81c4": "Los valores más altos hacen más sólidos los menús, los cuadros de diálogo y el cuadro de mensaje.",
   "1ecf552066a9867c": ["Enviar ", ["signal"]],
+  "1ed037385c0ab77b": "Servidores de este proyecto",
   "1ed515ce04c55d99": "Asistente",
   "1ed563e1ec14a8ef": "Empareja esta dirección para que siga funcionando sin T3 Connect. El host muestra este dispositivo en Compartir y acceso.",
   "1ed68d1bf9db2d7a": "Sin niveles de esfuerzo",
@@ -3318,6 +3319,7 @@
     ]
   ],
   "2154e532c4f5d9e7": "Iniciando el análisis…",
+  "215ec8bfe5df602c": "Aún se están insertando las instrucciones de la habilidad en este mensaje.",
   "21635a5557b02f68": "Muestra cuánto has usado de los límites de uso de cada proveedor en una barra en la parte inferior de la vista principal. Personalízala abajo o con los controles deslizantes del panel de la barra.",
   "216ab7514aea1d61": "Empezar sin agente",
   "216c59bf578a5308": "No se pudo mostrar el hilo",
@@ -4439,6 +4441,7 @@
   "2c5ad3233c3687d6": "Sesión iniciada",
   "2c5c798252f91fdc": "Añadir",
   "2c5dc69918c589eb": "completado",
+  "2c61b7165fa9c4bb": "Usa los encabezados definidos aquí. Todos los agentes de este proyecto lo reciben.",
   "2c6975d322e1d722": ["Comprobado ", ["time"]],
   "2c6b81d2ab02f19e": "No se pudo verificar el acceso de captura",
   "2c720fa3093b1a00": "No se pudo guardar la selección de tema",
@@ -5067,6 +5070,7 @@
   "32597d36fc24d5f2": "Inténtalo de nuevo u omítelo por ahora.",
   "325de97987514769": "Desplazar pestañas a la derecha",
   "3260726e13a6882b": "Instala T3 Code en tu teléfono e inicia sesión en T3 Connect para recibir notificaciones push y Actividades en directo.",
+  "3260ce0e11fb33ea": "Sobrescribir los cambios hechos aquí",
   "32659cddbd37d220": "Estos permisos se aplican a tu ruta activa. Otras rutas pueden tener permisos distintos.",
   "32714b603fb8d007": [
     "En ejecución: ",
@@ -6631,6 +6635,7 @@
     ]
   ],
   "3f0383fb3807f7e0": "Cargando cambios...",
+  "3f03e263cdc77407": "Vuelve a enviar cuando aparezcan en el borrador.",
   "3f03f3e80b3c8c28": "Cómo tratamos tus datos, incluidos los datos de uso del producto seudonimizados que recopila T3 Code.",
   "3f045546196dfa10": [
     "Copiar la rama de la ",
@@ -12053,6 +12058,16 @@
   "6fc255bd09bb29d9": "Instrucciones enviadas con la instantánea del hilo de Slack.",
   "6fc38d4f0413a5d5": "Hay demasiados equipos esperando para esta dirección.",
   "6fc4482855a523db": "No se pudo copiar la selección de la terminal al portapapeles.",
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se traerán los ajustes de ", ["count"], " grupo de hilos."],
+        "other": ["Se traerán los ajustes de ", ["count"], " grupos de hilos."]
+      }
+    ]
+  ],
   "6fe02f72ebeedc56": "Configurar",
   "6fe2a1d2cdd2b639": "Puede que esté sobrecargado, en reposo o fuera de la red.",
   "6fe3385a8943d5ae": [["host"], " se desconectó."],
@@ -13004,6 +13019,19 @@
     ]
   ],
   "77c7740b0f77268b": ["Alias de ", ["term"]],
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo que ya estaba aquí recibió su nuevo grupo o estado de resuelto."],
+        "other": [
+          ["count"],
+          " hilos que ya estaban aquí recibieron su nuevo grupo o estado de resuelto."
+        ]
+      }
+    ]
+  ],
   "77cf0dd437e97fc8": ["T3 Code en ", ["host"]],
   "77d412cf9a4857cc": "Esta imagen de disco está cifrada.",
   "77db329b7ed9ed27": "Cargando commit...",
@@ -14026,6 +14054,19 @@
   "8133d38a43ff145e": "Restablecer los nombres de proveedores del pie de uso a los valores predeterminados",
   "813a6342179355b8": ["Ningún mensaje de Discord coincide con ", ["query"], "."],
   "81436fa587e93772": "Incluir hechas y canceladas",
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo que ya está aquí recibirá su nuevo grupo o estado de resuelto."],
+        "other": [
+          ["count"],
+          " hilos que ya están aquí recibirán su nuevo grupo o estado de resuelto."
+        ]
+      }
+    ]
+  ],
   "814f90c6276141ed": "Configurar",
   "814fc53dfb629524": "apariencia claro oscuro modo del sistema",
   "815797a8ec35954c": [
@@ -14234,6 +14275,16 @@
   "837993cecee361ca": "Conversación",
   "8379d108a0f6c0ab": "No se pudo copiar el código de inicio de sesión al portapapeles.",
   "837fdf5088c8882a": "t3 connect dispositivos aprobar denegar confiar revocar código de emparejamiento seguridad cuenta",
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Se trajeron los ajustes de ", ["count"], " grupo de hilos."],
+        "other": ["Se trajeron los ajustes de ", ["count"], " grupos de hilos."]
+      }
+    ]
+  ],
   "8393d630bdc22274": [
     [
       "count",
@@ -15720,6 +15771,7 @@
   "928638086d11a534": "Consumido",
   "928f963f58d98b21": "Elige Apps personalizadas, luego Añadir, y pega la URL.",
   "929542200fbf35bf": "Filtrar",
+  "929573e3cfc82ae9": "Solo se puede descargar o cambiar un modelo a la vez. Espera a que termine el actual y vuelve a intentarlo.",
   "9296fad97c2a6585": "detectado",
   "92a25b63cc3bf98d": "Entorno del servidor",
   "92ab5b1acc97af8b": "Las terminales nuevas activan el entorno de Python del proyecto.",
@@ -18261,6 +18313,7 @@
   "a99a4d9b381db58c": "El host de Expo no se guardó en todos los entornos",
   "a99a5c8c449b27f1": [["count"], " acumulados · caduca en ", ["duration"]],
   "a99b417417bd186b": "Importación detenida",
+  "a9a28873cfcc18bd": "Estos servidores se aplican a todo el entorno. Selecciona Todos los proyectos para cambiarlos.",
   "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
   "a9a310f1ecb28055": "Cámbiate a Tailscale o da de baja un entorno que ya no uses (¡lo sentimos!)",
   "a9a7f56f27a80bf6": "Girar dispositivo",
@@ -18621,6 +18674,7 @@
   "ad4c0dc7cb149010": "Reiniciar y desactivar",
   "ad503706e1739f5f": "Restablecer la eliminación de créditos del agente al valor predeterminado",
   "ad54b42fb39e5444": "moverse entre controles",
+  "ad57469ca4c59228": "Añade los hilos de una carpeta exportada o de una copia de los datos de T3 Code de otra máquina. Los hilos que ya están aquí conservan sus mensajes y reciben un grupo o estado de resuelto más reciente.",
   "ad5d0ff0c5b4309a": "Nada te necesita ahora mismo.",
   "ad6392ce4488c5dc": "Usar la CLI existente",
   "ad671b6fa96ec824": [
@@ -19171,36 +19225,6 @@
     " Ya están aquí: ",
     ["existing"],
     "."
-  ],
-  "814ef57b4db0785b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " hilo que ya está aquí recibirá su nuevo grupo o estado de resuelto."],
-        "other": [
-          ["count"],
-          " hilos que ya están aquí recibirán su nuevo grupo o estado de resuelto."
-        ]
-      }
-    ]
-  ],
-  "6fc6c179daa3ab22": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Se traerán los ajustes de ", ["count"], " grupo de hilos."],
-        "other": ["Se traerán los ajustes de ", ["count"], " grupos de hilos."]
-      }
-    ]
-  ],
-  "e5487608c6599e0b": [
-    "Hilos con otro grupo o estado de resuelto aquí: ",
-    ["threads"],
-    ". Grupos de hilos con otros ajustes: ",
-    ["groups"],
-    ". Los mensajes no se reemplazan."
   ],
   "b1ea9792207b9ce6": "Actualizar archivos del espacio de trabajo",
   "b1fce9712969aab1": [
@@ -20738,6 +20762,7 @@
   "c058cbab7f260701": "Cerrar terminal",
   "c0597af7007049d1": "Aumenta el contraste del texto y los bordes de la app, hasta el 200 %.",
   "c05ccb338ab7c6a5": "Quita los worktrees sin commits más allá de la rama predeterminada.",
+  "c05d6d0dace18dc4": "Solo los agentes que trabajan en este proyecto los reciben.",
   "c062521c475d6cf9": "Añadir entorno",
   "c0669001abafbec7": "Instrucciones de limpieza personalizadas",
   "c069c56a37d2e044": "Se conservó tu borrador nuevo.",
@@ -21306,7 +21331,6 @@
     ]
   ],
   "c5eeb70175e6c20a": "Restablecer a automático",
-  "c5f83d20a9dc96d6": "Los servidores MCP se aplican a todo el entorno. Selecciona Todos los proyectos para cambiarlos.",
   "c5fc2d75a8e09dbd": "Ruta",
   "c5fe746ec731243f": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador voz anunciar leer en voz alta mensajes actividad pasos",
   "c604e6989b8bf55c": ["Vincular también cada máquina de vuelta a ", ["source"]],
@@ -21501,6 +21525,7 @@
   "c7e606cf784c839f": "Filtrar modelos",
   "c800cb87b7a3067d": "Pantalla del emulador de Android",
   "c805c04e419a7bda": "Lo que oye un lector de pantalla del hilo abierto: el inicio de un turno, cuando te necesita y su final. Estado y mensajes añade lo que el agente escribe antes de su último mensaje. Todo añade cada paso.",
+  "c81395b5770debd2": "No necesita iniciar sesión. Todos los agentes de este proyecto lo reciben.",
   "c81536a986e77f1a": "No está en GitHub",
   "c81b5fc1ee2bc0e6": ["Crear ", ["shortLabel"], " no está disponible en este momento."],
   "c81b748d11429657": "Publicar repositorio",
@@ -24758,6 +24783,13 @@
   "e53f6cbec5550e10": "reanudar en ejecución activo interrumpido trabajo reiniciar máquina fallo actualización de escritorio automáticamente",
   "e544353b2d8a5979": "Abriendo…",
   "e5463739226a8465": "Solo remota",
+  "e5487608c6599e0b": [
+    "Hilos con otro grupo o estado de resuelto aquí: ",
+    ["threads"],
+    ". Grupos de hilos con otros ajustes: ",
+    ["groups"],
+    ". Los mensajes no se reemplazan."
+  ],
   "e549e36f68bb634a": [
     [
       "count",
@@ -26499,30 +26531,6 @@
   ],
   "f46ef5a6005bb954": "Dar de baja el servidor",
   "f472c6cd157d4d7a": "Importar hilos",
-  "ad57469ca4c59228": "Añade los hilos de una carpeta exportada o de una copia de los datos de T3 Code de otra máquina. Los hilos que ya están aquí conservan sus mensajes y reciben un grupo o estado de resuelto más reciente.",
-  "77c9166d5e3dfb5c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " hilo que ya estaba aquí recibió su nuevo grupo o estado de resuelto."],
-        "other": [
-          ["count"],
-          " hilos que ya estaban aquí recibieron su nuevo grupo o estado de resuelto."
-        ]
-      }
-    ]
-  ],
-  "838c81e7f3103fb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Se trajeron los ajustes de ", ["count"], " grupo de hilos."],
-        "other": ["Se trajeron los ajustes de ", ["count"], " grupos de hilos."]
-      }
-    ]
-  ],
   "f47380114fac24c5": "Elige qué proveedores, y con una entrada por cuenta qué cuentas, muestran el pie y su panel.",
   "f4746c09bca05263": "cola redirigir turno en ejecución enviar comportamiento predeterminado cuadro mensaje compositor",
   "f479c809a175ea47": [
@@ -26893,7 +26901,6 @@
   "f8aff030f772cdeb": "Máquina en la que continuar",
   "f8b3f2e302dc515d": "Ámbito de entornos",
   "f8b5516397bb266c": "Comprobar carpeta",
-  "fbecd088fa73cff9": "Importar",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " asigna este modelo. Quítalo de \"Aplicar a\" o borra antes su asignación."
@@ -27251,6 +27258,7 @@
   "fbda571d587f3b89": ["Seleccionó ", ["values"]],
   "fbe20b092d5576a2": "Configurado",
   "fbe4817d2282af64": ["Abrir en ", ["app"]],
+  "fbecd088fa73cff9": "Importar",
   "fbeef3b406bf39c9": "Contenido multimedia no disponible",
   "fbf55f7b88a7ed01": "Restablecer el renderizado matemático al valor predeterminado",
   "fbf7274fe7a1fbfe": "T3 Code reiniciará el backend de WSL en la nueva distro. Las sesiones que sigan en ejecución en la distro actual se interrumpirán.",

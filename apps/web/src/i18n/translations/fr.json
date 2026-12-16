@@ -2356,7 +2356,6 @@
     },
     " : un dossier exporté par T3 Code ou une copie du dossier userdata d’une autre machine. Le dossier est seulement lu."
   ],
-  "3260ce0e11fb33ea": "Écraser les modifications faites ici",
   "1764defd1d3b1deb": "Appareil",
   "17705d2a5c2f4986": "actualiser disponibilité versions état d’authentification modèles sondes en arrière-plan secondes désactivé",
   "17720d4a8040901f": "Les groupes rangent des fils hors de votre liste active.",
@@ -2927,6 +2926,7 @@
   ],
   "1d33877ef8ea3559": "Réessayer de charger la clé API",
   "1d372f6d555dde3c": "Arrêter tous les appareils",
+  "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "1d3bc8986b445201": "L’agent reçoit le lien à la place. Connectez Slack dans Paramètres → Intégrations.",
   "1d45e88138b4a837": "Mise à jour prête à être téléchargée",
   "1d487dc5b3bc2704": ["Activer ", ["name"]],
@@ -3083,6 +3083,7 @@
   "1ebdd631272d5865": ["Impossible de charger les refs VCS : ", ["cause"]],
   "1ec7e7bb272d81c4": "Des valeurs plus élevées rendent les menus, les boîtes de dialogue et la zone de saisie plus opaques.",
   "1ecf552066a9867c": ["Envoyer ", ["signal"]],
+  "1ed037385c0ab77b": "Serveurs de ce projet",
   "1ed515ce04c55d99": "Participant",
   "1ed563e1ec14a8ef": "Associez cette adresse pour qu’elle continue de fonctionner sans T3 Connect. L’hôte affiche cet appareil dans Partage et accès.",
   "1ed68d1bf9db2d7a": "Aucun niveau d’effort",
@@ -3339,6 +3340,7 @@
     ]
   ],
   "2154e532c4f5d9e7": "Lancement du tri…",
+  "215ec8bfe5df602c": "Insertion des instructions de la compétence dans ce message en cours.",
   "21635a5557b02f68": "Afficher la part utilisée des limites d’utilisation de chaque fournisseur dans une barre en bas de la vue principale. Personnalisez-la ci-dessous, ou depuis les curseurs du panneau de la barre.",
   "216ab7514aea1d61": "Commencer sans agent",
   "216c59bf578a5308": "Échec de l’affichage du fil",
@@ -4452,6 +4454,7 @@
   "2c5ad3233c3687d6": "Connecté",
   "2c5c798252f91fdc": "Ajouter",
   "2c5dc69918c589eb": "terminé",
+  "2c61b7165fa9c4bb": "Utilise les en-têtes définis ici. Chaque agent de ce projet le reçoit.",
   "2c6975d322e1d722": ["Vérifié ", ["time"]],
   "2c6b81d2ab02f19e": "Impossible de vérifier l’accès à la capture",
   "2c720fa3093b1a00": "Impossible d’enregistrer la sélection du thème",
@@ -5079,6 +5082,7 @@
   "32597d36fc24d5f2": "Réessayez ou passez cette étape pour l’instant.",
   "325de97987514769": "Faire défiler les onglets vers la droite",
   "3260726e13a6882b": "Installez T3 Code sur votre téléphone et connectez-vous à T3 Connect pour recevoir les notifications push et les Activités en direct.",
+  "3260ce0e11fb33ea": "Écraser les modifications faites ici",
   "32659cddbd37d220": "Ces autorisations s’appliquent à votre route active. D’autres routes peuvent avoir des autorisations différentes.",
   "32714b603fb8d007": [
     "En cours : ",
@@ -6645,6 +6649,7 @@
     ]
   ],
   "3f0383fb3807f7e0": "Chargement des modifications...",
+  "3f03e263cdc77407": "Renvoyez quand elles apparaissent dans le brouillon.",
   "3f03f3e80b3c8c28": "Comment nous traitons vos données, y compris les données d’utilisation du produit pseudonymisées collectées par T3 Code.",
   "3f045546196dfa10": [
     "Copier la branche de la ",
@@ -12092,6 +12097,16 @@
   "6fc255bd09bb29d9": "Instructions envoyées avec l’instantané du fil Slack.",
   "6fc38d4f0413a5d5": "Trop de machines attendent pour cette adresse.",
   "6fc4482855a523db": "Impossible de copier la sélection du terminal dans le presse-papiers.",
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Les réglages de ", ["count"], " groupe de fils seront repris."],
+        "other": ["Les réglages de ", ["count"], " groupes de fils seront repris."]
+      }
+    ]
+  ],
   "6fe02f72ebeedc56": "Configurer",
   "6fe2a1d2cdd2b639": "Il est peut-être surchargé, en veille ou hors réseau.",
   "6fe3385a8943d5ae": [["host"], " est déconnecté."],
@@ -13048,6 +13063,19 @@
     ]
   ],
   "77c7740b0f77268b": ["Alias de ", ["term"]],
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " conversation déjà présente a reçu son nouveau groupe ou statut clos."],
+        "other": [
+          ["count"],
+          " conversations déjà présentes ont reçu leur nouveau groupe ou statut clos."
+        ]
+      }
+    ]
+  ],
   "77cf0dd437e97fc8": ["T3 Code sur ", ["host"]],
   "77d412cf9a4857cc": "Cette image disque est chiffrée.",
   "77db329b7ed9ed27": "Chargement du commit...",
@@ -14073,6 +14101,22 @@
   "8133d38a43ff145e": "Réinitialiser les noms de fournisseurs du pied de page d’utilisation",
   "813a6342179355b8": ["Aucun message Discord ne correspond à ", ["query"], "."],
   "81436fa587e93772": "Inclure les terminés et annulés",
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " conversation déjà présente recevra son nouveau groupe ou statut clos."
+        ],
+        "other": [
+          ["count"],
+          " conversations déjà présentes recevront leur nouveau groupe ou statut clos."
+        ]
+      }
+    ]
+  ],
   "814f90c6276141ed": "Configurer",
   "814fc53dfb629524": "apparence clair sombre système mode",
   "815797a8ec35954c": [
@@ -14274,6 +14318,16 @@
   "837993cecee361ca": "Conversation",
   "8379d108a0f6c0ab": "Impossible de copier le code de connexion dans le presse-papiers.",
   "837fdf5088c8882a": "t3 connect appareils approuver refuser confiance révoquer code d’appairage sécurité compte",
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Les réglages de ", ["count"], " groupe de fils ont été repris."],
+        "other": ["Les réglages de ", ["count"], " groupes de fils ont été repris."]
+      }
+    ]
+  ],
   "8393d630bdc22274": [
     [
       "count",
@@ -15764,6 +15818,7 @@
   "928638086d11a534": "Consommé",
   "928f963f58d98b21": "Choisissez Applications personnalisées, puis Ajouter, et collez l’URL.",
   "929542200fbf35bf": "Filtrer",
+  "929573e3cfc82ae9": "Un seul modèle peut être téléchargé ou modifié à la fois. Attendez la fin de l’opération en cours, puis réessayez.",
   "9296fad97c2a6585": "détecté",
   "92a25b63cc3bf98d": "Environnement serveur",
   "92ab5b1acc97af8b": "Les nouveaux terminaux activent l’environnement Python du projet.",
@@ -18310,6 +18365,7 @@
   "a99a4d9b381db58c": "Hôte Expo non enregistré partout",
   "a99a5c8c449b27f1": [["count"], " en réserve · expire dans ", ["duration"]],
   "a99b417417bd186b": "Import arrêté",
+  "a9a28873cfcc18bd": "Ces serveurs s'appliquent à tout l'environnement. Sélectionnez Tous les projets pour les modifier.",
   "a9a30551ce8c448f": "Hôtes d’appareils Simlock",
   "a9a310f1ecb28055": "Passez à Tailscale ou désinscrivez un environnement que vous n’utilisez plus (désolé !)",
   "a9a7f56f27a80bf6": "Faire pivoter l’appareil",
@@ -18670,6 +18726,7 @@
   "ad4c0dc7cb149010": "Redémarrer et désactiver",
   "ad503706e1739f5f": "Réinitialiser la suppression des crédits d’agent à la valeur par défaut",
   "ad54b42fb39e5444": "passer d'une commande à l'autre",
+  "ad57469ca4c59228": "Ajoute les conversations d’un dossier exporté ou d’une copie des données T3 Code d’une autre machine. Les conversations déjà présentes gardent leurs messages et reçoivent un groupe ou un statut clos plus récent.",
   "ad5d0ff0c5b4309a": "Rien ne nécessite votre attention pour le moment.",
   "ad6392ce4488c5dc": "Utiliser la CLI existante",
   "ad671b6fa96ec824": [
@@ -19225,39 +19282,6 @@
     " Déjà présentes : ",
     ["existing"],
     "."
-  ],
-  "814ef57b4db0785b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          ["count"],
-          " conversation déjà présente recevra son nouveau groupe ou statut clos."
-        ],
-        "other": [
-          ["count"],
-          " conversations déjà présentes recevront leur nouveau groupe ou statut clos."
-        ]
-      }
-    ]
-  ],
-  "6fc6c179daa3ab22": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Les réglages de ", ["count"], " groupe de fils seront repris."],
-        "other": ["Les réglages de ", ["count"], " groupes de fils seront repris."]
-      }
-    ]
-  ],
-  "e5487608c6599e0b": [
-    "Conversations dont le groupe ou le statut clos diffère ici : ",
-    ["threads"],
-    ". Groupes de fils avec d’autres réglages : ",
-    ["groups"],
-    ". Les messages ne sont pas remplacés."
   ],
   "b1ea9792207b9ce6": "Actualiser les fichiers de l’espace de travail",
   "b1fce9712969aab1": [
@@ -20790,6 +20814,7 @@
   "c058cbab7f260701": "Fermer le terminal",
   "c0597af7007049d1": "Ajouter du contraste au texte et aux bordures de l’app, jusqu’à 200 %.",
   "c05ccb338ab7c6a5": "Supprime les worktrees sans commits au-delà de la branche par défaut.",
+  "c05d6d0dace18dc4": "Seuls les agents qui travaillent dans ce projet les reçoivent.",
   "c062521c475d6cf9": "Ajouter un environnement",
   "c0669001abafbec7": "Instructions de nettoyage personnalisées",
   "c069c56a37d2e044": "Votre nouveau brouillon a été conservé.",
@@ -21361,7 +21386,6 @@
     ]
   ],
   "c5eeb70175e6c20a": "Remettre en automatique",
-  "c5f83d20a9dc96d6": "Les serveurs MCP s'appliquent à tout l'environnement. Sélectionnez Tous les projets pour les modifier.",
   "c5fc2d75a8e09dbd": "Chemin",
   "c5fe746ec731243f": "accessibilité a11y lecteur d’écran nvda jaws voiceover orca narrateur synthèse vocale annoncer lire à voix haute messages activité étapes",
   "c604e6989b8bf55c": ["Associer aussi chaque machine en retour à ", ["source"]],
@@ -21556,6 +21580,7 @@
   "c7e606cf784c839f": "Filtrer les modèles",
   "c800cb87b7a3067d": "Écran de l’émulateur Android",
   "c805c04e419a7bda": "Ce que le lecteur d’écran annonce du fil ouvert : le début d’un tour, quand il a besoin de vous, et sa fin. Statut et messages ajoute ce que l’agent écrit avant son dernier message. Tout ajoute chaque étape.",
+  "c81395b5770debd2": "Aucune connexion requise. Chaque agent de ce projet le reçoit.",
   "c81536a986e77f1a": "Pas sur GitHub",
   "c81b5fc1ee2bc0e6": ["Créer ", ["shortLabel"], " est actuellement indisponible."],
   "c81b748d11429657": "Publier le dépôt",
@@ -24839,6 +24864,13 @@
   "e53f6cbec5550e10": "reprendre en cours actif interrompu travail redémarrer redémarrage machine plantage mise à jour bureau automatiquement",
   "e544353b2d8a5979": "Ouverture…",
   "e5463739226a8465": "Distant uniquement",
+  "e5487608c6599e0b": [
+    "Conversations dont le groupe ou le statut clos diffère ici : ",
+    ["threads"],
+    ". Groupes de fils avec d’autres réglages : ",
+    ["groups"],
+    ". Les messages ne sont pas remplacés."
+  ],
   "e549e36f68bb634a": [
     [
       "count",
@@ -26596,30 +26628,6 @@
   ],
   "f46ef5a6005bb954": "Désinscrire le serveur",
   "f472c6cd157d4d7a": "Importer des conversations",
-  "ad57469ca4c59228": "Ajoute les conversations d’un dossier exporté ou d’une copie des données T3 Code d’une autre machine. Les conversations déjà présentes gardent leurs messages et reçoivent un groupe ou un statut clos plus récent.",
-  "77c9166d5e3dfb5c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " conversation déjà présente a reçu son nouveau groupe ou statut clos."],
-        "other": [
-          ["count"],
-          " conversations déjà présentes ont reçu leur nouveau groupe ou statut clos."
-        ]
-      }
-    ]
-  ],
-  "838c81e7f3103fb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Les réglages de ", ["count"], " groupe de fils ont été repris."],
-        "other": ["Les réglages de ", ["count"], " groupes de fils ont été repris."]
-      }
-    ]
-  ],
   "f47380114fac24c5": "Choisissez quels fournisseurs, et avec une entrée par compte quels comptes, le pied de page et son panneau affichent.",
   "f4746c09bca05263": "file d’attente réorienter tour en cours envoyer comportement par défaut zone de saisie",
   "f479c809a175ea47": [
@@ -26990,7 +26998,6 @@
   "f8aff030f772cdeb": "Machine sur laquelle continuer",
   "f8b3f2e302dc515d": "Portée des environnements",
   "f8b5516397bb266c": "Vérifier le dossier",
-  "fbecd088fa73cff9": "Importer",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " fait correspondre ce modèle. Retirez-le de « Appliquer à » ou effacez d’abord sa correspondance."
@@ -27356,6 +27363,7 @@
   "fbda571d587f3b89": [["values"], " sélectionné"],
   "fbe20b092d5576a2": "Configuré",
   "fbe4817d2282af64": ["Ouvrir dans ", ["app"]],
+  "fbecd088fa73cff9": "Importer",
   "fbeef3b406bf39c9": "Média indisponible",
   "fbf55f7b88a7ed01": "Réinitialiser le rendu des mathématiques à la valeur par défaut",
   "fbf7274fe7a1fbfe": "T3 Code va redémarrer le backend WSL sur la nouvelle distribution. Les sessions encore en cours sur la distribution actuelle seront interrompues.",

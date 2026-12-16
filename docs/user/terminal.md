@@ -23,6 +23,19 @@ again. Git Bash starts as an interactive login shell. Use `bin\bash.exe`, not
 To restore the default, remove the variable with the same command using `$null`
 as its second argument, then restart T3 Code.
 
+## Links that open a browser
+
+When a command in a terminal on a Linux host opens a web page, such as `gh auth login --web` or a dev server's `--open`:
+
+- **Desktop app on that host**: the page follows **Open links in** (**Settings → Browser**), which picks your default browser (the default) or a new tab in the thread's built-in browser.
+- **Other hosts**, such as a server started with `t3` on a headless or remote machine: the page opens as a new tab in the thread's built-in browser, so you see it on web and mobile.
+
+Pages that aren't `http` or `https`, such as local files, open in the host's default browser. T3 Code also prints the URL in the terminal, unless the command hides that output, so you can open it yourself if no page appears.
+
+A `BROWSER` you set is kept, even an empty one. You can set it in your shell profile, in the environment that launches T3 Code, or in a provider instance's environment. If a provider instance removes `BROWSER`, it stays removed. Not available on Windows or macOS, or when the T3 Code data folder path has spaces or quotes. There, commands open pages as before.
+
+## Scrollback and navigation
+
 This setting belongs to the machine hosting the server, including when you
 connect from another device. It does not change provider-run commands or the
 shell used by automatic project setup and settle scripts.

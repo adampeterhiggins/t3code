@@ -1281,6 +1281,7 @@
   "182f9f0359f6e72d": [["denial"], " Przełącz tryb tego wątku, aby kontynuować."],
   "18457433acb0b0d5": ["Ponów ", ["host"]],
   "18472ab165b6dce3": ["Brak wątków pasujących do „", ["query"], "”."],
+  "184a922d82984a2b": "Te instrukcje umiejętności sprawiłyby, że wiadomość byłaby zbyt długa do wysłania. Skróć wersję roboczą lub wybierz krótszą umiejętność.",
   "184c28e16922152d": "To jest T3 Code. Odpowiedź Twojego agenta jest gotowa do przeczytania na głos.",
   "184c8e3ca6fa77ec": ["w tyle za ", ["branch"]],
   "184ef2c4573aad26": "Delegated task",
@@ -1637,6 +1638,7 @@
   "1d14864a4e15c953": "Nie udało się zakończyć nagrywania głosu.",
   "1d1e6fb25d47cdb5": "Ładowanie statusu gałęzi…",
   "1d27750e85c2b8dc": "Konto",
+  "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "1d4678e717f592ad": "Nie udało się wczytać tego wideo.",
   "1d4fe4a2df94e744": "Scheduled task not deleted",
   "1d532ae8b2574e59": [
@@ -9603,6 +9605,7 @@
     }
   ],
   "9291d0f6e8eeb956": "Biblioteka zdjęć",
+  "929573e3cfc82ae9": "Jednocześnie można pobierać lub zmieniać tylko jeden model. Poczekaj na zakończenie bieżącej operacji i spróbuj ponownie.",
   "92ab5b1acc97af8b": "New terminals activate the project's Python environment.",
   "92b38d7625968c1e": "Nieprawidłowe hasło. Spróbuj ponownie.",
   "92be104537cb5f65": "Uruchamianie wątku…",

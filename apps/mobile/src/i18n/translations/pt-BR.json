@@ -1263,6 +1263,7 @@
   "182f9f0359f6e72d": [["denial"], " Mude o modo desta thread para continuar."],
   "18457433acb0b0d5": ["Tentar ", ["host"], " novamente"],
   "18472ab165b6dce3": ["Nenhuma thread corresponde a \"", ["query"], "\"."],
+  "184a922d82984a2b": "Essas instruções da habilidade deixariam a mensagem longa demais para enviar. Encurte o rascunho ou escolha uma habilidade mais curta.",
   "184c28e16922152d": "Este é o T3 Code. A resposta do seu agente está pronta para ser lida em voz alta.",
   "184c8e3ca6fa77ec": ["atrás de ", ["branch"]],
   "184ef2c4573aad26": "Tarefa delegada",
@@ -1605,6 +1606,7 @@
   "1d14864a4e15c953": "Não foi possível concluir a gravação de voz.",
   "1d1e6fb25d47cdb5": "Carregando status do branch…",
   "1d27750e85c2b8dc": "Conta",
+  "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "1d4678e717f592ad": "Não foi possível carregar este vídeo.",
   "1d4fe4a2df94e744": "Tarefa agendada não excluída",
   "1d532ae8b2574e59": [
@@ -9013,6 +9015,7 @@
     }
   ],
   "9291d0f6e8eeb956": "Biblioteca de Fotos",
+  "929573e3cfc82ae9": "Só é possível baixar ou alterar um modelo por vez. Aguarde a conclusão do atual e tente novamente.",
   "92ab5b1acc97af8b": "Novos terminais ativam o ambiente Python do projeto.",
   "92b38d7625968c1e": "Senha incorreta. Tente novamente.",
   "92be104537cb5f65": "Iniciando a thread…",

@@ -2347,7 +2347,6 @@
     },
     ": einen, den T3 Code exportiert hat, oder eine Kopie des userdata-Ordners eines anderen Rechners. Der Ordner wird nur gelesen."
   ],
-  "3260ce0e11fb33ea": "Hier gemachte Änderungen überschreiben",
   "1764defd1d3b1deb": "Gerät",
   "17705d2a5c2f4986": "aktualisieren verfügbarkeit versionen anmeldestatus modelle hintergrund prüfungen sekunden aus",
   "17720d4a8040901f": "Gruppen legen Threads außerhalb deiner aktiven Liste ab.",
@@ -2912,6 +2911,7 @@
   ],
   "1d33877ef8ea3559": "Laden des API-Schlüssels wiederholen",
   "1d372f6d555dde3c": "Alle Geräte stoppen",
+  "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
   "1d3bc8986b445201": "Der Agent erhält stattdessen den Link. Verbinde Slack unter Einstellungen → Integrationen.",
   "1d45e88138b4a837": "Update bereit zum Herunterladen",
   "1d487dc5b3bc2704": [["name"], " aktivieren"],
@@ -3066,6 +3066,7 @@
   "1ebdd631272d5865": ["VCS-Refs konnten nicht geladen werden: ", ["cause"]],
   "1ec7e7bb272d81c4": "Höhere Werte machen Menüs, Dialoge und das Eingabefeld deckender.",
   "1ecf552066a9867c": [["signal"], " senden"],
+  "1ed037385c0ab77b": "Server dieses Projekts",
   "1ed515ce04c55d99": "Teilnehmer",
   "1ed563e1ec14a8ef": "Kopple diese Adresse, damit sie ohne T3 Connect weiter funktioniert. Der Host listet dieses Gerät unter „Freigabe & Zugriff“.",
   "1ed68d1bf9db2d7a": "Keine Aufwandsstufen",
@@ -3322,6 +3323,7 @@
     ]
   ],
   "2154e532c4f5d9e7": "Einordnung wird gestartet…",
+  "215ec8bfe5df602c": "Die Skill-Anweisungen werden noch in diese Nachricht eingefügt.",
   "21635a5557b02f68": "Zeige in einer Leiste am unteren Rand der Hauptansicht, wie viel der Nutzungslimits jedes Anbieters du verbraucht hast. Passe sie unten oder über die Schieberegler im Panel der Leiste an.",
   "216ab7514aea1d61": "Ohne Agenten starten",
   "216c59bf578a5308": "Thread konnte nicht eingeblendet werden",
@@ -4438,6 +4440,7 @@
   "2c5ad3233c3687d6": "Angemeldet",
   "2c5c798252f91fdc": "Hinzufügen",
   "2c5dc69918c589eb": "abgeschlossen",
+  "2c61b7165fa9c4bb": "Nutzt die hier gesetzten Header. Jeder Agent in diesem Projekt erhält ihn.",
   "2c6975d322e1d722": ["Zuletzt geprüft: ", ["time"]],
   "2c6b81d2ab02f19e": "Aufnahmezugriff konnte nicht verifiziert werden",
   "2c720fa3093b1a00": "Designauswahl konnte nicht gespeichert werden",
@@ -5065,6 +5068,7 @@
   "32597d36fc24d5f2": "Versuche es erneut oder überspringe es vorerst.",
   "325de97987514769": "Tabs nach rechts scrollen",
   "3260726e13a6882b": "Installiere T3 Code auf deinem Smartphone und melde dich bei T3 Connect an, um Push-Benachrichtigungen und Live-Aktivitäten zu erhalten.",
+  "3260ce0e11fb33ea": "Hier gemachte Änderungen überschreiben",
   "32659cddbd37d220": "Diese Berechtigungen gelten für deine aktive Route. Andere Routen können andere Berechtigungen haben.",
   "32714b603fb8d007": [
     "Aktiv: ",
@@ -6641,6 +6645,7 @@
     ]
   ],
   "3f0383fb3807f7e0": "Änderungen werden geladen...",
+  "3f03e263cdc77407": "Sende erneut, sobald sie im Entwurf erscheinen.",
   "3f03f3e80b3c8c28": "Wie wir mit deinen Daten umgehen, einschließlich der pseudonymen Produktnutzungsdaten, die T3 Code erfasst.",
   "3f045546196dfa10": [
     [
@@ -12082,6 +12087,16 @@
   "6fc255bd09bb29d9": "Anweisungen, die mit dem Snapshot des Slack-Threads gesendet werden.",
   "6fc38d4f0413a5d5": "Für diese Adresse warten zu viele Rechner.",
   "6fc4482855a523db": "Die Terminalauswahl konnte nicht in die Zwischenablage kopiert werden.",
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Einstellungen für ", ["count"], " Thread-Gruppe werden übernommen."],
+        "other": ["Einstellungen für ", ["count"], " Thread-Gruppen werden übernommen."]
+      }
+    ]
+  ],
   "6fe02f72ebeedc56": "Konfigurieren",
   "6fe2a1d2cdd2b639": "Er ist möglicherweise überlastet, im Ruhezustand oder nicht im Netzwerk.",
   "6fe3385a8943d5ae": [["host"], " wurde getrennt."],
@@ -13031,6 +13046,22 @@
     ]
   ],
   "77c7740b0f77268b": ["Alias für ", ["term"]],
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " bereits vorhandener Thread hat seine neue Gruppe oder seinen Erledigt-Status erhalten."
+        ],
+        "other": [
+          ["count"],
+          " bereits vorhandene Threads haben ihre neue Gruppe oder ihren Erledigt-Status erhalten."
+        ]
+      }
+    ]
+  ],
   "77cf0dd437e97fc8": ["T3 Code auf ", ["host"]],
   "77d412cf9a4857cc": "Dieses Disk-Image ist verschlüsselt.",
   "77db329b7ed9ed27": "Commit wird geladen...",
@@ -14055,6 +14086,22 @@
   "8133d38a43ff145e": "Anbieternamen der Nutzungsfußzeile auf Standard zurücksetzen",
   "813a6342179355b8": ["Keine Discord-Nachricht passt zu ", ["query"], "."],
   "81436fa587e93772": "Erledigte und abgebrochene einschließen",
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " bereits vorhandener Thread erhält seine neue Gruppe oder seinen Erledigt-Status."
+        ],
+        "other": [
+          ["count"],
+          " bereits vorhandene Threads erhalten ihre neue Gruppe oder ihren Erledigt-Status."
+        ]
+      }
+    ]
+  ],
   "814f90c6276141ed": "Einrichten",
   "814fc53dfb629524": "darstellung hell dunkel system modus",
   "815797a8ec35954c": [
@@ -14260,6 +14307,16 @@
   "837993cecee361ca": "Unterhaltung",
   "8379d108a0f6c0ab": "Der Anmeldecode konnte nicht in die Zwischenablage kopiert werden.",
   "837fdf5088c8882a": "t3 connect geräte genehmigen ablehnen vertrauen widerrufen kopplungscode sicherheit konto",
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Einstellungen für ", ["count"], " Thread-Gruppe wurden übernommen."],
+        "other": ["Einstellungen für ", ["count"], " Thread-Gruppen wurden übernommen."]
+      }
+    ]
+  ],
   "8393d630bdc22274": [
     [
       "count",
@@ -15754,6 +15811,7 @@
   "928638086d11a534": "Übernommen",
   "928f963f58d98b21": "Wähle „Benutzerdefinierte Apps“, dann „Hinzufügen“, und füge die URL ein.",
   "929542200fbf35bf": "Filtern",
+  "929573e3cfc82ae9": "Es kann immer nur ein Modell gleichzeitig heruntergeladen oder geändert werden. Warten Sie, bis der aktuelle Vorgang abgeschlossen ist, und versuchen Sie es dann erneut.",
   "9296fad97c2a6585": "erkannt",
   "92a25b63cc3bf98d": "Server-Umgebung",
   "92ab5b1acc97af8b": "Neue Terminals aktivieren die Python-Umgebung des Projekts.",
@@ -18292,6 +18350,7 @@
   "a99a4d9b381db58c": "Expo-Host nicht überall gespeichert",
   "a99a5c8c449b27f1": [["count"], " angespart · läuft ab in ", ["duration"]],
   "a99b417417bd186b": "Import gestoppt",
+  "a9a28873cfcc18bd": "Diese Server gelten für die gesamte Umgebung. Wähle „Alle Projekte“, um sie zu ändern.",
   "a9a30551ce8c448f": "Simlock-Geräte-Hosts",
   "a9a310f1ecb28055": "Wechsle zu Tailscale oder melde eine Umgebung ab, die du nicht mehr nutzt (sorry!)",
   "a9a7f56f27a80bf6": "Gerät drehen",
@@ -18656,6 +18715,7 @@
   "ad4c0dc7cb149010": "Neu starten und ausschalten",
   "ad503706e1739f5f": "Entfernen der Agenten-Credits auf Standard zurücksetzen",
   "ad54b42fb39e5444": "zwischen Elementen wechseln",
+  "ad57469ca4c59228": "Fügt die Threads aus einem exportierten Ordner oder aus einer Kopie der T3-Code-Daten eines anderen Rechners hinzu. Bereits vorhandene Threads behalten ihre Nachrichten und erhalten eine neuere Gruppe oder einen neueren Erledigt-Status.",
   "ad5d0ff0c5b4309a": "Gerade braucht dich nichts.",
   "ad6392ce4488c5dc": "Vorhandene CLI verwenden",
   "ad671b6fa96ec824": [
@@ -19214,39 +19274,6 @@
     " Schon vorhanden: ",
     ["existing"],
     "."
-  ],
-  "814ef57b4db0785b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          ["count"],
-          " bereits vorhandener Thread erhält seine neue Gruppe oder seinen Erledigt-Status."
-        ],
-        "other": [
-          ["count"],
-          " bereits vorhandene Threads erhalten ihre neue Gruppe oder ihren Erledigt-Status."
-        ]
-      }
-    ]
-  ],
-  "6fc6c179daa3ab22": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Einstellungen für ", ["count"], " Thread-Gruppe werden übernommen."],
-        "other": ["Einstellungen für ", ["count"], " Thread-Gruppen werden übernommen."]
-      }
-    ]
-  ],
-  "e5487608c6599e0b": [
-    "Threads mit abweichender Gruppe oder abweichendem Erledigt-Status: ",
-    ["threads"],
-    ". Thread-Gruppen mit anderen Einstellungen: ",
-    ["groups"],
-    ". Nachrichten werden nicht ersetzt."
   ],
   "b1ea9792207b9ce6": "Dateien des Arbeitsbereichs aktualisieren",
   "b1fce9712969aab1": [
@@ -20782,6 +20809,7 @@
   "c058cbab7f260701": "Terminal schließen",
   "c0597af7007049d1": "Erhöht den Text- und Rahmenkontrast der App, bis zu 200 %.",
   "c05ccb338ab7c6a5": "Worktrees ohne Commits über den Standard-Branch hinaus entfernen.",
+  "c05d6d0dace18dc4": "Nur Agenten, die in diesem Projekt arbeiten, erhalten diese.",
   "c062521c475d6cf9": "Umgebung hinzufügen",
   "c0669001abafbec7": "Eigene Bereinigungsanweisungen",
   "c069c56a37d2e044": "Dein neuer Entwurf wurde behalten.",
@@ -21351,7 +21379,6 @@
     ]
   ],
   "c5eeb70175e6c20a": "Auf automatisch zurücksetzen",
-  "c5f83d20a9dc96d6": "MCP-Server gelten für die gesamte Umgebung. Wähle „Alle Projekte“, um sie zu ändern.",
   "c5fc2d75a8e09dbd": "Pfad",
   "c5fe746ec731243f": "barrierefreiheit a11y screenreader nvda jaws voiceover orca sprachausgabe ansagen vorlesen nachrichten aktivität schritte",
   "c604e6989b8bf55c": ["Auch jeden Rechner zurück mit ", ["source"], " verknüpfen"],
@@ -21546,6 +21573,7 @@
   "c7e606cf784c839f": "Modelle filtern",
   "c800cb87b7a3067d": "Bildschirm des Android-Emulators",
   "c805c04e419a7bda": "Was ein Screenreader vom geöffneten Thread hört: wenn eine Runde beginnt, dich braucht und endet. „Status und Nachrichten“ ergänzt, was der Agent vor seiner letzten Nachricht schreibt. „Alles“ ergänzt jeden Schritt.",
+  "c81395b5770debd2": "Braucht keine Anmeldung. Jeder Agent in diesem Projekt erhält ihn.",
   "c81536a986e77f1a": "Nicht auf GitHub",
   "c81b5fc1ee2bc0e6": [["shortLabel"], " erstellen ist derzeit nicht verfügbar."],
   "c81b748d11429657": "Repository veröffentlichen",
@@ -24850,6 +24878,13 @@
   "e53f6cbec5550e10": "fortsetzen laufende aktive unterbrochene arbeit neustart rechner absturz desktop update automatisch",
   "e544353b2d8a5979": "Wird geöffnet…",
   "e5463739226a8465": "Nur Remote",
+  "e5487608c6599e0b": [
+    "Threads mit abweichender Gruppe oder abweichendem Erledigt-Status: ",
+    ["threads"],
+    ". Thread-Gruppen mit anderen Einstellungen: ",
+    ["groups"],
+    ". Nachrichten werden nicht ersetzt."
+  ],
   "e549e36f68bb634a": [
     [
       "count",
@@ -26574,33 +26609,6 @@
   "f463760dbdf1e4fa": ["Aktualisiere T3 Code auf diesem Computer manuell auf ", ["version"], "."],
   "f46ef5a6005bb954": "Server abmelden",
   "f472c6cd157d4d7a": "Threads importieren",
-  "ad57469ca4c59228": "Fügt die Threads aus einem exportierten Ordner oder aus einer Kopie der T3-Code-Daten eines anderen Rechners hinzu. Bereits vorhandene Threads behalten ihre Nachrichten und erhalten eine neuere Gruppe oder einen neueren Erledigt-Status.",
-  "77c9166d5e3dfb5c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          ["count"],
-          " bereits vorhandener Thread hat seine neue Gruppe oder seinen Erledigt-Status erhalten."
-        ],
-        "other": [
-          ["count"],
-          " bereits vorhandene Threads haben ihre neue Gruppe oder ihren Erledigt-Status erhalten."
-        ]
-      }
-    ]
-  ],
-  "838c81e7f3103fb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Einstellungen für ", ["count"], " Thread-Gruppe wurden übernommen."],
-        "other": ["Einstellungen für ", ["count"], " Thread-Gruppen wurden übernommen."]
-      }
-    ]
-  ],
   "f47380114fac24c5": "Wähle, welche Anbieter und, bei einem Eintrag pro Konto, welche Konten die Fußzeile und ihr Panel anzeigen.",
   "f4746c09bca05263": "warteschlange einreihen umlenken laufende runde senden standardverhalten eingabefeld",
   "f479c809a175ea47": [
@@ -26971,7 +26979,6 @@
   "f8aff030f772cdeb": "Rechner, auf dem fortgesetzt wird",
   "f8b3f2e302dc515d": "Umgebungsbereich",
   "f8b5516397bb266c": "Ordner prüfen",
-  "fbecd088fa73cff9": "Importieren",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " ordnet dieses Modell zu. Entferne es aus „Anwenden auf“ oder lösche zuerst seine Zuordnung."
@@ -27329,6 +27336,7 @@
   "fbda571d587f3b89": [["values"], " ausgewählt"],
   "fbe20b092d5576a2": "Konfiguriert",
   "fbe4817d2282af64": ["In ", ["app"], " öffnen"],
+  "fbecd088fa73cff9": "Importieren",
   "fbeef3b406bf39c9": "Medien nicht verfügbar",
   "fbf55f7b88a7ed01": "Mathe-Darstellung auf Standard zurücksetzen",
   "fbf7274fe7a1fbfe": "T3 Code startet das WSL-Backend mit der neuen Distribution neu. Sitzungen, die noch in der aktuellen Distribution laufen, werden unterbrochen.",

@@ -1249,6 +1249,7 @@
   "182f9f0359f6e72d": [["denial"], " Byt trådens läge för att fortsätta."],
   "18457433acb0b0d5": ["Försök igen med ", ["host"]],
   "18472ab165b6dce3": ["Inga trådar matchar ”", ["query"], "”."],
+  "184a922d82984a2b": "Färdighetens instruktioner skulle göra meddelandet för långt att skicka. Korta ner utkastet eller välj en kortare färdighet.",
   "184c28e16922152d": "Det här är T3 Code. Agentens svar är redo att läsas upp.",
   "184c8e3ca6fa77ec": ["efter ", ["branch"]],
   "184ef2c4573aad26": "Delegerad uppgift",
@@ -1595,6 +1596,7 @@
   "1d14864a4e15c953": "Kunde inte slutföra röstinspelningen.",
   "1d1e6fb25d47cdb5": "Läser in grenstatus…",
   "1d27750e85c2b8dc": "Konto",
+  "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "1d4678e717f592ad": "Kunde inte läsa in videon.",
   "1d4fe4a2df94e744": "Schemalagd uppgift togs inte bort",
   "1d532ae8b2574e59": [
@@ -8953,6 +8955,7 @@
     }
   ],
   "9291d0f6e8eeb956": "Bildbibliotek",
+  "929573e3cfc82ae9": "Endast en modell kan laddas ned eller ändras åt gången. Vänta tills den pågående åtgärden är klar och försök igen.",
   "92ab5b1acc97af8b": "Nya terminaler aktiverar projektets Python-miljö.",
   "92b38d7625968c1e": "Fel lösenord. Försök igen.",
   "92be104537cb5f65": "Startar tråden…",

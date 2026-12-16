@@ -1271,6 +1271,7 @@
   "182f9f0359f6e72d": [["denial"], " Changez le mode de ce fil pour continuer."],
   "18457433acb0b0d5": ["Réessayer ", ["host"]],
   "18472ab165b6dce3": ["Aucun fil ne correspond à « ", ["query"], " »."],
+  "184a922d82984a2b": "Ces instructions de la compétence rendraient le message trop long pour être envoyé. Raccourcissez le brouillon ou choisissez une compétence plus courte.",
   "184c28e16922152d": "Voici T3 Code. La réponse de votre agent est prête à être lue à voix haute.",
   "184c8e3ca6fa77ec": ["en retard sur ", ["branch"]],
   "184ef2c4573aad26": "Tâche déléguée",
@@ -1618,6 +1619,7 @@
   "1d14864a4e15c953": "Impossible de terminer l’enregistrement vocal.",
   "1d1e6fb25d47cdb5": "Chargement du statut de la branche…",
   "1d27750e85c2b8dc": "Compte",
+  "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
   "1d4678e717f592ad": "Impossible de charger cette vidéo.",
   "1d4fe4a2df94e744": "Tâche planifiée non supprimée",
   "1d532ae8b2574e59": [
@@ -9057,6 +9059,7 @@
     }
   ],
   "9291d0f6e8eeb956": "Photothèque",
+  "929573e3cfc82ae9": "Un seul modèle peut être téléchargé ou modifié à la fois. Attendez la fin de l’opération en cours, puis réessayez.",
   "92ab5b1acc97af8b": "Les nouveaux terminaux activent l’environnement Python du projet.",
   "92b38d7625968c1e": "Mot de passe incorrect. Réessayez.",
   "92be104537cb5f65": "Démarrage du fil…",
