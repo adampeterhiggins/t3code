@@ -4,7 +4,14 @@ import { useThreadGroups } from "../../hooks/useThreadGroups";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { collectThreadGroupNames } from "../threadActionMenu.logic";
 import { SidebarPagesSchema } from "./organization.logic";
-import { availableSidebarPages, resolveSidebarPages, type SidebarPage } from "./organization.logic";
+import {
+  availableSidebarPages,
+  resolveSidebarPages,
+  type SidebarPage,
+  type SidebarScope,
+} from "./organization.logic";
+import { toggleSidebarPage } from "./filterDefaults.logic";
+import { useSidebarFilterDefaults } from "./useSidebarFilterDefaults";
 
 const SIDEBAR_PAGES_KEY = "t3code:sidebar:pages";
 const DEFAULT_SIDEBAR_PAGES: readonly string[] = ["threads", "automations"];
@@ -14,6 +21,8 @@ const SIDEBAR_COLLAPSED_PAGES_KEY = "t3code:sidebar:collapsed-pages";
 const NO_COLLAPSED_PAGES: readonly string[] = [];
 
 export function useSidebarOrganization(threads: readonly EnvironmentThreadShell[]) {
+  const { filterDefaults, setFilterDefaults } = useSidebarFilterDefaults();
+  const savedPages = filterDefaults?.pages ?? null;
   const { groups: threadGroups, saveGroup, deleteGroup } = useThreadGroups();
   const groupsShownInThreads = threadGroupsShownInThreads(threadGroups);
   const groupsHidingSettled = threadGroupsHidingSettled(threadGroups);
@@ -45,6 +54,34 @@ export function useSidebarOrganization(threads: readonly EnvironmentThreadShell[
     setStoredExcludedPages(pages);
     if (pages.length > 0) setSidebarPages(["threads"]);
   };
+  const defaultPages =
+    savedPages === null
+      ? null
+      : resolveSidebarPages(savedPages.picked, threadGroupNames, savedPages.excluded);
+  const setDefaultPages = (update: (pages: readonly string[]) => readonly string[]) =>
+    setFilterDefaults(
+      (saved) =>
+        saved && {
+          ...saved,
+          pages: { picked: update(saved.pages.picked), excluded: update(saved.pages.excluded) },
+        },
+    );
+  const setPageScope = (scope: SidebarScope) => {
+    setSidebarPages(scope.picked);
+    setStoredExcludedPages(scope.excluded);
+  };
+  const togglePage = (page: SidebarPage, shown: boolean) =>
+    setPageScope(
+      toggleSidebarPage({
+        page,
+        shown,
+        pages: sidebarPages,
+        excludedPages,
+        availablePages,
+        defaultPages,
+        savedPages,
+      }),
+    );
   const [storedCollapsedPages, setCollapsedPages] = useLocalStorage(
     SIDEBAR_COLLAPSED_PAGES_KEY,
     NO_COLLAPSED_PAGES,
@@ -61,6 +98,11 @@ export function useSidebarOrganization(threads: readonly EnvironmentThreadShell[
     deleteGroup,
     groupsShownInThreads,
     groupsHidingSettled,
+    storedPageScope: { picked: storedSidebarPages, excluded: storedExcludedPages },
+    defaultPages,
+    setDefaultPages,
+    setPageScope,
+    togglePage,
     sidebarPages,
     setSidebarPages,
     pickSidebarPages,

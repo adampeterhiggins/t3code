@@ -12896,6 +12896,7 @@
   "77a5a402f217da4b": "Behörigheter",
   "77aaf74150206a69": "Kunde inte läsa svaret från Office-visaren.",
   "77af5578e04f5d57": "Musklick i inspelning",
+  "77b412babfa42110": "Alla datorer",
   "77b5f98f1f9a4ca7": "Nästa",
   "77b6d6c4da179db9": "Intervall för Git fetch i sekunder",
   "77b6eadd6d957a32": "Partiell diffförhandsvisning",
@@ -15912,6 +15913,7 @@
   "95954cda3130bded": "Skicka feedback om godkännandet utan bilagor eller tillagd kontext.",
   "9596ea2497ab3328": "Lägg till en Bitbucket-token i Inställningar → Versionshantering och ärenden.",
   "959db46811a67482": "Kontrollera att den här enheten är inloggad på samma T3 Connect-konto som värden.",
+  "95a254119aed52f9": "Alla organisationer",
   "95a2c55a4faf398d": ["Stäng av ljudet för ", ["title"]],
   "95aa1ee493ef0d9d": "Frågar länkade maskiner…",
   "95ab2abf60ddea3a": [
@@ -27153,6 +27155,7 @@
   "fcb59aa57586e96b": "Rebasa stacken",
   "fcb5f3c4d4753326": "Den här anslutningen kan inte godkänna kommandon. Använd en klient som får använda terminalen.",
   "fcbd5af555e62600": "Project",
+  "fcbe79a64ec51b8d": "Ta bort sparad standard",
   "fcc3128b08de70fe": "Välj ett projekt",
   "fcc675dbe55a5611": "Författare",
   "fccf8a01b9edab46": "Standardvärdena skiljer sig åt. Välj en miljö eller en gemensam modell för att redigera ansträngning.",

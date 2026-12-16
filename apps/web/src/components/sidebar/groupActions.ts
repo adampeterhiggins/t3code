@@ -15,6 +15,7 @@ export function createSidebarGroupActions(input: {
   setSidebarPages: UpdatePages;
   setExcludedPages: UpdatePages;
   setCollapsedPages: UpdatePages;
+  setDefaultPages: UpdatePages;
   attemptSetGroup: (threadRef: ScopedThreadRef, groupName: string | null) => void;
 }) {
   const {
@@ -25,6 +26,7 @@ export function createSidebarGroupActions(input: {
     setSidebarPages,
     setExcludedPages,
     setCollapsedPages,
+    setDefaultPages,
     attemptSetGroup,
   } = input;
   /** Moves a renamed or deleted group's threads and Show pages; null deletes it. */
@@ -44,6 +46,7 @@ export function createSidebarGroupActions(input: {
     setSidebarPages(renamePage);
     setExcludedPages(renamePage);
     setCollapsedPages(renamePage);
+    setDefaultPages(renamePage);
   };
   /**
    * Renames, restyles or deletes a group. Renaming moves each of its threads and keeps it picked;

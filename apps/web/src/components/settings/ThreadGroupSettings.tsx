@@ -190,6 +190,7 @@ export function ThreadGroupSettingsSection() {
     setSidebarPages,
     setStoredExcludedPages,
     setCollapsedPages,
+    setDefaultPages,
   } = useSidebarOrganization(threads);
   const attemptSetGroup = (threadRef: ScopedThreadRef, groupName: string | null) => {
     void (async () => {
@@ -215,6 +216,7 @@ export function ThreadGroupSettingsSection() {
     setSidebarPages,
     setExcludedPages: setStoredExcludedPages,
     setCollapsedPages,
+    setDefaultPages,
     attemptSetGroup,
   });
   // Groups like Quick messages exist only as a thread's groupName until first configured.

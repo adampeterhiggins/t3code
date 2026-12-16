@@ -17,9 +17,12 @@ import {
   sidebarThreadView,
   buildSidebarFilterFacets,
   sidebarGroupPage,
+  type SidebarScope,
 } from "./sidebar/organization.logic";
 import { useSidebarProjectScope } from "./sidebar/useSidebarProjectScope";
 import { useSidebarOrganization } from "./sidebar/useSidebarOrganization";
+import { useSidebarFilterDefaults } from "./sidebar/useSidebarFilterDefaults";
+import { ALL_SCOPE, sidebarPageChanges, sidebarScopeChanges } from "./sidebar/filterDefaults.logic";
 import { createSidebarGroupActions } from "./sidebar/groupActions";
 import {
   isOptimisticDropReleased,
@@ -781,6 +784,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // Snooze wake times are second-precise, so classifying with the quantized
   // minute would hold a woken thread on the shelf for up to a minute.
   const [snoozeWakeTick, bumpSnoozeWakeTick] = useState(() => Date.now());
+  const { filterDefaults, setFilterDefaults } = useSidebarFilterDefaults();
   const {
     setProjectScopeKeys: setPickedProjectScopeKeys,
     projectScopeKeys,
@@ -799,6 +803,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     machineScope,
     setMachineScope,
     savedMachines,
+    defaultScopes,
+    storedScopes,
     scopedProjectKeys: chosenScopeProjectKeys,
   } = useSidebarProjectScope(
     [...environmentLabelById.keys()],
@@ -965,6 +971,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     deleteGroup,
     groupsShownInThreads,
     groupsHidingSettled,
+    storedPageScope,
+    defaultPages,
+    setDefaultPages,
+    setPageScope,
+    togglePage,
     sidebarPages,
     setSidebarPages,
     pickSidebarPages,
@@ -1258,8 +1269,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       kind: environmentMachineById.get(environment.environmentId) ?? ("server" as const),
     })),
     scope: machineScope,
+    defaultScope: defaultScopes.machines,
     onChange: setMachineScope,
     counts: filterFacets.machineCounts,
+  };
+  const filterChanges = {
+    pages: sidebarPageChanges({ pages: sidebarPages, excludedPages, availablePages, defaultPages }),
+    organisations: sidebarScopeChanges(organisationScope, defaultScopes.organisations),
+    projects: sidebarScopeChanges(projectScope, defaultScopes.projects),
+  };
+  const setOrganisationScope = (scope: SidebarScope) => {
+    setOrganisationKeys(scope.picked);
+    setExcludedOrganisationKeys(scope.excluded);
+  };
+  const setProjectScope = (scope: SidebarScope) => {
+    setProjectScopeKeys(scope.picked);
+    setExcludedProjectKeys(scope.excluded);
   };
   const pageCounts = new Map(filterFacets.pageCounts);
   pageCounts.set("settled", settledCount);
@@ -1831,6 +1856,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     setSidebarPages,
     setExcludedPages: setStoredExcludedPages,
     setCollapsedPages,
+    setDefaultPages,
     attemptSetGroup,
   });
   const attemptUnhide = (threadRef: ScopedThreadRef) => attemptSetHidden(threadRef, false);
@@ -3938,6 +3964,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               onClearSearch={clearThreadSearch}
               filterMenu={
                 <SidebarFilterMenu
+                  changes={filterChanges}
+                  hasSavedDefaults={filterDefaults !== null}
+                  onSaveDefaults={() =>
+                    setFilterDefaults({ pages: storedPageScope, ...storedScopes })
+                  }
+                  onClearDefaults={() => setFilterDefaults(null)}
+                  onTogglePage={togglePage}
                   pages={sidebarPages}
                   availablePages={availablePages}
                   pageCounts={pageCounts}
@@ -3980,24 +4013,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               }
             />
             <SidebarFilterPills
+              changes={filterChanges}
               searchQuery={isThreadSearchApplied ? threadSearchQuery : ""}
               onClearSearch={clearThreadSearch}
-              pages={sidebarPages}
               groupStyles={threadGroups}
-              onPagesChange={pickSidebarPages}
-              excludedPages={excludedPages}
-              onExcludedPagesChange={setExcludedPages}
+              onTogglePage={togglePage}
               machineFilter={machineFilter}
               organisations={organisationOptions}
-              scopedOrganisationKeys={scopedOrganisationKeys}
-              onScopedOrganisationKeysChange={setOrganisationKeys}
-              excludedOrganisationKeys={excludedOrganisationKeys}
-              onExcludedOrganisationKeysChange={setExcludedOrganisationKeys}
+              onOrganisationScopeChange={setOrganisationScope}
               projects={projectGroups}
-              scopedProjectKeys={projectScopeKeys}
-              onScopedProjectKeysChange={setProjectScopeKeys}
-              excludedProjectKeys={excludedProjectKeys}
-              onExcludedProjectKeysChange={setExcludedProjectKeys}
+              onProjectScopeChange={setProjectScope}
+              onResetAll={() => {
+                setMachineScope(filterDefaults?.machines ?? ALL_SCOPE);
+                setPageScope(filterDefaults?.pages ?? { picked: ["threads"], excluded: [] });
+                setOrganisationScope(filterDefaults?.organisations ?? ALL_SCOPE);
+                setProjectScope(filterDefaults?.projects ?? ALL_SCOPE);
+              }}
             />
           </SidebarGroup>
         }

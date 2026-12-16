@@ -12,7 +12,13 @@ import {
   resolveSidebarProjectScopeKeys,
   type SidebarProjectSnapshot,
 } from "../../sidebarProjectGrouping";
-import { buildSidebarOrganisationOptions, sidebarScopedMemberKeys } from "./organization.logic";
+import {
+  buildSidebarOrganisationOptions,
+  sidebarScopedMemberKeys,
+  type SidebarScope,
+} from "./organization.logic";
+import { ALL_SCOPE } from "./filterDefaults.logic";
+import { useSidebarFilterDefaults } from "./useSidebarFilterDefaults";
 
 const SIDEBAR_ORGANISATIONS_KEY = "t3code:sidebar:organisations";
 const SIDEBAR_EXCLUDED_ORGANISATIONS_KEY = "t3code:sidebar:excluded-organisations";
@@ -21,7 +27,6 @@ const EMPTY_KEYS: readonly string[] = [];
 const KEYS_SCHEMA = Schema.Array(Schema.String);
 
 const MACHINE_SCOPE_SCHEMA = Schema.Struct({ picked: KEYS_SCHEMA, excluded: KEYS_SCHEMA });
-const ALL_MACHINES = { picked: EMPTY_KEYS, excluded: EMPTY_KEYS };
 
 export function useSidebarProjectScope(
   machineIds: readonly string[],
@@ -31,6 +36,7 @@ export function useSidebarProjectScope(
   >,
 ) {
   const messages = useMessages();
+  const { filterDefaults: savedDefaults } = useSidebarFilterDefaults();
   const persistedProjectScopeKeys = useUiStateStore((store) => store.sidebarProjectScopeKeys);
   const setPickedProjectKeys = useUiStateStore((store) => store.setSidebarProjectScopeKeys);
   // Exclusions are the other way to narrow a dimension: everything but them, so new projects
@@ -90,17 +96,24 @@ export function useSidebarProjectScope(
   const scopedOrganisationKeys = projectGroups.length === 0 ? EMPTY_KEYS : storedOrganisationKeys;
   const excludedOrganisationKeys =
     projectGroups.length === 0 ? EMPTY_KEYS : storedExcludedOrganisationKeys;
+  const defaultOrganisationScope =
+    projectGroups.length === 0 ? ALL_SCOPE : (savedDefaults?.organisations ?? ALL_SCOPE);
   const organisationOptions = buildSidebarOrganisationOptions(
     projectGroups.flatMap((project) =>
       project.memberProjects.map((member) => member.repositoryIdentity),
     ),
     organisations,
-    [...scopedOrganisationKeys, ...excludedOrganisationKeys],
+    [
+      ...scopedOrganisationKeys,
+      ...excludedOrganisationKeys,
+      ...defaultOrganisationScope.picked,
+      ...defaultOrganisationScope.excluded,
+    ],
     messages,
   );
-  const excludedProjectKeys = [
+  const resolveProjectKeys = (keys: readonly string[]) => [
     ...new Set(
-      storedExcludedProjectKeys.flatMap((key) => {
+      keys.flatMap((key) => {
         const resolved = resolveSidebarProjectScopeKey({
           groups: projectGroups,
           key,
@@ -110,6 +123,7 @@ export function useSidebarProjectScope(
       }),
     ),
   ];
+  const excludedProjectKeys = resolveProjectKeys(storedExcludedProjectKeys);
   const projectScope = {
     picked: scopedProjectGroups.map((project) => project.projectKey),
     excluded: excludedProjectKeys,
@@ -120,12 +134,24 @@ export function useSidebarProjectScope(
   };
   const [savedMachines, setMachineScope] = useLocalStorage(
     "t3code:sidebar:machines",
-    ALL_MACHINES,
+    ALL_SCOPE,
     MACHINE_SCOPE_SCHEMA,
   );
-  const machineScope = {
-    picked: savedMachines.picked.filter((key) => machineIds.includes(key)),
-    excluded: savedMachines.excluded.filter((key) => machineIds.includes(key)),
+  const knownMachines = (scope: SidebarScope): SidebarScope => ({
+    picked: scope.picked.filter((key) => machineIds.includes(key)),
+    excluded: scope.excluded.filter((key) => machineIds.includes(key)),
+  });
+  const machineScope = knownMachines(savedMachines);
+  // Gone choices leave the default as they leave the filter, or they would read as a change.
+  const liveProjectKeys = (keys: readonly string[]) =>
+    resolveProjectKeys(keys).filter((key) => projectGroupByScopeKey.has(key));
+  const defaultScopes = {
+    machines: knownMachines(savedDefaults?.machines ?? ALL_SCOPE),
+    organisations: defaultOrganisationScope,
+    projects: {
+      picked: liveProjectKeys(savedDefaults?.projects.picked ?? EMPTY_KEYS),
+      excluded: liveProjectKeys(savedDefaults?.projects.excluded ?? EMPTY_KEYS),
+    },
   };
   const scopedProjectKeys = sidebarScopedMemberKeys({
     projects: projectGroups,
@@ -169,6 +195,15 @@ export function useSidebarProjectScope(
     setPickedProjectKeys,
   ]);
   return {
+    defaultScopes,
+    storedScopes: {
+      machines: savedMachines,
+      organisations: {
+        picked: storedOrganisationKeys,
+        excluded: storedExcludedOrganisationKeys,
+      },
+      projects: { picked: persistedProjectScopeKeys, excluded: storedExcludedProjectKeys },
+    },
     machineScope,
     setMachineScope,
     savedMachines,

@@ -13032,6 +13032,7 @@
   "77a5a402f217da4b": "Autorisations",
   "77aaf74150206a69": "Impossible de lire la réponse de la visionneuse Office.",
   "77af5578e04f5d57": "Clics dans les enregistrements",
+  "77b412babfa42110": "Toutes les machines",
   "77b5f98f1f9a4ca7": "Suivant",
   "77b6d6c4da179db9": "Intervalle de fetch Git en secondes",
   "77b6eadd6d957a32": "Aperçu partiel du diff",
@@ -16070,6 +16071,7 @@
   "95954cda3130bded": "Envoyez votre réponse à l’approbation sans pièces jointes ni contexte ajouté.",
   "9596ea2497ab3328": "Ajoutez un jeton Bitbucket dans Paramètres → Gestion de versions et tickets.",
   "959db46811a67482": "Vérifiez que cet appareil est connecté au même compte T3 Connect que l’hôte.",
+  "95a254119aed52f9": "Toutes les organisations",
   "95a2c55a4faf398d": ["Couper le son de ", ["title"]],
   "95aa1ee493ef0d9d": "Interrogation des machines liées…",
   "95ab2abf60ddea3a": [
@@ -27441,6 +27443,7 @@
   "fcb59aa57586e96b": "Rebase de la pile",
   "fcb5f3c4d4753326": "Cette connexion ne peut pas approuver de commandes. Utilisez un client qui peut utiliser le terminal.",
   "fcbd5af555e62600": "Project",
+  "fcbe79a64ec51b8d": "Supprimer la valeur par défaut enregistrée",
   "fcc3128b08de70fe": "Sélectionnez un projet",
   "fcc675dbe55a5611": "Auteur",
   "fccf8a01b9edab46": "Les valeurs par défaut diffèrent. Sélectionnez un environnement ou choisissez un modèle commun pour modifier l’effort.",
