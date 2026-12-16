@@ -25,14 +25,17 @@ import * as HttpClient from "effect/http/HttpClient";
 import { readCursorUsageLimits, type CursorSdkCredential } from "./usageLimits.ts";
 import { cursorRateModel } from "./accountUsage.ts";
 
+import {
+  makeLazyProviderAdapter,
+  makeLazyProviderTextGeneration,
+} from "@t3tools/provider-core/server/lazyAdapter";
+import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
 import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 import * as SubscriptionLimitGuards from "@t3tools/provider-core/server/SubscriptionLimitGuards";
 import {
   makeSubscriptionLimitPolicy,
   withSubscriptionLimitOption,
 } from "@t3tools/provider-core/server/SubscriptionLimitPolicy";
-import { makeCursorTextGeneration } from "./textGeneration.ts";
-import { makeCursorAdapter, type CursorAdapterDriverEnv } from "./adapter.ts";
 import {
   authMethodDescriptors,
   makeCliProviderAuth,
@@ -40,6 +43,8 @@ import {
   providerEnvVarCredential,
   type CliAuthMethodSpec,
 } from "@t3tools/provider-core/server/cliAuth";
+import type { CursorAdapterDriverEnv } from "./adapter.ts";
+import { CursorProviderCapabilities } from "./capabilities.ts";
 import { ProviderDriverError } from "@t3tools/provider-core/server/errors";
 import { buildInitialCursorProviderSnapshot, checkCursorProviderStatus } from "./status.ts";
 import * as CursorSdkCatalog from "./CursorSdkCatalog.ts";
@@ -386,71 +391,78 @@ export const CursorDriver: ProviderDriver<
     // The status check needs api.cursor.com, so a failure Cursor did not answer with a 4xx
     // (a network outage, timeout or 5xx) is retried soon, not after a full interval.
     let catalogRejected = false;
-    const orchestrationAdapter = yield* makeCursorAdapter({
+    const guards = yield* Effect.serviceOption(SubscriptionLimitGuards.SubscriptionLimitGuards);
+    const orchestrationAdapter = yield* makeLazyProviderAdapter({
       instanceId,
-      environment: processEnv,
-      getModels: () => catalogModels,
-      getSdkModels: () => catalogSdkModels,
-      subscriptionLimit: {
-        policy: makeSubscriptionLimitPolicy({
-          settings: host.settings,
-          guards: yield* Effect.serviceOption(SubscriptionLimitGuards.SubscriptionLimitGuards),
-        }),
-        checkUsage: auth.readCredential.pipe(
-          Effect.orElseSucceed(() => undefined),
-          Effect.flatMap(readUsageLimits),
-          Effect.orElseSucceed(() => undefined),
-        ),
-      },
-    }).pipe(
-      Effect.provideService(CursorAgentSdk.CursorAgentSdkRunner, {
-        ...sdkRunner,
-        open: (input) =>
-          Effect.all([auth.requireApiKey, withPickerDefaults(input.options.model)]).pipe(
-            Effect.flatMap(([apiKey, model]) =>
-              Effect.acquireRelease(
-                sdkRunner
-                  .open({
-                    ...input,
-                    options: { ...input.options, apiKey, ...(model ? { model } : {}) },
-                  })
-                  .pipe(
-                    Effect.flatMap((session) =>
-                      Effect.cached(session.close).pipe(
-                        Effect.map((close) => withSendPickerDefaults({ ...session, close })),
+      driver: DRIVER_KIND,
+      getCapabilities: () => Effect.succeed(CursorProviderCapabilities),
+      planSelectionTransition: () => Effect.succeed(turnScopedSelectionTransition()),
+      loadModule: () => import("./adapter.ts"),
+      create: ({ makeCursorAdapter }) =>
+        makeCursorAdapter({
+          instanceId,
+          environment: processEnv,
+          getModels: () => catalogModels,
+          getSdkModels: () => catalogSdkModels,
+          subscriptionLimit: {
+            policy: makeSubscriptionLimitPolicy({
+              settings: host.settings,
+              guards,
+            }),
+            checkUsage: auth.readCredential.pipe(
+              Effect.orElseSucceed(() => undefined),
+              Effect.flatMap(readUsageLimits),
+              Effect.orElseSucceed(() => undefined),
+            ),
+          },
+        }).pipe(
+          Effect.provideService(CursorAgentSdk.CursorAgentSdkRunner, {
+            ...sdkRunner,
+            open: (input) =>
+              Effect.all([auth.requireApiKey, withPickerDefaults(input.options.model)]).pipe(
+                Effect.flatMap(([apiKey, model]) =>
+                  Effect.acquireRelease(
+                    sdkRunner
+                      .open({
+                        ...input,
+                        options: { ...input.options, apiKey, ...(model ? { model } : {}) },
+                      })
+                      .pipe(
+                        Effect.flatMap((session) =>
+                          Effect.cached(session.close).pipe(
+                            Effect.map((close) => withSendPickerDefaults({ ...session, close })),
+                          ),
+                        ),
                       ),
-                    ),
+                    (session) => session.close.pipe(Effect.ignore),
                   ),
-                (session) => session.close.pipe(Effect.ignore),
+                ),
+                auth.withAccess,
+                Effect.mapError((cause) =>
+                  isSdkRunnerError(cause)
+                    ? cause
+                    : new CursorAgentSdk.CursorAgentSdkRunnerError({ method: "open", cause }),
+                ),
               ),
-            ),
-            auth.withAccess,
-            Effect.mapError((cause) =>
-              isSdkRunnerError(cause)
-                ? cause
-                : new CursorAgentSdk.CursorAgentSdkRunnerError({ method: "open", cause }),
-            ),
-          ),
-      }),
-      Effect.mapError(
-        (cause) =>
-          new ProviderDriverError({
-            driver: DRIVER_KIND,
-            instanceId,
-            detail: "Failed to build Grok Build orchestration adapter.",
-            cause,
           }),
+        ),
+    });
+    const textGeneration = yield* makeLazyProviderTextGeneration({
+      driver: DRIVER_KIND,
+      load: Effect.promise(() => import("./textGeneration.ts")).pipe(
+        Effect.flatMap(({ makeCursorTextGeneration }) =>
+          makeCursorTextGeneration(
+            effectiveConfig,
+            processEnv,
+            auth.requireApiKey,
+            auth.withAccess,
+            () => catalogModels,
+            () => catalogSdkModels,
+            sdkRunner,
+          ),
+        ),
       ),
-    );
-    const textGeneration = yield* makeCursorTextGeneration(
-      effectiveConfig,
-      processEnv,
-      auth.requireApiKey,
-      auth.withAccess,
-      () => catalogModels,
-      () => catalogSdkModels,
-      sdkRunner,
-    );
+    });
 
     const checkProvider = auth.readCredential.pipe(
       Effect.orElseSucceed(() => undefined),

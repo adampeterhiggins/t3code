@@ -391,8 +391,6 @@ export function sidebarThreadShelf(
       "settledOverride" | "pinnedAt" | "hiddenAt" | "groupName" | "scheduledTaskId"
     >,
   input: {
-    supportsSnooze: boolean;
-    supportsSettlement: boolean;
     workingShelfEnabled: boolean;
     working?: boolean;
     now: string;
@@ -406,8 +404,8 @@ export function sidebarThreadShelf(
 ): SidebarThreadShelf {
   // Snooze outranks settlement and pinning until the thread wakes. Only servers
   // that understand hiding ever set hiddenAt, so it needs no capability check.
-  const snoozed = input.supportsSnooze && effectiveSnoozed(thread, { now: input.now });
-  const settled = input.supportsSettlement && thread.settledOverride === "settled";
+  const snoozed = effectiveSnoozed(thread, { now: input.now });
+  const settled = thread.settledOverride === "settled";
   const automation = isSidebarAutomationThread(thread, {
     settled: settled && !snoozed,
     automationsHidingSettled: input.automationsHidingSettled,

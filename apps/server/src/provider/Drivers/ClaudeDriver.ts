@@ -29,11 +29,13 @@ import * as SubscriptionLimitGuards from "@t3tools/provider-core/server/Subscrip
 import * as ServerConfig from "../../config.ts";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
+import { makeLazyProviderAdapter } from "@t3tools/provider-core/server/lazyAdapter";
+import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
 import {
-  createClaudeAdapter,
-  resolveClaudeModeAvailability,
+  ClaudeAgentSdkQueryRunnerError,
+  ClaudeProviderCapabilities,
   type ClaudeAdapterDriverEnv,
-} from "../../orchestration-v2/Adapters/ClaudeAdapter.ts";
+} from "../../orchestration-v2/Adapters/ClaudeAdapterSupport.ts";
 import { ProviderDriverError } from "../Errors.ts";
 import { claudeUsageReader } from "./claudeUsage.ts";
 import { makeClaudeScopedLimitNames, recordClaudeUsageResponse } from "../claudeUsageLimits.ts";
@@ -212,70 +214,69 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
     // Retain reports until the registry subscribes; end its listener on teardown.
     const workspaceRescans = yield* Queue.unbounded<string, Cause.Done>();
     yield* Effect.addFinalizer(() => Queue.end(workspaceRescans));
-    const orchestrationAdapter = yield* createClaudeAdapter(
-      {
-        instanceId,
-        displayName,
-        accentColor,
-        environment,
-        enabled,
-        config,
-      },
-      {
-        scopedLimitNames,
-        subscriptionLimitGuardEnabled: host.settings.get.pipe(
-          Effect.map((settings) => settings.stopAtSubscriptionLimit),
-          Effect.orElseSucceed(() => true),
-        ),
-        subscriptionLimitGuardChanges: host.settings.changes.pipe(
-          Stream.map((settings) => settings.stopAtSubscriptionLimit),
-        ),
-        ...(Option.isSome(subscriptionLimitGuards)
-          ? {
-              readThreadSubscriptionLimitGuard: (threadId) =>
-                subscriptionLimitGuards.value.read(threadId),
-              threadSubscriptionLimitGuardChanges: (threadId) =>
-                subscriptionLimitGuards.value.changes(threadId),
-            }
-          : {}),
-        onUsageLimits: (update) => snapshot.applyUsageLimits(update),
-        // The UI cache lasts five minutes and preserves old bars on probe failure.
-        // A spending guard needs a fresh read and must fail closed instead.
-        checkUsageLimits: Effect.suspend(() =>
-          probeClaudeCapabilities(effectiveConfig, processEnv, stateDir),
-        ).pipe(
-          Effect.flatMap((capabilities) =>
-            DateTime.now.pipe(
-              Effect.flatMap((now) =>
-                capabilities.usage === undefined
-                  ? Effect.undefined
-                  : recordClaudeUsageResponse(scopedLimitNames, {
-                      response: capabilities.usage,
-                      checkedAt: capabilities.usageCheckedAt ?? DateTime.formatIso(now),
-                    }),
-              ),
-            ),
-          ),
-          Effect.orElseSucceed(() => undefined),
-          Effect.provideService(FileSystem.FileSystem, fileSystem),
-          Effect.provideService(Path.Path, path),
-          Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
-        ),
-        onSessionInit: (cwd) => Queue.offer(workspaceRescans, cwd).pipe(Effect.asVoid),
-        modelCatalog,
-        routeModelCatalog: modelRoutes.route,
-      },
-    ).pipe(
-      Effect.mapError(
-        (cause) =>
-          new ProviderDriverError({
-            driver: DRIVER_KIND,
+    const orchestrationAdapter = yield* makeLazyProviderAdapter({
+      instanceId,
+      driver: DRIVER_KIND,
+      hasNeedsOwnTurn: true,
+      getCapabilities: () => Effect.succeed(ClaudeProviderCapabilities),
+      planSelectionTransition: () => Effect.succeed(turnScopedSelectionTransition()),
+      loadModule: () => import("../../orchestration-v2/Adapters/ClaudeAdapter.ts"),
+      create: ({ createClaudeAdapter }) =>
+        createClaudeAdapter(
+          {
             instanceId,
-            detail: "Failed to build Claude orchestration adapter.",
-            cause,
-          }),
-      ),
-    );
+            displayName,
+            accentColor,
+            environment,
+            enabled,
+            config,
+          },
+          {
+            scopedLimitNames,
+            subscriptionLimitGuardEnabled: host.settings.get.pipe(
+              Effect.map((settings) => settings.stopAtSubscriptionLimit),
+              Effect.orElseSucceed(() => true),
+            ),
+            subscriptionLimitGuardChanges: host.settings.changes.pipe(
+              Stream.map((settings) => settings.stopAtSubscriptionLimit),
+            ),
+            ...(Option.isSome(subscriptionLimitGuards)
+              ? {
+                  readThreadSubscriptionLimitGuard: (threadId) =>
+                    subscriptionLimitGuards.value.read(threadId),
+                  threadSubscriptionLimitGuardChanges: (threadId) =>
+                    subscriptionLimitGuards.value.changes(threadId),
+                }
+              : {}),
+            onUsageLimits: (update) => snapshot.applyUsageLimits(update),
+            // The UI cache lasts five minutes and preserves old bars on probe failure.
+            // A spending guard needs a fresh read and must fail closed instead.
+            checkUsageLimits: Effect.suspend(() =>
+              probeClaudeCapabilities(effectiveConfig, processEnv, stateDir),
+            ).pipe(
+              Effect.flatMap((capabilities) =>
+                DateTime.now.pipe(
+                  Effect.flatMap((now) =>
+                    capabilities.usage === undefined
+                      ? Effect.undefined
+                      : recordClaudeUsageResponse(scopedLimitNames, {
+                          response: capabilities.usage,
+                          checkedAt: capabilities.usageCheckedAt ?? DateTime.formatIso(now),
+                        }),
+                  ),
+                ),
+              ),
+              Effect.orElseSucceed(() => undefined),
+              Effect.provideService(FileSystem.FileSystem, fileSystem),
+              Effect.provideService(Path.Path, path),
+              Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+            ),
+            onSessionInit: (cwd) => Queue.offer(workspaceRescans, cwd).pipe(Effect.asVoid),
+            modelCatalog,
+            routeModelCatalog: modelRoutes.route,
+          },
+        ),
+    });
     const textGeneration = yield* makeClaudeTextGeneration(
       effectiveConfig,
       processEnv,
@@ -688,14 +689,21 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
       workspaceRescans: Stream.fromQueue(workspaceRescans),
       // Unreadable settings report no limit; the thread's own notice covers a refused mode.
       runtimeModeLimitsForCwd: (cwd: string) =>
-        resolveClaudeModeAvailability({
-          settings: effectiveConfig,
-          homePath: configDir,
-          customHome,
-          cwd,
-          fileSystem,
-          path,
+        Effect.tryPromise({
+          try: () => import("../../orchestration-v2/Adapters/ClaudeModeAvailability.ts"),
+          catch: (cause) =>
+            new ClaudeAgentSdkQueryRunnerError({ cause, method: "resolveSettings" }),
         }).pipe(
+          Effect.flatMap(({ resolveClaudeModeAvailability }) =>
+            resolveClaudeModeAvailability({
+              settings: effectiveConfig,
+              homePath: configDir,
+              customHome,
+              cwd,
+              fileSystem,
+              path,
+            }),
+          ),
           Effect.map((availability) =>
             availability.autoDisabledBy === undefined
               ? []

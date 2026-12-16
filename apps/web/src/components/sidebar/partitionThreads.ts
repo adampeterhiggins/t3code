@@ -100,8 +100,6 @@ export function partitionSidebarThreads(input: {
   const activeReorderable = new Set<string>();
   for (const thread of visible) {
     const capabilities = serverConfigs.get(thread.environmentId)?.environment.capabilities;
-    const supportsSettlement = capabilities?.threadSettlement === true;
-    const supportsSnooze = capabilities?.threadSnooze === true;
     const threadKey = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
     const assignedPinKey =
       optimisticDrop?.section === "pinned" ? optimisticDrop.assignedKeys.get(threadKey) : undefined;
@@ -137,8 +135,6 @@ export function partitionSidebarThreads(input: {
       shelf = "pinned";
     } else {
       shelf = sidebarThreadShelf(thread, {
-        supportsSnooze,
-        supportsSettlement,
         workingShelfEnabled,
         now: preciseNow,
         groupsShownInThreads,
@@ -264,8 +260,6 @@ export function isOptimisticDropReleased({
   }
   // A drop waits for the server fields, independent of shelf visibility and the Working overlay.
   const canonicalSection = sidebarThreadShelf(thread, {
-    supportsSnooze: true,
-    supportsSettlement: true,
     workingShelfEnabled: false,
     now: snoozeNow,
     groupsShownInThreads,

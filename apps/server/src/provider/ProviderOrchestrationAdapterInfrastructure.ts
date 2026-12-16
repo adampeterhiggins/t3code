@@ -4,8 +4,8 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import * as ClaudeAdapter from "../orchestration-v2/Adapters/ClaudeAdapter.ts";
-import * as CodexAdapter from "../orchestration-v2/Adapters/CodexAdapter.ts";
+import * as ClaudeAdapterSupport from "../orchestration-v2/Adapters/ClaudeAdapterSupport.ts";
+import * as CodexAdapterSupport from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import * as ProviderProcesses from "../process/providerProcesses.ts";
 import type * as CursorAgentSdk from "@t3tools/provider-cursor/server/CursorAgentSdk";
 import * as CursorAgentSdkProcessRunner from "@t3tools/provider-cursor/server/CursorAgentSdkProcessRunner";
@@ -15,8 +15,8 @@ import * as ProviderContinuationRequests from "@t3tools/provider-core/server/Pro
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 export type ProviderOrchestrationAdapterInfrastructure =
-  | ClaudeAdapter.ClaudeAgentSdkQueryRunner
-  | CodexAdapter.CodexAppServerClientFactory
+  | ClaudeAdapterSupport.ClaudeAgentSdkQueryRunner
+  | CodexAdapterSupport.CodexAppServerClientFactory
   | CursorAgentSdk.CursorAgentSdkRunner
   | CursorKeychain.CursorKeychain
   | CursorSdk.CursorSdk
@@ -60,24 +60,20 @@ const resolveCursorWorkerLaunch = Effect.gen(function* () {
   };
 });
 
-// Suspended because this module sits on an import cycle (the Claude adapter
-// reaches provider hydration through subagent worktree setup), so the adapter
-// layers can still be undefined when this module first evaluates.
-export const layer = Layer.suspend(() =>
-  Layer.mergeAll(
-    ClaudeAdapter.layerQueryRunner,
-    CodexAdapter.layerAppServerClientFactory,
-    Layer.unwrap(
-      Effect.gen(function* () {
-        const path = yield* Path.Path;
-        return CursorAgentSdkProcessRunner.layer(
-          resolveCursorWorkerLaunch.pipe(Effect.provideService(Path.Path, path)),
-        );
-      }),
-    ),
-    CursorSdk.layer,
-    CursorKeychain.layer,
-    layerIdAllocator,
-    ProviderContinuationRequests.layer,
+/** Reuse the continuation worker's exact layer reference so memoization shares one queue. */
+export const layer = Layer.mergeAll(
+  ClaudeAdapterSupport.layerQueryRunner,
+  CodexAdapterSupport.layerAppServerClientFactory,
+  Layer.unwrap(
+    Effect.gen(function* () {
+      const path = yield* Path.Path;
+      return CursorAgentSdkProcessRunner.layer(
+        resolveCursorWorkerLaunch.pipe(Effect.provideService(Path.Path, path)),
+      );
+    }),
   ),
+  CursorSdk.layer,
+  CursorKeychain.layer,
+  layerIdAllocator,
+  ProviderContinuationRequests.layer,
 );

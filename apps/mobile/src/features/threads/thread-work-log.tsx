@@ -71,6 +71,7 @@ import { environmentThreadDetails, threadEnvironment } from "../../state/threads
 import { useAtomCommand } from "../../state/use-atom-command";
 import { INTEGRATION_ICONS, toolActivityBrandMark } from "@t3tools/shared/brandMarks";
 import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
+import { commandNotificationLabel } from "@t3tools/shared/toolActivity";
 import { isAgentMcpServerOff } from "@t3tools/shared/agentTools";
 import { useMarkdownCodeHighlight } from "./markdownCodeHighlightState";
 import { highlightCommand, type HighlightedLines, withTokenStarts } from "../../lib/highlights";
@@ -1324,6 +1325,10 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
     readTitle ??
     row.groupStandIn?.label ??
     workEntryRowLabel(row.workEntry, expanded, messages, props.workspaceRoot);
+  const commandNotice =
+    notice.type === "notification" && notice.summary === displayText
+      ? commandNotificationLabel(notice)
+      : undefined;
   const isSystemNotice = row.projectedItem.item.type === "system_notice";
   const isUsageLimit =
     row.projectedItem.item.type === "error" &&
@@ -1446,7 +1451,16 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
                 />
               )}
             </WorkLogIconSlot>
-            {answerPreview && !isSystemNotice ? (
+            {commandNotice ? (
+              <View className="min-w-0 flex-1 flex-row items-baseline">
+                <Text numberOfLines={1} className="shrink text-sm text-foreground-muted">
+                  {commandNotice.label}
+                </Text>
+                <Text numberOfLines={1} className="text-sm text-foreground-muted">
+                  {commandNotice.suffix}
+                </Text>
+              </View>
+            ) : answerPreview && !isSystemNotice ? (
               <View className="min-w-0 flex-1 gap-2">
                 {(row.workEntry.questionAnswer
                   ? getQuestionAnswerRows(row.workEntry.questionAnswer)

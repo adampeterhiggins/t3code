@@ -224,8 +224,6 @@ export function getThreadListOrderedSection(input: {
   readonly pendingOrder?: PendingThreadOrder | null;
   readonly now: string;
   readonly delegatedUnderParent?: ReadonlySet<string>;
-  readonly settlementEnvironmentIds?: ReadonlySet<EnvironmentId>;
-  readonly snoozeEnvironmentIds?: ReadonlySet<EnvironmentId>;
   readonly hidingEnvironmentIds?: ReadonlySet<EnvironmentId>;
   readonly groupEnvironmentIds?: ReadonlySet<EnvironmentId>;
   readonly groupsShownInThreads?: ReadonlySet<string>;
@@ -240,11 +238,8 @@ export function getThreadListOrderedSection(input: {
   const threads = visible.filter((thread) => {
     if (isThreadListHidden(thread, input.hidingEnvironmentIds)) return false;
     if (isThreadListGrouped(thread, input)) return false;
-    const snoozed =
-      (input.snoozeEnvironmentIds?.has(thread.environmentId) ?? true) &&
-      effectiveSnoozed(thread, { now: input.now });
+    const snoozed = effectiveSnoozed(thread, { now: input.now });
     const settled =
-      (input.settlementEnvironmentIds?.has(thread.environmentId) ?? true) &&
       thread.settledOverride === "settled" &&
       queuedThreadKeys?.has(`${thread.environmentId}:${thread.id}`) !== true;
     return (
@@ -417,14 +412,10 @@ function isThreadListSettledListing(
   ) {
     return false;
   }
-  if (
-    (input.snoozeEnvironmentIds?.has(thread.environmentId) ?? true) &&
-    effectiveSnoozed(thread, { now: input.now })
-  ) {
+  if (effectiveSnoozed(thread, { now: input.now })) {
     return false;
   }
   return (
-    (input.settlementEnvironmentIds?.has(thread.environmentId) ?? true) &&
     thread.settledOverride === "settled" &&
     input.queuedThreadKeys?.has(`${thread.environmentId}:${thread.id}`) !== true
   );
@@ -464,8 +455,6 @@ export function threadListMatchesSearch(
 type ThreadListClassification = Pick<
   Parameters<typeof buildThreadListItems>[0],
   | "now"
-  | "settlementEnvironmentIds"
-  | "snoozeEnvironmentIds"
   | "hidingEnvironmentIds"
   | "groupEnvironmentIds"
   | "groupsShownInThreads"
@@ -504,14 +493,10 @@ function threadListPage(
   if (thread.scheduledTaskId != null && !isThreadListSettledListing(thread, input)) {
     return "automations";
   }
-  if (
-    (input.snoozeEnvironmentIds?.has(thread.environmentId) ?? true) &&
-    effectiveSnoozed(thread, { now: input.now })
-  ) {
+  if (effectiveSnoozed(thread, { now: input.now })) {
     return "snoozed";
   }
-  return (input.settlementEnvironmentIds?.has(thread.environmentId) ?? true) &&
-    thread.settledOverride === "settled" &&
+  return thread.settledOverride === "settled" &&
     input.queuedThreadKeys?.has(`${thread.environmentId}:${thread.id}`) !== true
     ? "settled"
     : "threads";
@@ -979,13 +964,9 @@ export function buildThreadListItems(input: {
   readonly matchedThreadKeys?: ReadonlySet<string>;
   readonly projectTitleByKey?: ReadonlyMap<string, string>;
   readonly environmentLabelById?: ReadonlyMap<EnvironmentId, string>;
-  readonly settlementEnvironmentIds?: ReadonlySet<EnvironmentId>;
-  readonly snoozeEnvironmentIds?: ReadonlySet<EnvironmentId>;
-  /** Environments whose server supports thread.hidden.set. Same contract as
-      settlementEnvironmentIds. */
+  /** Environments whose server supports thread.hidden.set. */
   readonly hidingEnvironmentIds?: ReadonlySet<EnvironmentId>;
-  /** Environments whose server supports thread.group.set. Same contract as
-      settlementEnvironmentIds. */
+  /** Environments whose server supports thread.group.set. */
   readonly groupEnvironmentIds?: ReadonlySet<EnvironmentId>;
   /** Groups whose threads keep their Threads, Snoozed or Settled place and also list under
       the group's page when that place isn't picked. */
@@ -1073,8 +1054,6 @@ export function buildThreadListItems(input: {
   const partition = partitionThreadList({
     threads: shelfThreads,
     now,
-    settlementEnvironmentIds: input.settlementEnvironmentIds,
-    snoozeEnvironmentIds: input.snoozeEnvironmentIds,
     queuedThreadKeys: input.queuedThreadKeys,
     workingShelfEnabled,
     sortActiveBySend: projectFolders !== null,
@@ -1247,11 +1226,7 @@ export function buildThreadListItems(input: {
       items.push({
         thread,
         // Settled members keep the slim row and its Un-settle action.
-        variant:
-          (input.settlementEnvironmentIds?.has(thread.environmentId) ?? true) &&
-          thread.settledOverride === "settled"
-            ? "slim"
-            : "card",
+        variant: thread.settledOverride === "settled" ? "slim" : "card",
         snoozed: false,
         pinned: false,
         hidden: false,
@@ -1266,11 +1241,7 @@ export function buildThreadListItems(input: {
   for (const thread of orderedAutomations) {
     items.push({
       thread,
-      variant:
-        (input.settlementEnvironmentIds?.has(thread.environmentId) ?? true) &&
-        thread.settledOverride === "settled"
-          ? "slim"
-          : "card",
+      variant: thread.settledOverride === "settled" ? "slim" : "card",
       snoozed: false,
       pinned: false,
       hidden: false,

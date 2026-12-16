@@ -65,8 +65,6 @@ export function useThreadListFilterFacets(input: FacetInput) {
         matchedThreadKeys,
         classification: {
           now,
-          settlementEnvironmentIds: listEnvironments.settlementEnvironmentIds,
-          snoozeEnvironmentIds: listEnvironments.snoozeEnvironmentIds,
           hidingEnvironmentIds: listEnvironments.hidingEnvironmentIds,
           groupEnvironmentIds: listEnvironments.groupEnvironmentIds,
           groupsShownInThreads: listEnvironments.groupsShownInThreads,
