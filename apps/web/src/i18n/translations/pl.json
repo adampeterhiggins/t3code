@@ -2432,7 +2432,6 @@
     },
     ": wyeksportowany przez T3 Code albo kopię folderu userdata z innego komputera. Folder jest tylko odczytywany."
   ],
-  "3260ce0e11fb33ea": "Zastąp zmiany wprowadzone tutaj",
   "1764defd1d3b1deb": "Urządzenie",
   "17705d2a5c2f4986": "odśwież dostępność wersje stan uwierzytelniania modele sondy w tle sekundy wyłączone",
   "17720d4a8040901f": "Groups file threads away from your live list.",
@@ -3007,6 +3006,7 @@
   ],
   "1d33877ef8ea3559": "Ponów ładowanie klucza API",
   "1d372f6d555dde3c": "Zatrzymaj wszystkie urządzenia",
+  "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "1d3bc8986b445201": "The agent gets the link instead. Connect Slack in Settings → Integrations.",
   "1d45e88138b4a837": "Aktualizacja gotowa do pobrania",
   "1d487dc5b3bc2704": ["Włącz ", ["name"]],
@@ -3165,6 +3165,7 @@
   "1ebdd631272d5865": ["Nie udało się wczytać refów vcs: ", ["cause"]],
   "1ec7e7bb272d81c4": "Wyższe wartości czynią menu, okna dialogowe i edytor bardziej nieprzezroczystymi.",
   "1ecf552066a9867c": ["Wyślij ", ["signal"]],
+  "1ed037385c0ab77b": "Serwery tego projektu",
   "1ed515ce04c55d99": "Attendee",
   "1ed563e1ec14a8ef": "Sparuj ten adres, aby działał także bez T3 Connect. Host pokaże to urządzenie w sekcji Udostępnianie i dostęp.",
   "1ed68d1bf9db2d7a": "Brak poziomów wysiłku",
@@ -3433,6 +3434,7 @@
     ]
   ],
   "2154e532c4f5d9e7": "Rozpoczynanie triażu…",
+  "215ec8bfe5df602c": "Nadal trwa wstawianie instrukcji umiejętności do tej wiadomości.",
   "21635a5557b02f68": "Show how much of each provider's usage limits you have used in a bar along the bottom of the main view. Customize it below, or from the sliders in the bar's panel.",
   "216ab7514aea1d61": "Rozpocznij bez agenta",
   "216c59bf578a5308": "Failed to unhide thread",
@@ -4617,6 +4619,7 @@
   "2c5ad3233c3687d6": "Zalogowano",
   "2c5c798252f91fdc": "Dodaj",
   "2c5dc69918c589eb": "completed",
+  "2c61b7165fa9c4bb": "Używa ustawionych tu nagłówków. Każdy agent w tym projekcie go dostaje.",
   "2c6975d322e1d722": ["Sprawdzono ", ["time"]],
   "2c6b81d2ab02f19e": "Nie udało się zweryfikować dostępu przechwytywania",
   "2c720fa3093b1a00": "Nie udało się zapisać wyboru motywu",
@@ -5263,6 +5266,7 @@
   "32597d36fc24d5f2": "Spróbuj ponownie lub pomiń na razie.",
   "325de97987514769": "Przewiń karty w prawo",
   "3260726e13a6882b": "Zainstaluj T3 Code na telefonie i zaloguj się do T3 Connect, aby otrzymywać powiadomienia push i Live Activities.",
+  "3260ce0e11fb33ea": "Zastąp zmiany wprowadzone tutaj",
   "32659cddbd37d220": "Te uprawnienia dotyczą Twojej aktywnej trasy. Inne trasy mogą mieć inne uprawnienia.",
   "32714b603fb8d007": [
     "Działa: ",
@@ -6925,6 +6929,7 @@
     ]
   ],
   "3f0383fb3807f7e0": "Wczytywanie zmian...",
+  "3f03e263cdc77407": "Wyślij ponownie, gdy pojawią się w wersji roboczej.",
   "3f03f3e80b3c8c28": "Jak postępujemy z Twoimi danymi, w tym z pseudonimowymi danymi o użytkowaniu produktu, które zbiera T3 Code.",
   "3f045546196dfa10": [
     "Skopiuj gałąź ",
@@ -12707,6 +12712,18 @@
   "6fc255bd09bb29d9": "Instructions sent with the Slack thread snapshot.",
   "6fc38d4f0413a5d5": "Na ten adres czeka zbyt wiele komputerów.",
   "6fc4482855a523db": "Nie udało się skopiować zaznaczenia z terminala do schowka.",
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."],
+        "many": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."],
+        "one": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."],
+        "other": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."]
+      }
+    ]
+  ],
   "6fe02f72ebeedc56": "Konfiguruj",
   "6fe2a1d2cdd2b639": "Może być przeciążony, uśpiony lub poza siecią.",
   "6fe3385a8943d5ae": [["host"], " rozłączył się."],
@@ -13701,6 +13718,34 @@
     ]
   ],
   "77c7740b0f77268b": ["Alias dla ", ["term"]],
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [
+          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "many": [
+          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "one": [
+          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "other": [
+          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ]
+      }
+    ]
+  ],
   "77cf0dd437e97fc8": ["T3 Code na ", ["host"]],
   "77d412cf9a4857cc": "Ten obraz dysku jest zaszyfrowany.",
   "77db329b7ed9ed27": "Wczytywanie commita...",
@@ -14788,6 +14833,34 @@
   "8133d38a43ff145e": "Reset usage footer provider names to default",
   "813a6342179355b8": ["No Discord message matches ", ["query"], "."],
   "81436fa587e93772": "Include done and canceled",
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [
+          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "many": [
+          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "one": [
+          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ],
+        "other": [
+          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
+          ["count"],
+          "."
+        ]
+      }
+    ]
+  ],
   "814f90c6276141ed": "Konfiguracja",
   "814fc53dfb629524": "wygląd jasny ciemny systemowy tryb",
   "815797a8ec35954c": [
@@ -14997,6 +15070,18 @@
   "837993cecee361ca": "Rozmowa",
   "8379d108a0f6c0ab": "Nie udało się skopiować kodu logowania do schowka.",
   "837fdf5088c8882a": "t3 connect urządzenia zatwierdź odrzuć zaufanie cofnij kod parowania bezpieczeństwo konto",
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."],
+        "many": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."],
+        "one": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."],
+        "other": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."]
+      }
+    ]
+  ],
   "8393d630bdc22274": [
     [
       "count",
@@ -16552,6 +16637,7 @@
   "928638086d11a534": "Zużyto",
   "928f963f58d98b21": "Wybierz Custom apps, następnie Add i wklej adres URL.",
   "929542200fbf35bf": "Filtruj",
+  "929573e3cfc82ae9": "Jednocześnie można pobierać lub zmieniać tylko jeden model. Poczekaj na zakończenie bieżącej operacji i spróbuj ponownie.",
   "9296fad97c2a6585": "wykryte",
   "92a25b63cc3bf98d": "Środowisko serwera",
   "92ab5b1acc97af8b": "New terminals activate the project's Python environment.",
@@ -19266,6 +19352,7 @@
   "a99a4d9b381db58c": "Host Expo nie został zapisany wszędzie",
   "a99a5c8c449b27f1": [["count"], " banked · expires in ", ["duration"]],
   "a99b417417bd186b": "Import zatrzymany",
+  "a9a28873cfcc18bd": "Te serwery dotyczą całego środowiska. Wybierz Wszystkie projekty, aby je zmienić.",
   "a9a30551ce8c448f": "Hosty urządzeń Simlock",
   "a9a310f1ecb28055": "Przejdź na Tailscale albo wyrejestruj środowisko, z którego już nie korzystasz (przepraszamy!)",
   "a9a7f56f27a80bf6": "Obróć urządzenie",
@@ -19632,6 +19719,7 @@
   "ad4c0dc7cb149010": "Uruchom ponownie i wyłącz",
   "ad503706e1739f5f": "Resetuj usuwanie wkładu agentów do wartości domyślnej",
   "ad54b42fb39e5444": "przechodź między kontrolkami",
+  "ad57469ca4c59228": "Dodaje wątki z wyeksportowanego folderu lub z kopii danych T3 Code z innego komputera. Wątki, które już tu są, zachowują wiadomości i otrzymują nowszą grupę lub stan dokończenia.",
   "ad5d0ff0c5b4309a": "Nothing needs you right now.",
   "ad6392ce4488c5dc": "Użyj istniejącego CLI",
   "ad671b6fa96ec824": [
@@ -20226,53 +20314,6 @@
     " Już tu są: ",
     ["existing"],
     "."
-  ],
-  "814ef57b4db0785b": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [
-          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
-          ["count"],
-          "."
-        ],
-        "many": [
-          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
-          ["count"],
-          "."
-        ],
-        "one": [
-          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
-          ["count"],
-          "."
-        ],
-        "other": [
-          "Wątki już tu obecne, które otrzymają nową grupę lub stan dokończenia: ",
-          ["count"],
-          "."
-        ]
-      }
-    ]
-  ],
-  "6fc6c179daa3ab22": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."],
-        "many": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."],
-        "one": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."],
-        "other": ["Grupy wątków, których ustawienia zostaną przeniesione: ", ["count"], "."]
-      }
-    ]
-  ],
-  "e5487608c6599e0b": [
-    "Wątki z inną grupą lub stanem dokończenia tutaj: ",
-    ["threads"],
-    ". Grupy wątków z innymi ustawieniami: ",
-    ["groups"],
-    ". Wiadomości nie są zastępowane."
   ],
   "b1ea9792207b9ce6": "Odśwież pliki obszaru roboczego",
   "b1fce9712969aab1": [
@@ -21935,6 +21976,7 @@
   "c058cbab7f260701": "Zamknij terminal",
   "c0597af7007049d1": "Add to the app’s text and border contrast, up to 200%.",
   "c05ccb338ab7c6a5": "Usuwaj worktree bez commitów poza domyślną gałęzią.",
+  "c05d6d0dace18dc4": "Dostają je tylko agenci pracujący w tym projekcie.",
   "c062521c475d6cf9": "Dodaj środowisko",
   "c0669001abafbec7": "Niestandardowe instrukcje czyszczenia",
   "c069c56a37d2e044": "Twoja nowa wersja robocza została zachowana.",
@@ -22585,7 +22627,6 @@
     ]
   ],
   "c5eeb70175e6c20a": "Zresetuj na automatyczne",
-  "c5f83d20a9dc96d6": "Serwery MCP dotyczą całego środowiska. Wybierz Wszystkie projekty, aby je zmienić.",
   "c5fc2d75a8e09dbd": "Ścieżka",
   "c5fe746ec731243f": "dostępność a11y czytnik ekranu nvda jaws voiceover orca narrator mowa ogłaszaj czytaj na głos wiadomości aktywność kroki",
   "c604e6989b8bf55c": ["Powiąż także każdy komputer z powrotem z ", ["source"]],
@@ -22782,6 +22823,7 @@
   "c7e606cf784c839f": "Filtruj modele",
   "c800cb87b7a3067d": "Ekran emulatora Android",
   "c805c04e419a7bda": "To, co czytnik ekranu słyszy z otwartego wątku: początek tury, moment, gdy potrzebuje Cię, oraz jej zakończenie. Status i komunikaty dodają to, co agent pisze przed swoją ostatnią wiadomością. Wszystko dodaje każdy krok.",
+  "c81395b5770debd2": "Nie wymaga logowania. Każdy agent w tym projekcie go dostaje.",
   "c81536a986e77f1a": "Not on GitHub",
   "c81b5fc1ee2bc0e6": ["Tworzenie ", ["shortLabel"], " jest obecnie niedostępne."],
   "c81b748d11429657": "Opublikuj repozytorium",
@@ -26268,6 +26310,13 @@
   "e53f6cbec5550e10": "wznów uruchomione aktywne przerwane praca restart ponowne uruchomienie maszyna awaria pulpit aktualizacja automatycznie",
   "e544353b2d8a5979": "Otwieranie…",
   "e5463739226a8465": "Tylko remote",
+  "e5487608c6599e0b": [
+    "Wątki z inną grupą lub stanem dokończenia tutaj: ",
+    ["threads"],
+    ". Grupy wątków z innymi ustawieniami: ",
+    ["groups"],
+    ". Wiadomości nie są zastępowane."
+  ],
   "e549e36f68bb634a": [
     [
       "count",
@@ -28087,47 +28136,6 @@
   ],
   "f46ef5a6005bb954": "Wyrejestruj serwer",
   "f472c6cd157d4d7a": "Importuj wątki",
-  "ad57469ca4c59228": "Dodaje wątki z wyeksportowanego folderu lub z kopii danych T3 Code z innego komputera. Wątki, które już tu są, zachowują wiadomości i otrzymują nowszą grupę lub stan dokończenia.",
-  "77c9166d5e3dfb5c": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [
-          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
-          ["count"],
-          "."
-        ],
-        "many": [
-          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
-          ["count"],
-          "."
-        ],
-        "one": [
-          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
-          ["count"],
-          "."
-        ],
-        "other": [
-          "Wątki już tu obecne, które otrzymały nową grupę lub stan dokończenia: ",
-          ["count"],
-          "."
-        ]
-      }
-    ]
-  ],
-  "838c81e7f3103fb0": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."],
-        "many": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."],
-        "one": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."],
-        "other": ["Grupy wątków, których ustawienia przeniesiono: ", ["count"], "."]
-      }
-    ]
-  ],
   "f47380114fac24c5": "Choose which providers, and with one entry per account which accounts, the footer and its panel show.",
   "f4746c09bca05263": "kolejka steruj uruchomione tura wyślij domyślne zachowanie composer",
   "f479c809a175ea47": [
@@ -28512,7 +28520,6 @@
   "f8aff030f772cdeb": "Komputer, na którym kontynuować",
   "f8b3f2e302dc515d": "Zakres środowisk",
   "f8b5516397bb266c": "Sprawdź folder",
-  "fbecd088fa73cff9": "Importuj",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " mapuje ten model. Najpierw usuń go z „Zastosuj do” lub wyczyść jego mapowanie."
@@ -28877,6 +28884,7 @@
   "fbda571d587f3b89": ["Selected ", ["values"]],
   "fbe20b092d5576a2": "Skonfigurowane",
   "fbe4817d2282af64": ["Otwórz w ", ["app"]],
+  "fbecd088fa73cff9": "Importuj",
   "fbeef3b406bf39c9": "Multimedia niedostępne",
   "fbf55f7b88a7ed01": "Przywróć domyślne renderowanie matematyki",
   "fbf7274fe7a1fbfe": "T3 Code uruchomi ponownie backend WSL na nowej dystrybucji. Sesje działające na obecnej dystrybucji zostaną przerwane.",

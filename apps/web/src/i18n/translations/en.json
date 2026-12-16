@@ -2313,7 +2313,6 @@
     },
     ": one that T3 Code exported, or a copy of another machine's userdata folder. The folder is only read."
   ],
-  "3260ce0e11fb33ea": "Overwrite changes made here",
   "1764defd1d3b1deb": "Device",
   "17705d2a5c2f4986": "refresh availability versions auth state models background probes seconds off",
   "17720d4a8040901f": "Groups file threads away from your live list.",
@@ -2870,6 +2869,7 @@
   "1d299a360bcea728": ["Click to queue, ", ["modifier"], "-click or ", ["shortcut"], " to steer"],
   "1d33877ef8ea3559": "Retry loading API key",
   "1d372f6d555dde3c": "Stop all devices",
+  "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "1d3bc8986b445201": "The agent gets the link instead. Connect Slack in Settings → Integrations.",
   "1d45e88138b4a837": "Update ready to download",
   "1d487dc5b3bc2704": ["Enable ", ["name"]],
@@ -3022,6 +3022,7 @@
   "1ebdd631272d5865": ["Could not load vcs refs: ", ["cause"]],
   "1ec7e7bb272d81c4": "Higher values make menus, dialogs, and the composer more solid.",
   "1ecf552066a9867c": ["Send ", ["signal"]],
+  "1ed037385c0ab77b": "This project's servers",
   "1ed515ce04c55d99": "Attendee",
   "1ed563e1ec14a8ef": "Pair this address so it keeps working without T3 Connect. The host lists this device under Sharing & access.",
   "1ed68d1bf9db2d7a": "No effort levels",
@@ -3280,6 +3281,7 @@
     ]
   ],
   "2154e532c4f5d9e7": "Starting triage…",
+  "215ec8bfe5df602c": "Still inserting skill instructions into this message.",
   "21635a5557b02f68": "Show how much of each provider's usage limits you have used in a bar along the bottom of the main view. Customize it below, or from the sliders in the bar's panel.",
   "216ab7514aea1d61": "Start without an agent",
   "216c59bf578a5308": "Failed to unhide thread",
@@ -4388,6 +4390,7 @@
   "2c5ad3233c3687d6": "Signed in",
   "2c5c798252f91fdc": "Add",
   "2c5dc69918c589eb": "completed",
+  "2c61b7165fa9c4bb": "Uses the headers set here. Every agent in this project gets it.",
   "2c6975d322e1d722": ["Checked ", ["time"]],
   "2c6b81d2ab02f19e": "Couldn't verify capture access",
   "2c720fa3093b1a00": "Couldn’t save theme selection",
@@ -5010,6 +5013,7 @@
   "32597d36fc24d5f2": "Try again, or skip for now.",
   "325de97987514769": "Scroll tabs right",
   "3260726e13a6882b": "Install T3 Code on your phone and sign in to T3 Connect to get push notifications and Live Activities.",
+  "3260ce0e11fb33ea": "Overwrite changes made here",
   "32659cddbd37d220": "These permissions apply to your active route. Other routes may have different permissions.",
   "32714b603fb8d007": [
     "Running: ",
@@ -6547,6 +6551,7 @@
     ]
   ],
   "3f0383fb3807f7e0": "Loading changes...",
+  "3f03e263cdc77407": "Send again once they appear in the draft.",
   "3f03f3e80b3c8c28": "How we handle your data, including the pseudonymous product usage data T3 Code collects.",
   "3f045546196dfa10": [
     "Copy ",
@@ -11913,6 +11918,16 @@
   "6fc255bd09bb29d9": "Instructions sent with the Slack thread snapshot.",
   "6fc38d4f0413a5d5": "Too many machines are waiting for this address.",
   "6fc4482855a523db": "Failed to copy terminal selection to the clipboard.",
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Settings for ", ["count"], " thread group will be brought over."],
+        "other": ["Settings for ", ["count"], " thread groups will be brought over."]
+      }
+    ]
+  ],
   "6fe02f72ebeedc56": "Configure",
   "6fe2a1d2cdd2b639": "It may be overloaded, asleep, or off the network.",
   "6fe3385a8943d5ae": [["host"], " disconnected."],
@@ -12848,6 +12863,16 @@
     ]
   ],
   "77c7740b0f77268b": ["Alias for ", ["term"]],
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread already here got its new group or settled status."],
+        "other": [["count"], " threads already here got their new group or settled status."]
+      }
+    ]
+  ],
   "77cf0dd437e97fc8": ["T3 Code on ", ["host"]],
   "77d412cf9a4857cc": "This disk image is encrypted.",
   "77db329b7ed9ed27": "Loading commit...",
@@ -13857,6 +13882,16 @@
   "8133d38a43ff145e": "Reset usage footer provider names to default",
   "813a6342179355b8": ["No Discord message matches ", ["query"], "."],
   "81436fa587e93772": "Include done and canceled",
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread already here will get its new group or settled status."],
+        "other": [["count"], " threads already here will get their new group or settled status."]
+      }
+    ]
+  ],
   "814f90c6276141ed": "Setup",
   "814fc53dfb629524": "appearance light dark system mode",
   "815797a8ec35954c": [
@@ -14054,6 +14089,16 @@
   "837993cecee361ca": "Conversation",
   "8379d108a0f6c0ab": "Failed to copy sign-in code to the clipboard.",
   "837fdf5088c8882a": "t3 connect devices approve deny trust revoke pairing code security account",
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Settings for ", ["count"], " thread group were brought over."],
+        "other": ["Settings for ", ["count"], " thread groups were brought over."]
+      }
+    ]
+  ],
   "8393d630bdc22274": [
     [
       "count",
@@ -15528,6 +15573,7 @@
   "928638086d11a534": "Consumed",
   "928f963f58d98b21": "Choose Custom apps, then Add, and paste the URL.",
   "929542200fbf35bf": "Filter",
+  "929573e3cfc82ae9": "Only one model can be downloaded or changed at a time. Wait for the current one to finish, then try again.",
   "9296fad97c2a6585": "detected",
   "92a25b63cc3bf98d": "Server environment",
   "92ab5b1acc97af8b": "New terminals activate the project's Python environment.",
@@ -18036,6 +18082,7 @@
   "a99a4d9b381db58c": "Expo host not saved everywhere",
   "a99a5c8c449b27f1": [["count"], " banked · expires in ", ["duration"]],
   "a99b417417bd186b": "Import stopped",
+  "a9a28873cfcc18bd": "These servers apply to the whole environment. Select All projects to change them.",
   "a9a30551ce8c448f": "Simlock device hosts",
   "a9a310f1ecb28055": "Switch to Tailscale or deregister an environment you no longer use (sorry!)",
   "a9a7f56f27a80bf6": "Rotate device",
@@ -18392,6 +18439,7 @@
   "ad4c0dc7cb149010": "Restart and turn off",
   "ad503706e1739f5f": "Reset agent credit removal to default",
   "ad54b42fb39e5444": "move between controls",
+  "ad57469ca4c59228": "Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads already here keep their messages and get a newer group or settled status.",
   "ad5d0ff0c5b4309a": "Nothing needs you right now.",
   "ad6392ce4488c5dc": "Use existing CLI",
   "ad671b6fa96ec824": [
@@ -18923,33 +18971,6 @@
     " ",
     ["existing"],
     " already here."
-  ],
-  "814ef57b4db0785b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread already here will get its new group or settled status."],
-        "other": [["count"], " threads already here will get their new group or settled status."]
-      }
-    ]
-  ],
-  "6fc6c179daa3ab22": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Settings for ", ["count"], " thread group will be brought over."],
-        "other": ["Settings for ", ["count"], " thread groups will be brought over."]
-      }
-    ]
-  ],
-  "e5487608c6599e0b": [
-    "Groups or settled status differ here for threads: ",
-    ["threads"],
-    ". Thread groups with different settings: ",
-    ["groups"],
-    ". Messages are not replaced."
   ],
   "b1ea9792207b9ce6": "Refresh workspace files",
   "b1fce9712969aab1": [
@@ -20452,6 +20473,7 @@
   "c058cbab7f260701": "Close Terminal",
   "c0597af7007049d1": "Add to the app’s text and border contrast, up to 200%.",
   "c05ccb338ab7c6a5": "Remove worktrees with no commits beyond the default branch.",
+  "c05d6d0dace18dc4": "Only agents working in this project get these.",
   "c062521c475d6cf9": "Add environment",
   "c0669001abafbec7": "Custom cleanup instructions",
   "c069c56a37d2e044": "Your new draft was kept.",
@@ -21015,7 +21037,6 @@
     ]
   ],
   "c5eeb70175e6c20a": "Reset to automatic",
-  "c5f83d20a9dc96d6": "MCP servers apply to the whole environment. Select All projects to change them.",
   "c5fc2d75a8e09dbd": "Path",
   "c5fe746ec731243f": "accessibility a11y screen reader nvda jaws voiceover orca narrator speech announce read aloud messages activity steps",
   "c604e6989b8bf55c": ["Also link each machine back to ", ["source"]],
@@ -21210,6 +21231,7 @@
   "c7e606cf784c839f": "Filter models",
   "c800cb87b7a3067d": "Android Emulator screen",
   "c805c04e419a7bda": "What a screen reader hears from the open thread: a turn starting, needing you, and ending. Status and messages adds what the agent writes before its last message. Everything adds each step.",
+  "c81395b5770debd2": "Needs no sign-in. Every agent in this project gets it.",
   "c81536a986e77f1a": "Not on GitHub",
   "c81b5fc1ee2bc0e6": ["Create ", ["shortLabel"], " is currently unavailable."],
   "c81b748d11429657": "Publish repository",
@@ -24451,6 +24473,13 @@
   "e53f6cbec5550e10": "resume running active interrupted work restart reboot machine crash desktop update automatically",
   "e544353b2d8a5979": "Opening…",
   "e5463739226a8465": "Remote only",
+  "e5487608c6599e0b": [
+    "Groups or settled status differ here for threads: ",
+    ["threads"],
+    ". Thread groups with different settings: ",
+    ["groups"],
+    ". Messages are not replaced."
+  ],
   "e549e36f68bb634a": [
     [
       "count",
@@ -26169,27 +26198,6 @@
   "f463760dbdf1e4fa": ["Update T3 Code to ", ["version"], " manually on this machine."],
   "f46ef5a6005bb954": "Deregister server",
   "f472c6cd157d4d7a": "Import threads",
-  "ad57469ca4c59228": "Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads already here keep their messages and get a newer group or settled status.",
-  "77c9166d5e3dfb5c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " thread already here got its new group or settled status."],
-        "other": [["count"], " threads already here got their new group or settled status."]
-      }
-    ]
-  ],
-  "838c81e7f3103fb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Settings for ", ["count"], " thread group were brought over."],
-        "other": ["Settings for ", ["count"], " thread groups were brought over."]
-      }
-    ]
-  ],
   "f47380114fac24c5": "Choose which providers, and with one entry per account which accounts, the footer and its panel show.",
   "f4746c09bca05263": "queue steer running turn send default behavior composer",
   "f479c809a175ea47": [
@@ -26548,7 +26556,6 @@
   "f8aff030f772cdeb": "Machine to continue on",
   "f8b3f2e302dc515d": "Environment scope",
   "f8b5516397bb266c": "Check folder",
-  "fbecd088fa73cff9": "Import",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " maps this model. Remove it from \"Apply to\" or clear its mapping first."
@@ -26905,6 +26912,7 @@
   "fbda571d587f3b89": ["Selected ", ["values"]],
   "fbe20b092d5576a2": "Configured",
   "fbe4817d2282af64": ["Open in ", ["app"]],
+  "fbecd088fa73cff9": "Import",
   "fbeef3b406bf39c9": "Media unavailable",
   "fbf55f7b88a7ed01": "Reset math rendering to default",
   "fbf7274fe7a1fbfe": "T3 Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.",

@@ -1238,6 +1238,7 @@
   "182f9f0359f6e72d": [["denial"], " Switch this thread's mode to continue."],
   "18457433acb0b0d5": ["Retry ", ["host"]],
   "18472ab165b6dce3": ["No threads matching \"", ["query"], "\"."],
+  "184a922d82984a2b": "These skill instructions would make the message too long to send. Shorten the draft or choose a shorter skill.",
   "184c28e16922152d": "This is T3 Code. Your agent’s response is ready to read aloud.",
   "184c8e3ca6fa77ec": ["behind ", ["branch"]],
   "184ef2c4573aad26": "Delegated task",
@@ -1580,6 +1581,7 @@
   "1d14864a4e15c953": "Could not finish voice recording.",
   "1d1e6fb25d47cdb5": "Loading branch status…",
   "1d27750e85c2b8dc": "Account",
+  "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "1d4678e717f592ad": "Could not load this video.",
   "1d4fe4a2df94e744": "Scheduled task not deleted",
   "1d532ae8b2574e59": [
@@ -8908,6 +8910,7 @@
     }
   ],
   "9291d0f6e8eeb956": "Photo Library",
+  "929573e3cfc82ae9": "Only one model can be downloaded or changed at a time. Wait for the current one to finish, then try again.",
   "92ab5b1acc97af8b": "New terminals activate the project's Python environment.",
   "92b38d7625968c1e": "Incorrect password. Try again.",
   "92be104537cb5f65": "Starting the thread…",

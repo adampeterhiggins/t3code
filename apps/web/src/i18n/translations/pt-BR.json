@@ -2343,7 +2343,6 @@
     },
     ": uma exportada pelo T3 Code ou uma cópia da pasta userdata de outra máquina. A pasta é apenas lida."
   ],
-  "3260ce0e11fb33ea": "Substituir as alterações feitas aqui",
   "1764defd1d3b1deb": "Dispositivo",
   "17705d2a5c2f4986": "atualizar disponibilidade versões estado de autenticação modelos verificações em segundo plano segundos desativado",
   "17720d4a8040901f": "Os grupos guardam threads fora da sua lista ativa.",
@@ -2911,6 +2910,7 @@
   ],
   "1d33877ef8ea3559": "Tentar carregar a chave de API novamente",
   "1d372f6d555dde3c": "Parar todos os dispositivos",
+  "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "1d3bc8986b445201": "O agente recebe o link no lugar. Conecte o Slack em Configurações → Integrações.",
   "1d45e88138b4a837": "Atualização pronta para baixar",
   "1d487dc5b3bc2704": ["Ativar ", ["name"]],
@@ -3067,6 +3067,7 @@
   "1ebdd631272d5865": ["Não foi possível carregar as refs do VCS: ", ["cause"]],
   "1ec7e7bb272d81c4": "Valores mais altos deixam menus, caixas de diálogo e o editor de mensagens mais sólidos.",
   "1ecf552066a9867c": ["Enviar ", ["signal"]],
+  "1ed037385c0ab77b": "Servidores deste projeto",
   "1ed515ce04c55d99": "Participante",
   "1ed563e1ec14a8ef": "Pareie este endereço para que ele continue funcionando sem o T3 Connect. O host lista este dispositivo em Compartilhamento e acesso.",
   "1ed68d1bf9db2d7a": "Nenhum nível de esforço",
@@ -3325,6 +3326,7 @@
     ]
   ],
   "2154e532c4f5d9e7": "Iniciando a triagem…",
+  "215ec8bfe5df602c": "Ainda inserindo as instruções da habilidade nesta mensagem.",
   "21635a5557b02f68": "Mostre quanto dos limites de uso de cada provedor você já usou em uma barra na parte inferior da visualização principal. Personalize abaixo ou pelos controles deslizantes no painel da barra.",
   "216ab7514aea1d61": "Começar sem agente",
   "216c59bf578a5308": "Falha ao reexibir a thread",
@@ -4446,6 +4448,7 @@
   "2c5ad3233c3687d6": "Conectado",
   "2c5c798252f91fdc": "Adicionar",
   "2c5dc69918c589eb": "concluído",
+  "2c61b7165fa9c4bb": "Usa os cabeçalhos definidos aqui. Todo agente deste projeto o recebe.",
   "2c6975d322e1d722": ["Verificado ", ["time"]],
   "2c6b81d2ab02f19e": "Não foi possível verificar o acesso à captura",
   "2c720fa3093b1a00": "Não foi possível salvar a seleção de tema",
@@ -5067,6 +5070,7 @@
   "32597d36fc24d5f2": "Tente novamente ou pule por enquanto.",
   "325de97987514769": "Rolar abas para a direita",
   "3260726e13a6882b": "Instale o T3 Code no seu celular e entre no T3 Connect para receber notificações push e Live Activities.",
+  "3260ce0e11fb33ea": "Substituir as alterações feitas aqui",
   "32659cddbd37d220": "Estas permissões valem para sua rota ativa. Outras rotas podem ter permissões diferentes.",
   "32714b603fb8d007": [
     "Em execução: ",
@@ -6621,6 +6625,7 @@
     ]
   ],
   "3f0383fb3807f7e0": "Carregando alterações...",
+  "3f03e263cdc77407": "Envie novamente quando elas aparecerem no rascunho.",
   "3f03f3e80b3c8c28": "Como tratamos seus dados, incluindo os dados de uso do produto pseudonimizados que o T3 Code coleta.",
   "3f045546196dfa10": [
     "Copiar o branch ",
@@ -12051,6 +12056,16 @@
   "6fc255bd09bb29d9": "Instruções enviadas com o snapshot da thread do Slack.",
   "6fc38d4f0413a5d5": "Há máquinas demais aguardando para este endereço.",
   "6fc4482855a523db": "Falha ao copiar a seleção do terminal para a área de transferência.",
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["As configurações de ", ["count"], " grupo de threads serão trazidas."],
+        "other": ["As configurações de ", ["count"], " grupos de threads serão trazidas."]
+      }
+    ]
+  ],
   "6fe02f72ebeedc56": "Configurar",
   "6fe2a1d2cdd2b639": "Ele pode estar sobrecarregado, em repouso ou fora da rede.",
   "6fe3385a8943d5ae": [["host"], " desconectou."],
@@ -13000,6 +13015,22 @@
     ]
   ],
   "77c7740b0f77268b": ["Alias de ", ["term"]],
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " thread que já estava aqui recebeu o novo grupo ou status de concluída."
+        ],
+        "other": [
+          ["count"],
+          " threads que já estavam aqui receberam o novo grupo ou status de concluída."
+        ]
+      }
+    ]
+  ],
   "77cf0dd437e97fc8": ["T3 Code em ", ["host"]],
   "77d412cf9a4857cc": "Esta imagem de disco está criptografada.",
   "77db329b7ed9ed27": "Carregando commit...",
@@ -14021,6 +14052,22 @@
   "8133d38a43ff145e": "Redefinir os nomes de provedor do rodapé de uso para o padrão",
   "813a6342179355b8": ["Nenhuma mensagem do Discord corresponde a ", ["query"], "."],
   "81436fa587e93772": "Incluir concluídas e canceladas",
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " thread que já está aqui receberá o novo grupo ou status de concluída."
+        ],
+        "other": [
+          ["count"],
+          " threads que já estão aqui receberão o novo grupo ou status de concluída."
+        ]
+      }
+    ]
+  ],
   "814f90c6276141ed": "Configurar",
   "814fc53dfb629524": "aparência clara escura sistema modo",
   "815797a8ec35954c": [
@@ -14229,6 +14276,16 @@
   "837993cecee361ca": "Conversa",
   "8379d108a0f6c0ab": "Falha ao copiar o código de login para a área de transferência.",
   "837fdf5088c8882a": "t3 connect dispositivos aprovar negar confiar revogar código de pareamento segurança conta",
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["As configurações de ", ["count"], " grupo de threads foram trazidas."],
+        "other": ["As configurações de ", ["count"], " grupos de threads foram trazidas."]
+      }
+    ]
+  ],
   "8393d630bdc22274": [
     [
       "count",
@@ -15730,6 +15787,7 @@
   "928638086d11a534": "Consumido",
   "928f963f58d98b21": "Escolha Custom apps, depois Add, e cole a URL.",
   "929542200fbf35bf": "Filtrar",
+  "929573e3cfc82ae9": "Só é possível baixar ou alterar um modelo por vez. Aguarde a conclusão do atual e tente novamente.",
   "9296fad97c2a6585": "detectado",
   "92a25b63cc3bf98d": "Ambiente do servidor",
   "92ab5b1acc97af8b": "Novos terminais ativam o ambiente Python do projeto.",
@@ -18267,6 +18325,7 @@
   "a99a4d9b381db58c": "Host Expo não salvo em todos os ambientes",
   "a99a5c8c449b27f1": [["count"], " guardados · expira em ", ["duration"]],
   "a99b417417bd186b": "Importação interrompida",
+  "a9a28873cfcc18bd": "Estes servidores se aplicam a todo o ambiente. Selecione Todos os projetos para alterá-los.",
   "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
   "a9a310f1ecb28055": "Mude para o Tailscale ou cancele o registro de um ambiente que você não usa mais (desculpe!)",
   "a9a7f56f27a80bf6": "Girar o dispositivo",
@@ -18636,6 +18695,7 @@
   "ad4c0dc7cb149010": "Reiniciar e desativar",
   "ad503706e1739f5f": "Redefinir a remoção de créditos de agentes para o padrão",
   "ad54b42fb39e5444": "mover entre controles",
+  "ad57469ca4c59228": "Adiciona as threads de uma pasta exportada ou de uma cópia dos dados do T3 Code de outra máquina. As threads que já estão aqui mantêm suas mensagens e recebem um grupo ou status de concluída mais recente.",
   "ad5d0ff0c5b4309a": "Nada precisa de você agora.",
   "ad6392ce4488c5dc": "Usar o CLI existente",
   "ad671b6fa96ec824": [
@@ -19174,39 +19234,6 @@
     " Já estão aqui: ",
     ["existing"],
     "."
-  ],
-  "814ef57b4db0785b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          ["count"],
-          " thread que já está aqui receberá o novo grupo ou status de concluída."
-        ],
-        "other": [
-          ["count"],
-          " threads que já estão aqui receberão o novo grupo ou status de concluída."
-        ]
-      }
-    ]
-  ],
-  "6fc6c179daa3ab22": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["As configurações de ", ["count"], " grupo de threads serão trazidas."],
-        "other": ["As configurações de ", ["count"], " grupos de threads serão trazidas."]
-      }
-    ]
-  ],
-  "e5487608c6599e0b": [
-    "Threads com outro grupo ou status de concluída aqui: ",
-    ["threads"],
-    ". Grupos de threads com outras configurações: ",
-    ["groups"],
-    ". As mensagens não são substituídas."
   ],
   "b1ea9792207b9ce6": "Atualizar arquivos do workspace",
   "b1fce9712969aab1": [
@@ -20738,6 +20765,7 @@
   "c058cbab7f260701": "Fechar terminal",
   "c0597af7007049d1": "Aumenta o contraste de texto e bordas do app, até 200%.",
   "c05ccb338ab7c6a5": "Remove worktrees sem commits além do branch padrão.",
+  "c05d6d0dace18dc4": "Só os agentes que trabalham neste projeto os recebem.",
   "c062521c475d6cf9": "Adicionar ambiente",
   "c0669001abafbec7": "Instruções de limpeza personalizadas",
   "c069c56a37d2e044": "Seu novo rascunho foi mantido.",
@@ -21312,7 +21340,6 @@
     ]
   ],
   "c5eeb70175e6c20a": "Redefinir para automático",
-  "c5f83d20a9dc96d6": "Servidores MCP se aplicam a todo o ambiente. Selecione Todos os projetos para alterá-los.",
   "c5fc2d75a8e09dbd": "Caminho",
   "c5fe746ec731243f": "acessibilidade a11y leitor de tela nvda jaws voiceover orca narrador fala anunciar ler em voz alta mensagens atividade etapas",
   "c604e6989b8bf55c": ["Vincular também cada máquina de volta a ", ["source"]],
@@ -21507,6 +21534,7 @@
   "c7e606cf784c839f": "Filtrar modelos",
   "c800cb87b7a3067d": "Tela do Android Emulator",
   "c805c04e419a7bda": "O que o leitor de tela ouve da thread aberta: um turno começando, precisando de você e terminando. \"Status e mensagens\" adiciona o que o agente escreve antes da última mensagem. \"Tudo\" adiciona cada etapa.",
+  "c81395b5770debd2": "Não precisa de login. Todo agente deste projeto o recebe.",
   "c81536a986e77f1a": "Não está no GitHub",
   "c81b5fc1ee2bc0e6": ["Criar ", ["shortLabel"], " não está disponível no momento."],
   "c81b748d11429657": "Publicar repositório",
@@ -24779,6 +24807,13 @@
   "e53f6cbec5550e10": "retomar em execução ativo interrompido trabalho reiniciar reboot máquina falha atualização do desktop automaticamente",
   "e544353b2d8a5979": "Abrindo…",
   "e5463739226a8465": "Só remoto",
+  "e5487608c6599e0b": [
+    "Threads com outro grupo ou status de concluída aqui: ",
+    ["threads"],
+    ". Grupos de threads com outras configurações: ",
+    ["groups"],
+    ". As mensagens não são substituídas."
+  ],
   "e549e36f68bb634a": [
     [
       "count",
@@ -26524,33 +26559,6 @@
   ],
   "f46ef5a6005bb954": "Cancelar registro do servidor",
   "f472c6cd157d4d7a": "Importar threads",
-  "ad57469ca4c59228": "Adiciona as threads de uma pasta exportada ou de uma cópia dos dados do T3 Code de outra máquina. As threads que já estão aqui mantêm suas mensagens e recebem um grupo ou status de concluída mais recente.",
-  "77c9166d5e3dfb5c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          ["count"],
-          " thread que já estava aqui recebeu o novo grupo ou status de concluída."
-        ],
-        "other": [
-          ["count"],
-          " threads que já estavam aqui receberam o novo grupo ou status de concluída."
-        ]
-      }
-    ]
-  ],
-  "838c81e7f3103fb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["As configurações de ", ["count"], " grupo de threads foram trazidas."],
-        "other": ["As configurações de ", ["count"], " grupos de threads foram trazidas."]
-      }
-    ]
-  ],
   "f47380114fac24c5": "Escolha quais provedores e, com uma entrada por conta, quais contas o rodapé e o painel dele mostram.",
   "f4746c09bca05263": "fila enfileirar direcionar turno em execução enviar comportamento padrão editor de mensagens",
   "f479c809a175ea47": [
@@ -26921,7 +26929,6 @@
   "f8aff030f772cdeb": "Máquina na qual continuar",
   "f8b3f2e302dc515d": "Escopo de ambiente",
   "f8b5516397bb266c": "Verificar pasta",
-  "fbecd088fa73cff9": "Importar",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " mapeia este modelo. Remova-o de \"Aplicar a\" ou limpe o mapeamento dele primeiro."
@@ -27279,6 +27286,7 @@
   "fbda571d587f3b89": ["Selecionou ", ["values"]],
   "fbe20b092d5576a2": "Configurado",
   "fbe4817d2282af64": ["Abrir no ", ["app"]],
+  "fbecd088fa73cff9": "Importar",
   "fbeef3b406bf39c9": "Mídia indisponível",
   "fbf55f7b88a7ed01": "Redefinir a renderização de matemática para o padrão",
   "fbf7274fe7a1fbfe": "O T3 Code vai reiniciar o backend do WSL na nova distro. As sessões ainda em execução na distro atual serão interrompidas.",

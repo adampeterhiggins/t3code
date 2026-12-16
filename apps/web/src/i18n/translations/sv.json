@@ -2321,7 +2321,6 @@
     },
     ": en som T3 Code har exporterat, eller en kopia av en annan dators userdata-mapp. Mappen läses bara."
   ],
-  "3260ce0e11fb33ea": "Skriv över ändringar som gjorts här",
   "1764defd1d3b1deb": "Enhet",
   "17705d2a5c2f4986": "uppdatera tillgänglighet versioner autentiseringsstatus modeller bakgrundskontroller sekunder av",
   "17720d4a8040901f": "Grupper flyttar undan trådar från din aktiva lista.",
@@ -2891,6 +2890,7 @@
   ],
   "1d33877ef8ea3559": "Försök läsa in API-nyckeln igen",
   "1d372f6d555dde3c": "Stoppa alla enheter",
+  "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "1d3bc8986b445201": "Agenten får länken i stället. Anslut Slack i Inställningar → Integrationer.",
   "1d45e88138b4a837": "Uppdatering redo att laddas ned",
   "1d487dc5b3bc2704": ["Aktivera ", ["name"]],
@@ -3047,6 +3047,7 @@
   "1ebdd631272d5865": ["Kunde inte läsa in VCS-refs: ", ["cause"]],
   "1ec7e7bb272d81c4": "Högre värden gör menyer, dialogrutor och inmatningsfältet mer täckande.",
   "1ecf552066a9867c": ["Skicka ", ["signal"]],
+  "1ed037385c0ab77b": "Det här projektets servrar",
   "1ed515ce04c55d99": "Deltagare",
   "1ed563e1ec14a8ef": "Parkoppla adressen så att den fortsätter fungera utan T3 Connect. Värden listar enheten under Delning och åtkomst.",
   "1ed68d1bf9db2d7a": "Inga ansträngningsnivåer",
@@ -3303,6 +3304,7 @@
     ]
   ],
   "2154e532c4f5d9e7": "Startar felsökning…",
+  "215ec8bfe5df602c": "Infogar fortfarande färdighetens instruktioner i det här meddelandet.",
   "21635a5557b02f68": "Visa hur mycket av varje leverantörs användningsgränser du har använt i en stapel längst ned i huvudvyn. Anpassa den nedan, eller med reglagen i stapelns panel.",
   "216ab7514aea1d61": "Starta utan agent",
   "216c59bf578a5308": "Kunde inte visa tråden igen",
@@ -4420,6 +4422,7 @@
   "2c5ad3233c3687d6": "Inloggad",
   "2c5c798252f91fdc": "Lägg till",
   "2c5dc69918c589eb": "slutförd",
+  "2c61b7165fa9c4bb": "Använder rubrikerna som anges här. Alla agenter i det här projektet får den.",
   "2c6975d322e1d722": ["Kontrollerad ", ["time"]],
   "2c6b81d2ab02f19e": "Kunde inte verifiera åtkomst för skärmfångst",
   "2c720fa3093b1a00": "Kunde inte spara temavalet",
@@ -5045,6 +5048,7 @@
   "32597d36fc24d5f2": "Försök igen eller hoppa över nu.",
   "325de97987514769": "Rulla flikar åt höger",
   "3260726e13a6882b": "Installera T3 Code på telefonen och logga in på T3 Connect för att få push-aviseringar och liveaktiviteter.",
+  "3260ce0e11fb33ea": "Skriv över ändringar som gjorts här",
   "32659cddbd37d220": "De här behörigheterna gäller din aktiva rutt. Andra rutter kan ha andra behörigheter.",
   "32714b603fb8d007": [
     "Körs: ",
@@ -6575,6 +6579,7 @@
     ]
   ],
   "3f0383fb3807f7e0": "Läser in ändringar...",
+  "3f03e263cdc77407": "Skicka igen när de visas i utkastet.",
   "3f03f3e80b3c8c28": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som T3 Code samlar in.",
   "3f045546196dfa10": [
     "Kopiera grenen för ",
@@ -11973,6 +11978,16 @@
   "6fc255bd09bb29d9": "Instruktioner som skickas med ögonblicksbilden av Slack-tråden.",
   "6fc38d4f0413a5d5": "För många datorer väntar på den här adressen.",
   "6fc4482855a523db": "Kunde inte kopiera terminalmarkeringen till urklipp.",
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Inställningar för ", ["count"], " trådgrupp tas över."],
+        "other": ["Inställningar för ", ["count"], " trådgrupper tas över."]
+      }
+    ]
+  ],
   "6fe02f72ebeedc56": "Konfigurera",
   "6fe2a1d2cdd2b639": "Den kan vara överbelastad, i viloläge eller utanför nätverket.",
   "6fe3385a8943d5ae": [["host"], " kopplades från."],
@@ -12912,6 +12927,16 @@
     ]
   ],
   "77c7740b0f77268b": ["Alias för ", ["term"]],
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd som redan fanns här fick sin nya grupp eller klar-status."],
+        "other": [["count"], " trådar som redan fanns här fick sin nya grupp eller klar-status."]
+      }
+    ]
+  ],
   "77cf0dd437e97fc8": ["T3 Code på ", ["host"]],
   "77d412cf9a4857cc": "Den här skivavbilden är krypterad.",
   "77db329b7ed9ed27": "Läser in commit...",
@@ -13929,6 +13954,16 @@
   "8133d38a43ff145e": "Återställ leverantörsnamn i användningsfoten till standard",
   "813a6342179355b8": ["Inget Discord-meddelande matchar ", ["query"], "."],
   "81436fa587e93772": "Inkludera klara och avbrutna",
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd som redan finns här får sin nya grupp eller klar-status."],
+        "other": [["count"], " trådar som redan finns här får sin nya grupp eller klar-status."]
+      }
+    ]
+  ],
   "814f90c6276141ed": "Konfigurera",
   "814fc53dfb629524": "utseende ljust mörkt system läge",
   "815797a8ec35954c": [
@@ -14130,6 +14165,16 @@
   "837993cecee361ca": "Konversation",
   "8379d108a0f6c0ab": "Kunde inte kopiera inloggningskoden till urklipp.",
   "837fdf5088c8882a": "t3 connect enheter godkänn neka lita på återkalla parkopplingskod säkerhet konto",
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Inställningar för ", ["count"], " trådgrupp togs över."],
+        "other": ["Inställningar för ", ["count"], " trådgrupper togs över."]
+      }
+    ]
+  ],
   "8393d630bdc22274": [
     [
       "count",
@@ -15610,6 +15655,7 @@
   "928638086d11a534": "Förbrukad",
   "928f963f58d98b21": "Välj Custom apps, sedan Add, och klistra in URL:en.",
   "929542200fbf35bf": "Filtrera",
+  "929573e3cfc82ae9": "Endast en modell kan laddas ned eller ändras åt gången. Vänta tills den pågående åtgärden är klar och försök igen.",
   "9296fad97c2a6585": "identifierad",
   "92a25b63cc3bf98d": "Servermiljö",
   "92ab5b1acc97af8b": "Nya terminaler aktiverar projektets Python-miljö.",
@@ -18132,6 +18178,7 @@
   "a99a4d9b381db58c": "Expo-värden sparades inte överallt",
   "a99a5c8c449b27f1": [["count"], " sparade · upphör om ", ["duration"]],
   "a99b417417bd186b": "Importen stoppades",
+  "a9a28873cfcc18bd": "De här servrarna gäller hela miljön. Välj Alla projekt för att ändra dem.",
   "a9a30551ce8c448f": "Simlock-enhetsvärdar",
   "a9a310f1ecb28055": "Byt till Tailscale eller avregistrera en miljö som du inte längre använder (förlåt!)",
   "a9a7f56f27a80bf6": "Rotera enheten",
@@ -18470,6 +18517,7 @@
   "ad4c0dc7cb149010": "Starta om och stäng av",
   "ad503706e1739f5f": "Återställ borttagning av agentkrediter till standard",
   "ad54b42fb39e5444": "flytta mellan kontroller",
+  "ad57469ca4c59228": "Lägger till trådarna från en exporterad mapp eller från en kopia av en annan dators T3 Code-data. Trådar som redan finns här behåller sina meddelanden och får en nyare grupp eller klar-status.",
   "ad5d0ff0c5b4309a": "Inget behöver dig just nu.",
   "ad6392ce4488c5dc": "Använd befintligt CLI",
   "ad671b6fa96ec824": [
@@ -19023,33 +19071,6 @@
     " Finns redan här: ",
     ["existing"],
     "."
-  ],
-  "814ef57b4db0785b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " tråd som redan finns här får sin nya grupp eller klar-status."],
-        "other": [["count"], " trådar som redan finns här får sin nya grupp eller klar-status."]
-      }
-    ]
-  ],
-  "6fc6c179daa3ab22": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Inställningar för ", ["count"], " trådgrupp tas över."],
-        "other": ["Inställningar för ", ["count"], " trådgrupper tas över."]
-      }
-    ]
-  ],
-  "e5487608c6599e0b": [
-    "Trådar med annan grupp eller klar-status här: ",
-    ["threads"],
-    ". Trådgrupper med andra inställningar: ",
-    ["groups"],
-    ". Meddelanden ersätts inte."
   ],
   "b1ea9792207b9ce6": "Uppdatera arbetsytans filer",
   "b1fce9712969aab1": [
@@ -20579,6 +20600,7 @@
   "c058cbab7f260701": "Stäng terminal",
   "c0597af7007049d1": "Lägg till kontrast för appens text och kanter, upp till 200 %.",
   "c05ccb338ab7c6a5": "Ta bort worktrees utan commits utöver standardgrenen.",
+  "c05d6d0dace18dc4": "Bara agenter som arbetar i det här projektet får dem.",
   "c062521c475d6cf9": "Lägg till miljö",
   "c0669001abafbec7": "Anpassade instruktioner för rensning",
   "c069c56a37d2e044": "Ditt nya utkast behölls.",
@@ -21142,7 +21164,6 @@
     ]
   ],
   "c5eeb70175e6c20a": "Återställ till automatiskt",
-  "c5f83d20a9dc96d6": "MCP-servrar gäller hela miljön. Välj Alla projekt för att ändra dem.",
   "c5fc2d75a8e09dbd": "Sökväg",
   "c5fe746ec731243f": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren tal meddela läs upp meddelanden aktivitet steg",
   "c604e6989b8bf55c": ["Länka även varje dator tillbaka till ", ["source"]],
@@ -21337,6 +21358,7 @@
   "c7e606cf784c839f": "Filtrera modeller",
   "c800cb87b7a3067d": "Android-emulatorns skärm",
   "c805c04e419a7bda": "Vad en skärmläsare hör från den öppna tråden: när en omgång startar, behöver dig och avslutas. Status och meddelanden lägger till vad agenten skriver före sitt sista meddelande. Allt lägger till varje steg.",
+  "c81395b5770debd2": "Behöver ingen inloggning. Alla agenter i det här projektet får den.",
   "c81536a986e77f1a": "Inte på GitHub",
   "c81b5fc1ee2bc0e6": ["Skapa ", ["shortLabel"], " är inte tillgängligt just nu."],
   "c81b748d11429657": "Publicera repo",
@@ -24600,6 +24622,13 @@
   "e53f6cbec5550e10": "återuppta pågående aktiv avbrutet arbete omstart starta om dator krasch skrivbord uppdatering automatiskt",
   "e544353b2d8a5979": "Öppnar…",
   "e5463739226a8465": "Bara fjärrgren",
+  "e5487608c6599e0b": [
+    "Trådar med annan grupp eller klar-status här: ",
+    ["threads"],
+    ". Trådgrupper med andra inställningar: ",
+    ["groups"],
+    ". Meddelanden ersätts inte."
+  ],
   "e549e36f68bb634a": [
     [
       "count",
@@ -26325,27 +26354,6 @@
   "f463760dbdf1e4fa": ["Uppdatera T3 Code till ", ["version"], " manuellt på den här datorn."],
   "f46ef5a6005bb954": "Avregistrera server",
   "f472c6cd157d4d7a": "Importera trådar",
-  "ad57469ca4c59228": "Lägger till trådarna från en exporterad mapp eller från en kopia av en annan dators T3 Code-data. Trådar som redan finns här behåller sina meddelanden och får en nyare grupp eller klar-status.",
-  "77c9166d5e3dfb5c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " tråd som redan fanns här fick sin nya grupp eller klar-status."],
-        "other": [["count"], " trådar som redan fanns här fick sin nya grupp eller klar-status."]
-      }
-    ]
-  ],
-  "838c81e7f3103fb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Inställningar för ", ["count"], " trådgrupp togs över."],
-        "other": ["Inställningar för ", ["count"], " trådgrupper togs över."]
-      }
-    ]
-  ],
   "f47380114fac24c5": "Välj vilka leverantörer, och med en post per konto vilka konton, som foten och dess panel visar.",
   "f4746c09bca05263": "kö styr om pågående omgång skicka standardbeteende inmatningsfält",
   "f479c809a175ea47": [
@@ -26709,7 +26717,6 @@
   "f8aff030f772cdeb": "Dator att fortsätta på",
   "f8b3f2e302dc515d": "Miljöomfång",
   "f8b5516397bb266c": "Kontrollera mappen",
-  "fbecd088fa73cff9": "Importera",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " mappar den här modellen. Ta bort den från ”Tillämpa på” eller rensa dess mappning först."
@@ -27067,6 +27074,7 @@
   "fbda571d587f3b89": ["Valde ", ["values"]],
   "fbe20b092d5576a2": "Konfigurerad",
   "fbe4817d2282af64": ["Öppna i ", ["app"]],
+  "fbecd088fa73cff9": "Importera",
   "fbeef3b406bf39c9": "Media är inte tillgängligt",
   "fbf55f7b88a7ed01": "Återställ matematikrendering till standard",
   "fbf7274fe7a1fbfe": "T3 Code startar om WSL-backenden på den nya distributionen. Sessioner som fortfarande körs på den nuvarande distributionen avbryts.",

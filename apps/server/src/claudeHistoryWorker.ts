@@ -14,6 +14,7 @@ const decodeHistoryOptions = Schema.decodeSync(
       includeSystemMessages: Schema.optionalKey(Schema.Boolean),
       upToMessageId: Schema.optionalKey(Schema.String),
       title: Schema.optionalKey(Schema.String),
+      limit: Schema.optionalKey(Schema.Number),
     }),
   ),
 );
@@ -35,7 +36,7 @@ export async function runClaudeHistoryWorker(
               .catch(() => undefined);
             return headMessageId === undefined ? forked : { ...forked, headMessageId };
           })
-        : method === "getSubagentMessages" && agentId
+        : method === "getSubagentMessages" && agentId !== undefined
           ? await getSubagentMessages(sessionId, agentId, options)
           : (() => {
               throw new Error("Unknown Claude history operation.");

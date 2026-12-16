@@ -48,7 +48,6 @@ import {
   shouldClearThreadSelectionOnMouseDown,
   shouldShowSidebarDuration,
   shouldRecedeSidebarThread,
-  sortLogicalProjectsForSidebar,
   resolveSidebarDropTarget,
   planSidebarThreadDrop,
   THREAD_JUMP_HINT_SHOW_DELAY_MS,
@@ -90,6 +89,7 @@ import {
   type Project,
   type Thread,
 } from "../types";
+import { sortLogicalProjectsByRanks } from "../hooks/useSidebarProjectGroups";
 import { makeThreadFixture, type ThreadFixtureOverrides } from "../test-fixtures";
 
 function makeProject(overrides: Partial<Project> = {}): Project {
@@ -1571,7 +1571,7 @@ describe("getFallbackThreadIdAfterDelete", () => {
   });
 });
 
-describe("sortLogicalProjectsForSidebar", () => {
+describe("sortLogicalProjectsByRanks", () => {
   it("uses saved order only in manual mode and activity order otherwise", () => {
     const olderProjectId = ProjectId.make("project-older");
     const newerProjectId = ProjectId.make("project-newer");
@@ -1587,23 +1587,14 @@ describe("sortLogicalProjectsForSidebar", () => {
         memberProjectRefs: [{ environmentId: localEnvironmentId, projectId: newerProjectId }],
       },
     ];
-    const threads = [
-      makeThread({
-        projectId: olderProjectId,
-        updatedAt: "2026-03-09T10:01:00.000Z",
-      }),
-      makeThread({
-        id: ThreadId.make("thread-newer"),
-        projectId: newerProjectId,
-        updatedAt: "2026-03-09T10:05:00.000Z",
-      }),
-    ];
-
-    expect(sortLogicalProjectsForSidebar(projects, threads, "manual")).toEqual(projects);
+    const ranks = projects.map((project, index) => ({
+      physicalProjectKey: `${project.environmentId}\0${project.id}`,
+      threadRank: index,
+      fallbackRank: 0,
+    }));
+    expect(sortLogicalProjectsByRanks(projects, [])).toEqual(projects);
     expect(
-      sortLogicalProjectsForSidebar(projects, threads, "updated_at").map(
-        (project) => project.projectKey,
-      ),
+      sortLogicalProjectsByRanks(projects, ranks).map((project) => project.projectKey),
     ).toEqual(["logical-newer", "logical-older"]);
   });
 });

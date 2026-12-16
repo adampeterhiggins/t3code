@@ -13,6 +13,7 @@ import type { ToolCallDiffTarget } from "../diffPanelStore";
 import type { LinkedThreadTarget } from "@t3tools/client-runtime/linked-thread";
 import { useNavigate } from "@tanstack/react-router";
 
+import { readThreadShell } from "../state/entities";
 import { getClientSettings } from "../hooks/useSettings";
 import { linkedThreadRouteParams } from "../linkedThreadSurface";
 import { isElementOfAnyWindow, useOwnerWindow } from "./ownerWindow";
@@ -59,14 +60,12 @@ export function resolveThreadOpenRoute(
   return parentRef;
 }
 
-export function useSideChatThreadLinkClick(
-  threadRef: ScopedThreadRef,
-  thread: Pick<OrchestrationV2ThreadShell, "lineage"> | null,
-) {
+export function useSideChatThreadLinkClick(threadRef: ScopedThreadRef) {
   const navigate = useNavigate();
   const view = useOwnerWindow();
-  if (thread?.lineage.sideChat !== true) return undefined;
   return (event: MouseEvent<HTMLAnchorElement>) => {
+    const thread = readThreadShell(threadRef);
+    if (thread?.lineage.sideChat !== true) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();

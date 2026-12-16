@@ -379,7 +379,7 @@ import {
   selectProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
 import {
-  isSameSidebarThreadRef,
+  isSameFileDropTarget,
   useSidebarPendingFileDropStore,
 } from "../sidebarPendingFileDropStore";
 import {
@@ -399,7 +399,7 @@ import { useEnvironmentQuery, useEnvironmentQueryRefresh } from "../state/query"
 import { filesystemEnvironment } from "../state/filesystem";
 import { revisionedQuery } from "@t3tools/client-runtime/state/revisionedQuery";
 import { useEnvironmentScope } from "~/state/session";
-import { primaryServerKeybindingsAtom, serverEnvironment } from "../state/server";
+import { primaryServerKeybindingsAtom } from "../state/server";
 import { holdBrowserTraceUploads } from "../state/browserTraceUpload";
 import { hostEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
@@ -2243,11 +2243,10 @@ export default function ChatView(props: ChatViewProps) {
   const backgroundThread = use(BackgroundThreadContext);
   const ownerDocument = view.document;
   const scriptKeybindings =
-    useAtomValue(serverEnvironment.configValueAtom(environmentId))?.keybindings ??
-    DEFAULT_RESOLVED_KEYBINDINGS;
+    environmentById.get(environmentId)?.serverConfig?.keybindings ?? DEFAULT_RESOLVED_KEYBINDINGS;
   const openInEnvironmentId = activeThread?.environmentId ?? environmentId;
   const availableEditors =
-    useAtomValue(serverEnvironment.configValueAtom(openInEnvironmentId))?.availableEditors ?? [];
+    environmentById.get(openInEnvironmentId)?.serverConfig?.availableEditors ?? [];
   const hostEnvironmentId = useAtomValue(hostEnvironmentIdAtom);
   const remoteOpenState = useRemoteOpenState(openInEnvironmentId);
   const showOpenInPicker = shouldShowOpenInPicker({
@@ -3689,7 +3688,7 @@ export default function ChatView(props: ChatViewProps) {
         ) {
           return false;
         }
-        if (!event.repeat) void onInterruptStable();
+        if (!event.repeat && composerRef.current?.requestStop() !== true) void onInterruptStable();
       },
     },
     fallback: (command) => {
@@ -4270,20 +4269,17 @@ export default function ChatView(props: ChatViewProps) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Consume files dropped on a sidebar thread after its composer mounts.
   useEffect(() => {
     if (pendingSidebarFileDrops.length === 0 || !activeThread) return;
-    // A new thread's draft is keyed by its draft id; a drop names the thread it will become.
-    const dropThreadRef =
-      typeof composerDraftTarget === "string"
-        ? scopeThreadRef(activeThread.environmentId, activeThread.id)
-        : composerDraftTarget;
     if (
-      !pendingSidebarFileDrops.some((drop) => isSameSidebarThreadRef(dropThreadRef, drop.threadRef))
+      !pendingSidebarFileDrops.some((drop) =>
+        isSameFileDropTarget(composerDraftTarget, drop.target),
+      )
     ) {
       return;
     }
     const deliver = () => {
       const composer = composerRef.current;
       if (!composer) return;
-      const drop = takePendingFileDrop(dropThreadRef);
+      const drop = takePendingFileDrop(composerDraftTarget);
       if (drop === null) return;
       void composer.addDroppedFiles(drop.files).then(() => {
         if (drop.sendAfter) {

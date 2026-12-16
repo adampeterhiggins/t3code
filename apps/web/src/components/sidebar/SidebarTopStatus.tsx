@@ -8,6 +8,7 @@ import {
   UserFilledIcon,
 } from "../Icons";
 import { CircleDashedIcon, CircleDotDashedIcon, UnplugIcon } from "lucide-react";
+import { cn } from "~/lib/utils";
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
@@ -134,8 +135,13 @@ export function resolveSidebarTopStatus(
   return null;
 }
 
-export function SidebarTopStatusIcon(props: { icon: SidebarTopStatus["icon"]; className: string }) {
+export function SidebarTopStatusIcon(props: {
+  icon: SidebarTopStatus["icon"];
+  className?: string | undefined;
+}) {
   if (props.icon === null) return null;
   const Icon = TOP_STATUS_ICONS[props.icon];
-  return <Icon aria-hidden className={`shrink-0 -translate-y-[0.5px] ${props.className}`} />;
+  return (
+    <Icon aria-hidden className={cn("size-3.5 shrink-0 -translate-y-[0.5px]", props.className)} />
+  );
 }

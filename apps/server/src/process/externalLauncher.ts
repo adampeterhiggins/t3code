@@ -659,18 +659,18 @@ const resolveEditorLaunch = Effect.fn("resolveEditorLaunch")(function* (
   if (command === undefined) {
     return yield* new ExternalLauncherUnsupportedEditorError({ editor: input.editor });
   }
+  const hostTarget = yield* toHostDrivePath(target);
+  const parsedTarget =
+    position === undefined ? parseTargetPathAndPosition(hostTarget) : Option.none();
+  // Without a position, `a.js:12` is a diagnostic suffix unless that literal name exists.
+  const fileManagerTarget =
+    Option.isSome(parsedTarget) &&
+    !(yield* (yield* FileSystem.FileSystem)
+      .exists(hostTarget)
+      .pipe(Effect.orElseSucceed(() => true)))
+      ? parsedTarget.value.path
+      : hostTarget;
 
-  const revealTarget = expandHomePath(
-    Option.match(
-      input.position === undefined ? parseTargetPathAndPosition(input.cwd) : Option.none(),
-      {
-        onNone: () => input.cwd,
-        onSome: (parsed) => parsed.path,
-      },
-    ),
-    yield* HostProcess.HomeDirectory,
-  );
-  const fileManagerTarget = yield* toHostDrivePath(revealTarget);
   if (input.reveal === true) {
     // Explorer answers /select of a missing path by opening its default folder, not the parent.
     const exists = yield* (yield* FileSystem.FileSystem)
@@ -679,7 +679,7 @@ const resolveEditorLaunch = Effect.fn("resolveEditorLaunch")(function* (
     if (!exists) {
       return yield* new ExternalLauncherRevealTargetMissingError({
         editor: editorDef.id,
-        target: revealTarget,
+        target: fileManagerTarget,
       });
     }
     return yield* resolveFileManagerRevealLaunch(fileManagerTarget, platform, env, command);
