@@ -1,3 +1,8 @@
+import {
+  sidebarPageChanges,
+  sidebarScopeChanges,
+  toggleSidebarPage,
+} from "./sidebar/filterDefaults.logic";
 import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
 import { isListedThreadLineage } from "@t3tools/contracts";
@@ -70,6 +75,7 @@ import {
   buildOrganisationOptions,
   buildSidebarOrganisationOptions,
   NO_ORGANISATION_KEY,
+  availableSidebarPages,
   buildSidebarFilterFacets,
   sidebarScopedMemberKeys,
   type SidebarScope,
@@ -1886,6 +1892,87 @@ describe("buildOrganisationOptions", () => {
     expect(labels([identity("github.com/zed/one")], [NO_ORGANISATION_KEY])).toEqual([
       "github.com/zed",
       NO_ORGANISATION_KEY,
+    ]);
+  });
+});
+
+describe("saved filter defaults", () => {
+  const availablePages = availableSidebarPages(["Docs"]);
+  const savedPages = { picked: ["threads"], excluded: ["hidden"] };
+  const defaultPages = availablePages.filter((page) => page !== "hidden");
+
+  it("pills a page turned off from the default as left out, and puts it back", () => {
+    const saved = { picked: ["threads", "hidden"], excluded: [] };
+    const input = { excludedPages: [], availablePages, savedPages: saved } as const;
+    const off = toggleSidebarPage({
+      ...input,
+      page: "hidden",
+      shown: false,
+      pages: ["threads", "hidden"],
+      defaultPages: ["threads", "hidden"],
+    });
+    expect(off).toEqual({ picked: ["threads"], excluded: [] });
+    expect(
+      sidebarPageChanges({
+        pages: ["threads"],
+        excludedPages: [],
+        availablePages,
+        defaultPages: ["threads", "hidden"],
+      }),
+    ).toEqual([{ page: "hidden", excluded: true }]);
+    expect(
+      toggleSidebarPage({
+        ...input,
+        page: "hidden",
+        shown: true,
+        pages: ["threads"],
+        defaultPages: ["threads", "hidden"],
+      }),
+    ).toEqual(saved);
+  });
+
+  it("keeps every page when a default exclusion is shown again, and restores the exclusion", () => {
+    const shown = toggleSidebarPage({
+      page: "hidden",
+      shown: true,
+      pages: defaultPages,
+      excludedPages: ["hidden"],
+      availablePages,
+      defaultPages,
+      savedPages,
+    });
+    expect(shown).toEqual({ picked: availablePages, excluded: [] });
+    expect(
+      toggleSidebarPage({
+        page: "hidden",
+        shown: false,
+        pages: availablePages,
+        excludedPages: [],
+        availablePages,
+        defaultPages,
+        savedPages,
+      }),
+    ).toEqual(savedPages);
+  });
+
+  it("reports scope changes against the default with the scope that undoes each", () => {
+    const picks = (...picked: string[]) => ({ picked, excluded: [] });
+    const without = (...excluded: string[]) => ({ picked: [], excluded });
+    expect(sidebarScopeChanges(picks("a"), picks("a"))).toEqual([]);
+    expect(sidebarScopeChanges(picks("a"), picks("a", "b"))).toEqual([
+      { key: "b", excluded: true, revert: picks("a", "b") },
+    ]);
+    expect(sidebarScopeChanges(picks(), picks("a"))).toEqual([
+      { key: null, excluded: false, revert: picks("a") },
+    ]);
+    expect(sidebarScopeChanges(without(), without("a"))).toEqual([
+      { key: "a", excluded: false, revert: without("a") },
+    ]);
+    expect(sidebarScopeChanges(without("b"), picks("a"))).toEqual([
+      { key: "b", excluded: true, revert: picks("a") },
+    ]);
+    expect(sidebarScopeChanges(picks("b"), without("a"))).toEqual([
+      { key: "b", excluded: false, revert: without("a") },
     ]);
   });
 });

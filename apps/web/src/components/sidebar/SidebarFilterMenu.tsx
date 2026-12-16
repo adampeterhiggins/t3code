@@ -7,6 +7,8 @@ import { isProjectPinShortcut, ProjectPinButton } from "../ProjectPinButton";
 import { useProjectPin } from "../../hooks/useProjectGroupUpdate";
 import {
   AlarmClockIcon,
+  BookmarkIcon,
+  BookmarkXIcon,
   BuildingIcon,
   CalendarClockIcon,
   CircleCheckIcon,
@@ -31,6 +33,7 @@ import type { ThreadGroups } from "@t3tools/contracts/settings";
 import type { EnvironmentMachineKind } from "@t3tools/contracts";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import type { OrganisationOption, SidebarPage, SidebarScope } from "./organization.logic";
+import { type SidebarScopeChange, sidebarScopeChanges } from "./filterDefaults.logic";
 import { OrganisationIcon } from "./OrganisationIcon";
 import { ThreadGroupIcon } from "./ThreadGroupIcon";
 import { MenuChoiceLabel } from "../MenuChoiceLabel";
@@ -107,8 +110,7 @@ function SidebarShowFilter(props: {
   available: readonly SidebarPage[];
   counts: ReadonlyMap<SidebarPage, number>;
   groupStyles: ThreadGroups;
-  onPagesChange: (pages: readonly SidebarPage[]) => void;
-  onExcludedChange: (pages: readonly SidebarPage[]) => void;
+  onTogglePage: (page: SidebarPage, shown: boolean) => void;
   onOnly: (page: SidebarPage) => void;
   onExclude: (page: SidebarPage) => void;
   onNewGroup: () => void;
@@ -143,19 +145,7 @@ function SidebarShowFilter(props: {
               onCheckedChange={(checked) => {
                 // The list always shows something, so the last page cannot be unpicked.
                 if (!checked && props.pages.length === 1) return;
-                if (props.excluded.length > 0) {
-                  props.onExcludedChange(
-                    checked
-                      ? props.excluded.filter((candidate) => candidate !== page)
-                      : [...props.excluded, page],
-                  );
-                  return;
-                }
-                props.onPagesChange(
-                  props.available.filter((candidate) =>
-                    candidate === page ? checked : props.pages.includes(candidate),
-                  ),
-                );
+                props.onTogglePage(page, checked);
               }}
             >
               <span className="flex w-full min-w-0 items-center gap-2">
@@ -332,6 +322,7 @@ function SidebarProjectFilter(props: {
 interface MachineFilter {
   options: readonly { key: string; label: string; kind: EnvironmentMachineKind }[];
   scope: SidebarScope;
+  defaultScope: SidebarScope;
   onChange: (scope: SidebarScope) => void;
   counts: ReadonlyMap<string, number>;
 }
@@ -471,6 +462,10 @@ function FilterPreviewName(props: { icon: ReactNode; label: string }) {
   );
 }
 
+function FilterPreviewAll(props: { label: string }) {
+  return <FilterPreviewName icon={<LayersIcon className="size-3.5" />} label={props.label} />;
+}
+
 function FilterPreviewMore(props: { count: number }) {
   if (props.count <= 0) return null;
   return (
@@ -498,6 +493,10 @@ function scopedChoices<Choice>(
   return [...resolve(picked, false), ...resolve(excluded, true)];
 }
 
+function machineChanges(filter: MachineFilter) {
+  return sidebarScopeChanges(filter.scope, filter.defaultScope);
+}
+
 function selectedMachines(filter: MachineFilter) {
   return scopedChoices(
     filter.options,
@@ -507,8 +506,16 @@ function selectedMachines(filter: MachineFilter) {
   );
 }
 
+/** What differs from the default filters, worked out once for the badge, preview and pills. */
+export interface SidebarFilterChanges {
+  pages: ReadonlyArray<{ page: SidebarPage; excluded: boolean }>;
+  organisations: readonly SidebarScopeChange[];
+  projects: readonly SidebarScopeChange[];
+}
+
 /** The selections off their default, named, so a narrowed list is readable without opening it. */
 function SidebarFilterPreview(props: {
+  changes: SidebarFilterChanges;
   pages: readonly SidebarPage[];
   excludedPages: readonly SidebarPage[];
   groupStyles: ThreadGroups;
@@ -520,8 +527,7 @@ function SidebarFilterPreview(props: {
   scopedProjectKeys: readonly string[];
   excludedProjectKeys: readonly string[];
 }) {
-  const pagesFiltered =
-    props.excludedPages.length > 0 || !(props.pages.length === 1 && props.pages[0] === "threads");
+  const pagesFiltered = props.changes.pages.length > 0;
   const pageChoices = props.excludedPages.length > 0 ? props.excludedPages : props.pages;
   const machines = selectedMachines(props.machineFilter);
   const organisations = scopedChoices(
@@ -536,6 +542,9 @@ function SidebarFilterPreview(props: {
     props.scopedProjectKeys,
     props.excludedProjectKeys,
   );
+  const machinesFiltered = machineChanges(props.machineFilter).length > 0;
+  const organisationsFiltered = props.changes.organisations.length > 0;
+  const projectsFiltered = props.changes.projects.length > 0;
   const visiblePages = pageChoices.slice(0, FILTER_PREVIEW_ROW_LIMIT);
   const visibleOrganisations = organisations.slice(0, FILTER_PREVIEW_ROW_LIMIT);
   const visibleProjects = projects.slice(0, FILTER_PREVIEW_ROW_LIMIT);
@@ -562,8 +571,9 @@ function SidebarFilterPreview(props: {
           <FilterPreviewMore count={pageChoices.length - visiblePages.length} />
         </FilterPreviewSection>
       ) : null}
-      {machines.length > 0 ? (
+      {machinesFiltered ? (
         <FilterPreviewSection label={<T>Machines</T>}>
+          {machines.length === 0 ? <FilterPreviewAll label={gt`All machines`} /> : null}
           {machines.slice(0, FILTER_PREVIEW_ROW_LIMIT).map(({ choice, excluded }) => (
             <FilterPreviewName
               key={choice.key}
@@ -574,8 +584,9 @@ function SidebarFilterPreview(props: {
           <FilterPreviewMore count={machines.length - FILTER_PREVIEW_ROW_LIMIT} />
         </FilterPreviewSection>
       ) : null}
-      {organisations.length > 0 ? (
+      {organisationsFiltered ? (
         <FilterPreviewSection label={gt`Organisations`}>
+          {organisations.length === 0 ? <FilterPreviewAll label={gt`All organisations`} /> : null}
           {visibleOrganisations.map(({ choice: option, excluded }) => (
             <FilterPreviewName
               key={option.key}
@@ -586,8 +597,9 @@ function SidebarFilterPreview(props: {
           <FilterPreviewMore count={organisations.length - visibleOrganisations.length} />
         </FilterPreviewSection>
       ) : null}
-      {projects.length > 0 ? (
+      {projectsFiltered ? (
         <FilterPreviewSection label={gt`Projects`}>
+          {projects.length === 0 ? <FilterPreviewAll label={gt`All projects`} /> : null}
           {visibleProjects.map(({ choice: project, excluded }) => (
             <FilterPreviewName
               key={project.projectKey}
@@ -603,6 +615,11 @@ function SidebarFilterPreview(props: {
 }
 
 export function SidebarFilterMenu(props: {
+  changes: SidebarFilterChanges;
+  hasSavedDefaults: boolean;
+  onSaveDefaults: () => void;
+  onClearDefaults: () => void;
+  onTogglePage: (page: SidebarPage, shown: boolean) => void;
   pages: readonly SidebarPage[];
   availablePages: readonly SidebarPage[];
   pageCounts: ReadonlyMap<SidebarPage, number>;
@@ -627,37 +644,42 @@ export function SidebarFilterMenu(props: {
   onProjectSettings: (event: ReactMouseEvent<HTMLElement>, project: SidebarProjectSnapshot) => void;
   projectBadge: (project: SidebarProjectSnapshot) => ReactNode;
 }) {
-  const pagesFiltered =
-    props.excludedPages.length > 0 || !(props.pages.length === 1 && props.pages[0] === "threads");
+  const pagesFiltered = props.changes.pages.length > 0;
   const machines = selectedMachines(props.machineFilter);
-  const organisationsFiltered =
-    props.scopedOrganisationKeys.length > 0 || props.excludedOrganisationKeys.length > 0;
-  const projectsFiltered =
-    props.scopedProjectKeys.length > 0 || props.excludedProjectKeys.length > 0;
+  const machinesFiltered = machineChanges(props.machineFilter).length > 0;
+  const organisationsFiltered = props.changes.organisations.length > 0;
+  const projectsFiltered = props.changes.projects.length > 0;
   const activeCount =
     Number(pagesFiltered) +
-    Number(machines.length > 0) +
+    Number(machinesFiltered) +
     Number(organisationsFiltered) +
     Number(projectsFiltered);
   const gt = useGT();
   const pageLabel = sidebarPageLabeler(useMessages());
   const organisationScope = () =>
-    props.scopedOrganisationKeys.length > 0
-      ? gt`${gtPlural({ count: props.scopedOrganisationKeys.length }, { one: gtPart`${{ count: props.scopedOrganisationKeys.length }} organisation`, other: gtPart`${{ count: props.scopedOrganisationKeys.length }} organisations` })}`
-      : gt`${gtPlural({ count: props.excludedOrganisationKeys.length }, { one: gtPart`${{ count: props.excludedOrganisationKeys.length }} organisation excluded`, other: gtPart`${{ count: props.excludedOrganisationKeys.length }} organisations excluded` })}`;
+    props.scopedOrganisationKeys.length + props.excludedOrganisationKeys.length === 0
+      ? gt`All organisations`
+      : props.scopedOrganisationKeys.length > 0
+        ? gt`${gtPlural({ count: props.scopedOrganisationKeys.length }, { one: gtPart`${{ count: props.scopedOrganisationKeys.length }} organisation`, other: gtPart`${{ count: props.scopedOrganisationKeys.length }} organisations` })}`
+        : gt`${gtPlural({ count: props.excludedOrganisationKeys.length }, { one: gtPart`${{ count: props.excludedOrganisationKeys.length }} organisation excluded`, other: gtPart`${{ count: props.excludedOrganisationKeys.length }} organisations excluded` })}`;
   const projectScope = () =>
-    props.scopedProjectKeys.length > 0
-      ? gt`${gtPlural({ count: props.scopedProjectKeys.length }, { one: gtPart`${{ count: props.scopedProjectKeys.length }} project`, other: gtPart`${{ count: props.scopedProjectKeys.length }} projects` })}`
-      : gt`${gtPlural({ count: props.excludedProjectKeys.length }, { one: gtPart`${{ count: props.excludedProjectKeys.length }} project excluded`, other: gtPart`${{ count: props.excludedProjectKeys.length }} projects excluded` })}`;
+    props.scopedProjectKeys.length + props.excludedProjectKeys.length === 0
+      ? gt`All projects`
+      : props.scopedProjectKeys.length > 0
+        ? gt`${gtPlural({ count: props.scopedProjectKeys.length }, { one: gtPart`${{ count: props.scopedProjectKeys.length }} project`, other: gtPart`${{ count: props.scopedProjectKeys.length }} projects` })}`
+        : gt`${gtPlural({ count: props.excludedProjectKeys.length }, { one: gtPart`${{ count: props.excludedProjectKeys.length }} project excluded`, other: gtPart`${{ count: props.excludedProjectKeys.length }} projects excluded` })}`;
   const summary = [
     pagesFiltered
       ? props.excludedPages.length > 0
         ? gt`Showing all but ${{ pages: props.excludedPages.map(pageLabel).join(", ") }}`
         : gt`Showing ${{ pages: props.pages.map(pageLabel).join(", ") }}`
       : null,
-    ...machines.map(({ choice, excluded }) =>
-      excluded ? gt`Not ${{ name: choice.label }}` : choice.label,
-    ),
+    machinesFiltered && machines.length === 0 ? gt`All machines` : null,
+    ...(machinesFiltered
+      ? machines.map(({ choice, excluded }) =>
+          excluded ? gt`Not ${{ name: choice.label }}` : choice.label,
+        )
+      : []),
     organisationsFiltered ? organisationScope() : null,
     projectsFiltered ? projectScope() : null,
   ]
@@ -717,6 +739,7 @@ export function SidebarFilterMenu(props: {
           className="w-max min-w-40 max-w-64"
         >
           <SidebarFilterPreview
+            changes={props.changes}
             pages={props.pages}
             excludedPages={props.excludedPages}
             groupStyles={props.groupStyles}
@@ -738,8 +761,7 @@ export function SidebarFilterMenu(props: {
           counts={props.pageCounts}
           groupStyles={props.groupStyles}
           onNewGroup={props.onNewGroup}
-          onPagesChange={props.onPagesChange}
-          onExcludedChange={props.onExcludedPagesChange}
+          onTogglePage={props.onTogglePage}
           onOnly={(page) => {
             props.onPagesChange([page]);
             closeMenu();
@@ -820,6 +842,17 @@ export function SidebarFilterMenu(props: {
             projectBadge={props.projectBadge}
           />
         ) : null}
+        <MenuSeparator />
+        <MenuItem disabled={activeCount === 0} onClick={props.onSaveDefaults}>
+          <BookmarkIcon aria-hidden className="size-3.5" />
+          <T>Set as default</T>
+        </MenuItem>
+        {props.hasSavedDefaults ? (
+          <MenuItem onClick={props.onClearDefaults}>
+            <BookmarkXIcon aria-hidden className="size-3.5" />
+            <T>Remove saved default</T>
+          </MenuItem>
+        ) : null}
       </MenuPopup>
     </Menu>
   );
@@ -878,55 +911,65 @@ function SidebarFilterPill(props: {
   );
 }
 
+const machinePillIcon = (option: MachineFilter["options"][number]) => (
+  <EnvironmentMachineIcon kind={option.kind} className="size-3.5" />
+);
+const organisationPillIcon = (option: OrganisationOption) => <OrganisationIcon option={option} />;
+const projectPillIcon = (project: SidebarProjectSnapshot) => (
+  <ProjectFavicon project={project} className="size-3.5" />
+);
+
+/** A dimension's differences from its default, joined to the choices that still exist. */
+function ScopeChangePills<Choice>(props: {
+  changes: readonly SidebarScopeChange[];
+  choices: readonly Choice[];
+  keyOf: (choice: Choice) => string;
+  labelOf: (choice: Choice) => string;
+  iconOf: (choice: Choice) => ReactNode;
+  allLabel: string;
+  onRevert: (scope: SidebarScope) => void;
+}) {
+  return props.changes.map((change) => {
+    const choice = props.choices.find((candidate) => props.keyOf(candidate) === change.key);
+    if (change.key !== null && choice === undefined) return null;
+    return (
+      <SidebarFilterPill
+        key={change.key ?? "all"}
+        icon={choice ? props.iconOf(choice) : <LayersIcon className="size-3.5" />}
+        label={choice ? props.labelOf(choice) : props.allLabel}
+        excluded={change.excluded}
+        onRemove={() => props.onRevert(change.revert)}
+      />
+    );
+  });
+}
+
 /**
- * One removable pill per selection off its default, under the sidebar header. Renders nothing
- * while the list is unfiltered.
+ * One removable pill per difference from the default filters, under the sidebar header. Renders
+ * nothing while the list is at its default.
  */
 export function SidebarFilterPills(props: {
+  changes: SidebarFilterChanges;
   searchQuery: string;
   onClearSearch: () => void;
-  pages: readonly SidebarPage[];
   groupStyles: ThreadGroups;
-  onPagesChange: (pages: readonly SidebarPage[]) => void;
-  excludedPages: readonly SidebarPage[];
-  onExcludedPagesChange: (pages: readonly SidebarPage[]) => void;
+  onTogglePage: (page: SidebarPage, shown: boolean) => void;
   machineFilter: MachineFilter;
   organisations: readonly OrganisationOption[];
-  scopedOrganisationKeys: readonly string[];
-  onScopedOrganisationKeysChange: (keys: readonly string[]) => void;
-  excludedOrganisationKeys: readonly string[];
-  onExcludedOrganisationKeysChange: (keys: readonly string[]) => void;
+  onOrganisationScopeChange: (scope: SidebarScope) => void;
   projects: readonly SidebarProjectSnapshot[];
-  scopedProjectKeys: readonly string[];
-  onScopedProjectKeysChange: (keys: readonly string[]) => void;
-  excludedProjectKeys: readonly string[];
-  onExcludedProjectKeysChange: (keys: readonly string[]) => void;
+  onProjectScopeChange: (scope: SidebarScope) => void;
+  onResetAll: () => void;
 }) {
-  // Live threads are the default page, so only the extra pages read as filters.
-  const pages = props.pages.filter((page) => page !== "threads");
-  const pagesExcluded = props.excludedPages.length > 0;
-  const machines = selectedMachines(props.machineFilter);
-  const organisations = scopedChoices(
-    props.organisations,
-    (option) => option.key,
-    props.scopedOrganisationKeys,
-    props.excludedOrganisationKeys,
-  );
-  const projects = scopedChoices(
-    props.projects,
-    (project) => project.projectKey,
-    props.scopedProjectKeys,
-    props.excludedProjectKeys,
-  );
   const gt = useGT();
   const pageLabel = sidebarPageLabeler(useMessages());
   const searchQuery = props.searchQuery.trim();
-  const pageChoices = pagesExcluded ? props.excludedPages : pages;
+  const machines = machineChanges(props.machineFilter);
   const pillCount =
-    pageChoices.length +
+    props.changes.pages.length +
     machines.length +
-    organisations.length +
-    projects.length +
+    props.changes.organisations.length +
+    props.changes.projects.length +
     (searchQuery ? 1 : 0);
   if (pillCount === 0) return null;
 
@@ -939,86 +982,49 @@ export function SidebarFilterPills(props: {
           onRemove={props.onClearSearch}
         />
       ) : null}
-      {pageChoices.map((page) => (
+      {props.changes.pages.map(({ page, excluded }) => (
         <SidebarFilterPill
           key={page}
           icon={<SidebarPageIcon page={page} groupStyles={props.groupStyles} />}
           label={pageLabel(page)}
-          excluded={pagesExcluded}
-          onRemove={() => {
-            if (pagesExcluded) {
-              props.onExcludedPagesChange(
-                props.excludedPages.filter((candidate) => candidate !== page),
-              );
-              return;
-            }
-            const next = props.pages.filter((candidate) => candidate !== page);
-            // The list always shows something; dropping the last page falls back to the default.
-            props.onPagesChange(next.length > 0 ? next : ["threads"]);
-          }}
-        />
-      ))}
-      {machines.map(({ choice, excluded }) => (
-        <SidebarFilterPill
-          key={choice.key}
-          icon={<EnvironmentMachineIcon kind={choice.kind} className="size-3.5" />}
-          label={choice.label}
           excluded={excluded}
-          onRemove={() => {
-            const field = excluded ? "excluded" : "picked";
-            props.machineFilter.onChange({
-              ...props.machineFilter.scope,
-              [field]: props.machineFilter.scope[field].filter((key) => key !== choice.key),
-            });
-          }}
+          onRemove={() => props.onTogglePage(page, excluded)}
         />
       ))}
-      {organisations.map(({ choice: option, excluded }) => (
-        <SidebarFilterPill
-          key={option.key}
-          icon={<OrganisationIcon option={option} />}
-          label={option.label}
-          excluded={excluded}
-          onRemove={() =>
-            excluded
-              ? props.onExcludedOrganisationKeysChange(
-                  props.excludedOrganisationKeys.filter((key) => key !== option.key),
-                )
-              : props.onScopedOrganisationKeysChange(
-                  props.scopedOrganisationKeys.filter((key) => key !== option.key),
-                )
-          }
-        />
-      ))}
-      {projects.map(({ choice: project, excluded }) => (
-        <SidebarFilterPill
-          key={project.projectKey}
-          icon={<ProjectFavicon project={project} className="size-3.5" />}
-          label={project.displayName}
-          excluded={excluded}
-          onRemove={() =>
-            excluded
-              ? props.onExcludedProjectKeysChange(
-                  props.excludedProjectKeys.filter((key) => key !== project.projectKey),
-                )
-              : props.onScopedProjectKeysChange(
-                  props.scopedProjectKeys.filter((key) => key !== project.projectKey),
-                )
-          }
-        />
-      ))}
+      <ScopeChangePills
+        changes={machines}
+        choices={props.machineFilter.options}
+        keyOf={(option) => option.key}
+        labelOf={(option) => option.label}
+        iconOf={machinePillIcon}
+        allLabel={gt`All machines`}
+        onRevert={props.machineFilter.onChange}
+      />
+      <ScopeChangePills
+        changes={props.changes.organisations}
+        choices={props.organisations}
+        keyOf={(option) => option.key}
+        labelOf={(option) => option.label}
+        iconOf={organisationPillIcon}
+        allLabel={gt`All organisations`}
+        onRevert={props.onOrganisationScopeChange}
+      />
+      <ScopeChangePills
+        changes={props.changes.projects}
+        choices={props.projects}
+        keyOf={(project) => project.projectKey}
+        labelOf={(project) => project.displayName}
+        iconOf={projectPillIcon}
+        allLabel={gt`All projects`}
+        onRevert={props.onProjectScopeChange}
+      />
       {pillCount > 1 ? (
         <button
           type="button"
           className="cursor-pointer px-1.5 text-xs text-sidebar-muted-foreground hover:text-sidebar-foreground"
           onClick={() => {
             props.onClearSearch();
-            props.machineFilter.onChange({ picked: [], excluded: [] });
-            props.onPagesChange(["threads"]);
-            props.onScopedOrganisationKeysChange([]);
-            props.onExcludedOrganisationKeysChange([]);
-            props.onScopedProjectKeysChange([]);
-            props.onExcludedProjectKeysChange([]);
+            props.onResetAll();
           }}
         >
           <T>Clear all</T>

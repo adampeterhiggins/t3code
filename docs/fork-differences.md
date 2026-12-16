@@ -868,6 +868,11 @@ and hovering it lists the selected pages, machines, organisations, and projects.
 of those selections shows as a pill with an × that drops it, plus **Clear all** once there are
 several. Selecting a sidebar search result keeps the search applied as a removable pill;
 clicking the search field edits it, and **Clear all** removes it with the other filters.
+**Set as default**, at the foot of the menu, saves the current filters (not the search) as this client's baseline, and **Remove saved
+default** drops it. The button's count, its preview, the pills and **Clear all** then work against that
+baseline: a default choice turned off shows as an excluded pill, a default exclusion turned back on as
+a plain one, and × restores either
+([`filterDefaults.logic.ts`](../apps/web/src/components/sidebar/filterDefaults.logic.ts)).
 Opening a thread through history, the command palette, or a link clears machine, project and organisation
 filters when they hide that thread, then scrolls its row into view.
 **Settings → Organisations** gives an organisation a display name and an icon (github.com organisations show their GitHub avatar until given one), saved as the

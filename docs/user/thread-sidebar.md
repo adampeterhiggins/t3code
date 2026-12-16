@@ -248,6 +248,13 @@ would leave with your other filters, so you can see where work is before you nar
 many filters are on, hovering it lists the ones that are selected, and each one appears as a pill
 under the search bar: click its × to remove it, or **Clear all** to go back to the default list.
 
+To make your current filters the normal view on web and desktop, choose **Set as default** at the bottom of the filter
+menu. Their pills disappear, and from then on pills show only what differs from your default. If
+Hidden is part of your default, turning it off shows a dashed **Hidden** pill marked with a minus;
+click its × to bring it back. **Clear all** returns to your default, and **Remove saved default**
+in the same menu goes back to the original one without changing what is shown. The default is saved
+on that browser or desktop app.
+
 On web and desktop, selecting a sidebar search result keeps the search applied as a filter.
 Click the search field to edit it, or remove its pill to show the full list again.
 

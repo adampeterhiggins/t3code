@@ -12832,6 +12832,7 @@
   "77a5a402f217da4b": "Permissions",
   "77aaf74150206a69": "Could not read the Office viewer response.",
   "77af5578e04f5d57": "Recording mouse presses",
+  "77b412babfa42110": "All machines",
   "77b5f98f1f9a4ca7": "Next",
   "77b6d6c4da179db9": "Git fetch interval in seconds",
   "77b6eadd6d957a32": "Partial diff preview",
@@ -15830,6 +15831,7 @@
   "95954cda3130bded": "Send approval feedback without attachments or added context.",
   "9596ea2497ab3328": "Add a Bitbucket token in Settings → Source control & issues.",
   "959db46811a67482": "Check that this device is signed in to the same T3 Connect account as the host.",
+  "95a254119aed52f9": "All organisations",
   "95a2c55a4faf398d": ["Mute ", ["title"]],
   "95aa1ee493ef0d9d": "Asking linked machines…",
   "95ab2abf60ddea3a": [
@@ -26991,6 +26993,7 @@
   "fcb59aa57586e96b": "Rebase stack",
   "fcb5f3c4d4753326": "This connection cannot approve commands. Use a client that can use the terminal.",
   "fcbd5af555e62600": "Project",
+  "fcbe79a64ec51b8d": "Remove saved default",
   "fcc3128b08de70fe": "Select a project",
   "fcc675dbe55a5611": "Author",
   "fccf8a01b9edab46": "Defaults differ. Select one environment or choose a shared model to edit effort.",

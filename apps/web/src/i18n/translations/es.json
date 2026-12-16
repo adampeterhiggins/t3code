@@ -12988,6 +12988,7 @@
   "77a5a402f217da4b": "Permisos",
   "77aaf74150206a69": "No se pudo leer la respuesta del visor de Office.",
   "77af5578e04f5d57": "Clics del ratón en grabaciones",
+  "77b412babfa42110": "Todas las máquinas",
   "77b5f98f1f9a4ca7": "Siguiente",
   "77b6d6c4da179db9": "Intervalo de fetch de Git en segundos",
   "77b6eadd6d957a32": "Vista previa parcial del diff",
@@ -16022,6 +16023,7 @@
   "95954cda3130bded": "Envía los comentarios de aprobación sin adjuntos ni contexto añadido.",
   "9596ea2497ab3328": "Añade un token de Bitbucket en Ajustes → Control de versiones e issues.",
   "959db46811a67482": "Comprueba que este dispositivo ha iniciado sesión en la misma cuenta de T3 Connect que el host.",
+  "95a254119aed52f9": "Todas las organizaciones",
   "95a2c55a4faf398d": ["Silenciar ", ["title"]],
   "95aa1ee493ef0d9d": "Consultando las máquinas vinculadas…",
   "95ab2abf60ddea3a": [
@@ -27336,6 +27338,7 @@
   "fcb59aa57586e96b": "Hacer rebase de la pila",
   "fcb5f3c4d4753326": "Esta conexión no puede aprobar comandos. Usa un cliente que pueda usar el terminal.",
   "fcbd5af555e62600": "Project",
+  "fcbe79a64ec51b8d": "Quitar el valor predeterminado guardado",
   "fcc3128b08de70fe": "Selecciona un proyecto",
   "fcc675dbe55a5611": "Autor",
   "fccf8a01b9edab46": "Los valores predeterminados difieren. Selecciona un entorno o elige un modelo compartido para editar el esfuerzo.",

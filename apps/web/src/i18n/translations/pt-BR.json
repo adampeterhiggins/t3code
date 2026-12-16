@@ -12984,6 +12984,7 @@
   "77a5a402f217da4b": "Permissões",
   "77aaf74150206a69": "Não foi possível ler a resposta do visualizador do Office.",
   "77af5578e04f5d57": "Cliques do mouse na gravação",
+  "77b412babfa42110": "Todas as máquinas",
   "77b5f98f1f9a4ca7": "Próximo",
   "77b6d6c4da179db9": "Intervalo de fetch do Git em segundos",
   "77b6eadd6d957a32": "Pré-visualização parcial do diff",
@@ -16032,6 +16033,7 @@
   "95954cda3130bded": "Envie o feedback da aprovação sem anexos nem contexto adicional.",
   "9596ea2497ab3328": "Adicione um token do Bitbucket em Configurações → Controle de versão e issues.",
   "959db46811a67482": "Verifique se este dispositivo está conectado à mesma conta do T3 Connect que o host.",
+  "95a254119aed52f9": "Todas as organizações",
   "95a2c55a4faf398d": ["Silenciar ", ["title"]],
   "95aa1ee493ef0d9d": "Consultando as máquinas vinculadas…",
   "95ab2abf60ddea3a": [
@@ -27364,6 +27366,7 @@
   "fcb59aa57586e96b": "Fazer rebase da pilha",
   "fcb5f3c4d4753326": "Esta conexão não pode aprovar comandos. Use um cliente que possa usar o terminal.",
   "fcbd5af555e62600": "Project",
+  "fcbe79a64ec51b8d": "Remover padrão salvo",
   "fcc3128b08de70fe": "Selecione um projeto",
   "fcc675dbe55a5611": "Autor",
   "fccf8a01b9edab46": "Os padrões diferem. Selecione um ambiente ou escolha um modelo compartilhado para editar o esforço.",
