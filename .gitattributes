@@ -17,3 +17,4 @@ patches/*.patch -whitespace
 .repos/alchemy/website/src/content/docs/environments/secrets.mdx -whitespace
 .repos/effect/packages/**/CHANGELOG.md -whitespace
 .repos/effect/patches/*.patch -whitespace
+packages/shared/src/htmlRender/assets.generated.ts linguist-generated

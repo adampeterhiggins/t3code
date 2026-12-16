@@ -604,6 +604,7 @@ export const TraitsPicker = memo(function TraitsPicker({
   const {
     label: triggerLabel,
     speedLabel,
+    speedIcon,
     otherLabels,
   } = buildTraitsTriggerDisplay(
     {
@@ -714,9 +715,7 @@ export const TraitsPicker = memo(function TraitsPicker({
                 {triggerLabel}
               </span>
             )}
-            {speedLabel === "Fast" || speedLabel === "Ultrafast" ? (
-              <FastBolt ultra={speedLabel === "Ultrafast"} />
-            ) : null}
+            {speedIcon ? <FastBolt ultra={speedIcon === "ultrafast"} /> : null}
             {otherLabels.length > 0 ? (
               <span
                 aria-hidden="true"
