@@ -796,7 +796,8 @@ and delete groups.
 To file a project's new threads automatically, open the project's settings and pick a group under
 **New threads → Thread group**. Every new thread in that project starts in the group, however it
 was started, including by agents. Threads a scheduled task starts go to **Automations** instead. A
-fork starts in the same group as the thread it came from.
+fork starts in the same group as the thread it came from, and a thread you move to another machine
+keeps its group.
 
 On web and desktop, right-click a group's title to rename it, change its icon or colour, or delete
 it. The icon and colour show in the filter menu and settings. Renaming moves every thread in it; deleting returns its threads to your

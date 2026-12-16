@@ -553,7 +553,8 @@ editable. Names are stored by the [ThreadTabs service](../apps/server/src/thread
   you, or holding background work, or, for an automatic settle, while another tab has an open pull
   request. Hiding and sidebar groups work the same way: `sidebarRow.ts` mirrors a hide, unhide,
   or **Move to group** across the group's live tabs, so the row moves whichever tab the menu was
-  opened on, and a new tab starts in the row's sidebar group.
+  opened on, and a new tab starts in the row's sidebar group. A thread handed off to another
+  machine keeps its sidebar group there (`ThreadHandoff.ts`).
   Snoozing any tab parks all live tabs until the same wake time; waking a tab (including Undo
   or sending a message), pinning it, or a fresh completion, failure, or pending request returns
   the group. A sibling waiting on you or holding a queued turn prevents group snooze

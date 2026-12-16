@@ -743,18 +743,37 @@ const make = Effect.gen(function* () {
         ...(subagentBranches.length === 0 ? {} : { subagentBranches }),
         ...(bundle === undefined ? {} : { bundle }),
       };
-      const importWith = (args: typeof importArgs & { readonly group?: ThreadGroup }) =>
-        forwarding.call(scope, ProjectToolkit.tools.t3_thread_import, handoff.environmentId, args);
-      const group = thread.group;
-      const importThere = group
-        ? importWith({ ...importArgs, group }).pipe(
+      type ImportGroups = { readonly group?: ThreadGroup; readonly groupName?: string };
+      // An older machine refuses a group it does not know; the thread still moves without it.
+      const importWith = (
+        groups: ImportGroups,
+      ): ReturnType<typeof forwarding.call<typeof ProjectToolkit.tools.t3_thread_import>> =>
+        forwarding
+          .call(scope, ProjectToolkit.tools.t3_thread_import, handoff.environmentId, {
+            ...importArgs,
+            ...groups,
+          })
+          .pipe(
             Effect.catchIf(
               (error) =>
-                refusesArgument(error, "group") && !refusesArgument(error, "subagentBranches"),
-              () => importWith(importArgs),
+                !refusesArgument(error, "subagentBranches") &&
+                ((groups.group !== undefined && refusesArgument(error, "group")) ||
+                  (groups.groupName !== undefined && refusesArgument(error, "groupName"))),
+              (error) =>
+                importWith({
+                  ...(groups.group === undefined || refusesArgument(error, "group")
+                    ? {}
+                    : { group: groups.group }),
+                  ...(groups.groupName === undefined || refusesArgument(error, "groupName")
+                    ? {}
+                    : { groupName: groups.groupName }),
+                }),
             ),
-          )
-        : importWith(importArgs);
+          );
+      const importThere = importWith({
+        ...(thread.group ? { group: thread.group } : {}),
+        ...(thread.groupName ? { groupName: thread.groupName } : {}),
+      });
       // Persist the fence before sending an import whose reply may be lost.
       if (handoff.confirmingImport !== true) {
         yield* setHandoff(
