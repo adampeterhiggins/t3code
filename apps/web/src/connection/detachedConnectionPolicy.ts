@@ -69,6 +69,7 @@ export function isolateDetachedConnectionCatalog(stores: {
       list: stores.targets.list.pipe(Effect.as([])),
       listDisabled: stores.targets.listDisabled.pipe(Effect.as([])),
       listRemoved: stores.targets.listRemoved.pipe(Effect.as([])),
+      listLastConnectedRoutes: Effect.succeed(new Map()),
       listPinned: stores.targets.listPinned.pipe(Effect.as([])),
     },
     registrations: {
@@ -77,6 +78,7 @@ export function isolateDetachedConnectionCatalog(stores: {
       remove: () => Effect.fail(detachedCatalogWriteError("remove-connection")),
       setEnabled: () => Effect.fail(detachedCatalogWriteError("set-connection-enabled")),
       forgetRemoved: Effect.fail(detachedCatalogWriteError("remove-connection")),
+      setLastConnectedRoute: () => Effect.fail(detachedCatalogWriteError("set-connection-routes")),
       setPinned: () => Effect.fail(detachedCatalogWriteError("set-connection-pinned")),
     },
   };

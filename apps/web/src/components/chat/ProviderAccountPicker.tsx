@@ -6,7 +6,11 @@ import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
-import { shouldShowInstanceBadge, type ProviderInstanceEntry } from "../../providerInstances";
+import {
+  resolveProviderInstanceInitials,
+  shouldShowInstanceBadge,
+  type ProviderInstanceEntry,
+} from "../../providerInstances";
 import { cn } from "~/lib/utils";
 
 const FOOTER_TRIGGER =
@@ -44,6 +48,7 @@ export const ProviderAccountPicker = memo(function ProviderAccountPicker(props: 
       displayName={account.displayName}
       accentColor={account.accentColor}
       showBadge={showBadge}
+      badgeText={showBadge ? resolveProviderInstanceInitials(account, props.accounts) : undefined}
       className="size-4"
       iconClassName="size-4"
       badgeClassName="right-[-0.125rem] bottom-[-0.125rem] h-3 min-w-3 px-0.5 text-5xs"
