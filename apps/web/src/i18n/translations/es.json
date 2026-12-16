@@ -25014,6 +25014,7 @@
   "e77dd7b67453936f": "Cursor de la terminal",
   "e786916d089a98e5": "Detener al llegar al límite de suscripción",
   "e78e2b3c49707388": "Sin conexión",
+  "e78f574e0e98f656": "Ocultar terminal",
   "e79128045796685d": "Panel lateral",
   "e7948a6f2bea1555": "No se pudo deshacer el archivado",
   "e79772e814ec4365": [
@@ -26500,6 +26501,7 @@
   ],
   "f43267cdde770d6a": "Mensaje del asistente",
   "f438670e424867a6": "No se pudo copiar la ruta",
+  "f438fadd0a448d3c": ["Ocultar terminal (", ["shortcut"], ")"],
   "f43cde9caafdd870": ["Dale esta URL a un agente que se ejecute en esta máquina: ", ["url"]],
   "f43cf926f684788a": "Pico",
   "f43fa890850a3e27": "Desactivado",

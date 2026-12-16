@@ -1,12 +1,12 @@
 import { resolveSubagentMetadata } from "@t3tools/client-runtime/state/subagent-display";
-import { REASONING_EFFORT_OPTION_IDS } from "@t3tools/client-runtime/state/thread-execution";
+import { formatSelectedEffort } from "@t3tools/client-runtime/state/thread-execution";
 import type {
   OrchestrationV2Subagent,
   OrchestrationV2ThreadShell,
   ProviderInstanceId,
   ServerProvider,
 } from "@t3tools/contracts";
-import { getModelSelectionStringOptionValue, resolveSelectableModel } from "@t3tools/shared/model";
+import { resolveSelectableModel } from "@t3tools/shared/model";
 
 import { getTraitsSpeedDisplay, TraitsSpeedIcon } from "./TraitsSpeed";
 
@@ -41,9 +41,10 @@ export function SubagentModelLabel(props: {
     childModel === (modelSlug ?? model) && childSelection?.instanceId === props.providerInstanceId
       ? childSelection
       : undefined;
-  const effort = REASONING_EFFORT_OPTION_IDS.map((id) =>
-    getModelSelectionStringOptionValue(matchingSelection, id),
-  ).find(Boolean);
+  const effort = formatSelectedEffort(
+    matchingSelection,
+    providerModel?.capabilities?.optionDescriptors,
+  );
   const speed = provider
     ? providerModel?.capabilities?.optionDescriptors
         ?.map((descriptor) => {

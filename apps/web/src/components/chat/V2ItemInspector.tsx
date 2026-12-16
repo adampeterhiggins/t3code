@@ -363,21 +363,13 @@ export function FetchedToolOutput(props: {
 
 function ToolCallBody(
   props: ToolOutputState & {
-    readonly command?: string;
-    readonly args?: unknown;
-    readonly tool?: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>;
-    readonly exitCode?: number | undefined;
+    readonly tool: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>;
     readonly highlightSyntax?: boolean | undefined;
-    /** Replaces the fetched output, e.g. with a command's live output. */
-    readonly outputSlot?: ReactNode;
   },
 ) {
-  const call = toolCallLines({ command: props.command, args: props.args });
+  const call = toolCallLines({ args: props.tool.input });
   return (
     <div className={cn("space-y-1.5", monoClassName)}>
-      {call.command ? (
-        <ShellCommandBlock command={call.command} highlightSyntax={props.highlightSyntax} />
-      ) : null}
       {call.args ? (
         <div className="text-foreground/85">
           {call.args.map((argument) => {
@@ -399,14 +391,7 @@ function ToolCallBody(
       {call.argsText ? (
         <StructuredValue value={call.argsText} highlightJson={props.highlightSyntax ?? false} />
       ) : null}
-      {props.outputSlot ?? <ToolOutput {...props} structured={props.command === undefined} />}
-      {props.exitCode !== undefined ? (
-        <div className={props.exitCode === 0 ? "text-muted-foreground" : "text-destructive"}>
-          <T>
-            exit <Var>{props.exitCode}</Var>
-          </T>
-        </div>
-      ) : null}
+      <ToolOutput {...props} structured />
     </div>
   );
 }
@@ -470,7 +455,10 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
     sourceItemId: props.projectedItem.sourceItemId,
   });
   return (
-    <div className="space-y-2 text-xs" data-v2-item-inspector={item.type}>
+    <div
+      className={cn("space-y-2 text-xs", item.type === "command_execution" && "pt-1")}
+      data-v2-item-inspector={item.type}
+    >
       {item.type === "reasoning" && (item.text || outputState.pending || outputState.error) ? (
         <div className="space-y-1.5">
           {item.text ? (
@@ -493,23 +481,30 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
       ) : null}
 
       {item.type === "command_execution" ? (
-        <ToolCallBody
-          command={props.hideCommand ? "" : item.input}
-          highlightSyntax={props.highlightSyntax}
-          exitCode={props.hideExitCode ? undefined : item.exitCode}
-          {...outputState}
-          onImageExpand={props.onImageExpand}
-          outputSlot={
-            streamsOutput ? (
-              <CommandOutputPanel
-                environmentId={props.environmentId}
-                threadId={props.projectedItem.sourceThreadId}
-                itemId={props.projectedItem.sourceItemId}
-                source={props.source?.commandOutput}
-              />
-            ) : undefined
+        <ShellCommandBlock
+          command={props.hideCommand ? undefined : item.input}
+          status={
+            !props.hideExitCode && item.exitCode !== undefined && item.exitCode !== 0 ? (
+              <span className="shrink-0 font-mono text-destructive">
+                <T>
+                  exit <Var>{item.exitCode}</Var>
+                </T>
+              </span>
+            ) : null
           }
-        />
+        >
+          {streamsOutput ? (
+            <CommandOutputPanel
+              environmentId={props.environmentId}
+              threadId={props.projectedItem.sourceThreadId}
+              itemId={props.projectedItem.sourceItemId}
+              source={props.source?.commandOutput}
+              resizable="full"
+            />
+          ) : (
+            <ToolOutput {...outputState} onImageExpand={props.onImageExpand} />
+          )}
+        </ShellCommandBlock>
       ) : null}
 
       {item.type === "file_change" && filePaths ? (
@@ -651,7 +646,6 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
             raw={
               <ToolCallBody
                 tool={item}
-                args={item.input}
                 highlightSyntax={props.highlightSyntax}
                 {...outputState}
                 images={[]}
@@ -661,7 +655,6 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
         ) : (
           <ToolCallBody
             tool={item}
-            args={item.input}
             highlightSyntax={props.highlightSyntax}
             {...outputState}
             onImageExpand={props.onImageExpand}

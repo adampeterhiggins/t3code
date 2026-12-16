@@ -25108,6 +25108,7 @@
   "e77dd7b67453936f": "Terminal-Cursor",
   "e786916d089a98e5": "Beim Abo-Limit stoppen",
   "e78e2b3c49707388": "Nicht verbunden",
+  "e78f574e0e98f656": "Terminal ausblenden",
   "e79128045796685d": "Seitenleiste",
   "e7948a6f2bea1555": "Archivieren konnte nicht rückgängig gemacht werden",
   "e79772e814ec4365": [
@@ -26582,6 +26583,7 @@
   ],
   "f43267cdde770d6a": "Assistentennachricht",
   "f438670e424867a6": "Pfad konnte nicht kopiert werden",
+  "f438fadd0a448d3c": ["Terminal ausblenden (", ["shortcut"], ")"],
   "f43cde9caafdd870": ["Gib diese URL einem Agenten, der auf diesem Rechner läuft: ", ["url"]],
   "f43cf926f684788a": "Spitze",
   "f43fa890850a3e27": "Deaktiviert",

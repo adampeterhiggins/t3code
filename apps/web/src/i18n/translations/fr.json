@@ -25099,6 +25099,7 @@
   "e77dd7b67453936f": "Curseur du terminal",
   "e786916d089a98e5": "Arrêter à la limite d’abonnement",
   "e78e2b3c49707388": "Non connecté",
+  "e78f574e0e98f656": "Masquer le terminal",
   "e79128045796685d": "Panneau latéral",
   "e7948a6f2bea1555": "Échec de l’annulation de l’archivage",
   "e79772e814ec4365": [
@@ -26597,6 +26598,7 @@
   ],
   "f43267cdde770d6a": "Message de l’assistant",
   "f438670e424867a6": "Échec de la copie du chemin",
+  "f438fadd0a448d3c": ["Masquer le terminal (", ["shortcut"], ")"],
   "f43cde9caafdd870": ["Donnez cette URL à un agent exécuté sur cette machine : ", ["url"]],
   "f43cf926f684788a": "Pic",
   "f43fa890850a3e27": "Désactivé",

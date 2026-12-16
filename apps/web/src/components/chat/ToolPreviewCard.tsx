@@ -756,7 +756,7 @@ function PreviewBody(props: {
             <p className="font-medium text-foreground">{preview.description}</p>
           ) : null}
           <div className={cn("max-h-40 overflow-auto", monoClassName)}>
-            <ShellCommandBlock command={preview.command} highlightSyntax />
+            <ShellCommandBlock command={preview.command} />
           </div>
         </>
       );

@@ -24853,6 +24853,7 @@
   "e77dd7b67453936f": "Terminalmarkör",
   "e786916d089a98e5": "Stoppa vid abonnemangsgränsen",
   "e78e2b3c49707388": "Inte ansluten",
+  "e78f574e0e98f656": "Dölj terminal",
   "e79128045796685d": "Sidopanel",
   "e7948a6f2bea1555": "Det gick inte att ångra arkiveringen",
   "e79772e814ec4365": [
@@ -26327,6 +26328,7 @@
   ],
   "f43267cdde770d6a": "Assistentmeddelande",
   "f438670e424867a6": "Det gick inte att kopiera sökvägen",
+  "f438fadd0a448d3c": ["Dölj terminal (", ["shortcut"], ")"],
   "f43cde9caafdd870": ["Ge denna URL till en agent som körs på den här datorn: ", ["url"]],
   "f43cf926f684788a": "Topp",
   "f43fa890850a3e27": "Avstängd",

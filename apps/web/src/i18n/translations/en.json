@@ -24704,6 +24704,7 @@
   "e77dd7b67453936f": "Terminal cursor",
   "e786916d089a98e5": "Stop at subscription limit",
   "e78e2b3c49707388": "Not connected",
+  "e78f574e0e98f656": "Hide Terminal",
   "e79128045796685d": "Side panel",
   "e7948a6f2bea1555": "Failed to undo archive",
   "e79772e814ec4365": [
@@ -26171,6 +26172,7 @@
   ],
   "f43267cdde770d6a": "Assistant message",
   "f438670e424867a6": "Failed to copy path",
+  "f438fadd0a448d3c": ["Hide Terminal (", ["shortcut"], ")"],
   "f43cde9caafdd870": ["Give this URL to an agent running on this machine: ", ["url"]],
   "f43cf926f684788a": "Peak",
   "f43fa890850a3e27": "Turned off",

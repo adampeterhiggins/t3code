@@ -26549,6 +26549,7 @@
   "e77dd7b67453936f": "Terminal cursor",
   "e786916d089a98e5": "Stop at subscription limit",
   "e78e2b3c49707388": "Niepołączony",
+  "e78f574e0e98f656": "Ukryj terminal",
   "e79128045796685d": "Panel boczny",
   "e7948a6f2bea1555": "Nie udało się cofnąć archiwizacji",
   "e79772e814ec4365": [
@@ -28105,6 +28106,7 @@
   ],
   "f43267cdde770d6a": "Wiadomość asystenta",
   "f438670e424867a6": "Nie udało się skopiować ścieżki",
+  "f438fadd0a448d3c": ["Ukryj terminal (", ["shortcut"], ")"],
   "f43cde9caafdd870": ["Przekaż ten URL agentowi działającemu na tym komputerze: ", ["url"]],
   "f43cf926f684788a": "Szczyt",
   "f43fa890850a3e27": "Wyłączony",
