@@ -28,7 +28,12 @@ import { chatGptModels } from "../CodexChatGptModels.ts";
 import { makeCodexManagedRuntime } from "../CodexManagedRuntime.ts";
 import { CodexInstallationError, type CodexExecutable } from "../CodexInstallation.ts";
 import { ProviderDriverError } from "../Errors.ts";
-import { createCodexAdapter } from "../../orchestration-v2/Adapters/CodexAdapter.ts";
+import { makeLazyProviderAdapter } from "@t3tools/provider-core/server/lazyAdapter";
+import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
+import {
+  codexViewedIdlePolicy,
+  CodexProviderCapabilities,
+} from "../../orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import {
   checkCodexProviderStatus,
   makePendingCodexProvider,
@@ -345,25 +350,24 @@ export const makeManagedCodexProvider = Effect.fn("makeManagedCodexProvider")(fu
   // Launch settings bind the refresh command to the signed-in profile. The registry
   // already wraps openSession in withAccess, so resolve without re-entering it.
   const models = snapshot.getSnapshot.pipe(Effect.map((value) => value.models));
-  const orchestrationAdapter = yield* createCodexAdapter(input, {
-    onUsageLimits: (update) => snapshot.applyUsageLimits(update),
-    models,
-    resolveRuntime: runtime.resolve,
-    subscriptionLimitPolicy: makeSubscriptionLimitPolicy({
-      settings: host.settings,
-      guards: yield* Effect.serviceOption(SubscriptionLimitGuards.SubscriptionLimitGuards),
-    }),
-  }).pipe(
-    Effect.mapError(
-      (cause) =>
-        new ProviderDriverError({
-          driver: DRIVER,
-          instanceId,
-          detail: "Failed to build Codex orchestration adapter.",
-          cause,
-        }),
-    ),
-  );
+  const guards = yield* Effect.serviceOption(SubscriptionLimitGuards.SubscriptionLimitGuards);
+  const orchestrationAdapter = yield* makeLazyProviderAdapter({
+    instanceId,
+    driver: DRIVER,
+    checksVersionAtHandshake: false,
+    requiresInstallationWhileRunning: true,
+    viewedIdlePolicy: codexViewedIdlePolicy,
+    getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+    planSelectionTransition: () => Effect.succeed(turnScopedSelectionTransition()),
+    loadModule: () => import("../../orchestration-v2/Adapters/CodexAdapter.ts"),
+    create: ({ createCodexAdapter }) =>
+      createCodexAdapter(input, {
+        onUsageLimits: (update) => snapshot.applyUsageLimits(update),
+        subscriptionLimitPolicy: makeSubscriptionLimitPolicy({ settings: host.settings, guards }),
+        models,
+        resolveRuntime: runtime.resolve,
+      }),
+  });
   const nativeGeneration = yield* makeCodexTextGeneration(
     config,
     undefined,

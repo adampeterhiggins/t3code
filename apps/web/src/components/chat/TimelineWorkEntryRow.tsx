@@ -31,6 +31,7 @@ import {
   turnItemDetailRevision,
   turnItemNeedsDetailFetch,
 } from "@t3tools/client-runtime/work-log/item-detail";
+import { commandNotificationLabel } from "@t3tools/shared/toolActivity";
 import { msg, T, useGT, useMessages, Var, select, part } from "gt-react";
 import {
   memo,
@@ -627,6 +628,10 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
   }, [labelOnly, expanded, opensFileName, labelCutOff, previewText, setLabelCutOff]);
   const wrapLabel = expanded && (labelOnly || (opensFileName && labelCutOff));
   const selectableLabel = wrapLabel || opensFileName;
+  const commandNotice =
+    !wrapLabel && item?.type === "notification" && item.summary === previewText
+      ? commandNotificationLabel(item)
+      : undefined;
   const pendingApproval =
     item?.type === "approval_request" ? ctx.pendingApprovals.get(item.requestId) : undefined;
   if (pendingApproval) return <TimelinePendingApprovalRow approval={pendingApproval} />;
@@ -936,7 +941,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
             <p className="flex min-w-0 w-full items-baseline gap-1.5 text-sm leading-relaxed">
               <span
                 ref={
-                  labelOnly
+                  labelOnly && !commandNotice
                     ? labelRef
                     : inPreviewCard && running
                       ? observeVisibleAnimation
@@ -946,9 +951,11 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                   "min-w-0 flex-1",
                   wrapLabel
                     ? "whitespace-pre-wrap select-text! wrap-anywhere"
-                    : showsPaths
-                      ? "overflow-hidden"
-                      : "truncate",
+                    : commandNotice
+                      ? "flex"
+                      : showsPaths
+                        ? "overflow-hidden"
+                        : "truncate",
                   headingClass,
                   inPreviewCard && running && "live-tool-shine",
                 )}
@@ -965,6 +972,13 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                         : thoughtPreviewMarkdown(gt`Thought`)
                     }
                   />
+                ) : commandNotice ? (
+                  <>
+                    <span ref={labelRef} className="truncate">
+                      {commandNotice.label}
+                    </span>
+                    <span className="shrink-0">{commandNotice.suffix}</span>
+                  </>
                 ) : pullRequestLabel ? (
                   <PullRequestNotificationLabel
                     label={pullRequestLabel}

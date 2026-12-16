@@ -107,6 +107,13 @@ vi.mock(import("../../state/entities"), async (original) => ({
   useThreadShells: (() =>
     state.relatedShells.map((source) => ({ environmentId: "environment", source }))) as never,
   useThreadShell: (() => null) as never,
+  useQuietThreadShellSelector: ((
+    ref: { environmentId: EnvironmentId; threadId: ThreadId } | null,
+    select: (shell: { title: string } | null) => unknown,
+  ) =>
+    select(
+      ref ? (state.remoteShells.get(`${ref.environmentId}/${ref.threadId}`) ?? null) : null,
+    )) as never,
   useQuietThreadProjection: ((ref: unknown) =>
     ref === null ? null : { projection: state.projection }) as never,
   useThreadRelationshipShells: (() =>

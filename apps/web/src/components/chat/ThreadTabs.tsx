@@ -776,7 +776,6 @@ function useSidebarSiblingTabs(
   );
   const openedAtByThreadKey = useThreadTabRecencyStore((s) => s.openedAtByThreadKey);
   const serverConfig = useAtomValue(environmentServerConfigsAtom).get(environmentId);
-  const capabilities = serverConfig?.environment.capabilities;
   const { groups } = useThreadGroups();
   const groupsShownInThreads = threadGroupsShownInThreads(groups);
   const groupsHidingSettled = threadGroupsHidingSettled(groups);
@@ -793,8 +792,6 @@ function useSidebarSiblingTabs(
   const row = group.tabs[0] ? shellById.get(group.tabs[0].threadId) : undefined;
   const shelf = row
     ? sidebarThreadShelf(row, {
-        supportsSnooze: capabilities?.threadSnooze === true,
-        supportsSettlement: capabilities?.threadSettlement === true,
         workingShelfEnabled,
         // oxlint-disable-next-line react/purity -- Matches the sidebar, which samples the clock each render.
         now: new Date().toISOString(),

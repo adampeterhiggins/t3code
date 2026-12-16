@@ -48,6 +48,8 @@ OpenCode 2 converts the shared OpenCode database to its own format the first tim
 runs. Don't run OpenCode 1.x and 2.x side by side on the same machine. Threads you
 started on 1.x continue on 2.x.
 
+When you steer an active turn in OpenCode 2, T3 asks OpenCode to move blocking shell commands and eligible Code Mode scripts to the background so it can read your message. Queuing a message leaves the work in the foreground.
+
 ## Compaction
 
 OpenCode compacts long conversations automatically. On

@@ -1,4 +1,6 @@
 import {
+  MessageId,
+  ThreadId,
   type DevinReviewStatus,
   type PullRequestCheck,
   type PullRequestComment,
@@ -6,6 +8,7 @@ import {
 } from "@t3tools/contracts";
 import { assert, describe, it } from "@effect/vitest";
 import { PULL_REQUEST_WATCH_FOLLOW_UP_LIMIT } from "@t3tools/shared/pullRequestWatch";
+import { offerablePromptSuggestion } from "@t3tools/provider-core/server/promptSuggestion";
 
 import {
   PULL_REQUEST_WATCH_WAKE_LIMIT,
@@ -1110,5 +1113,43 @@ describe("pullRequestWatchMessage", () => {
     }).text;
     assert.notInclude(newsText, "Fix these");
     assert.notInclude(newsText, "automatic follow-up");
+  });
+
+  it("is never offered back as a Tab suggestion", () => {
+    const { text } = pullRequestWatchMessage({
+      host: "github.com",
+      number: 42,
+      url: "https://github.com/acme/app/pull/42",
+      baseBranch: "main",
+      headSha: "0123456789abcdef",
+      report: {
+        changes: [{ kind: "checks-passed", count: 8, required: true }],
+        followUp: null,
+        next: watch(),
+        exhausted: false,
+      },
+    });
+    const turn = {
+      message: {
+        messageId: MessageId.make("message:watch"),
+        text: "watch this pr",
+        attachments: [],
+        createdBy: "user",
+        creationSource: "server",
+      },
+      inlineContextLength: 0,
+      appThread: {
+        lineage: {
+          parentThreadId: null,
+          relationshipToParent: null,
+          rootThreadId: ThreadId.make("t"),
+        },
+      },
+    } as const;
+    assert.isNull(offerablePromptSuggestion(turn, text));
+    assert.equal(
+      offerablePromptSuggestion(turn, "Update the PR description too"),
+      "Update the PR description too",
+    );
   });
 });

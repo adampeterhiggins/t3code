@@ -2151,8 +2151,6 @@ describe("buildSidebarFilterFacets", () => {
 
 describe("sidebarThreadShelf groups", () => {
   const base = {
-    supportsSnooze: true,
-    supportsSettlement: true,
     workingShelfEnabled: false,
     now: "2026-06-01T12:00:00.000Z",
   };
