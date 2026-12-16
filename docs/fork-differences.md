@@ -553,7 +553,9 @@ editable. Names are stored by the [ThreadTabs service](../apps/server/src/thread
   you, or holding background work, or, for an automatic settle, while another tab has an open pull
   request. Hiding and sidebar groups work the same way: `sidebarRow.ts` mirrors a hide, unhide,
   or **Move to group** across the group's live tabs, so the row moves whichever tab the menu was
-  opened on, and a new tab starts in the row's sidebar group.
+  opened on, and a new tab starts in the row's sidebar group. A thread handed off to another
+  machine keeps its sidebar group there, and a settled one arrives settled without starting its
+  agent (`ThreadHandoff.ts`).
   Snoozing any tab parks all live tabs until the same wake time; waking a tab (including Undo
   or sending a message), pinning it, or a fresh completion, failure, or pending request returns
   the group. A sibling waiting on you or holding a queued turn prevents group snooze
@@ -1483,10 +1485,13 @@ Code: [`threadTranscript.ts`](../apps/web/src/lib/threadTranscript.ts),
 `t3 history export` writes every thread, or chosen projects or threads, to a folder, and
 `t3 history import` merges that folder into a running server. It is lossless for threads: messages,
 tool activity, plans, attachments, tabs, groups and drafts keep their ids. Import also reads a copy
-of a `userdata` folder. Threads already present are skipped, projects are matched by repository
-and then by folder, and scheduled tasks arrive switched off. `--map-home OLD=NEW` moves project,
+of a `userdata` folder. Threads already present keep their messages and take the source's newer
+sidebar group and settled state, and thread groups their settings, unless those were changed here
+since the last import; `--overwrite` replaces them anyway (`organizationSync.ts`). Projects are
+matched by repository and then by folder, and scheduled tasks arrive switched off. `--map-home OLD=NEW` moves project,
 worktree and checkpoint folders to another home folder and leaves chat text alone. Sign-ins,
-secrets, settings, live provider sessions, Home Screen widgets and checkpoint snapshots stay behind.
+secrets, other settings, live provider sessions, Home Screen widgets and checkpoint snapshots stay
+behind.
 **Settings → Maintenance → Thread history**
 does the same on web and desktop with a preview and progress, and agents have `t3_history_export`,
 `t3_history_import` and `t3_history_status`. All of them need the environment maintenance scope.

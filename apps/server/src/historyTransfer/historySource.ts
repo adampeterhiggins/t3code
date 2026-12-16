@@ -1,6 +1,7 @@
 // oxlint-disable effecttsgo/node-builtin-import -- symlink-safe stats are not on Effect's FileSystem
 import * as NodeFSP from "node:fs/promises";
 
+import type { ThreadGroups } from "@t3tools/contracts/settings";
 import {
   HISTORY_ARCHIVE_FORMAT_VERSION,
   HistoryArchiveManifest,
@@ -18,8 +19,10 @@ import { expandHomePath } from "../os-jank.ts";
 import { formatDatabaseBytes } from "../persistence/DatabaseMaintenance.ts";
 import { cloneFile, freeBytes } from "./attachmentFiles.ts";
 import { ARCHIVE_ATTACHMENTS, ARCHIVE_DATABASE, ARCHIVE_MANIFEST } from "./HistoryExporter.ts";
+import { readThreadGroups } from "./organizationSync.ts";
 
 const BACKUP_DATABASE = "statev2.sqlite";
+const BACKUP_SETTINGS = "settings.json";
 const MAX_MANIFEST_BYTES = 16 * 1024 * 1024;
 
 /** A folder an import can read: an exported archive, or a copy of T3 Code's data folder. */
@@ -29,6 +32,7 @@ export interface HistorySource {
   readonly databasePath: string;
   readonly attachmentsDir: string;
   readonly manifest: HistoryArchiveManifest | null;
+  readonly threadGroups: ThreadGroups;
 }
 
 const decodeManifest = Schema.decodeUnknownEffect(Schema.fromJsonString(HistoryArchiveManifest));
@@ -89,23 +93,31 @@ export const locateHistorySource = Effect.fn("HistorySource.locate")(function* (
         detail: "This archive was written by a newer T3 Code. Update T3 Code here, then try again.",
       });
     }
+    const manifest = yield* decodeManifest(text).pipe(Effect.mapError(invalid));
     return {
       kind: "archive",
       folder,
       databasePath: archiveDatabase,
       attachmentsDir: path.join(folder, ARCHIVE_ATTACHMENTS),
-      manifest: yield* decodeManifest(text).pipe(Effect.mapError(invalid)),
+      manifest,
+      threadGroups: manifest.threadGroups ?? {},
     } satisfies HistorySource;
   }
 
   const backupDatabase = path.join(folder, BACKUP_DATABASE);
   if ((yield* regularFileSize(backupDatabase)) !== null) {
+    const settingsPath = path.join(folder, BACKUP_SETTINGS);
+    const settingsSize = yield* regularFileSize(settingsPath);
     return {
       kind: "backup",
       folder,
       databasePath: backupDatabase,
       attachmentsDir: path.join(folder, "attachments"),
       manifest: null,
+      threadGroups:
+        settingsSize === null || settingsSize > MAX_MANIFEST_BYTES
+          ? {}
+          : yield* readThreadGroups(settingsPath),
     } satisfies HistorySource;
   }
   return yield* sourceError(

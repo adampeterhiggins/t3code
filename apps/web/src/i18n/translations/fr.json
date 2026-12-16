@@ -2356,6 +2356,7 @@
     },
     " : un dossier exporté par T3 Code ou une copie du dossier userdata d’une autre machine. Le dossier est seulement lu."
   ],
+  "3260ce0e11fb33ea": "Écraser les modifications faites ici",
   "1764defd1d3b1deb": "Appareil",
   "17705d2a5c2f4986": "actualiser disponibilité versions état d’authentification modèles sondes en arrière-plan secondes désactivé",
   "17720d4a8040901f": "Les groupes rangent des fils hors de votre liste active.",
@@ -19223,6 +19224,39 @@
     ["existing"],
     "."
   ],
+  "814ef57b4db0785b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " conversation déjà présente recevra son nouveau groupe ou statut clos."
+        ],
+        "other": [
+          ["count"],
+          " conversations déjà présentes recevront leur nouveau groupe ou statut clos."
+        ]
+      }
+    ]
+  ],
+  "6fc6c179daa3ab22": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Les réglages de ", ["count"], " groupe de fils seront repris."],
+        "other": ["Les réglages de ", ["count"], " groupes de fils seront repris."]
+      }
+    ]
+  ],
+  "e5487608c6599e0b": [
+    "Conversations dont le groupe ou le statut clos diffère ici : ",
+    ["threads"],
+    ". Groupes de fils avec d’autres réglages : ",
+    ["groups"],
+    ". Les messages ne sont pas remplacés."
+  ],
   "b1ea9792207b9ce6": "Actualiser les fichiers de l’espace de travail",
   "b1fce9712969aab1": [
     [
@@ -23098,7 +23132,6 @@
   "d485924edc843cf7": "Impossible de démarrer sans projet",
   "d4891938718928e2": "Calendrier",
   "d489f6ab9a0ef0cd": "Historique des ressources",
-  "d48e652b8353a270": "Ajoute les conversations d’un dossier exporté ou d’une copie des données T3 Code d’une autre machine. Les conversations déjà présentes ne changent pas.",
   "d4928279c839faef": "Remplacé pour ce projet. Afficher l’origine de cette valeur",
   "d493907255bf9f03": "Travailler en local",
   "d493b42285367fe2": "Corriger",
@@ -26561,6 +26594,30 @@
   ],
   "f46ef5a6005bb954": "Désinscrire le serveur",
   "f472c6cd157d4d7a": "Importer des conversations",
+  "ad57469ca4c59228": "Ajoute les conversations d’un dossier exporté ou d’une copie des données T3 Code d’une autre machine. Les conversations déjà présentes gardent leurs messages et reçoivent un groupe ou un statut clos plus récent.",
+  "77c9166d5e3dfb5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " conversation déjà présente a reçu son nouveau groupe ou statut clos."],
+        "other": [
+          ["count"],
+          " conversations déjà présentes ont reçu leur nouveau groupe ou statut clos."
+        ]
+      }
+    ]
+  ],
+  "838c81e7f3103fb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Les réglages de ", ["count"], " groupe de fils ont été repris."],
+        "other": ["Les réglages de ", ["count"], " groupes de fils ont été repris."]
+      }
+    ]
+  ],
   "f47380114fac24c5": "Choisissez quels fournisseurs, et avec une entrée par compte quels comptes, le pied de page et son panneau affichent.",
   "f4746c09bca05263": "file d’attente réorienter tour en cours envoyer comportement par défaut zone de saisie",
   "f479c809a175ea47": [
@@ -26931,6 +26988,7 @@
   "f8aff030f772cdeb": "Machine sur laquelle continuer",
   "f8b3f2e302dc515d": "Portée des environnements",
   "f8b5516397bb266c": "Vérifier le dossier",
+  "fbecd088fa73cff9": "Importer",
   "f8bfe6b9e3a7d662": [
     ["target"],
     " fait correspondre ce modèle. Retirez-le de « Appliquer à » ou effacez d’abord sa correspondance."

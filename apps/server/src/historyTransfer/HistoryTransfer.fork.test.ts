@@ -14,6 +14,7 @@ import {
   ThreadId,
   TurnItemId,
 } from "@t3tools/contracts";
+import type { ThreadGroups } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -24,6 +25,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as SqlClient from "effect/sql/SqlClient";
 import type * as SqlError from "effect/sql/SqlError";
+import * as TestClock from "effect/testing/TestClock";
 
 import * as ServerConfig from "../config.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
@@ -46,6 +48,7 @@ import {
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
 import { closeThreadSelection, type ThreadIndexRow } from "./archiveDatabase.ts";
 import * as HistoryExporter from "./HistoryExporter.ts";
@@ -62,6 +65,7 @@ interface Machine {
   readonly projects?: ReadonlyArray<{ id: string; workspaceRoot: string; repository?: string }>;
   readonly savedTasks?: Array<ScheduledTaskUpsertInput>;
   readonly createdProjects?: Array<ProjectService.ProjectCreateInput>;
+  readonly threadGroups?: ThreadGroups;
 }
 
 /** A service kept in memory, with only what an import asks of it. */
@@ -93,6 +97,7 @@ function machine(baseDir: string, options: Machine = {}) {
   return Layer.mergeAll(HistoryExporter.layer, HistoryImporter.layer).pipe(
     Layer.provideMerge(layerStores),
     Layer.provideMerge(layerDatabase),
+    Layer.provideMerge(ServerSettings.layerTest({ threadGroups: options.threadGroups ?? {} })),
     Layer.provide(
       Layer.mergeAll(
         fake(ProjectService.ProjectService, {
@@ -738,6 +743,117 @@ describe("history export and import", () => {
             expect(yield* sql.unsafe(`SELECT 1 FROM ${name} WHERE ${thread} = 'one'`)).toEqual([]);
           }
           expect(yield* findable).toEqual(["two"]);
+        }).pipe(Effect.provide(machine(`${root}/new`)));
+      }),
+    ),
+  );
+
+  it.effect("updates groups and settled state on a later import, keeping changes made here", () =>
+    withFolder((root) =>
+      Effect.gen(function* () {
+        const file = (threadId: string, group: string | null, settled: boolean, at: string) =>
+          Effect.flatMap(
+            SqlClient.SqlClient,
+            (sql) => sql`
+              UPDATE orchestration_v2_projection_threads
+              SET updated_at = ${at}, payload_json = json_set(payload_json,
+                '$.groupName', ${group},
+                '$.settledOverride', ${settled ? "settled" : null},
+                '$.settledAt', ${settled ? at : null},
+                '$.worktreePath', '/old-mac/wt',
+                '$.updatedAt', ${at})
+              WHERE thread_id = ${threadId}
+            `,
+          );
+        const filed = Effect.flatMap(
+          SqlClient.SqlClient,
+          (sql) => sql`
+            SELECT thread_id AS id, json_extract(payload_json, '$.groupName') AS "group",
+              json_extract(payload_json, '$.settledOverride') AS settled
+            FROM orchestration_v2_projection_threads ORDER BY thread_id
+          `,
+        );
+        const saveGroups = (threadGroups: ThreadGroups) =>
+          Effect.gen(function* () {
+            const config = yield* ServerConfig.ServerConfig;
+            const fileSystem = yield* FileSystem.FileSystem;
+            yield* fileSystem.writeFileString(
+              config.settingsPath,
+              JSON.stringify({ threadGroups }),
+            );
+          });
+        const exportAs = (name: string, change: Parameters<typeof file>, groups: ThreadGroups) =>
+          Effect.gen(function* () {
+            yield* TestClock.setTime(Date.parse(change[3]));
+            yield* file(...change);
+            yield* saveGroups(groups);
+            yield* exportTo(`${root}/${name}`);
+          }).pipe(Effect.provide(machine(`${root}/old`)));
+        yield* makeArchive(root, file("two", "Work", false, "2026-03-02T10:00:00.000Z"));
+        yield* exportAs("first", ["one", null, false, "2026-03-02T10:00:00.000Z"], {
+          Work: { accent: "blue" },
+          Quick: { showSettled: false },
+        });
+        yield* exportAs("second", ["one", "Work", true, "2026-03-03T10:00:00.000Z"], {
+          Work: { accent: "red" },
+          Quick: { showSettled: true },
+        });
+
+        yield* Effect.gen(function* () {
+          const sql = yield* SqlClient.SqlClient;
+          const settings = yield* ServerSettings.ServerSettingsService;
+          const importer = yield* HistoryImporter.HistoryImporter;
+          const groups = Effect.map(settings.getSettings, ({ threadGroups }) => threadGroups);
+          expect(yield* importFrom(`${root}/first`)).toMatchObject({ updatedGroups: 2 });
+          expect(yield* groups).toEqual({
+            Work: { accent: "blue" },
+            Quick: { showSettled: false },
+          });
+
+          // Changed here: thread two left its group, and Quick got a colour.
+          yield* file("two", "Mine", false, "2026-03-02T12:00:00.000Z");
+          yield* settings.updateSettings({
+            threadGroups: { ...(yield* groups), Quick: { accent: "green" } },
+          });
+          expect(yield* importer.preview({ source: `${root}/second` })).toMatchObject({
+            updatedThreads: 1,
+            keptThreads: 1,
+            updatedGroups: 1,
+            keptGroups: 1,
+          });
+          expect(yield* importFrom(`${root}/second`)).toMatchObject({
+            updatedThreads: 1,
+            updatedGroups: 1,
+          });
+          expect(yield* filed).toEqual([
+            { id: "one", group: "Work", settled: "settled" },
+            { id: "two", group: "Mine", settled: null },
+          ]);
+          expect(yield* groups).toEqual({
+            Work: { accent: "red" },
+            Quick: { accent: "green" },
+          });
+          // Its settle script ran where it was settled, and could remove a worktree here.
+          expect(yield* sql`SELECT * FROM pending_settle_scripts`).toEqual([]);
+
+          // The older folder must not undo the newer one.
+          expect(yield* importFrom(`${root}/first`)).toMatchObject({
+            updatedThreads: 0,
+            updatedGroups: 0,
+          });
+
+          expect(yield* importFrom(`${root}/second`, { overwrite: true })).toMatchObject({
+            updatedThreads: 1,
+            updatedGroups: 1,
+          });
+          expect(yield* filed).toEqual([
+            { id: "one", group: "Work", settled: "settled" },
+            { id: "two", group: "Work", settled: null },
+          ]);
+          expect(yield* groups).toEqual({
+            Work: { accent: "red" },
+            Quick: { showSettled: true },
+          });
         }).pipe(Effect.provide(machine(`${root}/new`)));
       }),
     ),

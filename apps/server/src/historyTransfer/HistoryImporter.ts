@@ -28,6 +28,7 @@ import * as EventSink from "../orchestration-v2/EventSink.ts";
 import { searchableThreadCondition } from "../orchestration-v2/messageSearchIndex.ts";
 import { BUILD_MIGRATION_HEAD } from "../persistence/Migrations.ts";
 import * as ProjectService from "../project/ProjectService.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
 import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
 import {
@@ -46,7 +47,7 @@ import {
   listAttachmentFiles,
   threadAttachmentNames,
 } from "./attachmentFiles.ts";
-import { historyImportEventId } from "./historyImportEvent.ts";
+import { historyFilingEventId, historyImportEventId } from "./historyImportEvent.ts";
 import {
   type HistorySource,
   locateHistorySource,
@@ -61,6 +62,14 @@ import {
   readSourceProject,
   type TargetProject,
 } from "./projectMatching.ts";
+import {
+  applyFilingUpdate,
+  type GroupOrigin,
+  importedFiling,
+  planFilingUpdates,
+  planGroupUpdates,
+  recordGroups,
+} from "./organizationSync.ts";
 import {
   GROUP_TABLES,
   PROJECTS_TABLE,
@@ -83,6 +92,8 @@ export type HistoryImportProgress = Partial<
     | "threadsTotal"
     | "attachmentsCopied"
     | "existingThreads"
+    | "updatedThreads"
+    | "updatedGroups"
     | "projectsCreated"
     | "scheduledTasks"
     | "scheduledTasksSkipped"
@@ -107,7 +118,10 @@ export class HistoryImporter extends Context.Service<
     readonly preview: (
       input: HistoryImportInput,
     ) => Effect.Effect<HistoryImportPreview, HistoryTransferError>;
-    /** Adds the folder's threads that are not here yet. Stopping it keeps whole threads only. */
+    /**
+     * Adds the folder's threads that are not here yet, and files the others as the folder has
+     * them. Stopping it keeps whole threads only.
+     */
     readonly import: (
       input: HistoryImportInput,
       onProgress?: (progress: HistoryImportProgress) => Effect.Effect<void>,
@@ -135,6 +149,7 @@ const make = Effect.gen(function* () {
   const projects = yield* ProjectService.ProjectService;
   const scheduledTasks = yield* ScheduledTaskService.ScheduledTaskService;
   const repositories = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
+  const serverSettings = yield* ServerSettings.ServerSettingsService;
   const services = yield* Effect.context<
     FileSystem.FileSystem | Path.Path | ServerConfig.ServerConfig
   >();
@@ -280,6 +295,57 @@ const make = Effect.gen(function* () {
     );
   });
 
+  const planOrganization = Effect.fn("HistoryImporter.planOrganization")(
+    function* (
+      open: Pick<OpenSource, "source" | "sql">,
+      existing: ReadonlyArray<ThreadIndexRow>,
+      overwrite: boolean,
+    ) {
+      const { manifest, threadGroups } = open.source;
+      const origin: GroupOrigin = {
+        environmentId: manifest?.sourceEnvironmentId ?? null,
+        createdAt: manifest?.createdAt ?? null,
+      };
+      const { threadGroups: here } = yield* serverSettings.getSettings;
+      return {
+        origin,
+        here,
+        groups: yield* planGroupUpdates(threadGroups, here, origin, overwrite),
+        threads: yield* planFilingUpdates(
+          open.sql,
+          new Set(existing.map((thread) => thread.threadId)),
+          overwrite,
+        ),
+      };
+    },
+    Effect.provideService(SqlClient.SqlClient, sql),
+  );
+
+  /** Files the threads already here as the source has them, and brings its group settings. */
+  const updateOrganization = Effect.fn("HistoryImporter.updateOrganization")(
+    function* (...[open, existing, overwrite]: Parameters<typeof planOrganization>) {
+      const { origin, here, groups, threads } = yield* planOrganization(open, existing, overwrite);
+      const changed = Object.keys(groups.changed);
+      if (changed.length > 0) {
+        yield* serverSettings.updateSettings({ threadGroups: { ...here, ...groups.changed } });
+      }
+      yield* recordGroups(open.source.threadGroups, [...changed, ...groups.same], origin);
+      let updatedThreads = 0;
+      for (const update of threads.updates) {
+        const id = historyFilingEventId(
+          update.source.id,
+          yield* random.uuidV4().pipe(Effect.orDie),
+        );
+        const applied = yield* applyFilingUpdate(update, id, (event) =>
+          eventSink.write({ events: [event] }),
+        );
+        if (applied) updatedThreads += 1;
+      }
+      return { updatedThreads, updatedGroups: changed.length };
+    },
+    Effect.provideService(SqlClient.SqlClient, sql),
+  );
+
   const projectIdsOf = (threads: ReadonlyArray<ThreadIndexRow>) =>
     new Set(threads.map((thread) => thread.projectId));
 
@@ -291,6 +357,7 @@ const make = Effect.gen(function* () {
       const used = projectIdsOf([...fresh, ...existing]);
       const matches = yield* matchProjects(open, used, mapPath);
       const tasks = yield* readTasks(open.sql, used);
+      const organization = yield* planOrganization(open, existing, input.overwrite === true);
       const inProject = (threads: ReadonlyArray<ThreadIndexRow>, id: string) =>
         threads.filter((thread) => thread.projectId === id).length;
       return {
@@ -300,6 +367,10 @@ const make = Effect.gen(function* () {
         needsUpgrade: open.needsUpgrade,
         newThreads: fresh.length,
         existingThreads: existing.length,
+        updatedThreads: organization.threads.updates.length,
+        keptThreads: organization.threads.kept,
+        updatedGroups: Object.keys(organization.groups.changed).length,
+        keptGroups: organization.groups.kept,
         deletedThreads: deleted,
         scheduledTasks: tasks.length,
         projects: [...matches.values()].map(({ source, match, target }) => ({
@@ -498,9 +569,11 @@ const make = Effect.gen(function* () {
         }
         yield* sql`
           INSERT OR REPLACE INTO fork_history_imports
-            (kind, id, state, archive_id, source_environment_id, fork_run_ids_json, imported_at)
+            (kind, id, state, archive_id, source_environment_id, fork_run_ids_json, filing_json,
+             imported_at)
           VALUES ('thread', ${threadId}, 'copying', ${input.archiveId}, ${input.environmentId},
-            ${stored!.fork_run_ids_json}, ${DateTime.formatIso(now)})
+            ${stored!.fork_run_ids_json}, ${importedFiling(thread, stored!.updated_at)},
+            ${DateTime.formatIso(now)})
         `;
       }),
     );
@@ -681,6 +754,7 @@ const make = Effect.gen(function* () {
       const open = yield* openSource(input.source, workDir);
       const { fresh, existing } = yield* selectThreads(open.index);
       yield* onProgress({ threadsTotal: fresh.length, existingThreads: existing.length });
+      yield* onProgress(yield* updateOrganization(open, existing, input.overwrite === true));
 
       const files = yield* listAttachmentFiles(open.source.attachmentsDir);
       const databaseSize = Number((yield* fileSystem.stat(open.databasePath)).size);

@@ -89,6 +89,8 @@ const make = Effect.gen(function* () {
       threadsTotal: 0,
       attachmentsCopied: 0,
       existingThreads: 0,
+      updatedThreads: 0,
+      updatedGroups: 0,
       projectsCreated: 0,
       scheduledTasks: 0,
       scheduledTasksSkipped: 0,

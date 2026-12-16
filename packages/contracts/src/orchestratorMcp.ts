@@ -877,6 +877,9 @@ export const MAX_HANDOFF_SUBAGENT_BRANCHES = 500;
 
 export const OrchestratorMcpThreadImportInput = Schema.Struct({
   group: Schema.optional(ThreadGroup),
+  groupName: Schema.optional(TrimmedNonEmptyString),
+  /** When the thread was settled, for one that arrives settled. */
+  settledAt: Schema.optional(IsoDateTime),
   /** Where the conversation comes from; with `handoffId`, this names the import. */
   source: Schema.Struct({
     environmentId: EnvironmentId,
