@@ -42,7 +42,7 @@ export function CommandToolPreview({
         ) : null}
       </div>
       <div className="min-w-0 font-mono text-(length:--font-size-code,var(--text-2xs)) leading-relaxed whitespace-pre-wrap break-words select-text">
-        <ShellCommandBlock command={command} highlightSyntax />
+        <ShellCommandBlock command={command} />
       </div>
       <details
         className="border-t border-border/70 pt-2"

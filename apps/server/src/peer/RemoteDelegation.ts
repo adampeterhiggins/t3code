@@ -202,7 +202,11 @@ const make = Effect.gen(function* () {
     // cold, so resolve it here, as the other side's t3_project_list does.
     // Grouping keys name a fork the same way whichever remote each machine's gh prefers.
     const identity =
-      here === undefined ? null : yield* repositoryIdentities.resolve(here.workspaceRoot);
+      here === undefined
+        ? null
+        : yield* repositoryIdentities
+            .resolve(here.workspaceRoot)
+            .pipe(Effect.orElseSucceed(() => null));
     const key = identity ? repositoryGroupingKeyOf(identity) : undefined;
     if (key === undefined) {
       return yield* new OrchestratorMcpFailure({

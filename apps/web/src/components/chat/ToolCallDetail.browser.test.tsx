@@ -14,9 +14,6 @@ vi.mock(import("../../state/v2ItemSupport"), async (importOriginal) => ({
   ...(await importOriginal()),
   useV2ItemSupport: () => ({}) as never,
 }));
-vi.mock("./ShellCommandBlock", () => ({
-  ShellCommandBlock: ({ command }: { command: string }) => <code>{command}</code>,
-}));
 
 import { ToolCallDetails } from "./ToolCallDetail";
 

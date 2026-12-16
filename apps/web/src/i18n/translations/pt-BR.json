@@ -25038,6 +25038,7 @@
   "e77dd7b67453936f": "Cursor do terminal",
   "e786916d089a98e5": "Parar no limite da assinatura",
   "e78e2b3c49707388": "Não conectado",
+  "e78f574e0e98f656": "Ocultar terminal",
   "e79128045796685d": "Painel lateral",
   "e7948a6f2bea1555": "Falha ao desfazer o arquivamento",
   "e79772e814ec4365": [
@@ -26528,6 +26529,7 @@
   ],
   "f43267cdde770d6a": "Mensagem do assistente",
   "f438670e424867a6": "Falha ao copiar o caminho",
+  "f438fadd0a448d3c": ["Ocultar terminal (", ["shortcut"], ")"],
   "f43cde9caafdd870": ["Forneça esta URL a um agente em execução nesta máquina: ", ["url"]],
   "f43cf926f684788a": "Pico",
   "f43fa890850a3e27": "Desativado",
