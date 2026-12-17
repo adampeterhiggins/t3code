@@ -742,6 +742,7 @@
     " hamnar Slack på en sida som inte läses in. Klistra in den sidans URL här."
   ],
   "073385b60f0e5c2c": "Användningsgränser är inte tillgängliga för den här leverantören",
+  "07376fb60aafbb40": ["Nekad · ", ["path"]],
   "0739a81c1e02a6b3": "Inloggad.",
   "073ad21690501dcf": "Uppdatera skrivbordsappen för att använda ögonblicksbilder.",
   "074190c28b46b9f8": "Installera uppdateringen och starta om T3 Code?\n\nPågående trådar pausas så att du kan återuppta dem efter omstarten.",
@@ -1552,6 +1553,7 @@
   "0f7bd4a3bc5eb8e5": "En tråds status, till exempel Arbetar eller Klar, visas i stället för tiden. Om tiden är dold stannar statusen i slutet av översta raden.",
   "0f7ca1cc4fbbbeb3": "Ändra sida…",
   "0f8bee1d8602ddf7": "Återanslut",
+  "0f8f5455c3cd666f": ["Skapade ", ["label"]],
   "0f9626425493a0bf": "Ingen taligenkänningsmodell är inläst.",
   "0f9749e966e8230f": "Oförändrad",
   "0f9de8001f153304": "Automatisk (blandad)",
@@ -2276,7 +2278,6 @@
     ]
   ],
   "16dc23b38286d7a8": "Äldre",
-  "16dc67f5429d8bae": "Bakgrundsarbete",
   "16dce40186d05bc8": [["target"], " kan inte länka tillbaka: Länkade miljöer är avstängt där."],
   "16e0d1f22f61b88d": "Ta bort",
   "16e9aabb21d65288": "Webbläsarens zoom",
@@ -4415,6 +4416,7 @@
   "2c2a108aee32383b": ["Laddar ned ", ["name"]],
   "2c2b437431e4cd1d": "Inga leverantörer tillgängliga",
   "2c2ba2b270e1e03a": "Kontrollerade om den kan mergas",
+  "2c35be7a859941f0": ["Skapar ", ["label"]],
   "2c3e0ec0fbb00819": "Kopiera commit-SHA",
   "2c451ef753d87b29": "Kontrollera åtkomst innan du sparar",
   "2c50aed59a4f08c7": [["value"], " min"],
@@ -8308,7 +8310,6 @@
   "4e2c7d3a46bfc1a4": "Kunde inte auktorisera miljöbegäran.",
   "4e35f20768655e8d": "Miljösessionen har gått ut.",
   "4e3651869ea68676": "Konfigurationsförlopp",
-  "4e3942af3dfcf2dc": "Synkronisera minikartan med systemljudet",
   "4e3d361728cb9b37": "Endast läsning",
   "4e43a2a537b5590e": [
     "Koppla bort Discord från ",
@@ -10044,6 +10045,7 @@
   "5eeb203080dd342c": "Lägg till kommentar till citatet",
   "5eec9a47686ed263": "stoppad",
   "5ef0be7c2a4fb9e0": "Strömintervall för inaktiv värd i sekunder",
+  "5ef0f0c490befdec": ["Nekad · ", ["label"]],
   "5efa21c55ba2ac54": "Den här anslutningen kan skapa åtkomstlänkar men kan inte visa auktoriserade klienter.",
   "5efc72c86adec3f5": "Den här anslutningen kan inte styra terminaler.",
   "5eff511b0ac324d1": "Inga trådar.",
@@ -12393,7 +12395,6 @@
   "73b40c54f292b3df": "Ingen pull request på den här grenen än.",
   "73b5306b70c02abc": "Läser in pull requests…",
   "73b730302b8f5dda": "Den här e-boken kräver en läsare som stöder dess DRM.",
-  "73b77a70fe8f8de2": "När minikartan visas följer den automatiskt allt ljud på enheten, inklusive samtal och aviseringar. Skärmåtkomst krävs för att starta. Videon stoppas omedelbart. Ljudet stannar på enheten och sparas aldrig.",
   "73bdcde8e15c5551": "Urvalet är inte tillgängligt",
   "73c1c19ec2b2398d": "Nästan slut på diskutrymme",
   "73c7d011dc4a1460": "System",
@@ -14037,7 +14038,6 @@
   "822b2e379e3b5146": "Hög",
   "8235cb84aab88fdf": "Nästa kapitel",
   "823762cfae334a4c": "Fäll ihop konversationen",
-  "823d3d690f50920d": "Det gick inte att starta synkroniseringen med systemljudet. Kontrollera behörigheterna för skärmen och systemljudet.",
   "823e4ffa657de56d": "Granola-anteckning…",
   "82410ee7e0b0a43f": "Ingen adress som en annan dator kan nå",
   "82421569f3db4125": "Godkännandet avböjdes. Ditt meddelande ändrades, så det skickades inte.",
@@ -16208,6 +16208,7 @@
   "984c25ffcae69300": "Lägg till backend",
   "984d1a8ef47aef2a": "Inga modeller matchar.",
   "98523561eba124b7": "Hantera köade meddelanden",
+  "9853fc48123a72bc": ["Misslyckades · ", ["label"]],
   "9857884318f5d36c": ["Kör ", ["run"]],
   "985e9f1dac7c604e": "Sök projekt",
   "9864e63ca4ff358a": "Stäng inmatningsfältet",
@@ -16540,6 +16541,16 @@
   "9bd6e73a2b1ac6a1": "Maskinvara för transkribering och urladdning av modeller",
   "9bdfe3b2dfeb36f3": "Återansluter till miljön. Försök igen när den är ansluten.",
   "9be2f7b6831b596e": "Token per typ",
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " körning pågår"],
+        "other": [["count"], " körningar pågår"]
+      }
+    ]
+  ],
   "9bede76932d0f612": "Sparad, men den körs inte än.",
   "9bf7e48e6694d2cf": ["Se till att ", ["host"], " är vaken och online."],
   "9bfda9f7bcc5ccbe": "Conductor-inställningsfil",
@@ -17463,6 +17474,7 @@
     },
     " to cancel"
   ],
+  "a3a757da09429992": "Bakgrundsarbete",
   "a3afdaf04dd6b4f3": [
     "Wakes at ",
     {
@@ -18336,6 +18348,7 @@
   "ab5a2a5731282a75": "Inaktivera",
   "ab5f392a477e78d2": "Kasta utkast",
   "ab6112af4506393d": "Läser in sammanfattning…",
+  "ab679a5ba95bf9b2": ["Kunde inte skapa ", ["label"]],
   "ab6c5c4ec7614435": "Push är inte tillgängligt just nu.",
   "ab6d1fa82328c2e1": "Öppna delad vy",
   "ab72d114d0d156a9": "Spara",
@@ -19315,7 +19328,6 @@
     ]
   ],
   "b3b403f3da9bdafa": "Det gick inte att byta ref.",
-  "b3b574a4fc90cc14": [["items"], " och ", ["last"]],
   "b3b936a1193b1c0d": "Teckenstorlek för kod",
   "b3c32a92bdd14224": [["action"], " (Enter)"],
   "b3c9fae9956c102c": "Lämna tomt för att använda titeln på den senast öppnade fliken.",
@@ -19541,7 +19553,6 @@
       }
     ]
   ],
-  "b587ba15d20394a8": [["count"], " körningar pågår"],
   "b5943dd2cffc2eaa": "I kväll",
   "b5971dabf86941ef": "Skriv mappens sökväg med @ i stället.",
   "b59db11faa0ed7ac": "Det gick inte att öppna förhandsvisningen",
@@ -23473,6 +23484,7 @@
       }
     ]
   ],
+  "d95c0ec500affcbd": "Dölj",
   "d963b815412a7698": "Kopiera kortkommando",
   "d967b0104ee266d8": "Har konflikter",
   "d96f05c4dc6c88f1": "Sök Slack-meddelanden",
@@ -23910,6 +23922,7 @@
   "dd6d9503934ab707": "Uppdatera befintligt",
   "dd7535564926eee7": "Installera fångsthjälpen för att fortsätta",
   "dd75c523382449f9": "Skapa tråd",
+  "dd7a0e610bf902ea": ["Stoppad · ", ["label"]],
   "dd81334a29f184d5": "Övervakning av inaktiv värd",
   "dd875ef79956ae6a": "Återkalla andra",
   "dd89d1ad1667ec1e": ["Ansluten i ", ["duration"]],
@@ -24485,6 +24498,7 @@
   "e3349eb2353ee27c": "Godkännande för nya enheter är avstängt, så en återkallad enhet som är inloggad på ditt T3 Connect-konto kan ansluta igen på egen hand.",
   "e339939e626a458a": "Bekräftelse vid borttagning",
   "e339f34bb2e4ad66": "Alla",
+  "e33b2780c2056117": ["Redigerade ", ["label"]],
   "e33e526a47f7ef55": "Gren",
   "e3423ee388bf3849": "Återställ standardmodell till standard",
   "e34b2579eebf8f8f": ["Utdata för cell ", ["number"]],
@@ -26981,6 +26995,7 @@
   "faaf84ee45e751f7": "Gör fönstret bredare för att se båda chattarna",
   "faafe7a671300409": "Körs",
   "fab2b840662befd1": "tillbaka till beslutet",
+  "fab434b13ad60559": ["Stoppad · ", ["path"]],
   "fad02ca165bc267f": "Kör sina egna steg",
   "fad27a16da82f2b0": "Använd ditt ChatGPT-abonnemang.",
   "fad463e3769f1ce4": ["Agent @", ["handle"], ", ", ["title"], ". Show in Subagents panel"],
@@ -27427,6 +27442,7 @@
     ]
   ],
   "ff97ee611373f57a": "slutföranden",
+  "ff98175d9ea0ed3b": ["Kunde inte redigera ", ["label"]],
   "ff9d14c71cfe9ba0": "Agentenhet",
   "ffa97dd5c4bd21b8": "Region för Gemini Enterprise eller Agent Platform.",
   "ffa99661c1bed786": "Återställ teckensnitt med fast bredd till standard",

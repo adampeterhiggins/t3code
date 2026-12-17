@@ -432,6 +432,7 @@
   ],
   "07287417557c311f": "Title",
   "0736b46eea19f994": "Continuar em uma nova aba com",
+  "07376fb60aafbb40": ["Recusado · ", ["path"]],
   "07627d52520f91af": [
     "Nada está escutando na porta ",
     ["port"],
@@ -544,6 +545,7 @@
   "09f80834666668e9": "Verificar atualizações dos provedores",
   "0a024541e6199e37": ["Falha ao atualizar \"", ["project"], "\""],
   "0a05506340bd7a9c": "Nenhuma mensagem encontrada.",
+  "0a0aefcbfebac904": [["hop"], " · Falhou"],
   "0a0fade1731c8f3d": "Nenhuma alteração de texto",
   "0a118e17be80ac33": "vibrar",
   "0a1c2849a9685dcc": "Aba em branco",
@@ -880,6 +882,7 @@
   ],
   "0f76020eb2fe072e": ["Entrar no ", ["provider"]],
   "0f8f21eb6c71c604": "Limpar os caches nunca remove conexões de ambientes, credenciais, dados da conta ou preferências de aparência.",
+  "0f8f5455c3cd666f": ["Criou ", ["label"]],
   "0f9ee33c83dbc5da": "Direcionar agora",
   "0fa16fcdb2476ac4": "Atualizando o status do controle de versão",
   "0fa184e38ea1281b": "A transmissão do dispositivo falhou.",
@@ -996,6 +999,7 @@
   "11f60421f04f3bc7": "Novos worktrees copiam estes arquivos e executam estes scripts, como o Conductor faz. Somente eu grava o .conductor/settings.local.toml sem commit; Repositório grava o .conductor/settings.toml para todos que o clonarem.",
   "11fa54fea9d81885": ["Iniciado às ", ["time"]],
   "11faf741fc0074c4": "inicializado",
+  "1200e62a6d540c14": [["hop"], " · Não verificado"],
   "12019a2608ba018f": "Redimensionar painel de detalhes",
   "1215afca9f8fa0a9": "Abrir PDF",
   "121f65863c7ba81c": "Copiar",
@@ -2607,6 +2611,7 @@
       }
     ]
   ],
+  "2c35be7a859941f0": ["Criando ", ["label"]],
   "2c4482a559531ded": "Não foi possível remover a chave de API.",
   "2c48d0c6ee3cc9ec": "agora",
   "2c4a1f91841daf05": "Uma thread, mesma conversa",
@@ -3129,6 +3134,7 @@
       }
     ]
   ],
+  "35191466396e93e0": ["+", ["percent"], "% agora"],
   "352b007b8041ec80": "Rótulos…",
   "352bf8468abfcf21": ["Iniciar outro shell em ", ["folder"]],
   "35325225704f953e": "Tente novamente ou remova o anexo com falha",
@@ -4806,7 +4812,6 @@
     ]
   ],
   "514df1d43762b1f4": "Escolha um ambiente em Transcrever em para gerenciar os modelos e o provedor na nuvem dele.",
-  "51501c6c2d5a471e": "Tarefa em segundo plano",
   "515074fe681f38bb": "Voltar ao início",
   "5154426f23880dcf": "O prompt abre em uma nova tarefa assim que a clonagem começar.",
   "515cd49a93147b17": "Este dispositivo não conseguiu assinar a solicitação de pareamento.",
@@ -5134,7 +5139,6 @@
     ["via"],
     " para ler threads das máquinas vinculadas a ele."
   ],
-  "56a4f42d7088ad75": "Monitor",
   "56a8ce1ec65b9995": ["Atualizado para ", ["version"], "."],
   "56aab9a5adf8bd92": "Não foi possível carregar as solicitações de máquinas:",
   "56b08973f1be2a25": "Feedback enviado para a OpenAI",
@@ -5563,6 +5567,7 @@
   "5ed26a9d09ec7a64": "Começar a partir de uma issue",
   "5ed58f4bd714f5b2": "Não foi possível salvar a tarefa na caixa de saída.",
   "5ede12d8455e7071": "Trabalho anterior",
+  "5ef0f0c490befdec": ["Recusado · ", ["label"]],
   "5f0a36b3db7db055": "Abrir arquivos",
   "5f11c1b483b66fed": "Alterar thread do Discord…",
   "5f26aef235acd5f7": "modo claro",
@@ -8659,6 +8664,7 @@
     "."
   ],
   "8e204ff0a93b163a": "Fora do chat, em um arquivo privado que os comandos deste agente podem ler por 24 horas",
+  "8e371011c030c973": ["+", ["percent"], "% em ", ["duration"]],
   "8e4409d2062d8f3d": "Não foi possível obter um código de pareamento lá",
   "8e44c311b0060c14": "Falhou",
   "8e4c109a97456d97": [
@@ -9437,6 +9443,7 @@
   "9842880493c5d4b3": "Aguardando",
   "98445e1881643eb7": "Carregar atividade anterior",
   "98523561eba124b7": "Gerenciar mensagens na fila",
+  "9853fc48123a72bc": ["Falha · ", ["label"]],
   "9857884318f5d36c": ["Executa ", ["run"]],
   "985e9f1dac7c604e": "Pesquisar projetos",
   "9865ef96a2e58157": [
@@ -9709,6 +9716,16 @@
   "9bc76e2b0ed0d8cf": "Modelo de site",
   "9bc8966d1eed635d": "pull request",
   "9bd65e8739cd06ae": "Alguns ambientes ainda estão informando. Os totais são parciais.",
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " execução em andamento"],
+        "other": [["count"], " execuções em andamento"]
+      }
+    ]
+  ],
   "9bf7e48e6694d2cf": ["Verifique se ", ["host"], " está ativo e online."],
   "9bf9b364249a5911": [
     "Segmento ",
@@ -10702,6 +10719,7 @@
       }
     ]
   ],
+  "ab679a5ba95bf9b2": ["Falha ao criar ", ["label"]],
   "ab6c5c4ec7614435": "O push não está disponível no momento.",
   "ab6c733017464571": "Abre o login. Mantenha pressionado para copiar.",
   "ab72d114d0d156a9": "Salvar",
@@ -11191,7 +11209,6 @@
       }
     ]
   ],
-  "b3b574a4fc90cc14": [["items"], " e ", ["last"]],
   "b3ba5706e76376b1": "Mover rascunho para esta linha",
   "b3e9819921187846": "Não foi possível abrir a câmera.",
   "b3fa1369256921f6": "Terminal indisponível",
@@ -11345,7 +11362,6 @@
       }
     ]
   ],
-  "b587ba15d20394a8": [["count"], " execuções em andamento"],
   "b5943dd2cffc2eaa": "Hoje à noite",
   "b5b36c15ab6a86c1": "Falha ao salvar a mensagem da fila.",
   "b5bb030441c94d6d": "Pesquisar revisores",
@@ -11738,6 +11754,7 @@
       }
     ]
   ],
+  "be81ceabbb653b72": ["Editando ", ["label"]],
   "be83fe1c42b81898": "Ou digite o endereço e o código",
   "be844013061314d2": [
     [
@@ -13720,6 +13737,7 @@
   "dd60f32ec278b01d": "Ferramentas do agente",
   "dd633616606eb095": "Pesquisar rótulos",
   "dd73ca1e2210aecf": "Pesquisar issues do Linear",
+  "dd7a0e610bf902ea": ["Interrompido · ", ["label"]],
   "dd905a924a0fe461": "Descreva suas alterações…",
   "dd955cc248d3f3c2": [
     "A política de ",
@@ -14188,6 +14206,7 @@
       }
     ]
   ],
+  "e33b2780c2056117": ["Editou ", ["label"]],
   "e350a6fa48c9b2f8": "Arraste um item para cá.",
   "e35363e1e444e3b5": [
     "Nenhum token salvo; o servidor usa ",
@@ -14670,6 +14689,7 @@
     ]
   ],
   "eb14f029220a1981": "Dispensar erro",
+  "eb1790e015a8b351": ["+", ["percent"], "% Renova em instantes"],
   "eb1ec0903b8ed338": "Esta máquina não tem máquinas vinculadas.",
   "eb2c6bd744940fda": "A chave pública DPoP gerada é inválida.",
   "eb3d2650a8b6632a": "Pesquisa na web",
@@ -15612,6 +15632,7 @@
   ],
   "faae25af07927641": ["Conectado como ", ["name"], " (", ["email"], ") em ", ["workspace"], "."],
   "fab1b6c87b210073": "Dispensar sem responder",
+  "fab434b13ad60559": ["Interrompido · ", ["path"]],
   "fabf341453338782": "Teclado",
   "fac006738a9bb6b1": "Compartilhar link",
   "fac83bd7643624dd": ["Parar ", ["label"], "?"],
@@ -15931,6 +15952,7 @@
     ]
   ],
   "ff8f9123d05a95f9": "Ainda lendo os branches do projeto.",
+  "ff98175d9ea0ed3b": ["Falha ao editar ", ["label"]],
   "ff9b619c19ecf1ff": "Viewport",
   "ffb70d35dc17a8fa": "Escolher repositórios",
   "ffc390b5a7237de4": "Só uma sessão que gerencia o acesso aqui pode responder a isto.",

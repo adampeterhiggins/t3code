@@ -751,6 +751,7 @@
     ", Slack ends on a page that won't load. Paste that page's URL here."
   ],
   "073385b60f0e5c2c": "Usage limits are unavailable for this provider",
+  "07376fb60aafbb40": ["Declined · ", ["path"]],
   "0739a81c1e02a6b3": "Signed in.",
   "073ad21690501dcf": "Update the desktop app to use snapshots.",
   "074190c28b46b9f8": "Install update and restart T3 Code?\n\nRunning threads will be paused so you can resume them after it restarts.",
@@ -1551,6 +1552,7 @@
   "0f7bd4a3bc5eb8e5": "A thread's status, such as Working or Done, shows in place of its time. With the time hidden, the status stays at the end of the top line.",
   "0f7ca1cc4fbbbeb3": "Change page…",
   "0f8bee1d8602ddf7": "Reconnect",
+  "0f8f5455c3cd666f": ["Created ", ["label"]],
   "0f9626425493a0bf": "No speech model is loaded.",
   "0f9749e966e8230f": "Unchanged",
   "0f9de8001f153304": "Automatic (mixed)",
@@ -2268,7 +2270,6 @@
     ]
   ],
   "16dc23b38286d7a8": "Legacy",
-  "16dc67f5429d8bae": "Background work",
   "16dce40186d05bc8": [["target"], " cannot link back: Linked environments is off there."],
   "16e0d1f22f61b88d": "Remove",
   "16e9aabb21d65288": "Browser zoom",
@@ -4383,6 +4384,7 @@
   "2c2a108aee32383b": ["Downloading ", ["name"]],
   "2c2b437431e4cd1d": "No providers available",
   "2c2ba2b270e1e03a": "Checked merge readiness",
+  "2c35be7a859941f0": ["Creating ", ["label"]],
   "2c3e0ec0fbb00819": "Copy commit SHA",
   "2c451ef753d87b29": "Check access before saving",
   "2c50aed59a4f08c7": [["value"], "m"],
@@ -8277,7 +8279,6 @@
   "4e2c7d3a46bfc1a4": "Could not authorize the environment request.",
   "4e35f20768655e8d": "The environment session has expired.",
   "4e3651869ea68676": "Setup progress",
-  "4e3942af3dfcf2dc": "Sync minimap to system audio",
   "4e3d361728cb9b37": "Read only",
   "4e43a2a537b5590e": [
     "Disconnect Discord from ",
@@ -9995,6 +9996,7 @@
   "5eeb203080dd342c": "Add comment to citation",
   "5eec9a47686ed263": "stopped",
   "5ef0be7c2a4fb9e0": "Idle host power interval in seconds",
+  "5ef0f0c490befdec": ["Declined · ", ["label"]],
   "5efa21c55ba2ac54": "This connection can create access links but cannot view authorized clients.",
   "5efc72c86adec3f5": "This connection cannot control terminals.",
   "5eff511b0ac324d1": "No threads.",
@@ -12329,7 +12331,6 @@
   "73b40c54f292b3df": "No pull request on this branch yet.",
   "73b5306b70c02abc": "Loading pull requests…",
   "73b730302b8f5dda": "This ebook requires a reader that supports its DRM.",
-  "73b77a70fe8f8de2": "When the minimap is in view, automatically follow all audio on this device, including calls and alerts. Screen access is required to start. Video stops immediately. Audio stays on this device and is never saved.",
   "73bdcde8e15c5551": "Unavailable selection",
   "73c1c19ec2b2398d": "Almost out of disk space",
   "73c7d011dc4a1460": "System",
@@ -13965,7 +13966,6 @@
   "822b2e379e3b5146": "High",
   "8235cb84aab88fdf": "Next chapter",
   "823762cfae334a4c": "Collapse conversation",
-  "823d3d690f50920d": "Could not start system audio sync. Check screen and system audio permissions.",
   "823e4ffa657de56d": "Granola note…",
   "82410ee7e0b0a43f": "No address another machine can reach",
   "82421569f3db4125": "Approval declined. Your message changed, so it wasn't sent.",
@@ -16134,6 +16134,7 @@
   "984c25ffcae69300": "Add backend",
   "984d1a8ef47aef2a": "No models match.",
   "98523561eba124b7": "Manage queued messages",
+  "9853fc48123a72bc": ["Failed · ", ["label"]],
   "9857884318f5d36c": ["Runs ", ["run"]],
   "985e9f1dac7c604e": "Search projects",
   "9864e63ca4ff358a": "Close composer",
@@ -16466,6 +16467,16 @@
   "9bd6e73a2b1ac6a1": "Transcription hardware and model unloading",
   "9bdfe3b2dfeb36f3": "Reconnecting to the environment. Try again once it is connected.",
   "9be2f7b6831b596e": "Tokens by type",
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " run under way"],
+        "other": [["count"], " runs under way"]
+      }
+    ]
+  ],
   "9bede76932d0f612": "Saved, but it does not run yet.",
   "9bf7e48e6694d2cf": ["Make sure ", ["host"], " is awake and online."],
   "9bfda9f7bcc5ccbe": "Conductor settings file",
@@ -17372,6 +17383,7 @@
     },
     " to cancel"
   ],
+  "a3a757da09429992": "Background work",
   "a3afdaf04dd6b4f3": [
     "Wakes at ",
     {
@@ -18253,6 +18265,7 @@
   "ab5a2a5731282a75": "Disable",
   "ab5f392a477e78d2": "Discard draft",
   "ab6112af4506393d": "Loading summary…",
+  "ab679a5ba95bf9b2": ["Failed to create ", ["label"]],
   "ab6c5c4ec7614435": "Push is currently unavailable.",
   "ab6d1fa82328c2e1": "Open split view",
   "ab72d114d0d156a9": "Save",
@@ -19215,7 +19228,6 @@
     ]
   ],
   "b3b403f3da9bdafa": "Failed to switch ref.",
-  "b3b574a4fc90cc14": [["items"], ", and ", ["last"]],
   "b3b936a1193b1c0d": "Code font size",
   "b3c32a92bdd14224": [["action"], " (Enter)"],
   "b3c9fae9956c102c": "Leave blank to use the most recently opened tab’s title.",
@@ -19440,7 +19452,6 @@
       }
     ]
   ],
-  "b587ba15d20394a8": [["count"], " runs under way"],
   "b5943dd2cffc2eaa": "This evening",
   "b5971dabf86941ef": "Type the folder path with @ instead.",
   "b59db11faa0ed7ac": "Unable to open preview",
@@ -23337,6 +23348,7 @@
       }
     ]
   ],
+  "d95c0ec500affcbd": "Hide",
   "d963b815412a7698": "Copy shortcut",
   "d967b0104ee266d8": "Has conflicts",
   "d96f05c4dc6c88f1": "Search Slack messages",
@@ -23764,6 +23776,7 @@
   "dd6d9503934ab707": "Update existing",
   "dd7535564926eee7": "Install the capture helper to continue",
   "dd75c523382449f9": "Create thread",
+  "dd7a0e610bf902ea": ["Stopped · ", ["label"]],
   "dd81334a29f184d5": "Idle host monitor",
   "dd875ef79956ae6a": "Revoke others",
   "dd89d1ad1667ec1e": ["Connected for ", ["duration"]],
@@ -24336,6 +24349,7 @@
   "e3349eb2353ee27c": "Approval for new devices is off, so a revoked device signed in to your T3 Connect account can connect again on its own.",
   "e339939e626a458a": "Delete confirmation",
   "e339f34bb2e4ad66": "Any",
+  "e33b2780c2056117": ["Edited ", ["label"]],
   "e33e526a47f7ef55": "Branch",
   "e3423ee388bf3849": "Reset default model to default",
   "e34b2579eebf8f8f": ["Cell ", ["number"], " output"],
@@ -26820,6 +26834,7 @@
   "faaf84ee45e751f7": "Widen the window to see both chats",
   "faafe7a671300409": "Running",
   "fab2b840662befd1": "back to the decision",
+  "fab434b13ad60559": ["Stopped · ", ["path"]],
   "fad02ca165bc267f": "Running its own steps",
   "fad27a16da82f2b0": "Use your ChatGPT subscription.",
   "fad463e3769f1ce4": ["Agent @", ["handle"], ", ", ["title"], ". Show in Subagents panel"],
@@ -27265,6 +27280,7 @@
     ]
   ],
   "ff97ee611373f57a": "completions",
+  "ff98175d9ea0ed3b": ["Failed to edit ", ["label"]],
   "ff9d14c71cfe9ba0": "Agent device",
   "ffa97dd5c4bd21b8": "Region for Gemini Enterprise or Agent Platform.",
   "ffa99661c1bed786": "Reset monospace font to default",

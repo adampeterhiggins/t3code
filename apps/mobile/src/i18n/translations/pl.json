@@ -313,7 +313,7 @@
   "048e5d07e2ae001e": "Twój wybór transkrypcji się zmienił.",
   "048f1619c9b7a71d": "Aktualizacja nie powiodła się",
   "0492d000917ad57f": "Twój prompt zawiera w tekście „ultrathink”. Usuń to, aby zmienić tę opcję.",
-  "0494da6b334ce1dc": [["count"], " dni"],
+  "0494da6b334ce1dc": [["count"], " d."],
   "04999b7c7a17727c": "dokańczanie",
   "04a8f57c0ec439e9": "Nie udało się zmienić tej karty przeglądarki",
   "04bfb5edbc5efe9a": "Resumed after the usage limit",
@@ -441,6 +441,7 @@
   ],
   "07287417557c311f": "Title",
   "0736b46eea19f994": "Continue in a new tab with",
+  "07376fb60aafbb40": ["Odrzucono · ", ["path"]],
   "07627d52520f91af": [
     "Nic nie nasłuchuje na porcie ",
     ["port"],
@@ -555,6 +556,7 @@
   "09f80834666668e9": "Sprawdzaj aktualizacje dostawców",
   "0a024541e6199e37": ["Nie udało się zaktualizować „", ["project"], "”"],
   "0a05506340bd7a9c": "No messages found.",
+  "0a0aefcbfebac904": [["hop"], " · Niepowodzenie"],
   "0a0fade1731c8f3d": "No text changes",
   "0a118e17be80ac33": "wibrować",
   "0a1c2849a9685dcc": "Blank tab",
@@ -895,6 +897,7 @@
   ],
   "0f76020eb2fe072e": ["Zaloguj się do ", ["provider"]],
   "0f8f21eb6c71c604": "Czyszczenie pamięci podręcznych nigdy nie usuwa połączeń środowisk, danych uwierzytelniających, danych konta ani preferencji wyglądu.",
+  "0f8f5455c3cd666f": ["Utworzono ", ["label"]],
   "0f9ee33c83dbc5da": "Steruj teraz",
   "0fa16fcdb2476ac4": "Odświeżanie statusu kontroli wersji",
   "0fa184e38ea1281b": "Strumień urządzenia nie powiódł się.",
@@ -1010,6 +1013,7 @@
   "11f60421f04f3bc7": "New worktrees copy these files and run these scripts, as Conductor does. Only me writes the uncommitted .conductor/settings.local.toml; Repository writes .conductor/settings.toml for everyone who clones it.",
   "11fa54fea9d81885": ["Started ", ["time"]],
   "11faf741fc0074c4": "booted",
+  "1200e62a6d540c14": [["hop"], " · Nie sprawdzono"],
   "12019a2608ba018f": "Zmień rozmiar panelu szczegółów",
   "1215afca9f8fa0a9": "Otwórz PDF",
   "121f65863c7ba81c": "Skopiuj",
@@ -2679,6 +2683,7 @@
       }
     ]
   ],
+  "2c35be7a859941f0": ["Tworzenie ", ["label"]],
   "2c4482a559531ded": "Nie udało się usunąć klucza API.",
   "2c48d0c6ee3cc9ec": "teraz",
   "2c4a1f91841daf05": "Jeden wątek, ta sama rozmowa",
@@ -3228,6 +3233,7 @@
       }
     ]
   ],
+  "35191466396e93e0": ["+", ["percent"], "% teraz"],
   "352b007b8041ec80": "Etykiety…",
   "352bf8468abfcf21": ["Uruchom kolejną powłokę w ", ["folder"]],
   "35325225704f953e": "Ponów albo usuń załącznik, którego wysyłka się nie powiodła",
@@ -5005,7 +5011,6 @@
     ]
   ],
   "514df1d43762b1f4": "Wybierz środowisko w sekcji Transkrybuj na, aby zarządzać jego modelami i dostawcą chmury.",
-  "51501c6c2d5a471e": "Zadanie w tle",
   "515074fe681f38bb": "Wróć na stronę główną",
   "5154426f23880dcf": "Prompt otworzy się w nowym zadaniu, gdy rozpocznie się klonowanie.",
   "515cd49a93147b17": "To urządzenie nie mogło podpisać żądania parowania.",
@@ -5349,7 +5354,6 @@
     ["via"],
     ", aby czytać wątki na maszynach, z którymi się łączy."
   ],
-  "56a4f42d7088ad75": "Monitor",
   "56a8ce1ec65b9995": ["Zaktualizowano do ", ["version"], "."],
   "56aab9a5adf8bd92": "Nie udało się wczytać żądań komputerów:",
   "56b08973f1be2a25": "Informacja zwrotna wysłana do OpenAI",
@@ -5792,6 +5796,7 @@
   "5ed26a9d09ec7a64": "Start from issue",
   "5ed58f4bd714f5b2": "Nie udało się zapisać zadania do skrzynki nadawczej.",
   "5ede12d8455e7071": "Wcześniejsza praca",
+  "5ef0f0c490befdec": ["Odrzucono · ", ["label"]],
   "5f0a36b3db7db055": "Otwórz pliki",
   "5f11c1b483b66fed": "Change Discord thread…",
   "5f26aef235acd5f7": "tryb jasny",
@@ -8302,7 +8307,7 @@
   "82d19e72f239570e": "Brak pasujących wątków",
   "82d9625338708d43": "Otwórz Ustawienia",
   "82da957e7e4f0b27": "Nie udało się zatrzymać workflow",
-  "82e06f1c9780e8ed": [["days"], " dni"],
+  "82e06f1c9780e8ed": [["days"], " d."],
   "8307e928c5f662f2": "Rozłączono · wyświetlanie zapisanego użycia",
   "830ed4961b01d18e": "Nie udało się zmienić odzyskiwania limitu.",
   "8312a274eac915b3": ["Środowisko zwróciło HTTP ", ["status"], "."],
@@ -9158,6 +9163,7 @@
     "."
   ],
   "8e204ff0a93b163a": "Poza czatem, w prywatnym pliku, który polecenia tego agenta mogą odczytać przez 24 godziny",
+  "8e371011c030c973": ["+", ["percent"], "% za ", ["duration"]],
   "8e4409d2062d8f3d": "Nie udało się uzyskać tam kodu parowania",
   "8e44c311b0060c14": "Nie przeszła",
   "8e4c109a97456d97": [
@@ -10067,6 +10073,7 @@
   "9842880493c5d4b3": "Oczekujące",
   "98445e1881643eb7": "Wczytaj wcześniejszą aktywność",
   "98523561eba124b7": "Zarządzaj wiadomościami w kolejce",
+  "9853fc48123a72bc": ["Niepowodzenie · ", ["label"]],
   "9857884318f5d36c": ["Uruchamia ", ["run"]],
   "985e9f1dac7c604e": "Wyszukaj projekty",
   "9865ef96a2e58157": [
@@ -10347,6 +10354,18 @@
   "9bc76e2b0ed0d8cf": "Szablon strony",
   "9bc8966d1eed635d": "pull request",
   "9bd65e8739cd06ae": "Some environments are still reporting. Totals are partial.",
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Trwają ", ["count"], " uruchomienia"],
+        "many": ["Trwa ", ["count"], " uruchomień"],
+        "one": ["Trwa ", ["count"], " uruchomienie"],
+        "other": ["Trwa ", ["count"], " uruchomienia"]
+      }
+    ]
+  ],
   "9bf7e48e6694d2cf": ["Upewnij się, że ", ["host"], " nie śpi i jest online."],
   "9bf9b364249a5911": [
     "Segment ",
@@ -11399,6 +11418,7 @@
       }
     ]
   ],
+  "ab679a5ba95bf9b2": ["Nie udało się utworzyć ", ["label"]],
   "ab6c5c4ec7614435": "Push jest obecnie niedostępny.",
   "ab6c733017464571": "Otwiera logowanie. Przytrzymaj, aby skopiować.",
   "ab72d114d0d156a9": "Zapisz",
@@ -11944,7 +11964,6 @@
       }
     ]
   ],
-  "b3b574a4fc90cc14": [["items"], " i ", ["last"]],
   "b3ba5706e76376b1": "Przenieś szkic do tego wiersza",
   "b3e9819921187846": "Nie udało się otworzyć aparatu.",
   "b3fa1369256921f6": "Terminal niedostępny",
@@ -12101,7 +12120,6 @@
       }
     ]
   ],
-  "b587ba15d20394a8": ["Trwa ", ["count"], " uruchomień"],
   "b5943dd2cffc2eaa": "Dziś wieczorem",
   "b5b36c15ab6a86c1": "Nie udało się zapisać wiadomości w kolejce.",
   "b5bb030441c94d6d": "Szukaj recenzentów",
@@ -12236,7 +12254,7 @@
   "b89ea08e000c17b6": "Initiative",
   "b8a24f3edd6bceda": "Mieszane. Wpisz instrukcje dla wszystkich wybranych celów.",
   "b8a8a3eef202d4c7": "Najstarsze",
-  "b8b564f4038a8c82": [["days"], " dni ", ["hours"], " godz."],
+  "b8b564f4038a8c82": [["days"], " d. ", ["hours"], " godz."],
   "b8bb7c3bbe8631d1": "Karty nawigacji",
   "b8cf226928423636": "To wszystko, co opuszcza Twoją maszynę. Nic nie zostanie wysłane, dopóki nie dotkniesz Wyślij.",
   "b8e877bba55ea3a9": "Koszt",
@@ -12514,6 +12532,7 @@
       }
     ]
   ],
+  "be81ceabbb653b72": ["Edytowanie ", ["label"]],
   "be83fe1c42b81898": "Lub wpisz adres i kod",
   "be844013061314d2": [
     [
@@ -14680,6 +14699,7 @@
   "dd60f32ec278b01d": "Narzędzia agenta",
   "dd633616606eb095": "Szukaj etykiet",
   "dd73ca1e2210aecf": "Search Linear issues",
+  "dd7a0e610bf902ea": ["Zatrzymano · ", ["label"]],
   "dd905a924a0fe461": "Opisz swoje zmiany…",
   "dd955cc248d3f3c2": [
     "Polityka ",
@@ -15251,6 +15271,7 @@
       }
     ]
   ],
+  "e33b2780c2056117": ["Edytowano ", ["label"]],
   "e350a6fa48c9b2f8": "Przeciągnij tu element.",
   "e35363e1e444e3b5": [
     "Brak zapisanego tokenu; serwer używa ",
@@ -15740,6 +15761,7 @@
     ]
   ],
   "eb14f029220a1981": "Odrzuć błąd",
+  "eb1790e015a8b351": ["+", ["percent"], "% resetuje się za chwilę"],
   "eb1ec0903b8ed338": "Ten komputer nie ma powiązanych komputerów.",
   "eb2c6bd744940fda": "Wygenerowany klucz publiczny DPoP jest nieprawidłowy.",
   "eb3d2650a8b6632a": "Przeszukiwanie sieci",
@@ -16720,6 +16742,7 @@
   ],
   "faae25af07927641": ["Connected as ", ["name"], " (", ["email"], ") in ", ["workspace"], "."],
   "fab1b6c87b210073": "Odrzuć bez odpowiadania",
+  "fab434b13ad60559": ["Zatrzymano · ", ["path"]],
   "fabf341453338782": "Klawiatura",
   "fac006738a9bb6b1": "Udostępnij link",
   "fac83bd7643624dd": ["Zatrzymać ", ["label"], "?"],
@@ -17068,6 +17091,7 @@
     ]
   ],
   "ff8f9123d05a95f9": "Still reading the project's branches.",
+  "ff98175d9ea0ed3b": ["Nie udało się edytować ", ["label"]],
   "ff9b619c19ecf1ff": "Viewport",
   "ffb70d35dc17a8fa": "Wybierz repozytoria",
   "ffc390b5a7237de4": "Tylko sesja zarządzająca dostępem tutaj może na to odpowiedzieć.",

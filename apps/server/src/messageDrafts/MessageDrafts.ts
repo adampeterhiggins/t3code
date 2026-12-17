@@ -100,6 +100,7 @@ export class MessageDrafts extends Context.Service<
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   const threads = yield* ThreadManagement.ThreadManagementService;
+  const sendAttachments = yield* ThreadMessageIntake.makeAttachmentSender;
   const crypto = yield* SecureRandom.SecureRandom;
   // Attachment claims and sends read these per call.
   const services = yield* Effect.context<
@@ -267,7 +268,8 @@ const make = Effect.gen(function* () {
       const thread = yield* liveThread(draft.threadId);
       const uuid = yield* crypto.uuidV4().pipe(Effect.mapError(storageError));
       const messageId = MessageId.make(`message:draft:${uuid}`);
-      yield* ThreadMessageIntake.sendToThread({
+      yield* sendAttachments({
+        retryable: false,
         projectId: thread.projectId,
         threadId: thread.id,
         commandId: CommandId.make(`message-draft:send:${uuid}`),

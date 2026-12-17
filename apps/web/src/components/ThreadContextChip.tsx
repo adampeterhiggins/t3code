@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { ThreadContextRecord, ProjectId } from "@t3tools/contracts";
@@ -8,6 +9,8 @@ import type { ComponentProps } from "react";
 import { useGT } from "gt-react";
 
 import { useSideChatThreadLinkClick } from "~/lib/sideChatPane";
+import { useClientSettings } from "~/hooks/useSettings";
+import { useProjectIconFallbacks } from "~/state/projects";
 import { textDirection } from "~/textDirection";
 import { useProject } from "~/state/entities";
 import { orchestrationEnvironment } from "~/state/orchestration";
@@ -51,6 +54,8 @@ export function ThreadChipTrigger({
   const metadata = lookup.data?.[threadId];
   const projectId = shellProjectId ?? linkedProjectId ?? metadata?.projectId;
   const project = useProject(projectId ? scopeProjectRef(environmentId, projectId) : null);
+  const groupingSettings = useClientSettings(selectProjectGroupingSettings);
+  const iconFallbacks = useProjectIconFallbacks(project, groupingSettings);
   const onLinkClick = useSideChatThreadLinkClick(threadRef);
   const title = shellTitle || metadata?.title.trim() || record.title;
   return (
@@ -71,7 +76,11 @@ export function ThreadChipTrigger({
       {...props}
     >
       {project ? (
-        <ProjectFavicon project={project} className="size-[1.17em] self-center" />
+        <ProjectFavicon
+          fallbackProjects={iconFallbacks}
+          project={project}
+          className="size-[1.17em] self-center"
+        />
       ) : (
         <MessagesSquareIcon />
       )}
