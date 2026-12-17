@@ -751,6 +751,7 @@
     ", Slack termine sur une page qui ne se charge pas. Collez l’URL de cette page ici."
   ],
   "073385b60f0e5c2c": "Les limites d’utilisation ne sont pas disponibles pour ce fournisseur",
+  "07376fb60aafbb40": ["Refusé · ", ["path"]],
   "0739a81c1e02a6b3": "Connecté.",
   "073ad21690501dcf": "Mettez à jour l’app de bureau pour utiliser les captures.",
   "074190c28b46b9f8": "Installer la mise à jour et redémarrer T3 Code ?\n\nLes fils en cours seront mis en pause pour que vous puissiez les reprendre après le redémarrage.",
@@ -1580,6 +1581,7 @@
   "0f7bd4a3bc5eb8e5": "Le statut d'un fil, comme En cours ou Terminé, s'affiche à la place de son heure. Si l'heure est masquée, le statut reste à la fin de la ligne du haut.",
   "0f7ca1cc4fbbbeb3": "Changer de page…",
   "0f8bee1d8602ddf7": "Se reconnecter",
+  "0f8f5455c3cd666f": ["Fichier créé · ", ["label"]],
   "0f9626425493a0bf": "Aucun modèle vocal n’est chargé.",
   "0f9749e966e8230f": "Inchangé",
   "0f9de8001f153304": "Automatique (mixte)",
@@ -2308,7 +2310,6 @@
     ]
   ],
   "16dc23b38286d7a8": "Hérité",
-  "16dc67f5429d8bae": "Travail en arrière-plan",
   "16dce40186d05bc8": [
     ["target"],
     " ne peut pas s’associer en retour : Environnements associés y est désactivé."
@@ -4447,6 +4448,7 @@
   "2c2a108aee32383b": ["Téléchargement de ", ["name"]],
   "2c2b437431e4cd1d": "Aucun fournisseur disponible",
   "2c2ba2b270e1e03a": "Prêt pour le merge vérifié",
+  "2c35be7a859941f0": ["Création de ", ["label"]],
   "2c3e0ec0fbb00819": "Copier le SHA du commit",
   "2c451ef753d87b29": "Vérifier l’accès avant d’enregistrer",
   "2c50aed59a4f08c7": [["value"], " min"],
@@ -8393,7 +8395,6 @@
   "4e2c7d3a46bfc1a4": "Impossible d’autoriser la requête vers l’environnement.",
   "4e35f20768655e8d": "La session de l’environnement a expiré.",
   "4e3651869ea68676": "Progression de la configuration",
-  "4e3942af3dfcf2dc": "Synchroniser la minicarte avec le son du système",
   "4e3d361728cb9b37": "Lecture seule",
   "4e43a2a537b5590e": [
     "Déconnecter Discord de ",
@@ -10143,6 +10144,7 @@
   "5eeb203080dd342c": "Ajouter un commentaire à la citation",
   "5eec9a47686ed263": "arrêtée",
   "5ef0be7c2a4fb9e0": "Intervalle d’énergie de l’hôte inactif en secondes",
+  "5ef0f0c490befdec": ["Refusé · ", ["label"]],
   "5efa21c55ba2ac54": "Cette connexion peut créer des liens d’accès, mais ne peut pas voir les clients autorisés.",
   "5efc72c86adec3f5": "Cette connexion ne peut pas contrôler les terminaux.",
   "5eff511b0ac324d1": "Aucun fil.",
@@ -12523,7 +12525,6 @@
   "73b40c54f292b3df": "Pas encore de pull request sur cette branche.",
   "73b5306b70c02abc": "Chargement des pull requests…",
   "73b730302b8f5dda": "Ce livre numérique nécessite une liseuse compatible avec son DRM.",
-  "73b77a70fe8f8de2": "Quand la minicarte est visible, elle suit automatiquement tous les sons de cet appareil, y compris les appels et les alertes. L’accès à l’écran est requis au démarrage. La vidéo s’arrête immédiatement. Le son reste sur cet appareil et n’est jamais enregistré.",
   "73bdcde8e15c5551": "Sélection indisponible",
   "73c1c19ec2b2398d": "Espace disque presque plein",
   "73c7d011dc4a1460": "Système",
@@ -14190,7 +14191,6 @@
   "822b2e379e3b5146": "Élevé",
   "8235cb84aab88fdf": "Chapitre suivant",
   "823762cfae334a4c": "Réduire la conversation",
-  "823d3d690f50920d": "Impossible de démarrer la synchronisation avec l’audio du système. Vérifiez les autorisations d’accès à l’écran et à l’audio du système.",
   "823e4ffa657de56d": "Note Granola…",
   "82410ee7e0b0a43f": "Aucune adresse joignable par une autre machine",
   "82421569f3db4125": "Approbation refusée. Votre message a changé, il n’a donc pas été envoyé.",
@@ -16382,6 +16382,7 @@
   "984c25ffcae69300": "Ajouter le backend",
   "984d1a8ef47aef2a": "Aucun modèle ne correspond.",
   "98523561eba124b7": "Gérer les messages en file d’attente",
+  "9853fc48123a72bc": ["Échec · ", ["label"]],
   "9857884318f5d36c": ["Exécute ", ["run"]],
   "985e9f1dac7c604e": "Rechercher des projets",
   "9864e63ca4ff358a": "Fermer la zone de saisie",
@@ -16714,6 +16715,16 @@
   "9bd6e73a2b1ac6a1": "Matériel de transcription et déchargement du modèle",
   "9bdfe3b2dfeb36f3": "Reconnexion à l’environnement. Réessayez une fois la connexion établie.",
   "9be2f7b6831b596e": "Tokens par type",
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " exécution en cours"],
+        "other": [["count"], " exécutions en cours"]
+      }
+    ]
+  ],
   "9bede76932d0f612": "Enregistré, mais il ne s’exécute pas encore.",
   "9bf7e48e6694d2cf": ["Vérifiez que ", ["host"], " est allumé et en ligne."],
   "9bfda9f7bcc5ccbe": "Fichier de paramètres Conductor",
@@ -17641,6 +17652,7 @@
     },
     " to cancel"
   ],
+  "a3a757da09429992": "Travail en arrière-plan",
   "a3afdaf04dd6b4f3": [
     "Wakes at ",
     {
@@ -18536,6 +18548,7 @@
   "ab5a2a5731282a75": "Désactiver",
   "ab5f392a477e78d2": "Abandonner le brouillon",
   "ab6112af4506393d": "Chargement du résumé…",
+  "ab679a5ba95bf9b2": ["Échec de la création de ", ["label"]],
   "ab6c5c4ec7614435": "Le push est actuellement indisponible.",
   "ab6d1fa82328c2e1": "Ouvrir la vue partagée",
   "ab72d114d0d156a9": "Enregistrer",
@@ -19528,7 +19541,6 @@
     ]
   ],
   "b3b403f3da9bdafa": "Échec du changement de ref.",
-  "b3b574a4fc90cc14": [["items"], " et ", ["last"]],
   "b3b936a1193b1c0d": "Taille de police du code",
   "b3c32a92bdd14224": [["action"], " (Entrée)"],
   "b3c9fae9956c102c": "Laissez vide pour utiliser le titre de l’onglet ouvert le plus récemment.",
@@ -19754,7 +19766,6 @@
       }
     ]
   ],
-  "b587ba15d20394a8": [["count"], " exécutions en cours"],
   "b5943dd2cffc2eaa": "Ce soir",
   "b5971dabf86941ef": "Saisissez plutôt le chemin du dossier avec @.",
   "b59db11faa0ed7ac": "Impossible d’ouvrir l’aperçu",
@@ -23710,6 +23721,7 @@
       }
     ]
   ],
+  "d95c0ec500affcbd": "Masquer",
   "d963b815412a7698": "Copier le raccourci",
   "d967b0104ee266d8": "A des conflits",
   "d96f05c4dc6c88f1": "Rechercher des messages Slack",
@@ -24147,6 +24159,7 @@
   "dd6d9503934ab707": "Mettre à jour l’existant",
   "dd7535564926eee7": "Installez l’assistant de capture pour continuer",
   "dd75c523382449f9": "Créer un fil",
+  "dd7a0e610bf902ea": ["Arrêté · ", ["label"]],
   "dd81334a29f184d5": "Moniteur de l’hôte inactif",
   "dd875ef79956ae6a": "Révoquer les autres",
   "dd89d1ad1667ec1e": ["Connecté depuis ", ["duration"]],
@@ -24723,6 +24736,7 @@
   "e3349eb2353ee27c": "L’approbation des nouveaux appareils est désactivée : un appareil révoqué connecté à votre compte T3 Connect peut donc se reconnecter de lui-même.",
   "e339939e626a458a": "Confirmation de la suppression",
   "e339f34bb2e4ad66": "Tous",
+  "e33b2780c2056117": ["Fichier modifié · ", ["label"]],
   "e33e526a47f7ef55": "Branche",
   "e3423ee388bf3849": "Réinitialiser le modèle par défaut à la valeur par défaut",
   "e34b2579eebf8f8f": ["Sortie de la cellule ", ["number"]],
@@ -27270,6 +27284,7 @@
   "faaf84ee45e751f7": "Élargissez la fenêtre pour voir les deux discussions",
   "faafe7a671300409": "En cours",
   "fab2b840662befd1": "retour à la décision",
+  "fab434b13ad60559": ["Arrêté · ", ["path"]],
   "fad02ca165bc267f": "Exécute ses propres étapes",
   "fad27a16da82f2b0": "Utilisez votre abonnement ChatGPT.",
   "fad463e3769f1ce4": ["Agent @", ["handle"], ", ", ["title"], ". Show in Subagents panel"],
@@ -27719,6 +27734,7 @@
     ]
   ],
   "ff97ee611373f57a": "fins de tâche",
+  "ff98175d9ea0ed3b": ["Échec de la modification de ", ["label"]],
   "ff9d14c71cfe9ba0": "Appareil de l’agent",
   "ffa97dd5c4bd21b8": "Région pour Gemini Enterprise ou Agent Platform.",
   "ffa99661c1bed786": "Réinitialiser la police à chasse fixe à la valeur par défaut",

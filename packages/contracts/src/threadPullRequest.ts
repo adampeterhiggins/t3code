@@ -144,6 +144,8 @@ export const ThreadPullRequestWatch = Schema.Struct({
    * Absent until a read with Devin Review connected.
    */
   devinReview: Schema.optional(DevinReviewStatusSnapshot),
+  /** Set on an ended watch when Stop cleared it, so the next turn is told once. */
+  stoppedAt: Schema.optional(IsoDateTime),
 });
 export type ThreadPullRequestWatch = typeof ThreadPullRequestWatch.Type;
 

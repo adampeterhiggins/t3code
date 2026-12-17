@@ -661,6 +661,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle (fork)", (it) => {
             NodeServices.layer,
             NodeCrypto.layer,
             Layer.mock(PullRequestService.PullRequestService)({
+              withSharedProjectReads: (effect) => effect,
               detail: (reference) =>
                 Effect.succeed({
                   ...watchedPullRequestDetail({
@@ -745,6 +746,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle (fork)", (it) => {
             NodeServices.layer,
             NodeCrypto.layer,
             Layer.mock(PullRequestService.PullRequestService)({
+              withSharedProjectReads: (effect) => effect,
               watchFingerprint: () => Effect.succeed({ status: "steady", remarks: "" }),
               invalidate: () => Effect.void,
               detail: () =>
@@ -846,6 +848,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle (fork)", (it) => {
         NodeServices.layer,
         NodeCrypto.layer,
         Layer.mock(PullRequestService.PullRequestService)({
+          withSharedProjectReads: (effect) => effect,
           watchFingerprint: (input) =>
             input.number === 21
               ? Deferred.await(read22).pipe(Effect.as(null))
@@ -927,6 +930,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle (fork)", (it) => {
           Layer.mergeAll(
             Layer.mergeAll(NodeServices.layer, NodeCrypto.layer),
             Layer.mock(PullRequestService.PullRequestService)({
+              withSharedProjectReads: (effect) => effect,
               detail: (input) => {
                 // The runtime is shared, so other tests' watches are swept too.
                 if (input.projectId === projectId) reads += 1;

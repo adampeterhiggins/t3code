@@ -10,6 +10,7 @@ import { HtmlPreviewToolkit, HtmlRenderToolkit, type HtmlToolkit } from "./tools
 const INVALID_PAGE_ERRORS = new Set([
   "HtmlRenderFileError",
   "HtmlRenderFilesNotFoundError",
+  "HtmlRenderFileNotFoundError",
   "HtmlRenderFileTooLargeError",
   "HtmlRenderPageTooLargeError",
   "HtmlRenderViewportHeightError",

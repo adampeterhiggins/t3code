@@ -1170,7 +1170,9 @@ it.effect("shared intake preserves durable attachment bytes after a lost launch 
     assert.equal(rejectedEdit._tag, "OrchestratorCommandRejectedError");
     assert.equal((yield* claimedFiles).length, beforeRejectedEdit);
     assert.deepEqual(yield* fs.readFile(filePath), new Uint8Array([5, 6, 7, 8]));
-    const send = ThreadMessageIntake.sendToThread({
+    const sendAttachments = yield* ThreadMessageIntake.makeAttachmentSender;
+    const send = sendAttachments({
+      retryable: false,
       commandId: CommandId.make("intake-send"),
       projectId,
       threadId: input.threadId,
@@ -2339,6 +2341,7 @@ it.effect("replays an accepted send after the project disables the instance", ()
   );
   return Effect.gen(function* () {
     const launches = yield* ThreadLaunch.ThreadLaunchService;
+    const threads = yield* ThreadManagement.ThreadManagementService;
     const settings = yield* ServerSettings.ServerSettingsService;
     const created = yield* launches.launch(
       launchInput({
@@ -2358,7 +2361,7 @@ it.effect("replays an accepted send after the project disables the instance", ()
       createdBy: "user" as const,
       creationSource: "web" as const,
     };
-    const first = yield* ThreadMessageIntake.sendToThread(sendInput);
+    const first = yield* threads.sendToThread(sendInput);
 
     yield* settings.updateSettings({
       projectSettingsOverrides: {
@@ -2366,14 +2369,16 @@ it.effect("replays an accepted send after the project disables the instance", ()
       },
     });
 
-    const retry = yield* ThreadMessageIntake.sendToThread(sendInput);
+    const retry = yield* threads.sendToThread(sendInput);
     assert.equal(retry.message.id, first.message.id);
 
-    const fresh = yield* ThreadMessageIntake.sendToThread({
-      ...sendInput,
-      commandId: CommandId.make("command:send:fresh-after-disable"),
-      messageId: MessageId.make("message:send:fresh-after-disable"),
-    }).pipe(Effect.flip);
+    const fresh = yield* threads
+      .sendToThread({
+        ...sendInput,
+        commandId: CommandId.make("command:send:fresh-after-disable"),
+        messageId: MessageId.make("message:send:fresh-after-disable"),
+      })
+      .pipe(Effect.flip);
     if (fresh._tag !== "ThreadManagementProviderInstanceDisabledError") {
       assert.fail(`expected ThreadManagementProviderInstanceDisabledError, got ${fresh._tag}`);
     }

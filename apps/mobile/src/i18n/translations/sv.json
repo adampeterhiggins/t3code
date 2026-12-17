@@ -429,6 +429,7 @@
   ],
   "07287417557c311f": "Title",
   "0736b46eea19f994": "Fortsätt i en ny flik med",
+  "07376fb60aafbb40": ["Nekad · ", ["path"]],
   "07627d52520f91af": [
     "Inget lyssnar på port ",
     ["port"],
@@ -541,6 +542,7 @@
   "09f80834666668e9": "Sök efter leverantörsuppdateringar",
   "0a024541e6199e37": ["Kunde inte uppdatera ”", ["project"], "”"],
   "0a05506340bd7a9c": "Inga meddelanden hittades.",
+  "0a0aefcbfebac904": [["hop"], " · Misslyckades"],
   "0a0fade1731c8f3d": "Inga textändringar",
   "0a118e17be80ac33": "vibrera",
   "0a1c2849a9685dcc": "Tom flik",
@@ -873,6 +875,7 @@
   ],
   "0f76020eb2fe072e": ["Logga in på ", ["provider"]],
   "0f8f21eb6c71c604": "Att rensa cacher tar aldrig bort miljöanslutningar, autentiseringsuppgifter, kontodata eller utseendeinställningar.",
+  "0f8f5455c3cd666f": ["Skapade ", ["label"]],
   "0f9ee33c83dbc5da": "Styr om nu",
   "0fa16fcdb2476ac4": "Uppdaterar versionshanteringsstatus",
   "0fa184e38ea1281b": "Enhetsströmmen misslyckades.",
@@ -989,6 +992,7 @@
   "11f60421f04f3bc7": "Nya worktrees kopierar de här filerna och kör de här skripten, precis som Conductor. Bara jag skriver den ocommittade .conductor/settings.local.toml; Repo skriver .conductor/settings.toml för alla som klonar det.",
   "11fa54fea9d81885": ["Startade ", ["time"]],
   "11faf741fc0074c4": "startad",
+  "1200e62a6d540c14": [["hop"], " · Inte kontrollerad"],
   "12019a2608ba018f": "Ändra storlek på detaljpanelen",
   "1215afca9f8fa0a9": "Öppna PDF",
   "121f65863c7ba81c": "Kopiera",
@@ -2585,6 +2589,7 @@
       }
     ]
   ],
+  "2c35be7a859941f0": ["Skapar ", ["label"]],
   "2c4482a559531ded": "Det gick inte att ta bort API-nyckeln.",
   "2c48d0c6ee3cc9ec": "nu",
   "2c4a1f91841daf05": "En tråd, samma konversation",
@@ -3103,6 +3108,7 @@
       }
     ]
   ],
+  "35191466396e93e0": ["+", ["percent"], " % nu"],
   "352b007b8041ec80": "Etiketter…",
   "352bf8468abfcf21": ["Starta ett till skal i ", ["folder"]],
   "35325225704f953e": "Försök igen eller ta bort den misslyckade bilagan",
@@ -4760,7 +4766,6 @@
     ]
   ],
   "514df1d43762b1f4": "Välj en miljö under Transkribera på för att hantera dess modeller och molnleverantör.",
-  "51501c6c2d5a471e": "Bakgrundsuppgift",
   "515074fe681f38bb": "Gå till start",
   "5154426f23880dcf": "Prompten öppnas i en ny uppgift när kloningen startar.",
   "515cd49a93147b17": "Den här enheten kunde inte signera parkopplingsbegäran.",
@@ -5087,7 +5092,6 @@
     ["via"],
     " för att läsa trådar på maskinerna den länkar till."
   ],
-  "56a4f42d7088ad75": "Övervakare",
   "56a8ce1ec65b9995": ["Uppdaterad till ", ["version"], "."],
   "56aab9a5adf8bd92": "Det gick inte att läsa in datorbegäranden:",
   "56b08973f1be2a25": "Feedback skickad till OpenAI",
@@ -5513,6 +5517,7 @@
   "5ed26a9d09ec7a64": "Starta från ärende",
   "5ed58f4bd714f5b2": "Uppgiften kunde inte sparas i utkorgen.",
   "5ede12d8455e7071": "Tidigare arbete",
+  "5ef0f0c490befdec": ["Nekad · ", ["label"]],
   "5f0a36b3db7db055": "Öppna filer",
   "5f11c1b483b66fed": "Ändra Discord-tråd…",
   "5f26aef235acd5f7": "ljust läge",
@@ -8599,6 +8604,7 @@
     "."
   ],
   "8e204ff0a93b163a": "Hålls utanför chatten, i en privat fil som den här agentens kommandon kan läsa i 24 timmar",
+  "8e371011c030c973": ["+", ["percent"], " % om ", ["duration"]],
   "8e4409d2062d8f3d": "Kunde inte hämta en parkopplingskod där",
   "8e44c311b0060c14": "Misslyckades",
   "8e4c109a97456d97": [
@@ -9369,6 +9375,7 @@
   "9842880493c5d4b3": "Väntar",
   "98445e1881643eb7": "Läs in tidigare aktivitet",
   "98523561eba124b7": "Hantera köade meddelanden",
+  "9853fc48123a72bc": ["Misslyckades · ", ["label"]],
   "9857884318f5d36c": ["Kör ", ["run"]],
   "985e9f1dac7c604e": "Sök projekt",
   "9865ef96a2e58157": [
@@ -9641,6 +9648,16 @@
   "9bc76e2b0ed0d8cf": "Webbplatsmall",
   "9bc8966d1eed635d": "pull request",
   "9bd65e8739cd06ae": "Vissa miljöer rapporterar fortfarande. Summorna är ofullständiga.",
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " körning pågår"],
+        "other": [["count"], " körningar pågår"]
+      }
+    ]
+  ],
   "9bf7e48e6694d2cf": ["Se till att ", ["host"], " är vaken och online."],
   "9bf9b364249a5911": [
     "Segment ",
@@ -10622,6 +10639,7 @@
       }
     ]
   ],
+  "ab679a5ba95bf9b2": ["Kunde inte skapa ", ["label"]],
   "ab6c5c4ec7614435": "Push är inte tillgängligt just nu.",
   "ab6c733017464571": "Öppnar inloggningen. Tryck länge för att kopiera.",
   "ab72d114d0d156a9": "Spara",
@@ -11114,7 +11132,6 @@
       }
     ]
   ],
-  "b3b574a4fc90cc14": [["items"], " och ", ["last"]],
   "b3ba5706e76376b1": "Flytta utkastet till den här raden",
   "b3e9819921187846": "Det gick inte att öppna kameran.",
   "b3fa1369256921f6": "Terminalen är inte tillgänglig",
@@ -11264,7 +11281,6 @@
       }
     ]
   ],
-  "b587ba15d20394a8": [["count"], " körningar pågår"],
   "b5943dd2cffc2eaa": "I kväll",
   "b5b36c15ab6a86c1": "Kunde inte spara det köade meddelandet.",
   "b5bb030441c94d6d": "Sök granskare",
@@ -11653,6 +11669,7 @@
       }
     ]
   ],
+  "be81ceabbb653b72": ["Redigerar ", ["label"]],
   "be83fe1c42b81898": "Eller ange adress och kod",
   "be844013061314d2": [
     [
@@ -13613,6 +13630,7 @@
   "dd60f32ec278b01d": "Agentverktyg",
   "dd633616606eb095": "Sök etiketter",
   "dd73ca1e2210aecf": "Sök Linear-ärenden",
+  "dd7a0e610bf902ea": ["Stoppad · ", ["label"]],
   "dd905a924a0fe461": "Beskriv dina ändringar…",
   "dd955cc248d3f3c2": [
     ["organization"],
@@ -14081,6 +14099,7 @@
       }
     ]
   ],
+  "e33b2780c2056117": ["Redigerade ", ["label"]],
   "e350a6fa48c9b2f8": "Dra hit ett objekt.",
   "e35363e1e444e3b5": [
     "Ingen token sparad; servern använder ",
@@ -14554,6 +14573,7 @@
     ]
   ],
   "eb14f029220a1981": "Stäng fel",
+  "eb1790e015a8b351": ["+", ["percent"], " % Återställs strax"],
   "eb1ec0903b8ed338": "Den här maskinen har inga länkade maskiner.",
   "eb2c6bd744940fda": "Den genererade publika DPoP-nyckeln är ogiltig.",
   "eb3d2650a8b6632a": "Webbsökning",
@@ -15482,6 +15502,7 @@
   ],
   "faae25af07927641": ["Ansluten som ", ["name"], " (", ["email"], ") i ", ["workspace"], "."],
   "fab1b6c87b210073": "Stäng utan att svara",
+  "fab434b13ad60559": ["Stoppad · ", ["path"]],
   "fabf341453338782": "Tangentbord",
   "fac006738a9bb6b1": "Dela länk",
   "fac83bd7643624dd": ["Stoppa ", ["label"], "?"],
@@ -15801,6 +15822,7 @@
     ]
   ],
   "ff8f9123d05a95f9": "Läser fortfarande in projektets grenar.",
+  "ff98175d9ea0ed3b": ["Kunde inte redigera ", ["label"]],
   "ff9b619c19ecf1ff": "Visningsyta",
   "ffb70d35dc17a8fa": "Välj repon",
   "ffc390b5a7237de4": "Bara en session som hanterar åtkomst här kan svara på det här.",

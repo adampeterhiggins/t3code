@@ -480,7 +480,7 @@ export function SubagentTurnItemLink({
     childThreadId: ThreadId | null | undefined;
     fallbackTitle: string;
     action: ReactNode;
-    onOpen: () => void;
+    onOpen?: () => void;
   };
 }) {
   const gt = useGT();
@@ -512,7 +512,7 @@ function SubagentTimelineLink(props: {
     | {
         readonly prompt: string;
         readonly action: ReactNode;
-        readonly onOpen: () => void;
+        readonly onOpen?: (() => void) | undefined;
       }
     | undefined;
   readonly parentRef: ScopedThreadRef;
@@ -606,7 +606,7 @@ function SubagentTimelineLink(props: {
             {...(open
               ? trigger(
                   (intent) => {
-                    onOpen();
+                    onOpen?.();
                     open(intent);
                   },
                   { panel },

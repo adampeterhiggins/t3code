@@ -121,7 +121,11 @@ it.effect.each(["on time", "after restart"])(
         Layer.mock(ProjectionStore.ProjectionStoreV2)({
           getLimitRecoveryCandidates: () =>
             Ref.get(current).pipe(
-              Effect.map((shell) => (shell.status === "failed" ? [shell] : [])),
+              Effect.map((shell) =>
+                shell.status === "failed"
+                  ? [{ ...shell, latestRunModel: shell.modelSelection.model }]
+                  : [],
+              ),
             ),
         }),
         Layer.mock(ServerSettings.ServerSettingsService)({

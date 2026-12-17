@@ -305,7 +305,7 @@ describe("CLIProxyAPI built-in management API", () => {
       const {
         accounts: [account],
       } = yield* (yield* test.api).readAccounts(config);
-      expect(account).toMatchObject({ driver: "grok", email: "x@example.com" });
+      expect(account).toMatchObject({ driver: "cursor", email: "x@example.com" });
       expect(account?.usageLimits.windows).toMatchObject([
         { id: "subscription", kind: "weekly", usedPercent: 40 },
       ]);
@@ -419,7 +419,7 @@ describe("CLIProxyAPI built-in management API", () => {
       });
       const api = yield* test.api;
       const result = yield* api.readAccounts(config);
-      expect(result.accounts[0]?.driver).toBe("grok");
+      expect(result.accounts[0]?.driver).toBe("cursor");
       expect(result.accounts[0]?.usageLimits.windows).toMatchObject([
         {
           id: "subscription",

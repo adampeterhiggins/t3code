@@ -123,7 +123,13 @@ import {
   useLinkedThreadPullRequestWithSupport,
   ThreadSearchPullRequestNumber,
 } from "../ThreadStatusIndicators";
-import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "../Sidebar.snooze";
+import {
+  pickSnoozePreset,
+  resolveSnoozePresets,
+  snoozeWakeLabel,
+  type SnoozePreset,
+} from "../Sidebar.snooze";
+import { useQuietThreadShell } from "../../state/entities";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
@@ -195,6 +201,12 @@ export function RelativeTimeLabel(props: { timestamp: string | null }) {
   return props.timestamp === null
     ? null
     : compactSidebarTimeLabel(props.timestamp, Date.parse(`${nowMinute}:00.000Z`), m);
+}
+
+export function SnoozeWakeLabel(props: { snoozedUntil: string }) {
+  const nowMinute = useNowMinute();
+  const m = useMessages();
+  return snoozeWakeLabel(props.snoozedUntil, { now: `${nowMinute}:00.000Z` }, m);
 }
 
 export function JumpHintBadge(props: { label: string }) {
@@ -455,9 +467,8 @@ export function SortableThreadRow(
     transition: contextDrag && isDragging ? "transform 150ms ease-out" : transition,
     isDragging: isDragging && !contextDrag,
   };
-  // The sidebar arranges rows from quiet shells, which hold still while a
-  // thread streams; reading the live shell here re-renders only this row.
-  const liveThread = useThreadShell(
+  // Quiet shells skip opens increments and running streaming-tick count/preview churn.
+  const liveThread = useQuietThreadShell(
     scopeThreadRef(rowProps.thread.environmentId, rowProps.thread.id),
   );
   // A runtime on the arranged copy but not the run-less live shell is the list's launch overlay.
@@ -552,7 +563,7 @@ type SidebarThreadRowProps = SidebarRowTabProps & {
   dropVerb: SidebarDropVerb | null;
   dragOverPinned: boolean;
   sweepAction: SidebarSweepAction | null;
-  snoozeWakeLabelText: string | null;
+  snoozedUntil: string | null;
   wokeAt: string | null;
   isActive: boolean;
   // One side of the split view on screen: the routed chat or the one beside it.
@@ -1749,10 +1760,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         <span className="text-xs pointer-events-auto">
                           <PendingSyncLabel />
                         </span>
-                      ) : variantAction === "unsnooze" && props.snoozeWakeLabelText !== null ? (
+                      ) : variantAction === "unsnooze" && props.snoozedUntil !== null ? (
                         <span className="inline-flex items-center gap-1 text-xs text-info-foreground tabular-nums">
                           <AlarmClockIcon aria-hidden className="size-3" />
-                          {props.snoozeWakeLabelText}
+                          {<SnoozeWakeLabel snoozedUntil={props.snoozedUntil} />}
                         </span>
                       ) : (inFolder ? isWokeStatus : isWoke) ? (
                         <SharedTooltipTrigger
@@ -2013,17 +2024,18 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                             "pointer-events-none absolute right-0 opacity-0",
                         )}
                       >
-                        {statusInSlot || isWokeStatus
-                          ? headerStatus || pendingSync
-                            ? statusNode
-                            : unifyTabs || !timeInStatusSlot
-                              ? null
-                              : variantAction === "unsnooze" && props.snoozeWakeLabelText !== null
-                                ? props.snoozeWakeLabelText
-                                : variantAction === "unsettle"
-                                  ? settledTimeLabel(thread, messages)
-                                  : threadTimeLabel(thread, messages)
-                          : null}
+                        {statusInSlot || isWokeStatus ? (
+                          headerStatus || pendingSync ? (
+                            statusNode
+                          ) : unifyTabs || !timeInStatusSlot ? null : variantAction ===
+                              "unsnooze" && props.snoozedUntil !== null ? (
+                            <SnoozeWakeLabel snoozedUntil={props.snoozedUntil} />
+                          ) : variantAction === "unsettle" ? (
+                            settledTimeLabel(thread, messages)
+                          ) : (
+                            threadTimeLabel(thread, messages)
+                          )
+                        ) : null}
                       </span>
                       {showHoverActions || newTabButton ? (
                         <span
@@ -2151,7 +2163,8 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
 }) {
   const gt = useGT();
   const thread =
-    useThreadShell(scopeThreadRef(props.thread.environmentId, props.thread.id)) ?? props.thread;
+    useQuietThreadShell(scopeThreadRef(props.thread.environmentId, props.thread.id)) ??
+    props.thread;
   const accessibility = resolveSidebarRowAccessibility({
     title: thread.title,
     statusLabel: null,

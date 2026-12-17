@@ -748,6 +748,7 @@
     " nicht erreichen kann, endet Slack auf einer Seite, die nicht lädt. Füge die URL dieser Seite hier ein."
   ],
   "073385b60f0e5c2c": "Nutzungslimits sind für diesen Anbieter nicht verfügbar",
+  "07376fb60aafbb40": ["Abgelehnt · ", ["path"]],
   "0739a81c1e02a6b3": "Angemeldet.",
   "073ad21690501dcf": "Aktualisiere die Desktop-App, um Snapshots zu nutzen.",
   "074190c28b46b9f8": "Update installieren und T3 Code neu starten?\n\nLaufende Threads werden pausiert, damit du sie nach dem Neustart fortsetzen kannst.",
@@ -1571,6 +1572,7 @@
   "0f7bd4a3bc5eb8e5": "Der Status eines Threads, etwa „Arbeitet“ oder „Fertig“, erscheint anstelle der Zeit. Ist die Zeit ausgeblendet, bleibt der Status am Ende der oberen Zeile.",
   "0f7ca1cc4fbbbeb3": "Seite ändern…",
   "0f8bee1d8602ddf7": "Neu verbinden",
+  "0f8f5455c3cd666f": [["label"], " erstellt"],
   "0f9626425493a0bf": "Es ist kein Sprachmodell geladen.",
   "0f9749e966e8230f": "Unverändert",
   "0f9de8001f153304": "Automatisch (gemischt)",
@@ -2296,7 +2298,6 @@
     ]
   ],
   "16dc23b38286d7a8": "Veraltet",
-  "16dc67f5429d8bae": "Hintergrundarbeit",
   "16dce40186d05bc8": [
     ["target"],
     " kann nicht zurückverknüpfen: Verknüpfte Umgebungen sind dort aus."
@@ -4433,6 +4434,7 @@
   "2c2a108aee32383b": [["name"], " wird heruntergeladen"],
   "2c2b437431e4cd1d": "Keine Anbieter verfügbar",
   "2c2ba2b270e1e03a": "Merge-Bereitschaft geprüft",
+  "2c35be7a859941f0": [["label"], " wird erstellt"],
   "2c3e0ec0fbb00819": "Commit-SHA kopieren",
   "2c451ef753d87b29": "Zugriff vor dem Speichern prüfen",
   "2c50aed59a4f08c7": [["value"], " Min."],
@@ -8388,7 +8390,6 @@
   "4e2c7d3a46bfc1a4": "Die Anfrage an die Umgebung konnte nicht autorisiert werden.",
   "4e35f20768655e8d": "Die Umgebungssitzung ist abgelaufen.",
   "4e3651869ea68676": "Einrichtungsfortschritt",
-  "4e3942af3dfcf2dc": "Minikarte mit Systemaudio synchronisieren",
   "4e3d361728cb9b37": "Nur lesen",
   "4e43a2a537b5590e": [
     "Discord von ",
@@ -10134,6 +10135,7 @@
   "5eeb203080dd342c": "Kommentar zum Zitat hinzufügen",
   "5eec9a47686ed263": "gestoppt",
   "5ef0be7c2a4fb9e0": "Energie-Intervall des inaktiven Hosts in Sekunden",
+  "5ef0f0c490befdec": ["Abgelehnt · ", ["label"]],
   "5efa21c55ba2ac54": "Diese Verbindung kann Zugriffslinks erstellen, aber keine autorisierten Clients anzeigen.",
   "5efc72c86adec3f5": "Diese Verbindung kann keine Terminals steuern.",
   "5eff511b0ac324d1": "Keine Threads.",
@@ -12510,7 +12512,6 @@
   "73b40c54f292b3df": "Noch kein Pull Request auf diesem Branch.",
   "73b5306b70c02abc": "Pull Requests werden geladen…",
   "73b730302b8f5dda": "Dieses E-Book benötigt ein Lesegerät, das sein DRM unterstützt.",
-  "73b77a70fe8f8de2": "Die sichtbare Minikarte reagiert automatisch auf alle Töne dieses Geräts, einschließlich Anrufen und Hinweisen. Zum Start ist Bildschirmzugriff erforderlich. Die Videoaufnahme stoppt sofort. Audio bleibt auf diesem Gerät und wird nie gespeichert.",
   "73bdcde8e15c5551": "Auswahl nicht verfügbar",
   "73c1c19ec2b2398d": "Speicherplatz fast voll",
   "73c7d011dc4a1460": "System",
@@ -14182,7 +14183,6 @@
   "822b2e379e3b5146": "Hoch",
   "8235cb84aab88fdf": "Nächstes Kapitel",
   "823762cfae334a4c": "Unterhaltung einklappen",
-  "823d3d690f50920d": "Die Synchronisierung mit Systemaudio konnte nicht gestartet werden. Überprüfe die Zugriffsrechte für Bildschirm und Systemaudio.",
   "823e4ffa657de56d": "Granola-Notiz…",
   "82410ee7e0b0a43f": "Keine Adresse, die ein anderer Rechner erreichen kann",
   "82421569f3db4125": "Genehmigung abgelehnt. Deine Nachricht hat sich geändert und wurde daher nicht gesendet.",
@@ -16374,6 +16374,7 @@
   "984c25ffcae69300": "Backend hinzufügen",
   "984d1a8ef47aef2a": "Keine passenden Modelle.",
   "98523561eba124b7": "Eingereihte Nachrichten verwalten",
+  "9853fc48123a72bc": ["Fehlgeschlagen · ", ["label"]],
   "9857884318f5d36c": ["Führt ", ["run"], " aus"],
   "985e9f1dac7c604e": "Projekte durchsuchen",
   "9864e63ca4ff358a": "Eingabefeld schließen",
@@ -16703,6 +16704,16 @@
   "9bd6e73a2b1ac6a1": "Transkriptions-Hardware und Entladen des Modells",
   "9bdfe3b2dfeb36f3": "Verbindung zur Umgebung wird wiederhergestellt. Versuche es erneut, sobald sie verbunden ist.",
   "9be2f7b6831b596e": "Tokens nach Typ",
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Ausführung läuft"],
+        "other": [["count"], " Ausführungen laufen"]
+      }
+    ]
+  ],
   "9bede76932d0f612": "Gespeichert, läuft aber noch nicht.",
   "9bf7e48e6694d2cf": ["Stelle sicher, dass ", ["host"], " wach und online ist."],
   "9bfda9f7bcc5ccbe": "Conductor-Einstellungsdatei",
@@ -17620,6 +17631,7 @@
     },
     " to cancel"
   ],
+  "a3a757da09429992": "Hintergrundarbeit",
   "a3afdaf04dd6b4f3": [
     "Wakes at ",
     {
@@ -18518,6 +18530,7 @@
   "ab5a2a5731282a75": "Deaktivieren",
   "ab5f392a477e78d2": "Entwurf verwerfen",
   "ab6112af4506393d": "Zusammenfassung wird geladen…",
+  "ab679a5ba95bf9b2": [["label"], " konnte nicht erstellt werden"],
   "ab6c5c4ec7614435": "Pushen ist derzeit nicht verfügbar.",
   "ab6d1fa82328c2e1": "Geteilte Ansicht öffnen",
   "ab72d114d0d156a9": "Speichern",
@@ -19519,7 +19532,6 @@
     ]
   ],
   "b3b403f3da9bdafa": "Ref konnte nicht gewechselt werden.",
-  "b3b574a4fc90cc14": [["items"], " und ", ["last"]],
   "b3b936a1193b1c0d": "Schriftgröße für Code",
   "b3c32a92bdd14224": [["action"], " (Eingabe)"],
   "b3c9fae9956c102c": "Leer lassen, um den Titel des zuletzt geöffneten Tabs zu verwenden.",
@@ -19746,7 +19758,6 @@
       }
     ]
   ],
-  "b587ba15d20394a8": [["count"], " Ausführungen laufen"],
   "b5943dd2cffc2eaa": "Heute Abend",
   "b5971dabf86941ef": "Gib den Ordnerpfad stattdessen mit @ ein.",
   "b59db11faa0ed7ac": "Vorschau kann nicht geöffnet werden",
@@ -23716,6 +23727,7 @@
       }
     ]
   ],
+  "d95c0ec500affcbd": "Ausblenden",
   "d963b815412a7698": "Tastenkürzel kopieren",
   "d967b0104ee266d8": "Hat Konflikte",
   "d96f05c4dc6c88f1": "Slack-Nachrichten durchsuchen",
@@ -24156,6 +24168,7 @@
   "dd6d9503934ab707": "Bestehendes aktualisieren",
   "dd7535564926eee7": "Installiere das Aufnahme-Hilfsprogramm, um fortzufahren",
   "dd75c523382449f9": "Thread erstellen",
+  "dd7a0e610bf902ea": ["Gestoppt · ", ["label"]],
   "dd81334a29f184d5": "Monitor für inaktiven Host",
   "dd875ef79956ae6a": "Andere widerrufen",
   "dd89d1ad1667ec1e": ["Seit ", ["duration"], " verbunden"],
@@ -24743,6 +24756,7 @@
   "e3349eb2353ee27c": "Die Genehmigung neuer Geräte ist aus, daher kann sich ein widerrufenes Gerät, das bei deinem T3-Connect-Konto angemeldet ist, von selbst wieder verbinden.",
   "e339939e626a458a": "Löschen bestätigen",
   "e339f34bb2e4ad66": "Beliebig",
+  "e33b2780c2056117": [["label"], " bearbeitet"],
   "e33e526a47f7ef55": "Branch",
   "e3423ee388bf3849": "Standardmodell auf Standard zurücksetzen",
   "e34b2579eebf8f8f": ["Ausgabe von Zelle ", ["number"]],
@@ -27243,6 +27257,7 @@
   "faaf84ee45e751f7": "Verbreitere das Fenster, um beide Chats zu sehen",
   "faafe7a671300409": "Läuft",
   "fab2b840662befd1": "zurück zur Entscheidung",
+  "fab434b13ad60559": ["Gestoppt · ", ["path"]],
   "fad02ca165bc267f": "Führt eigene Schritte aus",
   "fad27a16da82f2b0": "Verwende dein ChatGPT-Abo.",
   "fad463e3769f1ce4": ["Agent @", ["handle"], ", ", ["title"], ". Show in Subagents panel"],
@@ -27695,6 +27710,7 @@
     ]
   ],
   "ff97ee611373f57a": "Abschlüsse",
+  "ff98175d9ea0ed3b": [["label"], " konnte nicht bearbeitet werden"],
   "ff9d14c71cfe9ba0": "Agentengerät",
   "ffa97dd5c4bd21b8": "Region für Gemini Enterprise oder Agent Platform.",
   "ffa99661c1bed786": "Monospace-Schrift auf Standard zurücksetzen",

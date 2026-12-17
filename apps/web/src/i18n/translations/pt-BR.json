@@ -745,6 +745,7 @@
     ", o Slack termina em uma página que não carrega. Cole a URL dessa página aqui."
   ],
   "073385b60f0e5c2c": "Os limites de uso não estão disponíveis para este provedor",
+  "07376fb60aafbb40": ["Recusado · ", ["path"]],
   "0739a81c1e02a6b3": "Conectado.",
   "073ad21690501dcf": "Atualize o app desktop para usar snapshots.",
   "074190c28b46b9f8": "Instalar a atualização e reiniciar o T3 Code?\n\nAs threads em execução serão pausadas para que você possa retomá-las após a reinicialização.",
@@ -1571,6 +1572,7 @@
   "0f7bd4a3bc5eb8e5": "O status de um thread, como Trabalhando ou Concluído, aparece no lugar do tempo. Com o tempo oculto, o status fica no fim da linha de cima.",
   "0f7ca1cc4fbbbeb3": "Alterar página…",
   "0f8bee1d8602ddf7": "Reconectar",
+  "0f8f5455c3cd666f": ["Criou ", ["label"]],
   "0f9626425493a0bf": "Nenhum modelo de fala está carregado.",
   "0f9749e966e8230f": "Inalterado",
   "0f9de8001f153304": "Automático (misto)",
@@ -2295,7 +2297,6 @@
     ]
   ],
   "16dc23b38286d7a8": "Legado",
-  "16dc67f5429d8bae": "Trabalho em segundo plano",
   "16dce40186d05bc8": [
     ["target"],
     " não pode vincular de volta: Ambientes vinculados está desativado lá."
@@ -4441,6 +4442,7 @@
   "2c2a108aee32383b": ["Baixando ", ["name"]],
   "2c2b437431e4cd1d": "Nenhum provedor disponível",
   "2c2ba2b270e1e03a": "Prontidão para merge verificada",
+  "2c35be7a859941f0": ["Criando ", ["label"]],
   "2c3e0ec0fbb00819": "Copiar SHA do commit",
   "2c451ef753d87b29": "Verificar acesso antes de salvar",
   "2c50aed59a4f08c7": [["value"], " min"],
@@ -8356,7 +8358,6 @@
   "4e2c7d3a46bfc1a4": "Não foi possível autorizar a solicitação ao ambiente.",
   "4e35f20768655e8d": "A sessão do ambiente expirou.",
   "4e3651869ea68676": "Progresso da configuração",
-  "4e3942af3dfcf2dc": "Sincronizar o minimapa com o áudio do sistema",
   "4e3d361728cb9b37": "Somente leitura",
   "4e43a2a537b5590e": [
     "Desconectar o Discord de ",
@@ -9769,14 +9770,7 @@
   "5b1c5de444b1e917": "Não foi possível baixar o arquivo",
   "5b2287f7b10cfa2f": "Offline",
   "5b244ccb8a5d771e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " aberto"],
-        "other": [["count"], " abertos"]
-      }
-    ]
+    ["count", "plural", { "one": [["count"], " aberto"], "other": [["count"], " abertos"] }]
   ],
   "5b2ac62b8df0d528": "Status",
   "5b2d286c615193ef": "Item vinculado",
@@ -10106,6 +10100,7 @@
   "5eeb203080dd342c": "Adicionar comentário à citação",
   "5eec9a47686ed263": "parada",
   "5ef0be7c2a4fb9e0": "Intervalo de energia do host ocioso em segundos",
+  "5ef0f0c490befdec": ["Recusado · ", ["label"]],
   "5efa21c55ba2ac54": "Esta conexão pode criar links de acesso, mas não pode ver os clientes autorizados.",
   "5efc72c86adec3f5": "Esta conexão não pode controlar terminais.",
   "5eff511b0ac324d1": "Nenhuma thread.",
@@ -12479,7 +12474,6 @@
   "73b40c54f292b3df": "Ainda não há pull request neste branch.",
   "73b5306b70c02abc": "Carregando os pull requests…",
   "73b730302b8f5dda": "Este e-book exige um leitor compatível com seu DRM.",
-  "73b77a70fe8f8de2": "Quando visível, o minimapa acompanha automaticamente todo o áudio deste dispositivo, incluindo chamadas e alertas. É preciso acessar a tela para iniciar. O vídeo para imediatamente. O áudio fica neste dispositivo e nunca é salvo.",
   "73bdcde8e15c5551": "Seleção indisponível",
   "73c1c19ec2b2398d": "Quase sem espaço em disco",
   "73c7d011dc4a1460": "Sistema",
@@ -14148,7 +14142,6 @@
   "822b2e379e3b5146": "Alto",
   "8235cb84aab88fdf": "Próximo capítulo",
   "823762cfae334a4c": "Recolher conversa",
-  "823d3d690f50920d": "Não foi possível iniciar a sincronização com o áudio do sistema. Verifique as permissões de acesso à tela e ao áudio do sistema.",
   "823e4ffa657de56d": "Nota do Granola…",
   "82410ee7e0b0a43f": "Nenhum endereço que outra máquina consiga acessar",
   "82421569f3db4125": "Aprovação recusada. Sua mensagem mudou, então não foi enviada.",
@@ -16347,6 +16340,7 @@
   "984c25ffcae69300": "Adicionar backend",
   "984d1a8ef47aef2a": "Nenhum modelo corresponde.",
   "98523561eba124b7": "Gerenciar mensagens na fila",
+  "9853fc48123a72bc": ["Falha · ", ["label"]],
   "9857884318f5d36c": ["Executa ", ["run"]],
   "985e9f1dac7c604e": "Pesquisar projetos",
   "9864e63ca4ff358a": "Fechar o editor",
@@ -16679,6 +16673,16 @@
   "9bd6e73a2b1ac6a1": "Hardware de transcrição e descarregamento do modelo",
   "9bdfe3b2dfeb36f3": "Reconectando ao ambiente. Tente novamente quando estiver conectado.",
   "9be2f7b6831b596e": "Tokens por tipo",
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " execução em andamento"],
+        "other": [["count"], " execuções em andamento"]
+      }
+    ]
+  ],
   "9bede76932d0f612": "Salvo, mas ainda não está em execução.",
   "9bf7e48e6694d2cf": ["Verifique se ", ["host"], " está ativo e online."],
   "9bfda9f7bcc5ccbe": "Arquivo de configurações do Conductor",
@@ -17606,6 +17610,7 @@
     },
     " to cancel"
   ],
+  "a3a757da09429992": "Trabalho em segundo plano",
   "a3afdaf04dd6b4f3": [
     "Wakes at ",
     {
@@ -17629,14 +17634,7 @@
   "a3bcc98c13c8bfc2": "Revisado",
   "a3bcedcc70a86ee9": "Uso: custo",
   "a3bf0c85c10be78d": "Chats paralelos não podem iniciar chats paralelos.",
-  "a3d03da7c8b9912e": [
-    "vinculado",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3d03da7c8b9912e": ["vinculado", " ", { "i": 1, "v": "v" }],
   "a3dbe160b52ce9a9": "Escolha cards detalhados ou linhas compactas para os grupos definidos como Padrão.",
   "a3dc498834e755da": "Verifica uma vez por minuto novas @menções ao bot ou ao ID de usuário abaixo. Escolha um projeto primeiro. Menções mais antigas são ignoradas. As threads usam o modo de permissão do projeto e são executadas enquanto este servidor está online.",
   "a3de7be51efc0bf0": "Os cookies e logins dele serão excluídos. As abas do desktop já abertas neste perfil continuam abertas até você fechá-las; as abas do navegador do servidor fecham agora.",
@@ -18505,6 +18503,7 @@
   "ab5a2a5731282a75": "Desativar",
   "ab5f392a477e78d2": "Descartar rascunho",
   "ab6112af4506393d": "Carregando resumo…",
+  "ab679a5ba95bf9b2": ["Falha ao criar ", ["label"]],
   "ab6c5c4ec7614435": "O push não está disponível no momento.",
   "ab6d1fa82328c2e1": "Abrir visualização dividida",
   "ab72d114d0d156a9": "Salvar",
@@ -19480,7 +19479,6 @@
     ]
   ],
   "b3b403f3da9bdafa": "Falha ao trocar de ref.",
-  "b3b574a4fc90cc14": [["items"], " e ", ["last"]],
   "b3b936a1193b1c0d": "Tamanho da fonte do código",
   "b3c32a92bdd14224": [["action"], " (Enter)"],
   "b3c9fae9956c102c": "Deixe em branco para usar o título da aba aberta mais recentemente.",
@@ -19706,7 +19704,6 @@
       }
     ]
   ],
-  "b587ba15d20394a8": [["count"], " execuções em andamento"],
   "b5943dd2cffc2eaa": "Hoje à noite",
   "b5971dabf86941ef": "Digite o caminho da pasta com @.",
   "b59db11faa0ed7ac": "Não foi possível abrir a pré-visualização",
@@ -22853,14 +22850,7 @@
   "d2579ef5c9a5da83": "Esta conexão pode ver os atalhos de teclado, mas não alterá-los.",
   "d2590649ec9be1e6": "mostrar ocultar threads concluídas grupo barra lateral linhas detalhado compacto cards visualização novo criar renomear excluir ativas fixadas em andamento automações ocultas adiadas",
   "d2645d42c8609ac7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " vinculado"],
-        "other": [["count"], " vinculados"]
-      }
-    ]
+    ["count", "plural", { "one": [["count"], " vinculado"], "other": [["count"], " vinculados"] }]
   ],
   "d26940b4c84bc412": "Não foi possível parear diretamente",
   "d270fb0473096c24": "Redefinir o comportamento do atalho de saída para o padrão",
@@ -23270,17 +23260,7 @@
   "d619bbb1d51bb16b": "Usar dispositivos",
   "d61bde17529b8cf1": "Para",
   "d62145682f19ece0": "Abrir a conversa de origem",
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " quer mesclar em ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quer mesclar em ", { "i": 2, "v": "v" }],
   "d625821545e3ae43": "Sessões nativas",
   "d62626684b0158f0": "Vinculada nos dois sentidos",
   "d62deebbf56a21aa": "Últimas 24 h",
@@ -23657,6 +23637,7 @@
       }
     ]
   ],
+  "d95c0ec500affcbd": "Ocultar",
   "d963b815412a7698": "Copiar atalho",
   "d967b0104ee266d8": "Tem conflitos",
   "d96f05c4dc6c88f1": "Pesquisar mensagens do Slack",
@@ -24090,6 +24071,7 @@
   "dd6d9503934ab707": "Atualizar existente",
   "dd7535564926eee7": "Instale o assistente de captura para continuar",
   "dd75c523382449f9": "Criar thread",
+  "dd7a0e610bf902ea": ["Interrompido · ", ["label"]],
   "dd81334a29f184d5": "Monitor do host ocioso",
   "dd875ef79956ae6a": "Revogar os outros",
   "dd89d1ad1667ec1e": ["Conectado há ", ["duration"]],
@@ -24666,6 +24648,7 @@
   "e3349eb2353ee27c": "A aprovação de novos dispositivos está desativada, então um dispositivo revogado conectado à sua conta T3 Connect pode se conectar novamente sozinho.",
   "e339939e626a458a": "Confirmação ao excluir",
   "e339f34bb2e4ad66": "Qualquer",
+  "e33b2780c2056117": ["Editou ", ["label"]],
   "e33e526a47f7ef55": "Branch",
   "e3423ee388bf3849": "Redefinir o modelo padrão para o padrão",
   "e34b2579eebf8f8f": ["Saída da célula ", ["number"]],
@@ -26702,16 +26685,7 @@
     ]
   ],
   "f60a8d6d329437a6": "Publicar este ambiente",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "segundo",
-        "other": "segundos"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
   "f61766fb193b1c87": "Falha ao desfazer a desafixação",
   "f625bc5e4ff61842": "Porta",
   "f6297a96d28466a3": ["L", ["start"], " a L", ["end"]],
@@ -27193,6 +27167,7 @@
   "faaf84ee45e751f7": "Alargue a janela para ver os dois chats",
   "faafe7a671300409": "Executando",
   "fab2b840662befd1": "voltar para a decisão",
+  "fab434b13ad60559": ["Interrompido · ", ["path"]],
   "fad02ca165bc267f": "Executando as próprias etapas",
   "fad27a16da82f2b0": "Use sua assinatura do ChatGPT.",
   "fad463e3769f1ce4": ["Agent @", ["handle"], ", ", ["title"], ". Show in Subagents panel"],
@@ -27638,6 +27613,7 @@
     ]
   ],
   "ff97ee611373f57a": "conclusões",
+  "ff98175d9ea0ed3b": ["Falha ao editar ", ["label"]],
   "ff9d14c71cfe9ba0": "Dispositivo do agente",
   "ffa97dd5c4bd21b8": "Região do Gemini Enterprise ou do Agent Platform.",
   "ffa99661c1bed786": "Redefinir a fonte monoespaçada para o padrão",
