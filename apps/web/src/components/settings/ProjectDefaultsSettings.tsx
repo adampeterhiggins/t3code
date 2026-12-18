@@ -15,7 +15,10 @@ import {
   getCustomModelOptionsByInstance,
 } from "../../modelSelection";
 import { providerInstanceEntriesFor } from "../../providerInstances";
-import { useEnvironmentProviders, useEnvironments } from "../../state/environments";
+import {
+  useEnvironmentProvidersIgnoringCheckedAt,
+  useEnvironments,
+} from "../../state/environments";
 import { useThreadShells } from "../../state/entities";
 import { useThreadGroups } from "../../hooks/useThreadGroups";
 import { collectThreadGroupNames } from "../threadActionMenu.logic";
@@ -71,7 +74,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
   const updateSettings = useUpdateScopedSettings();
   const navigate = useNavigate();
   const { environments } = useEnvironments();
-  const providersByEnvironment = useEnvironmentProviders();
+  const providersByEnvironment = useEnvironmentProvidersIgnoringCheckedAt();
   const representative = target
     ? environments.find((environment) => environment.environmentId === target.environmentId)
     : undefined;

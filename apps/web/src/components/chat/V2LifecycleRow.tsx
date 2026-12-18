@@ -343,16 +343,15 @@ export function EnvironmentSubagentAvatar({
   plain?: boolean | undefined;
 }) {
   const providerEnvironmentId = remote?.environmentId ?? environmentId;
-  const providersAtom = serverEnvironment.providersValueAtom(providerEnvironmentId);
+  const providersAtom = providersIgnoringCheckedAtAtom(providerEnvironmentId);
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(providerEnvironmentId));
-  const entries = (providers: ReadonlyArray<ServerProvider> | null | undefined) => {
-    const derived = deriveProviderInstanceEntries(providers ?? []);
+  const entries = (providers: ReadonlyArray<ServerProvider>) => {
+    const derived = deriveProviderInstanceEntries(providers);
     return settings ? brandProviderInstanceEntries(derived, settings) : derived;
   };
   const providerDriver = useAtomValue(
     providersAtom,
-    (providers) =>
-      providers?.find((provider) => provider.instanceId === providerInstanceId)?.driver,
+    (providers) => providers.find((provider) => provider.instanceId === providerInstanceId)?.driver,
   );
   const displayName = useAtomValue(
     providersAtom,
@@ -375,7 +374,7 @@ export function EnvironmentSubagentAvatar({
   const iconUrl = useAtomValue(
     providersAtom,
     (providers) =>
-      providers?.find((provider) => provider.instanceId === providerInstanceId)?.iconUrl,
+      providers.find((provider) => provider.instanceId === providerInstanceId)?.iconUrl,
   );
   return (
     <SubagentAvatar
@@ -922,8 +921,7 @@ function EnvironmentHandoffRow({
   readonly endpoints: HandoffEndpoints;
   readonly failed: boolean;
 }) {
-  const providers =
-    useAtomValue(serverEnvironment.providersValueAtom(environmentId)) ?? EMPTY_SERVER_PROVIDERS;
+  const providers = useAtomValue(providersIgnoringCheckedAtAtom(environmentId));
   return <HandoffRow {...props} environmentId={environmentId} providers={providers} />;
 }
 
@@ -940,10 +938,9 @@ export function useModelSwitchNote(
   environmentId: EnvironmentId,
   modelSwitch: OrchestrationV2ModelSwitch | undefined,
 ) {
-  const providers =
-    useAtomValue(
-      modelSwitch ? serverEnvironment.providersValueAtom(environmentId) : noSwitchProviders,
-    ) ?? EMPTY_SERVER_PROVIDERS;
+  const providers = useAtomValue(
+    modelSwitch ? providersIgnoringCheckedAtAtom(environmentId) : noSwitchProviders,
+  );
   if (!modelSwitch) return null;
   const change = resolveModelSwitchChange(modelSwitch, providers);
   if (change === null) return null;

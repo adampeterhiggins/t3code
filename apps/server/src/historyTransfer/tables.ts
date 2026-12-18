@@ -66,6 +66,7 @@ export const REBUILT_TABLES = [
   "orchestration_events",
   "orchestration_v2_projection_metadata",
   "orchestration_v2_projection_turn_item_counts",
+  "orchestration_v2_projection_turn_item_ordinal_buckets",
   "orchestration_v2_projection_thread_item_counts",
   "orchestration_v2_message_search",
   "orchestration_v2_message_search_config",
