@@ -1,8 +1,4 @@
-import {
-  THEME_CSS_MAX_LENGTH,
-  type EnvironmentTheme,
-  type EnvironmentThemeFile,
-} from "@t3tools/contracts";
+import { type EnvironmentTheme, type EnvironmentThemeFile } from "@t3tools/contracts";
 import * as Equal from "effect/Equal";
 import {
   assertCustomThemeLibraryWritable,
@@ -13,8 +9,43 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { Atom } from "effect/reactivity";
 import { msg } from "gt-react";
-import "culori/css";
-import { converter, parse } from "culori/fn";
+
+import type { MessageResolver } from "./i18n/messages";
+import {
+  canonicalizeThemeDefinition as canonicalizeSharedThemeDefinition,
+  createVividThemeColors,
+  formatThemeColorNumber,
+  getDefaultThemeColors,
+  getStandardThemeColors,
+  isThemeColor,
+  mixThemeRgbColors,
+  parseThemeColor,
+  solveOklchLightness,
+  themeContrastRatio,
+  themeOklchToRgb,
+  themeRelativeLuminance,
+  themeRgbToHexColor,
+  toCanonicalThemeColor,
+  THEME_BLACK_FOREGROUND,
+  THEME_WHITE_FOREGROUND,
+  type ThemeRgbColor,
+} from "@t3tools/shared/themeColors";
+import {
+  getThemeColorsForMode,
+  getThemeModes,
+  isRecord,
+  isReservedThemeId,
+  isThemeAppearance,
+  isThemeCss,
+  isThemeId,
+  isThemeLabel,
+  parseThemeCollection,
+  parseThemeFile as parseSharedThemeFile,
+  parseThemeSyntax,
+  renameTheme as renameSharedTheme,
+  THEME_FILE_VERSION,
+  type ThemeFile,
+} from "@t3tools/shared/themeFile";
 import {
   BUILT_IN_THEMES,
   DEFAULT_TERMINAL_ANSI_COLORS,
@@ -23,8 +54,6 @@ import {
   IRIS_THEME,
   OCEAN_THEME,
   T3_CHAT_THEME,
-  T3_CODE_LIGHT_THEME_COLORS,
-  T3_CODE_DARK_THEME_COLORS,
   RESERVED_THEME_IDS,
   TERMINAL_ANSI_ROLES,
   THEME_COLOR_ROLES,
@@ -36,29 +65,6 @@ import {
   type ThemeSyntax,
   type ThemeVariants,
 } from "@t3tools/shared/themePalettes";
-import {
-  createVividThemeColors as createVividThemeColorsFromRgb,
-  formatOklchThemeColor,
-  getDefaultThemeColors,
-  mixThemeRgbColors,
-  readableThemeForeground,
-  solveOklchLightness,
-  THEME_BLACK_FOREGROUND,
-  THEME_LIGHT_FOREGROUND,
-  THEME_WHITE_FOREGROUND,
-  themeContrastRatio,
-  themeOklchToRgb,
-  themeOklchToThemeColor,
-  themeRelativeLuminance,
-  themeRgbToHexColor,
-  themeRgbToOklch,
-  themeRgbToThemeColor,
-  VIVID_THEME_FALLBACK_ACCENT,
-  VIVID_THEME_FALLBACK_CANVAS,
-  type ThemeOklch,
-  type ThemeRgbColor,
-} from "@t3tools/shared/themeGenerator";
-
 export { getDefaultThemeColors };
 import {
   CONTEXT_CHIP_ACCENTS,
@@ -77,8 +83,8 @@ export {
   THEME_COLOR_ROLES,
 };
 import {
-  translatableError,
   markedTextEnglish,
+  translatableError,
   type MarkedText,
 } from "@t3tools/client-runtime/errors";
 import { appAtomRegistry, subscribeAtomChanges } from "./rpc/atomRegistry";
@@ -87,13 +93,33 @@ import { applyThemeCss } from "./themeCss";
 import { themeServerEnvironmentThemesAtom } from "./state/server";
 
 export type { ThemeAppearance, ThemeColorRole, ThemeColors, ThemeDefinition, ThemeVariants };
+export {
+  createVividThemeColors,
+  getStandardThemeColors,
+  isThemeColor,
+  themeColorToHex,
+  toCanonicalThemeColor,
+  updateThemeColorFamily,
+} from "@t3tools/shared/themeColors";
+export {
+  getThemeColorsForMode,
+  getThemeModes,
+  themeIdFromName,
+  THEME_FILE_VERSION,
+  withInstalledThemeId,
+} from "@t3tools/shared/themeFile";
+export type {
+  ThemeCollection,
+  ThemeColorOverrides,
+  ThemeFile,
+  ThemeVariantOverrides,
+} from "@t3tools/shared/themeFile";
 
 const T3_CHAT_THEME_ID = "t3-chat" as const;
 const GROVE_THEME_ID = "grove" as const;
 const OCEAN_THEME_ID = "ocean" as const;
 const EMBER_THEME_ID = "ember" as const;
 const IRIS_THEME_ID = "iris" as const;
-export const THEME_FILE_VERSION = 1 as const;
 export const CUSTOM_THEMES_STORAGE_KEY = "t3code:themes:v1";
 export const THEME_FOLLOW_SYSTEM_STORAGE_KEY = "t3code:theme-follow-system";
 export const THEME_APPEARANCE_MODE_STORAGE_KEY = "t3code:theme-appearance-mode";
@@ -106,22 +132,7 @@ export const ThemePreference = Schema.String;
 export type ThemePreference = typeof ThemePreference.Type;
 
 const THEME_COLOR_ROLE_SET: ReadonlySet<string> = new Set(THEME_COLOR_ROLES);
-export type ThemeColorOverrides = Readonly<Partial<Record<ThemeColorRole, string>>>;
-export type ThemeVariantOverrides = Readonly<Partial<Record<ThemeAppearance, ThemeColorOverrides>>>;
 export type ThemePreferenceMode = ThemeAppearance | "system";
-export type ThemeCollection = Readonly<{ id: string; label: string }>;
-export type ThemeFile = Readonly<{
-  version: typeof THEME_FILE_VERSION;
-  id: string;
-  name: string;
-  appearance: ThemeAppearance;
-  colors: ThemeColorOverrides;
-  variants?: ThemeVariantOverrides;
-  collection?: ThemeCollection;
-  managed?: boolean;
-  css?: string;
-  syntax?: ThemeDefinition["syntax"];
-}>;
 
 const customThemeListeners = new Set<() => void>();
 type CustomThemeLibrarySnapshot =
@@ -178,39 +189,6 @@ function setThemePreviewAppearance(appearance: ThemeAppearance | null): void {
   for (const listener of themePreviewListeners) listener();
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isThemeAppearance(value: unknown): value is ThemeAppearance {
-  return value === "light" || value === "dark";
-}
-
-export function isThemeColor(value: unknown): value is string {
-  return typeof value === "string" && toCanonicalThemeColor(value) !== null;
-}
-
-function isThemeId(value: unknown): value is string {
-  return typeof value === "string" && /^[a-z0-9](?:[a-z0-9-]{0,47})$/.test(value);
-}
-
-function isThemeLabel(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0 && value.trim().length <= 48;
-}
-
-function isThemeCss(value: unknown): value is string {
-  return typeof value === "string" && value.length <= THEME_CSS_MAX_LENGTH;
-}
-
-function parseThemeCollection(value: unknown): ThemeCollection | undefined {
-  return isRecord(value) &&
-    typeof value.id === "string" &&
-    /^[a-z0-9][a-z0-9.:-]{0,127}$/i.test(value.id) &&
-    isThemeLabel(value.label)
-    ? { id: value.id, label: value.label.trim() }
-    : undefined;
-}
-
 function lenientThemeColorOverrides(
   value: Readonly<Record<string, unknown>>,
 ): Partial<Record<ThemeColorRole, string>> {
@@ -246,30 +224,6 @@ function parseStoredThemeVariants(
     variants[appearance] = parsedColors;
   }
   return Object.keys(variants).length > 0 ? variants : undefined;
-}
-
-function parseThemeSyntax(value: unknown): ThemeDefinition["syntax"] {
-  if (!isRecord(value)) return undefined;
-  const syntax: Partial<Record<ThemeAppearance, ThemeSyntax>> = {};
-  for (const appearance of ["light", "dark"] as const) {
-    const styles = value[appearance];
-    if (!isRecord(styles)) continue;
-    const parsed: Record<string, ThemeSyntax[string]> = {};
-    for (const [tokenType, style] of Object.entries(styles)) {
-      if (!isRecord(style)) continue;
-      const { font_style, font_weight } = style;
-      const parsedStyle: ThemeSyntax[string] = {
-        ...(typeof style.color === "string" && /^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(style.color)
-          ? { color: style.color }
-          : {}),
-        ...(font_style === "italic" || font_style === "normal" ? { font_style } : {}),
-        ...(font_weight === 700 || font_weight === 400 ? { font_weight } : {}),
-      };
-      if (Object.keys(parsedStyle).length > 0) parsed[tokenType] = parsedStyle;
-    }
-    if (Object.keys(parsed).length > 0) syntax[appearance] = parsed;
-  }
-  return Object.keys(syntax).length > 0 ? syntax : undefined;
 }
 
 function parseStoredTheme(value: unknown): ThemeDefinition | null {
@@ -469,10 +423,6 @@ function getEnvironmentThemes(): ReadonlyArray<ThemeDefinition> {
   return appAtomRegistry.get(environmentThemeDefinitionsAtom);
 }
 
-export function isReservedThemeId(themeId: string): boolean {
-  return RESERVED_THEME_IDS.has(themeId);
-}
-
 export function getStoredCustomThemeCollection(
   collectionId: string,
 ): ReadonlyArray<ThemeDefinition> {
@@ -532,16 +482,6 @@ function legacyThemeMode(theme: ThemePreference): ThemeAppearance | null {
   return theme === LEGACY_T3_CHAT_DARK_THEME_ID ? "dark" : null;
 }
 
-export function getStandardThemeColors(appearance: ThemeAppearance): ThemeColors {
-  if (appearance === "dark") {
-    return (standardDarkThemeColors ??= decodeThemeColors({
-      ...T3_CODE_DARK_THEME_COLORS,
-      canvas: "#000000",
-    }));
-  }
-  return (standardLightThemeColors ??= decodeThemeColors(T3_CODE_LIGHT_THEME_COLORS));
-}
-
 // index.css paints the light bubble a step darker than the shared palette mobile uses.
 const STANDARD_WEB_PAINTED_COLORS: Record<ThemeAppearance, Partial<ThemeColors>> = {
   light: { messageSurface: "#ebebed" },
@@ -553,120 +493,6 @@ function getStandardPaintedThemeColors(appearance: ThemeAppearance): ThemeColors
   return { ...getStandardThemeColors(appearance), ...STANDARD_WEB_PAINTED_COLORS[appearance] };
 }
 
-type ParsedThemeColor = { color: ThemeOklch; alpha: number };
-
-let standardLightThemeColors: ThemeColors | undefined;
-let standardDarkThemeColors: ThemeColors | undefined;
-
-const convertToOklch = converter("oklch");
-
-function parseThemeColor(value: unknown): ParsedThemeColor | null {
-  if (typeof value !== "string") return null;
-  const input = value.trim();
-  const parsed = parse(input);
-  if (!parsed) return null;
-  const color = convertToOklch(parsed);
-  const lightness = color.l ?? 0;
-  const chroma = color.c ?? 0;
-  const hue = color.h ?? 0;
-  // Missing CSS components are zero; Culori omits none alpha, so distinguish it from absent alpha.
-  const alpha = /\/\s*none\s*\)$/i.test(input) ? 0 : (color.alpha ?? 1);
-  if (![lightness, chroma, hue, alpha].every(Number.isFinite)) return null;
-  return {
-    color: {
-      L: Math.min(1, Math.max(0, lightness)),
-      C: Math.max(0, chroma),
-      h: hue,
-    },
-    alpha: Math.min(1, Math.max(0, alpha)),
-  };
-}
-
-export function toCanonicalThemeColor(value: unknown): string | null {
-  const parsed = parseThemeColor(value);
-  return parsed ? formatOklchThemeColor(parsed.color, parsed.alpha) : null;
-}
-
-export function themeColorToHex(value: string): string | null {
-  const color = parseThemeColor(value);
-  const parsed = color ? { rgb: themeOklchToRgb(color.color), alpha: color.alpha } : null;
-  if (!parsed) return null;
-
-  const opaque = themeRgbToHexColor(parsed.rgb);
-  if (parsed.alpha >= 1) return opaque;
-  const alpha = Math.round(parsed.alpha * 255)
-    .toString(16)
-    .padStart(2, "0");
-  return `${opaque}${alpha}`;
-}
-
-function parseThemeRgbColor(value: string, fallback: ThemeRgbColor): ThemeRgbColor {
-  const parsed = parseThemeColor(value);
-  return parsed ? themeOklchToRgb(parsed.color) : fallback;
-}
-
-export function createVividThemeColors(
-  appearance: ThemeAppearance,
-  backgroundValue: string,
-  accentValue: string,
-): ThemeColors {
-  return createVividThemeColorsFromRgb(
-    appearance,
-    parseThemeRgbColor(backgroundValue, VIVID_THEME_FALLBACK_CANVAS[appearance]),
-    parseThemeRgbColor(accentValue, VIVID_THEME_FALLBACK_ACCENT),
-  );
-}
-
-function decodeThemeColors(colors: ThemeColors): ThemeColors {
-  return Object.fromEntries(
-    THEME_COLOR_ROLES.map((role) => {
-      const color = toCanonicalThemeColor(colors[role]);
-      if (!color) {
-        throw translatableError(
-          msg`The color for "${{ role }}" must be a literal CSS color such as oklch(0.62 0.2 280).`,
-        );
-      }
-      return [role, color];
-    }),
-  ) as Record<ThemeColorRole, string>;
-}
-
-function canonicalizeThemeDefinition(theme: ThemeDefinition): ThemeDefinition {
-  return {
-    ...theme,
-    colors: decodeThemeColors(theme.colors),
-    ...(theme.variants
-      ? {
-          variants: Object.fromEntries(
-            Object.entries(theme.variants).map(([appearance, colors]) => [
-              appearance,
-              decodeThemeColors(colors),
-            ]),
-          ) as ThemeVariants,
-        }
-      : {}),
-  };
-}
-
-/**
- * Moves only the lightness, so a color that is too dim on `surface` keeps its
- * hue instead of collapsing to black or white.
- */
-export function readableThemeColorOn(color: string, surface: string, minContrast: number): string {
-  const parsedColor = parseThemeColor(color);
-  const parsedSurface = parseThemeColor(surface);
-  if (!parsedColor || !parsedSurface) return color;
-  const surfaceRgb = themeOklchToRgb(parsedSurface.color);
-  if (themeContrastRatio(themeOklchToRgb(parsedColor.color), surfaceRgb) >= minContrast) {
-    return color;
-  }
-  const direction = themeRelativeLuminance(surfaceRgb) < 0.179 ? "lighter" : "darker";
-  const solved = solveOklchLightness(parsedColor.color, [surfaceRgb], minContrast, direction);
-  // Return the 8-bit color the solver measured: the unrounded OKLCH can round
-  // to a neighbor just under the target once it is stored and read back.
-  return themeRgbToHexColor(themeOklchToRgb(solved));
-}
-
 /** A chip kind's per-theme contrast-solved lightness with `color`'s hue and chroma. */
 export function contextChipAccentWithHueOf(
   kind: ContextChipAccentKind,
@@ -675,7 +501,7 @@ export function contextChipAccentWithHueOf(
   const parsed = parseThemeColor(color);
   if (!parsed) return null;
   const { C, h } = parsed.color;
-  return `oklch(from var(${contextChipColorVariable(kind)}) l ${Number(C.toFixed(4))} ${Number(h.toFixed(2))})`;
+  return `oklch(from var(${contextChipColorVariable(kind)}) l ${formatThemeColorNumber(C, 4)} ${formatThemeColorNumber(h, 2)})`;
 }
 
 const CONTEXT_CHIP_CONTRAST = 5;
@@ -729,204 +555,6 @@ function applyContextChipVariables(root: HTMLElement, colors: ThemeColors): void
   }
 }
 
-export function updateThemeColorFamily(
-  appearance: ThemeAppearance,
-  colors: ThemeColors,
-  role: ThemeColorRole,
-  value: string,
-): ThemeColors {
-  const parsedSelected = parseThemeColor(value);
-  if (!parsedSelected) return { ...colors, [role]: value };
-  const normalized = formatOklchThemeColor(parsedSelected.color, parsedSelected.alpha);
-
-  const canvas = parseThemeRgbColor(
-    colors.canvas,
-    appearance === "dark" ? { r: 24, g: 15, b: 27 } : { r: 250, g: 245, b: 250 },
-  );
-  const selected = themeOklchToRgb(parsedSelected.color);
-  const selectedOn = (background: ThemeRgbColor) =>
-    mixThemeRgbColors(background, selected, parsedSelected.alpha);
-  const selectedOnCanvas = selectedOn(canvas);
-  const accent = parseThemeRgbColor(colors.accent, { r: 168, g: 67, b: 112 });
-  const canvasIsDark = themeRelativeLuminance(canvas) < 0.179;
-  const terminalIsDark = themeRelativeLuminance(selectedOnCanvas) < 0.179;
-  const colorOf = (color: ThemeRgbColor) => themeRgbToThemeColor(color);
-  const foregroundOn = (background: ThemeRgbColor) => colorOf(readableThemeForeground(background));
-  const selectedToneOn = (background: ThemeRgbColor) =>
-    themeOklchToThemeColor(
-      solveOklchLightness(
-        parsedSelected.color,
-        [background],
-        4.6,
-        themeRelativeLuminance(background) < 0.179 ? "lighter" : "darker",
-      ),
-    );
-  const statusColors = () => {
-    const surface = mixThemeRgbColors(canvas, selectedOnCanvas, canvasIsDark ? 0.16 : 0.08);
-    return {
-      foreground: selectedToneOn(surface),
-      surface: colorOf(surface),
-    };
-  };
-
-  switch (role) {
-    case "canvas":
-      return { ...colors, canvas: normalized, chrome: normalized, toolbar: normalized };
-    case "surface":
-    case "surfaceRaised":
-    case "surfaceOverlay":
-    case "input":
-    case "sidebarControlSurface":
-      return { ...colors, [role]: normalized };
-    case "text":
-      return {
-        ...colors,
-        text: normalized,
-        toolbarForeground: normalized,
-        toolbarControlForeground: normalized,
-      };
-    case "mutedForeground":
-      return {
-        ...colors,
-        textMuted: normalized,
-        mutedForeground: normalized,
-        placeholder: normalized,
-        secondaryLabel: normalized,
-        iconMuted: normalized,
-        sidebarMutedForeground: normalized,
-      };
-    case "border":
-      return {
-        ...colors,
-        border: normalized,
-        toolbarBorder: normalized,
-        sidebarBorder: normalized,
-      };
-    case "secondary":
-      return {
-        ...colors,
-        secondary: normalized,
-        secondaryForeground: foregroundOn(selectedOnCanvas),
-        muted: normalized,
-        toolbarControl: normalized,
-      };
-    case "accentSurface":
-      return {
-        ...colors,
-        accentSurface: normalized,
-        accentSurfaceForeground: foregroundOn(selectedOnCanvas),
-        toolbarControlHover: normalized,
-      };
-    case "accent": {
-      const updateSurface = mixThemeRgbColors(canvas, selectedOnCanvas, canvasIsDark ? 0.32 : 0.16);
-      return {
-        ...colors,
-        accent: normalized,
-        accentForeground: foregroundOn(selectedOnCanvas),
-        focus: normalized,
-        update: normalized,
-        updateForeground: selectedToneOn(updateSurface),
-        updateSurface: colorOf(updateSurface),
-        terminalCursor: normalized,
-      };
-    }
-    case "messageAction": {
-      const actionForeground = readableThemeForeground(selectedOnCanvas);
-      const towardOpposite =
-        actionForeground === THEME_LIGHT_FOREGROUND || actionForeground === THEME_WHITE_FOREGROUND
-          ? THEME_BLACK_FOREGROUND
-          : THEME_WHITE_FOREGROUND;
-      const actionHover = mixThemeRgbColors(selected, towardOpposite, 0.12);
-      return {
-        ...colors,
-        messageAction: normalized,
-        messageActionForeground: colorOf(actionForeground),
-        messageActionHover: formatOklchThemeColor(
-          themeRgbToOklch(actionHover),
-          parsedSelected.alpha,
-        ),
-      };
-    }
-    case "messageSurface":
-      return {
-        ...colors,
-        messageSurface: normalized,
-        messageForeground: foregroundOn(selectedOnCanvas),
-      };
-    case "searchMatchBackground":
-      return {
-        ...colors,
-        searchMatchBackground: colorOf(selectedOnCanvas),
-        searchMatchForeground: foregroundOn(selectedOnCanvas),
-      };
-    case "searchMatchActiveBackground":
-      return {
-        ...colors,
-        searchMatchActiveBackground: colorOf(selectedOnCanvas),
-        searchMatchActiveForeground: foregroundOn(selectedOnCanvas),
-      };
-    case "codeBackground":
-      return {
-        ...colors,
-        codeBackground: normalized,
-        codeForeground: foregroundOn(selectedOnCanvas),
-      };
-    case "sidebar":
-      return {
-        ...colors,
-        sidebar: normalized,
-        sidebarForeground: foregroundOn(selectedOnCanvas),
-      };
-    case "sidebarRowSelected": {
-      const sidebar = parseThemeRgbColor(colors.sidebar, canvas);
-      const selectedOnSidebar = selectedOn(sidebar);
-      return {
-        ...colors,
-        sidebarRowHover: colorOf(mixThemeRgbColors(sidebar, selectedOnSidebar, 0.5)),
-        sidebarRowActive: colorOf(mixThemeRgbColors(sidebar, selectedOnSidebar, 0.8)),
-        sidebarRowSelected: normalized,
-      };
-    }
-    case "terminalBackground": {
-      const terminalForeground = readableThemeForeground(selectedOnCanvas);
-      return {
-        ...colors,
-        terminalBackground: normalized,
-        terminalForeground: colorOf(terminalForeground),
-        terminalSelection: colorOf(
-          mixThemeRgbColors(selectedOnCanvas, accent, terminalIsDark ? 0.35 : 0.18),
-        ),
-        terminalScrollbar: colorOf(
-          mixThemeRgbColors(selectedOnCanvas, terminalForeground, terminalIsDark ? 0.42 : 0.22),
-        ),
-        terminalScrollbarHover: colorOf(
-          mixThemeRgbColors(selectedOnCanvas, terminalForeground, terminalIsDark ? 0.55 : 0.32),
-        ),
-      };
-    }
-    case "error": {
-      const status = statusColors();
-      return {
-        ...colors,
-        error: normalized,
-        errorForeground: status.foreground,
-        errorSurface: status.surface,
-      };
-    }
-    case "warning": {
-      const status = statusColors();
-      return {
-        ...colors,
-        warning: normalized,
-        warningForeground: status.foreground,
-        warningSurface: status.surface,
-      };
-    }
-    default:
-      return { ...colors, [role]: normalized };
-  }
-}
-
 const BUILT_IN_THEME_DEFINITIONS: ReadonlyArray<ThemeDefinition> = BUILT_IN_THEMES;
 
 export function getThemeDefinition(theme: ThemePreference): ThemeDefinition | null {
@@ -953,72 +581,12 @@ export function singleAppearanceOf(theme: ThemeDefinition): ThemeAppearance | nu
   return modes.length === 1 ? modes[0]! : null;
 }
 
-export function getThemeColorsForMode(
-  theme: ThemeDefinition,
-  mode: ThemeAppearance,
-): ThemeColors | null {
-  if (mode === theme.appearance) return theme.colors;
-  return theme.variants?.[mode] ?? null;
-}
-
-export function getThemeModes(theme: ThemeDefinition): ReadonlyArray<ThemeAppearance> {
-  return (["light", "dark"] as const).filter((mode) => getThemeColorsForMode(theme, mode) !== null);
-}
-
 export function getThemePreferenceMode(theme: ThemePreference): ThemeAppearance | null {
   if (theme === "system") return null;
   if (theme === "light" || theme === "dark") return theme;
   const legacyMode = legacyThemeMode(theme);
   if (legacyMode) return legacyMode;
   return getThemeDefinition(theme)?.appearance ?? null;
-}
-
-function normalizeThemeName(name: string): string {
-  return name.trim().normalize("NFC").toLowerCase();
-}
-
-function themeNameSlug(normalizedName: string): string {
-  return normalizedName.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
-const NON_LATIN_LETTER_OR_NUMBER = /(?![\p{Script=Latin}0-9])[\p{L}\p{N}]/u;
-
-export function themeIdFromName(name: string): string {
-  const label = normalizeThemeName(name);
-  if (!label) return "custom-theme";
-  const slug = themeNameSlug(label);
-  if (slug && !NON_LATIN_LETTER_OR_NUMBER.test(label)) return slug.slice(0, 48);
-
-  // The slug drops other scripts, so these names hash to stay apart. The slug's end survives the
-  // length cut because numbered copies are told apart by it.
-  let hash = 2_166_136_261;
-  for (let index = 0; index < label.length; index += 1) {
-    hash ^= label.charCodeAt(index);
-    hash = Math.imul(hash, 16_777_619);
-  }
-  const hashed = `theme-${(hash >>> 0).toString(36)}`;
-  const tail = slug.slice(hashed.length + 1 - 48).replace(/^-+/, "");
-  return tail ? `${hashed}-${tail}` : hashed;
-}
-
-/**
- * Mixed-script names used to get their bare slug as id, or `<slug>-vscode` from a VS Code import
- * when the slug is reserved. An import that derives the newer id for a theme installed under
- * that id takes the installed id, so it still updates that theme.
- */
-export function withInstalledThemeId(
-  theme: ThemeDefinition,
-  installed: ReadonlyArray<ThemeDefinition>,
-): ThemeDefinition {
-  const label = normalizeThemeName(theme.label);
-  const slug = themeNameSlug(label).slice(0, 48);
-  const earlierId = RESERVED_THEME_IDS.has(slug) ? `${slug}-vscode` : slug;
-  if (!earlierId || earlierId === theme.id || theme.id !== themeIdFromName(label)) return theme;
-  if (installed.some((existing) => existing.id === theme.id)) return theme;
-  const earlier = installed.find(
-    (existing) => existing.id === earlierId && normalizeThemeName(existing.label) === label,
-  );
-  return earlier ? { ...theme, id: earlier.id } : theme;
 }
 
 export class ThemeLibraryStorageError extends Schema.TaggedError<ThemeLibraryStorageError>()(
@@ -1234,132 +802,17 @@ export function removeCustomThemes(themeIds: ReadonlyArray<string>): void {
   );
 }
 
-function parseThemeColorOverrides(value: unknown): ThemeColorOverrides {
-  if (!isRecord(value)) throw translatableError(msg("Theme colors must be objects."));
-
-  const overrides: Partial<Record<ThemeColorRole, string>> = {};
-  for (const [role, color] of Object.entries(value)) {
-    if (!THEME_COLOR_ROLE_SET.has(role)) {
-      throw translatableError(msg`"${{ role }}" is not a supported theme color role.`);
-    }
-    const normalized = toCanonicalThemeColor(color);
-    if (!normalized) {
-      throw translatableError(
-        msg`The color for "${{ role }}" must be a literal CSS color such as oklch(0.62 0.2 280).`,
-      );
-    }
-    overrides[role as ThemeColorRole] = normalized;
-  }
-  if (Object.keys(overrides).length === 0) {
-    throw translatableError(msg("Add at least one color role to the theme file."));
-  }
-  return overrides;
-}
-
-function parseThemeSeedColor(name: string, value: unknown): string {
-  if (typeof value !== "string" || !toCanonicalThemeColor(value)) {
-    throw translatableError(msg`The theme's "${{ name }}" must be a literal CSS color.`);
-  }
-  return value;
-}
-
-export function parseThemeFile(value: unknown): ThemeDefinition {
-  if (!isRecord(value)) {
-    throw translatableError(msg("Theme files must contain a JSON object."));
-  }
-  if (value.version !== THEME_FILE_VERSION) {
-    throw translatableError(
-      msg`This theme file uses an unsupported version. Expected ${{ version: THEME_FILE_VERSION }}.`,
-    );
-  }
-
-  const name = value.name;
-  const appearance = value.appearance;
-  const rawColors = value.colors;
-  if (!isThemeLabel(name))
-    throw translatableError(msg("Theme files need a name (48 characters or fewer)."));
-  if (!isThemeAppearance(appearance)) {
-    throw translatableError(msg('Theme files need an appearance of "light" or "dark".'));
-  }
-  if (!isRecord(rawColors)) throw translatableError(msg("Theme files need a colors object."));
-
-  const id = value.id === undefined ? themeIdFromName(name) : value.id;
-  if (!isThemeId(id)) {
-    throw translatableError(
-      msg("Theme ids may only contain lowercase letters, numbers, and hyphens."),
-    );
-  }
-  if (RESERVED_THEME_IDS.has(id)) {
-    throw translatableError(msg`The theme id "${{ id }}" is reserved.`);
-  }
-
-  const overrides = parseThemeColorOverrides(rawColors);
-  const collection = parseThemeCollection(value.collection);
-  if (value.collection !== undefined && !collection) {
-    throw translatableError(msg("Theme collections need a valid id and label."));
-  }
-
-  if (value.css !== undefined && !isThemeCss(value.css)) {
-    throw translatableError(
-      msg`Theme CSS must be text of ${{ max: THEME_CSS_MAX_LENGTH }} characters or fewer.`,
-    );
-  }
-
-  const fallback =
-    value.canvas !== undefined && value.accent !== undefined
-      ? createVividThemeColors(
-          appearance,
-          parseThemeSeedColor("canvas", value.canvas),
-          parseThemeSeedColor("accent", value.accent),
-        )
-      : getDefaultThemeColors(appearance);
-  const variants: Partial<Record<ThemeAppearance, ThemeColors>> = {};
-  if (value.variants !== undefined) {
-    if (!isRecord(value.variants))
-      throw translatableError(msg("Theme variants must be an object."));
-    for (const [variantAppearance, variantColors] of Object.entries(value.variants)) {
-      if (!isThemeAppearance(variantAppearance)) {
-        throw translatableError(msg('Theme variants may only be named "light" or "dark".'));
-      }
-      if (variantAppearance === appearance) {
-        throw translatableError(
-          msg`Theme variants must not repeat the base appearance "${{ appearance }}".`,
-        );
-      }
-      const variantFallback = getDefaultThemeColors(variantAppearance);
-      variants[variantAppearance] = {
-        ...variantFallback,
-        ...parseThemeColorOverrides(variantColors),
-      };
-    }
-  }
-  const syntax = parseThemeSyntax(value.syntax);
-
-  return {
-    id,
-    label: name.trim(),
-    appearance,
-    colors: { ...fallback, ...overrides },
-    ...(Object.keys(variants).length > 0 ? { variants } : {}),
-    ...(syntax ? { syntax } : {}),
-    ...(collection ? { collection } : {}),
-    ...(value.managed === true ? { managed: true } : {}),
-    ...(value.css ? { css: value.css } : {}),
-  };
+export function parseThemeFile(value: unknown, resolve?: MessageResolver): ThemeDefinition {
+  return parseSharedThemeFile(value, resolve);
 }
 
 /** A copy of `theme` under `name` and the id it derives. The collection stays behind. */
 export function renameTheme(theme: ThemeDefinition, name: string): ThemeDefinition {
-  return parseThemeFile({
-    version: THEME_FILE_VERSION,
-    name,
-    appearance: theme.appearance,
-    colors: theme.colors,
-    ...(theme.variants ? { variants: theme.variants } : {}),
-    ...(theme.managed ? { managed: true } : {}),
-    ...(theme.css ? { css: theme.css } : {}),
-    ...(theme.syntax ? { syntax: theme.syntax } : {}),
-  });
+  return renameSharedTheme(theme, name);
+}
+
+function canonicalizeThemeDefinition(theme: ThemeDefinition): ThemeDefinition {
+  return canonicalizeSharedThemeDefinition(theme);
 }
 
 export function serializeThemeFile(theme: ThemeDefinition): string {

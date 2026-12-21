@@ -9,7 +9,7 @@ import {
   collectInlineContextIds,
   formatInlineContextReference,
   insertInlineContextReference,
-} from "../../lib/composerContextReferences";
+} from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { resolveComposerSnapshot, type ComposerSnapshot } from "./composerPendingSnapshot";
 
 const reference = {

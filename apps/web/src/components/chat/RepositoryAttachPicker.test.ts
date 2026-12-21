@@ -4,7 +4,7 @@ import { repositoryContextRecord } from "@t3tools/client-runtime/context-reposit
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { useComposerDraftStore } from "../../composerDraftStore";
-import { formatInlineContextReference } from "../../lib/composerContextReferences";
+import { formatInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { useRepositoryContextStore } from "../../repositoryContextStore";
 import { attachRepository } from "./RepositoryAttachPicker";
 

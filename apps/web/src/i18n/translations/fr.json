@@ -326,12 +326,12 @@
     "Code à approuver",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "029dbda77aea8039": "Résultat de la publication indisponible.",
@@ -381,8 +381,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " autre attend hors de ce filtre."],
         "many": [["count"], " autres attendent hors de ce filtre."],
+        "one": [["count"], " autre attend hors de ce filtre."],
         "other": [["count"], " autres attendent hors de ce filtre."]
       }
     ]
@@ -459,6 +459,7 @@
   "041b79d69a47936f": "Réorienter avec un message en file d’attente",
   "041ee8b4635da2e2": ["Toutes les machines connectées sont déjà sur ", ["label"], "."],
   "0424f7ef1bbd30f8": "Limites",
+  "04251538afa1eaf4": "Propriétaire",
   "042922039c1fd215": ["Aucun événement le ", ["day"], "."],
   "042a5d9dbed3bfac": [
     [
@@ -519,7 +520,7 @@
     ". Rien n'a changé ; réessayez."
   ],
   "04d1b655740efd75": "Ce choix ne s’applique qu’à cet appareil. Choisissez Désactivé pour arrêter le partage.",
-  "04d5b11def8ab0fe": "Rebase et fusionner",
+  "04d5b11def8ab0fe": "Rebase and merge",
   "04d7c7702163bd03": "Saisissez un jeton d’appairage pour ouvrir une session avec cet environnement.",
   "04dbd50dba035a4c": "USD / million de tokens",
   "04de8de67aaa8c95": "ouvert",
@@ -579,6 +580,7 @@
   ],
   "0550e4adbe79adcf": "Impossible de déplacer le message en file d’attente vers le stash",
   "055175efd7248ab4": "Prêt. Continuez pour choisir votre raccourci.",
+  "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "05687ad16a38bd2d": "pull request fusion squash rebase dernière sélection",
   "0571a101175a0207": [
     "Clôture annulée pour ",
@@ -730,18 +732,18 @@
   ],
   "07270db046c8f717": [
     {
-      "t": "span",
+      "c": "Refus de lire le fil « ",
       "i": 1,
-      "c": "Refus de lire le fil « "
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": " »",
       "i": 3,
-      "c": " »"
+      "t": "span"
     }
   ],
   "072c44b1534e2f1d": "Les plus téléchargés",
@@ -902,8 +904,21 @@
   "08a52827eb121ee5": "Extension installée",
   "08a665e9d68c0120": "Impossible de se connecter à la transcription en direct.",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ],
+      "i": 2,
+      "t": "span"
+    }
   ],
   "08b028810a47dcf4": "Typographie",
   "08b8be0c3a4f9952": ["S’exécute dans un nouveau worktree depuis ", ["ref"]],
@@ -1374,12 +1389,12 @@
     "Premium",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "0d638292306b307d": "Installé.",
@@ -1805,7 +1820,7 @@
   "120e4422fb42a3e9": "Ce fournisseur",
   "120eb06b162f0b8e": "This thread",
   "12133f2f0cd67b83": "typographie famille taille zone de saisie saisie",
-  "121ccffacb6b8c6d": "Simulateurs Expo",
+  "121ccffacb6b8c6d": "Expo Simulators",
   "121e7b3031ae44fc": [
     {
       "i": 1,
@@ -1813,9 +1828,9 @@
     },
     " ",
     {
-      "t": "span",
+      "c": "· nom défini par l’app",
       "i": 2,
-      "c": "· nom défini par l’app"
+      "t": "span"
     }
   ],
   "122238ef244d5716": "Impossible de résumer ce fil.",
@@ -1823,7 +1838,7 @@
   "1226367e70d2cdb3": "Fil : exécuter la tâche planifiée",
   "122bbbde72c2b572": "Exécuter la tâche planifiée maintenant",
   "122c3e355699e69d": "Les agents d’ici pourront alors lancer des fils là-bas, leur envoyer des messages et les attendre. L’association apparaît sous Clients autorisés dans Partage et accès de cet environnement, où elle peut être révoquée.",
-  "122d06b433fc7581": "Le fichier n’a pas pu être chargé. Il a peut-être été déplacé ou supprimé.",
+  "122d06b433fc7581": "Impossible de charger le fichier. Il a peut-être été déplacé ou supprimé.",
   "123b603bb41f3798": "Association impossible",
   "123cfce37039602e": "Checkout indisponible",
   "123d5a1dc0423a93": ["En conflit avec ", ["commands"], "."],
@@ -1978,9 +1993,9 @@
     "Cet environnement n’a aucune exécution avec ce lien.",
     " ",
     {
-      "t": "button",
+      "c": "Retour aux exécutions",
       "i": 1,
-      "c": "Retour aux exécutions"
+      "t": "button"
     }
   ],
   "145ee126152c5479": "Placer cette commande en tête de la file d’attente",
@@ -2051,8 +2066,8 @@
     "Les nouvelles sessions d’agent peuvent ouvrir et piloter ces appareils. agent-device :",
     " ",
     {
-      "t": "DeviceToolVersions",
-      "i": 1
+      "i": 1,
+      "t": "DeviceToolVersions"
     }
   ],
   "15201fa9f8e083c7": ["Pas ", ["name"]],
@@ -2190,12 +2205,12 @@
     "Basculer sur",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ?"
   ],
@@ -2384,7 +2399,7 @@
   "179def460ff9e78e": "Les effets de capture ne sont pas disponibles sur ce bureau.",
   "179f379d4573d10f": "ex. dsh",
   "17a0b5c6314db438": "Réduire la transparence",
-  "17a26127d9e6c769": "Créer le groupe",
+  "17a26127d9e6c769": "Créer un groupe",
   "17acf807aa38a29a": [
     "Révoquez « T3 Code · … » dans Partage et accès sur ",
     ["label"],
@@ -2435,6 +2450,7 @@
   ],
   "18600b36873c0a35": "Accueil T3 Code",
   "1860144bdea16f13": "Délai dépassé pour la liste des environnements du relais.",
+  "18617c48ad63b6fb": "Créer un fork depuis la dernière réponse",
   "186789c94ac9930b": "Utilisation : période : 7 jours",
   "186de0880630db0b": "Ouvrir l’aperçu automatiquement quand cette action s’exécute",
   "187648445dbb3bbb": "Saisissez une URL de clonage Git et appuyez sur Enter pour continuer.",
@@ -2615,7 +2631,7 @@
   "1a50da7907b4246c": "Cette connexion ne peut pas changer la branche du fil.",
   "1a573846e5637317": "Actualiser",
   "1a5ae374daf5fa30": "Quand un ticket vous est nouvellement assigné, démarrer un fil pour lui. Les tickets déjà assignés lors de l’ajout d’une règle sont ignorés. Vérification toutes les 2 minutes.",
-  "1a63f2163cf122a4": "configuration",
+  "1a63f2163cf122a4": "setup",
   "1a6b9a352e22522d": "Réactiver le groupe",
   "1a6bcffd4d733239": [
     "Si le navigateur ne peut pas joindre ",
@@ -2746,12 +2762,12 @@
     "Mis à jour",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "1bced8645b636cf9": [
@@ -2847,6 +2863,7 @@
   "1c5bd1c48e01c189": "Identification de l’environnement",
   "1c5d25b5c3efcf91": "Transport SSE",
   "1c62465168172651": "Synchroniser la branche",
+  "1c62629150f90c20": "Tous les dépôts de ce propriétaire",
   "1c6364f171ad0ff0": "Ajoute cette discussion annexe au prochain message du fil principal.",
   "1c63acc81dd47294": "Le manifeste de cette extension Open VSX est trop volumineux.",
   "1c683ad0ce1116f0": "Autorisé",
@@ -3105,12 +3122,12 @@
     "Link expires at",
     " ",
     {
-      "t": "time",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "time"
     },
     "."
   ],
@@ -3123,8 +3140,8 @@
       "v": "v"
     },
     {
-      "t": "ArrowRightIcon",
-      "i": 2
+      "i": 2,
+      "t": "ArrowRightIcon"
     },
     {
       "i": 3,
@@ -3157,7 +3174,7 @@
       }
     ]
   ],
-  "1f1e6490165e046e": "Tableau",
+  "1f1e6490165e046e": "Table",
   "1f2255cd761b5a11": ["dans ", ["days"], " j"],
   "1f234f546c8cb9d5": "Tous les workflows",
   "1f2cb8dd96ddd135": "Message",
@@ -3310,9 +3327,9 @@
     "Activez-les pour ce serveur dans",
     " ",
     {
-      "t": "Link",
+      "c": "Paramètres → Labs",
       "i": 1,
-      "c": "Paramètres → Labs"
+      "t": "Link"
     },
     "."
   ],
@@ -3637,16 +3654,16 @@
     "Extraire cette",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "merge request",
           "cr": "demande de modification",
+          "mr": "merge request",
           "other": "pull request"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     }
   ],
   "24a875b86c209b9e": [["team"], ", libellé « ", ["label"], " »"],
@@ -4351,12 +4368,12 @@
     "New thread from PR, branch, or issue in",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "2b42c1091a72572f": "La pièce jointe du brouillon risque de ne pas être conservée",
@@ -4447,8 +4464,8 @@
     "Connecté en tant que",
     " ",
     {
-      "t": "RedactedSensitiveText",
-      "i": 1
+      "i": 1,
+      "t": "RedactedSensitiveText"
     },
     "."
   ],
@@ -4538,16 +4555,16 @@
     "Copier le numéro de la",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "MR",
           "cr": "demande de modification",
+          "mr": "MR",
           "other": "PR"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     }
   ],
   "2d5c2ae988aab0e2": "Ce fichier de thème n’est pas valide.",
@@ -4645,7 +4662,6 @@
   "2e2d1910c9859536": "Aucun dépôt correspondant",
   "2e2d8880065f5a95": ["Options pour ", ["name"]],
   "2e2db5059c528f47": "Parcourir",
-  "2e31de228d8d4aa6": "Paramètre propre à l’environnement. Sélectionnez un environnement pour le modifier.",
   "2e32b6ef9c529e36": "Rechercher des pull requests, ou coller une URL ou #123",
   "2e3383ea80b314bd": "Commentaires de bots",
   "2e34de0062311a6e": "Envoyer la réponse",
@@ -4742,13 +4758,11 @@
   ],
   "2eebd695249c75c9": [
     {
-      "t": "RedactedLogin",
-      "i": 1
+      "i": 1,
+      "t": "RedactedLogin"
     },
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": [
         "ne peut pas être utilisé : ",
         {
@@ -4756,7 +4770,9 @@
           "v": "v"
         },
         " signale cet identifiant comme non valide."
-      ]
+      ],
+      "i": 2,
+      "t": "span"
     }
   ],
   "2efc3a752cd1f1d3": [
@@ -4772,6 +4788,7 @@
   "2f0365a92862cf13": "Outil",
   "2f0c483a5aea8b35": "Illustration",
   "2f0da542d4c7e9dc": "Plus d’actions sur l’appareil",
+  "2f138fe15b316411": "Chargement des totaux",
   "2f1833ad03b2c8e2": "Agents précédents",
   "2f1902bea5d4da3c": "Échec de la suppression des fils",
   "2f19f17367b3ab23": "Actualiser l’historique des ressources",
@@ -5105,12 +5122,12 @@
     " depuis",
     " ",
     {
-      "t": "code",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "code"
     }
   ],
   "327315889483ee44": "Lit un court extrait avec le fournisseur vocal sélectionné.",
@@ -5198,9 +5215,9 @@
     "Obtenez-en un via Utiliser T3 Code dans une autre app (MCP), Paramètres → Partage et accès, ou",
     " ",
     {
-      "t": "code",
+      "c": "t3 auth pairing create",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "t": "code"
     },
     " sur cette machine."
   ],
@@ -5420,34 +5437,34 @@
   "351b04db6c0f7bf3": "Tirer",
   "351f6930c132a3fc": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         {
-          "t": "span",
+          "c": "Paramètres appliqués à",
           "i": 2,
-          "c": "Paramètres appliqués à"
+          "t": "span"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 4,
       "c": [
         {
-          "t": "span",
+          "c": "sur",
           "i": 5,
-          "c": "sur"
+          "t": "span"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ]
+      ],
+      "i": 4,
+      "t": "span"
     }
   ],
   "35305496295eb206": "worktree",
@@ -5589,16 +5606,16 @@
   "363b9991fa23d36b": [
     "Ignorez l’installation si vous avez déjà ",
     {
-      "t": "code",
+      "c": "t3",
       "i": 1,
-      "c": "t3"
+      "t": "code"
     },
     ". Si",
     " ",
     {
-      "t": "code",
+      "c": "t3",
       "i": 2,
-      "c": "t3"
+      "t": "code"
     },
     " est introuvable après l’installation, ajoutez à votre PATH le dossier indiqué par l’installateur."
   ],
@@ -5661,6 +5678,7 @@
   "3706b4712aa54731": "Connectez-vous à cet environnement avant de l’associer directement.",
   "370ab0d10ab2b0a8": ["Téléchargement : ", ["downloaded"], " Mo sur ", ["total"], "."],
   "3711f35d0ee40449": "Ajout du contexte joint à ce message en cours.",
+  "371d90deafc56de4": ["Compte ", ["label"], " pour ", ["repository"], " sur ", ["host"]],
   "37217296b2d03faf": "Déplacer vers un projet…",
   "3728b17142fcc6a9": ["Réinitialiser les lignes de ", ["page"]],
   "372cde75448ab688": "Fusion automatique (merge)",
@@ -5763,6 +5781,10 @@
   "3821d15bac6c73ad": ["Aucun ticket GitHub ne correspond à ", ["query"], "."],
   "38227f5b6b4c543f": "Ouvrir ce prompt",
   "382b5d1725db7488": ["Progression du téléchargement de ", ["name"]],
+  "3835b3c7433ed636": [
+    ["variable"],
+    " est défini sur le serveur et remplace ce choix tant qu’il n’est pas supprimé."
+  ],
   "3836976622328d61": "Ce que les agents d’ici peuvent faire là-bas",
   "383ec0d25615ca90": ["Utilisez une référence 1Password comme ", ["example"], "."],
   "383fb443fa6bb964": "Cet environnement publie l’activité des agents vers vos clients mobiles.",
@@ -5809,9 +5831,9 @@
     },
     " ",
     {
-      "t": "span",
+      "c": "a fait une revue",
       "i": 2,
-      "c": "a fait une revue"
+      "t": "span"
     }
   ],
   "388f38e8ab00ab3f": "Garder les fils avec une PR",
@@ -5881,18 +5903,18 @@
   "39194bef4bf64ce3": "masquer afficher barre latérale onglets pull requests tickets utilisation",
   "39195783757e5b70": [
     {
-      "t": "span",
+      "c": "Impossible de lire le fil « ",
       "i": 1,
-      "c": "Impossible de lire le fil « "
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": " »",
       "i": 3,
-      "c": " »"
+      "t": "span"
     }
   ],
   "391fcf82f628f2a0": ["Worktree : ", ["path"]],
@@ -6310,7 +6332,7 @@
   "3c5d56cf95f2d856": "Par défaut, le nom d’hôte du hub",
   "3c61027aa279aa3a": "Dépôt publié",
   "3c6389b97a0c96f7": "Remplir les barres de limites de 0 % à 100 % utilisés au lieu de vider le quota restant.",
-  "3c6d1caef66f3135": "Distant",
+  "3c6d1caef66f3135": "Remote",
   "3c745cc2113c1299": "Enregistrez à nouveau une fois sa puce résolue.",
   "3c7763243445b28d": "Arrêter le serveur",
   "3c7e71927fd34fac": "Suit exactement chaque mot prononcé et commence la lecture pile au mot choisi. Sans elle, la surbrillance est estimée. Le modèle est réservé à un usage non commercial.",
@@ -6426,8 +6448,8 @@
     "Connecté en tant que",
     " ",
     {
-      "t": "RedactedSensitiveText",
-      "i": 1
+      "i": 1,
+      "t": "RedactedSensitiveText"
     }
   ],
   "3dc555b1b7265a6b": "Impossible d’associer l’environnement au relais :",
@@ -6697,9 +6719,9 @@
     " dans T3 Code.",
     " ",
     {
-      "t": "a",
+      "c": "En savoir plus",
       "i": 2,
-      "c": "En savoir plus"
+      "t": "a"
     }
   ],
   "3f2f592f75954336": "Délai dépassé pour l’inscription de la Live Activity auprès du relais.",
@@ -7013,12 +7035,12 @@
     "Choisissez l’identifiant",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "utilisé par chaque hôte ",
@@ -7033,23 +7055,23 @@
     "Loue, pilote et diffuse les appareils. Créez-en un par environnement avec",
     " ",
     {
-      "t": "code",
+      "c": "simlock --gateway token create --role agent",
       "i": 1,
-      "c": "simlock --gateway token create --role agent"
+      "t": "code"
     },
     ", ou laissez vide pour l’ajouter plus tard. Un jeton vide utilise la variable",
     " ",
     {
-      "t": "code",
+      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN",
       "i": 2,
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
+      "t": "code"
     },
     " de la machine quand sa variable",
     " ",
     {
-      "t": "code",
+      "c": "AGENT_DEVICE_DAEMON_BASE_URL",
       "i": 3,
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
+      "t": "code"
     },
     " pointe vers cette passerelle."
   ],
@@ -7084,12 +7106,12 @@
     "Mis à jour il y a",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "42a8ae2c60084d5f": "Votre modification non enregistrée a été abandonnée.",
@@ -7416,12 +7438,12 @@
     "Vérifié il y a",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "45c215da3febd92d": "Supprimer la discussion annexe",
@@ -7444,49 +7466,49 @@
   "46215f972e430c49": "Invité",
   "4621c679ba854397": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         {
-          "t": "span",
+          "c": "Paramètres appliqués à",
           "i": 2,
-          "c": "Paramètres appliqués à"
+          "t": "span"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 4,
       "c": [
         {
-          "t": "span",
+          "c": "sur",
           "i": 5,
-          "c": "sur"
+          "t": "span"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ]
+      ],
+      "i": 4,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 7,
       "c": [
         {
-          "t": "span",
+          "c": "dans",
           "i": 8,
-          "c": "dans"
+          "t": "span"
         },
         {
           "i": 9,
           "v": "v"
         }
-      ]
+      ],
+      "i": 7,
+      "t": "span"
     }
   ],
   "462408c0af7ee994": "Impossible de copier le code de connexion dans le presse-papiers.",
@@ -7737,12 +7759,12 @@
     "En attente d’approbation ·",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "486501baacfef344": "Envoyez ce message à Muse.",
@@ -8018,8 +8040,8 @@
   "4a98174d589dc462": [
     "prochaine exécution ",
     {
-      "t": "ScheduledRelativeLabel",
-      "i": 1
+      "i": 1,
+      "t": "ScheduledRelativeLabel"
     }
   ],
   "4a9a62174b3b0632": ["Révoquer l’approbation de la commande ", ["kind"]],
@@ -8047,7 +8069,7 @@
   "4ae2793296fae36d": "Connecter Slack",
   "4ae4eca99dafb0dc": "Cet appareil attend une approbation sur l’hôte.",
   "4af0894e3bf41cce": "Chargement de l'exécution…",
-  "4af0db8c5ca54367": "Recadrage d’aperçu annoté",
+  "4af0db8c5ca54367": "Recadrage annoté de l’aperçu",
   "4af5c9dc0ff277e5": "Fenêtre d’affichage par défaut du navigateur",
   "4af9786a4a690041": [
     "Cliquez pour réorienter, ",
@@ -8069,6 +8091,7 @@
   "4aff6a945816a99f": "Noms et termes à orthographier à votre façon, enregistrés sur cet appareil.",
   "4b02547a9b689cff": "Le bot n’est encore dans aucun serveur. Ajoutez-le à un serveur pour joindre ses messages.",
   "4b06ecc433d44388": "Aucune personne ayant accès ne correspond.",
+  "4b0d04596075e4c8": "Chaque dépôt utilise le compte par défaut. Ajoutez un remplacement pour utiliser un autre identifiant pour un propriétaire ou un dépôt.",
   "4b13408f82da728d": "Étape précédente",
   "4b158536bcdefb51": "Le relais a rejeté le jeton de session cloud.",
   "4b1741f3c194a123": "Supprimer les worktrees inchangés",
@@ -8078,12 +8101,12 @@
     "From",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "4b20f4873b1cf837": "Aucune de vos machines ne peut démarrer de fil sans projet pour le moment.",
@@ -8122,9 +8145,9 @@
     " tunnels.",
     " ",
     {
-      "t": "a",
+      "c": "Passez à Premier sur T3 Chat",
       "i": 2,
-      "c": "Passez à Premier sur T3 Chat"
+      "t": "a"
     },
     " ",
     "pour en avoir ",
@@ -8398,7 +8421,9 @@
   "4e00c150291d7944": "Envoyer des fichiers vers le navigateur d’aperçu",
   "4e039697e2ab9f67": "Projet pour les fournisseurs ACP",
   "4e0710d19dfc2e7e": "Envoyer ce rapport à l'équipe T3 ?",
+  "4e15e440ba9dc3f5": "Dépôts",
   "4e18ed85c32e9021": ["Choisir une icône pour ", ["organisation"]],
+  "4e1b110c75783939": "Supprimer le remplacement",
   "4e1e3ca19a39d805": ["Nouvel appareil connecté à ", ["environmentLabel"]],
   "4e224d52b9ff3685": "Espace de travail",
   "4e2581faaf504db5": "Vérification de l’état du relais",
@@ -8430,12 +8455,12 @@
   "4e6e18388a5ac6da": [
     "Chemin tenté",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     }
   ],
   "4e75e24839ff0af8": ["Retirer ", ["name"], " du projet"],
@@ -8552,12 +8577,12 @@
     "Hôte :",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "4f7ce0311aa2eebb": "Résultat attendu",
@@ -8685,16 +8710,16 @@
     "Associer la",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "merge request",
           "cr": "demande de modification",
+          "mr": "merge request",
           "other": "pull request"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     },
     " ",
     "à un fil"
@@ -8741,9 +8766,9 @@
   "51084dc8b78ed141": [
     "Écrivez ",
     {
-      "t": "code",
+      "c": "${NAME}",
       "i": 1,
-      "c": "${NAME}"
+      "t": "code"
     },
     " pour lire une valeur dans les variables de l’environnement au lieu de l’enregistrer ici."
   ],
@@ -9079,8 +9104,8 @@
       "count",
       "plural",
       {
-        "one": [["count"], " exécution"],
         "many": [["count"], " exécutions"],
+        "one": [["count"], " exécution"],
         "other": [["count"], " exécutions"]
       }
     ]
@@ -9150,6 +9175,7 @@
   "544ca0669101a2cc": "Cet EPUB n’a aucun package lisible.",
   "544eb530acf27298": ["Ignorer l’avis « fournisseur ", ["provider"], " désactivé »"],
   "54519fa37a8ba2b2": "Mentions relatives aux dépendances, ressources et outils facultatifs utilisés par T3 Code.",
+  "54603e12d94d2b7d": ["Compte ", ["label"], " · ", ["environment"]],
   "54604e3f4e62f601": ["Désépingler le groupe « ", ["name"], " » ?"],
   "54621b78c1154894": [
     [
@@ -9356,20 +9382,20 @@
   "569646fa8c570d95": "empilé scindé côte à côte unifié vue en ligne",
   "5698a24295f0b108": [
     {
-      "t": "RedactedLogin",
-      "i": 1
+      "i": 1,
+      "t": "RedactedLogin"
     },
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": [
         "ne peut pas être utilisé : ",
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "span"
     }
   ],
   "569ccbb4d4198ead": ["Extrait dans ", ["path"]],
@@ -9611,12 +9637,12 @@
     " a répondu",
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "span"
     },
     ": ",
     {
@@ -9719,12 +9745,12 @@
     " n’est pas installé sur",
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "span"
     },
     ", les requêtes utilisent donc ici votre propre connexion GitHub et sa limite de débit plus basse."
   ],
@@ -10107,9 +10133,9 @@
     "Findings are read from GitHub.",
     " ",
     {
-      "t": "button",
+      "c": "Sign in to Devin",
       "i": 1,
-      "c": "Sign in to Devin"
+      "t": "button"
     },
     " ",
     "for review status, the walkthrough, and suggested fixes."
@@ -10336,7 +10362,7 @@
   "60b56e201607c7ec": "Les détails des checks ne sont plus à jour. Actualisez la pull request pour les mettre à jour.",
   "60b8d975e1350c32": "Ouvrir le fil de l’agent",
   "60bbf444f2350154": "Échec de l’annulation du clonage",
-  "60be730d7d5032dc": "Performances",
+  "60be730d7d5032dc": "Performance",
   "60c0e3f0470094ed": "nouvelle tentative",
   "60c9501df6c4b923": "Planifier une tâche",
   "60cc693d94033735": "Élargissez le filtre d’état, de participation ou de projet pour en voir plus.",
@@ -10389,6 +10415,7 @@
   "61369a6a79c3db9c": "Ajout en cours…",
   "61387b1a11ef4210": "Appliquer à",
   "6138c85625cbc814": "Il manque une feuille dans ce classeur.",
+  "613ad09677b05c45": "Paramètre propre à l’environnement. Sélectionnez Tous les projets pour le modifier.",
   "613eaeb9848690c9": "caffeinate veille empêcher rester éveillé alimentation portable capot inhiber",
   "61483e3bf1a85123": "Étiquette de texte",
   "614a4819a94054dd": "Import des conversations",
@@ -10644,6 +10671,7 @@
   "6381acf1c759fcbf": "Active",
   "63863985398eafbb": "Rechercher dans toutes les icônes Lucide",
   "638e14382e89a758": "sous-agent discussion annexe fil associé clic panneau droit panneau latéral vue principale commande ctrl clic du milieu",
+  "639231705b9eebf8": "L’identifiant choisi n’est plus connecté, le compte par défaut est donc utilisé.",
   "6392f9e0f61ae70c": "Pas encore de projet",
   "639eca5ec1a73f26": "Un risque à juger",
   "639f56f745fcb9f6": "Connectez un compte Linear pour joindre des tickets aux messages.",
@@ -10843,6 +10871,7 @@
   "658e08b27c9e0eeb": "Dernière exécution",
   "658f0fb266dfb29d": "Impossible d’ouvrir le fil parent",
   "6594b013f63d2a3a": "Vu",
+  "6595ad358d877e28": "Filtrer les environnements",
   "65985da8d7a2d7c4": "Masqué de la barre latérale",
   "659c3e2a86becef7": "Vérifier les tickets associés",
   "659c9447469750cf": [
@@ -11081,9 +11110,9 @@
     },
     " ",
     {
-      "t": "span",
+      "c": "a commenté",
       "i": 2,
-      "c": "a commenté"
+      "t": "span"
     }
   ],
   "67a503b54c93e830": "Chargement des messages",
@@ -11732,7 +11761,7 @@
   "6cb5e268412dbce5": [["count"], " Ko"],
   "6cb5f2443c1202cc": "Aucun générateur de texte pour l’instant",
   "6cbed79da5c82edb": "Résumez votre revue (obligatoire pour demander des modifications)",
-  "6cc017d9a8cb9ab3": "Squash et fusionner",
+  "6cc017d9a8cb9ab3": "Squash and merge",
   "6cc80e231e32f6d3": "Raccourcis clavier",
   "6cd3e5943e8d66ff": "Lecture",
   "6cd4cbdabd812ae0": "Ouvrez le chat d’où provient cette capture, puis réessayez.",
@@ -11833,16 +11862,16 @@
     "Impossible de charger l’activité de la",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "merge request",
           "cr": "demande de modification",
+          "mr": "merge request",
           "other": "pull request"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     }
   ],
   "6d7f7e9d1c304fbf": "Échec du guide de revue",
@@ -12196,29 +12225,29 @@
     "New worktrees copy these files and run these scripts.",
     " ",
     {
-      "t": "b",
+      "c": "Only me",
       "i": 1,
-      "c": "Only me"
+      "t": "b"
     },
     " writes the uncommitted",
     " ",
     {
-      "t": "code",
+      "c": ".conductor/settings.local.toml",
       "i": 2,
-      "c": ".conductor/settings.local.toml"
+      "t": "code"
     },
     "; ",
     {
-      "t": "b",
+      "c": "Repository",
       "i": 3,
-      "c": "Repository"
+      "t": "b"
     },
     " ",
     "writes ",
     {
-      "t": "code",
+      "c": ".conductor/settings.toml",
       "i": 4,
-      "c": ".conductor/settings.toml"
+      "t": "code"
     },
     " for everyone who clones it."
   ],
@@ -12535,7 +12564,7 @@
   "739c6af9b23c2762": "Impossible de désactiver la fusion automatique",
   "73a213320f9ded56": "Projet Linear",
   "73a5d7d37a9886ae": "Actions sur le fil indisponibles",
-  "73aa44f35aa128cb": "Éclairage",
+  "73aa44f35aa128cb": "Analyse",
   "73ae933280f91012": "Synchronisation des fils...",
   "73b1134b02efda15": "Continuer sur une autre machine…",
   "73b40c54f292b3df": "Pas encore de pull request sur cette branche.",
@@ -12666,12 +12695,12 @@
     "Vous avez répondu",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " : ",
     {
@@ -12720,23 +12749,23 @@
     "Loue, pilote et diffuse les appareils. Créez-en un avec",
     " ",
     {
-      "t": "code",
+      "c": "simlock --gateway token create --role agent",
       "i": 1,
-      "c": "simlock --gateway token create --role agent"
+      "t": "code"
     },
     ", ou laissez vide pour l’ajouter plus tard. Un jeton vide utilise la variable",
     " ",
     {
-      "t": "code",
+      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN",
       "i": 2,
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
+      "t": "code"
     },
     " de la machine quand sa variable",
     " ",
     {
-      "t": "code",
+      "c": "AGENT_DEVICE_DAEMON_BASE_URL",
       "i": 3,
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
+      "t": "code"
     },
     " pointe vers cette passerelle."
   ],
@@ -12744,9 +12773,9 @@
   "751a7c7e9d81ed38": "Ouvrir un ticket",
   "751d88942ed5762d": [
     {
-      "t": "span",
+      "c": "Not ",
       "i": 1,
-      "c": "Not "
+      "t": "span"
     },
     {
       "i": 2,
@@ -12828,9 +12857,9 @@
   "75d88a6fea261ac9": [
     "Passed to the setup, archive, and run scripts, one ",
     {
-      "t": "code",
+      "c": "KEY=value",
       "i": 1,
-      "c": "KEY=value"
+      "t": "code"
     },
     " per line, alongside CONDUCTOR_ROOT_PATH, CONDUCTOR_WORKSPACE_PATH, CONDUCTOR_PORT, and the other Conductor variables."
   ],
@@ -13169,16 +13198,16 @@
     "Un workflow réunit agents, code, planifications et questions qui vous sont posées en une seule exécution qui survit aux redémarrages. Écrivez-en un dans",
     " ",
     {
-      "t": "button",
+      "c": "Définitions",
       "i": 1,
-      "c": "Définitions"
+      "t": "button"
     },
     ", ou demandez-le à un agent.",
     " ",
     {
-      "t": "a",
+      "c": "Lire le guide",
       "i": 2,
-      "c": "Lire le guide"
+      "t": "a"
     }
   ],
   "783fe8721ae775b4": ["Échec de la connexion. Raison : ", ["error"]],
@@ -13337,8 +13366,6 @@
   ],
   "79dc57b3b1a40f91": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         "↻ +",
         {
@@ -13346,7 +13373,9 @@
           "v": "v"
         },
         "%"
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     " ",
     "dans ",
@@ -13361,18 +13390,18 @@
   "79f4f5308329d5ec": "La demande précédente a peut-être démarré. Ouvrez son fil pour vérifier avant de renvoyer.",
   "79ff2f619fc1b4c2": [
     {
-      "t": "span",
+      "c": "Arrêt de la lecture du fil « ",
       "i": 1,
-      "c": "Arrêt de la lecture du fil « "
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": " »",
       "i": 3,
-      "c": " »"
+      "t": "span"
     }
   ],
   "79ffc779b271fe0b": [
@@ -13600,6 +13629,7 @@
   "7ba2c8c05df3cd82": "Connecter Granola",
   "7bab2b82defa0500": "Vous ne pouvez pas commenter ici.",
   "7bad506049b1cd9a": [["name"], " déjà ajouté"],
+  "7baeba88b961ec4c": "Paramètre propre à l’environnement. Sélectionnez Tous les projets pour le modifier.",
   "7baec0e91cb4ca72": "Lundi prochain",
   "7bb000aae0493951": "Contenu remplacé",
   "7bb03b6223c421ed": "Arrière-plan d’avertissement",
@@ -13620,7 +13650,7 @@
   "7c2012f984145017": "Créez une tâche pour démarrer un nouvel environnement de code dans l’un de vos projets connectés.",
   "7c20e6c6352ddf03": "Rechercher ou saisir une URL",
   "7c2184e604649f63": "Arrêtez le tour en cours pour changer de worktree.",
-  "7c23536b145592bd": [["used"], " / ", ["budget"], " jetons"],
+  "7c23536b145592bd": [["used"], " / ", ["budget"], " tokens"],
   "7c2614aa89993513": "Échec de la suppression de la saisie du terminal",
   "7c2af1631c00a70c": "Aucune erreur signalée",
   "7c32d550f0146dc8": "Ouvrir les liens dans",
@@ -14056,6 +14086,7 @@
   "8068cdcf682909e1": "Terminez la configuration de l’extension pour activer les effets.",
   "8069bbfda001437c": "Aucun agent compatible trouvé",
   "806f44c2bf6a1aa6": "Outils T3 Code",
+  "8077d6efcae6cf94": "Chargement des tickets",
   "808383a4e5532001": "Barre",
   "8083855caa76e0e9": "Connexion d’un agent",
   "8085d385a04ac120": "Enregistré sans T3 Connect",
@@ -14237,8 +14268,8 @@
   "8273d53bd6a6f665": [
     "Prochaine exécution ",
     {
-      "t": "ScheduledRelativeLabel",
-      "i": 1
+      "i": 1,
+      "t": "ScheduledRelativeLabel"
     }
   ],
   "82803d4b15897dd5": "Enregistrez votre travail, puis déconnectez-vous et reconnectez-vous. Votre configuration vous attendra ici.",
@@ -14572,8 +14603,8 @@
     "Ouvrez des simulateurs et des émulateurs dans le panneau Appareils. Hub :",
     " ",
     {
-      "t": "DeviceToolVersions",
-      "i": 1
+      "i": 1,
+      "t": "DeviceToolVersions"
     }
   ],
   "863056f6e3edfd60": "Personne ne correspond.",
@@ -14617,9 +14648,9 @@
   "86f71ac04d41f95e": [
     "Appuyez sur un raccourci. Utilisez ",
     {
-      "t": "code",
+      "c": "Backspace",
       "i": 1,
-      "c": "Backspace"
+      "t": "code"
     },
     " pour l’effacer. Les raccourcis s’appliquent à tout l’environnement. Les projets qui utilisent la même action partagent son raccourci."
   ],
@@ -14801,7 +14832,6 @@
   "883cb1fd1467ce6f": "Utilisation",
   "883d489d2c10e9c0": ["Accepté pour ", ["machine"]],
   "883dcb0264d65bf1": "Ces fils et tous les fils archivés sont supprimés de T3 Code. Les sessions du fournisseur sont conservées.",
-  "88466f5a03be2419": "Paramètre propre à l’environnement. Sélectionnez un environnement pour le modifier.",
   "8848060105e09176": [
     "Cela supprime la clé d’API stockée sur ",
     {
@@ -14945,18 +14975,18 @@
   "89925bf629ed0b61": ["a déplacé ce ticket vers ", ["state"]],
   "89934e70e0b21355": [
     {
-      "t": "span",
+      "c": "Lecture du fil « ",
       "i": 1,
-      "c": "Lecture du fil « "
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": " »",
       "i": 3,
-      "c": " »"
+      "t": "span"
     }
   ],
   "8997cba2abc2b94f": "Seules les apps que vous approuvez peuvent l’utiliser. Vous pouvez le désactiver dans les Paramètres.",
@@ -15226,8 +15256,8 @@
       "v": "v"
     },
     {
-      "t": "ArrowRightIcon",
-      "i": 3
+      "i": 3,
+      "t": "ArrowRightIcon"
     },
     {
       "i": 4,
@@ -15240,6 +15270,7 @@
   "8c4d63afc3ec27fc": "Espace disque faible",
   "8c50f508a32ef536": "Chemin du binaire Muse Code sur cet environnement. Connectez-vous avec muse login sur cet hôte.",
   "8c543c73a3b7c3f5": "Retirer un serveur MCP",
+  "8c55d525001ecbb6": "Propriétaires de dépôts",
   "8c5e9c0debffcc50": "Échec de la connexion du flux de l’appareil. Reconnexion…",
   "8c5f332ff347a550": "Checkout prêt",
   "8c71758430c45dfe": "Réduisez le contenu du presse-papiers ou enregistrez un extrait plus court dans un fichier.",
@@ -15442,12 +15473,12 @@
     "Exécutez",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "dans ce terminal."
@@ -15533,12 +15564,12 @@
     "Exécution : désactivée depuis",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     }
   ],
   "8fb4451717425201": "Aperçu vidéo",
@@ -15626,6 +15657,14 @@
   ],
   "90678cefd1e1704a": "Continuer vers la connexion",
   "906ff163a619191c": "Utiliser plutôt un code d’appairage",
+  "9074ac3bf0bf490a": [
+    "Cet identifiant n’est plus connecté, ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " utilise donc le compte par défaut."
+  ],
   "9079cb6102d596dd": "Ce profil de navigateur n’existe plus.",
   "907b5ce7da231235": "Données binaires non valides dans le texte enrichi.",
   "908211dc25baaa25": "Réessayez. Si l’échec persiste, copiez les diagnostics.",
@@ -15698,23 +15737,23 @@
     "Un jeton enregistré ici est utilisé avant",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "et l’identifiant",
     " ",
     {
-      "t": "code",
-      "i": 3,
       "c": {
         "i": 4,
         "v": "v"
-      }
+      },
+      "i": 3,
+      "t": "code"
     },
     ", ",
     "donc ",
@@ -15864,12 +15903,12 @@
   "93195db6f63012c0": "Indisponible",
   "931f5dd977eb31b5": [
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " : ",
     {
@@ -16094,12 +16133,12 @@
     "Saisissez un chemin relatif à",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     "."
   ],
@@ -17457,6 +17496,7 @@
   "a2095e1dd5ceb0a2": "Max",
   "a20baba0c6f9c47f": "Connecter un environnement",
   "a20c235845dc6f7e": "Idées et statut",
+  "a21254b9f28477f8": ["Compte ", ["label"], " pour ", ["repository"]],
   "a21b972592cbd8b3": "typographie texte niveaux de gris anticrénelage macos fin",
   "a21dc78925a16ea3": "L’app de bureau a repris sans installer la mise à jour préparée.",
   "a225a064cdcfc41a": [["target"], " n’a pas encore approuvé cet appareil."],
@@ -17670,15 +17710,15 @@
     },
     " selected · ",
     {
-      "t": "Kbd",
+      "c": "Enter",
       "i": 2,
-      "c": "Enter"
+      "t": "Kbd"
     },
     " to attach, ",
     {
-      "t": "Kbd",
+      "c": "Esc",
       "i": 3,
-      "c": "Esc"
+      "t": "Kbd"
     },
     " to cancel"
   ],
@@ -18016,12 +18056,12 @@
     "Cette instance utilise",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     ", qui n’est pas disponible dans cette version. Sa configuration est conservée."
   ],
@@ -18486,9 +18526,9 @@
   "aa11fcec9c893353": [
     "Utilisez ",
     {
-      "t": "code",
+      "c": "t3",
       "i": 1,
-      "c": "t3"
+      "t": "code"
     },
     " depuis n’importe quel terminal. Ajoute une ligne à",
     " ",
@@ -18538,6 +18578,7 @@
     ["url"]
   ],
   "aaa8d2ef5b9ce1ab": "Enregistrer la vidéo",
+  "aaa9c9ba42349d8f": ["Supprimer le remplacement pour ", ["name"]],
   "aaab386121a03a5d": "Démarrage de l’appareil…",
   "aaaf9d1c347e7d96": "Échec de l’épinglage du fil",
   "aaafb6a4f3355d07": "Diviser le terminal horizontalement",
@@ -18663,9 +18704,9 @@
     "Confirmez sur",
     " ",
     {
-      "t": "a",
+      "c": "t3.chat",
       "i": 1,
-      "c": "t3.chat"
+      "t": "a"
     },
     ", puis sélectionnez Actualiser."
   ],
@@ -19117,6 +19158,7 @@
   "afeb64b247fd2852": "Créer et cloner",
   "aff5dac41c1f2c66": "Attendre un fil T3",
   "aff8be65739d9246": "Arrêter l’enregistrement",
+  "affaa9baf4210546": "Par défaut",
   "afff9af64487c6b9": "Notification envoyée",
   "b008411ac60dead5": "Exécuter la distribution WSL sélectionnée en parallèle de Windows. Les projets restent sur leur système de fichiers actuel.",
   "b00acc791a8e0a29": "En avance sur le rythme",
@@ -19161,9 +19203,9 @@
     "T3 Code collecte des données d’utilisation du produit pseudonymisées pour améliorer l’app. Pour vous désinscrire, consultez la",
     " ",
     {
-      "t": "a",
+      "c": "politique de confidentialité",
       "i": 1,
-      "c": "politique de confidentialité"
+      "t": "a"
     },
     "."
   ],
@@ -19211,7 +19253,6 @@
   "b0e78051d0f50f7d": ["La mise à jour t3@", ["version"], " a échoué."],
   "b0ee53f27b5d15c8": ["Nouveau fil sur ", ["branch"]],
   "b0f02ddec2025ee5": "S’ouvre via SSH. Nécessite votre clé sur cette machine",
-  "b0f0eb1ac68d5dc8": "API Presse-papiers indisponible.",
   "b0f535667fb1e651": "Reconnecter ChatGPT",
   "b0ffaf688e9721b9": "Secret partagé",
   "b10c32722fb81062": ["Diapositive ", ["number"]],
@@ -19267,15 +19308,15 @@
     "Vitesse :",
     " ",
     {
-      "t": "strong",
-      "i": 1,
       "c": [
         {
           "i": 2,
           "v": "v"
         },
         " s"
-      ]
+      ],
+      "i": 1,
+      "t": "strong"
     },
     " ",
     "/ 30 s"
@@ -19492,9 +19533,9 @@
     "Consultez la",
     " ",
     {
-      "t": "a",
+      "c": "politique de confidentialité",
       "i": 1,
-      "c": "politique de confidentialité"
+      "t": "a"
     },
     "."
   ],
@@ -19504,12 +19545,12 @@
   "b35256ca61016104": "Ajouter une source",
   "b354ab9a5479dd58": [
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " ",
     "de ",
@@ -19530,12 +19571,12 @@
     "Connectez-vous avec",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "sur l’hôte du serveur, puis relancez l’analyse pour choisir les comptes ici."
@@ -19572,7 +19613,7 @@
   ],
   "b3b403f3da9bdafa": "Échec du changement de ref.",
   "b3b936a1193b1c0d": "Taille de police du code",
-  "b3c32a92bdd14224": [["action"], " (Entrée)"],
+  "b3c32a92bdd14224": [["action"], " (Enter)"],
   "b3c9fae9956c102c": "Laissez vide pour utiliser le titre de l’onglet ouvert le plus récemment.",
   "b3ca03ce18aecae6": ["Redémarrage dans ", ["seconds"], " s"],
   "b3cc9547be2143e3": "Nom ou chemin de l’exécutable dans cet environnement.",
@@ -19657,6 +19698,7 @@
     ["stage"],
     "."
   ],
+  "b4761d662bed1fc9": "Impossible de créer un fork depuis la dernière réponse.",
   "b47f9ea4d37a84da": [
     [
       "count",
@@ -19684,7 +19726,7 @@
   "b496347fa0c25ab7": "Tablette",
   "b4a42c255cfd77b7": "Texte de l’alerte",
   "b4a448c0c71dc178": "Déroulement d’une exécution",
-  "b4ae29a86f8a6ade": "Jetons",
+  "b4ae29a86f8a6ade": "Tokens",
   "b4b64ddfba2fc43c": "Recherche de tickets Linear...",
   "b4bd920198f2446f": [
     [
@@ -19732,9 +19774,9 @@
   ],
   "b50f44cd6c5c9bfa": [
     {
-      "t": "a",
+      "c": "Passez à l’offre supérieure sur T3 Chat",
       "i": 1,
-      "c": "Passez à l’offre supérieure sur T3 Chat"
+      "t": "a"
     },
     " ",
     "pour plus de tunnels"
@@ -19810,12 +19852,12 @@
   "b5d49146d29126c6": [
     "ou exécutez",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     }
   ],
   "b5de56eab5cea1d8": [
@@ -19912,16 +19954,16 @@
     "Rouvrir la",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "merge request",
           "cr": "demande de modification",
+          "mr": "merge request",
           "other": "pull request"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     }
   ],
   "b745d481a18e6108": "Désactivé",
@@ -19992,15 +20034,15 @@
   "b8202934a70c3f04": "Appairez un autre environnement à ce client.",
   "b820d1850204d197": "Confirmer la fermeture ?",
   "b827f227bca31cd9": "Inaccessible",
-  "b829a31946e29c7d": "Distant",
+  "b829a31946e29c7d": "Remote",
   "b82ec43baf55cf6d": "Réseau",
   "b834492b2dc4da77": "Revue rejetée",
   "b8366d1d16d38d54": [
     "Whoosh ",
     {
-      "t": "span",
+      "c": "(par défaut)",
       "i": 1,
-      "c": "(par défaut)"
+      "t": "span"
     }
   ],
   "b83f5703f97a76a1": "serveur",
@@ -20312,9 +20354,9 @@
   "baeb1c0595509188": "Répertoire ZIP64 non pris en charge.",
   "baec24b57be07732": [
     {
-      "t": "span",
+      "c": "Branche modifiée depuis",
       "i": 1,
-      "c": "Branche modifiée depuis"
+      "t": "span"
     },
     {
       "i": 2,
@@ -21096,7 +21138,7 @@
   "c2c169478b2c7b13": "Tab indente. Shift+Tab désindente. Appuyez sur Esc, puis Tab pour sortir.",
   "c2c58c0234355f79": "Sous-agent",
   "c2c6d7890edef130": "Lecture du statut Discord…",
-  "c2c6dc4b52093b02": [["used"], " jetons"],
+  "c2c6dc4b52093b02": [["used"], " tokens"],
   "c2cb29128044e0d2": "New group",
   "c2cd1abeed1da46d": "Compactage du contexte",
   "c2d2854c41d42826": [
@@ -21251,12 +21293,12 @@
     "Open Granola's sign-in page on any device and confirm the code",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     "."
   ],
@@ -21365,7 +21407,6 @@
   "c51251c6922d0597": "Saisissez une URL http ou https.",
   "c517732cc9303a51": "Utilisation…",
   "c51c88f622bc2001": "Modèle des mentions",
-  "c52e3d6b7d9db527": "Rechercher des fichiers, ou tapez > pour les commandes…",
   "c532e057e4e1baa8": "Attach",
   "c53a5eda98360169": "Joindre un message Slack",
   "c5411f9b4e5753a8": "Rechercher des projets...",
@@ -21476,49 +21517,49 @@
   "c66cdeed0a64f86b": "Chargement des spans lents...",
   "c67257a88f8de917": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         {
-          "t": "span",
+          "c": "Paramètres appliqués à",
           "i": 2,
-          "c": "Paramètres appliqués à"
+          "t": "span"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 4,
       "c": [
         {
-          "t": "span",
+          "c": "sur",
           "i": 5,
-          "c": "sur"
+          "t": "span"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ]
+      ],
+      "i": 4,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 7,
       "c": [
         {
-          "t": "span",
+          "c": "dans",
           "i": 8,
-          "c": "dans"
+          "t": "span"
         },
         {
           "i": 9,
           "v": "v"
         }
-      ]
+      ],
+      "i": 7,
+      "t": "span"
     }
   ],
   "c676da8becd21c5a": "Un instant, le temps de charger votre compte.",
@@ -21621,12 +21662,12 @@
     "Chaque fichier de",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "définit des workflows. Toute modification est prise en compte sans redémarrage."
@@ -21712,12 +21753,12 @@
     "Serveurs vers",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "c8bd209b000fc81d": [
@@ -21842,20 +21883,20 @@
     " de",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " ne sont pas dans le diff chargé."
   ],
   "c97e21dd6897fa79": [
     "Connecté en tant que ",
     {
-      "t": "RedactedSensitiveText",
-      "i": 1
+      "i": 1,
+      "t": "RedactedSensitiveText"
     }
   ],
   "c98009be9a273b31": "Ouvrir l’exécution",
@@ -22028,9 +22069,9 @@
   "cae547f9f04e2b93": "Les variantes du thème ne peuvent s’appeler que « light » ou « dark ».",
   "cae5c3205c01d062": [
     {
-      "t": "span",
+      "c": "Un fichier de workflow présente un problème.",
       "i": 1,
-      "c": "Un fichier de workflow présente un problème."
+      "t": "span"
     },
     " ",
     "La dernière version valide continue de s’exécuter."
@@ -22163,12 +22204,12 @@
     "Saisissez le code",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "dans votre navigateur."
@@ -22358,6 +22399,13 @@
   "cdda050d769e26c1": "Afficher/masquer le panneau des détails du fil",
   "cddc988a3dec56bf": "Utilise le dernier commit de la branche distante suivie par la branche de base, même si son nom diffère. Sinon, utilise la branche du même nom sur origin. Utilise votre branche locale si cette branche distante n’existe pas.",
   "cddefc89c74b753c": "Échec des mises à jour des fournisseurs",
+  "cdea84304882e4b6": [
+    "L’identifiant avec lequel les pull requests de ",
+    ["repository"],
+    " sont lues et écrites. Par défaut suit le propriétaire ",
+    ["owner"],
+    " dans les réglages de Gestion de versions."
+  ],
   "cdebc81b4e59c2bb": ["Agent, ", ["title"]],
   "cdf3d054142d3cdc": [
     ["label"],
@@ -22443,18 +22491,18 @@
     "Permet au panneau Appareils de louer des simulateurs et des émulateurs depuis votre propre pool",
     " ",
     {
-      "t": "a",
+      "c": "Simlock",
       "i": 1,
-      "c": "Simlock"
+      "t": "a"
     },
     ",",
     " ",
     "ajouté dans",
     " ",
     {
-      "t": "Link",
+      "c": "Appareils",
       "i": 2,
-      "c": "Appareils"
+      "t": "Link"
     },
     ". Une version alpha susceptible de changer ou de casser. T3 Code n’installe jamais Simlock."
   ],
@@ -22576,9 +22624,9 @@
     ". Ouvrez un nouveau terminal pour utiliser",
     " ",
     {
-      "t": "code",
+      "c": "t3",
       "i": 2,
-      "c": "t3"
+      "t": "code"
     },
     "."
   ],
@@ -22699,12 +22747,12 @@
     "Saisissez le mot de passe ou le code de vérification demandé par",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     ". T3 Code transmet votre réponse au processus SSH local et la garde en mémoire pour la réutiliser avec cet hôte. T3 Code ne l’écrit pas sur le disque."
   ],
@@ -23201,14 +23249,15 @@
       "v": "v"
     },
     {
-      "t": "span",
+      "c": [" ", "· quiconque l’exécute obtient cet accès"],
       "i": 2,
-      "c": [" ", "· quiconque l’exécute obtient cet accès"]
+      "t": "span"
     }
   ],
   "d46aaff023f93e0a": "Activity",
   "d46fa2743ebbb495": ["Mise à jour de ", ["providers"], " en cours."],
   "d4703b165d6e7c97": "Personnalisé…",
+  "d474542c17ada902": "Ajouter un remplacement",
   "d475af445162f952": ["Port ", ["port"], " redirigé"],
   "d476966d0432c477": ["Réinitialisé ", ["time"]],
   "d485924edc843cf7": "Impossible de démarrer sans projet",
@@ -23394,12 +23443,12 @@
     "Cet agent veut utiliser les fils de tous les projets sur",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     "."
   ],
@@ -23544,18 +23593,18 @@
   "d7577da004121503": "Clé express Gemini ou Vertex AI. Stockée séparément sur l’hôte.",
   "d75cf9ecf4f0be12": [
     {
-      "t": "span",
+      "c": "Fil « ",
       "i": 1,
-      "c": "Fil « "
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": " » lu",
       "i": 3,
-      "c": " » lu"
+      "t": "span"
     }
   ],
   "d76439d85a38e5fe": "Objectif en cours",
@@ -23568,12 +23617,12 @@
     "Dossier de l’espace de travail :",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     ". Vérifiez le chemin du lien ou retrouvez le fichier dans Fichiers."
   ],
@@ -23823,18 +23872,19 @@
   "d9b33fc9ec6e71e5": "Ajouter un thème",
   "d9bb5198dee0cfb9": "Masquer les modifications d’espaces",
   "d9bbb9ad8b910a4f": "Votre prochain message redémarre l’agent. Cette conversation est conservée.",
+  "d9d03bb9f1e156ab": ["Compte ", ["label"]],
   "d9d8a9c7240fe119": ["Alertes activées pour : ", ["alerts"], "."],
   "d9d94f6262580527": [["actionRequired"], " sur ", ["total"], " en attente d’action"],
   "d9d985895fec59a3": "Vos paramètres Claude désactivent le mode Auto.",
   "d9da39b1e9b26f71": "Catégorie",
   "d9e5d22a4ed4c35f": [
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "already has a thread"
@@ -23997,6 +24047,7 @@
   ],
   "db6a463e0ab588d4": ["Extraction de ", ["name"], "."],
   "db71c0643c33a4eb": "L'exécution sélectionnée",
+  "db7510b9fd01d062": "Remplacements",
   "db858fbbbd3f5c3e": "Un par compte",
   "db8a12ebaa37d796": "Plus de 1 Mo",
   "db8f903a7fe7f4bc": "Ce paquet d’extension ne correspond pas à la licence annoncée.",
@@ -24151,9 +24202,9 @@
   "dcd203d82cc65b22": [
     "Saisissez un chemin relatif à ",
     {
-      "t": "code",
+      "c": "l’espace de travail",
       "i": 1,
-      "c": "l’espace de travail"
+      "t": "code"
     },
     "."
   ],
@@ -24250,9 +24301,9 @@
   "dde8a7d665e59257": "Remplacer le brouillon",
   "ddeef0c04500cfb2": "Quand",
   "ddf87b4bb3bb345e": {
-    "t": "p",
+    "c": "No description is available for this skill.",
     "i": 1,
-    "c": "No description is available for this skill."
+    "t": "p"
   },
   "de02a440be900529": "Les fils que vous archivez restent ici et peuvent être restaurés à tout moment.",
   "de0e3d2eecc3ba36": "Raccourci supprimé.",
@@ -24396,12 +24447,12 @@
     "Cet agent veut utiliser les fils de tous les projets sur",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " ",
     "(",
@@ -24597,12 +24648,12 @@
     " n’est pas authentifié sur ce serveur. Connectez-vous ou configurez des identifiants avec l’outil",
     " ",
     {
-      "t": "code",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "code"
     },
     " ",
     "sur l’hôte du serveur pour activer les fonctionnalités de demande de modification."
@@ -24808,12 +24859,12 @@
     " a répondu",
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "span"
     },
     "."
   ],
@@ -25240,8 +25291,8 @@
   "e81927b01b8b505c": [
     "Compactage depuis ",
     {
-      "t": "WorkingTimer",
-      "i": 1
+      "i": 1,
+      "t": "WorkingTimer"
     }
   ],
   "e81aec59c91eaa34": "Échec de la copie du lien de connexion Granola dans le presse-papiers.",
@@ -25620,8 +25671,8 @@
   "eb06160a98c4dd18": [
     "Travaille depuis ",
     {
-      "t": "WorkingTimer",
-      "i": 1
+      "i": 1,
+      "t": "WorkingTimer"
     }
   ],
   "eb080430ec6f90b7": "Fournisseur mis à jour",
@@ -25652,9 +25703,9 @@
     },
     " prépare les fils en worktree avec ses propres commandes issues de ",
     {
-      "t": "code",
+      "c": "t3.json",
       "i": 2,
-      "c": "t3.json"
+      "t": "code"
     },
     ". Elles s’exécutent sur la machine de cet environnement avec vos autorisations, hors de tout bac à sable d’agent. La question vous sera reposée chaque fois que leur texte changera."
   ],
@@ -25707,9 +25758,9 @@
   "ebd63e7a302c5790": [
     "Identité : ",
     {
-      "t": "span",
+      "c": "PID + heure de démarrage",
       "i": 1,
-      "c": "PID + heure de démarrage"
+      "t": "span"
     }
   ],
   "ebd8fcabd21bedb9": "Lecture seule. Jusqu’à 50 colonnes et 1 024 caractères par cellule. Le contenu des blobs est omis.",
@@ -25742,9 +25793,9 @@
       "v": "v"
     },
     {
-      "t": "span",
+      "c": [" ", "sur l’ordinateur qui a ouvert cette page"],
       "i": 2,
-      "c": [" ", "sur l’ordinateur qui a ouvert cette page"]
+      "t": "span"
     }
   ],
   "ec3eb511c34cda27": "Projet Expo",
@@ -25769,9 +25820,9 @@
     "Partagez un fil avec un invité qui le suit en direct dans un navigateur et envoie des messages que vous approuvez. Nécessite T3 Connect : connectez-vous et associez cette machine dans",
     " ",
     {
-      "t": "Link",
+      "c": "Partage et accès",
       "i": 1,
-      "c": "Partage et accès"
+      "t": "Link"
     },
     ". La désactivation arrête tous les liens invités."
   ],
@@ -25798,8 +25849,8 @@
     },
     " actif (",
     {
-      "t": "RedactedLogin",
-      "i": 2
+      "i": 2,
+      "t": "RedactedLogin"
     },
     ")"
   ],
@@ -25825,6 +25876,7 @@
       }
     ]
   ],
+  "ecc1823f3b7b99dc": ["Compte ", ["label"], " pour ", ["owner"], " sur ", ["host"]],
   "ecc34acb8b61856f": "Modifier un message en file d’attente",
   "ecc6d3027eee509d": "Normal",
   "eccd44b17d70bd36": "Forké dans un onglet",
@@ -25889,23 +25941,23 @@
     "CPU",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " ",
     "Memory",
     " ",
     {
-      "t": "span",
-      "i": 3,
       "c": {
         "i": 4,
         "v": "v"
-      }
+      },
+      "i": 3,
+      "t": "span"
     }
   ],
   "ed33043f6024489c": "Connectez un environnement pour voir les diagnostics.",
@@ -26046,6 +26098,14 @@
   "ee651b1d47da38e8": "Inclut le texte et les contrôles de l’app capturée.",
   "ee67cef9360aadab": "Le raccourci clavier n’a pas été enregistré.",
   "ee6b6776980467f8": "Propriétés mises à jour",
+  "ee6b90e6f14ca6b5": [
+    "Par défaut (",
+    {
+      "i": 1,
+      "t": "RedactedLogin"
+    },
+    ")"
+  ],
   "ee6bc2d35d8ee040": [
     "Collez ceci dans ",
     ["block"],
@@ -26086,12 +26146,12 @@
     "Vous avez répondu",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     "."
   ],
@@ -26407,9 +26467,9 @@
   "f206891e124c77b0": [
     "Le ",
     {
-      "t": "code",
+      "c": "t3.json",
       "i": 1,
-      "c": "t3.json"
+      "t": "code"
     },
     " de ce projet prépare les fils en worktree avec ses propres commandes. Elles s’exécutent sur la machine de cet environnement avec vos autorisations, et uniquement telles qu’approuvées ici : une commande dont le texte change doit être approuvée de nouveau."
   ],
@@ -26794,7 +26854,7 @@
   "f5953cf6d7926746": "Problèmes de sécurité signalés",
   "f59c4eab59b5c8dd": "Ajouter un serveur MCP",
   "f5ab5f07f6647836": ["Le profil de connexion ", ["connectionId"], " n’est pas disponible."],
-  "f5abe37d221769d7": "New group…",
+  "f5abe37d221769d7": "Nouveau groupe…",
   "f5b27ba9ac8141b0": "Ajouter des propriétaires de dépôts",
   "f5b66c481aa3e4df": "Modifier",
   "f5ba039534aba954": "Utilisation : Afficher ou masquer",
@@ -26859,34 +26919,34 @@
   ],
   "f657b90c8abb7649": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         {
-          "t": "span",
+          "c": "Paramètres appliqués à",
           "i": 2,
-          "c": "Paramètres appliqués à"
+          "t": "span"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 4,
       "c": [
         {
-          "t": "span",
+          "c": "sur",
           "i": 5,
-          "c": "sur"
+          "t": "span"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ]
+      ],
+      "i": 4,
+      "t": "span"
     }
   ],
   "f65adcb8704aaf43": "Choisir le projet du nouveau fil",
@@ -27158,12 +27218,12 @@
     "Nouveau fil dans",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "f9563b440c3a12b0": "Off",
@@ -27500,12 +27560,12 @@
     " :",
     " ",
     {
-      "t": "strong",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "strong"
     },
     " ",
     "(",
@@ -27534,6 +27594,7 @@
   "fce3c612dd8fcf83": "Aucune association",
   "fcec2af28d2309e2": [["count"], " en cours"],
   "fcf990eb937638a9": "Initialiser les sous-modules",
+  "fd0322cdd77dacec": "Préparation du téléchargement du fichier…",
   "fd10d26cf062a1f3": "Créer un lien",
   "fd11d7e665ca9690": "Échecs",
   "fd123d7ebd94bd2c": "Script d’archivage",

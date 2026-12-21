@@ -106,14 +106,14 @@ export function withCreationProvenance(
 ): OrchestrationV2Command {
   switch (command.type) {
     case "thread.create": {
-      // Only the server's MCP paths record who started a thread, and only the scheduler files
-      // one under a scheduled task; a client cannot claim either.
+      // Only the server can supply these fields when launching a thread.
       const {
         startedBy,
         scheduledTaskId: _scheduledTaskId,
         initialMessage: _initialMessage,
         linkOrigin: _linkOrigin,
         delegatedFrom: _delegatedFrom,
+        reviewPullRequest: _reviewPullRequest,
         workflowRun: _workflowRun,
         ...rest
       } = command;

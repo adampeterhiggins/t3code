@@ -236,6 +236,11 @@ const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "t3 worktree cleanup",
   "t3 worktree list",
   "t3 worktree remove",
+
+  "t3 usage",
+  "t3 usage limits",
+  "t3 usage tokens",
+  "t3 usage cost",
   "t3 feedback",
   "t3 feedback list",
   "t3 workflow",

@@ -13,7 +13,7 @@ import {
 
 import { m, type MessageResolver } from "~/i18n/messages";
 import { isPullRequestSummaryContext } from "~/lib/composerContextRecords";
-import { preloadGhosttyTerminal } from "~/terminal/ghostty/surface";
+import { preloadGhosttyTerminal } from "@t3tools/terminal-ghostty/surface";
 import { ModelPreview, type ModelPreviewProps } from "./chat/ModelContextChip";
 import { TerminalPreview, type TerminalPreviewProps } from "./chat/TerminalContextPreview";
 import type { ContextChipKind } from "./ContextChip";

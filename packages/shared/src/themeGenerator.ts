@@ -26,40 +26,30 @@ export type ThemeRgbColor = {
 
 export type ThemeOklch = { L: number; C: number; h: number };
 
-export const THEME_LIGHT_FOREGROUND: ThemeRgbColor = { r: 255, g: 250, b: 255 };
+const THEME_LIGHT_FOREGROUND: ThemeRgbColor = { r: 255, g: 250, b: 255 };
 
 const THEME_DARK_FOREGROUND: ThemeRgbColor = { r: 36, g: 21, b: 35 };
 
-export const THEME_WHITE_FOREGROUND: ThemeRgbColor = { r: 255, g: 255, b: 255 };
+const THEME_WHITE_FOREGROUND: ThemeRgbColor = { r: 255, g: 255, b: 255 };
 
-export const THEME_BLACK_FOREGROUND: ThemeRgbColor = { r: 0, g: 0, b: 0 };
+const THEME_BLACK_FOREGROUND: ThemeRgbColor = { r: 0, g: 0, b: 0 };
 
 function formatThemeColorNumber(value: number, precision: number): string {
   const rounded = Math.abs(value) < 10 ** -precision / 2 ? 0 : value;
   return rounded.toFixed(precision).replace(/(?:\.0+|(?:(\.[0-9]*?)0+))$/, "$1");
 }
 
-export function formatOklchThemeColor(color: ThemeOklch, alpha = 1): string {
+function formatOklchThemeColor(color: ThemeOklch, alpha = 1): string {
   const normalizedHue = color.C < 0.0000005 ? 0 : ((color.h % 360) + 360) % 360;
   const body = `${formatThemeColorNumber(color.L, 6)} ${formatThemeColorNumber(color.C, 6)} ${formatThemeColorNumber(normalizedHue, 3)}`;
   return alpha < 1 ? `oklch(${body} / ${formatThemeColorNumber(alpha, 4)})` : `oklch(${body})`;
 }
 
-export function themeRgbToHexColor(color: ThemeRgbColor): string {
-  return `#${[color.r, color.g, color.b]
-    .map((channel) =>
-      Math.round(Math.min(255, Math.max(0, channel)))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
-}
-
-export function themeRgbToThemeColor(color: ThemeRgbColor): string {
+function themeRgbToThemeColor(color: ThemeRgbColor): string {
   return formatOklchThemeColor(themeRgbToOklch(color));
 }
 
-export function mixThemeRgbColors(
+function mixThemeRgbColors(
   base: ThemeRgbColor,
   overlay: ThemeRgbColor,
   amount: number,
@@ -71,7 +61,7 @@ export function mixThemeRgbColors(
   };
 }
 
-export function themeRelativeLuminance(color: ThemeRgbColor): number {
+function themeRelativeLuminance(color: ThemeRgbColor): number {
   const linearize = (channel: number) => {
     const normalized = channel / 255;
     return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
@@ -91,7 +81,7 @@ function linearChannelToSrgb(channel: number, round = true): number {
   return round ? Math.round(srgb) : srgb;
 }
 
-export function themeRgbToOklch(color: ThemeRgbColor): ThemeOklch {
+function themeRgbToOklch(color: ThemeRgbColor): ThemeOklch {
   const r = srgbChannelToLinear(color.r);
   const g = srgbChannelToLinear(color.g);
   const b = srgbChannelToLinear(color.b);
@@ -142,7 +132,7 @@ function mapThemeOklchToSrgbGamut(color: ThemeOklch): ThemeOklch {
   return { ...color, C: low };
 }
 
-export function themeOklchToRgb(color: ThemeOklch, round = true): ThemeRgbColor {
+function themeOklchToRgb(color: ThemeOklch, round = true): ThemeRgbColor {
   const linear = oklchToRgbUnclamped(mapThemeOklchToSrgbGamut(color));
   return {
     r: linearChannelToSrgb(linear.r, round),
@@ -151,11 +141,11 @@ export function themeOklchToRgb(color: ThemeOklch, round = true): ThemeRgbColor 
   };
 }
 
-export function themeOklchToThemeColor(color: ThemeOklch): string {
+function themeOklchToThemeColor(color: ThemeOklch): string {
   return formatOklchThemeColor(mapThemeOklchToSrgbGamut(color));
 }
 
-export function solveOklchLightness(
+function solveOklchLightness(
   base: ThemeOklch,
   against: ReadonlyArray<ThemeRgbColor>,
   minContrast: number,
@@ -233,12 +223,6 @@ function standardStatusColors(canvas: ThemeRgbColor): {
     warningSurface: themeRgbToThemeColor(warningSurface),
   };
 }
-
-export const VIVID_THEME_FALLBACK_CANVAS: Readonly<Record<ThemeAppearance, ThemeRgbColor>> = {
-  dark: { r: 24, g: 15, b: 27 },
-  light: { r: 250, g: 245, b: 250 },
-};
-export const VIVID_THEME_FALLBACK_ACCENT: ThemeRgbColor = { r: 168, g: 67, b: 112 };
 
 /** Derives a whole palette from a canvas and an accent, as the guided theme editor does. */
 export function createVividThemeColors(
@@ -373,7 +357,7 @@ export function createVividThemeColors(
   };
 }
 
-export function themeContrastRatio(first: ThemeRgbColor, second: ThemeRgbColor): number {
+function themeContrastRatio(first: ThemeRgbColor, second: ThemeRgbColor): number {
   const firstLuminance = themeRelativeLuminance(first);
   const secondLuminance = themeRelativeLuminance(second);
   const lighter = Math.max(firstLuminance, secondLuminance);
@@ -381,7 +365,7 @@ export function themeContrastRatio(first: ThemeRgbColor, second: ThemeRgbColor):
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-export function readableThemeForeground(background: ThemeRgbColor): ThemeRgbColor {
+function readableThemeForeground(background: ThemeRgbColor): ThemeRgbColor {
   const lightContrast = themeContrastRatio(background, THEME_LIGHT_FOREGROUND);
   const darkContrast = themeContrastRatio(background, THEME_DARK_FOREGROUND);
   if (Math.max(lightContrast, darkContrast) >= 4.5) {

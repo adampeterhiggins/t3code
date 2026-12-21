@@ -1,9 +1,14 @@
 import {
+  workEntryIconName,
+  toolGroupSummaryIconName,
+} from "@t3tools/client-runtime/work-log/entry-icon";
+import {
   hasQuestionAnswer,
   getQuestionAnswerPreview,
   userInputRequestQuestions,
 } from "@t3tools/client-runtime/work-log/user-input";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
+
 import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
 import { type WorktreeSetupSnapshot, type ToolActivityIcon } from "@t3tools/contracts";
 
@@ -82,12 +87,7 @@ import {
   SimpleWorkEntryRow,
   useWorkEntryIsRunning,
 } from "./TimelineWorkEntryRow";
-import {
-  sliceThoughtPreviewSource,
-  thoughtPreviewMarkdown,
-  toolGroupSummaryIconName,
-  workEntryIconName,
-} from "./TimelineWorkEntryRow.logic";
+import { sliceThoughtPreviewSource, thoughtPreviewMarkdown } from "./TimelineWorkEntryRow.logic";
 import { summarizeWorkGroupPreview } from "./TimelineWorkGroupRows.logic";
 import { useMcpServerIcon } from "./McpServerIconsContext";
 
@@ -541,7 +541,7 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
         liveAnswerPreview ??
         gt`Thinking`
       }
-      iconName="brain"
+      iconName={row.label === undefined ? "brain" : "bot"}
       iconNode={
         providerStarting === null ? undefined : (
           <ProviderStartingIcon
@@ -810,7 +810,7 @@ export function LiveWorkEntryTimelineRow({
           )
         }
         wrapLabel={Boolean(row.entry.questionAnswer && hasQuestionAnswer(row.entry.questionAnswer))}
-        iconName={workEntryIconName(row.entry, m)}
+        iconName={workEntryIconName(row.entry)}
         toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}
         failed={failed}
         active={row.active}

@@ -1,5 +1,7 @@
+import { workEntryIconName } from "@t3tools/client-runtime/work-log/entry-icon";
 import { RotateCcwIcon } from "lucide-react";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
+
 import { WorkLogDetails, WorkLogRow } from "./WorkLog";
 import {
   getQuestionAnswerRows,
@@ -114,10 +116,9 @@ import { type TimestampFormat } from "@t3tools/contracts/settings";
 import { observeVisibleAnimation } from "../../lib/visibleAnimation";
 import { failedToolIconClassName, ToolActivityIconView } from "./TimelineToolActivityIcon";
 import {
-  workToneIcon,
+  workToneIconClassName,
   workEntryRawCommand,
   buildToolCallExpandedBody,
-  workEntryIconName,
   pullRequestNotificationLabel,
   linkWatchNotificationLabel,
   sliceThoughtPreviewSource,
@@ -754,7 +755,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       </WorkLogRow>
     );
   }
-  const iconConfig = workToneIcon(workEntry.tone);
+  const toneIconClassName = workToneIconClassName(workEntry.tone);
   const showWarningIndicator = workEntry.sourceActivityKind === "runtime.warning";
   const showFailedIndicator =
     !showWarningIndicator && workEntryDisplayIndicatesToolFailure(workEntry);
@@ -763,9 +764,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     showFailedIndicator &&
     (workEntrySignalsSevereFailure(workEntry) || !workLogEntryIsToolLike(workEntry));
   const entryIconName =
-    showWarningIndicator || showDestructiveRowStyle
-      ? "circle-alert"
-      : workEntryIconName(workEntry, m);
+    showWarningIndicator || showDestructiveRowStyle ? "circle-alert" : workEntryIconName(workEntry);
   const entryToolIcon =
     showWarningIndicator || showDestructiveRowStyle
       ? undefined
@@ -849,7 +848,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           ? failedToolIconClassName
           : workEntry.tone === "tool"
             ? "text-icon-muted"
-            : iconConfig.className,
+            : toneIconClassName,
   );
   const headingClass = showWarningIndicator
     ? "font-medium text-warning-foreground"

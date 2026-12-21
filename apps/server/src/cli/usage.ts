@@ -1,394 +1,308 @@
+import * as NodeWS from "@effect/platform-node/NodeWS";
 import {
+  AuthOrchestrationReadScope,
+  AuthDiagnosticsReadScope,
   UsageDay,
+  ORCHESTRATION_PROTOCOL_QUERY_PARAM,
+  ORCHESTRATION_PROTOCOL_VERSION,
   WS_METHODS,
-  type ServerConfig,
-  type ServerProviderUsageLimits,
+  WsRpcGroup,
+  type ServerConfig as ServerConfigSnapshot,
   type ServerProviderUsageWindow,
-  type UsageBucket,
-  type UsageLimitSourceSnapshots,
   type UsageSummary,
 } from "@t3tools/contracts";
 import {
-  collectDegradedServices,
+  collectHttpQuotaSources,
   collectLimitAccounts,
-  providersWithLimits,
-  resetCountdown,
-  type LimitAccount,
-  type LimitPresentations,
+  remainingPercent,
 } from "@t3tools/shared/usageLimits";
-import * as Clock from "effect/Clock";
+import { collectLimitNotices } from "@t3tools/shared/usageLimitsCopy";
 import * as Console from "effect/Console";
+import * as DateTime from "effect/DateTime";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Logger from "effect/Logger";
+import * as Option from "effect/Option";
+import * as Runtime from "effect/Runtime";
+import * as Schema from "effect/Schema";
+import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
-import { Command, Flag } from "effect/cli";
+import { Command, Flag, GlobalFlag } from "effect/cli";
+import { FetchHttpClient } from "effect/http";
+import { RpcClient, RpcSerialization } from "effect/rpc";
 
-import {
-  LiveRpcFailedError,
-  LiveUsageError,
-  formatDuration,
-  jsonFlag,
-  liveLocationFlags,
-  printJson,
-  rpc,
-  withLiveRpc,
-  type LiveRpcClient,
-} from "./liveRpc.ts";
+import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
+import * as ServerConfig from "../config.ts";
+import { readLiveServerRuntimeState } from "../serverRuntimeState.ts";
+import { baseDirFlag, resolveCliAuthConfig, type CliAuthLocationFlags } from "./config.ts";
 
-const DAY_MS = 86_400_000;
-/** Long enough for the sources stream's replay, short enough not to stall without one. */
-const LIMIT_SOURCES_WAIT = "3 seconds";
+class UsageCommandError extends Schema.TaggedError<UsageCommandError>()("UsageCommandError", {
+  message: Schema.String,
+  cause: Schema.optional(Schema.Defect()),
+}) {
+  override readonly [Runtime.errorReported] = false;
+}
 
-/**
- * Limit sources such as CLI Proxy reach clients only through the config
- * stream, which replays the current set right after its snapshot.
- */
-const loadLimitsConfig = Effect.fn("cli.usage.loadLimitsConfig")(function* (client: LiveRpcClient) {
-  const events = yield* rpc(
-    client[WS_METHODS.subscribeServerConfig]({ usageLimitSources: true }).pipe(
-      Stream.filter(
-        (event) => event.type === "snapshot" || event.type === "usageLimitSourcesUpdated",
-      ),
-      Stream.take(2),
-      Stream.timeout(LIMIT_SOURCES_WAIT),
-      Stream.runCollect,
-    ),
-  );
-  let config: ServerConfig | undefined;
-  let sources: UsageLimitSourceSnapshots = [];
-  for (const event of events) {
-    if (event.type === "snapshot") config = event.config;
-    if (event.type === "usageLimitSourcesUpdated") sources = event.payload.sources;
-  }
-  if (config === undefined) {
-    return yield* new LiveRpcFailedError({ detail: "The server sent no configuration." });
-  }
-  return { config, sources };
+const encodeReport = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+const isUsageCommandError = Schema.is(UsageCommandError);
+const CalendarDay = UsageDay.check(
+  Schema.makeFilter(
+    (day) => {
+      const date = DateTime.make(`${day}T00:00:00Z`);
+      return Option.isSome(date) && DateTime.formatIsoDate(date.value) === day;
+    },
+    { message: "Expected a valid calendar date (YYYY-MM-DD)." },
+  ),
+);
+
+const reportWindow = (window: ServerProviderUsageWindow) => ({
+  ...window,
+  remainingPercent: remainingPercent(window),
 });
 
-export const limitsReport = (input: {
-  readonly config: Pick<ServerConfig, "providers"> & {
-    readonly environment: Pick<ServerConfig["environment"], "environmentId" | "label">;
-  };
-  readonly sources: UsageLimitSourceSnapshots;
-}) => {
-  const presentations: LimitPresentations = new Map([
+function limitsReport(snapshot: ServerConfigSnapshot, readAt: string) {
+  const presentations = new Map([
     [
-      input.config.environment.environmentId,
+      snapshot.environment.environmentId,
       {
-        entry: { target: { label: input.config.environment.label } },
-        serverConfig: { providers: input.config.providers, usageLimitSources: input.sources },
+        entry: { target: { label: snapshot.environment.label } },
+        serverConfig: snapshot,
       },
     ],
   ]);
   return {
+    readAt,
+    cached: true,
     accounts: collectLimitAccounts(presentations).map((account) => ({
-      name: accountName(account),
+      id: account.key,
       driver: account.driver,
-      email: account.email ?? null,
-      plan: account.plan ?? null,
-      source: account.sourceLabel,
-      checkedAt: account.limits.checkedAt,
-      windows: account.limits.windows,
-      resetCredits: account.limits.resetCredits ?? null,
+      displayName: account.displayName,
+      email: account.email,
+      plan: account.plan,
+      sourceLabel: account.sourceLabel,
+      limits: {
+        checkedAt: account.limits.checkedAt,
+        windows: account.limits.windows.map(reportWindow),
+        ...(account.limits.resetCredits
+          ? {
+              resetCredits: {
+                availableCount: account.limits.resetCredits.availableCount,
+                nextExpiresAt: account.limits.resetCredits.nextExpiresAt,
+              },
+            }
+          : {}),
+      },
+    })),
+    quotaSources: collectHttpQuotaSources(presentations).map((source) => ({
+      id: source.id,
+      label: source.label,
+      checkedAt: source.checkedAt,
+      accounts: source.quotaAccounts?.map((account) => ({
+        ...account,
+        windows: account.windows.map(reportWindow),
+      })),
     })),
     notices: collectLimitNotices(presentations),
-    degradedServices: collectDegradedServices(presentations),
   };
-};
-
-// English copies of the `@t3tools/shared/usageLimitsCopy` helpers, which only clients import.
-const limitsNotice = (limits: ServerProviderUsageLimits) => {
-  if (limits.unavailable?.reason === "unsupported") {
-    return limits.unavailable.message ?? "This account has no subscription limits.";
-  }
-  if (limits.unavailable?.reason === "probeFailed") {
-    return limits.unavailable.message ?? "Could not read limits.";
-  }
-  return limits.windows.length === 0 ? "No limits reported." : null;
-};
-
-const collectLimitNotices = (presentations: LimitPresentations): readonly string[] => {
-  const label = (environmentLabel: string, subject: string) =>
-    presentations.size > 1 ? `${environmentLabel} · ${subject}` : subject;
-  const notices = new Set<string>();
-  for (const presentation of presentations.values()) {
-    const environmentLabel = presentation.entry.target.label;
-    for (const provider of providersWithLimits(presentation.serverConfig?.providers ?? [])) {
-      if (provider.usageLimits?.unavailable?.reason === "unsupported") continue;
-      const notice = provider.usageLimits ? limitsNotice(provider.usageLimits) : null;
-      const name = provider.displayName?.trim() || String(provider.driver);
-      if (notice) notices.add(`${label(environmentLabel, name)}: ${notice}`);
-    }
-    for (const source of presentation.serverConfig?.usageLimitSources ?? []) {
-      if (source.error) {
-        notices.add(`${label(environmentLabel, source.label)}: ${source.error}`);
-      } else if (source.accounts.length === 0) {
-        notices.add(`${label(environmentLabel, source.label)}: No accounts reported.`);
-      }
-    }
-  }
-  return [...notices];
-};
-
-const formatResetsIn = (window: ServerProviderUsageWindow, now: number) => {
-  const countdown = resetCountdown(window, now);
-  if (countdown === null) return null;
-  if (countdown.kind === "now") return "resets now";
-  if (countdown.kind === "momentarily") return "Resets momentarily";
-  return `resets in ${formatDuration(countdown.ms)}`;
-};
-
-const accountName = (account: LimitAccount) => account.displayName ?? String(account.driver);
-
-export const formatLimitsReport = (report: ReturnType<typeof limitsReport>, now: number) => {
-  const lines: Array<string> = [];
-  for (const service of report.degradedServices) {
-    lines.push(`${service.driver} status: ${service.description} (${service.pageUrl})`);
-  }
-  for (const account of report.accounts) {
-    const detail = [account.email, account.plan, account.source].filter(
-      (part): part is string => part !== null && part.length > 0,
-    );
-    if (lines.length > 0) lines.push("");
-    lines.push(detail.length === 0 ? account.name : `${account.name} (${detail.join(", ")})`);
-    const labelWidth = Math.max(0, ...account.windows.map((window) => window.label.length));
-    for (const window of account.windows) {
-      const used = `${Math.round(window.usedPercent)}% used`.padStart(9);
-      const resets = formatResetsIn(window, now);
-      lines.push(`  ${window.label.padEnd(labelWidth)}  ${used}${resets ? `  ${resets}` : ""}`);
-    }
-    if (account.resetCredits !== null && account.resetCredits.availableCount > 0) {
-      lines.push(`  ${account.resetCredits.availableCount} reset credit(s) available`);
-    }
-  }
-  if (report.notices.length > 0 && lines.length > 0) lines.push("");
-  lines.push(...report.notices);
-  return lines.length === 0 ? ["No provider reports subscription limits."] : lines;
-};
-
-/** The calendar day of `ms` in an IANA zone, as `YYYY-MM-DD`. */
-const dayInZone = (ms: number, timeZone: string) =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(ms);
-
-/** `7d` (the last seven days including today), `today`, or a `YYYY-MM-DD` start day. */
-export const sinceDay = Effect.fn("sinceDay")(function* (since: string, today: string) {
-  const value = since.trim().toLowerCase();
-  if (value === "today") return yield* Effect.succeed(today);
-  const days = /^(\d+)d$/.exec(value);
-  if (days !== null) {
-    const count = Number(days[1]);
-    if (count < 1) return yield* new LiveUsageError({ detail: "--since needs 1d or more." });
-    const start = Date.parse(`${today}T00:00:00Z`) - (count - 1) * DAY_MS;
-    return yield* Effect.succeed(
-      new Intl.DateTimeFormat("en-CA", { timeZone: "UTC" }).format(start),
-    );
-  }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T00:00:00Z`))) {
-    return yield* value > today
-      ? Effect.fail(new LiveUsageError({ detail: "--since is in the future." }))
-      : Effect.succeed(value);
-  }
-  return yield* new LiveUsageError({
-    detail: `'${since}' is not a day. Use 7d, today, or YYYY-MM-DD.`,
-  });
-});
-
-export interface UsageRow {
-  readonly provider: UsageBucket["provider"];
-  readonly model: string;
-  readonly inputTokens: number;
-  readonly cachedInputTokens: number;
-  readonly cacheCreationTokens: number;
-  readonly outputTokens: number;
-  readonly costUsd: number;
-  readonly unpricedRecords: number;
 }
 
-/** Totals per provider and model, most expensive first. */
-export const usageRows = (buckets: ReadonlyArray<UsageBucket>): ReadonlyArray<UsageRow> => {
-  const rows = new Map<string, UsageRow>();
-  for (const bucket of buckets) {
-    const key = `${bucket.provider}\u0000${bucket.model}`;
-    const previous = rows.get(key);
-    rows.set(key, {
-      provider: bucket.provider,
-      model: bucket.model,
-      inputTokens: (previous?.inputTokens ?? 0) + bucket.totals.uncachedInputTokens,
-      cachedInputTokens: (previous?.cachedInputTokens ?? 0) + bucket.totals.cachedInputTokens,
-      cacheCreationTokens: (previous?.cacheCreationTokens ?? 0) + bucket.totals.cacheCreationTokens,
-      outputTokens: (previous?.outputTokens ?? 0) + bucket.totals.outputTokens,
-      costUsd: (previous?.costUsd ?? 0) + bucket.costUsd,
-      unpricedRecords: (previous?.unpricedRecords ?? 0) + bucket.unpricedRecords,
+function usageReport(name: "tokens" | "cost", summary: UsageSummary) {
+  if (name === "cost")
+    return {
+      ...summary,
+      costKind: "api-equivalent",
+      costUsd: summary.buckets.reduce((sum, bucket) => sum + bucket.costUsd, 0),
+      cacheSavingsUsd: summary.buckets.reduce((sum, bucket) => sum + bucket.cacheSavingsUsd, 0),
+      unpricedRecords: summary.buckets.reduce((sum, bucket) => sum + bucket.unpricedRecords, 0),
+    };
+  const totals = {
+    uncachedInputTokens: 0,
+    cachedInputTokens: 0,
+    cacheCreationTokens: 0,
+    outputTokens: 0,
+    reasoningTokens: 0,
+  };
+  for (const bucket of summary.buckets) {
+    totals.uncachedInputTokens += bucket.totals.uncachedInputTokens;
+    totals.cachedInputTokens += bucket.totals.cachedInputTokens;
+    totals.cacheCreationTokens += bucket.totals.cacheCreationTokens;
+    totals.outputTokens += bucket.totals.outputTokens;
+    totals.reasoningTokens += bucket.totals.reasoningTokens;
+  }
+  return {
+    ...summary,
+    totals,
+    totalTokens:
+      totals.uncachedInputTokens +
+      totals.cachedInputTokens +
+      totals.cacheCreationTokens +
+      totals.outputTokens,
+  };
+}
+
+const runUsage = Effect.fn("cli.usage")(
+  function* (
+    name: "limits" | "tokens" | "cost",
+    flags: CliAuthLocationFlags & {
+      readonly since?: Option.Option<UsageDay>;
+      readonly until?: Option.Option<UsageDay>;
+    },
+  ) {
+    const today = UsageDay.make(DateTime.formatIsoDate(yield* DateTime.now));
+    const sinceDay = flags.since ? Option.getOrElse(flags.since, () => today) : today;
+    const untilDay = flags.until ? Option.getOrElse(flags.until, () => today) : today;
+    if (name !== "limits" && sinceDay > untilDay) {
+      return yield* new UsageCommandError({ message: "--since must not be after --until." });
+    }
+    const config = yield* resolveCliAuthConfig(flags, yield* GlobalFlag.LogLevel, {
+      quietLogs: true,
+      prepareDirectories: false,
     });
-  }
-  return [...rows.values()].toSorted(
-    (left, right) =>
-      right.costUsd - left.costUsd ||
-      right.inputTokens + right.outputTokens - (left.inputTokens + left.outputTokens),
-  );
-};
-
-export const compactNumber = (value: number) => {
-  const units = [
-    [1e9, "B"],
-    [1e6, "M"],
-    [1e3, "k"],
-  ] as const;
-  for (const [size, suffix] of units) {
-    if (value >= size) return `${(value / size).toFixed(value >= size * 100 ? 0 : 1)}${suffix}`;
-  }
-  return String(value);
-};
-
-const usd = (value: number) => `$${value.toFixed(2)}`;
-
-const table = (header: ReadonlyArray<string>, rows: ReadonlyArray<ReadonlyArray<string>>) => {
-  const widths = header.map((cell, index) =>
-    Math.max(cell.length, ...rows.map((row) => row[index]?.length ?? 0)),
-  );
-  // Text columns (the first two) align left, numbers right.
-  const line = (row: ReadonlyArray<string>) =>
-    row
-      .map((cell, index) =>
-        index < 2 ? cell.padEnd(widths[index] ?? 0) : cell.padStart(widths[index] ?? 0),
-      )
-      .join("  ")
-      .trimEnd();
-  return [line(header), ...rows.map(line)];
-};
-
-const loadSummary = Effect.fn("cli.usage.loadSummary")(function* (
-  client: LiveRpcClient,
-  since: string,
-) {
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const today = dayInZone(yield* Clock.currentTimeMillis, timeZone);
-  const start = yield* sinceDay(since, today);
-  return yield* rpc(
-    client[WS_METHODS.serverGetUsageSummary]({
-      sinceDay: UsageDay.make(start),
-      untilDay: UsageDay.make(today),
-      timeZone,
-    }),
-  );
-});
-
-const summaryJson = (summary: UsageSummary, rows: ReadonlyArray<UsageRow>) => ({
-  sinceDay: summary.sinceDay,
-  untilDay: summary.untilDay,
-  timeZone: summary.timeZone,
-  rows,
-  totalCostUsd: rows.reduce((sum, row) => sum + row.costUsd, 0),
-  pricing: summary.pricing,
-  sources: summary.sources.filter((source) => source.status !== "ok"),
-});
-
-const summaryFooter = (summary: UsageSummary, rows: ReadonlyArray<UsageRow>) => {
-  const lines: Array<string> = [];
-  const unpriced = rows.reduce((sum, row) => sum + row.unpricedRecords, 0);
-  if (unpriced > 0) lines.push(`${unpriced} record(s) had no known price and count as $0.`);
-  if (summary.pricing.status === "unavailable") lines.push("Model prices are unavailable.");
-  for (const source of summary.sources) {
-    if (source.status === "ok" || source.status === "missing") continue;
-    lines.push(
-      `${source.fingerprint.provider} history ${source.status}${source.message === null ? "" : `: ${source.message}`}`,
+    const state = yield* readLiveServerRuntimeState(config.serverRuntimeStatePath);
+    if (Option.isNone(state)) {
+      return yield* new UsageCommandError({
+        message: "Usage requires a running T3 Code server. Start t3 or select its --base-dir.",
+      });
+    }
+    const url = new URL("/ws", state.value.origin);
+    url.searchParams.set(
+      ORCHESTRATION_PROTOCOL_QUERY_PARAM,
+      String(ORCHESTRATION_PROTOCOL_VERSION),
     );
-  }
-  return lines;
-};
+    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
 
-const sinceFlag = Flag.String("since").pipe(
-  Flag.withDescription("First day: 7d (last seven days), today, or YYYY-MM-DD."),
-  Flag.withDefault("7d"),
+    const report = yield* Effect.gen(function* () {
+      const auth = yield* EnvironmentAuth.EnvironmentAuth;
+      return yield* Effect.acquireUseRelease(
+        auth.issueSession({
+          scopes: [name === "limits" ? AuthOrchestrationReadScope : AuthDiagnosticsReadScope],
+          subject: "cli",
+          label: "t3 usage cli",
+          ttl: Duration.minutes(1),
+        }),
+        (session) =>
+          Effect.gen(function* () {
+            const protocolLayer = RpcClient.layerProtocolSocket().pipe(
+              Layer.provide(
+                Socket.layerWebSocket(url.toString(), {
+                  headers: { authorization: `Bearer ${session.token}` },
+                }).pipe(Layer.provide(NodeWS.layerWebSocketConstructor)),
+              ),
+              Layer.provide(RpcSerialization.layerJson),
+            );
+            return yield* Effect.gen(function* () {
+              const client = yield* RpcClient.make(WsRpcGroup);
+              if (name === "limits") {
+                // Hub limits are only on the opted-in config stream, not getConfig.
+                const result = yield* client[WS_METHODS.subscribeServerConfig]({
+                  usageLimitSources: true,
+                }).pipe(
+                  Stream.scan(
+                    () => undefined as ServerConfigSnapshot | undefined,
+                    (snapshot, event) => {
+                      if (event.type === "snapshot") return event.config;
+                      if (!snapshot) return snapshot;
+                      if (event.type === "settingsUpdated")
+                        return { ...snapshot, settings: event.payload.settings };
+                      if (event.type === "providerStatuses")
+                        return { ...snapshot, providers: event.payload.providers };
+                      if (event.type === "usageLimitSourcesUpdated")
+                        return { ...snapshot, usageLimitSources: event.payload.sources };
+                      return snapshot;
+                    },
+                  ),
+                  Stream.filter(
+                    (snapshot) =>
+                      snapshot !== undefined &&
+                      (!snapshot.environment.capabilities.usageLimitSources ||
+                        (snapshot.usageLimitSources !== undefined &&
+                          Object.entries(snapshot.settings.usageLimitSources).every(
+                            ([id, source]) =>
+                              !source.enabled ||
+                              snapshot.usageLimitSources?.some((value) => value.id === id),
+                          ))),
+                  ),
+                  Stream.runHead,
+                );
+                const snapshot = Option.getOrUndefined(result);
+                if (!snapshot)
+                  return yield* new UsageCommandError({
+                    message: "The server did not return a limits snapshot.",
+                  });
+                return limitsReport(snapshot, DateTime.formatIso(yield* DateTime.now));
+              }
+              const summary = yield* client[WS_METHODS.serverGetUsageSummary]({
+                sinceDay,
+                untilDay,
+                timeZone: "UTC",
+              });
+              return usageReport(name, summary);
+            }).pipe(
+              Effect.scoped,
+              Effect.provide(protocolLayer),
+              Effect.timeout("30 seconds"),
+              Effect.mapError((cause) =>
+                isUsageCommandError(cause)
+                  ? cause
+                  : new UsageCommandError({
+                      cause,
+                      message:
+                        "Could not read usage from the running T3 Code server. Check that it is running and up to date.",
+                    }),
+              ),
+            );
+          }),
+        (session) => auth.revokeSession(session.sessionId).pipe(Effect.ignore({ log: true })),
+      );
+    }).pipe(
+      Effect.provide(
+        EnvironmentAuth.layerRuntime.pipe(
+          Layer.provide(FetchHttpClient.layer),
+          Layer.provide(ServerConfig.layer(config)),
+        ),
+      ),
+      Effect.provideService(Logger.LogToStderr, true),
+    );
+    yield* Console.log(yield* encodeReport(report));
+  },
+  Effect.tapError((error) =>
+    isUsageCommandError(error) ? Console.error(error.message) : Effect.void,
+  ),
 );
 
-const usageTokensCommand = Command.make("tokens", {
-  ...liveLocationFlags,
-  since: sinceFlag,
-  json: jsonFlag,
-}).pipe(
+export const usageCommand = Command.make("usage").pipe(
   Command.withDescription(
-    "Token use per provider and model, from this machine's provider history.",
+    "Read usage and subscription limits as JSON from the running local server.",
   ),
-  Command.withHandler((flags) =>
-    withLiveRpc(
-      flags,
-      "t3 usage cli",
-      Effect.fn("cli.usage.tokens")(function* (client) {
-        const summary = yield* loadSummary(client, flags.since);
-        const rows = usageRows(summary.buckets);
-        if (flags.json) return yield* printJson(summaryJson(summary, rows));
-        yield* Console.log(`${summary.sinceDay} to ${summary.untilDay} (${summary.timeZone})`);
-        if (rows.length === 0) return yield* Console.log("No usage recorded.");
-        const lines = table(
-          ["provider", "model", "input", "cache read", "cache write", "output"],
-          rows.map((row) => [
-            row.provider,
-            row.model,
-            compactNumber(row.inputTokens),
-            compactNumber(row.cachedInputTokens),
-            compactNumber(row.cacheCreationTokens),
-            compactNumber(row.outputTokens),
-          ]),
-        );
-        for (const line of [...lines, ...summaryFooter(summary, rows)]) yield* Console.log(line);
-      }),
+  Command.withSubcommands([
+    Command.make("limits", { baseDir: baseDirFlag }).pipe(
+      Command.withDescription(
+        "Read cached subscription limits, including their checked/reset times. Never consumes resets.",
+      ),
+      Command.withHandler((flags) => runUsage("limits", flags)),
     ),
-  ),
-);
-
-const usageCostCommand = Command.make("cost", {
-  ...liveLocationFlags,
-  since: sinceFlag,
-  json: jsonFlag,
-}).pipe(
-  Command.withDescription(
-    "Estimated API-price cost per provider and model, from this machine's provider history.",
-  ),
-  Command.withHandler((flags) =>
-    withLiveRpc(
-      flags,
-      "t3 usage cli",
-      Effect.fn("cli.usage.cost")(function* (client) {
-        const summary = yield* loadSummary(client, flags.since);
-        const rows = usageRows(summary.buckets);
-        if (flags.json) return yield* printJson(summaryJson(summary, rows));
-        yield* Console.log(`${summary.sinceDay} to ${summary.untilDay} (${summary.timeZone})`);
-        if (rows.length === 0) return yield* Console.log("No usage recorded.");
-        const total = rows.reduce((sum, row) => sum + row.costUsd, 0);
-        const lines = table(
-          ["provider", "model", "cost"],
-          [
-            ...rows.map((row) => [row.provider, row.model, usd(row.costUsd)]),
-            ["total", "", usd(total)],
-          ],
-        );
-        for (const line of [...lines, ...summaryFooter(summary, rows)]) yield* Console.log(line);
-      }),
+    ...(["tokens", "cost"] as const).map((name) =>
+      Command.make(name, {
+        baseDir: baseDirFlag,
+        since: Flag.String("since").pipe(
+          Flag.withSchema(CalendarDay),
+          Flag.withDescription("Inclusive first UTC day (YYYY-MM-DD). Defaults to today."),
+          Flag.optional,
+        ),
+        until: Flag.String("until").pipe(
+          Flag.withSchema(CalendarDay),
+          Flag.withDescription("Inclusive last UTC day (YYYY-MM-DD). Defaults to today."),
+          Flag.optional,
+        ),
+      }).pipe(
+        Command.withDescription(
+          name === "tokens"
+            ? "Read token totals and per-model daily buckets."
+            : "Read estimated API-equivalent cost, not subscription charges.",
+        ),
+        Command.withHandler((flags) => runUsage(name, flags)),
+      ),
     ),
-  ),
-);
-
-export const usageCommand = Command.make("usage", { ...liveLocationFlags, json: jsonFlag }).pipe(
-  Command.withDescription(
-    "Show subscription limits, with reset times and provider service status.",
-  ),
-  Command.withHandler((flags) =>
-    withLiveRpc(
-      flags,
-      "t3 usage cli",
-      Effect.fn("cli.usage.limits")(function* (client) {
-        const report = limitsReport(yield* loadLimitsConfig(client));
-        if (flags.json) return yield* printJson(report);
-        const now = yield* Clock.currentTimeMillis;
-        for (const line of formatLimitsReport(report, now)) yield* Console.log(line);
-      }),
-    ),
-  ),
-  Command.withSubcommands([usageTokensCommand, usageCostCommand]),
+  ]),
 );

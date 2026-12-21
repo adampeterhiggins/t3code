@@ -57,7 +57,7 @@ import { useComposerDraftStore } from "../../composerDraftStore";
 import {
   type ComposerContextReference,
   formatInlineContextReference,
-} from "../../lib/composerContextReferences";
+} from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { m } from "../../i18n/messages";
 import { runtime } from "../../lib/runtime";
 import { newThreadId } from "../../lib/utils";

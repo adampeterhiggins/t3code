@@ -37,7 +37,7 @@ import {
 } from "~/lib/selectionActions";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { usePortalContainer } from "../ui/portal-container";
-import { serializeSelectedMarkdownQuote } from "~/markdown-clipboard";
+import { serializeSelectedMarkdownQuote } from "@t3tools/shared/markdownClipboard";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
 import type { TimelineEntry } from "../../session-logic";
 import { Button } from "../ui/button";

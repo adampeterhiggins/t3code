@@ -1,3 +1,4 @@
+import { scriptNumber } from "@t3tools/shared/markdownClipboard";
 import { GITHUB_ALERT_MARKER } from "@t3tools/shared/markdownGithubAlerts";
 import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import type { Nodes } from "hast";
@@ -108,6 +109,10 @@ function markdownNodeText(node: Nodes): string {
           )
           .join("")
       : node.children.map(markdownNodeText).join(" ");
+  if (node.type === "element" && node.children.every((child) => child.type === "text")) {
+    const scripted = scriptNumber(node.tagName, text);
+    if (scripted !== null) return scripted;
+  }
   // A thread autolink's only text is its URL.
   return node.type === "element" && node.tagName === "a" && parseThreadLinkHref(text) !== null
     ? "a thread"
