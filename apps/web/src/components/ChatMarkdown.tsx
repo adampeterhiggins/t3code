@@ -141,7 +141,7 @@ import { useDiffThemeName } from "../lib/diffRendering";
 import { RenderErrorBoundary } from "./RenderErrorBoundary";
 import { useRenderedAppearance } from "../hooks/useTheme";
 import { useClientSettings, useEnvironmentSettings } from "../hooks/useSettings";
-import { chatMarkdownClipboardPayload } from "../markdown-clipboard";
+import { chatMarkdownClipboardPayload } from "@t3tools/shared/markdownClipboard";
 import {
   isLocalEditorFileHref,
   normalizeMarkdownLinkHrefKey,
@@ -234,8 +234,8 @@ import { resolveLinkTarget } from "../browser/browserLinkTarget";
 import { PullRequestLinkPreview } from "./pullRequest/PullRequestLinkPreview";
 import { IssueLinkPreview, IssueLinkPreviewFallback } from "./issue/IssueLinkPreview";
 import { MarkdownCodeBlock, SuspenseShikiCodeBlock } from "./chat/MarkdownCodeBlock";
-import { createMarkdownRenderer } from "./chat/markdownRenderer";
-import type { MarkdownExtensions, WordsHastOptions } from "../markdown/wordsHast";
+import { createMarkdownRenderer, type MarkdownParseOptions } from "./chat/markdownRenderer";
+import type { MarkdownExtensions } from "../markdown/wordsHast";
 import {
   type MarkdownIslandOptions,
   renderHastWithIslands,
@@ -292,6 +292,7 @@ const isAssetNotFoundError = Schema.is(AssetWorkspaceAssetNotFoundError);
 
 interface ChatMarkdownProps {
   renderInsights?: boolean;
+  speechOffsets?: boolean;
   previewMarkdownFences?: boolean;
   /** Compact markdown transforms remove blocks before rendering inside a label. */
   inline?: boolean;
@@ -1273,9 +1274,9 @@ function useChatMarkdownState(
   };
   const openFileInPanel = (fileLinkMeta: MarkdownFileLinkMeta, panelPath: string) => {
     if (!threadRef) return;
-    // The panel reads relative paths from the thread's folder. A pull request body's `cwd` is the
-    // checkout of its repository, which can be another folder.
-    const panelRoot = threadPanelRoot(threadRef);
+    // The panel reads relative paths from its host thread's folder. A pull request body's `cwd` is
+    // the checkout of its repository, and a side chat's can be its own folder.
+    const panelRoot = threadPanelRoot(rightPanelHostRef(threadRef));
     const openAt = (path: string) =>
       useRightPanelStore
         .getState()
@@ -2717,17 +2718,18 @@ function PreviewableMarkdownFence({
   );
 }
 
-const markdownOptions = new WeakMap<MarkdownExtensions, Map<string, WordsHastOptions>>();
+const markdownOptions = new WeakMap<MarkdownExtensions, Map<string, MarkdownParseOptions>>();
 
 /** One options object per configuration, so equal messages share a renderer and its cache. */
-function wordsOptions(
+function parseOptions(
   extensions: MarkdownExtensions,
-  flags: Omit<WordsHastOptions, "extensions">,
-): WordsHastOptions {
+  flags: Omit<Required<MarkdownParseOptions>, "extensions">,
+): MarkdownParseOptions {
   let byFlags = markdownOptions.get(extensions);
   if (!byFlags) markdownOptions.set(extensions, (byFlags = new Map()));
   const key = JSON.stringify([
     flags.math,
+    flags.speechOffsets,
     flags.breaks,
     flags.escapeHtml,
     flags.insights,
@@ -2741,11 +2743,11 @@ function wordsOptions(
 }
 
 const markdownRenderers = new WeakMap<
-  WordsHastOptions,
+  MarkdownParseOptions,
   ReturnType<typeof createMarkdownRenderer>
 >();
 
-function markdownRenderer(markdown: WordsHastOptions) {
+function markdownRenderer(markdown: MarkdownParseOptions) {
   let renderer = markdownRenderers.get(markdown);
   if (!renderer) {
     renderer = createMarkdownRenderer({
@@ -2872,7 +2874,7 @@ const MarkdownSource = memo(function MarkdownSource({
 }: {
   text: string;
   offset: number;
-  markdown: WordsHastOptions;
+  markdown: MarkdownParseOptions;
   /** The text will not change again; streamed text would only fill the cache with prefixes. */
   cache: boolean;
 }) {
@@ -2895,12 +2897,12 @@ const MarkdownSource = memo(function MarkdownSource({
 const EMPTY_MARKDOWN_ELEMENTS: ReadonlyArray<React.ReactElement> = [];
 const finishedMarkdownElementsCache = new WeakMap<
   ReadonlyArray<string>,
-  WeakMap<WordsHastOptions, ReadonlyArray<React.ReactElement>>
+  WeakMap<MarkdownParseOptions, ReadonlyArray<React.ReactElement>>
 >();
 
 function getFinishedMarkdownElements(
   finishedBlocks: ReadonlyArray<string>,
-  markdown: WordsHastOptions,
+  markdown: MarkdownParseOptions,
 ): ReadonlyArray<React.ReactElement> {
   if (finishedBlocks.length === 0) return EMPTY_MARKDOWN_ELEMENTS;
   let byOptions = finishedMarkdownElementsCache.get(finishedBlocks);
@@ -2939,6 +2941,7 @@ function ChatMarkdown({
   extensions = NO_EXTENSIONS,
   linkBareGitHubReferences = false,
   renderInsights = false,
+  speechOffsets = false,
   ...props
 }: ChatMarkdownProps) {
   const { isStreaming, streamingId } = props;
@@ -2984,10 +2987,11 @@ function ChatMarkdown({
       ? null
       : { environmentId: githubThread.environmentId, projectId: githubThread.projectId },
   );
-  const markdown = wordsOptions(extensions, {
+  const markdown = parseOptions(extensions, {
     math: componentState.mathEnabled,
     breaks: lineBreaks,
     escapeHtml: !parseRawHtml,
+    speechOffsets,
     insights:
       renderInsights &&
       (streamingBlocks !== null

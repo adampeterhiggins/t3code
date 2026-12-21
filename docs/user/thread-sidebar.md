@@ -6,6 +6,14 @@ branch, so T3 Code refuses a branch switch there while one of them is working.
 
 ## Resize or hide the sidebar
 
+## Filter the thread list
+
+On web and desktop, open **Projects** beside Search. If you have multiple environments, expand **All environments** and uncheck the ones you want to hide. This also hides their drafts and search results. Check **All environments** to show everything again.
+
+The app remembers your choices on this device. New environments appear by default. If you hide the last environment that contains your selected project, the filter switches to **All projects**. If you uncheck every environment, the app remembers the project and restores it when you select an environment that contains it.
+
+## Start a thread
+
 On web and desktop, drag the sidebar's right edge to resize it. Continue left past its minimum
 width to preview hiding it, then release to keep it hidden. Dragging back right before releasing
 shows it again and continues resizing.
@@ -455,6 +463,10 @@ If an agent links an unrelated PR, you can track it without its merge or closure
 settling the thread. An open linked PR prevents another PR from settling the
 thread.
 
+Merging or closing a PR can settle the thread if you opened it there, checked it out there, or linked it yourself. This also applies to other PRs in the same stack. While any linked PR is open, merging or closing another PR cannot settle the thread.
+
+An agent can also designate a PR for review when it launches a dedicated thread. That PR can settle the review thread even in a separate worktree. A fork keeps the PR link but loses the review designation. Asking for a review in an existing thread or having the agent link a PR for context doesn’t give it that designation.
+
 ## Find and reference work
 
 Choose **Copy link** from a thread’s menu to paste a reference into another composer. Use **Copy other → Thread ID** for scripts.
@@ -824,3 +836,10 @@ settled threads in groups** on mobile.
 When you delete a task, the thread it posted into returns to your live list. Threads its runs
 started stay under Automations as its history; archive them to clear them away. Threads from runs
 before this update are not filed under Automations.
+
+- **Start** (web/desktop): Send `/side <question>` or `/btw <question>`, or choose **Side chat** from the right panel's **+** menu.
+- **Ask about a passage** (web/desktop): Select text in an assistant message and click **Ask in side chat**. A new side chat opens with the selection quoted in its composer. Nothing is sent until you send it, and the parent thread's draft stays as it is. The action shows once the thread's worktree is set up, and needs a server that supports side chats.
+- Side chats stay in their original project. To continue in another project, choose **Fork from this response** under a reply, then move the new thread. On web and desktop, **Context from** links back to the thread that supplied the side chat's context.
+- **Find later**: Listed under **Side chats** in thread details (web/desktop) or above the composer (mobile); hidden from the main sidebar.
+- **Bring results back**: Click **Add to chat** in the side chat, or `@`-mention its title in the parent composer (not readable by external OpenCode servers).
+- **Lifecycle**: Closing an unused side chat deletes it. Deleting or archiving the parent thread deletes or archives its side chats.

@@ -50,7 +50,7 @@ import { type ComposerThreadTarget, useComposerDraftStore } from "~/composerDraf
 import { m } from "~/i18n/messages";
 import { useIssueContextStore } from "~/issueContextStore";
 import { useEnvironmentSettings } from "~/hooks/useSettings";
-import type { ComposerContextReference } from "~/lib/composerContextReferences";
+import type { ComposerContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { reviewCommentContextReference } from "~/lib/composerContextRecords";
 import { getRenderablePatch } from "~/lib/diffRendering";
 import { resolvePullRequestPreviewTarget } from "~/lib/openPullRequestLink";

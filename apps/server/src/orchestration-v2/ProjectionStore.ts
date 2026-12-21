@@ -135,7 +135,7 @@ import {
   DEFERRED_COMMAND_MESSAGE_CONDITION,
   JAVASCRIPT_TRIM_WHITESPACE,
 } from "./deferredCommandMessage.ts";
-import { readableSearchText } from "./messageSearchIndex.ts";
+import { cjkSearchPairs, readableSearchText } from "./messageSearchIndex.ts";
 import {
   isFoldableTurnItemCandidate,
   isFoldableWorkItem,
@@ -768,6 +768,11 @@ export interface ProjectionStoreV2Shape {
     threadId: ThreadId,
     options?: { readonly includeShownByLiveFork?: boolean },
   ) => Effect.Effect<ReadonlyArray<string>, ProjectionStoreV2Error>;
+  /** Deletion keeps a thread's history through the last run a live fork shows. */
+  readonly isRunShownByLiveFork: (
+    threadId: ThreadId,
+    runId: RunId,
+  ) => Effect.Effect<boolean, ProjectionStoreV2Error>;
   readonly getThreadHistoryPage: (
     threadId: ThreadId,
     cursor: string,
@@ -1771,8 +1776,14 @@ const PROVIDER_TOOL_CALL_ITEM_TYPES: ReadonlyArray<OrchestrationV2TurnItem["type
   "web_search",
   "dynamic_tool",
 ];
-// An empty list filter selects no rows, but SQLite still walks every row of
-// the thread to apply it. Callers pass `turnItemTypes: []` to skip items.
+// Must match orchestration_v2_projection_provider_turns_usage_idx (165_ProviderTurnUsageIndex.ts).
+// An index rejects julianday('now'), so that value sorts as NULL.
+const PROVIDER_TURN_USAGE_UPDATED_AT = `(CASE
+  WHEN lower(json_extract(payload_json, '$.tokenUsage.updatedAt')) = 'now' THEN NULL
+  ELSE julianday(json_extract(payload_json, '$.tokenUsage.updatedAt'))
+END)`;
+
+// Empty filters still scan SQLite rows; short-circuit them, including turnItemTypes: [].
 const matchesNothing = (...filters: ReadonlyArray<ReadonlyArray<unknown> | undefined>) =>
   filters.some((values) => values?.length === 0);
 
@@ -3753,6 +3764,9 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               const createdAt = yield* encodePayloadTimestamp(event.payload.createdAt);
               const updatedAt = yield* encodePayloadTimestamp(event.payload.updatedAt);
               const payload = encoded === undefined ? payloadJson : insertedPayload;
+              const searchText = event.payload.streaming
+                ? null
+                : readableSearchText(event.payload.text);
               const insert = sql`
               INSERT INTO orchestration_v2_projection_messages (
                 message_id,
@@ -3764,7 +3778,8 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                 created_at,
                 updated_at,
                 payload_json,
-                search_text
+                search_text,
+                cjk_bigrams
               )
             `;
               const row = sql`
@@ -3777,7 +3792,8 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                 ${createdAt},
                 ${updatedAt},
                 ${payload},
-                ${event.payload.streaming ? null : readableSearchText(event.payload.text)}
+                ${searchText},
+                ${event.payload.streaming ? null : cjkSearchPairs(searchText ?? event.payload.text)}
             `;
               const full = sql`
               ON CONFLICT(message_id)
@@ -3790,7 +3806,8 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                 created_at = excluded.created_at,
                 updated_at = excluded.updated_at,
                 payload_json = excluded.payload_json,
-                search_text = excluded.search_text
+                search_text = excluded.search_text,
+                cjk_bigrams = excluded.cjk_bigrams
             `;
               if (event.payload.streaming && canRepeatPayload(payload)) {
                 // Naming unchanged keys in SET can rewrite their indexes. Keep the fallback
@@ -3807,6 +3824,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                     AND streaming IS excluded.streaming
                     AND created_at IS excluded.created_at
                     AND search_text IS excluded.search_text
+                    AND cjk_bigrams IS excluded.cjk_bigrams
                   `,
                   sql`${insert} SELECT ${row} WHERE changes() = 0 ${full}`,
                 );
@@ -6016,12 +6034,19 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               }
               ${filter?.providerTurnAttemptIds === undefined ? sql`` : sql`AND run_attempt_id IN (SELECT value FROM json_each(${encodeIdList(filter.providerTurnAttemptIds)}))`}
               ${filter?.providerTurnAttemptId === undefined ? sql`` : sql`AND run_attempt_id IS ${filter.providerTurnAttemptId}`}
-              ${filter?.providerTurnThreadIds === undefined ? sql`` : sql`AND provider_thread_id IN (SELECT value FROM json_each(${encodeIdList(filter.providerTurnThreadIds)}))`}
+              ${
+                filter?.providerTurnThreadIds === undefined
+                  ? sql``
+                  : filter.providerTurnThreadIds.length === 1
+                    ? // Equality, not IN, lets the latest-usage index return its first entry.
+                      sql`AND provider_thread_id = ${filter.providerTurnThreadIds[0]}`
+                    : sql`AND provider_thread_id IN (SELECT value FROM json_each(${encodeIdList(filter.providerTurnThreadIds)}))`
+              }
               ${filter?.runningProviderTurnsOnly === true ? sql`AND status = 'running'` : sql``}
               ${
                 filter?.latestProviderTurnUsageOnly === true
                   ? sql`AND json_extract(payload_json, '$.tokenUsage') IS NOT NULL
-            ORDER BY julianday(json_extract(payload_json, '$.tokenUsage.updatedAt')) DESC,
+            ORDER BY ${sql.literal(PROVIDER_TURN_USAGE_UPDATED_AT)} DESC,
               provider_thread_id ASC, ordinal ASC
             LIMIT 1`
                   : filter?.latestProviderTurnOnly === true
@@ -9151,6 +9176,20 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         FROM showing
         WHERE deleted_at IS NULL
       `.pipe(Effect.map((rows) => rows[0] ?? { with_fork: null, without_fork: null }));
+
+    const isRunShownByLiveFork: ProjectionStoreV2Shape["isRunShownByLiveFork"] = Effect.fn(
+      "ProjectionStore.isRunShownByLiveFork",
+    )(
+      function* (threadId, runId) {
+        const shown = yield* lastRunsShownByLiveForks(threadId, threadId);
+        const rows = yield* sql`
+          SELECT 1 FROM orchestration_v2_projection_runs
+          WHERE thread_id = ${threadId} AND run_id = ${runId} AND ordinal <= ${shown.with_fork}
+        `;
+        return rows.length > 0;
+      },
+      (effect, threadId) => effect.pipe(Effect.mapError(controlReadError(threadId))),
+    );
 
     // A row with no run predates every run (-1), so any live fork shows it.
     const runOrdinalBetween = (runIdColumn: string, from: number, through: number) => sql`
@@ -13664,6 +13703,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       searchThread: readOnReader(searchThread),
       searchThreadStream,
       getThreadAttachmentIds: readOnReader(getThreadAttachmentIds),
+      isRunShownByLiveFork: readOnReader(isRunShownByLiveFork),
     } satisfies ProjectionStoreV2Shape;
   }),
 );

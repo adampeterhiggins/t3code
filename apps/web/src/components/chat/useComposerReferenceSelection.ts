@@ -3,7 +3,7 @@ import { extendReplacementRangeForTrailingSpace, type ComposerTrigger } from "..
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { reviewCommentContextReference } from "../../lib/composerContextRecords";
-import { formatInlineContextReference } from "../../lib/composerContextReferences";
+import { formatInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { buildPullRequestReferenceContext } from "../pullRequest/pullRequestDetail.logic";
 import type { ChatComposerProps } from "./ChatComposer";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";

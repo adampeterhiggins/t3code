@@ -603,6 +603,7 @@ it("restores the selected PR tab when switching threads and remounting the right
     return act(async () => {
       screen.rerender(
         <RightPanelSurfaceContent
+          surfaces={selected ? [selected] : []}
           issuesSupported={false}
           workspaceRevision={null}
           sideChatParentPanel={{ hostRef: ref, openToolDiff: () => {}, runShellCommand: () => {} }}

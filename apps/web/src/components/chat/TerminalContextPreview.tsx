@@ -16,8 +16,9 @@ import { useCopyToClipboard, writeTextToClipboard } from "../../hooks/useCopyToC
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { m } from "../../i18n/messages";
 import { readLocalApi } from "~/localApi";
-import { GhosttyTerminalSurface, terminalFontFamily } from "~/terminal/ghostty/surface";
-import type { GhosttyColor } from "~/terminal/ghostty/core";
+import { webGhosttyHost } from "~/terminal/ghostty/host";
+import { GhosttyTerminalSurface, terminalFontFamily } from "@t3tools/terminal-ghostty/surface";
+import type { GhosttyColor } from "@t3tools/terminal-ghostty/core";
 import { useTheme } from "../../hooks/useTheme";
 import { terminalTextColumns } from "../../lib/terminalContext";
 import { terminalThemeFromApp } from "../ThreadTerminalDrawer";
@@ -189,6 +190,7 @@ function TerminalExcerptPreview({
         size: fontSize,
         lineHeight,
       },
+      host: webGhosttyHost,
       readOnly: true,
       onData: () => {},
       onBinary: () => {},
@@ -304,7 +306,7 @@ function TerminalExcerptPreview({
             <pre
               className="p-1 whitespace-pre"
               style={{
-                fontFamily: terminalFontFamily(family),
+                fontFamily: terminalFontFamily(webGhosttyHost, family),
                 fontSize,
                 lineHeight,
                 color: foreground,

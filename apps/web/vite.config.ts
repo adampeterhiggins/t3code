@@ -115,24 +115,36 @@ const namesUnitTest = namedTestFiles?.some((file) => !/\.browser\.test\.tsx?$/.t
 // Stay below ephemeral ranges: Windows reserves Hyper-V/WSL blocks there and EACCES is not skipped.
 const browserTestApiPort = 20_000 + ((Hash.string(import.meta.dirname) >>> 0) % 4_000);
 
+// Requests under this path never answer, so a test can hold a download open without CDP Fetch
+// interception (Fetch.enable can reply before the test frame's requests pass through it).
+function pendingResponsePlugin(): Plugin {
+  return {
+    name: "t3code:test-pending-response",
+    configureServer(server) {
+      server.middlewares.use("/__test-pending/", () => {});
+    },
+  };
+}
+
 const browserTestProject = {
   extends: true,
+  plugins: [pendingResponsePlugin()],
   // Pre-bundle lazy browser and worker dependencies to avoid mid-run reloads.
   optimizeDeps: {
     include: [
       "vite-plus/test/browser",
       "@effect/vitest",
       "@tiptap/core",
-      "@tiptap/extension-blockquote",
-      "@tiptap/extension-bold",
-      "@tiptap/extension-code",
-      "@tiptap/extension-code-block",
-      "@tiptap/extension-heading",
-      "@tiptap/extension-horizontal-rule",
-      "@tiptap/extension-italic",
+      "@t3tools/client-runtime > @tiptap/extension-blockquote",
+      "@t3tools/client-runtime > @tiptap/extension-bold",
+      "@t3tools/client-runtime > @tiptap/extension-code",
+      "@t3tools/client-runtime > @tiptap/extension-code-block",
+      "@t3tools/client-runtime > @tiptap/extension-heading",
+      "@t3tools/client-runtime > @tiptap/extension-horizontal-rule",
+      "@t3tools/client-runtime > @tiptap/extension-italic",
       "@tiptap/extension-list",
-      "@tiptap/extension-strike",
-      "@tiptap/extension-task-item",
+      "@t3tools/client-runtime > @tiptap/extension-strike",
+      "@t3tools/client-runtime > @tiptap/extension-task-item",
       "@tiptap/extension-task-list",
       "@tiptap/pm/commands",
       "@tiptap/pm/history",
@@ -144,15 +156,19 @@ const browserTestProject = {
       "@tiptap/starter-kit",
       "@tiptap/extension-paragraph",
       "canvas-confetti",
-      "smol-toml",
+      "@t3tools/shared > smol-toml",
       "zustand/shallow",
       "@pierre/trees/react",
+      "@base-ui/react/field",
       "@base-ui/react/radio",
       "@base-ui/react/radio-group",
       "@base-ui/react/autocomplete",
       "@effect/vitest",
       "@pierre/diffs/ssr",
+      "effect/reactivity/Atom",
       "effect/testing",
+      "speech-rule-engine/mjs/common/engine.js",
+      "speech-rule-engine/mjs/common/system.js",
       "saxes",
       "@noble/ciphers/aes.js",
       "@noble/hashes/hmac.js",

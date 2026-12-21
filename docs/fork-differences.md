@@ -2039,7 +2039,7 @@ Upstream's `t3` CLI manages the server process, auth, projects, and themes, and 
 and reads threads. The fork adds commands for its features so scripts reach them without a client:
 `t3 thread` gains `answer`, `resume`, `search`, `export`, thread management, `--pr`, and `--link`;
 `t3 draft`, `t3 schedule`, `t3 settings`, `t3 provider`, `t3 integration` (sign-in and sign-out
-for Linear, Slack, Notion, Granola, and Discord), `t3 usage`, `t3 import`, `t3 worktree`, and
+for Linear, Slack, Notion, Granola, and Discord), `t3 import`, `t3 worktree`, and
 `t3 app network-access` are new.
 
 Thread commands call MCP tools like upstream's `t3 thread`; `answer` and `delete` use

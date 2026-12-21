@@ -9,7 +9,7 @@ import { useIssueContextStore } from "~/issueContextStore";
 import {
   type ComposerContextReference,
   inlineContextReferenceReplacement,
-} from "~/lib/composerContextReferences";
+} from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import type { ResolvedComposerObjectLink } from "./useResolveComposerObjectLink";
 
 /**

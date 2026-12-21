@@ -661,6 +661,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle (fork)", (it) => {
             NodeServices.layer,
             NodeCrypto.layer,
             Layer.mock(PullRequestService.PullRequestService)({
+              pollsChecks: () => false,
               withSharedProjectReads: (effect) => effect,
               detail: (reference) =>
                 Effect.succeed({
@@ -746,6 +747,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle (fork)", (it) => {
             NodeServices.layer,
             NodeCrypto.layer,
             Layer.mock(PullRequestService.PullRequestService)({
+              pollsChecks: () => false,
               withSharedProjectReads: (effect) => effect,
               watchFingerprint: () => Effect.succeed({ status: "steady", remarks: "" }),
               invalidate: () => Effect.void,
@@ -848,6 +850,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle (fork)", (it) => {
         NodeServices.layer,
         NodeCrypto.layer,
         Layer.mock(PullRequestService.PullRequestService)({
+          pollsChecks: () => false,
           withSharedProjectReads: (effect) => effect,
           watchFingerprint: (input) =>
             input.number === 21
@@ -930,6 +933,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle (fork)", (it) => {
           Layer.mergeAll(
             Layer.mergeAll(NodeServices.layer, NodeCrypto.layer),
             Layer.mock(PullRequestService.PullRequestService)({
+              pollsChecks: () => false,
               withSharedProjectReads: (effect) => effect,
               detail: (input) => {
                 // The runtime is shared, so other tests' watches are swept too.

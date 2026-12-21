@@ -140,6 +140,7 @@ describe("ProcessResourceMonitor", () => {
           pid: process.pid,
           ppid: 1,
           command: "t3 server",
+          name: "t3 server",
           depth: 0,
           isServerRoot: true,
           firstSeenAt: DateTime.makeUnsafe("2026-05-05T09:59:55.000Z"),

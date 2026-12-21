@@ -218,11 +218,6 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
           usageAccess: Effect.succeed(false),
           config: OpenCodeDriver.defaultConfig(),
         }).pipe(
-          Effect.provide(
-            TestProviderHost.layer({
-              settings: { ...DEFAULT_SERVER_SETTINGS, backgroundCompactionEnabled: enabled },
-            }),
-          ),
           Effect.provideService(HttpClient.HttpClient, noHttp),
           Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, {
             ...openCode2Runtime,
@@ -237,7 +232,14 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
         const content = yield* Deferred.await(started);
         if (expected) assert.deepStrictEqual(JSON.parse(content ?? "null"), expected);
         else assert.strictEqual(content, config);
-      }).pipe(Effect.scoped),
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(
+          TestProviderHost.layer({
+            settings: { ...DEFAULT_SERVER_SETTINGS, backgroundCompactionEnabled: enabled },
+          }),
+        ),
+      ),
   );
 
   it.effect.each(["1.18.32", "opencode v2.2.4", "opencode v2.2.5"])(
@@ -285,6 +287,11 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
           }>
         ).filter((skill) => skill.id !== "plum"),
       });
+      // A real skill file under a top-level /builtin directory keeps its path.
+      const allSkills = OPENCODE_2_WORKSPACE_RESPONSES["/api/skill"].body.replace(
+        "/work/.opencode/",
+        "/builtin/work/.opencode/",
+      );
       const http = HttpClient.make((request) => {
         const path = new URL(request.url).pathname;
         const json = (body: string) =>
@@ -317,9 +324,7 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
             return json(OPENCODE_2_WORKSPACE_RESPONSES["/api/command"].body);
           case "/api/skill":
             return Deferred.isDone(scanEnded).pipe(
-              Effect.flatMap((done) =>
-                json(done ? OPENCODE_2_WORKSPACE_RESPONSES["/api/skill"].body : builtinSkills),
-              ),
+              Effect.flatMap((done) => json(done ? allSkills : builtinSkills)),
             );
           default:
             return Effect.die(`Unexpected request: ${path}`);
@@ -335,6 +340,10 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
       assert.include(
         skills.map((skill) => skill.name),
         "plum",
+      );
+      assert.deepEqual(
+        skills.map((skill) => skill.path),
+        ["skill://opencode", "/builtin/work/.opencode/skills/plum/SKILL.md", "skill://report"],
       );
     }).pipe(Effect.scoped, Effect.provide(TestClock.layer())),
   );
@@ -551,7 +560,6 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
           enabled: true,
           config: OpenCodeDriver.defaultConfig(),
         }).pipe(
-          Effect.provide(TestProviderHost.layer()),
           Effect.provideService(HttpClient.HttpClient, server),
           Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, runtime),
         );
@@ -575,7 +583,10 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
           ["session", "weekly", "monthly"],
         );
         assert.strictEqual(goUsageReads, 1);
-      }).pipe(Effect.scoped, Effect.provide(TestClock.layer())),
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(Layer.merge(TestProviderHost.layer(), TestClock.layer())),
+      ),
   );
 
   it.effect(
@@ -638,7 +649,6 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
           enabled: true,
           config: OpenCodeDriver.defaultConfig(),
         }).pipe(
-          Effect.provide(TestProviderHost.layer()),
           Effect.provideService(HttpClient.HttpClient, server),
           Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, slowColdRuntime),
         );
@@ -658,7 +668,10 @@ it.layer(layer)("OpenCodeDriver runtime selection", (it) => {
           snapshot?.usageLimits?.windows.map((window) => window.kind),
           ["session", "weekly", "monthly"],
         );
-      }).pipe(Effect.scoped, Effect.provide(TestClock.layer())),
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(Layer.merge(TestProviderHost.layer(), TestClock.layer())),
+      ),
   );
 });
 

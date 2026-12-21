@@ -1,3 +1,4 @@
+import * as AgentSourceControlEnvironment from "../sourceControl/AgentSourceControlEnvironment.ts";
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,
@@ -368,6 +369,7 @@ it.effect.each([
                 ...(moveProject
                   ? {
                       runtimePolicyLayer: RuntimePolicy.layerFromProjectStore.pipe(
+                        Layer.provide(AgentSourceControlEnvironment.layerNone),
                         Layer.provide(
                           Layer.merge(
                             Layer.mock(ProviderInstanceRegistry.ProviderInstanceRegistry)({

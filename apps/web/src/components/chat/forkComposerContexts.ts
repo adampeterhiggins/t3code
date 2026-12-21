@@ -7,7 +7,7 @@ import type {
 } from "@t3tools/contracts";
 import { msg } from "gt-react";
 import { m } from "../../i18n/messages";
-import { collectInlineContextIds } from "../../lib/composerContextReferences";
+import { collectInlineContextIds } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import {
   buildMessageContext,
   fileContextReference,

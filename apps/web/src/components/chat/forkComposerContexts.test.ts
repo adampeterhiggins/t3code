@@ -8,7 +8,7 @@ import { threadContextRecord } from "@t3tools/shared/composerContextReferences";
 import { expect, it } from "vite-plus/test";
 
 import { type ComposerImageAttachment, useComposerDraftStore } from "../../composerDraftStore";
-import { formatInlineContextReference } from "../../lib/composerContextReferences";
+import { formatInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { imageContextReference, threadContextReference } from "../../lib/composerContextRecords";
 import { dropTextAttachments, referencedDraftContent } from "./forkComposerContexts";
 

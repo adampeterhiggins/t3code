@@ -10,7 +10,7 @@ import {
   resolveSelectionActionPosition,
   type SelectionActionPoint,
 } from "~/lib/selectionActions";
-import { serializeSelectedMarkdownQuote } from "~/markdown-clipboard";
+import { serializeSelectedMarkdownQuote } from "@t3tools/shared/markdownClipboard";
 import { Button } from "../ui/button";
 
 const QUOTE_SOURCE_SELECTOR = "[data-pull-request-quote]";

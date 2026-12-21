@@ -19,7 +19,7 @@ import { useStableCallback } from "../../hooks/useStableCallback";
 import { m } from "../../i18n/messages";
 import { readLocalApi } from "../../localApi";
 import { messageDraftEnvironment, useThreadMessageDrafts } from "../../state/messageDrafts";
-import { formatInlineContextReference } from "~/lib/composerContextReferences";
+import { formatInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import type { ComposerPromptEditorHandle } from "../ComposerPromptEditor";
 import { toastManager } from "../ui/toast";
 import type { ChatComposerProps } from "./ChatComposer";

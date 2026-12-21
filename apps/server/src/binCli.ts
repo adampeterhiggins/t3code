@@ -271,11 +271,6 @@ function makeSubcommandEntries(
       load: () => import("./cli/integrations.ts").then((m) => m.integrationCommand),
     },
     {
-      name: "usage",
-      description: "Show subscription limits, with reset times and provider service status.",
-      load: () => import("./cli/usage.ts").then((m) => m.usageCommand),
-    },
-    {
       name: "history",
       description: "Move threads between machines as a folder.",
       load: () => import("./cli/history.ts").then((m) => m.historyCommand),
@@ -290,6 +285,11 @@ function makeSubcommandEntries(
       name: "worktree",
       description: "List, measure, and safely remove the worktrees T3 Code manages.",
       load: () => import("./cli/worktree.ts").then((m) => m.worktreeCommand),
+    },
+    {
+      name: "usage",
+      description: "Read usage and subscription limits as JSON from the running local server.",
+      load: () => import("./cli/usage.ts").then((m) => m.usageCommand),
     },
     {
       name: "feedback",
