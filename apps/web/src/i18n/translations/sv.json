@@ -750,6 +750,7 @@
   "074d225fd9ccdd66": "Programmets aktuella version.",
   "074ed33cf9045725": "Android-enheter",
   "075398ac562d74b0": "Koppla från agentsession",
+  "0754bbb9be3c7dbc": "Klistra in som den är",
   "0757781b553d5bb3": "Öppnar igen...",
   "075797c48575b7e8": "Visa Markdown-källa",
   "07585f2f0a025d6b": "Ansträngningsnivåer",
@@ -1051,6 +1052,7 @@
   ],
   "0a1e46afca4b6be6": "Markera som olöst",
   "0a1f9c377e0e7ad0": "Länkar",
+  "0a29678f5952bd2d": "höger sida panel diff ändringar webbläsare ändra storlek storlek varje alla trådar",
   "0a2a434b57753764": "Kunde inte aktivera automatisk merge",
   "0a390286be34ef82": "Sparar",
   "0a3b22652d5d10e1": "Tokens",
@@ -1645,6 +1647,7 @@
   "1076a32182269155": "Behåller redigeringar och ospårade filer. Tar bort ignorerade filer, inklusive .env.",
   "1077226a93f293de": "Lägg till ett projekt för att starta din första tråd.",
   "1077ac6c8a3c3727": "Organisationer kommer från dina projekts git-remotes. Lägg till ett projekt med en remote för att namnge och utforma dess organisation.",
+  "107939c6a1f8b95e": "Du måste göra ett val. Granska de inklistrade nycklarna i utkastet när du har svarat.",
   "107f6f2346d8a602": [
     "Kunde inte kopiera länken till ",
     [
@@ -2328,6 +2331,7 @@
   "17720d4a8040901f": "Grupper flyttar undan trådar från din aktiva lista.",
   "17726d0144a44eb7": "Open",
   "1772cf06f647b1bf": "Röstinspelningen avbröts.",
+  "1774ab1bf4f8947d": "Delad panelbredd",
   "17767b6a57f72117": [
     "Rad ",
     {
@@ -2358,6 +2362,7 @@
   "17cac761b50ad02a": "Felstavning",
   "17cd422cc04c96ad": [["name"], " har ont om minne"],
   "17d60a07476eb42f": "Granskare",
+  "17fa2f20e4ca5c3f": "Vissa uppgifter väntar på att läsning eller skrivning till disken ska bli klar.",
   "1802ae99e5708939": ["Använda ", ["name"], " för diktering?"],
   "18040c4f55f3b533": "Version",
   "1807ef8f6fc478ed": "Exporten är klar",
@@ -3021,6 +3026,7 @@
     "” tas bort från det här kontot."
   ],
   "1e7d2b8d44b85e9a": "Sök kortkommandon",
+  "1e8399e4f616e26d": "Disk-I/O",
   "1e849a5eb5bbdb8f": "Uppdatera gren",
   "1e873c0ae926ec7a": [
     [
@@ -3290,6 +3296,7 @@
   "21038ca17de5679a": ["Blad ", ["page"], " av ", ["count"]],
   "2104e5375edd1fc0": "Ärende",
   "210dff9981bcb3dc": "Det gick inte att flytta webbläsarfliken",
+  "21143872c444ccc5": "Det gick inte att läsa in artefakterna",
   "211599bb644d7351": ["Länk från ", ["source"], " till ", ["target"], ": ", ["summary"]],
   "211e6a8a378f3d7b": "Öppnade en flik",
   "2135ea5658908e9d": "Never",
@@ -4348,6 +4355,7 @@
   "2b820a4804d61410": "Värden nekade mergen. Kontrollera att du har skrivåtkomst, att de kontroller som krävs har gått igenom och att grenen inte har konflikter.",
   "2b8428279389cdb2": "Kunde inte ansluta miljön",
   "2b8a379e9acdadd9": ["Android SDK och emulatorn är tillgängliga på ", ["host"], "."],
+  "2b918a120ee107fa": "strömning skärmdelning integritet hemligheter",
   "2b93a48530141456": "Kunde inte kopiera utcheckningskommandot",
   "2b998f08a74ca924": "Strömmen misslyckades.",
   "2b9999cdd82a2860": ["Använd ", ["version"], " för fullt stöd."],
@@ -5027,6 +5035,7 @@
   "320889a026aa8c2a": ["Lägger till en worktree av ", ["name"], "..."],
   "320abbac2c297ca3": "Aktivera nätverksåtkomst?",
   "320bac1830ec4217": "Äldre kommentarer kunde inte läsas",
+  "32137d14e14a2f21": "Skydda eller ta bort väntande nycklar innan du skickar.",
   "322059d6f238fa35": "Inloggad, men token som sparats nedan används så länge den kan läsas.",
   "3229120c32ef2a9e": "Visa uppdaterad som",
   "322ac4ef68a717f0": "Blandat bland valda datorer",
@@ -7335,6 +7344,7 @@
     },
     " more in the raw call"
   ],
+  "45b09710cf223ed7": "Dölj identifierade e-postadresser, IP-adresser och API-nycklar på skärmen. Vissa uppgifter kan fortfarande synas. Text som skickas och kopieras förblir oförändrad.",
   "45b380abd2784dcd": [
     "Kontrollerades för",
     " ",
@@ -8171,6 +8181,7 @@
   "4c601b6079fe9398": "Bara jag",
   "4c6daf4dc3fc84a8": "Starta en omgång med det här meddelandet",
   "4c76853aa607686a": ["Kunde inte läsa in automatiseringar: ", ["error"]],
+  "4c87b38125336ea7": "Förhöjd väntetid",
   "4c9d23857ae8ff93": "Artefakter och loggar",
   "4c9d7399deceecf6": "GitHub-ärende…",
   "4ca6604763ab9ec4": "Assignee",
@@ -9148,6 +9159,7 @@
   "552116febaf04859": "Läser Granola-status…",
   "5528dc2da8d80128": "Hemlig",
   "5529e66f8d55eb10": "Välj en projektikon",
+  "552a619e54d5a384": "Inga artefakter för den här versionen",
   "552cd1d8b82c5688": "Flikar för pull request",
   "552e139c0166cffe": "I takt",
   "552e6bb504844616": "Läser in projekt och trådar från den sparade miljön.",
@@ -9493,6 +9505,7 @@
       }
     ]
   ],
+  "5941295d99a5750d": ["Väntan på disk-I/O på ", ["count"], " datorer"],
   "5941315e5a7107f4": "Öppna T3 Code i skrivbordsappen för att använda förhandsvisningen i appen.",
   "594d9397399d80fc": [
     {
@@ -10032,6 +10045,7 @@
   "5ea671b718c8311f": ["Fäll ut ", ["name"]],
   "5eb143fcfce2f9c5": "Milstolpe",
   "5eb790ca0f90e09a": "Tillåt förhandsgranskningstunneln",
+  "5eb8c8980296dbfb": "Nästa",
   "5ebd7ddab5bf3602": "Visa tråden igen",
   "5ec39810fe974f5c": ["T3 Connect kunde inte nå tunneln för ", ["host"]],
   "5ecf4ad2b003c0c6": "Håll öppen",
@@ -11943,6 +11957,7 @@
   "6f2d46a7b767d03a": "pr visa webbläsare github gitlab sidopanel sidofält standard detaljer märke toast extern",
   "6f33146d0409bdc6": ["Profiler: ", ["profiles"]],
   "6f3a7b3922cc79e5": "Redan tillfrågad",
+  "6f4555929091e289": "Skydda nyckel",
   "6f4b0e797341e214": "Konfiguration i bakgrunden",
   "6f4cb98b3a822d5c": [
     [
@@ -12319,6 +12334,7 @@
   "72f8e14b1246d224": "Svara på det här svaret",
   "72fcf8a60ce58eb4": "Dark",
   "72ff7998c0bc5796": "Checkar ut filer",
+  "73002d07c97d5cdf": "Återställ delad panelbredd till standard",
   "730483f0d07d3c11": "Inmatningsfältet är upptaget; försök igen när det är redo.",
   "730765790c9965e2": "Sidan ber om en fil.",
   "73076e4b1abe7154": "OpenRouter-modell",
@@ -12722,7 +12738,9 @@
       }
     ]
   ],
+  "7617d40445b3d64c": "Använd samma bredd för högerpanelen i varje tråd",
   "76182af1ca82e194": "Godkänd",
+  "761dcc4ab9495a43": "Väntan på disk-I/O",
   "7620ccd8545bfb0d": "Tillåt varje behörighet och fortsätt sedan.",
   "7622fc5f36567f48": "Ställ en sidofråga i en ny sidochatt",
   "7629a52e715e3b44": "Lägg till i granskning",
@@ -13163,7 +13181,6 @@
   "79b4b9784e2e167c": "Kunde inte kopiera länken till urklipp.",
   "79bd76f73cb78738": ["Lägg till ett ord eller en fras i ", ["label"]],
   "79be67c8885af022": "Återanslut",
-  "79c1175191d93fb9": "Arbetet väntar på en ledig processor större delen av tiden, så agenter och byggen går långsamt.",
   "79c3a186139f8c86": "Snabbläge på",
   "79c4dd79faa75af0": "Statusuppdatering",
   "79c878a421ba4f25": "Välj hur nya worktree-grenar namnges utifrån ditt första meddelande.",
@@ -13260,6 +13277,7 @@
     ]
   ],
   "7a14fd27fb7d2023": "Arbetsflöde",
+  "7a223883fd320bba": ["Väntan på disk-I/O på ", ["name"]],
   "7a2567561e18de0e": [
     [
       "count",
@@ -14133,6 +14151,7 @@
   "830cff6cd71685a3": "Endast manuellt",
   "8315d9aff8b15b04": "Inget tal kändes igen. Försök igen.",
   "8321ff20c739dafb": "Den här filen kan inte visas här",
+  "8322e484448eb9c1": "Ersätt befintlig",
   "83297c79d5753217": "Den här miljön är inte ansluten.",
   "832b284d4c15ebee": "Granskningsguider (beta)",
   "832bf164aa82a72b": [
@@ -14258,7 +14277,6 @@
   "849d98121b8e81c5": [["host"], " är inte ansluten."],
   "84a4496679775a4b": "Trådtoken",
   "84a51776fda6da9b": "Agenten styr aktivt de här webbläsarna. Om du stänger dem kan de pågående webbläsaråtgärderna avbrytas.",
-  "84abaaf04253aea5": "Arbetet väntar på en ledig processor eller på disken, så agenterna går långsamt.",
   "84b2fe140aecc2ea": [
     [
       "count",
@@ -14835,6 +14853,7 @@
   "8a0ee30310422da0": "Apple Speech hanterar tystnad på egen hand.",
   "8a14edbbeff4ced8": ["Kunde inte uppdatera miljöns molninställningar: ", ["detail"]],
   "8a180a194cd718f9": "Orientering",
+  "8a1f9bbe21d7c3c8": "Föregående",
   "8a239b0b1a372440": "Kunde inte kopiera webhook-URL:en till urklipp.",
   "8a24ec2ea7eeb8de": "Kunde inte ansluta relämiljön:",
   "8a26eab2f53bfc4e": "Sökväg",
@@ -15094,6 +15113,7 @@
       }
     ]
   ],
+  "8cbef9d49220e19b": "Dubblett av nyckelnamn",
   "8cc93e206ae9a711": "Aktivera den för att använda den i trådar.",
   "8cd610fb84e1ef86": [
     [
@@ -15285,6 +15305,7 @@
   "8ecce321b138f497": "I 1 timme",
   "8edea18701ee8b41": "Om du uppdaterar nyckeln förblir diktering aktiverad.",
   "8ee0c7ef7b01eb58": ["Visa överhoppade (", ["count"], ")"],
+  "8ee720af9d54a762": "Förhandsvisning saknas",
   "8ee7d7ae0ae8d019": "Används för nya trådar när standardmodellens leverantör har slut på användning.",
   "8eebb69fcd317398": "git undermodul init rekursiv toppnivå ingen worktree t3.json submodule",
   "8ef0298ad4b4bc51": "Förhandsvisningen kan inte öppna filer med den här krypteringen.",
@@ -16209,6 +16230,13 @@
   "984d1a8ef47aef2a": "Inga modeller matchar.",
   "98523561eba124b7": "Hantera köade meddelanden",
   "9853fc48123a72bc": ["Misslyckades · ", ["label"]],
+  "985671631c3dd1db": [
+    "Installerad i WSL (",
+    ["distro"],
+    ") i ",
+    ["path"],
+    ". Öppna en ny WSL-terminal för att använda den."
+  ],
   "9857884318f5d36c": ["Kör ", ["run"]],
   "985e9f1dac7c604e": "Sök projekt",
   "9864e63ca4ff358a": "Stäng inmatningsfältet",
@@ -16477,6 +16505,7 @@
   "9b1326a11cfe3308": "Inga terminalsessioner för den här tråden än.",
   "9b150d3d5a937e03": "Aktivera Discord-integrationen",
   "9b207e808b17bba9": "Ta bort länkar till pull requests efter status",
+  "9b20df3e21a3d401": "Byt namn",
   "9b2c37550a7641c3": "Uppladdningen kunde inte starta",
   "9b383f94f8f2773c": ["Vardagar kl. ", ["time"]],
   "9b3ec661a42097a9": "Anslut Discord för att bifoga meddelanden",
@@ -17366,6 +17395,7 @@
   "a2e88c6000ce259f": "Urklipps-API:t är inte tillgängligt vid läsning av text.",
   "a2eb529ac5a42547": "Det här RTF-dokumentet är för djupt nästlat.",
   "a2ec16acb81847b5": ["Skicka in i den aktuella omgången (", ["shortcut"], ")"],
+  "a2ef71d438eccb33": "Vissa uppgifter väntar på en ledig processor.",
   "a2f4d7c36423bbe5": "Ingen transkriberingsmodell matchar.",
   "a2fbf8687257120c": "tal röst tangentbord snabbtangent håll växla auto",
   "a2ffa16af33852b3": [
@@ -17774,7 +17804,6 @@
     ["sha"],
     "."
   ],
-  "a6932d527b6e3772": "Arbetet väntar på läsningar och skrivningar till disken större delen av tiden, så agenterna går långsamt.",
   "a6979d1580d6e58e": "Söker projektmodeller...",
   "a69a73702723349c": "Kunde inte avregistrera mobil enhet hos reläet.",
   "a69db526dcdbcf6d": "Name",
@@ -17959,6 +17988,7 @@
   "a807787449ddd55c": "Kunde inte avkoda den här bilden.",
   "a80be162a9d3b484": "Tystnadsfiltrering",
   "a815cf9061406c28": "Fäll ut alla filer",
+  "a81738c75c1f0847": "Sändningsläge",
   "a8175464e9a87042": "Fler godkännandealternativ",
   "a824388ecd1a8b4d": [
     [
@@ -19575,6 +19605,13 @@
       }
     }
   ],
+  "b5de56eab5cea1d8": [
+    "Installerad i WSL (",
+    ["distro"],
+    ") i ",
+    ["path"],
+    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`."
+  ],
   "b5e89aa812a44aa8": "Om T3 Code inte öppnas igen efter omstarten öppnar du det igen.",
   "b5efb85b6c107222": "Avbryt nytt kortkommando",
   "b5f3ce16ca9e62f8": "Behörigheter för kortkommandon",
@@ -19701,6 +19738,7 @@
   "b77bc7ec08065beb": "T3 Code kunde inte läsa mappens sökväg.",
   "b780399197ca41d0": "Slutför konfigurationen av kortkommandot",
   "b7820a37d8ff1918": "Repon i den här mappen ingår i projektet så snart de finns där. Lägg till en mapp för att ta med ett från en annan plats.",
+  "b782e83d7a9d58a7": "Använd samma bredd för högerpanelen i varje tråd. När avstängt behåller varje tråd sin egen bredd.",
   "b7839c9072cf0aa7": "Lägg till rutt",
   "b787aa9ced655c64": "Bärbar dator",
   "b7996a4aae5778e0": "Öppna sidans •••-meny i Notion → Connections och lägg till din T3 Code-anslutning, och försök sedan igen.",
@@ -20815,6 +20853,7 @@
   "c25af012d8b60677": "Öppen",
   "c25c51d4e1f45a8c": "Checkar ut…",
   "c269e209043238c5": "Visa mer",
+  "c26bcadea290b1d5": ["Skydda alla (", ["count"], ")"],
   "c27287920a7628e6": ["Ansluten · ", ["ms"], " ms"],
   "c275e5918cdc607e": "Uppdaterar...",
   "c275e8272e382a4b": "Ta bort ett projekt",
@@ -20863,6 +20902,7 @@
   "c2f635b894a95b7a": "Steg 1 av 2: öppna enhet",
   "c301d61dac5c8752": ["Öppnades i ", ["editor"]],
   "c3117cc485d775d5": "Titta på en iOS-simulator eller Android-emulator.",
+  "c317fa79a76d4963": "Källkod",
   "c318521a16601632": "Den här miljön går inte att nå just nu. Försök igen när den har anslutit igen.",
   "c3190af064a382a4": "Stoppad av användaren",
   "c31b8f2062e2fe9b": "den här grenen",
@@ -21184,6 +21224,7 @@
   "c60e1bdea6022614": "Den här commiten finns inte i trådens arbetsyta",
   "c6120cfcc4532b6b": "Återställ filer att kopiera till standard",
   "c613b9c5d54f3c91": "Uppdatera mikrofoner",
+  "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
   "c6287747d6866166": [
     [
       "count",
@@ -22218,6 +22259,7 @@
   "ceadf6f81079e3a9": "Användningsfotens format",
   "ceaff808ba0d18b9": ["Granskning av PR #", ["number"]],
   "ceb04aa7bec4922a": "Att ändra etiketter kräver triageåtkomst i den här ärendehanteraren.",
+  "ceb38970ff933095": "Det gick inte att skydda alla nycklar. Försök igen.",
   "ceb444e5e6a5e6f0": "Öppna i systemets webbläsare",
   "ceb45e2895196b36": ["Exponerad på alla gränssnitt. Parkopplingslänkar använder ", ["host"], "."],
   "ceb988ed045d885d": "Sökväg till Claude-binären som den här instansen använder.",
@@ -24986,9 +25028,11 @@
   "e891c0fd63dbd3d9": "Fler sätt att lämna över till agenten",
   "e89641b1ab544173": "Bladet kunde inte öppnas.",
   "e89974d6fdbe5552": "Ta bort från den här tråden",
+  "e899a947a2091ee6": "Nyckelnamn",
   "e89f7d6b263386e0": "Vad ska vi bygga?",
   "e8a547c694121ff3": ["Auto (", ["language"], ")"],
   "e8ad9c1a918e80d0": "Dela med alla klienter i den här miljön",
+  "e8b1eff0331c7115": "Lång väntetid",
   "e8b66ff2206124b3": "Styr om",
   "e8cf331376ab432d": "Läge för dikteringskortkommando",
   "e8d82adfda357fd2": "Filtrera efter namn",
@@ -26241,6 +26285,7 @@
   "f3722f25e8b86480": "Ta bort kommentar",
   "f37363c9cbd5debf": "Du kan använda vilken plattform som helst. Att åtgärda en saknad plattform blockerar inte den andra.",
   "f374ac0a7cf80c3d": [["branch"], " · ", ["count"], " ändrade"],
+  "f375755981ab2e2b": "Åtgärda dubbla nyckelnamn innan du skickar.",
   "f375d8211721b817": [
     [
       "count",
@@ -26944,6 +26989,7 @@
   "fa500368c74b6c98": [["count"], " d sedan"],
   "fa5c01f472063d9b": ["Sök meddelanden i ", ["label"]],
   "fa5e7cd6b78fa81f": "Tilläggspaketet matchar inte det valda Open VSX-temat.",
+  "fa6555b0b7d0ae5c": ["Kör T3 Codes CLI som `t3` från valfri terminal i WSL (", ["distro"], ")."],
   "fa6f16ce77941aee": [
     "Tillgänglig. ",
     {
@@ -27087,6 +27133,7 @@
   "fba4061567111460": "T3 Code startar om den lokala backenden med Tailscale Serve aktiverat och ber Tailscale att vidarebefordra HTTPS-trafik till den här backenden.",
   "fba5b6d549c48935": "Sök GitHub-ärenden, eller klistra in #123 eller en ärendelänk",
   "fbbc0d6fbea7a5f9": "Vissa projekt läses fortfarande in.",
+  "fbbc0fcfaa7c13a2": "Artefakter",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "fbd974b36e2fc16e": "Mörkt",
   "fbda18083a6279a9": "Blandat. Ange instruktioner som ska gälla för alla valda mål.",
@@ -27150,6 +27197,7 @@
   "fc9af00a3347422a": "Frånkopplat HEAD: checka ut en gren innan du pushar.",
   "fca3d4d32e9d71cf": "Temafiler behöver utseendet ”light” eller ”dark”.",
   "fca4fee455eb9f83": ["Installerad · ", ["version"]],
+  "fca93266dde179b4": "Skydda eller ta bort väntande nycklar innan du lägger undan utkastet.",
   "fcaa36b73596516f": ["Öppna i ", ["product"]],
   "fcae0925bcd90a6c": "Kunde inte importera Conductor-trådar",
   "fcafd534bdeb8f94": [
@@ -27345,6 +27393,7 @@
     ]
   ],
   "fe744c8065efdec7": "Slack-app",
+  "fe7cbb7c366db384": "Hela nyckeln visas i utkastet och i chatthistoriken om du skickar det.",
   "fe82450b252e9336": [
     [
       "count",

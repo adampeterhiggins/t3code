@@ -102,6 +102,7 @@ T3 Code.
 - To hand off work, start a thread with `t3_thread_launch`, then follow it with
   `t3_thread_wait` or `t3_thread_read`, instead of `create_threads` or
   `delegate_task`.
+- If a launch reply is lost, call `t3_thread_list` from the same session with the original `clientRequestId`, project and environment. Use `allProjects: true` for Scratch. An empty list can mean the launch is still in flight. Retrying `t3_thread_launch` can start work if the first request never arrived.
 - Tools that default to the caller's own project or thread need an explicit
   `projectId` or `threadId`.
 - To list threads across projects, call `t3_thread_list` with

@@ -423,6 +423,7 @@
   "06f0e4e4082f3e6c": "Conectar Linear",
   "06f2a471c549be90": "Esta rota de terminal precisa de uma thread e um workspace ativos.",
   "06f372b474ad4cc7": "Ambiente offline",
+  "07002b88ac8fb6b8": "Esmeralda",
   "0711643f9d3fb731": "O relay rejeitou uma prova de publicação de atividade dos agentes expirada.",
   "071b8c1c6ac06f60": "Envie uma mensagem para recusar e redirecionar o agente",
   "0720c6a62e83b5b4": [
@@ -440,6 +441,7 @@
     ["environment"],
     ". Inicie o servidor lá e tente novamente."
   ],
+  "0785d19a6f4077ec": "Laranja",
   "0799cfdb94d50005": [
     [
       "count",
@@ -880,6 +882,7 @@
       }
     ]
   ],
+  "0f5b427987aa98b9": "Rascunho",
   "0f76020eb2fe072e": ["Entrar no ", ["provider"]],
   "0f8f21eb6c71c604": "Limpar os caches nunca remove conexões de ambientes, credenciais, dados da conta ou preferências de aparência.",
   "0f8f5455c3cd666f": ["Criou ", ["label"]],
@@ -1244,6 +1247,7 @@
     ". Deixe vazio para não usar prefixo."
   ],
   "17f5121169a348db": "Tentar consultar a pilha novamente",
+  "17fa2f20e4ca5c3f": "Algumas tarefas aguardam a conclusão de leituras ou gravações em disco.",
   "17fa7b92208c0ff6": [
     "A exclusão liberará ",
     ["size"],
@@ -1946,6 +1950,7 @@
   "20fb17df3ae85930": "Toque em + para adicionar um.",
   "2103f4975328c00d": "Cada execução inicia uma nova thread.",
   "2104e5375edd1fc0": "Issue",
+  "21143872c444ccc5": "Não foi possível carregar os artefatos",
   "211e6a8a378f3d7b": "Abriu uma aba",
   "21237eb6b59ebd67": "Manter",
   "2135f4d0b85e4803": "Pesquise pelo nome ou cole um caminho",
@@ -2119,6 +2124,7 @@
       }
     ]
   ],
+  "24ad1d8afab5ea75": "Rosé",
   "24b2406e0c651daa": "mesclado",
   "24b652dda26e8062": "Esse crédito já foi resgatado.",
   "24c14f913d529100": "usado",
@@ -2217,6 +2223,7 @@
     " pela web ou pelo desktop, ou escolha outro modelo."
   ],
   "2623428ac6566efa": [["count"], "h"],
+  "262b629fedc268a3": "Verde-azulado",
   "26323b7aa6213dd0": [
     [
       "term",
@@ -3259,6 +3266,7 @@
   "36cb362e5532a52c": "Desativar a barra lateral sem graça",
   "36dae310b3c1b364": "Disponível após a primeira mensagem",
   "36e611becc48c0fc": "Nenhum script do projeto",
+  "36e77667a9ed5c1a": "Roxo",
   "36ece9a6a959f73c": "Não foi possível iniciar a clonagem.",
   "36f90da0385c22bf": ["Conectando a ", ["target"], "…"],
   "3701c1824a7a9640": "O stream do dispositivo travou. Reconectando…",
@@ -3488,6 +3496,7 @@
     ["via"],
     " para ler as threads dele daqui."
   ],
+  "3a72b1fe5eb40903": "Nenhum artefato para esta revisão",
   "3a77f85dc1edd82f": ["Excluir ", ["model"]],
   "3a7df0ca9bdb9d71": [
     "Merge automático pendente (",
@@ -3924,6 +3933,7 @@
   "409315b93a11c682": "Unidade da duração",
   "4097734a0f6ae3b6": "Mudando para WebRTC.",
   "40a2709515e6f09e": [["count"], " mensagens"],
+  "40a5dc7485c8277f": "Ciano",
   "40a6e4f62efd2581": [["days"], " às ", ["time"], " ", ["zone"]],
   "40a7e6fe2f6fce24": "Feedback para a equipe do T3",
   "40b65812be393a15": "Manter o meu",
@@ -4184,6 +4194,7 @@
   "463fcb12d9b63828": "Não foi possível aplicar a seleção de modelo",
   "464403aea87c6189": "Log de falhas indisponível",
   "464f5bbba5191b93": "Algumas mensagens da fila não puderam ser carregadas",
+  "4650289399883fd1": "Rosa",
   "46537f0d9f731ba8": "Não foi possível abrir a página de login.",
   "465e9e6cae78694f": "Mantém os caminhos de monorepo separados.",
   "465f0a0a3fb6f95c": "Enviar anexos",
@@ -5196,6 +5207,7 @@
   "57d8ca854c22553f": ["Rótulos (", ["count"], ")…"],
   "57dea97fc7fb406f": ["O T3 Connect não está ativado em ", ["host"]],
   "57e709214d46e57b": "Não foi possível reabrir a thread.",
+  "57e9fd618c72e663": "Céu",
   "57ef2ee5f9ac77d8": "Não foi possível ler os comentários mais antigos.",
   "580025218a9dbc7d": "licenças de código aberto",
   "580f5a2da2a02a13": "Nenhuma chamada de ferramenta ainda.",
@@ -5260,6 +5272,7 @@
     ]
   ],
   "593ab30020cdb089": "O script de setup falhou",
+  "5941295d99a5750d": ["Espera por E/S de disco em ", ["count"], " máquinas"],
   "594e7e2af13a8e52": "Os celulares mostram as quatro primeiras seções ativadas; as barras laterais dos tablets Android mostram todas as seções ativadas. As seções restantes aparecem no topo de Configurações. As seções ocultas aparecem só aqui. Configurações sempre fica por último. Salvo neste dispositivo.",
   "5957c075ecbc3906": "A pré-visualização falhou",
   "59601915851e1f9c": [
@@ -5562,6 +5575,7 @@
     ]
   ],
   "5e946a2bd66ec004": "Citação",
+  "5eb8c8980296dbfb": "Próximo",
   "5ec2998fb2e355f4": "Carregando modelos…",
   "5ec39810fe974f5c": ["O T3 Connect não conseguiu acessar o túnel de ", ["host"]],
   "5ed26a9d09ec7a64": "Começar a partir de uma issue",
@@ -6602,6 +6616,7 @@
     ]
   ],
   "6e5333e2ae0c75fd": "Aparência",
+  "6e7978865df6e703": "Azul",
   "6e7f53f8debf9323": "URL",
   "6e8122bde65de7f1": "Pesquisar comandos, projetos e threads…",
   "6e83fbbb615c4c51": "Mantenha pressionado para remover deste dispositivo",
@@ -7038,6 +7053,7 @@
       }
     ]
   ],
+  "761dcc4ab9495a43": "Espera por E/S de disco",
   "7622fc5f36567f48": "Fazer uma pergunta paralela em um novo chat paralelo",
   "762484a812ee3eb7": "Começar a partir de um pull request",
   "7635dd64bbbe10ec": "Abrir automação",
@@ -7105,6 +7121,7 @@
       }
     ]
   ],
+  "76d55f86413808ad": "Fundo com a cor do grupo",
   "76db937530aeb1a3": ["Decodificador de vídeo: ", ["message"]],
   "76dd7a460d949bda": "O servidor não retornou um PDF. Verifique a conexão e tente novamente.",
   "76e9afff0ee7238b": "Atualizando uso…",
@@ -7322,13 +7339,13 @@
       }
     ]
   ],
+  "7994d267536a0f7b": "Índigo",
   "7998b80e7bd5c098": [
     ["host"],
     " enviou uma atualização da configuração do servidor que este cliente não conseguiu ler."
   ],
   "79a3055f03746fc2": "Limite de uso do ChatGPT atingido",
   "79be67c8885af022": "Reconectar",
-  "79c1175191d93fb9": "O trabalho espera por uma CPU livre a maior parte do tempo, então agentes e builds ficam lentos.",
   "79c4dd79faa75af0": "Atualização de status",
   "79c64e09a4ca4087": "No licenses match that search.",
   "79d270b92d8840c2": "Copia a URL para a área de transferência",
@@ -7384,6 +7401,7 @@
     ]
   ],
   "7a1900b7ac10f58e": ["Abrir ", ["label"]],
+  "7a223883fd320bba": ["Espera por E/S de disco em ", ["name"]],
   "7a2567561e18de0e": [
     [
       "count",
@@ -8288,6 +8306,7 @@
   "89f3259c7c3b6528": ["após ", ["seconds"], "s"],
   "8a0d63098b57730b": "Workspace padrão",
   "8a19f6f0c1001fca": "O download do modelo de fala falhou. Verifique sua conexão de rede e tente novamente.",
+  "8a1f9bbe21d7c3c8": "Anterior",
   "8a23ffa6c47b6760": "Há mais revisores correspondentes do que o provedor retornou. Continue digitando para refinar.",
   "8a24ec2ea7eeb8de": "Não foi possível conectar o ambiente do relay:",
   "8a30892cbcdde512": "Fork da conversa",
@@ -8464,6 +8483,7 @@
     },
     " fails to parse, so new worktrees ignore it."
   ],
+  "8c80d344438840fa": "Amarelo",
   "8c90379238e33099": "Disponível · Verificando o status do relay...",
   "8c94dde3db81a3ee": [
     [
@@ -8682,6 +8702,7 @@
     " with the other clients."
   ],
   "8e922e5211799412": ["Ações de ", ["title"]],
+  "8eb77e1d870796b9": "Lima",
   "8ec1488d8a12fa68": [
     "Não foi possível pesquisar \"",
     ["query"],
@@ -8910,6 +8931,7 @@
   ],
   "9079cb6102d596dd": "Esse perfil do navegador não existe mais.",
   "908211dc25baaa25": "Tente novamente. Se continuar falhando, copie o diagnóstico.",
+  "908656813038aaad": "Remover ícone",
   "909243eceb30cb0f": "Não foi possível concluir a thread",
   "90a904efa41ed1d8": "Abrir configurações do microfone",
   "90ad2e9842897efe": "Threads",
@@ -9555,6 +9577,7 @@
     " precisa de um caminho em body, headers ou query e de pelo menos um valor."
   ],
   "99764ff16fb386f2": ["Este dispositivo não tem permissão para acessar ", ["host"]],
+  "99787fcc8906b220": "Emoji",
   "997b866d34d43eda": ["+", ["count"], " linhas a mais"],
   "99910f405516c793": [
     [
@@ -9715,6 +9738,7 @@
   "9bbecec926c3b695": "Tentar novamente",
   "9bc76e2b0ed0d8cf": "Modelo de site",
   "9bc8966d1eed635d": "pull request",
+  "9bd3a944bac22f40": "Fúcsia",
   "9bd65e8739cd06ae": "Alguns ambientes ainda estão informando. Os totais são parciais.",
   "9be4e622660e62f6": [
     [
@@ -9981,6 +10005,7 @@
   "9f0c9e7edf5a5150": "Pausado até o Linear ser conectado.",
   "9f18808ae1cd9c06": "É preciso ter um visualizador compatível instalado. Verifique sua conexão e tente novamente.",
   "9f1dabe030d1d7d5": ["De ", ["branchName"]],
+  "9f218771174cc38d": "Monograma",
   "9f2be60c5c4088af": "comando",
   "9f2c6d51d49ab51c": "Não foi possível definir o modo de permissão do chat paralelo.",
   "9f42e4d4e7c6d292": "Verificou os pull requests vinculados",
@@ -10021,6 +10046,7 @@
   "9ff8fea51677383d": "Verificações concluídas",
   "a0027242afc82925": "Os agentes não enviam feedback para a equipe do T3.",
   "a00650204a67f954": "Só é possível parear diretamente um endereço encontrado pelo T3 Connect.",
+  "a00d971844a867cc": "Âmbar",
   "a02c7f95c854e2ce": "Não é possível ler este rastreador.",
   "a033a865a7861bfe": ["Autenticado como ", ["account"], " · ", ["detail"]],
   "a0617ef433010e57": "PR",
@@ -10232,6 +10258,7 @@
   ],
   "a2d531704cf91055": ["Digite a pergunta depois de ", ["command"], " e envie."],
   "a2e7c3bdcb180f43": ["Nenhuma configuração encontrada para “", ["query"], "”."],
+  "a2ef71d438eccb33": "Algumas tarefas aguardam uma CPU livre.",
   "a2f4d7c36423bbe5": "Nenhum modelo de transcrição corresponde.",
   "a2f7e20ac35a02fa": "desanexado",
   "a300aff809415eee": "Saia do T3 Connect e entre novamente.",
@@ -10454,7 +10481,6 @@
   "a66e08aae1c0df14": "Mostrar arquivos vistos",
   "a6877574d8b49bb7": "Mostrar threads concluídas",
   "a68b246164e32833": "Nome, ex.: Trabalho",
-  "a6932d527b6e3772": "O trabalho espera por leituras e gravações no disco a maior parte do tempo, então os agentes ficam lentos.",
   "a69a73702723349c": "Não foi possível cancelar o registro do dispositivo móvel no relay.",
   "a6a0b3a2fd82fcfe": "Deslizar até o fim",
   "a6acbdd310cb0a6e": "Vincular uma máquina a este ambiente",
@@ -10647,6 +10673,7 @@
   "a9f9bb45dcc92624": "Salvar plano no workspace",
   "a9fc75232c0c5868": [["ms"], " ms"],
   "aa068f21963581f9": ["Não foi possível excluir o catálogo local de conexões: ", ["cause"]],
+  "aa0df4eab06f5182": "Letras",
   "aa1e4aeb8bc13a5c": ["Adicionar aos favoritos: ", ["provider"], ", ", ["model"]],
   "aa39617918698ec0": [
     [
@@ -11444,6 +11471,7 @@
   "b787aa9ced655c64": "Notebook",
   "b78b10cdc142d34b": "Toque duas vezes para mostrar a mensagem.",
   "b78bd271936438f2": "Criar e fazer checkout",
+  "b7a6a8d6c37949f6": ["Mover ", ["name"], " para outra máquina"],
   "b7a969be583e9bde": "Esta conexão não pode gerenciar contas de provedores.",
   "b7a9f45c51f95881": ["Entre na sua conta T3 para configurar o ", ["product"], "."],
   "b7b0662e634f2b0f": "Fold working and monitoring threads into a Working section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved.",
@@ -11620,6 +11648,7 @@
   "bb92b468263bf828": "Não foi possível carregar a chave de autorização do ambiente.",
   "bb9c3e90a29d5145": "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
   "bba28cfada090552": "Uma etapa falhou.",
+  "bbb056dfb2f5537f": "Artefatos",
   "bbb06b41a032f146": "Subagentes em execução",
   "bbb46141e6b2842e": "ID ou link",
   "bbb646ab4aec078f": "Selecionar texto",
@@ -13682,6 +13711,7 @@
       }
     ]
   ],
+  "dc615616e350315f": "Verde",
   "dc6af53d84b061d9": [
     [
       "count",
@@ -14228,7 +14258,6 @@
       }
     ]
   ],
-  "e383e5fef833243b": "Renomear grupo",
   "e38451cf750023a4": [
     "Ritmo uniforme: ",
     {
@@ -14348,6 +14377,7 @@
   "e678cf93baebc2bd": "Última resposta",
   "e67d305ddecc3b56": ["Usar o template ", ["name"]],
   "e680f3baa388d993": "Pesquisar issues",
+  "e6923dd37872e51a": "Cinza",
   "e69cef7d18483f7d": "Tamanho de fonte personalizado",
   "e6a12b29a5c2e085": "Pesquisar pacotes",
   "e6b4b5bdcd6e1fdd": ["Aberta há ", ["time"]],
@@ -15277,6 +15307,7 @@
   "f4863adc6ba72b82": "Script de configuração",
   "f48e45a740513248": ["O áudio é enviado por ", ["environment"], " usando a chave de API dele."],
   "f495f5756b11b4e4": "Branch",
+  "f49d6ba6c406a5f7": "Vermelho",
   "f4abbd30baa9742f": "O OpenRouter não aceitou este código. Entre novamente.",
   "f4ae9e9654a0e0dc": "Tamanho do texto",
   "f4b11cba3f95acdb": "Widget da Tela de Início",
@@ -15341,6 +15372,7 @@
   "f66e29b8b0fff02b": "Fazer commit e push, gerenciar branches e repositórios e alterar pull requests.",
   "f6709876b351298a": "Fechar pesquisa de arquivos",
   "f673b6cc970886cb": "inactive",
+  "f673f3346658d88e": "Violeta",
   "f67e08a6379e5113": "Você atingiu o limite do seu workspace para usar o plano do ChatGPT em outros apps. Copie um pedido para solicitar ao administrador do workspace limites de uso maiores.",
   "f6847180c0cc3391": ["Remover o checkout ", ["path"]],
   "f684dce99bd1181e": [

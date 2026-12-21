@@ -416,6 +416,7 @@
   "06f0e4e4082f3e6c": "Connect Linear",
   "06f2a471c549be90": "This terminal route needs an active thread and workspace.",
   "06f372b474ad4cc7": "Environment offline",
+  "07002b88ac8fb6b8": "Emerald",
   "0711643f9d3fb731": "Relay rejected an expired agent activity publish proof.",
   "071b8c1c6ac06f60": "Send a message to decline and redirect the agent",
   "0720c6a62e83b5b4": [
@@ -433,6 +434,7 @@
     ["environment"],
     ". Start the server there, then try again."
   ],
+  "0785d19a6f4077ec": "Orange",
   "0799cfdb94d50005": [
     [
       "count",
@@ -862,6 +864,7 @@
       }
     ]
   ],
+  "0f5b427987aa98b9": "Draft",
   "0f76020eb2fe072e": ["Sign in to ", ["provider"]],
   "0f8f21eb6c71c604": "Clearing caches never removes environment connections, credentials, account data, or appearance preferences.",
   "0f8f5455c3cd666f": ["Created ", ["label"]],
@@ -1220,6 +1223,7 @@
     ". Leave empty for no prefix."
   ],
   "17f5121169a348db": "Retry stack lookup",
+  "17fa2f20e4ca5c3f": "Some tasks are waiting for disk reads or writes.",
   "17fa7b92208c0ff6": [
     ["environment"],
     " will free ",
@@ -1915,6 +1919,7 @@
   "20fb17df3ae85930": "Tap + to add one.",
   "2103f4975328c00d": "Each run starts a new thread.",
   "2104e5375edd1fc0": "Issue",
+  "21143872c444ccc5": "Could not load artifacts",
   "211e6a8a378f3d7b": "Opened a tab",
   "21237eb6b59ebd67": "Keep it",
   "2135f4d0b85e4803": "Search by name or paste a path",
@@ -2087,6 +2092,7 @@
       }
     ]
   ],
+  "24ad1d8afab5ea75": "Rose",
   "24b2406e0c651daa": "merged",
   "24b652dda26e8062": "That credit was already redeemed.",
   "24c14f913d529100": "used",
@@ -2181,6 +2187,7 @@
   ],
   "26192bf14d0bf04d": ["Set up ", ["provider"], " on web or desktop, or choose another model."],
   "2623428ac6566efa": [["count"], "h"],
+  "262b629fedc268a3": "Teal",
   "26323b7aa6213dd0": [
     [
       "term",
@@ -3209,6 +3216,7 @@
   "36cb362e5532a52c": "Turn off boring sidebar",
   "36dae310b3c1b364": "Available after the first message",
   "36e611becc48c0fc": "No project scripts",
+  "36e77667a9ed5c1a": "Purple",
   "36ece9a6a959f73c": "Could not start the clone.",
   "36f90da0385c22bf": ["Connecting to ", ["target"], "…"],
   "3701c1824a7a9640": "Device stream stalled. Reconnecting…",
@@ -3435,6 +3443,7 @@
     ["via"],
     "'s Settings → Connections to read its threads from here."
   ],
+  "3a72b1fe5eb40903": "No artifacts for this revision",
   "3a77f85dc1edd82f": ["Delete ", ["model"]],
   "3a7df0ca9bdb9d71": [
     "Auto-merge pending (",
@@ -3870,6 +3879,7 @@
   "409315b93a11c682": "Duration unit",
   "4097734a0f6ae3b6": "Switching to WebRTC.",
   "40a2709515e6f09e": [["count"], " messages"],
+  "40a5dc7485c8277f": "Cyan",
   "40a6e4f62efd2581": [["days"], " at ", ["time"], " ", ["zone"]],
   "40a7e6fe2f6fce24": "Feedback for the T3 team",
   "40b65812be393a15": "Keep mine",
@@ -4123,6 +4133,7 @@
   "463fcb12d9b63828": "Could not apply model selection",
   "464403aea87c6189": "Crash log unavailable",
   "464f5bbba5191b93": "Some queued messages could not be loaded",
+  "4650289399883fd1": "Pink",
   "46537f0d9f731ba8": "Could not open the sign-in page.",
   "465e9e6cae78694f": "Keep monorepo paths separate.",
   "465f0a0a3fb6f95c": "Send attachments",
@@ -5129,6 +5140,7 @@
   "57d8ca854c22553f": ["Labels (", ["count"], ")…"],
   "57dea97fc7fb406f": ["T3 Connect is not turned on for ", ["host"]],
   "57e709214d46e57b": "The thread could not be un-settled.",
+  "57e9fd618c72e663": "Sky",
   "57ef2ee5f9ac77d8": "Older comments could not be read.",
   "580025218a9dbc7d": "open source licenses",
   "580f5a2da2a02a13": "No tool calls yet.",
@@ -5193,6 +5205,7 @@
     ]
   ],
   "593ab30020cdb089": "Setup script failed",
+  "5941295d99a5750d": [["count"], " machines have disk I/O waits"],
   "594e7e2af13a8e52": "Phones show the first four enabled sections; Android tablet rails show all enabled sections. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
   "5957c075ecbc3906": "Preview failed",
   "59601915851e1f9c": [
@@ -5491,6 +5504,7 @@
     ]
   ],
   "5e946a2bd66ec004": "Blockquote",
+  "5eb8c8980296dbfb": "Next",
   "5ec2998fb2e355f4": "Loading models…",
   "5ec39810fe974f5c": ["T3 Connect could not reach ", ["host"], "'s tunnel"],
   "5ed26a9d09ec7a64": "Start from issue",
@@ -6524,6 +6538,7 @@
     ]
   ],
   "6e5333e2ae0c75fd": "Appearance",
+  "6e7978865df6e703": "Blue",
   "6e7f53f8debf9323": "URL",
   "6e8122bde65de7f1": "Search commands, projects, and threads…",
   "6e83fbbb615c4c51": "Long press to remove from this device",
@@ -6956,6 +6971,7 @@
       }
     ]
   ],
+  "761dcc4ab9495a43": "Disk I/O waits",
   "7622fc5f36567f48": "Ask a side question in a new side chat",
   "762484a812ee3eb7": "Start from pull request",
   "7635dd64bbbe10ec": "Open automation",
@@ -7023,6 +7039,7 @@
       }
     ]
   ],
+  "76d55f86413808ad": "Group color background",
   "76db937530aeb1a3": ["Video decoder: ", ["message"]],
   "76dd7a460d949bda": "The server did not return a PDF. Check the connection and try again.",
   "76e9afff0ee7238b": "Updating usage…",
@@ -7235,10 +7252,10 @@
       }
     ]
   ],
+  "7994d267536a0f7b": "Indigo",
   "7998b80e7bd5c098": [["host"], " sent a server configuration update this client could not read."],
   "79a3055f03746fc2": "ChatGPT usage limit reached",
   "79be67c8885af022": "Reconnect",
-  "79c1175191d93fb9": "Work waits for a free CPU most of the time, so agents and builds run slowly.",
   "79c4dd79faa75af0": "Status update",
   "79c64e09a4ca4087": "No licenses match that search.",
   "79d270b92d8840c2": "Copies the URL to the clipboard",
@@ -7294,6 +7311,7 @@
     ]
   ],
   "7a1900b7ac10f58e": ["Open ", ["label"]],
+  "7a223883fd320bba": ["Disk I/O waits on ", ["name"]],
   "7a2567561e18de0e": [
     [
       "count",
@@ -8186,6 +8204,7 @@
   "89f3259c7c3b6528": ["after ", ["seconds"], "s"],
   "8a0d63098b57730b": "Default workspace",
   "8a19f6f0c1001fca": "Speech model download failed. Check your network connection and retry.",
+  "8a1f9bbe21d7c3c8": "Previous",
   "8a23ffa6c47b6760": "More reviewers match than the provider returned. Keep typing to narrow it down.",
   "8a24ec2ea7eeb8de": "Could not connect relay environment:",
   "8a30892cbcdde512": "Conversation fork",
@@ -8362,6 +8381,7 @@
     },
     " fails to parse, so new worktrees ignore it."
   ],
+  "8c80d344438840fa": "Yellow",
   "8c90379238e33099": "Available · Checking relay status...",
   "8c94dde3db81a3ee": [
     [
@@ -8580,6 +8600,7 @@
     " with the other clients."
   ],
   "8e922e5211799412": ["Actions for ", ["title"]],
+  "8eb77e1d870796b9": "Lime",
   "8ec1488d8a12fa68": [
     "Couldn't search messages for \"",
     ["query"],
@@ -8805,6 +8826,7 @@
   ],
   "9079cb6102d596dd": "That browser profile no longer exists.",
   "908211dc25baaa25": "Retry. If it keeps failing, copy the diagnostics.",
+  "908656813038aaad": "Remove icon",
   "909243eceb30cb0f": "Could not settle thread",
   "90a904efa41ed1d8": "Open microphone settings",
   "90ad2e9842897efe": "Threads",
@@ -9442,6 +9464,7 @@
     " needs a path under body, headers or query, and at least one value."
   ],
   "99764ff16fb386f2": ["This device does not have permission to access ", ["host"]],
+  "99787fcc8906b220": "Emoji",
   "997b866d34d43eda": ["+", ["count"], " more rows"],
   "99910f405516c793": [
     [
@@ -9602,6 +9625,7 @@
   "9bbecec926c3b695": "Retry",
   "9bc76e2b0ed0d8cf": "Site template",
   "9bc8966d1eed635d": "pull request",
+  "9bd3a944bac22f40": "Fuchsia",
   "9bd65e8739cd06ae": "Some environments are still reporting. Totals are partial.",
   "9be4e622660e62f6": [
     [
@@ -9867,6 +9891,7 @@
   "9f0c9e7edf5a5150": "Paused until Linear is connected.",
   "9f18808ae1cd9c06": "A compatible viewer must be installed. Check your connection and try again.",
   "9f1dabe030d1d7d5": ["From ", ["branchName"]],
+  "9f218771174cc38d": "Monogram",
   "9f2be60c5c4088af": "command",
   "9f2c6d51d49ab51c": "Could not set the side chat's permission mode.",
   "9f42e4d4e7c6d292": "Checked linked pull requests",
@@ -9907,6 +9932,7 @@
   "9ff8fea51677383d": "Checks completed",
   "a0027242afc82925": "Agents send no feedback to the T3 team.",
   "a00650204a67f954": "Only an address T3 Connect found can be paired directly.",
+  "a00d971844a867cc": "Amber",
   "a02c7f95c854e2ce": "This tracker cannot be read.",
   "a033a865a7861bfe": ["Authenticated as ", ["account"], " · ", ["detail"]],
   "a0617ef433010e57": "PR",
@@ -10119,6 +10145,7 @@
   ],
   "a2d531704cf91055": ["Type the question after ", ["command"], ", then send it."],
   "a2e7c3bdcb180f43": ["No settings match “", ["query"], "”."],
+  "a2ef71d438eccb33": "Some tasks are waiting for a free CPU.",
   "a2f4d7c36423bbe5": "No transcription model matches.",
   "a2f7e20ac35a02fa": "detached",
   "a300aff809415eee": "Sign out of T3 Connect and sign in again.",
@@ -10340,7 +10367,6 @@
   "a66e08aae1c0df14": "Show viewed files",
   "a6877574d8b49bb7": "Show settled threads",
   "a68b246164e32833": "Name, e.g. Work",
-  "a6932d527b6e3772": "Work waits on disk reads and writes most of the time, so agents run slowly.",
   "a69a73702723349c": "Could not unregister relay mobile device.",
   "a6a0b3a2fd82fcfe": "Full swipe",
   "a6acbdd310cb0a6e": "Link a machine to this environment",
@@ -10528,6 +10554,7 @@
   "a9f9bb45dcc92624": "Save plan to workspace",
   "a9fc75232c0c5868": [["ms"], "ms"],
   "aa068f21963581f9": ["Could not delete the local connection catalog: ", ["cause"]],
+  "aa0df4eab06f5182": "Letters",
   "aa1e4aeb8bc13a5c": ["Add to favorites: ", ["provider"], ", ", ["model"]],
   "aa39617918698ec0": [
     [
@@ -11299,6 +11326,7 @@
   "b787aa9ced655c64": "Laptop",
   "b78b10cdc142d34b": "Double tap to show the message.",
   "b78bd271936438f2": "Create & checkout",
+  "b7a6a8d6c37949f6": ["Move ", ["name"], " to another machine"],
   "b7a969be583e9bde": "This connection cannot manage provider accounts.",
   "b7a9f45c51f95881": ["Sign in to your T3 account to set up ", ["product"], "."],
   "b7b0662e634f2b0f": "Fold working and monitoring threads into a Working section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved.",
@@ -11475,6 +11503,7 @@
   "bb92b468263bf828": "Could not load the environment authorization key.",
   "bb9c3e90a29d5145": "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
   "bba28cfada090552": "A step failed.",
+  "bbb056dfb2f5537f": "Artifacts",
   "bbb06b41a032f146": "Running subagents",
   "bbb46141e6b2842e": "ID or link",
   "bbb646ab4aec078f": "Select text",
@@ -13509,6 +13538,7 @@
       }
     ]
   ],
+  "dc615616e350315f": "Green",
   "dc6af53d84b061d9": [
     [
       "count",
@@ -14048,7 +14078,6 @@
       }
     ]
   ],
-  "e383e5fef833243b": "Rename group",
   "e38451cf750023a4": [
     "Even pace: ",
     {
@@ -14156,6 +14185,7 @@
   "e678cf93baebc2bd": "Latest reply",
   "e67d305ddecc3b56": ["Use ", ["name"], " template"],
   "e680f3baa388d993": "Search issues",
+  "e6923dd37872e51a": "Gray",
   "e69cef7d18483f7d": "Custom font size",
   "e6a12b29a5c2e085": "Search packages",
   "e6b4b5bdcd6e1fdd": ["Opened ", ["time"], " ago"],
@@ -15071,6 +15101,7 @@
   "f4863adc6ba72b82": "Setup script",
   "f48e45a740513248": ["Audio is sent through ", ["environment"], " using its API key."],
   "f495f5756b11b4e4": "Branch",
+  "f49d6ba6c406a5f7": "Red",
   "f4abbd30baa9742f": "OpenRouter didn’t accept this code. Sign in again.",
   "f4ae9e9654a0e0dc": "Text size",
   "f4b11cba3f95acdb": "Home Screen widget",
@@ -15131,6 +15162,7 @@
   "f66e29b8b0fff02b": "Commit, push, manage branches and repositories, and change pull requests.",
   "f6709876b351298a": "Close file search",
   "f673b6cc970886cb": "inactive",
+  "f673f3346658d88e": "Violet",
   "f67e08a6379e5113": "You've reached your workspace's limit for using your ChatGPT plan in other apps. Copy a request to ask your workspace admin for increased usage limits.",
   "f6847180c0cc3391": ["Remove checkout ", ["path"]],
   "f684dce99bd1181e": [

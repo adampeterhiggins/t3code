@@ -753,6 +753,7 @@
   "074d225fd9ccdd66": "Versão atual do aplicativo.",
   "074ed33cf9045725": "Dispositivos Android",
   "075398ac562d74b0": "Desconectar a sessão do agente",
+  "0754bbb9be3c7dbc": "Colar como está",
   "0757781b553d5bb3": "Reabrindo...",
   "075797c48575b7e8": "Mostrar o código Markdown",
   "07585f2f0a025d6b": "Níveis de esforço",
@@ -1061,6 +1062,7 @@
   ],
   "0a1e46afca4b6be6": "Marcar como não resolvida",
   "0a1f9c377e0e7ad0": "Links",
+  "0a29678f5952bd2d": "direito lateral painel diff alterações navegador redimensionar tamanho cada todas threads",
   "0a2a434b57753764": "Não foi possível ativar o merge automático",
   "0a390286be34ef82": "Salvando",
   "0a3b22652d5d10e1": "Tokens",
@@ -1665,6 +1667,7 @@
   "1076a32182269155": "Mantém edições e arquivos não rastreados. Exclui arquivos ignorados, incluindo .env.",
   "1077226a93f293de": "Adicione um projeto para iniciar sua primeira thread.",
   "1077ac6c8a3c3727": "As organizações vêm dos remotes git dos seus projetos. Adicione um projeto com um remote para nomear e estilizar a organização dele.",
+  "107939c6a1f8b95e": "Esta resposta exige uma seleção. Confira as chaves coladas no rascunho depois de responder.",
   "107f6f2346d8a602": [
     "Falha ao copiar o link ",
     [
@@ -2350,6 +2353,7 @@
   "17720d4a8040901f": "Os grupos guardam threads fora da sua lista ativa.",
   "17726d0144a44eb7": "Open",
   "1772cf06f647b1bf": "A gravação de voz foi interrompida.",
+  "1774ab1bf4f8947d": "Largura de painel compartilhada",
   "17767b6a57f72117": [
     "Linha ",
     {
@@ -2380,6 +2384,7 @@
   "17cac761b50ad02a": "Erro de grafia",
   "17cd422cc04c96ad": [["name"], " está com pouca memória"],
   "17d60a07476eb42f": "Revisores",
+  "17fa2f20e4ca5c3f": "Algumas tarefas aguardam a conclusão de leituras ou gravações em disco.",
   "1802ae99e5708939": ["Usar ", ["name"], " para ditado?"],
   "18040c4f55f3b533": "Versão",
   "1807ef8f6fc478ed": "Exportação concluída",
@@ -3041,6 +3046,7 @@
     "” será removido desta conta."
   ],
   "1e7d2b8d44b85e9a": "Pesquisar atalhos de teclado",
+  "1e8399e4f616e26d": "E/S de disco",
   "1e849a5eb5bbdb8f": "Atualizar branch",
   "1e873c0ae926ec7a": [
     [
@@ -3312,6 +3318,7 @@
   "21038ca17de5679a": ["Planilha ", ["page"], " de ", ["count"]],
   "2104e5375edd1fc0": "Issue",
   "210dff9981bcb3dc": "Não foi possível mover a aba do navegador",
+  "21143872c444ccc5": "Não foi possível carregar os artefatos",
   "211599bb644d7351": ["Vínculo de ", ["source"], " para ", ["target"], ": ", ["summary"]],
   "211e6a8a378f3d7b": "Abriu uma aba",
   "2135ea5658908e9d": "Never",
@@ -4374,6 +4381,7 @@
   "2b820a4804d61410": "O host recusou o merge. Verifique se você tem acesso de gravação, se as verificações exigidas passaram e se o branch não está em conflito.",
   "2b8428279389cdb2": "Não foi possível conectar o ambiente",
   "2b8a379e9acdadd9": ["O Android SDK e o Emulator estão disponíveis em ", ["host"], "."],
+  "2b918a120ee107fa": "streaming compartilhamento de tela privacidade segredos",
   "2b93a48530141456": "Não foi possível copiar o comando de checkout",
   "2b998f08a74ca924": "Falha no stream.",
   "2b9999cdd82a2860": ["Use ", ["version"], " para suporte completo."],
@@ -5049,6 +5057,7 @@
   "320889a026aa8c2a": ["Adicionando um worktree de ", ["name"], "..."],
   "320abbac2c297ca3": "Ativar o acesso à rede?",
   "320bac1830ec4217": "Não foi possível ler os comentários mais antigos",
+  "32137d14e14a2f21": "Proteja ou remova as chaves pendentes antes de enviar.",
   "322059d6f238fa35": "Conectado, mas o token salvo abaixo é usado enquanto puder ser lido.",
   "3229120c32ef2a9e": "Mostrar atualização como",
   "322ac4ef68a717f0": "Misto entre as máquinas selecionadas",
@@ -7377,6 +7386,7 @@
     },
     " more in the raw call"
   ],
+  "45b09710cf223ed7": "Oculta na tela os e-mails, endereços IP e chaves de API detectados. Alguns detalhes podem continuar visíveis. O texto enviado e copiado permanece inalterado.",
   "45b380abd2784dcd": [
     "Verificado há",
     " ",
@@ -8219,6 +8229,7 @@
   "4c601b6079fe9398": "Somente eu",
   "4c6daf4dc3fc84a8": "Iniciar um turno com esta mensagem",
   "4c76853aa607686a": ["Não foi possível carregar as automações: ", ["error"]],
+  "4c87b38125336ea7": "Espera moderada",
   "4c9d23857ae8ff93": "Artefatos e logs",
   "4c9d7399deceecf6": "Issue do GitHub…",
   "4ca6604763ab9ec4": "Assignee",
@@ -9203,6 +9214,7 @@
   "552116febaf04859": "Lendo o status do Granola…",
   "5528dc2da8d80128": "Secreto",
   "5529e66f8d55eb10": "Escolha um ícone para o projeto",
+  "552a619e54d5a384": "Nenhum artefato para esta revisão",
   "552cd1d8b82c5688": "Abas do pull request",
   "552e139c0166cffe": "No ritmo",
   "552e6bb504844616": "Carregando projetos e threads do ambiente salvo.",
@@ -9544,6 +9556,7 @@
       }
     ]
   ],
+  "5941295d99a5750d": ["Espera por E/S de disco em ", ["count"], " máquinas"],
   "5941315e5a7107f4": "Abra o T3 Code no app para desktop para usar a pré-visualização no app.",
   "594d9397399d80fc": [
     {
@@ -10087,6 +10100,7 @@
   "5ea671b718c8311f": ["Expandir ", ["name"]],
   "5eb143fcfce2f9c5": "Marco",
   "5eb790ca0f90e09a": "Permitir o túnel de pré-visualização",
+  "5eb8c8980296dbfb": "Próximo",
   "5ebd7ddab5bf3602": "Reexibir thread",
   "5ec39810fe974f5c": ["O T3 Connect não conseguiu acessar o túnel de ", ["host"]],
   "5ecf4ad2b003c0c6": "Manter aberta",
@@ -12014,6 +12028,7 @@
   "6f2d46a7b767d03a": "pr visualizar navegador github gitlab painel lateral barra lateral padrão detalhes selo aviso externo",
   "6f33146d0409bdc6": ["Perfis: ", ["profiles"]],
   "6f3a7b3922cc79e5": "Já solicitado",
+  "6f4555929091e289": "Proteger chave",
   "6f4b0e797341e214": "Configuração em segundo plano",
   "6f4cb98b3a822d5c": [
     [
@@ -12394,6 +12409,7 @@
   "72f8e14b1246d224": "Responder a esta resposta",
   "72fcf8a60ce58eb4": "Dark",
   "72ff7998c0bc5796": "Fazendo checkout dos arquivos",
+  "73002d07c97d5cdf": "Redefinir a largura de painel compartilhada para o padrão",
   "730483f0d07d3c11": "O editor de mensagens está ocupado; tente novamente quando estiver pronto.",
   "730765790c9965e2": "A página está pedindo um arquivo.",
   "73076e4b1abe7154": "Modelo do OpenRouter",
@@ -12800,7 +12816,9 @@
       }
     ]
   ],
+  "7617d40445b3d64c": "Usar a mesma largura do painel direito em todas as threads",
   "76182af1ca82e194": "Aprovado",
+  "761dcc4ab9495a43": "Espera por E/S de disco",
   "7620ccd8545bfb0d": "Permita cada permissão e continue.",
   "7622fc5f36567f48": "Fazer uma pergunta paralela em um novo chat paralelo",
   "7629a52e715e3b44": "Adicionar à revisão",
@@ -13249,7 +13267,6 @@
   "79b4b9784e2e167c": "Falha ao copiar o link para a área de transferência.",
   "79bd76f73cb78738": ["Adicionar uma palavra ou frase ao ", ["label"]],
   "79be67c8885af022": "Reconectar",
-  "79c1175191d93fb9": "O trabalho espera por uma CPU livre a maior parte do tempo, então agentes e builds ficam lentos.",
   "79c3a186139f8c86": "Modo Fast ativado",
   "79c4dd79faa75af0": "Atualização de status",
   "79c878a421ba4f25": "Escolha como os branches dos novos worktrees são nomeados a partir da sua primeira mensagem.",
@@ -13346,6 +13363,7 @@
     ]
   ],
   "7a14fd27fb7d2023": "Workflow",
+  "7a223883fd320bba": ["Espera por E/S de disco em ", ["name"]],
   "7a2567561e18de0e": [
     [
       "count",
@@ -14237,6 +14255,7 @@
   "830cff6cd71685a3": "Só manualmente",
   "8315d9aff8b15b04": "Nenhuma fala reconhecida. Tente novamente.",
   "8321ff20c739dafb": "Este arquivo não pode ser mostrado aqui",
+  "8322e484448eb9c1": "Substituir a existente",
   "83297c79d5753217": "Este ambiente não está conectado.",
   "832b284d4c15ebee": "Guias de revisão (beta)",
   "832bf164aa82a72b": [
@@ -14368,7 +14387,6 @@
   "849d98121b8e81c5": [["host"], " não está conectado."],
   "84a4496679775a4b": "Tokens da thread",
   "84a51776fda6da9b": "O agente está controlando estes navegadores. Fechá-los pode interromper as ações atuais nos navegadores.",
-  "84abaaf04253aea5": "O trabalho espera por uma CPU livre ou pelo disco, então os agentes ficam lentos.",
   "84b2fe140aecc2ea": [
     [
       "count",
@@ -14957,6 +14975,7 @@
     ["detail"]
   ],
   "8a180a194cd718f9": "Orientação",
+  "8a1f9bbe21d7c3c8": "Anterior",
   "8a239b0b1a372440": "Falha ao copiar a URL do webhook para a área de transferência.",
   "8a24ec2ea7eeb8de": "Não foi possível conectar o ambiente do relay:",
   "8a26eab2f53bfc4e": "Caminho",
@@ -15215,6 +15234,7 @@
       }
     ]
   ],
+  "8cbef9d49220e19b": "Nome de chave duplicado",
   "8cc93e206ae9a711": "Ative-o para usá-lo nas threads.",
   "8cd610fb84e1ef86": [
     [
@@ -15410,6 +15430,7 @@
   "8ecce321b138f497": "Por 1 hora",
   "8edea18701ee8b41": "Atualizar a chave mantém o ditado ativado.",
   "8ee0c7ef7b01eb58": ["Mostrar puladas (", ["count"], ")"],
+  "8ee720af9d54a762": "Prévia indisponível",
   "8ee7d7ae0ae8d019": "Usado em novas threads quando o provedor do modelo padrão atinge o limite de uso.",
   "8eebb69fcd317398": "git submódulo init recursivo nível superior nenhum worktree t3.json",
   "8ef0298ad4b4bc51": "A visualização não abre arquivos com este tipo de criptografia.",
@@ -16341,6 +16362,13 @@
   "984d1a8ef47aef2a": "Nenhum modelo corresponde.",
   "98523561eba124b7": "Gerenciar mensagens na fila",
   "9853fc48123a72bc": ["Falha · ", ["label"]],
+  "985671631c3dd1db": [
+    "Instalado no WSL (",
+    ["distro"],
+    ") em ",
+    ["path"],
+    ". Abra um novo terminal do WSL para usá-lo."
+  ],
   "9857884318f5d36c": ["Executa ", ["run"]],
   "985e9f1dac7c604e": "Pesquisar projetos",
   "9864e63ca4ff358a": "Fechar o editor",
@@ -16609,6 +16637,7 @@
   "9b1326a11cfe3308": "Ainda não há sessões de terminal nesta thread.",
   "9b150d3d5a937e03": "Ativar a integração com o Discord",
   "9b207e808b17bba9": "Desvincular pull requests por estado",
+  "9b20df3e21a3d401": "Renomear",
   "9b2c37550a7641c3": "Não foi possível iniciar o upload",
   "9b383f94f8f2773c": ["Dias úteis às ", ["time"]],
   "9b3ec661a42097a9": "Conecte o Discord para anexar mensagens",
@@ -17502,6 +17531,7 @@
   "a2e88c6000ce259f": "A API da área de transferência não está disponível ao ler o texto.",
   "a2eb529ac5a42547": "Este documento rich text tem aninhamento profundo demais.",
   "a2ec16acb81847b5": ["Enviar para o turno atual (", ["shortcut"], ")"],
+  "a2ef71d438eccb33": "Algumas tarefas aguardam uma CPU livre.",
   "a2f4d7c36423bbe5": "Nenhum modelo de transcrição corresponde.",
   "a2fbf8687257120c": "fala voz teclado atalho manter pressionado alternar automático",
   "a2ffa16af33852b3": [
@@ -17904,7 +17934,6 @@
     ["sha"],
     "."
   ],
-  "a6932d527b6e3772": "O trabalho espera por leituras e gravações no disco a maior parte do tempo, então os agentes ficam lentos.",
   "a6979d1580d6e58e": "Pesquisando modelos do projeto...",
   "a69a73702723349c": "Não foi possível cancelar o registro do dispositivo móvel no relay.",
   "a69db526dcdbcf6d": "Name",
@@ -18092,6 +18121,7 @@
   "a807787449ddd55c": "Não foi possível decodificar esta imagem.",
   "a80be162a9d3b484": "Filtragem de silêncio",
   "a815cf9061406c28": "Expandir todos os arquivos",
+  "a81738c75c1f0847": "Modo de transmissão",
   "a8175464e9a87042": "Mais opções de aprovação",
   "a824388ecd1a8b4d": [
     [
@@ -19726,6 +19756,13 @@
       }
     }
   ],
+  "b5de56eab5cea1d8": [
+    "Instalado no WSL (",
+    ["distro"],
+    ") em ",
+    ["path"],
+    ", que ainda não está no seu PATH. Adicione a pasta dele ao PATH para executar `t3`."
+  ],
   "b5e89aa812a44aa8": "Se o T3 Code não abrir novamente depois de reiniciar, abra-o de novo.",
   "b5efb85b6c107222": "Cancelar novo atalho de teclado",
   "b5f3ce16ca9e62f8": "Permissões do atalho",
@@ -19850,6 +19887,7 @@
   "b77bc7ec08065beb": "O T3 Code não conseguiu ler o caminho da pasta.",
   "b780399197ca41d0": "Concluir configuração do atalho",
   "b7820a37d8ff1918": "Os repositórios dentro desta pasta fazem parte do projeto assim que estão lá. Adicione uma pasta para trazer um de outro lugar.",
+  "b782e83d7a9d58a7": "Usa uma única largura do painel direito em todas as threads. Quando desativado, cada thread mantém sua própria largura.",
   "b7839c9072cf0aa7": "Adicionar rota",
   "b787aa9ced655c64": "Notebook",
   "b7996a4aae5778e0": "No Notion, abra o menu ••• da página → Conexões e adicione sua conexão do T3 Code, depois tente novamente.",
@@ -20971,6 +21009,7 @@
   "c25af012d8b60677": "Aberto",
   "c25c51d4e1f45a8c": "Fazendo checkout…",
   "c269e209043238c5": "Mostrar mais",
+  "c26bcadea290b1d5": ["Proteger todas (", ["count"], ")"],
   "c27287920a7628e6": ["Conectado · ", ["ms"], " ms"],
   "c275e5918cdc607e": "Atualizando...",
   "c275e8272e382a4b": "Excluir um projeto",
@@ -21019,6 +21058,7 @@
   "c2f635b894a95b7a": "Etapa 1 de 2: abrir o dispositivo",
   "c301d61dac5c8752": ["Aberto no ", ["editor"]],
   "c3117cc485d775d5": "Acompanhe um iOS Simulator ou Android Emulator.",
+  "c317fa79a76d4963": "Código-fonte",
   "c318521a16601632": "Não é possível acessar este ambiente agora. Tente novamente quando ele se reconectar.",
   "c3190af064a382a4": "Parado pelo usuário",
   "c31b8f2062e2fe9b": "este branch",
@@ -21346,6 +21386,7 @@
   "c60e1bdea6022614": "Este commit não está no workspace da thread",
   "c6120cfcc4532b6b": "Redefinir os arquivos a copiar para o padrão",
   "c613b9c5d54f3c91": "Atualizar microfones",
+  "c626556267b04869": "O ditado não foi enviado. Proteja ou remova as chaves do rascunho original e envie novamente.",
   "c6287747d6866166": [
     [
       "count",
@@ -22377,6 +22418,7 @@
   "ceadf6f81079e3a9": "Formato do rodapé de uso",
   "ceaff808ba0d18b9": ["Revisão do PR #", ["number"]],
   "ceb04aa7bec4922a": "Alterar rótulos exige acesso de triagem neste rastreador.",
+  "ceb38970ff933095": "Não foi possível proteger todas as chaves. Tente novamente.",
   "ceb444e5e6a5e6f0": "Abrir no navegador do sistema",
   "ceb45e2895196b36": [
     "Exposto em todas as interfaces. Os links de pareamento usam ",
@@ -25143,9 +25185,11 @@
   "e891c0fd63dbd3d9": "Mais formas de passar ao agente",
   "e89641b1ab544173": "Não foi possível abrir esta planilha.",
   "e89974d6fdbe5552": "Remover desta thread",
+  "e899a947a2091ee6": "Nome da chave",
   "e89f7d6b263386e0": "O que vamos construir?",
   "e8a547c694121ff3": ["Automático (", ["language"], ")"],
   "e8ad9c1a918e80d0": "Compartilhar com todos os clientes deste ambiente",
+  "e8b1eff0331c7115": "Espera alta",
   "e8b66ff2206124b3": "Direcionar",
   "e8cf331376ab432d": "Modo do atalho de ditado",
   "e8d82adfda357fd2": "Filtrar por nome",
@@ -26411,6 +26455,7 @@
   "f3722f25e8b86480": "Excluir comentário",
   "f37363c9cbd5debf": "Você pode usar qualquer uma das plataformas. Corrigir uma plataforma ausente não bloqueia a outra.",
   "f374ac0a7cf80c3d": [["branch"], " · ", ["count"], " alterados"],
+  "f375755981ab2e2b": "Resolva os nomes de chave duplicados antes de enviar.",
   "f375d8211721b817": [
     [
       "count",
@@ -27116,6 +27161,11 @@
   "fa500368c74b6c98": ["há ", ["count"], "d"],
   "fa5c01f472063d9b": ["Pesquisar mensagens em ", ["label"]],
   "fa5e7cd6b78fa81f": "Esse pacote de extensão não corresponde ao tema do Open VSX selecionado.",
+  "fa6555b0b7d0ae5c": [
+    "Execute o CLI do T3 Code como `t3` em qualquer terminal no WSL (",
+    ["distro"],
+    ")."
+  ],
   "fa6f16ce77941aee": [
     "Disponível. ",
     {
@@ -27259,6 +27309,7 @@
   "fba4061567111460": "O T3 Code vai reiniciar o backend local com o Tailscale Serve ativado e pedir ao Tailscale para encaminhar o tráfego HTTPS para este backend.",
   "fba5b6d549c48935": "Pesquise issues do GitHub, ou cole #123 ou o link de uma issue",
   "fbbc0d6fbea7a5f9": "Ainda carregando alguns projetos.",
+  "fbbc0fcfaa7c13a2": "Artefatos",
   "fbd8f6c6e68baa18": "O ambiente foi removido.",
   "fbd974b36e2fc16e": "Escuro",
   "fbda18083a6279a9": "Misto. Digite instruções para aplicar a todos os destinos selecionados.",
@@ -27321,6 +27372,7 @@
   "fc9af00a3347422a": "HEAD desanexado: faça checkout de um branch antes de fazer push.",
   "fca3d4d32e9d71cf": "Arquivos de tema precisam de uma aparência \"light\" ou \"dark\".",
   "fca4fee455eb9f83": ["Instalado · ", ["version"]],
+  "fca93266dde179b4": "Proteja ou remova as chaves pendentes antes de guardar o rascunho.",
   "fcaa36b73596516f": ["Abrir no ", ["product"]],
   "fcae0925bcd90a6c": "Não foi possível importar as threads do Conductor",
   "fcafd534bdeb8f94": [
@@ -27516,6 +27568,7 @@
     ]
   ],
   "fe744c8065efdec7": "App do Slack",
+  "fe7cbb7c366db384": "A chave completa aparecerá no rascunho e, se você o enviar, no histórico do chat.",
   "fe82450b252e9336": [
     [
       "count",

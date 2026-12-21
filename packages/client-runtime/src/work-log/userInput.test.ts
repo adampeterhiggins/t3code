@@ -1,10 +1,7 @@
+import { getQuestionAnswerText } from "@t3tools/shared/questionAnswers";
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  getQuestionAnswerHistory,
-  getQuestionAnswerRows,
-  getQuestionAnswerText,
-} from "./userInput.js";
+import { getQuestionAnswerHistory, getQuestionAnswerRows } from "./userInput.js";
 it("pairs multiple questions with their own answers by ID", () => {
   expect(
     getQuestionAnswerRows({

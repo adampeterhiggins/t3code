@@ -86,6 +86,10 @@ test(
     const reply = browser.locator("html[data-scenario-create-reply=ready]");
     await reply.waitFor();
     t3.trackProject((await reply.getAttribute("data-scenario-create-project-id"))!);
+    // Escape backs out of the folder picker and the project source menu before closing.
+    await browser.keyboard.press("Escape");
+    await palette.getByText("Local folder", { exact: true }).waitFor();
+    await browser.keyboard.press("Escape");
     await browser.keyboard.press("Escape");
     await palette.waitFor({ state: "hidden" });
     await browser.keyboard.press("ControlOrMeta+k");

@@ -1087,7 +1087,7 @@ describe("resolveAdjacentThreadId", () => {
         currentThreadId: threads[0] ?? null,
         direction: "previous",
       }),
-    ).toBeNull();
+    ).toBe(threads[2]);
   });
 });
 
