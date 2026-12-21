@@ -162,7 +162,7 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
           </span>
         ) : null
       }
-      inputProps={{ placeholder: gt`Search files…` }}
+      inputProps={{ placeholder: gt`Search files, or type > for commands…` }}
       mode="none"
       items={items.map((item) => item.value)}
       onItemHighlighted={(value) => {
