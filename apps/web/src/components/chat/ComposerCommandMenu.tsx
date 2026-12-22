@@ -34,7 +34,16 @@ import {
 } from "lucide-react";
 import { GitHubIcon, DiscordIcon, GranolaIcon, LinearIcon, NotionIcon, SlackIcon } from "../Icons";
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
-import { memo, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  memo,
+  type ReactNode,
+  type RefObject,
+  useEffectEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import type { AgentFleetEntry } from "@t3tools/client-runtime/state/agent-fleet";
 import { type ComposerSlashCommand, type ComposerTriggerKind } from "../../composer-logic";
@@ -62,7 +71,7 @@ import { SourceTabs } from "./SourceTabs";
 import { ModelTraitGlyphs, formatModelContextWindow } from "./modelChipParts";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { resolvePullRequestState } from "../pullRequest/pullRequestPresentation";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 
 export type ComposerCommandItem =
   | { id: string; type: "notion-page"; pageId: string; label: string; description: string }
@@ -217,6 +226,7 @@ function isOwnFocusTarget(list: HTMLElement, listId: string, node: EventTarget |
 
 export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
   listId: string;
+  composerFormRef: RefObject<HTMLFormElement | null>;
   items: ComposerCommandItem[];
   resolvedTheme: "light" | "dark";
   isLoading: boolean;
@@ -244,6 +254,7 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
   };
   onHighlightedItemChange: (itemId: string | null) => void;
   /** `toggle` is set for a cmd/ctrl+click, which picks the row instead of choosing it. */
+  onDismiss: () => void;
   onSelect: (item: ComposerCommandItem, options: { toggle: boolean }) => void;
 }) {
   const gt = useGT();
@@ -298,13 +309,22 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
     }
   }, [props.activeItemId, props.listId]);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a modal or outside focus must close the portaled tooltip too
+  const onOutsidePointerDown = useEffectEvent((event: PointerEvent) => {
+    const path = event.composedPath();
+    const list = listRef.current;
+    const composerForm = props.composerFormRef.current;
+    if ((list && path.includes(list)) || (composerForm && path.includes(composerForm))) return;
+    props.onDismiss();
+  });
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closes the portaled tooltip on modal/focus loss and dismisses the drawer on outside pointer down
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const doc = list.ownerDocument;
     const isOwn = (node: EventTarget | null) => isOwnFocusTarget(list, props.listId, node);
     const ac = new AbortController();
+    const onPointerDown = (event: PointerEvent) => onOutsidePointerDown(event);
     const onFocusIn = (event: FocusEvent) => {
       if (!isOwn(event.target) || list.closest(HIDDEN_BY_MODAL)) return;
       const vp = list.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]');
@@ -321,6 +341,7 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
       attributes: true,
       attributeFilter: ["aria-hidden", "inert"],
     });
+    doc.addEventListener("pointerdown", onPointerDown, { capture: true, signal: ac.signal });
     doc.addEventListener("focusin", onFocusIn, { capture: true, signal: ac.signal });
     doc.addEventListener("focusout", onFocusOut, { capture: true, signal: ac.signal });
     return () => {
@@ -575,6 +596,7 @@ type ChatMessageCommandItem = Extract<
 
 /** Fixed-width columns so channels and times line up down the list. */
 function ChatMessageCommandRow(props: { item: ChatMessageCommandItem }) {
+  const resolve = useMessages();
   const { message } = props.item;
   return (
     <span className="flex min-w-0 flex-1 items-center gap-2 text-xs">
@@ -583,7 +605,7 @@ function ChatMessageCommandRow(props: { item: ChatMessageCommandItem }) {
         <span className="text-foreground">{message.authorName}</span> · {message.text}
       </span>
       <span className="w-16 shrink-0 truncate text-end text-secondary-label">
-        {formatRelativeTimeLabel(message.postedAt)}
+        {formatRelativeTimeLabel(message.postedAt, resolve)}
       </span>
     </span>
   );

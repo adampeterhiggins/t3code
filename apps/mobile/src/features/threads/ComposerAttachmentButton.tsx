@@ -60,6 +60,7 @@ const REPOSITORY_ACTION: Omit<MenuAction, "title"> & { title: string | Msg } = {
   title: msg({ context: "attach a repository" })`Repository`,
   image: "arrow.triangle.branch",
 };
+const SECRET_MENU_ACTION: MenuAction = { id: "secret", title: msg("Add Secret"), image: "lock" };
 
 export function ComposerAttachmentButton(props: {
   readonly disabled?: boolean;
@@ -85,6 +86,8 @@ export function ComposerAttachmentButton(props: {
   readonly onPickCheckout?: () => void;
   /** Omit to hide the repository action. See `useRepositoryPicker`. */
   readonly onPickRepository?: () => void;
+  /** Present when the environment can keep a key out of chat. */
+  readonly onAddSecret?: () => void;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -121,6 +124,7 @@ export function ComposerAttachmentButton(props: {
     ...(props.onPickDiscordMessage ? [DISCORD_ACTION] : []),
     ...(props.onPickCheckout ? [CHECKOUT_ACTION] : []),
     ...(props.onPickRepository ? [REPOSITORY_ACTION] : []),
+    ...(props.onAddSecret ? [SECRET_MENU_ACTION] : []),
   ];
 
   return (
@@ -166,6 +170,8 @@ export function ComposerAttachmentButton(props: {
               props.onPickCheckout?.();
             } else if (nativeEvent.event === "repository") {
               props.onPickRepository?.();
+            } else if (nativeEvent.event === "secret") {
+              props.onAddSecret?.();
             }
           }}
         >

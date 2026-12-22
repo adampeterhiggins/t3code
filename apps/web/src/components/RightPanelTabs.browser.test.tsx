@@ -347,7 +347,7 @@ describe("RightPanelTabs", () => {
 });
 
 const SIDE_CHAT_TITLE = "مراجعة صفحة الإعدادات قبل إطلاق النسخة الجديدة (v2)";
-vi.mock(import("../state/threads"), async (original) => {
+vi.mock(import("../state/threads"), async () => {
   const { Atom: EffectAtom } = await import("effect/reactivity");
   const sideChatShellAtom = EffectAtom.make(() => ({
     title: SIDE_CHAT_TITLE,
@@ -356,7 +356,6 @@ vi.mock(import("../state/threads"), async (original) => {
   }));
   const emptyShellAtom = EffectAtom.make(null);
   return {
-    ...(await original()),
     environmentThreadShells: {
       quietThreadShellAtom: (ref: { readonly threadId: string }) =>
         ref.threadId === "side-chat-1" ? sideChatShellAtom : emptyShellAtom,

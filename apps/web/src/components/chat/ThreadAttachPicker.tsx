@@ -22,7 +22,7 @@ import { useEnvironmentProviders } from "~/state/environments";
 import { deriveProviderInstanceEntries, shouldShowInstanceBadge } from "~/providerInstances";
 import { runtime } from "~/lib/runtime";
 import { usePreparedConnection } from "~/state/session";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { useUiStateStore } from "~/uiStateStore";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { hasUnseenCompletion, resolveSidebarThreadStatus } from "../Sidebar.logic";
@@ -345,7 +345,7 @@ function ThreadActivityMeta({ thread }: { thread: EnvironmentThreadShell | undef
     hasUnseenCompletion({ ...thread, lastVisitedAt }),
     messages,
   );
-  const time = formatRelativeTimeLabel(thread.latestUserMessageAt ?? thread.updatedAt);
+  const time = formatRelativeTimeLabel(thread.latestUserMessageAt ?? thread.updatedAt, messages);
   return (
     <span className="flex shrink-0 items-center gap-2 text-xs">
       {status ? (

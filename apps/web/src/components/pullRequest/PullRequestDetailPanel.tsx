@@ -180,10 +180,7 @@ import {
   resolvePullRequestReferenceHost,
   resolvePullRequestPrimaryControl,
   resolvePullRequestViewerReview,
-  allowedPullRequestMergeMethods,
   allowsSinglePullRequestMerge,
-  canDeletePullRequestBranch,
-  isPullRequestConflicting,
   resolveBaseFreshness,
   resolvePullRequestMergeMethod,
   pullRequestTabUsesActivity,
@@ -193,6 +190,10 @@ import {
   shouldRefreshPullRequestActivity,
   shouldRefreshPullRequestActivityRead,
 } from "./pullRequestDetail.logic";
+import {
+  allowedPullRequestMergeMethods,
+  canPerformPullRequestAction,
+} from "@t3tools/client-runtime/pull-request-actions";
 import { resolvePickableEnvironments } from "./pullRequestProjectAssignment.logic";
 import { PullRequestChecksPopover } from "./PullRequestChecksPopover";
 import {
@@ -1736,7 +1737,7 @@ export function PullRequestDetailPanel({
   };
   const selectActingEnvironment = (next: EnvironmentId) =>
     setActingScope({ pullRequestKey, environmentId: next });
-  const allowedMergeMethods = allowedPullRequestMergeMethods(detail);
+  const allowedMergeMethods = detail ? allowedPullRequestMergeMethods(detail) : [];
   const currentMergeMethod =
     mergeMethodSelection?.pullRequestKey === pullRequestKey ? mergeMethodSelection.method : null;
   const selectedMergeMethod = resolvePullRequestMergeMethod(
@@ -1747,7 +1748,6 @@ export function PullRequestDetailPanel({
   );
   const selectedMergeMethodLabel = resolve(PULL_REQUEST_MERGE_METHOD_LABELS[selectedMergeMethod]);
   const pendingAutoMergeLabel = resolve(AUTO_MERGE_LABELS[selectedMergeMethod]);
-  const conflicting = isPullRequestConflicting(detail);
   const autoMergeArmed = detail?.state === "open" && detail.autoMergeEnabled === true;
   const armedMergeMethod = detail?.autoMergeMethod;
   const queue = detail?.mergeQueue;
@@ -1756,16 +1756,13 @@ export function PullRequestDetailPanel({
     : armedMergeMethod
       ? resolve(AUTO_MERGE_LABELS[armedMergeMethod])
       : gt`Auto-merge`;
-  const workflowApprovalsRequired =
-    detail?.state === "open" ? (detail.workflowApprovalsRequired ?? 0) : 0;
   const freshness = detail === null ? null : resolveBaseFreshness(detail);
   const visibleTabs = resolveFilterOptions(
     TABS.filter((item) => isTabAvailable(item.value)),
     resolve,
   );
   const can = (action: PullRequestAction) =>
-    detail?.capabilities.actions.includes(action) === true &&
-    detail.viewerPermissions.actions.includes(action);
+    detail !== null && canPerformPullRequestAction(detail, action);
   const detailChecksState = detail ? pullRequestChecksState(detail.checks) : null;
   const latestChecksState =
     sharedSummary?.checksState === undefined ? detailChecksState : sharedSummary.checksState;
@@ -1790,39 +1787,23 @@ export function PullRequestDetailPanel({
       })
     : null;
   const showsDraftToggle =
-    detail?.state === "open" &&
+    detail !== null &&
     can(detail.isDraft ? "ready" : "draft") &&
     !(detail.isDraft && primaryAction === "ready");
   const showsAutoMerge =
     canMergeSinglePullRequest &&
-    detail?.state === "open" &&
-    ((autoMergeArmed && can("disable-auto-merge")) ||
-      (!autoMergeArmed &&
-        primaryAction !== "enable-auto-merge" &&
-        !detail.isDraft &&
-        !conflicting &&
-        can("enable-auto-merge") &&
-        allowedMergeMethods.length > 0));
+    (can("disable-auto-merge") ||
+      (primaryAction !== "enable-auto-merge" && can("enable-auto-merge")));
   const showsMergeNow =
     !queue &&
     canMergeSinglePullRequest &&
-    detail?.state === "open" &&
     (primaryAction === "enable-auto-merge" || primaryAction === "auto-merge-armed") &&
-    can("merge") &&
-    !detail.isDraft &&
-    !conflicting &&
-    allowedMergeMethods.length > 0;
-  const showsMergeMethods =
-    !queue &&
-    detail?.state === "open" &&
-    can("merge") &&
-    !detail.isDraft &&
-    !conflicting &&
-    allowedMergeMethods.length > 1;
+    can("merge");
+  const showsMergeMethods = !queue && can("merge") && allowedMergeMethods.length > 1;
   const statePresentation = detail
     ? resolvePullRequestState({ state: detail.state, isDraft: detail.isDraft }, resolve)
     : null;
-  const showsDeleteBranch = detail !== null && canDeletePullRequestBranch(detail);
+  const showsDeleteBranch = can("delete-branch");
   const environmentConnected = environments.some(
     (environment) =>
       environment.environmentId === environmentId && environment.connection.phase === "connected",
@@ -1840,8 +1821,7 @@ export function PullRequestDetailPanel({
     );
     if (confirmed) void perform("delete-branch");
   };
-  const showsApproveWorkflows =
-    workflowApprovalsRequired > 0 && !checksStale && can("approve-workflows");
+  const showsApproveWorkflows = !checksStale && can("approve-workflows");
   const checksSummary = checksStale
     ? checksState === null
       ? gt`No checks reported`
@@ -2538,6 +2518,7 @@ export function PullRequestDetailPanel({
                   data-guide-shown={tab === "guide" ? guideKey : undefined}
                 >
                   <PullRequestGuideTab
+                    getShortcutContext={getShortcutContext}
                     environmentId={environmentId}
                     reference={reference}
                     active={tab === "guide"}

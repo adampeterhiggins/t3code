@@ -14,7 +14,7 @@ import { useLinkClickHandler } from "~/browser/useOpenLink";
 import { m, type MessageResolver } from "~/i18n/messages";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { useEnvironmentQuery } from "~/state/query";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import type { EnvironmentPullRequestEntry } from "../pullRequest/pullRequestList.logic";
 import { PullRequestMarkdown } from "../pullRequest/PullRequestMarkdown";
 import { ScheduledRelativeLabel } from "../settings/ScheduledRelativeLabel";
@@ -91,6 +91,7 @@ function PullRequestPreviewBody(props: {
   threadRef: ScopedThreadRef | null;
   threads: ReadonlyArray<EnvironmentThreadShell>;
 }) {
+  const resolve = useMessages();
   const { entry } = props;
   const gt = useGT();
   const detailQuery = useEnvironmentQuery(
@@ -141,7 +142,7 @@ function PullRequestPreviewBody(props: {
         <span aria-hidden>·</span>
         <span className="shrink-0">
           <T>
-            opened <Var>{formatRelativeTimeLabel(entry.createdAt)}</Var>
+            opened <Var>{formatRelativeTimeLabel(entry.createdAt, resolve)}</Var>
           </T>
         </span>
       </div>
@@ -285,7 +286,7 @@ export function AutomationHoverPreview(props: {
           <span>
             {resolve(
               RUN_STATUS_LABELS[task.lastRunStatus](
-                task.lastRunAt === null ? "" : formatRelativeTimeLabel(task.lastRunAt),
+                task.lastRunAt === null ? "" : formatRelativeTimeLabel(task.lastRunAt, resolve),
               ),
             ).trim()}
           </span>

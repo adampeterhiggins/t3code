@@ -92,6 +92,7 @@ export const MACHINE_LOCAL_TABLES = [
   "orchestration_v2_projection_provider_session_bindings",
   "orchestration_v2_effect_outbox",
   "orchestration_v2_thread_launch_workflows",
+  "provider_auto_update_releases",
   "provider_session_runtime",
   "projection_thread_sessions",
   "pending_settle_scripts",

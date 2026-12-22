@@ -3,6 +3,7 @@ import { msg, T, useGT, useMessages } from "gt-react";
 import { ScrollTextIcon, TriangleAlertIcon } from "lucide-react";
 import { useEffect, useEffectEvent } from "react";
 
+import type { ShortcutMatchContext } from "~/keybindings";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 import type { PullRequestAgentDelivery } from "./PullRequestCodeTab";
 
@@ -27,6 +28,7 @@ export function PullRequestGuideTab({
   title,
   workspaceRoot,
   active,
+  getShortcutContext,
   canComment,
   rangeComments,
   completionScope,
@@ -42,6 +44,7 @@ export function PullRequestGuideTab({
   title: string | null;
   workspaceRoot: string;
   active: boolean;
+  getShortcutContext: () => ShortcutMatchContext;
   canComment: boolean;
   rangeComments: boolean;
   /** Opens an agent thread about lines of the change. Null where no thread can be opened. */
@@ -178,6 +181,7 @@ export function PullRequestGuideTab({
         guide={guide}
         banner={banner}
         active={active}
+        getShortcutContext={getShortcutContext}
         commenting={commenting}
         onAsk={
           onAskAboutStop === null

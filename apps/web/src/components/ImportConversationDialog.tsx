@@ -37,7 +37,7 @@ import { msg, T, useGT, useMessages, Var, part as gtPart, plural as gtPlural } f
 import { useEffect, useRef, useState, type ElementType } from "react";
 
 import { m } from "~/i18n/messages";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import {
   agentSessionImport,
@@ -1026,7 +1026,7 @@ function ImportConversationList({
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="truncate text-muted-foreground tabular-nums">
-                          {formatRelativeTimeLabel(row.updatedAt, undefined, messages)}
+                          {formatRelativeTimeLabel(row.updatedAt, messages)}
                         </div>
                       </TableCell>
                       <TableCell className="text-right">

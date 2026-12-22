@@ -1,13 +1,11 @@
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
+import { m } from "~/i18n/messages";
 import type { ManagedWorktree, ManagedWorktreeState } from "@t3tools/contracts";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 
-import {
-  formatDateLabel,
-  formatDateTimeLabel,
-  formatRelativeTimeLabel,
-} from "../../timestampFormat";
+import { formatDateLabel, formatDateTimeLabel } from "../../timestampFormat";
 
 /** Whether the checkout can be removed now, and why not when it cannot. */
 export type WorktreeCheckout = "clean" | "dirty" | "running" | "unknown";
@@ -191,7 +189,7 @@ export function formatWorktreeDate(
   const iso = DateTime.formatIso(value);
   switch (format) {
     case "relative":
-      return formatRelativeTimeLabel(iso, nowMs);
+      return formatRelativeTimeLabel(iso, m, nowMs);
     case "date":
       return formatDateLabel(iso);
     case "datetime":

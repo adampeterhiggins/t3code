@@ -24,7 +24,10 @@ export function slashCommandItemsForPromptPosition(
     (item) =>
       item.type === "skill" ||
       (item.type === "slash-command" &&
-        (item.command === "model" || item.command === "plan" || item.command === "default")),
+        (item.command === "model" ||
+          item.command === "plan" ||
+          item.command === "default" ||
+          item.command === "secret")),
   );
 }
 

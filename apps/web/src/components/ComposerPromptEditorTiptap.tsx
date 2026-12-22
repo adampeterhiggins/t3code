@@ -1752,11 +1752,13 @@ function ComposerPromptEditorTiptapInner(
   );
 
   const initialExpandedCursor = Math.max(0, Math.min(value.length, props.initialExpandedCursor));
+  // Lazy: an inline read would reparse the whole draft on every render.
+  const [initialContextIds] = useState(() => (literalText ? [] : collectInlineContextIds(value)));
   const snapshotRef = useRef({
     value,
     cursor,
     expandedCursor: initialExpandedCursor,
-    contextIds: literalText ? [] : collectInlineContextIds(value),
+    contextIds: initialContextIds,
   });
   const selectionRangeRef = useRef({ start: initialExpandedCursor, end: initialExpandedCursor });
   const isApplyingControlledUpdateRef = useRef(false);
@@ -1861,7 +1863,12 @@ function ComposerPromptEditorTiptapInner(
       return;
     }
     // Tiptap fires both onUpdate and onSelectionUpdate for one edit; collapse after deduping.
-    const nextCursor = collapseExpandedComposerCursor(nextValue, nextExpandedCursor, literalText);
+    const nextCursor = collapseExpandedComposerCursor(
+      nextValue,
+      nextExpandedCursor,
+      literalText,
+      map.contextReferences,
+    );
     snapshotRef.current = {
       value: nextValue,
       cursor: nextCursor,
@@ -2092,6 +2099,11 @@ function ComposerPromptEditorTiptapInner(
             };
             // ProseMirror claims every Escape, which hid it from app commands such as stopping a turn.
             if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
+              // Some browsers drop isComposing mid-composition; keep that Escape from app commands.
+              if (view.composing) {
+                event.stopPropagation();
+                return true;
+              }
               if (view.someProp("handleKeyDown", (handler) => handler(view, event))) {
                 event.preventDefault();
               }
@@ -2589,7 +2601,12 @@ function ComposerPromptEditorTiptapInner(
     const expandedCursor = Math.max(0, Math.min(map.value.length, flatToMarkdown(map, fromFlat)));
     const next: typeof snapshot = {
       value: map.value,
-      cursor: collapseExpandedComposerCursor(map.value, expandedCursor, literalText),
+      cursor: collapseExpandedComposerCursor(
+        map.value,
+        expandedCursor,
+        literalText,
+        map.contextReferences,
+      ),
       expandedCursor,
       contextIds: literalText ? [] : [...map.contextIds],
     };
@@ -3115,7 +3132,7 @@ function ComposerPromptEditorTiptapInner(
               <div
                 dir="auto"
                 className={cn(
-                  "pointer-events-none relative col-start-1 row-start-1 text-start leading-relaxed wrap-break-word text-placeholder",
+                  "pointer-events-none relative col-start-1 row-start-1 select-none text-start leading-relaxed wrap-break-word text-placeholder",
                   placeholderClassName,
                 )}
               >

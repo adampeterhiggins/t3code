@@ -1,13 +1,6 @@
+import { markdownWithObjectLinkLabels } from "../lib/markdownDocument";
 import { decodeComposerContextFragment } from "@t3tools/shared/composerContextClipboard";
-import {
-  markdownForNativeRendering,
-  markdownWithFileEmbeds,
-  markdownWithObjectLinkLabels,
-  markdownForNativeParsing,
-  markdownWithInlineFileLinks,
-  markdownWithTableBreaks,
-  markdownWithTextDirection,
-} from "../lib/markdownDocument";
+import { nativeMarkdown } from "../lib/nativeMarkdownStream";
 import { useGT } from "gt-react-native";
 import { isValidElement, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { Platform, Share, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -272,37 +265,27 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     [gt],
   );
   const { windowsDrivePaths } = props;
-  const {
-    markdown,
-    fileHrefs,
-    urls: objectLinkUrls,
-  } = useMemo(() => {
-    const fileLink = inlineCodeFileLinks
-      ? inlineCodeFileLinkRegexFor(windowsDrivePaths)
-      : undefined;
-    const content = fileEmbedLabel
-      ? markdownWithInlineFileLinks(
-          markdownForNativeParsing(props.markdown, themeAppearance),
-          fileLink,
-        )
-      : markdownForNativeRendering(props.markdown, fileLink, themeAppearance);
-    const files = fileEmbedLabel
-      ? markdownWithFileEmbeds(content, fileEmbedLabel)
-      : { markdown: content, fileHrefs: new Set<string>() };
-    const labelled = markdownWithObjectLinkLabels(markdownWithTableBreaks(files.markdown));
-    return {
-      fileHrefs: files.fileHrefs,
-      urls: labelled.urls,
-      markdown: markdownWithTextDirection(labelled.markdown, mathEnabled),
-    };
-  }, [
-    props.markdown,
-    fileEmbedLabel,
-    themeAppearance,
-    inlineCodeFileLinks,
-    mathEnabled,
-    windowsDrivePaths,
-  ]);
+  const { markdown: preparedMarkdown, fileHrefs } = useMemo(
+    () =>
+      nativeMarkdown(props.markdown, {
+        fileLink: inlineCodeFileLinks ? inlineCodeFileLinkRegexFor(windowsDrivePaths) : undefined,
+        appearance: themeAppearance,
+        math: mathEnabled,
+        fileEmbedLabel,
+      }),
+    [
+      inlineCodeFileLinks,
+      themeAppearance,
+      props.markdown,
+      fileEmbedLabel,
+      mathEnabled,
+      windowsDrivePaths,
+    ],
+  );
+  const { markdown, urls: objectLinkUrls } = useMemo(
+    () => markdownWithObjectLinkLabels(preparedMarkdown),
+    [preparedMarkdown],
+  );
   const [parsedLinkUrls, setParsedLinkUrls] = useState<ReadonlyArray<string>>([]);
   const onLinksChange = (links: MarkdownLinkOccurrence[]) => {
     const urls = [...new Set(links.map((link) => link.url))];

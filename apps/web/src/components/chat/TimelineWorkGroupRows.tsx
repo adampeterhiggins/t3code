@@ -1,3 +1,4 @@
+import { summarizeWorkGroupPreview } from "./TimelineWorkGroupRows.logic";
 import {
   workEntryIconName,
   toolGroupSummaryIconName,
@@ -58,6 +59,7 @@ import { useCursorAnchor } from "./CursorPreviewCard";
 import { Spinner } from "../ui/spinner";
 import { WorktreeSetupCard } from "./WorktreeSetupCard";
 import { cn } from "~/lib/utils";
+import { textDirection, type TextDirection } from "~/textDirection";
 import {
   TimelineRowCtx,
   TimelineRowActivityCtx,
@@ -87,8 +89,11 @@ import {
   SimpleWorkEntryRow,
   useWorkEntryIsRunning,
 } from "./TimelineWorkEntryRow";
-import { sliceThoughtPreviewSource, thoughtPreviewMarkdown } from "./TimelineWorkEntryRow.logic";
-import { summarizeWorkGroupPreview } from "./TimelineWorkGroupRows.logic";
+import {
+  sliceThoughtPreviewSource,
+  thoughtPreviewDirection,
+  thoughtPreviewMarkdown,
+} from "./TimelineWorkEntryRow.logic";
 import { useMcpServerIcon } from "./McpServerIconsContext";
 
 export const WorkGroupSection = memo(function WorkGroupSection({
@@ -434,7 +439,7 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
   );
   const agents = row.agents;
   return (
-    <div className="border-b border-border/60 pb-2 pt-1">
+    <div className="border-b border-border/60 pb-2 pt-1 select-none">
       <div
         className={cn(
           "flex min-w-0 gap-2 text-sm leading-relaxed text-muted-foreground tabular-nums",
@@ -533,14 +538,15 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
   if (isPreparingWorktree || isCompacting) return <WorkLogRow label="" />;
   // A failed group keeps this disclosure while an approval waits, but nothing is thinking then.
   const live = ctx.pendingApprovals.size === 0;
+  const label =
+    (providerStartingLabel === null ? null : m(providerStartingLabel)) ??
+    row.label ??
+    liveAnswerPreview ??
+    gt`Thinking`;
   const activity = (
     <LiveActivityRow
-      label={
-        (providerStartingLabel === null ? null : m(providerStartingLabel)) ??
-        row.label ??
-        liveAnswerPreview ??
-        gt`Thinking`
-      }
+      label={label}
+      dir={textDirection(label)}
       iconName={row.label === undefined ? "brain" : "bot"}
       iconNode={
         providerStarting === null ? undefined : (
@@ -571,6 +577,7 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
 
 function LiveActivityRow({
   label,
+  dir,
   iconName,
   iconNode,
   toolIcon,
@@ -580,6 +587,8 @@ function LiveActivityRow({
   wrapLabel = false,
 }: {
   label: ReactNode;
+  /** The direction of a label the agent wrote. */
+  dir?: TextDirection | undefined;
   iconName?: WorkEntryIconName;
   /** Replaces the named icon. */
   iconNode?: ReactNode;
@@ -599,6 +608,7 @@ function LiveActivityRow({
       <LiveActivityContent
         label={label}
         wrapLabel={wrapLabel}
+        dir={dir}
         iconName={iconName}
         iconNode={iconNode}
         toolIcon={toolIcon}
@@ -611,6 +621,7 @@ function LiveActivityRow({
           <LiveActivityContent
             label={label}
             wrapLabel={wrapLabel}
+            dir={dir}
             iconName={iconName}
             iconNode={iconNode}
             toolIcon={toolIcon}
@@ -624,6 +635,7 @@ function LiveActivityRow({
 
 function LiveActivityContent({
   label,
+  dir,
   iconName,
   iconNode,
   toolIcon,
@@ -634,6 +646,7 @@ function LiveActivityContent({
   wrapLabel = false,
 }: {
   label: ReactNode;
+  dir?: TextDirection | undefined;
   iconName: WorkEntryIconName | undefined;
   iconNode?: ReactNode;
   toolIcon?: ToolActivityIcon | undefined;
@@ -681,6 +694,7 @@ function LiveActivityContent({
             highlighted && "text-foreground",
             active && "live-tool-shine",
           )}
+          dir={dir}
         >
           {label}
         </span>
@@ -715,9 +729,13 @@ export function LiveWorkEntryTimelineRow({
   const showsPaths = toolEntryShowsPathBreadcrumbs(row.entry);
   const thoughtLine =
     row.thought && !row.expanded
-      ? liveThoughtLine(sliceThoughtPreviewSource(row.thought.detail ?? ""))
+      ? liveThoughtLine(row.thought.detail ?? "", sliceThoughtPreviewSource)
       : "";
   const thoughtIsStatus = thoughtLine !== "" && row.entry === row.thought;
+  const thoughtPreview =
+    !thoughtIsStatus && row.entry.itemType === "reasoning"
+      ? sliceThoughtPreviewSource(row.entry.detail ?? label)
+      : null;
 
   // Not a <button>: path breadcrumbs in the label are buttons themselves.
   const trigger = (
@@ -755,7 +773,7 @@ export function LiveWorkEntryTimelineRow({
             </span>
           }
           label={
-            <span className="line-clamp-4">
+            <span className="line-clamp-4 w-fit text-start" dir={textDirection(thoughtLine)}>
               <ChatMarkdown
                 inline
                 text={escapeAsterisksOutsideMath(thoughtLine)}
@@ -783,10 +801,10 @@ export function LiveWorkEntryTimelineRow({
               question={label}
               answer={getQuestionAnswerPreview(row.entry.questionAnswer)}
             />
-          ) : row.entry.itemType === "reasoning" ? (
+          ) : thoughtPreview !== null ? (
             <ChatMarkdown
               inline
-              text={sliceThoughtPreviewSource(row.entry.detail ?? label)}
+              text={thoughtPreview}
               cwd={ctx.markdownCwd}
               parseRawHtml={false}
               extensions={
@@ -809,6 +827,7 @@ export function LiveWorkEntryTimelineRow({
             label
           )
         }
+        dir={thoughtPreview === null ? undefined : thoughtPreviewDirection(thoughtPreview)}
         wrapLabel={Boolean(row.entry.questionAnswer && hasQuestionAnswer(row.entry.questionAnswer))}
         iconName={workEntryIconName(row.entry)}
         toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon ?? serverIcon}

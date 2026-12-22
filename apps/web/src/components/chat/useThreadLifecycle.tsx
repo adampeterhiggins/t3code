@@ -1,4 +1,5 @@
 import { type M, msg, useGT, useMessages } from "gt-react";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
@@ -254,6 +255,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   const handleNewThread = useNewThreadHandler();
   const createThread = useOrchestrationCommand(threadEnvironment.create, { reportFailure: false });
   const deleteThread = useOrchestrationCommand(threadEnvironment.delete, { reportFailure: false });
+  const locale = useFormattingLocale();
   const navigate = useNavigate();
   const view = useOwnerWindow();
   const router = useRouter();
@@ -1071,6 +1073,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
             driver: threadDriver,
             isWorking,
             onSendCommand: sendStandaloneCommandStable,
+            locale,
           },
           messages,
         )
@@ -1086,6 +1089,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     activeThread && runStop !== null
       ? runStopNowItem({
           resolve: messages,
+          locale,
           threadId: activeThread.id,
           stop: runStop,
           canForceStop: forceStop.canForceStop,
@@ -1100,6 +1104,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
           threadId: activeThread.id,
           tasks: activeBackgroundTasks,
           turnItems,
+          locale,
           onViewAgents,
           stopDisabled: !canOperateThread || runIsLive || isStoppingBackgroundWork,
           stopping: isStoppingBackgroundWork,

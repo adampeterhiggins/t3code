@@ -6,7 +6,7 @@ import { MessagesSquareIcon } from "lucide-react";
 import { deriveProviderInstanceEntries, shouldShowInstanceBadge } from "~/providerInstances";
 import { useProject, useThreadShell } from "~/state/entities";
 import { useEnvironmentProviders } from "~/state/environments";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { useUiStateStore } from "~/uiStateStore";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { hasUnseenCompletion, resolveSidebarThreadStatus } from "../Sidebar.logic";
@@ -98,7 +98,9 @@ export function ComposerChatRow(props: {
         ) : null}
       </span>
       <span className="w-16 shrink-0 text-end text-secondary-label tabular-nums">
-        {thread ? formatRelativeTimeLabel(thread.latestUserMessageAt ?? thread.updatedAt) : null}
+        {thread
+          ? formatRelativeTimeLabel(thread.latestUserMessageAt ?? thread.updatedAt, messages)
+          : null}
       </span>
     </span>
   );

@@ -279,7 +279,9 @@ export function PreviewAnnotationPreview(props: PreviewAnnotationPreviewProps) {
         ) : null}
         <div className="mt-1 flex items-center gap-2 text-secondary-label text-3xs">
           {record.targetSummary ? (
-            <span className="truncate">{previewAnnotationTargetText(record, messages)}</span>
+            <span dir="auto" className="truncate">
+              {previewAnnotationTargetText(record, messages)}
+            </span>
           ) : null}
           {record.styleChanges.length > 0 ? (
             <span className="inline-flex shrink-0 items-center gap-1">

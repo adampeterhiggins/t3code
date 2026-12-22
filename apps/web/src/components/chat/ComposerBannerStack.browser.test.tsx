@@ -137,6 +137,7 @@ it("keeps the usage-limit reset time on the details hover", async () => {
       <ComposerBannerStack
         items={[
           usageLimitRecoveryBannerItem({
+            isRetry: false,
             settled: false,
             requestPending: false,
             errorCode: null,
@@ -204,6 +205,7 @@ it("offers one details button when the usage-limit title is clipped", async () =
         items={[
           {
             ...usageLimitRecoveryBannerItem({
+              isRetry: false,
               settled: false,
               requestPending: false,
               errorCode: null,

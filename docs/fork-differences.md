@@ -254,6 +254,12 @@ upstream fixes it. Code: `withCursorDefaultParameters` in
 `packages/provider-cursor/src/server/driver.ts`, and `resolveTarget` in
 `apps/server/src/mcp/OrchestratorMcpService.ts`.
 
+## Side chat recovery after reconnecting
+
+If the connection drops while a side chat starts, the [shared client](../packages/client-runtime/src/operations/commands.ts)
+checks whether the server accepted the original message. A confirmed message opens in the side chat
+without restoring the prompt or sending it twice.
+
 ## Follow-ups steer a turn waiting on subagents
 
 With **Follow-up behavior** set to Queue, a follow-up still steers the running turn when the
@@ -282,7 +288,7 @@ rows, avatars, workflow phases, remote rows and stop button stay as they are.
   toggle hides these second lines, remembered per device. Hover previews show status, provider,
   the model as the provider's catalog names it with the effort and speed it was started with,
   `run N`, the branch or worktree when it differs from its owner's, prompt, result or error, the
-  latest five tool calls, and usage. The same preview is every agent's hover: conversation agent
+  latest five tool calls, and usage. Results appear as plain text without completion placeholders. The same preview is every agent's hover: conversation agent
   rows, Lineage rows and workflow members, and `@agent` chips all draw it through the context
   presentation registry. Clicking a tool call in a preview opens the agent on that call, expanded
   and scrolled into view (`agentDrillStore.ts` `focusToolCall`). A row still opens its thread on

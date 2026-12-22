@@ -1,3 +1,4 @@
+import { getMessages } from "gt-react";
 import type { ChatAttachment, EnvironmentId } from "@t3tools/contracts";
 
 import type {
@@ -17,7 +18,7 @@ import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { environmentServerConfigsAtom } from "../../state/server";
 import { readPreparedConnection } from "../../state/session";
 import {
-  environmentFileAttachmentBytes,
+  environmentFileUploadLimit,
   fileAttachmentCapabilityBlockReason,
 } from "./composerAttachmentFiles";
 
@@ -34,20 +35,21 @@ export async function uploadComposerAttachments(input: {
 }): Promise<ReadonlyArray<ChatAttachment>> {
   const { environmentId, attachments, draftTarget } = input;
   if (attachments.length === 0) return [];
+  const m = await getMessages();
   // Capabilities are read again after the await: a reconnect while uploading can change them.
   const validate = () => {
     const config = appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId) ?? null;
     const supportsAttachmentUploads = config?.environment.capabilities.attachmentUploads === true;
-    const reason = fileAttachmentCapabilityBlockReason({
-      files: attachments.filter((attachment) => attachment.type === "file"),
-      environmentId,
-      attachmentUploadsCapabilityKnown: config !== null,
-      supportsAttachmentUploads,
-      maxFileAttachmentBytes: environmentFileAttachmentBytes(
-        config,
-        readPreparedConnection(environmentId),
-      ),
-    });
+    const reason = fileAttachmentCapabilityBlockReason(
+      {
+        files: attachments.filter((attachment) => attachment.type === "file"),
+        environmentId,
+        attachmentUploadsCapabilityKnown: config !== null,
+        supportsAttachmentUploads,
+        ...environmentFileUploadLimit(config, readPreparedConnection(environmentId)),
+      },
+      m,
+    );
     if (reason !== null) throw new Error(reason);
     if (config !== null && !supportsAttachmentUploads) {
       throw new Error("Update this server to keep images with a saved message.");

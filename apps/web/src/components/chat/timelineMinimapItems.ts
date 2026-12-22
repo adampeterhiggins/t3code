@@ -7,6 +7,7 @@ import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
 } from "@t3tools/shared/composerContextReferences";
+export { markdownPlainText } from "~/lib/markdownPlainText";
 import { markdownPlainText } from "~/lib/markdownPlainText";
 
 import type { MessagesTimelineRow } from "./MessagesTimeline.logic";

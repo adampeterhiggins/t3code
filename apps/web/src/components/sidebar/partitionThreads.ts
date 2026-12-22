@@ -7,7 +7,7 @@ import {
   type createInboxReturnTracker,
   isThreadWorking,
 } from "@t3tools/client-runtime/state/thread-inbox";
-import { sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
+import { createMemoizedSettledThreadSorter } from "@t3tools/client-runtime/state/thread-list";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ServerConfig, ThreadGroup } from "@t3tools/contracts";
 import {
@@ -39,6 +39,8 @@ export type SidebarOptimisticDrop = {
   readonly assignedKeys: ReadonlyMap<string, string>;
   readonly group?: { readonly from: string | null; readonly to: ThreadGroup | null };
 };
+
+const sortSettledThreads = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
 
 export function partitionSidebarThreads(input: {
   threads: ReadonlyArray<EnvironmentThreadShell>;

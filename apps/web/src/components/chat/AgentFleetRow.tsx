@@ -3,6 +3,7 @@
  * Rows keep one height per status. Only a working row on screen (or an open preview) subscribes
  * to its child thread.
  */
+import { subagentCardDetail } from "@t3tools/client-runtime/state/subagent-display";
 import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -187,7 +188,7 @@ export function AgentPreviewContent(props: {
   const latest = calls.slice(-PREVIEW_TOOL_CALLS).toReversed();
   const live = isActiveSubagentStatus(agent.status);
   const totalCalls = Math.max(calls.length, agent.usage?.toolUses ?? 0);
-  const outcome = agent.error ?? (live ? null : agent.result);
+  const outcome = agent.error ?? (live ? null : subagentCardDetail(agent.result));
   const prompt = record?.prompt.trim() || null;
   const ownerShell = useThreadShell(
     scopeThreadRef(props.parentRef.environmentId, entry.ownerThreadId),

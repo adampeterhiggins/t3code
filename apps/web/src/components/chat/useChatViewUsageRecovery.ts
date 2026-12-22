@@ -69,6 +69,7 @@ export function useChatViewUsageRecovery({
           runId: thread.latestRun.runId,
           errorCode,
           resetAt,
+          isRetry: resetAt !== (thread.runtime?.usageLimitResetAt ?? null),
           stoppedAt: thread.latestRun.completedAt ?? thread.updatedAt,
           settled: thread.settledOverride === "settled",
           requestPending,

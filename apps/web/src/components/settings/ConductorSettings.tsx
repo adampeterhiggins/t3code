@@ -95,7 +95,7 @@ function ConductorSettingsSection({
         });
         return;
       }
-      setProjectFileQueryData(environmentId, cwd, path, contents);
+      setProjectFileQueryData(environmentId, cwd, path, contents, currentRaw ?? "");
       const result = await writeFile({
         environmentId,
         input: { cwd, relativePath: path, contents },

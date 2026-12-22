@@ -5,7 +5,7 @@ import { Platform, Pressable, ScrollView, View } from "react-native";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { messageDraftRowPresentation } from "./messageDraftPresentation";
 
 // Three rows stay visible; more scroll so the tray never pushes the composer off screen.
@@ -52,7 +52,9 @@ export function ThreadDraftsTray(props: {
       >
         {props.drafts.map((draft, index) => {
           const row = messageDraftRowPresentation(draft, messages);
-          const meta = [row.originLabel, relativeTime(draft.createdAt)].filter(Boolean).join(" · ");
+          const meta = [row.originLabel, formatCompactRelativeTime(draft.createdAt, messages)]
+            .filter(Boolean)
+            .join(" · ");
           return (
             <Menu
               key={draft.id}

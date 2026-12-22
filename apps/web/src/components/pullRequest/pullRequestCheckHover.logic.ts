@@ -2,7 +2,7 @@ import type { PullRequestCheck } from "@t3tools/contracts";
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "~/i18n/messages";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 
 export function pullRequestCheckHoverDetail(
   check: Pick<PullRequestCheck, "name" | "description">,
@@ -43,7 +43,7 @@ export function pullRequestCheckTiming(
       : resolve(msg`Running for ${{ duration: formatCheckDuration(nowMs - startedMs) }}`);
   }
   if (Number.isNaN(completedMs)) return null;
-  const time = formatRelativeTimeLabel(check.completedAt ?? "", nowMs, resolve);
+  const time = formatRelativeTimeLabel(check.completedAt ?? "", resolve, nowMs);
   return Number.isNaN(startedMs)
     ? resolve(msg`Finished ${{ time }}`)
     : resolve(

@@ -11,6 +11,7 @@ import {
   type ThreadNotificationEvent,
 } from "@t3tools/client-runtime/state/notification-rules";
 import { PullRequestGlyph } from "./pullRequest/pullRequestIcons";
+import { resolveThreadAlertKinds } from "@t3tools/client-runtime/state/thread-alert-kinds";
 import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import type { AnyRouter } from "@tanstack/react-router";
 import { parseThreadKey, threadKey } from "@t3tools/client-runtime/state/entities";
@@ -203,11 +204,17 @@ export function startThreadNotifications(
     )
       return;
     const {
-      notificationMode: mode,
+      notificationMode,
+      notificationsOnlyWhenNeeded,
       inAppNotificationsEnabled,
       mutedNotificationEvents,
       mutedNotificationProjects,
     } = getClientSettings();
+    const mode =
+      kind === "completion" &&
+      !resolveThreadAlertKinds(notificationsOnlyWhenNeeded).notifyOnCompletion
+        ? "off"
+        : notificationMode;
     const event =
       override ??
       (kind === "completion"

@@ -15,7 +15,7 @@ import type {
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { Atom } from "effect/reactivity";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { AtSignIcon, HashIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -28,7 +28,7 @@ import { useDebouncedValue } from "~/state/queries";
 import { useEnvironmentQuery } from "~/state/query";
 import { slackEnvironment } from "~/state/slack";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { CommandPaletteContent } from "../CommandPaletteContent";
 import { FilterPill } from "../FilterPill";
 import { SlackIcon } from "../Icons";
@@ -150,6 +150,7 @@ function useLinkSlackThread() {
 
 /** A search result row. Fixed widths so channels, authors, and times line up down the list. */
 function SlackMessageRow(props: { message: SlackMessageSummary }) {
+  const resolve = useMessages();
   const { message } = props;
   return (
     <span className="flex min-w-0 flex-1 items-center gap-2">
@@ -166,7 +167,7 @@ function SlackMessageRow(props: { message: SlackMessageSummary }) {
         </span>
       )}
       <span className="w-16 shrink-0 truncate text-end text-muted-foreground/70 text-xs">
-        {formatRelativeTimeLabel(message.postedAt)}
+        {formatRelativeTimeLabel(message.postedAt, resolve)}
       </span>
     </span>
   );

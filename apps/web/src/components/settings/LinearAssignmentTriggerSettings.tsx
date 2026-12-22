@@ -1,3 +1,4 @@
+import { useManagedPolicy } from "~/state/managedPolicy";
 import { useAtomValue } from "@effect/atom-react";
 import {
   AuthOrchestrationOperateScope,
@@ -41,7 +42,7 @@ import { Label } from "../ui/label";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { SETTINGS_PICKER_TRIGGER_CLASSNAME, SettingsRow } from "./settingsLayout";
-import { scheduledTaskDefaultModel } from "./scheduledTasksSettings.logic";
+import { scheduledTaskDefaultModel } from "@t3tools/client-runtime/scheduled-task-model";
 import { useSearchableSetting } from "./settingsSearch";
 
 const ANY_TEAM = "__any__";
@@ -168,6 +169,7 @@ function AssignmentTriggerDialog({
   readonly onSave: (rule: LinearAssignmentTrigger) => void;
 }) {
   const settings = useEnvironmentSettings(environmentId);
+  const managedPolicy = useManagedPolicy(environmentId);
   const providers =
     useAtomValue(serverEnvironment.providersValueAtom(environmentId)) ?? EMPTY_SERVER_PROVIDERS;
   const allProjects = useProjects();
@@ -189,7 +191,8 @@ function AssignmentTriggerDialog({
     rule?.modelSelection ?? null,
   );
   const activeSelection =
-    modelSelection ?? scheduledTaskDefaultModel(settings, project ?? null, instanceEntries);
+    modelSelection ??
+    scheduledTaskDefaultModel({ settings, providers, managedPolicy }, project ?? null);
   const activeInstanceId =
     activeSelection?.instanceId ?? instanceEntries[0]?.instanceId ?? ("" as ProviderInstanceId);
   const activeModel = activeSelection?.model ?? "";
