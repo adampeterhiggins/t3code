@@ -1,4 +1,4 @@
-import { cloneElement, type ReactElement, type ReactNode } from "react";
+import { createContext, use, type ReactElement, type ReactNode } from "react";
 import { act, render as renderUI } from "../../../test/render";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
@@ -14,6 +14,8 @@ import * as DateTime from "effect/DateTime";
 import { expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import "~/index.css";
+
+const FixtureRevision = createContext(0);
 
 const state = vi.hoisted(() => ({
   stopWorkflowLabel: "environment-data:orchestration:stop-workflow",
@@ -46,7 +48,10 @@ vi.mock(import("../../state/entities"), async (original) => {
     ...(await original()),
     useThreadShells: (() => state.shells) as never,
     useThreadProjection: readProjection as never,
-    useQuietThreadProjection: readProjection as never,
+    useQuietThreadProjection: ((ref: ScopedThreadRef | null) => {
+      use(FixtureRevision);
+      return readProjection(ref);
+    }) as never,
     useReopenedRemoteTasks: () => new Set(),
     useThreadRelationshipShells: ((ref: { readonly environmentId: string }) =>
       (state.shells as ReadonlyArray<{ readonly environmentId: string; readonly source: unknown }>)
@@ -150,15 +155,17 @@ function setup() {
   let screen: Awaited<ReturnType<typeof renderUI>> | undefined;
   let current: ReactElement;
   const container = document.createElement("div");
+  let revision = 0;
   async function render(element: ReactElement) {
     current = element;
-    if (screen) await screen.rerender(element);
+    const panel = <FixtureRevision value={++revision}>{element}</FixtureRevision>;
+    if (screen) await screen.rerender(panel);
     else {
       // The suite mocks navigation and needs no real router.
-      screen = stack.use(await renderUI(element, { container, router: false }));
+      screen = stack.use(await renderUI(panel, { container, router: false }));
     }
   }
-  const update = () => screen!.rerender(cloneElement(current));
+  const update = () => render(current);
   const click = (element: HTMLElement) => act(async () => element.click());
   const buttons = () => [...container.querySelectorAll("button")];
   const allByLabel = (label: string) =>

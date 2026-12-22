@@ -106,13 +106,22 @@ export function FileSearchResults(props: {
   readonly workspaceRoot: string | undefined;
 }) {
   const gt = useGT();
-  const groups = groupFileSearchResults(props.results);
+  // Formatting can give config.py and demo/config.py the same label in a workspace named demo.
+  // Show the original file names only for groups whose labels collide.
+  const labelCounts = new Map<string, number>();
+  const groups = groupFileSearchResults(props.results).map((group) => {
+    const label = formatWorkspaceRelativePath(group.fileName, props.workspaceRoot);
+    labelCounts.set(label, (labelCounts.get(label) ?? 0) + 1);
+    return { ...group, label };
+  });
+  const displayPath = (group: (typeof groups)[number]) =>
+    labelCounts.get(group.label) === 1 ? group.label : group.fileName;
   if (props.results.every((result) => result.line === undefined && !result.preview?.trim())) {
     return (
       <ul className={cn("list-none", resultsClassName)}>
-        {groups.map(({ fileName }) => (
-          <li key={fileName} className="wrap-anywhere">
-            <FileToolResultPath path={formatWorkspaceRelativePath(fileName, props.workspaceRoot)} />
+        {groups.map((group) => (
+          <li key={group.fileName} className="wrap-anywhere">
+            <FileToolResultPath path={displayPath(group)} />
           </li>
         ))}
       </ul>
@@ -181,7 +190,10 @@ export function FileSearchResults(props: {
                     >
                       {result.line}
                     </span>
-                    <span className="line-clamp-3 break-words whitespace-pre-wrap text-muted-foreground">
+                    <span
+                      dir="ltr"
+                      className="line-clamp-3 break-words whitespace-pre-wrap text-muted-foreground"
+                    >
                       <MatchedLine text={result.preview ?? ""} matcher={matcher} />
                     </span>
                   </div>

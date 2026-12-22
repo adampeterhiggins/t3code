@@ -21,7 +21,7 @@ import { useState } from "react";
 import { useAttentionInbox, type WebAttentionInboxEntry } from "../../hooks/useAttentionInbox";
 import { useProjects } from "../../state/entities";
 import { buildThreadRouteParams } from "../../threadRoutes";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { cn } from "../../lib/utils";
 import { useUiStateStore } from "../../uiStateStore";
 import { Button } from "../ui/button";
@@ -153,7 +153,7 @@ function AttentionInboxList(props: {
                     </span>
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {formatRelativeTimeLabel(entry.at, undefined, messages)}
+                    {formatRelativeTimeLabel(entry.at, messages)}
                   </span>
                 </button>
                 {canMarkRead ? (

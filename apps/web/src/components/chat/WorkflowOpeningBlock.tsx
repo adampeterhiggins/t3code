@@ -71,7 +71,11 @@ export function WorkflowOpeningBlock(props: {
           <p className="text-2xs font-medium text-muted-foreground">
             <T>Workflow started</T>
           </p>
-          <h3 className="truncate text-sm font-medium text-foreground" data-thread-find-text="true">
+          <h3
+            dir="auto"
+            className="truncate text-sm font-medium text-foreground"
+            data-thread-find-text="true"
+          >
             {headline.title}
           </h3>
           {headline.description ? (
@@ -89,7 +93,7 @@ export function WorkflowOpeningBlock(props: {
       {phases.map((phase) => (
         <section key={phase.index} aria-label={gt`${{ title: phase.title }} phase`}>
           <h4 className="flex items-baseline gap-2 px-2 pb-0.5 text-2xs font-medium text-muted-foreground">
-            <span className="min-w-0 truncate" data-thread-find-text="true">
+            <span dir="auto" className="min-w-0 truncate" data-thread-find-text="true">
               {phase.title}
             </span>
             <span className="shrink-0 font-normal tabular-nums">

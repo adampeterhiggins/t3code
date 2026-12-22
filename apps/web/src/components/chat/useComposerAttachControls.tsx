@@ -18,6 +18,7 @@ export function useComposerAttachControls(
     | "terminalOpen"
   > & {
     showComposerAttachAction: boolean;
+    onAddSecret?: (() => void) | undefined;
     onPickFolder?: (() => void) | undefined;
     addComposerAttachments: (files: File[]) => Promise<boolean>;
     selectedInstanceId: ComponentProps<typeof ComposerModelChipPicker>["activeInstanceId"];
@@ -86,6 +87,7 @@ export function useComposerAttachControls(
               attachmentInputRef.current,
             );
           }}
+          onAddSecret={input.onAddSecret}
           onPickFolder={onPickFolder}
           onPick={(picker) => openComposerAttachPicker(picker, routeThreadRef)}
           onPickModel={() => setIsModelChipPickerOpen(true)}

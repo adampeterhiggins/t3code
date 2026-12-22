@@ -21,6 +21,7 @@ import { notificationChildThreadId } from "@t3tools/client-runtime/state/thread-
 import {
   resolveViewedImageAsset,
   resolveWorkEntryToolPresentation,
+  workEntryViewedImageDimensions,
   workEntryViewedImagePath,
 } from "@t3tools/client-runtime/work-log/presentation";
 import { t3ToolResultIndicatesFailure } from "@t3tools/client-runtime/t3ToolSummary";
@@ -122,6 +123,7 @@ import {
   pullRequestNotificationLabel,
   linkWatchNotificationLabel,
   sliceThoughtPreviewSource,
+  thoughtPreviewDirection,
   thoughtPreviewMarkdown,
 } from "./TimelineWorkEntryRow.logic";
 import { inspectorHasDetail, inspectorRepeatsLabel } from "./V2ItemInspector.logic";
@@ -528,7 +530,7 @@ export function ViewedImagesTimelineRow({
   if (!threadRef) return null;
   return (
     <div className="flex flex-wrap items-start gap-2 px-0.5" data-image-gallery>
-      {row.images.map(({ path, pending }) => {
+      {row.images.map(({ path, pending, dimensions }) => {
         const image = resolveViewedImageAsset(path, {
           threadId: threadRef.threadId,
           workspaceRoot,
@@ -541,6 +543,7 @@ export function ViewedImagesTimelineRow({
             pending={pending}
             alt={image.alt}
             srcFragment={image.srcFragment}
+            knownSize={dimensions}
             workspaceRoot={workspaceRoot}
             maxHeightRem={10}
             onImageExpand={onImageExpand}
@@ -613,6 +616,8 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         ? gt`Thinking`
         : gt`Thought`
       : questionHeading || (displayLabel ?? workEntryDisplayLabel(workEntry, workspaceRoot, m));
+  const thoughtPreview =
+    isReasoning && !expanded ? sliceThoughtPreviewSource(workEntry.detail ?? previewText) : null;
   const item = workEntry.projectedItem?.item;
   const opensFileName = expanded && item?.type === "file_change";
   const labelOnly =
@@ -940,6 +945,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           <div className="min-w-0 flex-1 overflow-hidden">
             <p className="flex min-w-0 w-full items-baseline gap-1.5 text-sm leading-relaxed">
               <span
+                dir={thoughtPreview === null ? undefined : thoughtPreviewDirection(thoughtPreview)}
                 ref={
                   labelOnly && !commandNotice
                     ? labelRef
@@ -960,10 +966,10 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                   inPreviewCard && running && "live-tool-shine",
                 )}
               >
-                {isReasoning && !expanded ? (
+                {thoughtPreview !== null ? (
                   <ChatMarkdown
                     inline
-                    text={sliceThoughtPreviewSource(workEntry.detail ?? previewText)}
+                    text={thoughtPreview}
                     cwd={ctx.markdownCwd}
                     parseRawHtml={false}
                     extensions={
@@ -1075,6 +1081,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
             resource={viewedImage.resource}
             alt={viewedImage.alt}
             srcFragment={viewedImage.srcFragment}
+            knownSize={workEntryViewedImageDimensions(workEntry)}
             workspaceRoot={workspaceRoot}
             maxHeightRem={16}
             onImageExpand={expandImage}

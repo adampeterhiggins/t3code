@@ -1,5 +1,9 @@
 import { openStartFromPicker } from "../components/chat/StartFromPicker";
-import { AuthPreviewOperateScope, type EnvironmentId } from "@t3tools/contracts";
+import {
+  AuthPreviewOperateScope,
+  type EnvironmentId,
+  type ScopedProjectRef,
+} from "@t3tools/contracts";
 import type { AnyRouter } from "@tanstack/react-router";
 import { msg, mSource, type M } from "gt-react";
 
@@ -22,6 +26,7 @@ import {
 import { createScratchProjectActions } from "../hooks/useScratchProject";
 import { getClientSettings } from "../hooks/useSettings";
 import { startNewThreadFromContext } from "../lib/chatThreadActions";
+import { readNewThreadProjectRef } from "../lib/newThreadProject";
 import {
   pickableProjectGroups,
   selectProjectGroupingSettings,
@@ -109,7 +114,7 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
         appAtomRegistry.get(defaultProjectFallbackReadyAtom(lastUsedProjectKey)),
         selectProjectGroupingSettings(getClientSettings()),
       ),
-      handleNewThread,
+      handleNewThread: (ref: ScopedProjectRef) => handleNewThread(readNewThreadProjectRef(ref)),
     };
   };
   const readDetachedNewThreadInput = () => {
@@ -266,7 +271,7 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
         });
         if (scopedProjectRef) {
           claim(event);
-          void handleNewThread(scopedProjectRef);
+          void handleNewThread(readNewThreadProjectRef(scopedProjectRef));
           return;
         }
         if (

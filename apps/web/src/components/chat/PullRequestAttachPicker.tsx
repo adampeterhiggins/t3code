@@ -2,7 +2,7 @@ import { ContextMenu } from "@base-ui/react/context-menu";
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { MessageCircleIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -12,7 +12,7 @@ import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { pullRequestEnvironment, usePullRequestList } from "~/state/pullRequests";
 import { useDebouncedValue } from "~/state/queries";
 import { useEnvironmentQuery } from "~/state/query";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { CommandPaletteContent } from "../CommandPaletteContent";
 import {
   buildPullRequestCommentReferenceContext,
@@ -253,6 +253,7 @@ function PullRequestCommentList(props: {
   threadRef: ScopedThreadRef;
   onBack: () => void;
 }) {
+  const resolve = useMessages();
   const { entry, threadRef } = props;
   const gt = useGT();
   const [query, setQuery] = useState("");
@@ -339,7 +340,7 @@ function PullRequestCommentList(props: {
                       {pullRequestCommentChoiceLocation(choice)}
                     </span>
                     <span className="w-16 shrink-0 text-end text-muted-foreground/70 text-xs tabular-nums">
-                      {formatRelativeTimeLabel(choice.comment.createdAt)}
+                      {formatRelativeTimeLabel(choice.comment.createdAt, resolve)}
                     </span>
                   </span>
                 </CommandItem>

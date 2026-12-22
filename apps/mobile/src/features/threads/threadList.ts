@@ -7,7 +7,6 @@ import {
 } from "@t3tools/client-runtime/state/thread-groups";
 import { type M, mSource, msg, plural, part as gtPart } from "gt-react-native";
 import {
-  canSnooze,
   effectiveSnoozed,
   pickSnoozePreset,
   resolveSnoozePresets,
@@ -24,7 +23,9 @@ import { foldSearchQuery } from "@t3tools/shared/paletteSearch";
 import {
   resolveThreadListWokeAt,
   buildProjectFolderSections,
+  createMemoizedSectionThreadSorters,
   createMemoizedSettledThreadSorter,
+  createThreadListTimeLabelResolver,
   deriveThreadListShelves,
   filterVisibleThreadListThreads,
   layoutThreadGroupSection,
@@ -54,18 +55,12 @@ import {
   resolveThreadListStatus,
   type ThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
-import {
-  sortActiveThreadsByOrderKey,
-  resolveSettledThreadTimestamp,
-  resolveThreadActivityTimestamp,
-  sortPinnedThreadsByOrderKey,
-} from "@t3tools/client-runtime/state/thread-sort";
+import { sortActiveThreadsByOrderKey } from "@t3tools/client-runtime/state/thread-sort";
 import type { EnvironmentId, ProjectIconOverride, ProjectId } from "@t3tools/contracts";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 
 import type { ThreadMoveAvailability } from "./threadOrder";
 
-import { relativeTime } from "../../lib/time";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import type { MessageResolver } from "../../i18n/messages";
 
@@ -87,6 +82,7 @@ export {
 } from "@t3tools/client-runtime/state/thread-list";
 
 export type { ThreadListStatus };
+export { threadListMinute } from "@t3tools/client-runtime/state/thread-list";
 
 /**
  * Presets for a row's snooze menu, read at the list's minute instead of the
@@ -219,6 +215,9 @@ export function threadListRowAccessibilityLabel(
     .join(", ");
 }
 
+// Shared by getThreadListOrderedSection and the layout so a shell update sorts each section once.
+const sortSectionsReusingLast = createMemoizedSectionThreadSorters<EnvironmentThreadShell>();
+
 export function getThreadListOrderedSection(input: {
   readonly threads: readonly EnvironmentThreadShell[];
   readonly section: "pinned" | "active";
@@ -250,8 +249,8 @@ export function getThreadListOrderedSection(input: {
   });
   const ordered =
     input.section === "pinned"
-      ? sortPinnedThreadsByOrderKey(threads)
-      : sortActiveThreadsByOrderKey(threads, undefined, visible);
+      ? sortSectionsReusingLast.pinned(threads)
+      : sortSectionsReusingLast.active(threads, visible);
   const pending =
     input.pendingOrder?.section === input.section
       ? reconcilePendingThreadOrder(input.pendingOrder, ordered)
@@ -565,7 +564,6 @@ export interface ThreadListThreadRow {
   readonly item: ThreadListItem;
   readonly snoozeWakeLabelText: string | undefined;
   readonly timeLabel: string;
-  readonly snoozePresetMinute: string | undefined;
   readonly showTrailingDivider: boolean;
   /** Include queued state in item equality; outbox writes do not update thread shells. */
   readonly hasQueuedMessages: boolean;
@@ -677,7 +675,6 @@ export function threadListRowsAreEqual(
         previous.item.wokeAt === item.item.wokeAt &&
         previous.snoozeWakeLabelText === item.snoozeWakeLabelText &&
         previous.timeLabel === item.timeLabel &&
-        previous.snoozePresetMinute === item.snoozePresetMinute &&
         previous.showTrailingDivider === item.showTrailingDivider &&
         previous.hasQueuedMessages === item.hasQueuedMessages &&
         previous.draftCount === item.draftCount &&
@@ -736,29 +733,6 @@ export function threadListRowsAreEqual(
   }
 }
 
-function resolveThreadListItemTimeLabel(
-  item: ThreadListItem,
-  showSnoozeWakeLabel: boolean,
-  resolve: MessageResolver,
-): string {
-  const { thread, variant, snoozed } = item;
-  if (showSnoozeWakeLabel) return "";
-  if (
-    variant !== "slim" &&
-    (resolveThreadListRowStatus(thread) !== "ready" ||
-      item.wokeAt !== null ||
-      hasUnseenCompletion(thread))
-  )
-    return "";
-  const settledTimestamp =
-    variant === "slim" && !snoozed ? resolveSettledThreadTimestamp(thread) : null;
-  return relativeTime(
-    settledTimestamp ?? resolveThreadActivityTimestamp(thread) ?? thread.createdAt,
-    undefined,
-    resolve,
-  );
-}
-
 /**
  * Builds the shared mobile order: active → pending → working shelf (beta) →
  * groups → automations → snoozed → hidden → settled. Pending tasks are waiting rather than
@@ -782,7 +756,6 @@ export function buildThreadListRowItems(input: {
   readonly automationsSectionHeaderIndex?: number | null;
   readonly groupSections?: ReadonlyArray<ThreadListGroupSection>;
   readonly snoozeLabelNow?: string;
-  readonly snoozeEnvironmentIds?: ReadonlySet<EnvironmentId>;
   readonly pinReorderEnvironmentIds?: ReadonlySet<EnvironmentId>;
   readonly activeReorderEnvironmentIds?: ReadonlySet<EnvironmentId>;
   readonly workingShelfEnabled?: boolean;
@@ -794,6 +767,7 @@ export function buildThreadListRowItems(input: {
   readonly resolve?: MessageResolver;
 }): ThreadListRowItem[] {
   const resolve = input.resolve ?? mSource;
+  const timeLabel = createThreadListTimeLabelResolver(resolve);
   const queuedThreadKeys = input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined;
   const headings = input.groupHeadings ?? [];
   // A Snoozed heading that shows one wake time for its rows replaces their own labels.
@@ -807,14 +781,6 @@ export function buildThreadListRowItems(input: {
       input.snoozeLabelNow !== undefined &&
       !(item.thread.group && sharedWakeGroups.has(item.thread.group.id))
         ? snoozeWakeLabel(item.thread.snoozedUntil, { now: input.snoozeLabelNow }, resolve)
-        : undefined;
-    // Put the clock on items so recycler equality limits ticks to rows displaying snooze preset times.
-    const snoozePresetMinute =
-      !item.snoozed &&
-      input.snoozeLabelNow !== undefined &&
-      (input.snoozeEnvironmentIds?.has(item.thread.environmentId) ?? true) &&
-      canSnooze(item.thread, { now: input.snoozeLabelNow })
-        ? input.snoozeLabelNow
         : undefined;
     const move =
       item.variant === "card"
@@ -831,8 +797,7 @@ export function buildThreadListRowItems(input: {
       key: `list-thread:${item.thread.environmentId}:${item.thread.id}`,
       item,
       snoozeWakeLabelText,
-      timeLabel: resolveThreadListItemTimeLabel(item, snoozeWakeLabelText !== undefined, resolve),
-      snoozePresetMinute,
+      timeLabel: timeLabel(item, snoozeWakeLabelText !== undefined),
       showTrailingDivider: false,
       hasQueuedMessages:
         queuedThreadKeys?.has(`${item.thread.environmentId}:${item.thread.id}`) === true,
@@ -1061,6 +1026,7 @@ export function buildThreadListItems(input: {
     isWorking: input.isWorking,
     inboxReturnAt: input.inboxReturnAt,
     sortSettled: sortSettledThreadsReusingLast,
+    sortSections: sortSectionsReusingLast,
   });
 
   if (searchActive) {

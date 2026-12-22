@@ -191,6 +191,7 @@ export interface OpenHarnessOptions {
   readonly runtimeMode?: RuntimeMode;
   readonly interactionMode?: ProviderInteractionMode;
   readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
+  readonly initialTurnAllowsPromptSuggestions?: boolean;
   readonly promptSuggestions?: Effect.Effect<boolean>;
   readonly backgroundCompaction?: Effect.Effect<boolean>;
   readonly resumeFromSession?: ProviderAdapter.ProviderAdapterOpenSessionInput["resumeFromSession"];
@@ -242,6 +243,7 @@ export interface TurnHandle {
     text: string,
     options?: {
       readonly messageId?: MessageId;
+      readonly requeuedIfUnread?: boolean;
       readonly providerTurnId?: ProviderTurnId;
       readonly modelSelection?: ModelSelection;
       readonly appContext?: ProviderAdapter.ProviderAdapterTurnInput["appContext"];
@@ -405,6 +407,7 @@ export const open = Effect.fn("AdapterHarness.open")(function* (
     providerSessionId,
     modelSelection: defaultModelSelection,
     runtimePolicy: defaultRuntimePolicy,
+    initialTurnAllowsPromptSuggestions: options.initialTurnAllowsPromptSuggestions === true,
     ...(options.promptSuggestions === undefined
       ? {}
       : { promptSuggestions: options.promptSuggestions }),
@@ -868,6 +871,9 @@ export const open = Effect.fn("AdapterHarness.open")(function* (
                     providerThread: refreshProviderThread(),
                     providerTurnId,
                     message: turnMessage(steerText, { messageId }),
+                    ...(steerOptions.requeuedIfUnread === undefined
+                      ? {}
+                      : { requeuedIfUnread: steerOptions.requeuedIfUnread }),
                     ...(steerOptions.modelSelection === undefined
                       ? {}
                       : { modelSelection: steerOptions.modelSelection }),

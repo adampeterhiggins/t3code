@@ -18,7 +18,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, View } from "react-nat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { MessageResolver } from "../i18n/messages";
-import { relativeTime } from "../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { useEnvironmentServerConfig } from "../state/entities";
 import { slackEnvironment } from "../state/slack";
 import { useDebouncedValue } from "../state/queries";
@@ -349,6 +349,7 @@ function SlackMessageList(props: {
   readonly attaching: string | null;
   readonly onPick: (message: SlackMessageSummary) => void;
 }) {
+  const resolve = useMessages();
   const gt = useGT();
   const insets = useSafeAreaInsets();
   const { pending, error } = props;
@@ -395,7 +396,7 @@ function SlackMessageList(props: {
           <View className="min-w-0 flex-1 gap-0.5">
             <Text className="text-sm text-foreground-muted" numberOfLines={1}>
               <Text className="text-sm font-t3-semibold text-foreground">{item.authorName}</Text>
-              {` · ${item.channelLabel} · ${relativeTime(item.postedAt)}`}
+              {` · ${item.channelLabel} · ${formatCompactRelativeTime(item.postedAt, resolve)}`}
             </Text>
             <Text className="text-base text-foreground" numberOfLines={2}>
               {item.text}

@@ -573,7 +573,11 @@ describe("ProjectSetupScriptRunner", () => {
       );
 
       expect((yield* result.completion).exitCode).toBe(0);
-      expect(closeIdle).toHaveBeenCalledWith({ threadId: "thread-1", terminalId: "setup-setup" });
+      expect(closeIdle).toHaveBeenCalledWith({
+        expectedPid: 123,
+        threadId: "thread-1",
+        terminalId: "setup-setup",
+      });
     }).pipe(
       Effect.provide(testLayer(project, { open, write, subscribe, closeIdle })),
       Effect.provideService(HostProcess.Platform, "linux"),
@@ -917,6 +921,7 @@ it.effect("resolves setup scripts through the standalone project service", () =>
     });
     assert.deepEqual((yield* Fiber.join(completion)).exitCode, 0);
     assert.deepEqual(close.mock.calls[0]?.[0], {
+      expectedPid: 123,
       threadId: "thread-1",
       terminalId: observedTerminalId,
     });

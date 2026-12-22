@@ -4,7 +4,8 @@ import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environ
 
 import { cn } from "~/lib/utils";
 import { shouldShowInstanceBadge, type ProviderInstanceEntry } from "../../providerInstances";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
+import { m, type MessageResolver } from "~/i18n/messages";
 import type { SidebarThreadSummary } from "../../types";
 import { useUiStateStore } from "../../uiStateStore";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -17,14 +18,12 @@ import {
 } from "../Sidebar.logic";
 import { resolveSidebarTopStatus, SidebarTopStatusIcon } from "./SidebarTopStatus";
 
-function compactSidebarTimeLabel(label: string): string {
-  if (label === "just now") return "now";
-  return label.endsWith(" ago") ? label.slice(0, -4) : label;
-}
-
-export function threadTimeLabel(thread: SidebarThreadSummary): string {
+export function threadTimeLabel(
+  thread: SidebarThreadSummary,
+  resolve: MessageResolver = m,
+): string {
   const timestamp = thread.latestUserMessageAt ?? thread.updatedAt;
-  return compactSidebarTimeLabel(formatRelativeTimeLabel(timestamp));
+  return formatCompactRelativeTime(timestamp, resolve);
 }
 
 /** A tab's label under a timed sort reads the time it sorted by; manual keeps the default. */
@@ -32,12 +31,11 @@ export function tabSortTimeLabel(
   thread: SidebarThreadSummary,
   order: SidebarTabSortOrder,
   openedAt: number | undefined,
+  resolve: MessageResolver = m,
 ): string | undefined {
   if (order === "manual") return undefined;
   const ms = sidebarTabSortTimestamp(thread, order, openedAt);
-  return ms === null
-    ? ""
-    : compactSidebarTimeLabel(formatRelativeTimeLabel(new Date(ms).toISOString()));
+  return ms === null ? "" : formatCompactRelativeTime(new Date(ms).toISOString(), resolve);
 }
 
 /**
@@ -88,7 +86,8 @@ export function SidebarTabSummary(props: {
     isSelected: false,
   });
   const timeLabel =
-    tabSortTimeLabel(thread, props.tabSortOrder, props.openedAt) ?? threadTimeLabel(thread);
+    tabSortTimeLabel(thread, props.tabSortOrder, props.openedAt, messages) ??
+    threadTimeLabel(thread, messages);
   const providerIcon = providerEntry ? (
     <span aria-hidden className="inline-flex shrink-0 items-center">
       <ProviderInstanceIcon

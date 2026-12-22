@@ -24,7 +24,7 @@ import { useDebouncedValue } from "~/state/queries";
 import { useEnvironmentQuery } from "~/state/query";
 import { discordEnvironment } from "~/state/discord";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { CommandPaletteContent } from "../CommandPaletteContent";
 import { DiscordIcon } from "../Icons";
 import { Button } from "../ui/button";
@@ -154,7 +154,7 @@ function DiscordMessageRow(props: { message: DiscordMessageSummary }) {
         <span className="text-muted-foreground"> · {message.text}</span>
       </span>
       <span className="w-16 shrink-0 truncate text-end text-muted-foreground/70 text-xs">
-        {formatRelativeTimeLabel(message.postedAt, undefined, resolve)}
+        {formatRelativeTimeLabel(message.postedAt, resolve)}
       </span>
     </span>
   );
