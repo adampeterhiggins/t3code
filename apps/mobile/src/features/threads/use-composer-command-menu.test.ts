@@ -33,6 +33,7 @@ vi.mock("../../state/use-composer-drafts", () => ({
   setComposerDraftContext: vi.fn(),
   useComposerDraftSelection: vi.fn(),
 }));
+vi.mock("../../state/use-thread-detail", () => ({ useThreadProjection: () => null }));
 vi.mock("../../state/threads", () => ({
   useEnvironmentThread: () => ({ data: { _tag: "None" } }),
 }));

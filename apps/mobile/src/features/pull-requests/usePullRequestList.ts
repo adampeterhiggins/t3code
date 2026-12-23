@@ -9,6 +9,7 @@ import {
 import { RegistryContext, useAtomMount, useAtomSubscribe, useAtomValue } from "@effect/atom-react";
 import {
   executeAtomQuery,
+  isAwaitingAnswer,
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
@@ -422,7 +423,7 @@ export function usePullRequestList(
     isPending:
       !data.entries.length &&
       sources.some(
-        ({ target, result }) => connectedIds.has(target.environmentId) && result.waiting,
+        ({ target, result }) => connectedIds.has(target.environmentId) && isAwaitingAnswer(result),
       ),
     continued: data.continued,
     loadMore,

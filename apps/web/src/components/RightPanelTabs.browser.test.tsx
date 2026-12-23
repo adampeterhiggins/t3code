@@ -273,7 +273,7 @@ describe("RightPanelTabs", () => {
   it("a flick that scrolls the tab strip to its left edge keeps the thread, and so does a swipe from the edge", async () => {
     navigateHistory.mockReset();
     const { bridge, scroll } = trackpad();
-    using _bridge = stubGlobal("desktopBridge", bridge);
+    using _bridge = stubGlobal("desktopBridge", { ...bridge, getWindowZoomFactor: () => 1 });
     using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
     const panel = document.createElement("div");
     panel.style.cssText = "width: 320px; height: 200px; display: flex";

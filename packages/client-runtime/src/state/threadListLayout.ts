@@ -1,3 +1,5 @@
+import { threadPullRequestSearchTerms } from "../threadPullRequests.ts";
+import { sortActiveThreadsByOrderKey } from "./threadSort.ts";
 // oxlint-disable effecttsgo/global-date -- list rows read the wall clock for labels and snooze menus.
 import {
   threadGroupRows,
@@ -36,6 +38,7 @@ import {
   partitionThreadList,
   resolveThreadListSection,
   searchThreadList,
+  type ThreadListMessageMatches,
   type ThreadListSection,
 } from "./threadListCore.ts";
 import {
@@ -433,6 +436,11 @@ export function getThreadListOrderedSection(input: {
   readonly pendingOrder?: PendingThreadOrder | null;
   readonly now: string;
   readonly delegatedUnderParent?: ReadonlySet<string>;
+  readonly hidingEnvironmentIds?: ReadonlySet<EnvironmentId>;
+  readonly groupEnvironmentIds?: ReadonlySet<EnvironmentId>;
+  readonly groupsShownInThreads?: ReadonlySet<string>;
+  readonly groupsHidingSettled?: ReadonlySet<string>;
+  readonly automationsHidingSettledEnvironmentIds?: ReadonlySet<EnvironmentId>;
   readonly queuedThreadKeys?: ReadonlySet<string>;
 }): EnvironmentThreadShell[] {
   const queuedThreadKeys = input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined;
@@ -440,6 +448,8 @@ export function getThreadListOrderedSection(input: {
     delegatedUnderParent: input.delegatedUnderParent,
   });
   const threads = visible.filter((thread) => {
+    if (isThreadListHidden(thread, input.hidingEnvironmentIds)) return false;
+    if (isThreadListGrouped(thread, input)) return false;
     const snoozed = effectiveSnoozed(thread, { now: input.now });
     const settled =
       thread.settledOverride === "settled" &&
@@ -465,6 +475,223 @@ export function getThreadListOrderedSection(input: {
       input.section !== "pinned",
     ),
   ];
+}
+
+/** Filter-menu pages. Threads covers the pinned, active and working groups;
+    each custom thread group is its own `group:<name>` page. Mirrors the web
+    sidebar picker. */
+export type ThreadListPage =
+  | "threads"
+  | "automations"
+  | "snoozed"
+  | "hidden"
+  | "settled"
+  | `group:${string}`;
+export const DEFAULT_THREAD_LIST_PAGES: ReadonlyArray<ThreadListPage> = ["threads", "automations"];
+
+export function threadListGroupPage(groupName: string): ThreadListPage {
+  return `group:${groupName}`;
+}
+
+/** Picker and render order: Threads, groups (alphabetical), Automations, Snoozed, Hidden,
+    Settled. Hidden is offered only once an environment supports hiding. */
+export function availableThreadListPages(input: {
+  readonly hidingSupported: boolean;
+  readonly groupNames: ReadonlyArray<string>;
+}): ReadonlyArray<ThreadListPage> {
+  return [
+    "threads",
+    ...input.groupNames.map(threadListGroupPage),
+    "automations",
+    "snoozed",
+    ...(input.hidingSupported ? (["hidden"] as const) : []),
+    "settled",
+  ];
+}
+
+/** Picked pages that still exist, in render order. A group whose last thread
+    left drops out silently; an emptied selection falls back to Threads. */
+export function resolveThreadListPages(
+  pages: ReadonlyArray<ThreadListPage>,
+  available: ReadonlyArray<ThreadListPage>,
+): ReadonlyArray<ThreadListPage> {
+  const resolved = available.filter((page) => pages.includes(page));
+  return resolved.length === pages.length && resolved.every((page, index) => page === pages[index])
+    ? pages
+    : resolved.length > 0
+      ? resolved
+      : DEFAULT_THREAD_LIST_PAGES;
+}
+
+/** Multi-select toggle; deselecting the last page is ignored. */
+export function toggleThreadListPage(
+  pages: ReadonlyArray<ThreadListPage>,
+  page: ThreadListPage,
+  available: ReadonlyArray<ThreadListPage>,
+): ReadonlyArray<ThreadListPage> {
+  if (pages.includes(page)) {
+    return pages.length === 1 ? pages : pages.filter((candidate) => candidate !== page);
+  }
+  return available.filter((candidate) => candidate === page || pages.includes(candidate));
+}
+
+export function isDefaultThreadListPages(pages: ReadonlyArray<ThreadListPage>): boolean {
+  return (
+    pages.length === DEFAULT_THREAD_LIST_PAGES.length &&
+    DEFAULT_THREAD_LIST_PAGES.every((page, index) => pages[index] === page)
+  );
+}
+
+/** Every group, alphabetical: the registered ones (even empty) plus any name
+    a thread carries on an environment that understands thread.group.set,
+    since agents may move threads into unregistered names. */
+export function collectThreadGroupNames(
+  threads: ReadonlyArray<
+    Pick<EnvironmentThreadShell, "environmentId" | "groupName" | "archivedAt">
+  >,
+  groupEnvironmentIds: ReadonlySet<EnvironmentId>,
+  registeredNames: Iterable<string> = [],
+): ReadonlyArray<string> {
+  const names = new Set<string>(registeredNames);
+  for (const thread of threads) {
+    const groupName = threadListGroupName(thread, groupEnvironmentIds);
+    if (thread.archivedAt === null && groupName !== null) names.add(groupName);
+  }
+  return [...names].sort((left, right) => left.localeCompare(right));
+}
+
+/** Hidden threads leave every other group (and arrangement) and show only
+    under the Hidden page. Only environments that understand
+    thread.hidden.set count; absent = no gating. */
+function isThreadListHidden(
+  thread: Pick<EnvironmentThreadShell, "environmentId" | "hiddenAt">,
+  hidingEnvironmentIds: ReadonlySet<EnvironmentId> | undefined,
+): boolean {
+  return thread.hiddenAt != null && (hidingEnvironmentIds?.has(thread.environmentId) ?? true);
+}
+
+/** The group a thread is in. Same gating contract as hiding. */
+function threadListGroupName(
+  thread: Pick<EnvironmentThreadShell, "environmentId" | "groupName">,
+  groupEnvironmentIds: ReadonlySet<EnvironmentId> | undefined,
+): string | null {
+  return thread.groupName != null && (groupEnvironmentIds?.has(thread.environmentId) ?? true)
+    ? thread.groupName
+    : null;
+}
+
+/** Grouped threads leave the Threads, Snoozed and Settled pages for their
+    group's page (hidden still wins), unless the group is shown in Threads.
+    A group that hides settled threads leaves those on Settled. */
+function isThreadListGrouped(
+  thread: EnvironmentThreadShell,
+  input: ThreadListClassification,
+): boolean {
+  const groupName = threadListGroupName(thread, input.groupEnvironmentIds);
+  if (groupName === null || settledThreadLeavesGroup(thread, input)) return false;
+  return input.groupsShownInThreads?.has(groupName) !== true;
+}
+
+/** The thread would be listed on Settled if its group did not take it. */
+function isThreadListSettledListing(
+  thread: EnvironmentThreadShell,
+  input: ThreadListClassification,
+): boolean {
+  if (isThreadListHidden(thread, input.hidingEnvironmentIds)) return false;
+  if (
+    thread.scheduledTaskId != null &&
+    input.automationsHidingSettledEnvironmentIds?.has(thread.environmentId) !== true
+  ) {
+    return false;
+  }
+  if (effectiveSnoozed(thread, { now: input.now })) {
+    return false;
+  }
+  return (
+    thread.settledOverride === "settled" &&
+    input.queuedThreadKeys?.has(`${thread.environmentId}:${thread.id}`) !== true
+  );
+}
+
+function settledThreadLeavesGroup(
+  thread: EnvironmentThreadShell,
+  input: ThreadListClassification,
+): boolean {
+  const groupName = threadListGroupName(thread, input.groupEnvironmentIds);
+  return (
+    groupName !== null &&
+    input.groupsHidingSettled?.has(groupName) === true &&
+    isThreadListSettledListing(thread, input)
+  );
+}
+
+/** Whether a thread matches the list's search: by title, tab group, linked pull request, or a
+    server message match (`matchedThreadKeys`). `query` is trimmed and lowercased; empty matches
+    everything. */
+export function threadListMatchesSearch(
+  thread: EnvironmentThreadShell,
+  query: string,
+  matchedThreadKeys: ReadonlySet<string> | undefined,
+): boolean {
+  return (
+    query.length === 0 ||
+    thread.title.toLocaleLowerCase().includes(query) ||
+    thread.tabGroupName?.toLocaleLowerCase().includes(query) === true ||
+    threadPullRequestSearchTerms(thread).some((term) => term.toLocaleLowerCase().includes(query)) ||
+    matchedThreadKeys?.has(
+      threadSearchMatchKey({ environmentId: thread.environmentId, threadId: thread.id }),
+    ) === true
+  );
+}
+
+type ThreadListClassification = Pick<
+  Parameters<typeof buildThreadListItems>[0],
+  | "now"
+  | "hidingEnvironmentIds"
+  | "groupEnvironmentIds"
+  | "groupsShownInThreads"
+  | "groupsHidingSettled"
+  | "automationsHidingSettledEnvironmentIds"
+  | "queuedThreadKeys"
+>;
+
+/** The Show pages a thread is listed under: its own page, plus its group's when the group is
+    shown in Threads (a hidden thread stays on Hidden alone). */
+export function threadListPages(
+  thread: EnvironmentThreadShell,
+  input: ThreadListClassification,
+): ReadonlyArray<ThreadListPage> {
+  const page = threadListPage(thread, input);
+  const groupName = threadListGroupName(thread, input.groupEnvironmentIds);
+  return groupName === null ||
+    page === "hidden" ||
+    page.startsWith("group:") ||
+    settledThreadLeavesGroup(thread, input)
+    ? [page]
+    : [page, threadListGroupPage(groupName)];
+}
+
+/** The page a thread is sorted into by the same rules as buildThreadListItems: hidden, then
+    its group unless that is shown in Threads, then Automations for a scheduled task's thread,
+    then snoozed, then settled, else live threads. */
+function threadListPage(
+  thread: EnvironmentThreadShell,
+  input: ThreadListClassification,
+): ThreadListPage {
+  if (isThreadListHidden(thread, input.hidingEnvironmentIds)) return "hidden";
+  if (isThreadListGrouped(thread, input)) {
+    return threadListGroupPage(thread.groupName!);
+  }
+  if (thread.scheduledTaskId != null && !isThreadListSettledListing(thread, input)) {
+    return "automations";
+  }
+  if (effectiveSnoozed(thread, { now: input.now })) {
+    return "snoozed";
+  }
+  return thread.settledOverride === "settled" &&
+    input.queuedThreadKeys?.has(`${thread.environmentId}:${thread.id}`) !== true
+    ? "settled"
+    : "threads";
 }
 
 export type ThreadListVariant = "card" | "slim" | "folder";
@@ -517,7 +744,7 @@ export function resolveProjectFolderDot(
 }
 
 /** Group active threads into boring-mode project folders and slice each folder's preview. */
-export function buildProjectFolderSections(input: {
+function buildProjectFolderSections(input: {
   readonly projectFolders: ThreadListProjectFolders;
   readonly activeThreads: ReadonlyArray<EnvironmentThreadShell>;
   readonly startIndex: number;
@@ -714,7 +941,7 @@ export function threadGroupHeadingsEqual(a: ThreadListGroupHeading, b: ThreadLis
  * theirs. A collapsed group still lists the selected thread. `loaded` is every loaded thread of
  * the shelf when `threads` shows part of it.
  */
-export function layoutThreadGroupSection(input: {
+function layoutThreadGroupSection(input: {
   readonly groupIcons: ReturnType<typeof threadGroupIcons>;
   readonly threads: ReadonlyArray<EnvironmentThreadShell>;
   readonly loaded?: ReadonlyArray<EnvironmentThreadShell>;
@@ -791,8 +1018,19 @@ export interface ThreadListItem {
   readonly variant: ThreadListVariant;
   readonly snoozed: boolean;
   readonly pinned: boolean;
+  /** Hidden-page row: offers Unhide. */
+  readonly hidden?: boolean;
+  /** Group-section row: never part of an arrangeable section. */
+  readonly grouped?: boolean;
   readonly wokeAt: string | null;
   readonly isLast: boolean;
+}
+
+export interface ThreadListGroupSection {
+  readonly name: string;
+  readonly headerIndex: number;
+  /** Rows in the section; zero draws the title with an Empty line. */
+  readonly count: number;
 }
 
 export interface ThreadListLayout {
@@ -807,7 +1045,18 @@ export interface ThreadListLayout {
   readonly snoozedShelfHeaderIndex: number | null;
   readonly settledCount: number;
   readonly settledShelfHeaderIndex: number | null;
-  /** Arm a timeout here to repartition at snooze expiry rather than the next minute tick. */
+  /** Index in `items` where the Automations section title belongs, when it has rows. */
+  readonly automationsSectionHeaderIndex: number | null;
+  /** Hidden threads shown (only when the Hidden page is picked). */
+  readonly hiddenCount: number;
+  /** Index in `items` where the Hidden section title belongs. */
+  readonly hiddenSectionHeaderIndex: number | null;
+  /** Picked group sections with rows, in render order, each with the index
+      in `items` where its title belongs. */
+  readonly groupSections: ReadonlyArray<ThreadListGroupSection>;
+  /** Soonest wake time among snoozed threads, or null. Callers arm
+      a timeout at this boundary so the list re-partitions the moment a
+      snooze expires instead of on the next minute tick. */
   readonly nextSnoozeWakeAt: string | null;
   /** Threads listed only because their messages match the search. */
   readonly contentOnlyThreadKeys: ReadonlySet<string>;
@@ -831,6 +1080,9 @@ export interface ThreadListThreadRow {
   readonly showTrailingDivider: boolean;
   /** Include queued state in item equality; outbox writes do not update thread shells. */
   readonly hasQueuedMessages: boolean;
+  /** Server-side message drafts, carried like the queue flag for the same reason. */
+  readonly draftCount: number;
+  readonly reorderSupported: boolean;
   readonly canMoveUp: boolean;
   readonly canMoveDown: boolean;
 }
@@ -887,6 +1139,23 @@ export interface ThreadListProjectFolderMoreListItem {
   readonly hiddenCount: number;
 }
 
+export interface ThreadListGroupSectionListItem {
+  readonly type: "list-group-section";
+  readonly key: string;
+  readonly name: string;
+  readonly empty: boolean;
+}
+
+export interface ThreadListHiddenSectionListItem {
+  readonly type: "list-hidden-section";
+  readonly key: "list-hidden-section";
+}
+
+export interface ThreadListAutomationsSectionListItem {
+  readonly type: "list-automations-section";
+  readonly key: "list-automations-section";
+}
+
 export type ThreadListRowItem<P extends ThreadListPendingTask = ThreadListPendingTask> =
   | ThreadListThreadRow
   | ThreadListGroupListItem
@@ -894,10 +1163,13 @@ export type ThreadListRowItem<P extends ThreadListPendingTask = ThreadListPendin
   | ThreadListProjectFolderListItem
   | ThreadListProjectFolderMoreListItem
   | ThreadListWorkingShelfListItem
+  | ThreadListGroupSectionListItem
+  | ThreadListAutomationsSectionListItem
   | ThreadListSnoozedShelfListItem
+  | ThreadListHiddenSectionListItem
   | ThreadListSettledShelfListItem;
 
-export function spliceProjectFolderListItems<Item>(
+function spliceProjectFolderListItems<Item>(
   threadItems: ReadonlyArray<Item>,
   activeEnd: number,
   folders: ReadonlyArray<ThreadListProjectFolder>,
@@ -928,7 +1200,7 @@ export function spliceProjectFolderListItems<Item>(
   return out;
 }
 
-export function projectFolderListItemsAreEqual(
+function projectFolderListItemsAreEqual(
   previous: { readonly type: string },
   item: ThreadListProjectFolderListItem | ThreadListProjectFolderMoreListItem,
 ): boolean {
@@ -955,7 +1227,7 @@ export function projectFolderListItemsAreEqual(
  * Interleaves group headings with the thread rows of one or more adjacent sections, the rows
  * at `start` up to `end` of `rows`. Headings of other sections are left out.
  */
-export function withThreadGroupHeadings<Row>(
+function withThreadGroupHeadings<Row>(
   rows: ReadonlyArray<Row>,
   start: number,
   end: number,
@@ -994,11 +1266,15 @@ export function threadListRowsAreEqual<P extends ThreadListPendingTask>(
         previous.item.variant === item.item.variant &&
         previous.item.snoozed === item.item.snoozed &&
         previous.item.pinned === item.item.pinned &&
+        previous.item.hidden === item.item.hidden &&
+        previous.item.grouped === item.item.grouped &&
         previous.item.wokeAt === item.item.wokeAt &&
         previous.snoozeWakeLabelText === item.snoozeWakeLabelText &&
         previous.timeLabel === item.timeLabel &&
         previous.showTrailingDivider === item.showTrailingDivider &&
         previous.hasQueuedMessages === item.hasQueuedMessages &&
+        previous.draftCount === item.draftCount &&
+        previous.reorderSupported === item.reorderSupported &&
         previous.canMoveUp === item.canMoveUp &&
         previous.canMoveDown === item.canMoveDown
       );
@@ -1033,6 +1309,16 @@ export function threadListRowsAreEqual<P extends ThreadListPendingTask>(
         previous.expanded === item.expanded &&
         previous.disabled === item.disabled
       );
+    case "list-group-section":
+      return (
+        previous.type === "list-group-section" &&
+        previous.name === item.name &&
+        previous.empty === item.empty
+      );
+    case "list-automations-section":
+      return previous.type === "list-automations-section";
+    case "list-hidden-section":
+      return previous.type === "list-hidden-section";
     case "list-settled-shelf":
       return (
         previous.type === "list-settled-shelf" &&
@@ -1043,7 +1329,6 @@ export function threadListRowsAreEqual<P extends ThreadListPendingTask>(
   }
 }
 
-// Shells are replaced on change, so a shell's status checks and parsed label time stay valid.
 const threadTimeLabelSources = new WeakMap<
   EnvironmentThreadShell,
   {
@@ -1078,7 +1363,7 @@ function threadTimeLabelTimestamp(
  * Resolves row time labels for one list build. Rows share few distinct elapsed times, so each
  * is translated once per resolver; make a new one per build so the clock and language stay current.
  */
-export function createThreadListTimeLabelResolver(resolve: M) {
+function createThreadListTimeLabelResolver(resolve: M) {
   const elapsedLabels = new Map<number, string>();
   return (item: ThreadListItem, showSnoozeWakeLabel: boolean): string => {
     if (showSnoozeWakeLabel || (item.variant !== "slim" && item.wokeAt !== null)) return "";
@@ -1108,21 +1393,28 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
   readonly settledCount?: number;
   readonly settledShelfExpanded?: boolean;
   readonly settledShelfHeaderIndex?: number | null;
+  readonly hiddenSectionHeaderIndex?: number | null;
+  readonly automationsSectionHeaderIndex?: number | null;
+  readonly groupSections?: ReadonlyArray<ThreadListGroupSection>;
   readonly snoozeLabelNow?: string;
+  readonly pinReorderEnvironmentIds?: ReadonlySet<EnvironmentId>;
+  readonly activeReorderEnvironmentIds?: ReadonlySet<EnvironmentId>;
+  readonly workingShelfEnabled?: boolean;
   readonly queuedThreadKeys?: ReadonlySet<string>;
+  readonly draftCounts?: ReadonlyMap<string, number>;
   readonly moveAvailability?: ReadonlyMap<string, ThreadMoveAvailability>;
   readonly shelfPreferencesLoading?: boolean;
   readonly groupHeadings?: ThreadListLayout["groupHeadings"];
   readonly resolve?: M;
 }): ThreadListRowItem<P>[] {
   const resolve = input.resolve ?? mSource;
+  const timeLabel = createThreadListTimeLabelResolver(resolve);
   const queuedThreadKeys = input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined;
   const headings = input.groupHeadings ?? [];
   // A Snoozed heading that shows one wake time for its rows replaces their own labels.
   const sharedWakeGroups = new Set(
     headings.flatMap(({ heading }) => (heading.sharedWakeAt !== null ? [heading.group.id] : [])),
   );
-  const timeLabel = createThreadListTimeLabelResolver(resolve);
   const threadItems = input.items.map((item): ThreadListRowItem<P> => {
     const snoozeWakeLabelText =
       item.snoozed &&
@@ -1135,6 +1427,12 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
       item.variant === "card"
         ? input.moveAvailability?.get(`${item.thread.environmentId}:${item.thread.id}`)
         : undefined;
+    const reorderSupported =
+      !item.snoozed &&
+      (item.pinned
+        ? input.pinReorderEnvironmentIds?.has(item.thread.environmentId) === true
+        : input.workingShelfEnabled !== true &&
+          input.activeReorderEnvironmentIds?.has(item.thread.environmentId) === true);
     return {
       type: "list-thread",
       key: `list-thread:${item.thread.environmentId}:${item.thread.id}`,
@@ -1144,6 +1442,8 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
       showTrailingDivider: false,
       hasQueuedMessages:
         queuedThreadKeys?.has(`${item.thread.environmentId}:${item.thread.id}`) === true,
+      draftCount: input.draftCounts?.get(`${item.thread.environmentId}:${item.thread.id}`) ?? 0,
+      reorderSupported,
       canMoveUp: move?.canMoveUp === true,
       canMoveDown: move?.canMoveDown === true,
     };
@@ -1161,8 +1461,14 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
   const snoozedShelfHeaderIndex = input.snoozedShelfHeaderIndex ?? null;
   const settledCount = input.settledCount ?? 0;
   const settledShelfHeaderIndex = input.settledShelfHeaderIndex ?? null;
-  const snoozedEnd = settledShelfHeaderIndex ?? threadItems.length;
-  const workingEnd = snoozedShelfHeaderIndex ?? snoozedEnd;
+  const hiddenSectionHeaderIndex = input.hiddenSectionHeaderIndex ?? null;
+  const hiddenEnd = settledShelfHeaderIndex ?? threadItems.length;
+  const snoozedEnd = hiddenSectionHeaderIndex ?? hiddenEnd;
+  const automationsEnd = snoozedShelfHeaderIndex ?? snoozedEnd;
+  const automationsSectionHeaderIndex = input.automationsSectionHeaderIndex ?? null;
+  const groupsEnd = automationsSectionHeaderIndex ?? automationsEnd;
+  const groupSections = input.groupSections ?? [];
+  const workingEnd = groupSections[0]?.headerIndex ?? groupsEnd;
   const activeEnd = workingShelfHeaderIndex ?? workingEnd;
   const shelfDisabled = input.shelfPreferencesLoading === true;
   const toGroupItem = (heading: ThreadListGroupHeading): ThreadListGroupListItem => ({
@@ -1200,6 +1506,21 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
     });
     result.push(...section(workingShelfHeaderIndex, workingEnd, ["working"]));
   }
+  groupSections.forEach((section, index) => {
+    result.push({
+      type: "list-group-section",
+      key: `list-group-section:${section.name}`,
+      name: section.name,
+      empty: section.count === 0,
+    });
+    result.push(
+      ...threadItems.slice(section.headerIndex, groupSections[index + 1]?.headerIndex ?? groupsEnd),
+    );
+  });
+  if (automationsSectionHeaderIndex !== null) {
+    result.push({ type: "list-automations-section", key: "list-automations-section" });
+    result.push(...threadItems.slice(automationsSectionHeaderIndex, automationsEnd));
+  }
   if (snoozedShelfHeaderIndex !== null && snoozedCount > 0) {
     result.push({
       type: "list-snoozed-shelf",
@@ -1209,6 +1530,10 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
       disabled: shelfDisabled,
     });
     result.push(...section(snoozedShelfHeaderIndex, snoozedEnd, ["snoozed"]));
+  }
+  if (hiddenSectionHeaderIndex !== null) {
+    result.push({ type: "list-hidden-section", key: "list-hidden-section" });
+    result.push(...threadItems.slice(hiddenSectionHeaderIndex, hiddenEnd));
   }
   if (settledShelfHeaderIndex !== null && settledCount > 0) {
     result.push({
@@ -1231,9 +1556,8 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
   });
 }
 
-const sortSettledThreadsReusingLast = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
-
 const NO_CONTENT_ONLY_KEYS: ReadonlySet<string> = new Set();
+const sortSettledThreadsReusingLast = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
 
 export function buildThreadListItems(input: {
   readonly pendingOrder?: PendingThreadOrder | null;
@@ -1245,10 +1569,23 @@ export function buildThreadListItems(input: {
   }> | null;
   readonly delegatedUnderParent?: ReadonlySet<string>;
   readonly searchQuery: string;
-  readonly matchedThreadKeys?: ReadonlySet<string>;
-  /** Titles a search also matches, by `environmentId:projectId`; leave scratch projects out. */
+  readonly messageMatches?: ThreadListMessageMatches;
   readonly projectTitleByKey?: ReadonlyMap<string, string>;
   readonly environmentLabelById?: ReadonlyMap<EnvironmentId, string>;
+  /** Environments whose server supports thread.hidden.set. */
+  readonly hidingEnvironmentIds?: ReadonlySet<EnvironmentId>;
+  /** Environments whose server supports thread.group.set. */
+  readonly groupEnvironmentIds?: ReadonlySet<EnvironmentId>;
+  /** Groups whose threads keep their Threads, Snoozed or Settled place and also list under
+      the group's page when that place isn't picked. */
+  readonly groupsShownInThreads?: ReadonlySet<string>;
+  /** Groups whose settled threads stay on Settled instead of the group's page. */
+  readonly groupsHidingSettled?: ReadonlySet<string>;
+  /** Environments whose settled automation threads list under Settled instead of Automations. */
+  readonly automationsHidingSettledEnvironmentIds?: ReadonlySet<EnvironmentId>;
+  /** Without a filter menu, keep all rows on the ordinary shelves. */
+  readonly pages?: ReadonlyArray<ThreadListPage>;
+  /** Max settled rows to render; the rest are counted, not built. */
   readonly settledLimit?: number;
   readonly now: string;
   readonly workingShelfEnabled?: boolean;
@@ -1284,14 +1621,49 @@ export function buildThreadListItems(input: {
     : null;
   const projectFolders = input.projectFolders ?? null;
   const workingShelfEnabled = input.workingShelfEnabled === true && projectFolders === null;
-  sortSectionsReusingLast ??= createMemoizedSectionThreadSorters<EnvironmentThreadShell>();
-  const partition = partitionThreadList({
-    threads: input.threads,
-    now,
+  const showPage = (page: ThreadListPage) =>
+    input.pages?.includes(page) ?? (page !== "hidden" && !page.startsWith("group:"));
+  const searchActive = foldSearchQuery(input.searchQuery).length > 0;
+  const pageByThread = new Map<EnvironmentThreadShell, ThreadListPage>();
+  for (const thread of input.threads) {
+    const page =
+      input.pages === undefined ? "threads" : threadListPages(thread, input).find(showPage);
+    if (page !== undefined) pageByThread.set(thread, page);
+  }
+  const visible = filterVisibleThreadListThreads([...pageByThread.keys()], {
     environmentId: input.environmentId,
     scopedProjectKeys,
     delegatedUnderParent: input.delegatedUnderParent,
-    queuedThreadKeys: input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined,
+  });
+  const shelfThreads: EnvironmentThreadShell[] = [];
+  const hidden: EnvironmentThreadShell[] = [];
+  const automations: EnvironmentThreadShell[] = [];
+  const grouped = new Map<string, EnvironmentThreadShell[]>();
+  const searchThreads: EnvironmentThreadShell[] = [];
+  const groupedSearchThreads = new Set<EnvironmentThreadShell>();
+  for (const thread of visible) {
+    const page = pageByThread.get(thread)!;
+    if (searchActive) searchThreads.push(thread);
+    if (page === "hidden") {
+      hidden.push(thread);
+    } else if (page === "automations") {
+      automations.push(thread);
+      if (searchActive) groupedSearchThreads.add(thread);
+    } else if (page.startsWith("group:")) {
+      const name = page.slice("group:".length);
+      const members = grouped.get(name);
+      if (members === undefined) grouped.set(name, [thread]);
+      else members.push(thread);
+      if (searchActive) groupedSearchThreads.add(thread);
+    } else {
+      shelfThreads.push(thread);
+    }
+  }
+  sortSectionsReusingLast ??= createMemoizedSectionThreadSorters<EnvironmentThreadShell>();
+  const partition = partitionThreadList({
+    threads: shelfThreads,
+    now,
+    queuedThreadKeys: input.queuedThreadKeys,
     workingShelfEnabled,
     sortActiveBySend: projectFolders !== null,
     isWorking: input.isWorking,
@@ -1300,28 +1672,27 @@ export function buildThreadListItems(input: {
     sortSections: sortSectionsReusingLast,
   });
 
-  if (foldSearchQuery(input.searchQuery).length > 0) {
+  if (searchActive) {
     // Searching lists every match by rank across shelves, as the palette and
     // the web sidebar do, then threads listed for their messages in the
     // server's order. Each row keeps its shelf's look.
-    const { projectTitleByKey, environmentLabelById } = input;
-    const { titleMatches, contentMatches } = searchThreadList(
-      filterSearchableThreads(partition.searchableThreads),
+    const { results, contentMatches } = searchThreadList(
+      filterSearchableThreads(searchThreads),
       input.searchQuery,
-      input.matchedThreadKeys,
+      input.messageMatches,
       Date.parse(now),
       {
-        ...(projectTitleByKey === undefined
+        ...(input.projectTitleByKey === undefined
           ? {}
           : {
               projectTitleOf: (thread) =>
-                projectTitleByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null,
+                input.projectTitleByKey?.get(`${thread.environmentId}:${thread.projectId}`) ?? null,
             }),
-        ...(environmentLabelById === undefined
+        ...(input.environmentLabelById === undefined
           ? {}
           : {
               environmentLabelOf: (thread) =>
-                environmentLabelById.get(thread.environmentId) ?? null,
+                input.environmentLabelById?.get(thread.environmentId) ?? null,
             }),
       },
     );
@@ -1333,17 +1704,23 @@ export function buildThreadListItems(input: {
     const slim = new Set([...partition.snoozedThreads, ...partition.settledThreads]);
     const snoozedThreads = new Set(partition.snoozedThreads);
     const pinnedThreads = new Set(partition.pinnedThreads);
-    const results = [...titleMatches, ...contentMatches];
+    const hiddenThreads = new Set(hidden);
     return {
       items: results.map((thread, index) => ({
         thread,
         variant: slim.has(thread) ? "slim" : "card",
         snoozed: snoozedThreads.has(thread),
         pinned: pinnedThreads.has(thread),
+        hidden: hiddenThreads.has(thread),
+        grouped: groupedSearchThreads.has(thread),
         wokeAt: slim.has(thread) ? null : resolveThreadListWokeAt(thread, { now }),
         isLast: index === results.length - 1,
       })),
       hiddenSettledCount: 0,
+      hiddenCount: results.filter((thread) => hiddenThreads.has(thread)).length,
+      hiddenSectionHeaderIndex: null,
+      automationsSectionHeaderIndex: null,
+      groupSections: [],
       listedSettledThreads: [],
       workingCount: 0,
       workingShelfHeaderIndex: null,
@@ -1379,7 +1756,7 @@ export function buildThreadListItems(input: {
     parkedRouteThreadKey: selectedThreadKey,
     settledLimit: input.settledLimit ?? Number.POSITIVE_INFINITY,
     isListedSettled: input.isListedSettled,
-    unloadedSettledCount: input.unloadedSettledCount,
+    unloadedSettledCount: showPage("settled") ? input.unloadedSettledCount : undefined,
   });
 
   const items: ThreadListItem[] = [];
@@ -1412,6 +1789,8 @@ export function buildThreadListItems(input: {
         ...(grouped.ends?.has(thread) ? { groupEnd: true } : {}),
         ...(thread.group && grouped.activeIds?.has(thread.group.id) ? { groupActive: true } : {}),
         ...shape,
+        hidden: false,
+        grouped: false,
         // A pinned group brings its unpinned members into Pinned.
         pinned: shape.pinned && thread.pinnedAt != null,
         wokeAt: shape.variant !== "slim" ? resolveThreadListWokeAt(thread, { now }) : null,
@@ -1420,16 +1799,21 @@ export function buildThreadListItems(input: {
     }
   };
   push("pinned", orderedPinned, { variant: "card", snoozed: false, pinned: true });
-  let folders: ThreadListProjectFolder[] | null = null;
-  if (projectFolders !== null) {
-    const built = buildProjectFolderSections({
-      projectFolders,
-      activeThreads: orderedActive,
-      startIndex: items.length,
-      selectedThreadKey,
+  const builtFolders =
+    projectFolders === null
+      ? null
+      : buildProjectFolderSections({
+          projectFolders,
+          activeThreads: orderedActive,
+          startIndex: items.length,
+          selectedThreadKey,
+        });
+  if (builtFolders) {
+    push("active", builtFolders.visibleThreads, {
+      variant: "folder",
+      snoozed: false,
+      pinned: false,
     });
-    folders = built.folders;
-    push("active", built.visibleThreads, { variant: "folder", snoozed: false, pinned: false });
   } else {
     push("active", orderedActive, { variant: "card", snoozed: false, pinned: false });
   }
@@ -1440,6 +1824,44 @@ export function buildThreadListItems(input: {
     { variant: "card", snoozed: false, pinned: false },
     input.workingShelfExpanded ? partition.workingThreads : null,
   );
+  const groupSections: ThreadListGroupSection[] = [];
+  // Picked groups render even when empty, as a title with an Empty line.
+  const pickedGroupNames = (input.pages ?? [])
+    .filter((page) => page.startsWith("group:"))
+    .map((page) => page.slice("group:".length))
+    .sort((left, right) => left.localeCompare(right));
+  for (const groupName of pickedGroupNames) {
+    const members = sortActiveThreadsByOrderKey(grouped.get(groupName) ?? []);
+    groupSections.push({ name: groupName, headerIndex: items.length, count: members.length });
+    for (const thread of members) {
+      items.push({
+        thread,
+        // Settled members keep the slim row and its Un-settle action.
+        variant: thread.settledOverride === "settled" ? "slim" : "card",
+        snoozed: false,
+        pinned: false,
+        hidden: false,
+        grouped: true,
+        wokeAt: resolveThreadListWokeAt(thread, { now }),
+        isLast: false,
+      });
+    }
+  }
+  const orderedAutomations = sortActiveThreadsByOrderKey(automations);
+  const automationsSectionHeaderIndex = orderedAutomations.length > 0 ? items.length : null;
+  for (const thread of orderedAutomations) {
+    items.push({
+      thread,
+      variant: thread.settledOverride === "settled" ? "slim" : "card",
+      snoozed: false,
+      pinned: false,
+      hidden: false,
+      // Like a group's rows, never part of an arrangeable section.
+      grouped: true,
+      wokeAt: resolveThreadListWokeAt(thread, { now }),
+      isLast: false,
+    });
+  }
   const snoozedShelfHeaderIndex = shelves.snoozedCount > 0 ? items.length : null;
   push(
     "snoozed",
@@ -1447,6 +1869,24 @@ export function buildThreadListItems(input: {
     { variant: "slim", snoozed: true, pinned: false },
     input.snoozedShelfExpanded ? partition.snoozedThreads : null,
   );
+  // Most recently hidden first.
+  const orderedHidden = [...hidden].sort(
+    (left, right) =>
+      (Date.parse(right.hiddenAt ?? "") || 0) - (Date.parse(left.hiddenAt ?? "") || 0),
+  );
+  const hiddenSectionHeaderIndex = orderedHidden.length > 0 ? items.length : null;
+  for (const thread of orderedHidden) {
+    items.push({
+      thread,
+      variant: "slim",
+      snoozed: false,
+      pinned: false,
+      hidden: true,
+      grouped: false,
+      wokeAt: null,
+      isLast: false,
+    });
+  }
   const settledShelfHeaderIndex = shelves.settledCount > 0 ? items.length : null;
   push(
     "settled",
@@ -1460,7 +1900,7 @@ export function buildThreadListItems(input: {
   }
   return {
     items,
-    projectFolders: folders,
+    projectFolders: builtFolders?.folders ?? null,
     hiddenSettledCount: shelves.hiddenSettledCount,
     listedSettledThreads: shelves.listedSettledThreads,
     workingCount: shelves.workingCount,
@@ -1469,6 +1909,10 @@ export function buildThreadListItems(input: {
     snoozedShelfHeaderIndex,
     settledCount: shelves.settledCount,
     settledShelfHeaderIndex,
+    automationsSectionHeaderIndex,
+    hiddenCount: orderedHidden.length,
+    hiddenSectionHeaderIndex,
+    groupSections,
     nextSnoozeWakeAt: partition.nextSnoozeWakeAt,
     contentOnlyThreadKeys: NO_CONTENT_ONLY_KEYS,
     groupHeadings,

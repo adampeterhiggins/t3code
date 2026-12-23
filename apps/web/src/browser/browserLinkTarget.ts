@@ -8,7 +8,7 @@ import { ensureClientSettingsHydrated, getClientSettings } from "~/hooks/useSett
 import { isQuickMessageWindow } from "~/components/quickMessage/quickMessageWindow";
 import { readEnvironmentScope } from "~/state/session";
 import { isPreviewAvailableFor } from "./previewRuntime";
-import { isWebUrl } from "./webUrl";
+import { isWebUrl } from "@t3tools/shared/url";
 
 export { isWebUrl };
 

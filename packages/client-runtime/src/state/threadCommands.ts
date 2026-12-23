@@ -31,7 +31,6 @@ import {
   resolveGuestMessage,
   cancelQueuedRun,
   confirmSideChatTurn,
-  createThread,
   deleteThread,
   editQueuedRun,
   interruptThreadTurn,
@@ -91,7 +90,6 @@ import { bumpMcpGatewayRevision } from "./mcpGatewayRevision.ts";
 export type {
   ArchiveThreadInput,
   CancelQueuedRunInput,
-  CreateThreadInput,
   DeleteThreadInput,
   EditQueuedRunInput,
   InterruptThreadTurnInput,
@@ -314,7 +312,6 @@ export function createThreadEnvironmentAtoms<R, E>(
   const sent = {
     armTitleRegeneration: threadCommand("regenerate-title", armTitleRegeneration),
 
-    create: threadCommand("create", createThread),
     delete: threadCommand("delete", deleteThread),
     closeGuestShare: threadCommand("close-guest-share", closeGuestShare),
     resolveGuestMessage: threadCommand("resolve-guest-message", resolveGuestMessage),

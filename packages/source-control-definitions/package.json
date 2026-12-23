@@ -3,22 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./registry": {
-      "types": "./src/registry.ts",
-      "import": "./src/registry.ts"
-    },
-    "./composerObjectLinks": {
-      "types": "./src/composerObjectLinks.ts",
-      "import": "./src/composerObjectLinks.ts"
-    },
-    "./composerPullRequestMatches": {
-      "types": "./src/composerPullRequestMatches.ts",
-      "import": "./src/composerPullRequestMatches.ts"
-    },
-    "./integrationContextRecords": {
-      "types": "./src/integrationContextRecords.ts",
-      "import": "./src/integrationContextRecords.ts"
-    }
+    "./registry": "./src/registry.ts",
+    "./composerObjectLinks": "./src/composerObjectLinks.ts",
+    "./composerPullRequestMatches": "./src/composerPullRequestMatches.ts",
+    "./integrationContextRecords": "./src/integrationContextRecords.ts"
   },
   "dependencies": {
     "@t3tools/contracts": "workspace:*",

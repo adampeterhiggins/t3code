@@ -137,6 +137,7 @@ function fromGitHubApiError(
     case "GitHubApiAuthenticationError":
     case "GitHubAppSessionError":
       return new GitHubCliAuthenticationError(context);
+    case "GitHubCliOutdatedError":
     case "GitHubCliFailedError":
     case "GitHubCliTimeoutError":
       return new GitHubCliCommandError(context);

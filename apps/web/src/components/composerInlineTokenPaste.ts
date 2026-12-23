@@ -37,7 +37,8 @@ export function readPastedComposerClipboard(
   plainTextOnly = false,
 ) {
   const plain = readPastedPlainText(clipboardData);
-  if (plainTextOnly || !plain) return { text: plain, context: null, fileLinks: null };
+  if (plainTextOnly || !plain)
+    return { text: plain, context: null, fileLinks: null, hasCopiedContext: false };
   const html = clipboardData.getData("text/html");
   const text = restorePastedMarkdownLinks(plain, html);
   const fileLinks = pastedFilePathsAsComposerFileLinks(text);
@@ -48,7 +49,7 @@ export function readPastedComposerClipboard(
   const source =
     copied?.source ??
     (threads.records[0] ? { environmentId: threads.records[0].environmentId } : null);
-  if (source === null) return { text, context: null, fileLinks };
+  if (source === null) return { text, context: null, fileLinks, hasCopiedContext: false };
   const pastedIds = new Set<string>(
     collectComposerContextReferences(threads.text).map((occurrence) => occurrence.contextId),
   );
@@ -69,7 +70,9 @@ export function readPastedComposerClipboard(
     source,
     records: [...records.values()].filter((record) => pastedIds.has(record.contextId)),
   };
-  return { text, context, fileLinks };
+  const hasCopiedContext =
+    copied?.records.some((record) => pastedIds.has(record.contextId)) ?? false;
+  return { text, context, fileLinks, hasCopiedContext };
 }
 
 export type PastedComposerClipboard = ReturnType<typeof readPastedComposerClipboard>;

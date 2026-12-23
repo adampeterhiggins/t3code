@@ -4,8 +4,7 @@ import { googleEnvironment } from "../../state/google";
 import { useEnvironmentQuery } from "../../state/query";
 import { useEnvironmentServerConfig } from "../../state/entities";
 import { useDebouncedValue } from "../../state/queries";
-import * as Option from "effect/Option";
-import { useEnvironmentThread } from "../../state/threads";
+import { useThreadProjection } from "../../state/use-thread-detail";
 import { threadPullRequestKeyOf } from "@t3tools/client-runtime/thread-pull-requests";
 import * as Dialog from "../../components/ui/Dialog";
 import type {
@@ -61,6 +60,7 @@ import {
   setComposerDraftContext,
   useComposerDraftSelection,
 } from "../../state/use-composer-drafts";
+import { foldSearchText } from "@t3tools/shared/path";
 import { USAGE_LIMITS_COMMAND } from "@t3tools/shared/usageLimits";
 import {
   detectComposerTrigger,
@@ -181,8 +181,7 @@ export function buildComposerSlashCommandItems(
   },
   resolve: MessageResolver = mSource,
 ): ComposerCommandItem[] {
-  const query = input.query.toLowerCase();
-  const nfcQuery = query.normalize("NFC");
+  const query = foldSearchText(input.query);
   const allowInteractionMode =
     input.allowInteractionMode && input.selectedProviderStatus?.showInteractionModeToggle !== false;
   const builtIn = [
@@ -258,9 +257,8 @@ export function buildComposerSlashCommandItems(
     });
   }
   for (const command of input.selectedProviderStatus?.slashCommands ?? []) {
-    const name = command.name.toLowerCase();
-    if (!name.includes(query) && !name.normalize("NFC").includes(nfcQuery)) continue;
-    if (name === "fork") continue;
+    if (!foldSearchText(command.name).includes(query)) continue;
+    if (command.name.toLowerCase() === "fork") continue;
     if (command.name === "clear" && input.offersFreshSession) continue;
     if (command.name === "compact" && !input.hasCompactableConversation) continue;
     if (command.name === USAGE_LIMITS_COMMAND.name && input.offersUsageLimits && !input.hasThread) {
@@ -560,11 +558,12 @@ export function useComposerCommandMenu({
     };
   })();
   const referenceDraft = useComposerDraft(draftKey ?? ownerKey);
-  const referenceThread = useEnvironmentThread(
-    trigger?.kind === "pull-request" ? environmentId : null,
-    currentThreadId,
+  const referenceThread = useThreadProjection(
+    trigger?.kind === "pull-request" && environmentId !== null && currentThreadId !== null
+      ? { environmentId, threadId: currentThreadId }
+      : null,
   );
-  const referenceMessages = Option.getOrNull(referenceThread.data)?.messages ?? [];
+  const referenceMessages = referenceThread?.projection.messages ?? [];
   const pullRequestRemoteUrls = (() =>
     [
       ...(referenceDraft.context?.records ?? []),
