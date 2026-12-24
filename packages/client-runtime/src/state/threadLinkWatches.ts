@@ -4,7 +4,7 @@ import {
   type ThreadLinkWatch,
   WS_METHODS,
 } from "@t3tools/contracts";
-import type { Atom } from "effect/reactivity";
+import type * as Atom from "effect/reactivity/Atom";
 
 import {
   createEnvironmentRpcCommand,

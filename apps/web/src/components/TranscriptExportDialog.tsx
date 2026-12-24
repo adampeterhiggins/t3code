@@ -7,7 +7,7 @@ import type {
   ThreadId,
 } from "@t3tools/contracts";
 import { CopyIcon, DownloadIcon } from "lucide-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 

@@ -44,7 +44,7 @@ import type {
   SidebarThreadSortOrder,
 } from "@t3tools/contracts/settings";
 import * as Schema from "effect/Schema";
-import type { AsyncResult } from "effect/reactivity";
+import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   effectiveSnoozed,
   hasUnseenRunFailure,

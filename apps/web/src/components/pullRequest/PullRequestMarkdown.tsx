@@ -154,6 +154,7 @@ function PullRequestBodySegmentView({
         cwd={cwd}
         threadRef={threadRef}
         pullRequestPanelRef={threadRef ?? listPanelRef}
+        projectId={context?.projectId}
         environmentId={environmentId}
         {...(segment.kind === "markdown" && segment.footnotes
           ? { extensions: pullRequestFootnoteExtensions(context?.extensions, segment.footnotes) }

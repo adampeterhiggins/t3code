@@ -10,7 +10,7 @@ import {
   type SlackThreadContext,
   WebPageError,
 } from "@t3tools/contracts";
-import { Cause } from "effect";
+import * as Cause from "effect/Cause";
 import { useLayoutEffect } from "react";
 import { render } from "../../../test/render";
 import { describe, expect, it, vi } from "vite-plus/test";

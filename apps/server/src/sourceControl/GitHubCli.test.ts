@@ -3,7 +3,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
-import { ChildProcessSpawner } from "effect/process";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as GitHubRest from "@t3tools/source-control-github/server/GitHubRest";
 import * as GitHubCli from "./GitHubCli.ts";

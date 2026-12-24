@@ -8,7 +8,7 @@ import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/th
 import { isListedThreadLineage } from "@t3tools/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { defaultAnimateLayoutChanges, type AnimateLayoutChanges } from "@dnd-kit/sortable";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   animateSidebarLayoutChanges,
   buildBulkTitleRegenerationContextMenuItem,

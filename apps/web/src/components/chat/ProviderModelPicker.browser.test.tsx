@@ -7,7 +7,8 @@ import {
 } from "@t3tools/contracts";
 
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 

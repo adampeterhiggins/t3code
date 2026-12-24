@@ -1,5 +1,5 @@
 import { assert, describe, expect, it } from "@effect/vitest";
-import { Tool } from "effect/ai";
+import * as Tool from "effect/ai/Tool";
 import * as Schema from "effect/Schema";
 import { T3_CODE_ORCHESTRATION_INSTRUCTIONS } from "@t3tools/provider-core/server/orchestrationInstructions";
 
@@ -17,10 +17,13 @@ describe("orchestrator MCP tool guidance", () => {
     assert.include(CreateThreadsTool.description ?? "", "not delegation");
     assert.include(CreateThreadsTool.description ?? "", "call delegate_task");
     assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "another provider's model");
-    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "by default for reviews and re-checks");
     assert.include(
       T3_CODE_ORCHESTRATION_INSTRUCTIONS,
-      "continue the delegate's thread with `t3_thread_send`",
+      "Reviews and re-checks: a new `delegate_task` by default",
+    );
+    assert.include(
+      T3_CODE_ORCHESTRATION_INSTRUCTIONS,
+      "`t3_thread_send` to the delegate's thread even after it ends",
     );
     // Subagents can get their own worktree without leaving the caller's lineage.
     assert.include(DelegateTaskTool.description ?? "", "workspaceStrategy");

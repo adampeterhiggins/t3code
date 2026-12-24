@@ -1,5 +1,5 @@
 import { TERMINAL_ANSI_ROLES } from "@t3tools/shared/themePalettes";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import {
   bundledPaletteThemeId,

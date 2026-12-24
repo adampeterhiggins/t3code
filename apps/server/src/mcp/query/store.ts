@@ -4,7 +4,7 @@ import {
 } from "../../sourceControl/threadPullRequests.ts";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
-import type { Fragment } from "effect/sql/Statement";
+import type * as Statement from "effect/sql/Statement";
 
 import type {
   ActivityEntry,
@@ -300,7 +300,7 @@ export const makeQueryStore = Effect.gen(function* () {
 
   const direction = (order: Order) => (order === "asc" ? sql`ASC` : sql`DESC`);
   /** Keyset condition for rows after `key` in `order`; columns must match the ORDER BY. */
-  const after = (columns: Fragment, page: PageRequest): Fragment =>
+  const after = (columns: Statement.Fragment, page: PageRequest): Statement.Fragment =>
     page.after === null
       ? sql`1 = 1`
       : sql`(${columns}) ${page.order === "asc" ? sql`>` : sql`<`} ${sql.in(page.after)}`;
@@ -325,7 +325,7 @@ export const makeQueryStore = Effect.gen(function* () {
   const liveThreads = sql`t.deleted_at IS NULL AND p.deleted_at IS NULL`;
   const notSubagent = sql`json_extract(t.payload_json, '$.lineage.relationshipToParent') IS NOT 'subagent'`;
   /** Threads a query covers: the named one, or every listed one in scope. */
-  const scopeConditions = (scope: Scope): ReadonlyArray<Fragment> => [
+  const scopeConditions = (scope: Scope): ReadonlyArray<Statement.Fragment> => [
     liveThreads,
     scope.threadId === undefined ? notSubagent : sql`t.thread_id = ${scope.threadId}`,
     ...(scope.projectId === undefined ? [] : [sql`t.project_id = ${scope.projectId}`]),
@@ -424,7 +424,7 @@ export const makeQueryStore = Effect.gen(function* () {
     )
   )`;
 
-  const threadConditions = (filter: ThreadFilter): Fragment =>
+  const threadConditions = (filter: ThreadFilter): Statement.Fragment =>
     sql.and([
       ...scopeConditions(filter),
       ...(filter.archived === "only"
@@ -447,7 +447,7 @@ export const makeQueryStore = Effect.gen(function* () {
    * Live pull request links, one row per thread and pull request. Threads
    * whose payload predates `pullRequests` carry a single `linkedPullRequest`.
    */
-  const pullRequestRows = (conditions: ReadonlyArray<Fragment>) => sql`
+  const pullRequestRows = (conditions: ReadonlyArray<Statement.Fragment>) => sql`
     SELECT json_extract(link.value, '$.host') AS host,
       json_extract(link.value, '$.repository') AS repository,
       json_extract(link.value, '$.number') AS number,
@@ -697,8 +697,8 @@ export const makeQueryStore = Effect.gen(function* () {
    */
   const planRows = (input: {
     readonly maxChars: number;
-    readonly itemScope: Fragment;
-    readonly conditions: ReadonlyArray<Fragment>;
+    readonly itemScope: Statement.Fragment;
+    readonly conditions: ReadonlyArray<Statement.Fragment>;
   }) => sql`
     SELECT pl.plan_id AS "planId", pl.thread_id AS "threadId", t.title AS "threadTitle",
       t.project_id AS "projectId", pl.run_id AS "turnId", pl.status,
@@ -1031,7 +1031,8 @@ export const makeQueryStore = Effect.gen(function* () {
     page: PageRequest,
   ) {
     const { since, until } = input.window;
-    const inWindow = (column: Fragment) => sql`${column} >= ${since} AND ${column} < ${until}`;
+    const inWindow = (column: Statement.Fragment) =>
+      sql`${column} >= ${since} AND ${column} < ${until}`;
     const rows = yield* sql<TimelineEntry>`
       WITH feed AS (
         SELECT t.created_at AS at, 'thread.created' AS kind, t.thread_id AS id,

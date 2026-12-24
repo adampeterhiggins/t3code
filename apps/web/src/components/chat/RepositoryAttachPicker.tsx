@@ -17,7 +17,7 @@ import type {
   ScopedThreadRef,
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { T, useGT, useMessages } from "gt-react";
 import { ExternalLinkIcon, FolderGit2Icon, LockIcon, LockOpenIcon } from "lucide-react";
 import { useState } from "react";

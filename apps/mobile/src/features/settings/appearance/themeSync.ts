@@ -9,7 +9,7 @@ import {
   rememberThemeSyncSetAt,
   type ThemePair,
 } from "@t3tools/client-runtime/theme-sync";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { getMessages, msg } from "gt-react-native";
 
 import * as Dialog from "../../../components/ui/Dialog";

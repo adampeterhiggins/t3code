@@ -4,7 +4,7 @@ import {
   type LinearIssueReferences,
   mayHaveLinearIssueReference,
 } from "@t3tools/shared/linearIssueReferences";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { createContext, useContext, useMemo } from "react";
 
 import {

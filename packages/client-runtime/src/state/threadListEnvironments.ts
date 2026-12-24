@@ -11,7 +11,7 @@ import {
   type NamedThreadGroup as ThreadGroup,
   type ThreadGroups,
 } from "@t3tools/contracts/settings";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 export type ThreadListProvider = Pick<
   ServerProvider,

@@ -25,7 +25,7 @@ import type {
 } from "@t3tools/contracts";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages, Var, part, plural as gtPlural } from "gt-react";
 import { CalendarClockIcon, CalendarPlusIcon, GitBranchIcon } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useState } from "react";

@@ -1,5 +1,5 @@
 // oxlint-disable effecttsgo/node-builtin-import -- This Node integration uses native APIs for its process, filesystem, or test boundary.
-import { layerPosix as nodePathLayerPosix } from "@effect/platform-node/NodePath";
+import * as EffectNodePath from "@effect/platform-node/NodePath";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -8,7 +8,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
-import { ChildProcessSpawner } from "effect/process";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
@@ -23,7 +23,7 @@ const encodeJson = Schema.encodeUnknownSync(Schema.fromJsonString(Schema.Unknown
 /** Posix path semantics keep parser expectations identical on every host. */
 const decodeWithPosixPaths = (stdout: string, cwd?: string) =>
   Effect.gen(function* () {
-    const path = yield* Path.Path.pipe(Effect.provide(nodePathLayerPosix));
+    const path = yield* Path.Path.pipe(Effect.provide(EffectNodePath.layerPosix));
     return decodeDevinSkillRecords(stdout, path, cwd);
   });
 
@@ -243,7 +243,7 @@ describe("discoverDevinSkills", () => {
           ChildProcessSpawner.ChildProcessSpawner,
           makeListSpawner("[]", 0, observed),
         ),
-        Effect.provide(nodePathLayerPosix),
+        Effect.provide(EffectNodePath.layerPosix),
       );
 
       expect(observed.cwds).toContain(cwd);
@@ -254,7 +254,7 @@ describe("discoverDevinSkills", () => {
     Effect.gen(function* () {
       const skills = yield* discoverDevinSkills({ binaryPath: "devin" }, {}).pipe(
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, makeListSpawner("[]")),
-        Effect.provide(nodePathLayerPosix),
+        Effect.provide(EffectNodePath.layerPosix),
       );
       expect(skills).toEqual([]);
     }),
@@ -264,7 +264,7 @@ describe("discoverDevinSkills", () => {
     Effect.gen(function* () {
       const exit = yield* discoverDevinSkills({ binaryPath: "devin" }, {}).pipe(
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, makeListSpawner("", 2)),
-        Effect.provide(nodePathLayerPosix),
+        Effect.provide(EffectNodePath.layerPosix),
         Effect.exit,
       );
       const error = findProbeError(exit);
@@ -277,7 +277,7 @@ describe("discoverDevinSkills", () => {
     Effect.gen(function* () {
       const exit = yield* discoverDevinSkills({ binaryPath: "devin" }, {}).pipe(
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, makeListSpawner("not json")),
-        Effect.provide(nodePathLayerPosix),
+        Effect.provide(EffectNodePath.layerPosix),
         Effect.exit,
       );
       expect(findProbeError(exit)?.stage).toBe("decode");
@@ -291,7 +291,7 @@ describe("discoverDevinSkills", () => {
           ChildProcessSpawner.ChildProcessSpawner,
           makeListSpawner('{"skills": []}'),
         ),
-        Effect.provide(nodePathLayerPosix),
+        Effect.provide(EffectNodePath.layerPosix),
         Effect.exit,
       );
       expect(findProbeError(exit)?.stage).toBe("decode");

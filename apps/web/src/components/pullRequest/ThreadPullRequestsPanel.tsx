@@ -1,3 +1,5 @@
+import { useAtomValue } from "@effect/atom-react";
+import * as Atom from "effect/reactivity/Atom";
 import type {
   DevinReviewSummary,
   PullRequestRef,
@@ -6,8 +8,6 @@ import type {
   ScopedThreadRef,
   ThreadPullRequestLink,
 } from "@t3tools/contracts";
-import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
 import {
   sourceControlClients,
   UNKNOWN_SOURCE_CONTROL_CLIENT,
