@@ -18,6 +18,7 @@ import {
   registerReadAloudFeed,
 } from "../read-aloud/readAloudFollow";
 import { resolveWorktreeSetupAnchorIndex } from "./worktree-setup-state";
+import { blankCodexQuestionFences } from "@t3tools/shared/codexQuestionBlocks";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 import { Sheet } from "../../components/ui/Sheet";
 import { ListActionRow } from "../../components/ui/ListActionRow";
@@ -65,6 +66,7 @@ import { LinkRequestCard } from "./LinkRequestCard";
 import { FeedbackRequestCard } from "./FeedbackRequestCard";
 import { HandoffRequestCard } from "./HandoffRequestCard";
 import { SecretRequestCard } from "./SecretRequestCard";
+import { PullRequestGlyph } from "../pull-requests/pullRequestGlyphs";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import {
   WorktreePreparingHeader,
@@ -83,6 +85,7 @@ import type { HandoffEndpoints } from "@t3tools/client-runtime/handoff";
 import {
   IDLE_COMPACTING_LABELS,
   fileQuotePreview,
+  resolveUserMessageDelivery,
   resolveUserMessageFileCards,
   resolveUserMessagePresentation,
   splitUserMessageFileQuotes,
@@ -512,6 +515,7 @@ export interface ThreadFeedProps {
   readonly workspaceRoot?: string | null;
   readonly feed: ReadonlyArray<ThreadFeedEntry>;
   readonly pendingHandoff?: HandoffEndpoints | null;
+  readonly mergeBackPending?: boolean;
   /** Thread states that close the feed: background work, then snooze or settle. */
   readonly statusLines?: ReadonlyArray<ThreadStatusLineModel>;
   readonly footer?: ReactNode;
@@ -2228,6 +2232,8 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
       : EMPTY_ASSISTANT_MESSAGE_TEXT_ATOM,
   );
   const renderedText = liveText ?? message.text;
+  // Only an agent's reply holds a Codex question block; plans and reasoning stay as written.
+  const shownMarkdown = useMemo(() => blankCodexQuestionFences(renderedText), [renderedText]);
   if (renderedText.trim().length === 0 && attachments.length === 0) {
     return null;
   }
@@ -2247,7 +2253,7 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
       {renderedText.trim().length > 0 ? (
         <MarkdownImageAvailableWidthContext value={props.markdownContentWidth}>
           <AssistantMarkdownContent
-            markdown={renderedText}
+            markdown={shownMarkdown}
             environmentId={props.environmentId}
             citationSource={{ threadId: props.threadId, messageId: message.id }}
             onCiteAssistantText={props.onCiteAssistantText}
@@ -2791,6 +2797,40 @@ function renderFeedEntry(
         />
       );
     }
+    const intentBadge = resolveUserMessageIntentBadge(
+      message.inputIntent,
+      resolveUserMessageDelivery({
+        intent: message.inputIntent,
+        status: message.projectedItem?.item.status,
+        continuesSteer: entry.userMessageGrouping.continuesSteer,
+      }),
+      props.m,
+    );
+    const deliveryBadge = intentBadge ? (
+      <View
+        accessible
+        accessibilityLabel={intentBadge.accessibilityLabel}
+        className="flex-row items-center gap-1"
+      >
+        {intentBadge.label ? (
+          <SymbolView name="arrow.uturn.forward" size={12} tintColor={iconSubtleColor} />
+        ) : null}
+        <Text className="font-t3-medium text-xs text-foreground-secondary">
+          {intentBadge.label}
+          {intentBadge.problemLabel ? (
+            <>
+              {intentBadge.label ? " · " : null}
+              <Text className="font-t3-medium text-xs text-danger-foreground">
+                {intentBadge.problemLabel}
+              </Text>
+            </>
+          ) : null}
+        </Text>
+      </View>
+    ) : null;
+    const collapsedProblem = intentBadge?.problemLabel ? (
+      <View className="mt-1 flex-row justify-end pr-0.5">{deliveryBadge}</View>
+    ) : null;
     if (isUser && presentation.attribution === "automation") {
       const rowId = `automation:${message.id}`;
       return (
@@ -2812,7 +2852,12 @@ function renderFeedEntry(
           linkHandlers={props.markdownLinkHandlers}
           renderImage={props.renderMarkdownImage}
           onCancelPendingWorkRowCopy={props.onCancelPendingWorkRowCopy}
-          note={modelSwitchNote}
+          note={
+            <>
+              {collapsedProblem}
+              {modelSwitchNote}
+            </>
+          }
         />
       );
     }
@@ -2828,13 +2873,6 @@ function renderFeedEntry(
           : null);
       const foldExpanded = foldRowId !== null && (props.expandedWorkRows[foldRowId] ?? false);
       const bubbleBodyVisible = foldRowId === null || foldExpanded;
-      const intentBadge = entry.userMessageGrouping.continuesSteer
-        ? null
-        : resolveUserMessageIntentBadge(
-            message.inputIntent,
-            message.projectedItem?.item.status === "pending",
-            props.m,
-          );
       const referenceIds = new Set(
         collectComposerContextReferences(renderedText).map((reference) => reference.contextId),
       );
@@ -3088,6 +3126,7 @@ function renderFeedEntry(
               ) : null}
             </View>
           ) : null}
+          {bubbleBodyVisible ? null : collapsedProblem}
           {modelSwitchNote}
           {bubbleBodyVisible ? (
             <View className="mt-1 flex-row items-center justify-end gap-1 pr-0.5">
@@ -3098,18 +3137,7 @@ function renderFeedEntry(
                   linked={message.linkedSender !== undefined}
                 />
               ) : null}
-              {intentBadge ? (
-                <View
-                  accessible
-                  accessibilityLabel={intentBadge.accessibilityLabel}
-                  className="flex-row items-center gap-1"
-                >
-                  <SymbolView name="arrow.uturn.forward" size={12} tintColor={iconSubtleColor} />
-                  <Text className="font-t3-medium text-xs text-foreground-secondary">
-                    {intentBadge.label}
-                  </Text>
-                </View>
-              ) : null}
+              {deliveryBadge}
               {intentBadge ? (
                 <Text
                   accessible={false}
@@ -5676,6 +5704,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             }
             ListFooterComponent={
               props.pendingHandoff ||
+              props.mergeBackPending ||
               props.statusLines?.length ||
               gapSeamsByRow.has(null) ||
               props.footer ? (
@@ -5688,6 +5717,13 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
                       iconColor={iconSubtleColor}
                       surfaceColor={screenColor}
                       label={gt`Context handoff pending`}
+                    />
+                  ) : null}
+                  {props.mergeBackPending ? (
+                    <ThreadContextDivider
+                      icon={PullRequestGlyph.merged}
+                      iconColor={iconSubtleColor}
+                      label={gt`Context merged back. Your next message will include it.`}
                     />
                   ) : null}
                   {props.statusLines?.map((line) => (

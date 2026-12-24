@@ -264,17 +264,21 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     }),
     [gt],
   );
-  const { windowsDrivePaths } = props;
+  const { windowsDrivePaths, localFileLinks = true } = props;
   const { markdown: preparedMarkdown, fileHrefs } = useMemo(
     () =>
       nativeMarkdown(props.markdown, {
-        fileLink: inlineCodeFileLinks ? inlineCodeFileLinkRegexFor(windowsDrivePaths) : undefined,
+        fileLink:
+          localFileLinks && inlineCodeFileLinks
+            ? inlineCodeFileLinkRegexFor(windowsDrivePaths)
+            : undefined,
         appearance: themeAppearance,
         math: mathEnabled,
         fileEmbedLabel,
       }),
     [
       inlineCodeFileLinks,
+      localFileLinks,
       themeAppearance,
       props.markdown,
       fileEmbedLabel,

@@ -35,8 +35,9 @@ function header(title: string) {
         activeProject={null}
         threadTabGroup={null}
         activeModelSelection={{ instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" }}
-        parentThreadLink={null}
-        onOpenThread={() => {}}
+        originTitle={null}
+        originDescription={null}
+        onOpenOrigin={() => {}}
         rightPanelOpen={false}
         onNewThreadInProject={() => {}}
       />

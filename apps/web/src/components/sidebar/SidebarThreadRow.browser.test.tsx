@@ -42,6 +42,7 @@ function searchResult(onContextMenu: OnContextMenu) {
           isHighlighted={false}
           scrollIntoView={false}
           isRouteActive={false}
+          resultIndex={0}
           resultId="sidebar-thread-search-result-0"
           searchMatch={null}
           searchQuery="recon"

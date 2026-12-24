@@ -12,6 +12,7 @@ vi.mock("../../state/query", () => ({
   useEnvironmentQuery: () => ({ data: null, error: null, isPending: false }),
 }));
 vi.mock("../../state/orchestration", () => ({ orchestrationEnvironment: {} }));
+vi.mock("../../state/use-thread-detail", () => ({ useThreadProjection: () => null }));
 vi.mock("../../state/threads", async () => {
   const { Atom: ReactivityAtom } = await import("effect/reactivity");
   return {

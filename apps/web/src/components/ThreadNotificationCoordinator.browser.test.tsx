@@ -477,7 +477,11 @@ describe("thread notifications", () => {
   it("reveals the desktop window and opens the thread when a system alert is clicked", async () => {
     using _fixture = setup();
     const revealWindow = vi.fn(() => Promise.resolve());
-    vi.stubGlobal("desktopBridge", { revealWindow, onNotificationBadgeClear: () => () => {} });
+    vi.stubGlobal("desktopBridge", {
+      getClientPlatform: () => "darwin",
+      revealWindow,
+      onNotificationBadgeClear: () => () => {},
+    });
     state.mode = "notifications";
     state.focused = false;
     await render();

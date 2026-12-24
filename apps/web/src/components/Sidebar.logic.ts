@@ -1762,11 +1762,11 @@ export function searchSidebarThreads<
 >(
   threads: readonly T[],
   query: string,
-  contentMatchKeys?: ReadonlySet<string>,
+  contentMatchKeys?: Parameters<typeof searchThreadList>[2],
   now?: number,
   groupNames?: ReadonlyMap<string, string>,
   options?: Omit<ThreadListSearchOptions<T>, "groupNamesOf">,
-): { readonly titleMatches: T[]; readonly contentMatches: T[] } {
+) {
   return searchThreadList(threads, query, contentMatchKeys, now, {
     ...options,
     groupNamesOf: (thread) => {

@@ -1322,16 +1322,23 @@ describe("searchSidebarThreads", () => {
   ];
   const now = Date.parse("2026-10-23T00:00:00.000Z");
   const contentKeys = (...ids: ReadonlyArray<string>) =>
-    new Set(
-      ids.map((id) =>
-        threadSearchMatchKey({ environmentId: localEnvironmentId, threadId: ThreadId.make(id) }),
+    new Map(
+      ids.map(
+        (id) =>
+          [
+            threadSearchMatchKey({
+              environmentId: localEnvironmentId,
+              threadId: ThreadId.make(id),
+            }),
+            {},
+          ] as const,
       ),
     );
 
   it("ranks word matches by recent use, then lists message matches once", () => {
     expect(searchSidebarThreads(threads, "work", contentKeys("thread-1", "thread-2"), now)).toEqual(
       {
-        titleMatches: [threads[0], threads[2], threads[3]],
+        results: [threads[0], threads[2], threads[3], threads[1]],
         contentMatches: [threads[1]],
       },
     );
@@ -1339,10 +1346,10 @@ describe("searchSidebarThreads", () => {
 
   it("matches an independent tab group name without losing tab title search", () => {
     const names = new Map([[`${localEnvironmentId}:thread-2`, "Search project"]]);
-    expect(
-      searchSidebarThreads(threads, "search project", new Set(), now, names).titleMatches,
-    ).toEqual([threads[1]]);
-    expect(searchSidebarThreads(threads, "providers", new Set(), now, names).titleMatches).toEqual([
+    expect(searchSidebarThreads(threads, "search project", new Map(), now, names).results).toEqual([
+      threads[1],
+    ]);
+    expect(searchSidebarThreads(threads, "providers", new Map(), now, names).results).toEqual([
       threads[1],
     ]);
   });

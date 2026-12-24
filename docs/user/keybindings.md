@@ -108,7 +108,9 @@ find only searches the files loaded so far.
 ## iPad
 
 With a hardware keyboard, use `Cmd+1` through `Cmd+9` to open the first nine
-displayed threads. The shortcuts follow the current list filters and order.
+displayed threads. The shortcuts follow the current list filters and order. Hold
+`Cmd` to see the numbers. They stay put until you release the key, even when
+activity reorders the list.
 `Cmd+K` opens the command palette to search commands, projects, and threads.
 Use the arrow keys and Return to choose a result, or `Cmd+1` through `Cmd+9` to
 choose directly. Escape or `Cmd+K` closes the palette. Start a search with `>`
@@ -123,6 +125,7 @@ Keyboard; `Cmd+Return` then sends.
 
 ## Android
 
+Hold `Ctrl` to see thread numbers and use `Ctrl+1` through `Ctrl+9` to open them.
 With a hardware keyboard, the composer handles Return as on iPad, with `Ctrl` in
 place of `Cmd`. The on-screen keyboard's Return always inserts a new line.
 

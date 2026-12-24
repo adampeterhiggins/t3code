@@ -124,6 +124,8 @@ const expectDispatches = (
           streamStoredEventsFrom: () => Stream.fromQueue(storedEvents),
         }),
         Layer.mock(OrchestrationEventStore)({
+          eventLogId: "test",
+          holdsCursor: () => false,
           latestAgentSequence: () => Effect.succeed(0),
         }),
         NodeCrypto.layer,

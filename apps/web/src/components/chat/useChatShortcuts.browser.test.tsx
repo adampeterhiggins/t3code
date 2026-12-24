@@ -1,5 +1,4 @@
 import { composerFloatingLayerProps } from "./composerEventScope";
-import { isMacPlatform } from "@t3tools/shared/keybindings";
 import {
   EnvironmentId,
   MessageId,
@@ -669,7 +668,7 @@ it("consumes bare Escape when dismissing a live citation before stopping the run
   expect(stops).toEqual(["main"]);
 });
 
-const findMod = isMacPlatform(navigator.platform) ? "Meta" : "Control";
+const findMod = "Control";
 const previousMatch = `{${findMod}>}{Shift>}G{/Shift}{/${findMod}}`;
 
 function ChatWithFindBar(props: { branchOpens: string[]; steps: number[]; closed?: boolean }) {
@@ -740,6 +739,7 @@ it("runs a custom Cmd+E binding in the composer when Find is closed", async () =
 });
 
 it("steps an open find before the branch picker even after focus leaves the input", async () => {
+  using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
   const branchOpens: string[] = [];
   const steps: number[] = [];
   await using screen = await render(

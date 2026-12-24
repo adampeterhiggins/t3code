@@ -149,6 +149,8 @@ const expectDispatches = (
             Stream.fromIterable(events).pipe(Stream.onEnd(Deferred.succeed(observed, undefined))),
         }),
         Layer.mock(OrchestrationEventStore)({
+          eventLogId: "test",
+          holdsCursor: () => false,
           latestAgentSequence: () => Effect.succeed(0),
         }),
         NodeCrypto.layer,

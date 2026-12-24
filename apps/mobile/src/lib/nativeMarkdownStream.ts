@@ -35,7 +35,7 @@ export function wholeNativeMarkdown(
   { fileLink, math, fileEmbedLabel, appearance }: NativeMarkdownOptions,
   documentChecks?: FileLinkChecks,
 ): NativeMarkdown {
-  if (!fileEmbedLabel) {
+  if (!fileLink || !fileEmbedLabel) {
     const rendered = markdownForNativeRendering(markdown, fileLink, appearance, documentChecks);
     return { markdown: markdownWithTextDirection(rendered, math), fileHrefs: NO_FILE_HREFS };
   }
@@ -72,10 +72,10 @@ function byChecks(prepare: (documentChecks: FileLinkChecks) => NativeMarkdown) {
 }
 
 function streamedNativeMarkdown(options: NativeMarkdownOptions) {
+  const { fileLink } = options;
+  if (!fileLink) return (markdown: string) => wholeNativeMarkdown(markdown, options);
   const checksOf = (source: string) =>
-    options.fileLink
-      ? fileLinkChecks(markdownForNativeParsing(source, options.appearance), options.fileLink)
-      : { inlineCode: false, prose: false };
+    fileLinkChecks(markdownForNativeParsing(source, options.appearance), fileLink);
   const fold = createMarkdownBlockFold(
     // Raw HTML can turn into Markdown that reaches other blocks, like a `<p>` before a definition.
     (source) => {
