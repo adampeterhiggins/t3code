@@ -13,7 +13,7 @@ import { useLinkedThreadOpener } from "../../state/linkedThreadView";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 
 import { useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { environmentThreadDetails } from "../../state/threads";
 import {

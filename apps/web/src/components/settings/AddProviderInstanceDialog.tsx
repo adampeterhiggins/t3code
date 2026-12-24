@@ -1,3 +1,5 @@
+import { EMPTY_SERVER_PROVIDERS, serverEnvironment } from "../../state/server";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -32,10 +34,8 @@ import {
 
 import { cn } from "../../lib/utils";
 import { normalizeProviderAccentColor } from "../../providerInstances";
-import { EMPTY_SERVER_PROVIDERS, serverEnvironment } from "../../state/server";
-import { useAtomCommand } from "../../state/use-atom-command";
-import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
-
+import { managedInstanceLocks } from "@t3tools/client-runtime/provider-instance-settings";
+import { useManagedPolicy } from "../../state/managedPolicy";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { Button } from "../ui/button";
 import { Dialog } from "../ui/dialog";
@@ -49,7 +49,8 @@ import { ProviderAccentColorPicker } from "./ProviderAccentColorPicker";
 import { ProviderAuthSection } from "./ProviderAuthSection";
 import { SettingsGroup } from "./SettingsGroup";
 import { SettingsRow } from "./settingsLayout";
-import { ProviderSettingsForm, deriveProviderSettingsFields } from "./ProviderSettingsForm";
+import { deriveProviderSettingsFields } from "@t3tools/client-runtime/provider-settings-form";
+import { ProviderSettingsForm } from "./ProviderSettingsForm";
 import { WizardPanel, WizardPopup, WizardHeader, WizardFooter } from "../ui/wizard";
 import {
   ADD_PROVIDER_WIZARD_STEPS,

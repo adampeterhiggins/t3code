@@ -17,8 +17,8 @@ import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
 import type * as Scope from "effect/Scope";
 import type * as SqlClient from "effect/sql/SqlClient";
-import type { MigrationError } from "effect/sql/Migrator";
-import type { SqlError } from "effect/sql/SqlError";
+import type * as Migrator from "effect/sql/Migrator";
+import type * as SqlError from "effect/sql/SqlError";
 
 import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
@@ -196,7 +196,7 @@ export const enabledInstanceSettings = (variant: {
 export interface ProviderReplayLayerOptions {
   readonly databaseLayer?: Layer.Layer<
     SqlClient.SqlClient,
-    MigrationError | PlatformError.PlatformError | SqlError
+    Migrator.MigrationError | PlatformError.PlatformError | SqlError.SqlError
   >;
   readonly runtimePolicyLayer?: Layer.Layer<
     RuntimePolicy.RuntimePolicyV2,
@@ -245,9 +245,9 @@ export function runOrchestratorV2ProviderReplayScenario<
   | Orchestrator.OrchestratorV2Error
   | OrchestratorV2ScenarioStepError
   | Error
-  | MigrationError
+  | Migrator.MigrationError
   | PlatformError.PlatformError
-  | SqlError,
+  | SqlError.SqlError,
   never
 > {
   const replayGate = makeProviderReplayGate(
@@ -279,7 +279,7 @@ export function layerProviderReplay<Transcript extends ProviderReplayTranscript,
   | EventSink.EventSinkV2
   | CommandOutputRecorder.CommandOutputRecorder
   | ProviderSessionManager.ProviderSessionManagerV2,
-  Error | MigrationError | PlatformError.PlatformError | SqlError
+  Error | Migrator.MigrationError | PlatformError.PlatformError | SqlError.SqlError
 > {
   const layerRegistry = harness.makeProviderAdapterRegistryLayer(
     scenario.transcript,

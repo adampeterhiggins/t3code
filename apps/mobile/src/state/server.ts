@@ -2,7 +2,7 @@ import type { EnvironmentId, EnvironmentTheme } from "@t3tools/contracts";
 import { createServerEnvironmentAtoms } from "@t3tools/client-runtime/state/server";
 import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import {
   createOutdatedServerDescriptionCommand,
   createOutdatedServerUpdateCommand,

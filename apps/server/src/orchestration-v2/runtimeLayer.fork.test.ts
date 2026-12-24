@@ -1,7 +1,7 @@
 import * as ContextRepositories from "../contextRepositories/ContextRepositories.ts";
 import * as ConductorWorkspace from "../project/ConductorWorkspace.ts";
 import { USAGE_LIMIT_RESUME_GRACE_MS } from "@t3tools/shared/orchestrationV2ThreadError";
-import { FetchHttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import * as DevinReviews from "../devinReview/DevinReviews.ts";
 import * as ProcessRunner from "../processRunner.ts";

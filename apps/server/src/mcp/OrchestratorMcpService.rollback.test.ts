@@ -1,3 +1,4 @@
+import * as ServerConfig from "../config.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as RemoteDelegation from "../peer/RemoteDelegation.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
@@ -108,6 +109,11 @@ const harness = (input: {
     const target = input.target ?? projection(targetId, { runs: [run(1, "completed")] });
     const byId = (threadId: ThreadId) => (threadId === callerId ? caller : target);
     const layer = OrchestratorMcpService.layer.pipe(
+      Layer.provide(
+        ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-test-" }).pipe(
+          Layer.provide(NodeServices.layer),
+        ),
+      ),
       Layer.provide(Layer.mock(RemoteDelegation.RemoteDelegation)({})),
       Layer.provide(Layer.mock(GitVcsDriver.GitVcsDriver)({})),
       Layer.provide(

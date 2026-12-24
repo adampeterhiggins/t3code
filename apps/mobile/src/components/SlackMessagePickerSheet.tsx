@@ -11,7 +11,7 @@ import { formatComposerContextReference } from "@t3tools/shared/composerContextR
 import { slackThreadContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, View } from "react-native";

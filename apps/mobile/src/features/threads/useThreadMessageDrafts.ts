@@ -18,7 +18,7 @@ import type {
 import type * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import { uploadComposerAttachmentShared } from "../../state/composer-attachment-uploads";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useMessages, msg } from "gt-react-native";
 import { useRef, useState } from "react";
 

@@ -1,5 +1,5 @@
 import type {
-  ThreadStructure,
+  ThreadOutline,
   ThreadStructureVisibleTurnItem,
 } from "@t3tools/client-runtime/state/shell";
 import * as DateTime from "effect/DateTime";
@@ -14,7 +14,7 @@ import { useComposerDraftStore, type ComposerThreadTarget } from "../../composer
  */
 export function usePendingModelChangeTimeline(input: {
   readonly draftTarget: ComposerThreadTarget;
-  readonly projection: ThreadStructure | null;
+  readonly projection: ThreadOutline | null;
   readonly visibleTurnItems: ReadonlyArray<ThreadStructureVisibleTurnItem>;
   readonly updatedAt: string | null;
   readonly providers: ReadonlyArray<ServerProvider>;

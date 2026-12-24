@@ -438,11 +438,27 @@ describe("Cursor account history", () => {
       Effect.gen(function* () {
         const accessToken = `header.${Buffer.from(JSON.stringify({ sub: "auth|demo", exp: 4102444800 })).toString("base64url")}.signature`;
         const { dir, authPath } = yield* writeAuth(accessToken);
-        const truncated = yield* readAccountUsage(authPath, 0, 1781000000000, async () =>
-          Response.json({ totalUsageEventsCount: 101, usageEventsDisplay: [] }),
-        );
-        assert.isNotNull(truncated.error);
-        assert.deepStrictEqual(truncated.records, []);
+        const event = {
+          timestamp: "1780000000000",
+          model: "gpt-5",
+          tokenUsage: { inputTokens: 1 },
+        };
+        for (const listedOnReread of [false, true]) {
+          let requests = 0;
+          const read = yield* Effect.forkChild(
+            readAccountUsage({ kind: "apiKey", apiKey: accessToken }, 0, 1781000000000, () =>
+              Response.json({
+                totalUsageEventsCount: 2,
+                usageEventsDisplay: ++requests > 1 && listedOnReread ? [event, event] : [event],
+              }),
+            ),
+          );
+          yield* TestClock.adjust("2 seconds");
+          const result = yield* Fiber.join(read);
+          assert.strictEqual(requests, 2);
+          assert.strictEqual(result.error === null, listedOnReread);
+          assert.lengthOf(result.records, listedOnReread ? 2 : 0);
+        }
         const denied = yield* readAccountUsage(
           authPath,
           0,

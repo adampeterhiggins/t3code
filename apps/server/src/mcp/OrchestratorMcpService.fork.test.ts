@@ -1,3 +1,4 @@
+import * as ServerConfig from "../config.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
@@ -45,7 +46,14 @@ import { idleThreadProjection, liveThreadShell } from "./McpToolAccess.testkit.t
 import * as OrchestratorMcpService from "./OrchestratorMcpService.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 
-const layerOrchestratorService = OrchestratorMcpService.layer.pipe(
+const configuredService = OrchestratorMcpService.layer.pipe(
+  Layer.provide(
+    ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-fork-" }).pipe(
+      Layer.provide(NodeServices.layer),
+    ),
+  ),
+);
+const layerOrchestratorService = configuredService.pipe(
   Layer.provide(Layer.mock(RemoteDelegation.RemoteDelegation)({})),
   Layer.provide(Layer.mock(GitVcsDriver.GitVcsDriver)({})),
   Layer.provide(Layer.mock(ThreadLaunchService.ThreadLaunchService)({})),
@@ -509,7 +517,7 @@ describe("OrchestratorMcpService provider resolution", () => {
       }).pipe(
         Effect.result,
         Effect.provide(
-          OrchestratorMcpService.layer.pipe(
+          configuredService.pipe(
             Layer.provide(Layer.mock(RemoteDelegation.RemoteDelegation)({})),
             Layer.provide(
               Layer.mock(GitVcsDriver.GitVcsDriver)({
@@ -800,7 +808,7 @@ describe("OrchestratorMcpService provider resolution", () => {
           assert.deepEqual(request?.modelSelection, testCase.expected, testCase.name);
         }).pipe(
           Effect.provide(
-            OrchestratorMcpService.layer.pipe(
+            configuredService.pipe(
               Layer.provide(Layer.mock(RemoteDelegation.RemoteDelegation)({})),
               Layer.provide(Layer.mock(GitVcsDriver.GitVcsDriver)({})),
               Layer.provide(dependencies),
@@ -904,7 +912,7 @@ describe("OrchestratorMcpService provider resolution", () => {
           assert.deepEqual(request?.modelSelection, testCase.expected, testCase.name);
         }).pipe(
           Effect.provide(
-            OrchestratorMcpService.layer.pipe(
+            configuredService.pipe(
               Layer.provide(Layer.mock(RemoteDelegation.RemoteDelegation)({})),
               Layer.provide(Layer.mock(GitVcsDriver.GitVcsDriver)({})),
               Layer.provide(dependencies),
@@ -966,7 +974,7 @@ describe("OrchestratorMcpService provider resolution", () => {
       /** Stores each keyed create under the id its key derives, as the real service does. */
       created?: Ref.Ref<ReadonlyArray<ScheduledTask>>,
     ) =>
-      OrchestratorMcpService.layer.pipe(
+      configuredService.pipe(
         Layer.provide(Layer.mock(ThreadLaunchService.ThreadLaunchService)({})),
         Layer.provide(
           Layer.mock(GitVcsDriver.GitVcsDriver)({
@@ -1384,7 +1392,7 @@ describe("OrchestratorMcpService usage-limit resume", () => {
         assert.equal(again.code, "thread_not_usage_limited");
       }).pipe(
         Effect.provide(
-          OrchestratorMcpService.layer.pipe(
+          configuredService.pipe(
             Layer.provide(Layer.mock(RemoteDelegation.RemoteDelegation)({})),
             Layer.provide(Layer.mock(GitVcsDriver.GitVcsDriver)({})),
             Layer.provide(layerDependencies),

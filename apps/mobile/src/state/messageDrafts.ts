@@ -4,7 +4,8 @@ import {
 } from "@t3tools/client-runtime/state/message-drafts";
 import type { EnvironmentId, MessageDraft, ThreadId } from "@t3tools/contracts";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useAtomValue } from "@effect/atom-react";
 import { type M, mSource, msg } from "gt-react-native";
 

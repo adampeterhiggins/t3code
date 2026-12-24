@@ -12,7 +12,7 @@ import {
 import { promptLinkSourceControl } from "@t3tools/source-control-definitions/registry";
 export { promptLinkSourceControl } from "@t3tools/source-control-definitions/registry";
 import { resolveSelectableModel, type SelectableModelOption } from "@t3tools/shared/model";
-import type { AsyncResult } from "effect/reactivity";
+import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import type {
   NewThreadLink,
   PromptLinkPullRequest,

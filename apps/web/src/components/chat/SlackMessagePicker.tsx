@@ -14,7 +14,7 @@ import type {
   SlackSearchScope,
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { AtSignIcon, HashIcon } from "lucide-react";
 import { useState } from "react";

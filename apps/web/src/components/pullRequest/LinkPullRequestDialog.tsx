@@ -32,8 +32,8 @@ import { useOwnerWindow } from "~/lib/ownerWindow";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { threadPopoutWindow } from "~/threadPopoutStore";
 import { registerChatOverlay } from "../chat/threadOverlayRetention";
-import { Atom } from "effect/reactivity";
 import { CommandPaletteContent } from "../CommandPaletteContent";
+import * as Atom from "effect/reactivity/Atom";
 import {
   DEFAULT_PULL_REQUEST_PICKER_VIEW,
   narrowPickerPullRequests,

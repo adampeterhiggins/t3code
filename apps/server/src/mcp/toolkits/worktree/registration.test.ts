@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import * as Context from "effect/Context";
-import { Tool } from "effect/ai";
+import * as Tool from "effect/ai/Tool";
 
 import { WorktreeToolkit } from "./tools.ts";
 
@@ -15,8 +15,9 @@ describe("worktree MCP tools", () => {
     assert.strictEqual(Context.get(handoff.annotations, Tool.Readonly), false);
     assert.strictEqual(Context.get(handoff.annotations, Tool.Destructive), true);
     assert.strictEqual(Context.get(handoff.annotations, Tool.OpenWorld), true);
-    assert.include(handoff.description ?? "", "continuationPrompt");
-    assert.include(handoff.description ?? "", "existing worktree");
+    const schema = Tool.getJsonSchema(handoff) as { readonly properties?: object };
+    assert.property(schema.properties ?? {}, "continuationPrompt");
+    assert.property(schema.properties ?? {}, "path");
 
     assert.strictEqual(Context.get(status.annotations, Tool.Readonly), true);
     assert.strictEqual(Context.get(status.annotations, Tool.Destructive), false);

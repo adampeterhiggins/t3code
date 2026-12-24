@@ -6,7 +6,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { ChildProcessSpawner } from "effect/process";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { makeCustomAcpAdapter } from "../../orchestration-v2/Adapters/CustomAcpAdapter.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";

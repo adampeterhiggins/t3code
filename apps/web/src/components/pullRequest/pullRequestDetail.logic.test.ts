@@ -12,7 +12,7 @@ import {
 import { bytesToHex } from "@noble/hashes/utils";
 import { sha256 } from "@noble/hashes/sha2";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { describe, expect, it } from "vite-plus/test";
 import { getRenderablePatch } from "~/lib/diffRendering";
 import { formatInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";

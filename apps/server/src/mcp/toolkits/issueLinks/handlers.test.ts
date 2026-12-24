@@ -14,7 +14,7 @@ import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
-import type { Tool } from "effect/ai";
+import type * as Tool from "effect/ai/Tool";
 
 import * as DiscordThreadLinks from "../../../discord/DiscordThreadLinks.ts";
 import * as DevinReviews from "../../../devinReview/DevinReviews.ts";

@@ -1,5 +1,5 @@
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef, ProjectId } from "@t3tools/contracts";
 import { createContext, useContext } from "react";
 
 import { useLinkClickHandler } from "~/browser/useOpenLink";
@@ -14,6 +14,7 @@ export const PullRequestMarkdownContext = createContext<{
   lineBreaks: boolean;
   threadRef: ScopedThreadRef | null;
   repository: string | null;
+  projectId?: ProjectId | undefined;
 } | null>(null);
 
 /**

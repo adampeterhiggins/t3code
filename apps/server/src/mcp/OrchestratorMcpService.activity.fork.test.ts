@@ -1,3 +1,4 @@
+import * as ServerConfig from "../config.ts";
 import { ProviderDriverKind } from "@t3tools/contracts";
 import * as Deferred from "effect/Deferred";
 import { MessageId } from "@t3tools/contracts";
@@ -40,6 +41,11 @@ const codexDriver = ProviderDriverKind.make("codex");
 const childRunId = RunId.make("run-mcp-child");
 
 const layerOrchestratorService = OrchestratorMcpService.layer.pipe(
+  Layer.provide(
+    ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-test-" }).pipe(
+      Layer.provide(NodeServices.layer),
+    ),
+  ),
   Layer.provide(Layer.mock(GitVcsDriver.GitVcsDriver)({})),
   Layer.provide(NodeServices.layer),
 );

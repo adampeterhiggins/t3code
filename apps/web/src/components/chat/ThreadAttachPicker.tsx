@@ -10,7 +10,7 @@ import type {
   ThreadTabMembership,
 } from "@t3tools/contracts";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { T, useGT, useMessages } from "gt-react";
 import { MessageSquareIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

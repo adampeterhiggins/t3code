@@ -35,7 +35,7 @@ import { resolveSubagentMetadata } from "@t3tools/client-runtime/state/subagent-
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { CheckIcon, CornerDownRightIcon, FolderIcon, GitBranchIcon, XIcon } from "lucide-react";
 import { useRef, type MouseEvent, type ReactNode } from "react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { useAgentListViewStore } from "~/agentListViewStore";
 import { useClientSettings } from "~/hooks/useSettings";

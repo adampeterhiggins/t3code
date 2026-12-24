@@ -1,3 +1,4 @@
+import * as ServerConfig from "../../config.ts";
 import {
   ScheduledTask,
   ScheduledTaskError,
@@ -17,7 +18,9 @@ import { HandoffImport } from "../../peer/handoff/HandoffImport.ts";
 import { ThreadHandoff } from "../../peer/handoff/ThreadHandoff.ts";
 import * as Schema from "effect/Schema";
 
-import { McpSchema, McpServer, Tool } from "effect/ai";
+import * as McpSchema from "effect/ai/McpSchema";
+import * as McpServer from "effect/ai/McpServer";
+import * as Tool from "effect/ai/Tool";
 
 import * as ProviderAdapterRegistry from "../../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ThreadLaunchService from "../../orchestration-v2/ThreadLaunchService.ts";
@@ -60,6 +63,11 @@ import * as PeerLinkRequests from "../../peer/PeerLinkRequests.ts";
 import * as PeerLinks from "../../peer/PeerLinks.ts";
 
 const layerOrchestratorToolkit = McpHttpServer.layerOrchestratorToolkit.pipe(
+  Layer.provide(
+    ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-fork-" }).pipe(
+      Layer.provide(NodeServices.layer),
+    ),
+  ),
   Layer.provide(Layer.mock(ThreadLaunchService.ThreadLaunchService)({})),
   Layer.provide(Layer.mock(GitVcsDriver.GitVcsDriver)({})),
   Layer.provide(NodeServices.layer),

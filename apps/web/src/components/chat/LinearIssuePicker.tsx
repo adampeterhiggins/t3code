@@ -6,7 +6,7 @@ import {
 import { linearIssueContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";
 import type { LinearIssueSummary, ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT } from "gt-react";
 import { LinearIcon } from "../Icons";
 import { useState } from "react";

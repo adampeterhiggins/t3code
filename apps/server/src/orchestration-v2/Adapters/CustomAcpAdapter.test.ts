@@ -13,7 +13,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
-import { ChildProcessSpawner } from "effect/process";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { CUSTOM_ACP_DRIVER_KIND } from "../../provider/acp/CustomAcpSupport.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";

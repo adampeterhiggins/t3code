@@ -1,6 +1,6 @@
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
 import {
   AppWindowIcon,

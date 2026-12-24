@@ -1,4 +1,5 @@
-import type { EnvironmentThreadShell, ThreadStructure } from "@t3tools/client-runtime/state/shell";
+import { readThreadProjection } from "../../state/entities";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { ThreadTabGroup } from "@t3tools/contracts";
 import { msg } from "gt-react";
 import { m } from "~/i18n/messages";
@@ -40,7 +41,7 @@ export function useChatViewTabForks(input: {
   environmentId: EnvironmentId;
   activeThread: EnvironmentThreadShell | undefined;
   serverThread: EnvironmentThreadShell | null;
-  serverProjection: ThreadStructure | null;
+
   isServerThread: boolean;
   composerDraftTarget: ComposerThreadTarget;
   threadTabGroup: ThreadTabGroup | null;
@@ -49,7 +50,7 @@ export function useChatViewTabForks(input: {
     environmentId,
     activeThread,
     serverThread,
-    serverProjection,
+
     isServerThread,
     composerDraftTarget,
     threadTabGroup,
@@ -90,7 +91,9 @@ export function useChatViewTabForks(input: {
   // The fork stops before the message, whose text and attachments wait in the new tab's composer.
   const onForkFromMessage = (messageId: MessageId) =>
     runFork(async (connection) => {
-      if (!activeThread || !serverProjection) return;
+      if (!activeThread) return;
+      const serverProjection = readThreadProjection(scopeThreadRef(environmentId, activeThread.id));
+      if (!serverProjection) return;
       const source = serverProjection.messages.find((entry) => entry.id === messageId);
       if (!source || source.role !== "user" || source.streaming) return;
       const message = {
@@ -173,6 +176,7 @@ export function useChatViewTabForks(input: {
       const draft = store.getComposerDraft(composerDraftTarget);
       const modelSelection = createModelSelection(instanceId, model);
       const prompt = draft?.prompt.trim() || emptyDraftPrompt;
+      const serverProjection = readThreadProjection(scopeThreadRef(environmentId, activeThread.id));
       const forkPoint = serverProjection
         ? latestThreadForkPoint(serverProjection.visibleTurnItems, serverProjection.runs)
         : null;

@@ -4,7 +4,7 @@ import {
   type AcpRegistrySearchAgent,
   type ServerProvider,
 } from "@t3tools/contracts";
-import type { Atom } from "effect/reactivity";
+import type * as Atom from "effect/reactivity/Atom";
 import { userEvent } from "vite-plus/test/browser";
 import { describe, expect, it, vi } from "vite-plus/test";
 
