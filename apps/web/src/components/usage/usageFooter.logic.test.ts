@@ -1,8 +1,6 @@
-import {
-  DEFAULT_USAGE_FOOTER_DISPLAY,
-  ProviderDriverKind,
-  type ServerProviderUsageWindow,
-} from "@t3tools/contracts";
+import { DEFAULT_USAGE_FOOTER_DISPLAY } from "@t3tools/contracts/settings";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
 import { collectLimitPools, type LimitAccount } from "@t3tools/shared/usageLimits";
 import { describe, expect, it } from "vite-plus/test";
 

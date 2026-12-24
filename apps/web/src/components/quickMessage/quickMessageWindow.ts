@@ -1,4 +1,4 @@
-import type { DesktopWindowRole } from "@t3tools/contracts";
+import type { DesktopWindowRole } from "@t3tools/contracts/ipc";
 
 import { isElectron } from "~/env";
 

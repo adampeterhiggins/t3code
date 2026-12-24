@@ -1,4 +1,4 @@
-import { ASSISTANT_CITATION_MAX_TEXT_LENGTH } from "@t3tools/contracts";
+import { ASSISTANT_CITATION_MAX_TEXT_LENGTH } from "@t3tools/contracts/assistantCitations";
 import { useGT } from "gt-react";
 import { QuoteIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";

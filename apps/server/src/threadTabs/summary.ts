@@ -1,4 +1,5 @@
-import type { MessageId, OrchestrationV2TurnItem } from "@t3tools/contracts";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 
 const MAX_SUMMARY_CHARS = 16_000;
 const MAX_OPENING_TURN_CHARS = 4_000;

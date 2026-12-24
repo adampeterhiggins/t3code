@@ -1,9 +1,9 @@
 import type {
   CheckoutContextRecord,
   RepositoryContextRecord,
-  ThreadId,
   ThreadTabContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useCheckoutContextStore } from "~/checkoutContextStore";
 import { randomUUID } from "~/lib/utils";
 import { useIssueContextStore, type IssueContextRecord } from "~/issueContextStore";

@@ -1,15 +1,13 @@
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type GitHubIssueThreadLink } from "@t3tools/contracts/githubIssues";
 import {
-  EnvironmentId,
-  type GitHubIssueThreadLink,
   type LinearIssueContext,
   type LinearListIssuesInput,
   type LinearThreadLink,
-  type NotionThreadLink,
-  ProviderInstanceId,
-  ThreadId,
-  type ThreadLinkKind,
-  type ThreadLinkWatch,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/linear";
+import { type NotionThreadLink } from "@t3tools/contracts/notion";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ThreadLinkKind, type ThreadLinkWatch } from "@t3tools/contracts/threadLinkWatch";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

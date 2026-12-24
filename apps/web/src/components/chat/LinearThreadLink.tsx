@@ -1,6 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { linearLinkForThread } from "@t3tools/client-runtime/state/linear";
-import type { EnvironmentId, LinearThreadLink, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { LinearThreadLink } from "@t3tools/contracts/linear";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { T, useGT } from "gt-react";
 import { ExternalLinkIcon, PencilIcon, UnlinkIcon } from "lucide-react";
 

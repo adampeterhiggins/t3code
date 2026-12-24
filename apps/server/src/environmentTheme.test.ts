@@ -1,8 +1,8 @@
 import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Deferred from "effect/Deferred";
-import { type EnvironmentThemePublishInput, EnvironmentThemeFile } from "@t3tools/contracts";
-import { ServerSettingsError } from "@t3tools/contracts";
+import { type EnvironmentThemePublishInput, EnvironmentThemeFile } from "@t3tools/contracts/server";
+import { ServerSettingsError } from "@t3tools/contracts/settings";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

@@ -2,13 +2,9 @@ import {
   threadRuntimeIsActive,
   type EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
-import type {
-  EnvironmentId,
-  ModelSelection,
-  ProjectId,
-  ThreadId,
-  ThreadTabMembership,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ThreadTabMembership } from "@t3tools/contracts/threadTabs";
 
 /**
  * Where a citation from the comment panel goes: its own composer, a new thread, a new tab in

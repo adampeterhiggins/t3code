@@ -1,5 +1,5 @@
 import { parseThreadTabSummary } from "@t3tools/client-runtime/thread-tab-summary";
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 
 /** One snapshot per thread while the picker is open, shared by hover previews and attachment. */
 export function createThreadAttachSummaryLoader(

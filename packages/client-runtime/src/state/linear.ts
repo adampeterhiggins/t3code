@@ -1,9 +1,6 @@
-import {
-  type EnvironmentId,
-  type LinearThreadLink,
-  type ThreadId,
-  WS_METHODS,
-} from "@t3tools/contracts";
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type LinearThreadLink } from "@t3tools/contracts/linear";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import {
   type LinearIssueReferences,
   linearIssueReferences,

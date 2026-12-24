@@ -1,14 +1,12 @@
+import { CommandId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  CommandId,
   HistoryTransferError,
   type HistoryImportInput,
   type HistoryImportPreview,
   type HistoryTransferJob,
-  type OrchestrationV2AppThread,
-  ProjectId,
-  ScheduledTaskUpsertInput,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/historyTransfer";
+import { type OrchestrationV2AppThread } from "@t3tools/contracts/orchestrationV2";
+import { ScheduledTaskUpsertInput } from "@t3tools/contracts/scheduledTask";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";

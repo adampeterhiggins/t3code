@@ -1,4 +1,5 @@
-import type { EnvironmentId, LinearIssueSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { LinearIssueSummary } from "@t3tools/contracts/linear";
 
 import { linearEnvironment } from "~/state/linear";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";

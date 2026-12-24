@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts";
+import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { makeController } from "@t3tools/shared/Quiescence";
 import * as Effect from "effect/Effect";

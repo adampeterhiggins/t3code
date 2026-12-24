@@ -1,6 +1,6 @@
 import { threadTimeLabel } from "./SidebarTabSummary";
 import { projectIconTintClassName } from "../../projectIconColors";
-import type { ProjectIconColor } from "@t3tools/contracts";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
@@ -11,13 +11,10 @@ import {
   SidebarDisclosure,
   type SidebarRowTabProps,
 } from "./SidebarTabDisclosure";
-import {
-  type EnvironmentId,
-  AuthOrchestrationOperateScope,
-  type ContextMenuSource,
-  type EnvironmentMachineKind,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type ContextMenuSource } from "@t3tools/contracts/ipc";
+import { type EnvironmentMachineKind, type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useThreadShell } from "../../state/entities";
 import { ContextPreviewHover, type ContextPreviewPlacement } from "../contextPreviewRegistry";
 import { useAtomValue } from "@effect/atom-react";

@@ -7,7 +7,7 @@ export const GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke";
  * listener has one fixed port that must stay registered on the OAuth app.
  */
 export const GOOGLE_LOOPBACK_PORT = 47834;
-import { GOOGLE_REDIRECT_URI } from "@t3tools/contracts";
+import { GOOGLE_REDIRECT_URI } from "@t3tools/contracts/google";
 export { GOOGLE_REDIRECT_URI };
 /** The main server's callback, for a `T3CODE_GOOGLE_REDIRECT_URI` registered on the connection. */
 export const GOOGLE_SERVER_CALLBACK_PATH = "/oauth/google/callback";

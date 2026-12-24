@@ -1,4 +1,5 @@
-import { AuthOrchestrationOperateScope, type ScopedThreadRef } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { setThreadTabGroupName, threadTabGroupTarget } from "@t3tools/client-runtime/thread-tabs";
 import { requestThreadTabGroupName } from "../ThreadTabGroupNameDialog";
 import { readEnvironmentScope, readPreparedConnection } from "../../state/session";

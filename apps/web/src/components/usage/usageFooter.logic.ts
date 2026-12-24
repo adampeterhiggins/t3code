@@ -1,4 +1,4 @@
-import type { UsageFooterDisplay } from "@t3tools/contracts";
+import type { UsageFooterDisplay } from "@t3tools/contracts/settings";
 import {
   collectLimitPools,
   displayLimitWindows,

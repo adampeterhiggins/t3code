@@ -10,7 +10,7 @@ import {
   type NotionConnectionState,
   NotionError,
   type NotionStartLoginInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/notion";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";

@@ -1,4 +1,4 @@
-import type { ChatThreadMessage } from "@t3tools/contracts";
+import type { ChatThreadMessage } from "@t3tools/contracts/chatThread";
 
 export type ChatThreadRow =
   | { readonly type: "message"; readonly message: ChatThreadMessage }

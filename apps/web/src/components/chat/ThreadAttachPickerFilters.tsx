@@ -1,5 +1,6 @@
 import type { Msg } from "gt-react";
-import type { ProjectId, ProviderInstanceId } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { ArrowDownUpIcon, BotIcon, FolderIcon, ListFilterIcon } from "lucide-react";
 import { useState } from "react";

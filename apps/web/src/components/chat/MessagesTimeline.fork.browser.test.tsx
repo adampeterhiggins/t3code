@@ -1,19 +1,18 @@
 import { commands, page, userEvent } from "vite-plus/test/browser";
 import {
   ApprovalRequestId,
-  ComposerContextId,
   EnvironmentId,
   MessageId,
   NodeId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   RunId,
   ThreadId,
   TurnItemId,
-  type OrchestrationV2Subagent,
-  type ServerProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { ComposerContextId } from "@t3tools/contracts/composerContext";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type OrchestrationV2Subagent } from "@t3tools/contracts/orchestrationV2";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { type LegendListRef } from "@legendapp/list/react";
 import { createRef, type ComponentProps, type ReactElement } from "react";

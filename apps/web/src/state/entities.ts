@@ -25,19 +25,20 @@ import {
   parseThreadKey,
   threadKey,
 } from "@t3tools/client-runtime/state/entities";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ThreadIssueLink } from "@t3tools/contracts/issue";
+import { type ScopedProjectRef, type ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
-  type ModelSelection,
-  type ThreadIssueLink,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
   type EnvironmentId,
-  type OrchestrationV2ProjectedTurnItem,
-  type OrchestrationV2RemoteTaskChild,
-  type OrchestrationV2ThreadShell,
   type NodeId,
   type ThreadId,
   type TurnItemId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import {
+  type OrchestrationV2ProjectedTurnItem,
+  type OrchestrationV2RemoteTaskChild,
+  type OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
 import type { ThreadCheckpointSummary } from "@t3tools/client-runtime/state/thread-checkpoints";
 import * as Atom from "effect/reactivity/Atom";
 import { appAtomRegistry } from "../rpc/atomRegistry";

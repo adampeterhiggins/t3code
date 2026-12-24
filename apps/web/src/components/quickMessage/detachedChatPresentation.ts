@@ -1,9 +1,7 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type {
-  ClientSettings,
-  DesktopQuickMessagePresentation,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { ClientSettings } from "@t3tools/contracts/settings";
+import type { DesktopQuickMessagePresentation } from "@t3tools/contracts/ipc";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useSyncExternalStore } from "react";
 
 import { cancelPendingDetachedComposerFocus } from "../detachedChat/detachedComposerFocus";

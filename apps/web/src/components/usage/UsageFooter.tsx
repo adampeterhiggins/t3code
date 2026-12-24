@@ -1,6 +1,7 @@
 import { CURSOR_USAGE_WINDOWS } from "@t3tools/shared/usageLimits";
 import { useAtomValue } from "@effect/atom-react";
-import type { ServerProviderUsageWindow, UsageFooterDisplay } from "@t3tools/contracts";
+import type { ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
+import type { UsageFooterDisplay } from "@t3tools/contracts/settings";
 import {
   collectLimitAccounts,
   collectLimitPools,

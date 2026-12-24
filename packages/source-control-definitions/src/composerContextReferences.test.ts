@@ -1,11 +1,9 @@
 import {
   ComposerContextId,
   type ComposerContextRecord,
-  EnvironmentId,
-  MessageId,
-  ThreadId,
   type SubagentContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";

@@ -6,7 +6,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-settled";
 import type { SidebarThreadSummary } from "../../types";
 import type { SidebarThreadViews, ThreadGroups } from "@t3tools/contracts/settings";
-import { repositoryGroupingKeyOf, type RepositoryIdentity } from "@t3tools/contracts";
+import { repositoryGroupingKeyOf, type RepositoryIdentity } from "@t3tools/contracts/environment";
 import type { Organisation, Organisations } from "@t3tools/contracts/settings";
 import { filterFacets } from "@t3tools/shared/filterFacets";
 import { msg } from "gt-react";

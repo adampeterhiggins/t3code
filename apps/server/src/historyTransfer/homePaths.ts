@@ -1,4 +1,4 @@
-import { type HistoryImportHome, HistoryTransferError } from "@t3tools/contracts";
+import { type HistoryImportHome, HistoryTransferError } from "@t3tools/contracts/historyTransfer";
 import { isAbsolutePath, isWindowsAbsolutePath } from "@t3tools/shared/path";
 import * as Effect from "effect/Effect";
 

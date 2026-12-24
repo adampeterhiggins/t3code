@@ -1,19 +1,19 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
+import { type HistoryImportInput } from "@t3tools/contracts/historyTransfer";
 import {
-  type HistoryImportInput,
   MessageId,
   NodeId,
-  type Project,
   ProjectId,
   ProviderSessionId,
   ProviderThreadId,
   RunId,
-  type ScheduledTaskUpsertInput,
   ThreadId,
   TurnItemId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { type Project } from "@t3tools/contracts/project";
+import { type ScheduledTaskUpsertInput } from "@t3tools/contracts/scheduledTask";
 import type { ThreadGroups } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

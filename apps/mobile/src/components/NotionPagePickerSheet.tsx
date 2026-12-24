@@ -1,5 +1,6 @@
 import { LegendList } from "@legendapp/list/react-native";
-import type { EnvironmentId, NotionPageSummary, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { NotionPageSummary } from "@t3tools/contracts/notion";
 import { useAtomValue } from "@effect/atom-react";
 import { notionPageContextRecord } from "@t3tools/client-runtime/state/notion";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";

@@ -1,4 +1,4 @@
-import { DEFAULT_USAGE_FOOTER_DISPLAY } from "@t3tools/contracts";
+import { DEFAULT_USAGE_FOOTER_DISPLAY } from "@t3tools/contracts/settings";
 import { msg, useGT, useMessages } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
 

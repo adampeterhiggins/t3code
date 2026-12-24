@@ -1,8 +1,6 @@
-import {
-  OrchestrationV2DispatchCommandResult,
-  OrchestratorMcpFailure,
-  ThreadId,
-} from "@t3tools/contracts";
+import { OrchestrationV2DispatchCommandResult } from "@t3tools/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
 import * as Tool from "effect/ai/Tool";

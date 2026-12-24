@@ -32,14 +32,13 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
   AgentFeedbackMode,
-  type DesktopUpdateChannel,
   IDLE_COMPACTION_MODES,
   type IdleCompactionMode,
   globalIdleCompaction,
-  ProviderDriverKind,
-  type ProviderInstanceId,
   type SidebarProjectGroupingMode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import { type DesktopUpdateChannel } from "@t3tools/contracts/ipc";
+import { ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   MAX_SIDEBAR_TAB_LIMIT,
   MIN_SIDEBAR_TAB_LIMIT,

@@ -1,7 +1,8 @@
 import { NotionIcon } from "../Icons";
 import { useAtomValue } from "@effect/atom-react";
 import { notionPageContextRecord } from "@t3tools/client-runtime/state/notion";
-import type { ScopedThreadRef, NotionPageSummary } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { NotionPageSummary } from "@t3tools/contracts/notion";
 import { useNavigate } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT } from "gt-react";

@@ -11,18 +11,13 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type {
-  ComposerStartFromSelection,
-  EnvironmentId,
-  GitHubIssueStateFilter,
-  GitHubIssueSummary,
-  LinearIssueSummary,
-  ProjectId,
-  ScheduledTask,
-  ScopedProjectRef,
-  ScopedThreadRef,
-  VcsRef,
-} from "@t3tools/contracts";
+import type { ComposerStartFromSelection } from "@t3tools/contracts/composerStartFrom";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { GitHubIssueStateFilter, GitHubIssueSummary } from "@t3tools/contracts/githubIssues";
+import type { LinearIssueSummary } from "@t3tools/contracts/linear";
+import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
+import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { VcsRef } from "@t3tools/contracts/git";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";

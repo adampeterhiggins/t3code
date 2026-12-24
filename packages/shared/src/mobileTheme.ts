@@ -1,9 +1,9 @@
-import type { ProjectIconColor } from "@t3tools/contracts";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import {
   EnvironmentThemeId,
   type EnvironmentTheme,
   type EnvironmentThemeFile,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
 import * as Schema from "effect/Schema";
 import {
   BUILT_IN_THEMES,

@@ -1,14 +1,12 @@
 import * as ServerConfig from "../../config.ts";
-import {
-  ScheduledTask,
-  ScheduledTaskError,
-  type OrchestrationV2ServerCommand,
-} from "@t3tools/contracts";
+import { ScheduledTask, ScheduledTaskError } from "@t3tools/contracts/scheduledTask";
+import { type OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
-import { EnvironmentId, ProjectId, ProviderInstanceId, RunId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -4,7 +4,7 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { expect, it } from "@effect/vitest";
 
-import { DESKTOP_UPDATE_RESTART_MARKER_FILE } from "@t3tools/contracts";
+import { DESKTOP_UPDATE_RESTART_MARKER_FILE } from "@t3tools/contracts/desktopBootstrap";
 
 import { SERVICE_STATE_FILE, SERVICE_STOP_MARKER_FILE } from "./serviceProtocol.ts";
 import { updateRestartPendingSync } from "./updateHandoff.ts";

@@ -35,18 +35,19 @@ import {
   type TerminalOpenInput,
   type TerminalObserveInput,
   type TerminalResizeInput,
-  type ResourceMonitorProcessTableEntry,
   type TerminalSessionSnapshot,
   type TerminalSessionStatus,
   type TerminalSummary,
   type TerminalWriteInput,
+} from "@t3tools/contracts/terminal";
+import { type ResourceMonitorProcessTableEntry } from "@t3tools/contracts/resourceTelemetry";
+import {
   ClaudeSettings,
   CodexSettings,
-  ProviderInstanceId,
-  ThreadId,
-  type ProjectId,
   type ServerSettings as ServerSettingsSchema,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { ThreadId, type ProjectId } from "@t3tools/contracts/baseSchemas";
 import { makeKeyedCoalescingWorker } from "@t3tools/shared/KeyedCoalescingWorker";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import { AgentScope } from "@t3tools/shared/AgentScope";

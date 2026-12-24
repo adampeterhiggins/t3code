@@ -1,4 +1,4 @@
-import { TextGenerationError } from "@t3tools/contracts";
+import { TextGenerationError } from "@t3tools/contracts/git";
 import type { ResolvedTarget } from "../pullRequest/pullRequestTarget.ts";
 import * as WorktreeSetupTracker from "../project/WorktreeSetupTracker.ts";
 import * as ProjectCloneTracker from "../project/ProjectCloneTracker.ts";
@@ -6,11 +6,20 @@ import * as TerminalManager from "../terminal/Manager.ts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import {
   CommandId,
-  TASK_FOLDER_DEFAULT_REPOSITORIES_MAX,
-  type ChatAttachment,
   type MessageId,
-  type ModelSelection,
-  type OrchestrationMessageContext,
+  ProjectId,
+  type RunId,
+  type ScheduledTaskId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
+  TASK_FOLDER_DEFAULT_REPOSITORIES_MAX,
+  TaskFolderError,
+} from "@t3tools/contracts/workspaceFolders";
+import { type ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
+import {
   type OrchestrationV2Actor,
   type OrchestrationV2CreationSource,
   type OrchestrationV2ThreadStartedBy,
@@ -23,18 +32,12 @@ import {
   type OrchestrationV2ProviderThreadNativeMetadata,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2ThreadLaunchInput,
-  type ProviderDriverKind,
-  type ProviderInteractionMode,
   type ThreadGroup,
-  type ThreadToolOverrides,
-  ProjectId,
-  type RunId,
-  type RuntimeMode,
-  type ScheduledTaskId,
-  type GitCommandError,
-  TaskFolderError,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { type ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type ProviderInteractionMode, type RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import { type ThreadToolOverrides } from "@t3tools/contracts/agentTools";
+import { type GitCommandError } from "@t3tools/contracts/git";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

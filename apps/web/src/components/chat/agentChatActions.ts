@@ -8,13 +8,10 @@ import {
   subagentContinuationContext,
   type SubagentContextSubject,
 } from "@t3tools/client-runtime/state/agent-list-view";
-import type {
-  EnvironmentId,
-  ModelSelection,
-  OrchestrationV2Subagent,
-  ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { OrchestrationV2Subagent } from "@t3tools/contracts/orchestrationV2";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { msg } from "gt-react";
 
 import { m } from "~/i18n/messages";

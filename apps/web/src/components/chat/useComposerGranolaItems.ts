@@ -1,4 +1,5 @@
-import type { EnvironmentId, GranolaNoteSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { GranolaNoteSummary } from "@t3tools/contracts/granola";
 
 import { granolaEnvironment } from "~/state/granola";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";

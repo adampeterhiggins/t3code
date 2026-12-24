@@ -1,4 +1,5 @@
-import type { EnvironmentId, ProjectReadFileResult } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectReadFileResult } from "@t3tools/contracts/project";
 import {
   CONDUCTOR_LOCAL_SETTINGS_PATH,
   CONDUCTOR_SETTINGS_PATH,

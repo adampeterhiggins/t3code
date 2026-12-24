@@ -15,7 +15,7 @@ import type {
   SlackThreadContextRecord,
   UnreadLinkContextRecord,
   WebPageContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
 import {
   contextRepositoryOutcomeLabel,
   describeContextRepositoryGitStatus,

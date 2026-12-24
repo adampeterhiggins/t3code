@@ -3,13 +3,12 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { AuthEnvironmentMaintainScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
-  AuthEnvironmentMaintainScope,
-  type EnvironmentId,
   type HistoryImportPreview,
   type HistoryTransferJob,
-  ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/historyTransfer";
 import { msg, part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useState } from "react";
 

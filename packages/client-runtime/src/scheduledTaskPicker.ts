@@ -1,4 +1,5 @@
-import type { ProjectId, ScheduledTask } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";

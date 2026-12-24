@@ -2,9 +2,9 @@ import type { FileDiffMetadata, SelectedLineRange, SelectionSide } from "@pierre
 import {
   ReviewCommentDraft,
   type PullRequestContextMetadata,
-  type PullRequestReviewPosition,
   type ReviewCommentThreadContext,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { type PullRequestReviewPosition } from "@t3tools/contracts/pullRequest";
 import {
   type DiffExcerptLine,
   diffChangeMarker,

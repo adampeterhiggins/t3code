@@ -4,17 +4,15 @@ import {
   settlePromise,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import type { ChatAttachment, UploadChatAttachment } from "@t3tools/contracts/chatAttachment";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  ChatAttachment,
-  EnvironmentId,
   MessageDraft,
   MessageDraftId,
   MessageDraftSendMode,
-  OrchestrationMessageContext,
-  ServerConfig,
-  ThreadId,
-  UploadChatAttachment,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/messageDrafts";
+import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
+import type { ServerConfig } from "@t3tools/contracts/server";
 import type * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import { uploadComposerAttachmentShared } from "../../state/composer-attachment-uploads";

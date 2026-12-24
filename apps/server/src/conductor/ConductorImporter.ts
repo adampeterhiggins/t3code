@@ -1,28 +1,30 @@
 import {
   ChatAttachmentId,
-  ConductorImportError,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
-  DEFAULT_MODEL,
-  DEFAULT_MODEL_BY_PROVIDER,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
-  DEFAULT_RUNTIME_MODE,
-  EventId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ThreadId,
   type ChatAttachment,
+} from "@t3tools/contracts/chatAttachment";
+import {
+  ConductorImportError,
   type ConductorAgent,
   type ConductorWorkspaceImportInput,
   type ConductorWorkspaceImportResult,
   type ConductorWorkspaceListInput,
   type ConductorWorkspaceListResult,
   type ConductorWorkspaceSummary,
+} from "@t3tools/contracts/conductor";
+import { DEFAULT_MODEL, DEFAULT_MODEL_BY_PROVIDER } from "@t3tools/contracts/model";
+import {
+  DEFAULT_PROVIDER_INTERACTION_MODE,
+  DEFAULT_RUNTIME_MODE,
+} from "@t3tools/contracts/providerPolicy";
+import { EventId, ThreadId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import {
   type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ProviderThread,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { normalizeGitRemoteUrl, parseOriginUrlFromGitConfig } from "@t3tools/shared/git";
 import { normalizeProjectPathForComparison } from "@t3tools/shared/path";
 import * as Context from "effect/Context";

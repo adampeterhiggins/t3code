@@ -3,7 +3,7 @@ import {
   type DevinReviewConnectInput,
   type DevinReviewConnectionState,
   DevinReviewError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/devinReview";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FiberHandle from "effect/FiberHandle";

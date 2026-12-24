@@ -1,7 +1,7 @@
 import { expect, it } from "vite-plus/test";
 
 import { render } from "../../test/render";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { AppAtomRegistryProvider } from "../rpc/atomRegistry";
 import { ThreadPreview } from "./ThreadHoverCard";
 

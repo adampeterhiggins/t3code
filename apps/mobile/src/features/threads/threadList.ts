@@ -1,5 +1,5 @@
 import type { Msg } from "gt-react-native";
-import type { ProjectIconOverride } from "@t3tools/contracts";
+import type { ProjectIconOverride } from "@t3tools/contracts/project";
 import type { ThreadListPage } from "@t3tools/client-runtime/state/thread-list";
 import {
   THREAD_LIST_SETTLED_PAGE_COUNT,
@@ -10,7 +10,7 @@ import {
   resolveSnoozePresets,
   type SnoozePreset,
 } from "@t3tools/client-runtime/state/thread-settled";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { mSource, msg, part as gtPart, plural } from "gt-react-native";
 

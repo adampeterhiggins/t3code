@@ -1,8 +1,5 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProviderModel,
-} from "@t3tools/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProviderModel } from "@t3tools/contracts/server";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { AppModelOption } from "~/modelSelection";

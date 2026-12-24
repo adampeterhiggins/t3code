@@ -1,4 +1,5 @@
-import { type HistoryTransferError, OrchestratorMcpFailure } from "@t3tools/contracts";
+import { type HistoryTransferError } from "@t3tools/contracts/historyTransfer";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import * as Effect from "effect/Effect";
 
 import * as HistoryTransfer from "../../../historyTransfer/HistoryTransfer.ts";

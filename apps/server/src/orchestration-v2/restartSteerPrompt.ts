@@ -2,7 +2,7 @@ import {
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2RunAttempt,
   withMessageSenderNote,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { projectUserMessageForProvider } from "@t3tools/shared/assistantCitations";
 
 import type { ProviderAdapterSessionRuntime } from "@t3tools/provider-core/server/ProviderAdapter";

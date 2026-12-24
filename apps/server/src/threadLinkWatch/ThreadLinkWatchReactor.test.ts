@@ -1,12 +1,11 @@
+import { type ChatThreadMessage } from "@t3tools/contracts/chatThread";
 import {
-  type ChatThreadMessage,
   type OrchestrationV2ServerCommand,
   type OrchestrationV2ThreadShell,
-  RunId,
-  type SlackThreadContext,
-  ThreadId,
-  ThreadLinkWatchError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type SlackThreadContext } from "@t3tools/contracts/slack";
+import { ThreadLinkWatchError } from "@t3tools/contracts/threadLinkWatch";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

@@ -6,7 +6,7 @@ import {
   HISTORY_ARCHIVE_FORMAT_VERSION,
   HistoryArchiveManifest,
   HistoryTransferError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/historyTransfer";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

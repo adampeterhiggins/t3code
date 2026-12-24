@@ -1,4 +1,7 @@
-import { COMPOSER_CONTEXT_KINDS, type KnownComposerContextKind } from "@t3tools/contracts";
+import {
+  COMPOSER_CONTEXT_KINDS,
+  type KnownComposerContextKind,
+} from "@t3tools/contracts/composerContext";
 import { createElement, isValidElement } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 

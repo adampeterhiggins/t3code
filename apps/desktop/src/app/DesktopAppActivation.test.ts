@@ -7,13 +7,12 @@ import * as NodeNet from "node:net";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  ProjectId,
-  ThreadId,
   type DesktopAppActivationRequest,
   type DesktopAppControlRequest,
   type DesktopAppControlResponse,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopAppActivation";
 import { resolveDesktopAppControlAddress } from "@t3tools/shared/desktopAppControl";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { it } from "@effect/vitest";

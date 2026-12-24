@@ -1,4 +1,4 @@
-import type { LinearFilterOptions } from "@t3tools/contracts";
+import type { LinearFilterOptions } from "@t3tools/contracts/linear";
 import { describe, expect, it } from "vite-plus/test";
 
 import { DEFAULT_LINEAR_ISSUE_FILTERS } from "./LinearIssueFilters";

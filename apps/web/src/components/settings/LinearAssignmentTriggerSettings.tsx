@@ -1,13 +1,10 @@
 import { useManagedPolicy } from "~/state/managedPolicy";
 import { useAtomValue } from "@effect/atom-react";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type LinearAssignmentTrigger,
-  type ModelSelection,
-  type ProjectId,
-  type ProviderInstanceId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type LinearAssignmentTrigger } from "@t3tools/contracts/settings";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { T, useGT } from "gt-react";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { type ReactNode, useState } from "react";

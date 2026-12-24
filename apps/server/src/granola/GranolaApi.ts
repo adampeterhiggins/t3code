@@ -6,7 +6,7 @@ import {
   type GranolaNoteSummary,
   type GranolaSearchNotesInput,
   type GranolaSearchNotesResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/granola";
 import * as Context from "effect/Context";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";

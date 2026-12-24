@@ -9,13 +9,11 @@ import { formatFilePathForClipboard } from "@t3tools/client-runtime/media-action
 import { resolveWorkspaceFilePath } from "@t3tools/shared/path";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
-import {
-  type DeviceServiceState,
-  type RunId,
-  type ScopedThreadRef,
-  type PreviewSessionSnapshot,
-  type ServerSettings,
-} from "@t3tools/contracts";
+import { type DeviceServiceState } from "@t3tools/contracts/device";
+import { type RunId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type PreviewSessionSnapshot } from "@t3tools/contracts/preview";
+import { type ServerSettings } from "@t3tools/contracts/settings";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
 import { readThreadShell } from "../../state/entities";

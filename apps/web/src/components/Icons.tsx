@@ -1,4 +1,4 @@
-import { parseGoogleFileLink, type GoogleFileSummary } from "@t3tools/contracts";
+import { parseGoogleFileLink, type GoogleFileSummary } from "@t3tools/contracts/google";
 import { MailIcon } from "lucide-react";
 import React, { type ReactNode, type SVGProps, useId } from "react";
 import { cn } from "~/lib/utils";

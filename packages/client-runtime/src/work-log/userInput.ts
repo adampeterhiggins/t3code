@@ -1,8 +1,8 @@
 import {
   type OrchestrationV2TurnItem,
   type OrchestrationV2UserInputQuestion,
-  type UserInputAttachmentAnswerPayload,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { type UserInputAttachmentAnswerPayload } from "@t3tools/contracts/providerPolicy";
 import { getQuestionAnswerText, questionAnswerEntries } from "@t3tools/shared/questionAnswers";
 import { mSource, msg, type M } from "gt-i18n";
 

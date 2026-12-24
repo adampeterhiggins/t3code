@@ -3,15 +3,10 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  type EnvironmentId,
-  ProjectId,
-  type SlackMentionTriggerSettings,
-  AuthSettingsWriteScope,
-  AuthOrchestrationOperateScope,
-  slackAppManifest,
-  type SlackConnectionState,
-} from "@t3tools/contracts";
+import { type EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type SlackMentionTriggerSettings } from "@t3tools/contracts/settings";
+import { AuthSettingsWriteScope, AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { slackAppManifest, type SlackConnectionState } from "@t3tools/contracts/slack";
 import { useAtomValue } from "@effect/atom-react";
 import { createModelSelection } from "@t3tools/shared/model";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";

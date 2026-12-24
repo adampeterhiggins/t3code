@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { PreviewAutomationEvaluateInput } from "@t3tools/contracts";
+import { PreviewAutomationEvaluateInput } from "@t3tools/contracts/previewAutomation";
 import {
   chromium,
   type Browser,

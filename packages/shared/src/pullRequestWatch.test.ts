@@ -1,4 +1,7 @@
-import type { ThreadPullRequestSnapshot, ThreadPullRequestWatch } from "@t3tools/contracts";
+import type {
+  ThreadPullRequestSnapshot,
+  ThreadPullRequestWatch,
+} from "@t3tools/contracts/threadPullRequest";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

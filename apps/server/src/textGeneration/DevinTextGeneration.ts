@@ -5,7 +5,8 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { type DevinSettings, TextGenerationError } from "@t3tools/contracts";
+import { type DevinSettings } from "@t3tools/contracts/settings";
+import { TextGenerationError } from "@t3tools/contracts/git";
 
 import * as TextGenerationOperations from "@t3tools/provider-core/server/textGenerationOperations";
 import {

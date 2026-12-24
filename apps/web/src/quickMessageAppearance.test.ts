@@ -5,14 +5,14 @@ import { getDefaultThemeColors, GROVE_THEME } from "./themePalette";
 
 const publishedThemes = vi.hoisted(() => ({
   atom: null as unknown as import("effect/reactivity").Atom.Writable<
-    ReadonlyArray<import("@t3tools/contracts").EnvironmentTheme>
+    ReadonlyArray<import("@t3tools/contracts/server").EnvironmentTheme>
   >,
 }));
 vi.mock(import("./state/server"), async () => {
   const { Atom } = await import("effect/reactivity");
-  publishedThemes.atom = Atom.make<ReadonlyArray<import("@t3tools/contracts").EnvironmentTheme>>(
-    [],
-  );
+  publishedThemes.atom = Atom.make<
+    ReadonlyArray<import("@t3tools/contracts/server").EnvironmentTheme>
+  >([]);
   return { themeServerEnvironmentThemesAtom: publishedThemes.atom } as never;
 });
 import { appAtomRegistry } from "./rpc/atomRegistry";

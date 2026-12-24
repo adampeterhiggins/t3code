@@ -1,4 +1,6 @@
-import { type DiscordThreadLink, type ThreadId, WS_METHODS } from "@t3tools/contracts";
+import { type DiscordThreadLink } from "@t3tools/contracts/discord";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Atom from "effect/reactivity/Atom";
 
 import {

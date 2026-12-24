@@ -1,12 +1,10 @@
-import type { ThreadTabGroup } from "@t3tools/contracts";
+import type { ThreadTabGroup } from "@t3tools/contracts/threadTabs";
 import type { ChatShortcutCommands } from "./useChatShortcuts";
 import { useRunThreadScheduledTask } from "../../hooks/useRunThreadScheduledTask";
 import { useStableCallback } from "../../hooks/useStableCallback";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { subscribeSplitViewAction, useSplitViewActions } from "./splitPane";
 import { useSplitViewStore } from "../../splitViewStore";
 import { useEffect } from "react";

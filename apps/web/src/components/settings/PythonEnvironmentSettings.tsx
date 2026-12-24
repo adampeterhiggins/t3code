@@ -1,6 +1,6 @@
 import { useGT } from "gt-react";
 import { useRef } from "react";
-import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 
 import { Input } from "../ui/input";
 import { ScopedSwitch } from "./ScopedSwitch";

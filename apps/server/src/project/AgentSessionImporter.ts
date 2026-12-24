@@ -1,28 +1,28 @@
+import { DEFAULT_MODEL, DEFAULT_MODEL_BY_PROVIDER } from "@t3tools/contracts/model";
 import {
-  DEFAULT_MODEL,
-  DEFAULT_MODEL_BY_PROVIDER,
   DEFAULT_PROVIDER_INTERACTION_MODE,
   DEFAULT_RUNTIME_MODE,
   isRuntimeModeAbove,
+} from "@t3tools/contracts/providerPolicy";
+import {
   AgentSessionImportProjectChangedError,
   AgentSessionImportProjectNotFoundError,
   AgentSessionScanError,
   AgentSessionSource,
-  EventId,
-  ProjectId,
-  ProviderDriverKind,
-  ThreadId,
   type AgentSessionImportInput,
   type AgentSessionImportResult,
   type AgentSessionListInput,
   type AgentSessionListResult,
   type AgentSessionSummary,
-  type ChatAttachment,
+} from "@t3tools/contracts/agentSessions";
+import { EventId, ProjectId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import {
   type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ProviderThread,
-  TurnItemId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { normalizeProjectPathForComparison } from "@t3tools/shared/path";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Context from "effect/Context";

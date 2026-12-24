@@ -2,7 +2,8 @@ import {
   createMessageDraftEnvironmentAtoms,
   messageDraftsForThread,
 } from "@t3tools/client-runtime/state/message-drafts";
-import type { EnvironmentId, MessageDraft, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { MessageDraft } from "@t3tools/contracts/messageDrafts";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";

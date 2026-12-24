@@ -23,19 +23,19 @@ import { usePullRequestLinking } from "~/hooks/usePullRequestLinking";
 import {
   AuthFilesystemReadScope,
   AuthOrchestrationOperateScope,
+  AuthPreviewOperateScope,
+} from "@t3tools/contracts/auth";
+import {
   SOURCE_CONTROL_MEDIA_ASSET,
   AssetWorkspaceAssetNotFoundError,
-  AuthPreviewOperateScope,
-  DEFAULT_SERVER_SETTINGS,
-  EDITORS,
-  resolveFileOpenTarget,
-  type OrchestrationV2MessageMediaSizes,
-  type EditorId,
-  type EnvironmentId,
-  type ServerConfig,
-  type ScopedThreadRef,
-  type ThreadPullRequestKey,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/assets";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import { EDITORS, resolveFileOpenTarget, type EditorId } from "@t3tools/contracts/editor";
+import { type OrchestrationV2MessageMediaSizes } from "@t3tools/contracts/orchestrationV2";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ServerConfig } from "@t3tools/contracts/server";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ThreadPullRequestKey } from "@t3tools/contracts/threadPullRequest";
 import { chatMarkdownImageSource } from "@t3tools/shared/markdownHast";
 import { useAtomValue } from "@effect/atom-react";
 import {
@@ -60,7 +60,7 @@ import {
   TriangleAlertIcon,
   type LucideIcon,
 } from "lucide-react";
-import { type ProjectId } from "@t3tools/contracts";
+import { type ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

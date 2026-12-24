@@ -53,13 +53,11 @@ import {
   type WorkRowCopyCoordinator,
   threadFeedRunIsUnsettled,
 } from "@t3tools/client-runtime/work-log/thread-feed";
-import {
-  AuthOrchestrationOperateScope,
-  isProviderNativeSubagentThread,
-  type RunId,
-  type ScopedThreadRef,
-  type ThreadGuestMessage,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { isProviderNativeSubagentThread } from "@t3tools/contracts/orchestrationV2";
+import { type RunId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ThreadGuestMessage } from "@t3tools/contracts/guestShare";
 import { renderCodexInlineDirectivesAsMarkdown } from "@t3tools/shared/codexMarkdownDirectives";
 import { imageMimeType } from "@t3tools/shared/image";
 import { formatModelSlugName } from "@t3tools/shared/model";

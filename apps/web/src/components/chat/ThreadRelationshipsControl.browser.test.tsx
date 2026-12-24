@@ -1,20 +1,13 @@
 import { userEvent } from "vite-plus/test/browser";
-import {
-  ProviderInstanceId,
-  ProviderDriverKind,
-  type OrchestrationV2ThreadProjection,
-} from "@t3tools/contracts";
+import { ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
 import { makeThreadFixture } from "../../test-fixtures";
 import { fakeTimers, act } from "../../../test/render";
 import { ScrollArea } from "../ui/scroll-area";
 import "~/index.css";
-import {
-  EnvironmentId,
-  NodeId,
-  ThreadId,
-  type OrchestrationV2ThreadFamily,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { EnvironmentId, NodeId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadFamily } from "@t3tools/contracts/orchestrationV2";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";

@@ -1,15 +1,15 @@
 import {
   type GitHubRefLink,
-  type LinearObjectType,
-  type SlackResourceType,
-  parseDevinReviewUrl,
-  parseGranolaNoteId,
-  parseNotionPageId,
-  parseGoogleFileLink,
-  parseGitHubIssueUrl,
   formatGitHubLineRange,
   parseGitHubRefUrl,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/githubRefs";
+import { type LinearObjectType } from "@t3tools/contracts/linear";
+import { type SlackResourceType } from "@t3tools/contracts/slack";
+import { parseDevinReviewUrl } from "@t3tools/contracts/devinReview";
+import { parseGranolaNoteId } from "@t3tools/contracts/granola";
+import { parseNotionPageId } from "@t3tools/contracts/notion";
+import { parseGoogleFileLink } from "@t3tools/contracts/google";
+import { parseGitHubIssueUrl } from "@t3tools/contracts/githubIssues";
 import { builtInSourceControlDefinitions, promptLinkSourceControl } from "./registry.ts";
 
 const parseChangeRequestUrl = (url: string) =>

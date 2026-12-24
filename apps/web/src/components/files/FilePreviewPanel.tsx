@@ -19,16 +19,12 @@ import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { namedClipboardTarget, useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
-import {
-  type AssetResource,
-  AuthPreviewOperateScope,
-  type EditorId,
-  type EnvironmentId,
-  type ProjectId,
-  type ResolvedKeybindingsConfig,
-  type ScopedThreadRef,
-  AuthFilesystemWriteScope,
-} from "@t3tools/contracts";
+import { type AssetResource } from "@t3tools/contracts/assets";
+import { AuthPreviewOperateScope, AuthFilesystemWriteScope } from "@t3tools/contracts/auth";
+import { type EditorId } from "@t3tools/contracts/editor";
+import { type EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { filePreviewDelimiter } from "@t3tools/shared/delimitedPreview";
 
 import {

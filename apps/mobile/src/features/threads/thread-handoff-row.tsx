@@ -26,14 +26,13 @@ import {
   isWorkspaceChangeNotice,
   WORKSPACE_CHANGED_NOTICE_TITLE,
 } from "@t3tools/shared/workspaceChangeNotice";
+import { resolveEnvironmentMachineKind, type ServerProvider } from "@t3tools/contracts/server";
 import {
-  resolveEnvironmentMachineKind,
   type OrchestrationV2ModelSwitch,
-  ProviderInstanceId,
-  type EnvironmentId,
   type OrchestrationV2ProjectedTurnItem,
-  type ServerProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Atom from "effect/reactivity/Atom";
 import { useGT } from "gt-react-native";
 import { useMemo } from "react";

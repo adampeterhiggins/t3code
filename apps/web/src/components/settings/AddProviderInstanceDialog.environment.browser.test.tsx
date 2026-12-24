@@ -1,9 +1,7 @@
-import {
-  EnvironmentId,
-  ProviderDriverKind,
-  type AcpRegistrySearchAgent,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type AcpRegistrySearchAgent } from "@t3tools/contracts/acpRegistry";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import type * as Atom from "effect/reactivity/Atom";
 import { userEvent } from "vite-plus/test/browser";
 import { describe, expect, it, vi } from "vite-plus/test";

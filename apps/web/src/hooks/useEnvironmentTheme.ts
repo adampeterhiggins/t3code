@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { EnvironmentThemeFile } from "@t3tools/contracts";
+import { EnvironmentThemeFile } from "@t3tools/contracts/server";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
 

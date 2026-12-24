@@ -1,14 +1,14 @@
-import { SourceControlProviderKind } from "@t3tools/contracts";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { resolvePlanFollowUpSubmission } from "../../proposedPlan";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
-  ProjectId,
   type PullRequestCheck,
   type PullRequestComment,
   type PullRequestDetail,
   type PullRequestDetailView,
   type PullRequestReviewThread,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
+import { type ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { bytesToHex } from "@noble/hashes/utils";
 import { sha256 } from "@noble/hashes/sha2";
 import * as Cause from "effect/Cause";

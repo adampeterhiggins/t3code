@@ -3,7 +3,7 @@ import {
   HistoryArchiveManifest,
   type HistoryExportInput,
   HistoryTransferError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/historyTransfer";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

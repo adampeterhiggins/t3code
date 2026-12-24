@@ -1,4 +1,4 @@
-import type { GranolaNoteSummary } from "@t3tools/contracts";
+import type { GranolaNoteSummary } from "@t3tools/contracts/granola";
 import {
   applyFilterDimensions,
   type FacetChoice,

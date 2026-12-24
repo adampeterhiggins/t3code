@@ -1,6 +1,6 @@
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
 import { readLocalApi } from "../localApi";
-import { type LocalApi } from "@t3tools/contracts";
+import { type LocalApi } from "@t3tools/contracts/ipc";
 import { useSidebar } from "./ui/sidebar";
 import { createWorkspaceFocusController, workspaceAreaProps } from "../lib/workspaceFocus";
 import appCss from "../index.css?inline";
@@ -20,19 +20,13 @@ import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
 import * as shelfHooks from "../state/olderSettledShelf";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import {
-  DEFAULT_CLIENT_SETTINGS,
-  DEFAULT_SERVER_SETTINGS,
-  EnvironmentId,
-  IssueTrackerKind,
-  ProjectId,
-  ServerConfig,
-  ProviderInstanceId,
-  SourceControlProviderKind,
-  RunId,
-  ThreadId,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS, DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { IssueTrackerKind } from "@t3tools/contracts/issue";
+import { ServerConfig } from "@t3tools/contracts/server";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import * as Schema from "effect/Schema";

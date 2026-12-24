@@ -1,6 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { resolveStartedBy, startedByThreadRef } from "@t3tools/client-runtime/state/startedBy";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import { useMessages } from "gt-react";
 import { BotIcon } from "lucide-react";

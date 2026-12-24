@@ -3,7 +3,7 @@ import {
   type GitHubRefContext,
   type GitHubRefLink,
   type GitHubRefType,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/githubRefs";
 import * as Schema from "effect/Schema";
 
 import { truncate } from "../issueMarkdown.ts";

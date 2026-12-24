@@ -1,5 +1,5 @@
 import { getThreadAutoSettlementSearchAvailability, movedSettingsPath } from "./settingsSearch";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 import { mSource, type Msg } from "gt-react";
 

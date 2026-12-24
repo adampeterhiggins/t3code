@@ -3,7 +3,7 @@ import {
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
   type AuthAgentAccessTokenResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";

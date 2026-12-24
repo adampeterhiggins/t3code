@@ -3,7 +3,7 @@
  * Devin's consumption endpoint reports billing units (ACUs), not model tokens. Malformed rows and
  * fields are dropped rather than failing the whole response.
  */
-import { UsageDay, type UsageAccountConsumptionDay } from "@t3tools/contracts";
+import { UsageDay, type UsageAccountConsumptionDay } from "@t3tools/contracts/usage";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

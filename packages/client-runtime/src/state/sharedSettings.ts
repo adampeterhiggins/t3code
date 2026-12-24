@@ -1,11 +1,8 @@
-import type { ExecutionEnvironmentCapabilities, ServerSettingsPatch } from "@t3tools/contracts";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
+import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
 import * as Struct from "effect/Struct";
-import type {
-  CodexMcpToolApproval,
-  EnvironmentId,
-  ProjectId,
-  ServerSettings,
-} from "@t3tools/contracts";
+import type { CodexMcpToolApproval, ServerSettings } from "@t3tools/contracts/settings";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { msg } from "gt-i18n";
 import type { ProjectGroup } from "./projectGrouping.ts";
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";

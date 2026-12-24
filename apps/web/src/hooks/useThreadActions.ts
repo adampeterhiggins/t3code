@@ -16,12 +16,10 @@ import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
   EnvironmentAuthorizationError,
-  EnvironmentId,
-  type ProjectId,
-  type ScopedThreadRef,
-  ThreadId,
   sessionGrantsScope,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import { EnvironmentId, type ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { type EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   resolveThreadSubscriptionLimitGuard,

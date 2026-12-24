@@ -2,7 +2,7 @@ import { assert, it } from "@effect/vitest";
 import type {
   DesktopMainDestinationRequest,
   DesktopMainDestinationResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopMainDestination";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

@@ -18,18 +18,22 @@ import { deriveThreadQueueWorkflowState } from "@t3tools/client-runtime/state/th
 import {
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   type ChatAttachment,
+} from "@t3tools/contracts/chatAttachment";
+import {
   type EnvironmentContextRecord,
   type ResponseContextRecord,
+  type OrchestrationMessageContext,
+  type ThreadContextRecord,
+} from "@t3tools/contracts/composerContext";
+import {
   type EnvironmentId,
   type MessageId,
-  type ModelSelection,
-  type OrchestrationMessageContext,
-  type PreviewAnnotationPayload,
   type RunId,
-  type ScopedThreadRef,
-  type ThreadContextRecord,
   type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type PreviewAnnotationPayload } from "@t3tools/contracts/ipc";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
   restoreAttachmentOnlyBootstrapPrompt,

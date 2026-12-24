@@ -1,14 +1,10 @@
-import {
-  type LinearAssignmentTrigger,
-  LinearError,
-  type LinearThreadLink,
-  type OrchestrationV2ThreadProjection,
-  type Project,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-  type VcsStatusLocalResult,
-} from "@t3tools/contracts";
+import { type LinearAssignmentTrigger } from "@t3tools/contracts/settings";
+import { LinearError, type LinearThreadLink } from "@t3tools/contracts/linear";
+import { type OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import { type Project } from "@t3tools/contracts/project";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type VcsStatusLocalResult } from "@t3tools/contracts/git";
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";

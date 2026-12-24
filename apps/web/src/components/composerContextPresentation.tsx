@@ -2,15 +2,15 @@ import { InlineAudioPreview } from "./files/InlineAudioPreview";
 import type {
   CheckoutContextRecord,
   ElementContextRecord,
-  ChatAttachment,
   ComposerContextId,
   EnvironmentContextRecord,
-  EnvironmentId,
-  PreviewAnnotationPayload,
   RepositoryContextRecord,
   ThreadContextRecord,
   ThreadTabContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PreviewAnnotationPayload } from "@t3tools/contracts/ipc";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { videoMimeType } from "@t3tools/shared/video";

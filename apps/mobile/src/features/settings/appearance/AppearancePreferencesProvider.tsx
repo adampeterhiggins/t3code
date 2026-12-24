@@ -18,7 +18,7 @@ import {
   resolveAppearancePreferences,
   type ResolvedAppearance,
 } from "../../../lib/appearancePreferences";
-import type { EnvironmentTheme } from "@t3tools/contracts";
+import type { EnvironmentTheme } from "@t3tools/contracts/server";
 import {
   DEFAULT_UNIFIED_SETTINGS,
   MAX_APPEARANCE_CONTRAST,

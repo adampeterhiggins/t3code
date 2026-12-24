@@ -7,7 +7,7 @@ import {
   type DevinReviewSeverity,
   type DevinReviewStatus,
   type DevinReviewSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/devinReview";
 import { msg, part as gtPart, plural as gtPlural } from "gt-react";
 
 import { m, type MessageResolver } from "~/i18n/messages";

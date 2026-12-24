@@ -4,7 +4,7 @@ import {
   type ProviderInstanceEnvironment,
   type ResolvedProviderInstanceEnvironment,
   type ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
 import { stripAppImageRuntimeEnv } from "@t3tools/shared/appImageRuntimeEnv";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { vendorCliInstallDirectories } from "@t3tools/shared/vendorCliInstall";

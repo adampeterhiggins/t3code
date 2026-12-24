@@ -1,4 +1,5 @@
-import type { EnvironmentId, NotionPageSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { NotionPageSummary } from "@t3tools/contracts/notion";
 
 import { notionEnvironment } from "~/state/notion";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";

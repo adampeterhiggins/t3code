@@ -1,4 +1,4 @@
-import type { RepositoryIdentity } from "@t3tools/contracts";
+import type { RepositoryIdentity } from "@t3tools/contracts/environment";
 
 /**
  * Fork: `owner/repo#123`, and `#123` in the user's own text, link to GitHub. Group 1 is the

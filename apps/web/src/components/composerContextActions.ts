@@ -1,9 +1,8 @@
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
-  ProjectId,
   ModelContextRecord,
   UnreadLinkContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
 import { createContext, type MouseEvent } from "react";
 
 export interface ComposerContextActions {

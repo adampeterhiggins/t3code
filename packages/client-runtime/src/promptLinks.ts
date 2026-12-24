@@ -1,14 +1,12 @@
+import { repositoryGroupingKeyOf, type RepositoryIdentity } from "@t3tools/contracts/environment";
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type PullRequestLinkedThreadsResult } from "@t3tools/contracts/pullRequest";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import {
-  repositoryGroupingKeyOf,
-  type EnvironmentId,
-  type ModelSelection,
-  type PullRequestLinkedThreadsResult,
-  type RepositoryIdentity,
-  type ServerProvider,
   type ThreadLinkedPullRequest,
-  type ThreadId,
   type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 import { promptLinkSourceControl } from "@t3tools/source-control-definitions/registry";
 export { promptLinkSourceControl } from "@t3tools/source-control-definitions/registry";
 import { resolveSelectableModel, type SelectableModelOption } from "@t3tools/shared/model";

@@ -1,4 +1,4 @@
-import { USAGE_CONTRACT_VERSION, type UsageSummaryInput } from "@t3tools/contracts";
+import { USAGE_CONTRACT_VERSION, type UsageSummaryInput } from "@t3tools/contracts/usage";
 import type { MergedUsage } from "@t3tools/shared/usageMerge";
 
 function csvCell(value: string | number): string {

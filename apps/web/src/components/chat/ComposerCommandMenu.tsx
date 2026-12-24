@@ -6,20 +6,18 @@ import {
   resolveProviderSkillSourceKind,
   type ProviderSkillSourceKind,
 } from "@t3tools/client-runtime/providerSkills";
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type EnvironmentMachineKind, type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ProjectEntry } from "@t3tools/contracts/project";
+import { type ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type PullRequestContextMetadata } from "@t3tools/contracts/composerContext";
 import {
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ProjectEntry,
-  type ProviderDriverKind,
-  type PullRequestContextMetadata,
-  type ScopedThreadRef,
   type ServerProviderModel,
   type ServerProviderSkill,
   type ServerProviderSlashCommand,
-  type SlackMessageSummary,
-  type DiscordMessageSummary,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
+import { type SlackMessageSummary } from "@t3tools/contracts/slack";
+import { type DiscordMessageSummary } from "@t3tools/contracts/discord";
 import {
   BlocksIcon,
   FolderGit2Icon,

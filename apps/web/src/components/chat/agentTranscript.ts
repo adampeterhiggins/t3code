@@ -7,7 +7,8 @@ import {
   subagentToolKindOfItem,
   type SubagentToolKind,
 } from "@t3tools/client-runtime/state/agent-list-view";
-import type { OrchestrationV2ProjectedTurnItem, ThreadId, TurnItemId } from "@t3tools/contracts";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
 import { filterFacets } from "@t3tools/shared/filterFacets";
 import { msg } from "gt-react";
 

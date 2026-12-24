@@ -1,11 +1,9 @@
 import { automationRunBlocker } from "@t3tools/client-runtime/scheduled-task-picker";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type {
-  OrchestrationV2ThreadLaunchWorkspaceStrategy,
-  ScheduledTask,
-  ScopedThreadRef,
-  VcsRef,
-} from "@t3tools/contracts";
+import type { OrchestrationV2ThreadLaunchWorkspaceStrategy } from "@t3tools/contracts/orchestrationV2";
+import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { VcsRef } from "@t3tools/contracts/git";
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import { GitBranchIcon } from "lucide-react";
 import type { ReactElement } from "react";

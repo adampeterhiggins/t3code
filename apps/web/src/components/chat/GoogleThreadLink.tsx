@@ -1,6 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { googleLinkForThread } from "@t3tools/client-runtime/state/google";
-import type { EnvironmentId, ScopedThreadRef, GoogleThreadLink } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { GoogleThreadLink } from "@t3tools/contracts/google";
 import { T, useGT } from "gt-react";
 import { ExternalLinkIcon, PencilIcon, UnlinkIcon } from "lucide-react";
 

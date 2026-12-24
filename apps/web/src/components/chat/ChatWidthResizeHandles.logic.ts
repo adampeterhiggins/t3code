@@ -1,4 +1,4 @@
-import { MIN_CHAT_CUSTOM_WIDTH } from "@t3tools/contracts";
+import { MIN_CHAT_CUSTOM_WIDTH } from "@t3tools/contracts/settings";
 
 /**
  * The chat stays centred, so moving a handle by `deltaX` changes the width by twice that.

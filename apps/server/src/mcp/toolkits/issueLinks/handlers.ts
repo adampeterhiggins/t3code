@@ -1,4 +1,6 @@
-import { OrchestratorMcpFailure, type ThreadId, type ThreadLinkKind } from "@t3tools/contracts";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ThreadLinkKind } from "@t3tools/contracts/threadLinkWatch";
 import * as Effect from "effect/Effect";
 
 import { formatComposerContextProviderPayload } from "@t3tools/shared/composerContextReferences";

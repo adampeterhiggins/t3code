@@ -10,13 +10,9 @@ import type {
 } from "@t3tools/client-runtime/state/agent-list-view";
 import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
 import type { ThreadSubagentOverviewRow } from "@t3tools/client-runtime/state/thread-subagents";
-import type {
-  NodeId,
-  OrchestrationV2SubagentUsage,
-  ScopedThreadRef,
-  ThreadId,
-  TurnItemId,
-} from "@t3tools/contracts";
+import type { NodeId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2SubagentUsage } from "@t3tools/contracts/orchestrationV2";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as DateTime from "effect/DateTime";
 import { T, useGT } from "gt-react";
 import { ListCollapseIcon, ListIcon, PanelTopIcon } from "lucide-react";

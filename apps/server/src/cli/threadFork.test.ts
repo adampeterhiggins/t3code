@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import { ComposerContextId, ProviderInstanceId } from "@t3tools/contracts";
+import { ComposerContextId } from "@t3tools/contracts/composerContext";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

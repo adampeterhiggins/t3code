@@ -4,9 +4,9 @@ import {
   isOrchestrationV2WorkActive,
   findProviderHandoffAtRewindBoundary,
   applyOrchestrationV2ThreadVisit,
-  pendingGuestMessageCount,
-  ProviderRequestKind,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { pendingGuestMessageCount } from "@t3tools/contracts/guestShare";
+import { ProviderRequestKind } from "@t3tools/contracts/providerPolicy";
 import { applyThreadPullRequestLinkUpdate } from "../sourceControl/threadPullRequests.ts";
 import { projectTurnItemForWire } from "./WireProjection.ts";
 import * as Digest from "effect/crypto/Digest";
@@ -22,7 +22,7 @@ import type {
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
   OrchestrationV2ThreadHistoryPage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import {
   latestRootProviderFailure,
   latestUnheldRun,
@@ -45,7 +45,6 @@ import type {
   OrchestrationV2PlanArtifact,
   OrchestrationV2PendingBackgroundTask,
   OrchestrationV2PendingRuntimeRequestSummary,
-  PlanId,
   OrchestrationV2ConversationMessage,
   OrchestrationV2ContextHandoff,
   OrchestrationV2ContextTransfer,
@@ -66,11 +65,14 @@ import type {
   OrchestrationV2ThreadShell,
   OrchestrationV2ThreadProjection,
   OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
+import type {
+  PlanId,
   GuestShareId,
   ProviderThreadId,
   ProviderTurnId,
   RunAttemptId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
 import {
   IDLE_COMPACTION_TEXT,
   idleCompactionOf,
@@ -96,6 +98,8 @@ import {
   OrchestrationV2TurnItemJson as OrchestrationV2TurnItemJsonSchema,
   ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES,
   orchestrationV2RunWorkStartedAt,
+} from "@t3tools/contracts/orchestrationV2";
+import {
   RunId,
   MessageId,
   RuntimeRequestId,
@@ -106,9 +110,9 @@ import {
   TurnItemId,
   NodeId,
   ProjectId,
-  ProviderInstanceId,
   ScheduledTaskId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   createOrchestrationV2TurnItemVisibility,
   withPreviousProviderTurnUsage,

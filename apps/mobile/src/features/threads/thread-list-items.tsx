@@ -31,7 +31,8 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentThreadSearchMatch } from "@t3tools/client-runtime/state/thread-search";
-import { type EnvironmentMachineKind, type EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { type EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import { type EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   formatWorkingDurationLabel,
   resolveThreadWorkingStartedAt,
@@ -41,7 +42,8 @@ import {
 import { threadMoveTargets } from "@t3tools/client-runtime/state/projects";
 import { resolveThreadSubscriptionLimitGuard } from "@t3tools/client-runtime/state/subscription-limit-guard";
 import { useProjects, useServerConfigs } from "../../state/entities";
-import { type ThreadGroup, type ThreadIssueLink } from "@t3tools/contracts";
+import { type ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import { type ThreadIssueLink } from "@t3tools/contracts/issue";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { issueChoiceLabels } from "@t3tools/client-runtime/issue-presentation";

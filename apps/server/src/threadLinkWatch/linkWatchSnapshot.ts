@@ -1,18 +1,16 @@
 // oxlint-disable effecttsgo/node-builtin-import -- This Node integration uses native APIs for its process, filesystem, or test boundary.
 import * as NodeCrypto from "node:crypto";
 
-import type {
-  ChatThreadMessage,
-  DiscordThreadContext,
-  GitHubIssueContext,
-  GranolaNoteContext,
-  LinearIssueContext,
-  NotionPageContext,
-  GoogleFileContext,
-  OrchestrationV2Notification,
-  SlackThreadContext,
-  ThreadLinkKind,
-} from "@t3tools/contracts";
+import type { ChatThreadMessage } from "@t3tools/contracts/chatThread";
+import type { DiscordThreadContext } from "@t3tools/contracts/discord";
+import type { GitHubIssueContext } from "@t3tools/contracts/githubIssues";
+import type { GranolaNoteContext } from "@t3tools/contracts/granola";
+import type { LinearIssueContext } from "@t3tools/contracts/linear";
+import type { NotionPageContext } from "@t3tools/contracts/notion";
+import type { GoogleFileContext } from "@t3tools/contracts/google";
+import type { OrchestrationV2Notification } from "@t3tools/contracts/orchestrationV2";
+import type { SlackThreadContext } from "@t3tools/contracts/slack";
+import type { ThreadLinkKind } from "@t3tools/contracts/threadLinkWatch";
 import * as Schema from "effect/Schema";
 
 const MESSAGES_LISTED = 10;

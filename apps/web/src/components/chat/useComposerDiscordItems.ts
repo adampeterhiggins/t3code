@@ -1,4 +1,5 @@
-import type { DiscordMessageSummary, EnvironmentId } from "@t3tools/contracts";
+import type { DiscordMessageSummary } from "@t3tools/contracts/discord";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { discordEnvironment } from "~/state/discord";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";

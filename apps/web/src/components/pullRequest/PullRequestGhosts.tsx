@@ -1,5 +1,6 @@
 /** Loading states specific to the pull request surface — the first list, a search under way, and a detail panel opening — use bars in the geometry of the content they stand for, pulsing on one composited layer. */
-import type { PullRequestListEntry, PullRequestSummary, ScopedThreadRef } from "@t3tools/contracts";
+import type { PullRequestListEntry, PullRequestSummary } from "@t3tools/contracts/pullRequest";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { textDirection } from "~/textDirection";
 import {
   ArrowLeftIcon,

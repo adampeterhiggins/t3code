@@ -5,7 +5,7 @@ import {
 } from "./composerPathMenu";
 import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
-import type { ProviderInstanceId } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ComposerTrigger } from "../../composer-logic";
 import { useEnvironmentModelPreferences } from "~/hooks/useSettings";
 import { providerModelKey } from "~/modelOrdering";

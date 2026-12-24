@@ -1,4 +1,7 @@
-import type { OrchestrationV2TurnItem, OrchestrationV2WebSearchResult } from "@t3tools/contracts";
+import type {
+  OrchestrationV2TurnItem,
+  OrchestrationV2WebSearchResult,
+} from "@t3tools/contracts/orchestrationV2";
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 

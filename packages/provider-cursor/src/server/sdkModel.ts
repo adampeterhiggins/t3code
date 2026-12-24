@@ -3,11 +3,9 @@ import type {
   ModelParameterValue,
   SDKModel,
 } from "@cursor/sdk";
-import type {
-  ModelSelection,
-  ProviderOptionDescriptor,
-  ServerProviderModel,
-} from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderOptionDescriptor } from "@t3tools/contracts/model";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
 import { getProviderOptionCurrentValue } from "@t3tools/shared/model";
 import { SUBSCRIPTION_LIMIT_OPTION_ID } from "@t3tools/provider-core/server/SubscriptionLimitPolicy";
 

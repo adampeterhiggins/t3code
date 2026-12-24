@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { threadLinkWatchFor } from "@t3tools/client-runtime/state/threadLinkWatches";
-import type { EnvironmentId, ThreadId, ThreadLinkKind } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadLinkKind } from "@t3tools/contracts/threadLinkWatch";
 import { useGT } from "gt-react-native";
 import { Alert } from "react-native";
 

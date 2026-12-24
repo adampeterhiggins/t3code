@@ -1,4 +1,5 @@
-import { MessageDraftError, type MessageDraftId, type ThreadId } from "@t3tools/contracts";
+import { MessageDraftError, type MessageDraftId } from "@t3tools/contracts/messageDrafts";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 
 import * as MessageDrafts from "../../../messageDrafts/MessageDrafts.ts";

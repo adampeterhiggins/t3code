@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { type ComposerHandleRef, ComposerHandleContext } from "../../composerHandleContext";
-import { type RuntimeMode } from "@t3tools/contracts";
+import { type RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { expect, it, vi } from "vite-plus/test";

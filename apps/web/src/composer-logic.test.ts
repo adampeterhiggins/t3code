@@ -1,6 +1,7 @@
 import { threadPullRequestKeyOf } from "@t3tools/client-runtime/thread-pull-requests";
 import { slashCommandItemsForPromptPosition } from "./components/chat/composerSlashCommandSearch";
-import { EnvironmentId, MessageId, ThreadId, type AssistantCitation } from "@t3tools/contracts";
+import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type AssistantCitation } from "@t3tools/contracts/assistantCitations";
 
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 

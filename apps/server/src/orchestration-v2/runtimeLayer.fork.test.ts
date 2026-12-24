@@ -19,21 +19,20 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import {
   CommandId,
-  type DevinReviewStatus,
   EnvironmentId,
   EventId,
   MessageId,
   TurnItemId,
-  type ModelSelection,
-  type OrchestrationV2Run,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type PullRequestDetail,
   RunId,
-  SourceControlProviderKind,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { type DevinReviewStatus } from "@t3tools/contracts/devinReview";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type OrchestrationV2Run } from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type PullRequestDetail } from "@t3tools/contracts/pullRequest";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import * as Effect from "effect/Effect";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

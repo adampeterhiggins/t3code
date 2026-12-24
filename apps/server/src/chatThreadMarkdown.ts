@@ -1,4 +1,4 @@
-import type { ChatThreadMessage } from "@t3tools/contracts";
+import type { ChatThreadMessage } from "@t3tools/contracts/chatThread";
 
 import { truncate } from "./issueMarkdown.ts";
 

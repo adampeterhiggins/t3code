@@ -1,18 +1,14 @@
 import { readThreadProjection } from "../../state/entities";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { ThreadTabGroup } from "@t3tools/contracts";
+import type { ThreadTabGroup } from "@t3tools/contracts/threadTabs";
 import { msg } from "gt-react";
 import { m } from "~/i18n/messages";
 import type { ComposerThreadTarget } from "../../composerDraftStore";
 import { threadHasStarted } from "../ChatView.logic";
 import { useStableCallback } from "../../hooks/useStableCallback";
-import {
-  type EnvironmentId,
-  type MessageId,
-  ProviderInstanceId,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { type EnvironmentId, type MessageId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { forkResponseIntoTab, forkThreadTab, useThreadTabActions } from "./ThreadTabs";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { prepareRevertedMessageAttachments } from "../ChatView.logic";

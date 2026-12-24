@@ -1,4 +1,4 @@
-import type { ChatThreadMessage } from "@t3tools/contracts";
+import type { ChatThreadMessage } from "@t3tools/contracts/chatThread";
 import { describe, expect, it } from "vite-plus/test";
 
 import { chatThreadRows } from "./chatThreadRows";

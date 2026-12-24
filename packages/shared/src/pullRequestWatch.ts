@@ -1,4 +1,7 @@
-import type { ThreadPullRequestSnapshot, ThreadPullRequestWatch } from "@t3tools/contracts";
+import type {
+  ThreadPullRequestSnapshot,
+  ThreadPullRequestWatch,
+} from "@t3tools/contracts/threadPullRequest";
 
 /** Follow-up wakes (asking for a fix) a watch may spend before it pauses until resumed. */
 export const PULL_REQUEST_WATCH_FOLLOW_UP_LIMIT = 3;

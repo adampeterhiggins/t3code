@@ -1,4 +1,5 @@
-import { parseGitHubIssueUrl, type ThreadId } from "@t3tools/contracts";
+import { parseGitHubIssueUrl } from "@t3tools/contracts/githubIssues";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { gitHubIssueContextRecord, threadsForGitHubIssue } from "./githubIssues.ts";

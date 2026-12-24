@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { type EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { type EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 
 import { findProjectOnChangeRequestHost } from "@t3tools/client-runtime/change-request-links";
 import { resolvePullRequestPreviewTarget } from "./openPullRequestLink";

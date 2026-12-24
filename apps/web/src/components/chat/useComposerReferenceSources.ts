@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { useEnvironmentSettings } from "~/hooks/useSettings";
 import { discordEnvironment } from "~/state/discord";

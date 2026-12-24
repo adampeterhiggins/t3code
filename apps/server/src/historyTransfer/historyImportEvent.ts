@@ -1,4 +1,5 @@
-import { EventId, type OrchestrationV2DomainEvent, type ThreadId } from "@t3tools/contracts";
+import { EventId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 
 const EVENT_PREFIX = "history-import:";
 

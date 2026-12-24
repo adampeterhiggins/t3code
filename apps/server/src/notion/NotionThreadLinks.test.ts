@@ -1,4 +1,5 @@
-import { NotionError, ThreadId } from "@t3tools/contracts";
+import { NotionError } from "@t3tools/contracts/notion";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { assert, it } from "@effect/vitest";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";

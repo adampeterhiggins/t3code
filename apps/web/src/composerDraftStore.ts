@@ -20,32 +20,35 @@ import { elementContextToPreviewAnnotation } from "./lib/elementContext";
 import {
   ResponseContextRecord,
   ElementContextDetails,
+  ThreadContextRecord,
+  EnvironmentContextRecord,
+} from "@t3tools/contracts/composerContext";
+import {
   DEFAULT_MODEL,
   DEFAULT_MODEL_BY_PROVIDER,
-  defaultInstanceIdForDriver,
-  EnvironmentId,
-  ModelSelection,
-  ProjectId,
-  ProviderInstanceId,
-  ProviderInteractionMode,
-  ProviderDriverKind,
   ProviderOptionSelection,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   ProviderOptionSelections,
-  PreviewAnnotationPayloadSchema,
+} from "@t3tools/contracts/model";
+import {
+  defaultInstanceIdForDriver,
+  ProviderInstanceId,
+  ProviderDriverKind,
+} from "@t3tools/contracts/providerInstance";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import {
+  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PastedTextAttachmentSource,
-  type PreviewAnnotationPayload,
-  RuntimeMode,
-  ThreadContextRecord,
-  ThreadGroup,
-  sameThreadGroup,
-  EnvironmentContextRecord,
-  type ServerProvider,
-  type ScopedProjectRef,
-  ScopedThreadRef,
-  ThreadId,
   SnapShotSource,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/chatAttachment";
+import {
+  PreviewAnnotationPayloadSchema,
+  type PreviewAnnotationPayload,
+} from "@t3tools/contracts/ipc";
+import { ThreadGroup, sameThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { type ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   lazyScopedThreadKeySet,
   parseScopedProjectKey,

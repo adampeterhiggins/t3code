@@ -1,4 +1,4 @@
-import type { LinearFilterOptions, LinearIssueFilters } from "@t3tools/contracts";
+import type { LinearFilterOptions, LinearIssueFilters } from "@t3tools/contracts/linear";
 
 type Team = LinearFilterOptions["teams"][number];
 type Project = LinearFilterOptions["projects"][number];

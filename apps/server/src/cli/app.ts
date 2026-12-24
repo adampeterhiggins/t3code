@@ -13,8 +13,8 @@ import {
   type DesktopAppActivationRequest,
   type DesktopAppControlRequest,
   type DesktopAppNetworkAccessRequest,
-  type DesktopServerExposureMode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopAppActivation";
+import { type DesktopServerExposureMode } from "@t3tools/contracts/ipc";
 import {
   MACOS_SOCKET_RECLAIM_INTERVAL_MS,
   resolveDesktopAppControlAddress,

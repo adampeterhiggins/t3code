@@ -11,16 +11,11 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  ProviderDriverKind,
-  type AgentSessionSummary,
-  type ConductorAgent,
-  type ConductorWorkspaceSummary,
-  type EnvironmentId,
-  type ProjectId,
-  type ScopedProjectRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type AgentSessionSummary } from "@t3tools/contracts/agentSessions";
+import { type ConductorAgent, type ConductorWorkspaceSummary } from "@t3tools/contracts/conductor";
+import { type EnvironmentId, type ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedProjectRef } from "@t3tools/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";

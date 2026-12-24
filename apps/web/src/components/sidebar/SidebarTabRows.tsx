@@ -5,11 +5,9 @@ import type { SidebarThreadSummary } from "../../types";
 import { SidebarSplitIndicator } from "./SidebarRowDecorations";
 import { SidebarRenameInput } from "./SidebarRenameInput";
 
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { ContextPreviewHover } from "../contextPreviewRegistry";
 
 import { terminalStatusFromRunningIds } from "../ThreadStatusIndicators";

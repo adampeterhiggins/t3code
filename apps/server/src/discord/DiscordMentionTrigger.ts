@@ -1,14 +1,12 @@
+import { CommandId, MessageId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_MODEL } from "@t3tools/contracts/model";
+import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
 import {
-  CommandId,
-  DEFAULT_MODEL,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
   type DiscordMentionTriggerSettings,
-  MessageId,
-  type ModelSelection,
-  type ProjectId,
-  ProviderInstanceId,
   type ServerSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import { discordThreadContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";

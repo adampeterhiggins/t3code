@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
 import { createEnvironmentRpcCommand } from "@t3tools/client-runtime/state/runtime";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  WS_METHODS,
-  type EnvironmentId,
   type ManagedWorktree,
   type WorktreeInventoryRemoveResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/worktreeInventory";
 import {
   ArchiveIcon,
   ArrowDownUpIcon,

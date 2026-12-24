@@ -4,7 +4,7 @@ import type {
   DevinReviewStatus,
   DevinReviewSummary,
   DevinReviewWalkthroughSection,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/devinReview";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

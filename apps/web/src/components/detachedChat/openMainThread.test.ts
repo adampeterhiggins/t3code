@@ -1,4 +1,5 @@
-import { DesktopMainDestinationRequest, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { DesktopMainDestinationRequest } from "@t3tools/contracts/desktopMainDestination";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import * as Schema from "effect/Schema";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";

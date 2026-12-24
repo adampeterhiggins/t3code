@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import type { DevinReviewFinding, DevinReviewSummary } from "@t3tools/contracts";
+import type { DevinReviewFinding, DevinReviewSummary } from "@t3tools/contracts/devinReview";
 
 import {
   type DevinReviewThreadComment,

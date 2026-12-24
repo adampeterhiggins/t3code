@@ -1,12 +1,10 @@
 import { reviewCommentContextLabel, previewAnnotationTargetText } from "./composerContextRecords";
+import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
-  MessageId,
   OrchestrationMessageContext,
-  ThreadId,
   type PreviewAnnotationContextRecord,
-  type PreviewAnnotationPayload,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { type PreviewAnnotationPayload } from "@t3tools/contracts/ipc";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vite-plus/test";
 

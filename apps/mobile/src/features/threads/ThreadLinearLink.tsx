@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { linearLinkForThread } from "@t3tools/client-runtime/state/linear";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, LinearThreadLink, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { LinearThreadLink } from "@t3tools/contracts/linear";
 import { useGT } from "gt-react-native";
 import { Alert, Pressable, Text, View } from "react-native";
 

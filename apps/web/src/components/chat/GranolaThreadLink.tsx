@@ -1,6 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { granolaLinkForThread } from "@t3tools/client-runtime/state/granola";
-import type { EnvironmentId, ScopedThreadRef, GranolaThreadLink } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { GranolaThreadLink } from "@t3tools/contracts/granola";
 import { T, useGT } from "gt-react";
 import { ExternalLinkIcon, PencilIcon, UnlinkIcon } from "lucide-react";
 

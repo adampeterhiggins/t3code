@@ -4,9 +4,9 @@ import type { MessageResolver } from "~/i18n/messages";
 import {
   type OrchestrationV2LimitRecovery,
   type OrchestrationV2LimitRecoveryUpdate,
-  type ProviderInstanceId,
-  type RunId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type RunId } from "@t3tools/contracts/baseSchemas";
 import { ChevronDownIcon, GaugeIcon, GitForkIcon } from "lucide-react";
 import { useState } from "react";
 import type { ProviderInstanceEntry } from "../../providerInstances";

@@ -8,7 +8,7 @@ import {
   type DevinReviewPullRequestRef,
   type DevinReviewRun,
   type DevinReviewWalkthroughSection,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/devinReview";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";

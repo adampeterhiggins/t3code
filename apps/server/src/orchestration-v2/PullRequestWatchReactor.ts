@@ -1,17 +1,19 @@
+import { CommandId, MessageId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type DevinReviewStatusSnapshot } from "@t3tools/contracts/devinReview";
 import {
-  CommandId,
-  type DevinReviewStatusSnapshot,
   isOrchestrationV2WorkActive,
-  MessageId,
   type OrchestrationV2Notification,
+} from "@t3tools/contracts/orchestrationV2";
+import {
   type PullRequestComment,
   type PullRequestDetail,
   type PullRequestRef,
   type PullRequestThreadCommentsResult,
+} from "@t3tools/contracts/pullRequest";
+import {
   type ThreadPullRequestLink,
-  type ThreadId,
   type ThreadPullRequestWatch,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import { commandIndicatesFailure, compactDynamicToolOutput } from "@t3tools/shared/toolOutput";
 import {

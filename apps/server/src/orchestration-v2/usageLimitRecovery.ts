@@ -1,4 +1,5 @@
-import { CommandId, MessageId, type OrchestrationV2Command } from "@t3tools/contracts";
+import { CommandId, MessageId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationV2Command } from "@t3tools/contracts/orchestrationV2";
 import {
   USAGE_LIMIT_CONTINUATION_TEXT,
   USAGE_LIMIT_RESUME_GRACE_MS,

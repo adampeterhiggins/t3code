@@ -1,9 +1,5 @@
-import {
-  repositoryGroupingKeyOf,
-  type EnvironmentId,
-  type ProjectId,
-  type RepositoryIdentity,
-} from "@t3tools/contracts";
+import { repositoryGroupingKeyOf, type RepositoryIdentity } from "@t3tools/contracts/environment";
+import { type EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { Organisations } from "@t3tools/contracts/settings";
 import { mSource, msg } from "gt-react-native";
 

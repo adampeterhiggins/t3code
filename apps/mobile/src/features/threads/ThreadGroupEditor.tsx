@@ -1,4 +1,4 @@
-import type { ProjectIconColor } from "@t3tools/contracts";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import type { NamedThreadGroup as ThreadGroup } from "@t3tools/contracts/settings";
 import { T, useGT } from "gt-react-native";
 import { useEffect, useState } from "react";

@@ -1,4 +1,4 @@
-import { DesktopMainDestinationRequest } from "@t3tools/contracts";
+import { DesktopMainDestinationRequest } from "@t3tools/contracts/desktopMainDestination";
 import {
   createMemoryHistory,
   createRootRoute,

@@ -1,11 +1,10 @@
 import { msg } from "gt-i18n";
 import { MarkedText, translatableMessage } from "../errors/translatable.ts";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import {
-  WS_METHODS,
   PullRequestActivity,
   PullRequestDetail as PullRequestDetailSchema,
   PullRequestPreview,
-  PullRequestReviewGuideResult,
   PullRequestStack,
   PullRequestListResult,
   PullRequestChecks,
@@ -13,8 +12,6 @@ import {
   PullRequestChangeBreakdown,
   PullRequestFilesViewedResult,
   PullRequestLinkedThreadsResult,
-  type EnvironmentId,
-  type ProjectId,
   type PullRequestActor,
   type PullRequestActionInput,
   type PullRequestListInput,
@@ -35,9 +32,11 @@ import {
   type PullRequestSubscribeRefreshesInput,
   PullRequestOperationError,
   PullRequestSummary,
-  type ThreadPullRequestLink,
-  type VcsStatusResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
+import { PullRequestReviewGuideResult } from "@t3tools/contracts/pullRequestReviewGuide";
+import { type EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
+import { type VcsStatusResult } from "@t3tools/contracts/git";
 
 import type { EnvironmentThreadShell } from "./models.ts";
 import * as Effect from "effect/Effect";

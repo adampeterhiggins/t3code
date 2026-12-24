@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { VcsRef } from "@t3tools/contracts";
+import type { VcsRef } from "@t3tools/contracts/git";
 import { deriveLocalBranchNameFromRemoteRef } from "@t3tools/shared/git";
 
 import type { DraftThreadEnvMode } from "~/composerDraftStore";

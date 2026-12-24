@@ -1,15 +1,16 @@
 import { graphemePrefix } from "@t3tools/shared/graphemes";
+import type { DevinReviewStatus, DevinReviewStatusSnapshot } from "@t3tools/contracts/devinReview";
 import type {
-  DevinReviewStatus,
-  DevinReviewStatusSnapshot,
   OrchestrationV2Notification,
   OrchestrationV2ThreadProjection,
+} from "@t3tools/contracts/orchestrationV2";
+import type {
   PullRequestCheck,
   PullRequestComment,
   PullRequestDetail,
   PullRequestReviewDecision,
-  ThreadPullRequestWatch,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
+import type { ThreadPullRequestWatch } from "@t3tools/contracts/threadPullRequest";
 import { PULL_REQUEST_WATCH_FOLLOW_UP_LIMIT } from "@t3tools/shared/pullRequestWatch";
 import {
   threadPullRequestKeysEqual,

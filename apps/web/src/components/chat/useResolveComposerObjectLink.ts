@@ -1,4 +1,4 @@
-import { GoogleError } from "@t3tools/contracts";
+import { GoogleError } from "@t3tools/contracts/google";
 import {
   commentAnchor,
   type ComposerObjectLink,
@@ -33,15 +33,12 @@ import {
   slackResourceContextRecord,
   slackThreadContextRecord,
 } from "@t3tools/source-control-definitions/integrationContextRecords";
-import type {
-  DiscordErrorReason,
-  GranolaError,
-  NotionError,
-  PullRequestDetail,
-  ScopedThreadRef,
-  SlackErrorReason,
-  SlackFileImage,
-} from "@t3tools/contracts";
+import type { DiscordErrorReason } from "@t3tools/contracts/discord";
+import type { GranolaError } from "@t3tools/contracts/granola";
+import type { NotionError } from "@t3tools/contracts/notion";
+import type { PullRequestDetail } from "@t3tools/contracts/pullRequest";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { SlackErrorReason, SlackFileImage } from "@t3tools/contracts/slack";
 import { toKindScopedComposerContextId } from "@t3tools/shared/composerContextReferences";
 import { useAtomValue } from "@effect/atom-react";
 import { msg } from "gt-react";

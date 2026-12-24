@@ -1,4 +1,4 @@
-import { type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useRightPanelFollowsTabSwitch, useThreadTabGroup } from "./ThreadTabs";
 import { useSplitPaneFocus } from "./splitPane";
 import { useThreadTabRecencyStore } from "../../threadTabRecencyStore";

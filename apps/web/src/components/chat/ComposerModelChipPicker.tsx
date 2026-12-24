@@ -1,9 +1,7 @@
 import { useRef } from "react";
-import type {
-  EnvironmentId,
-  ProviderInstanceId,
-  ResolvedKeybindingsConfig,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 
 import type { ModelEsque } from "./providerIconUtils";
 import type { ProviderInstanceEntry } from "~/providerInstances";

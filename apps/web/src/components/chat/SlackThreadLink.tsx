@@ -1,6 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { slackLinkForThread } from "@t3tools/client-runtime/state/slack";
-import type { EnvironmentId, ScopedThreadRef, SlackThreadLink } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { SlackThreadLink } from "@t3tools/contracts/slack";
 import { T, useGT } from "gt-react";
 import { ExternalLinkIcon, PencilIcon, UnlinkIcon } from "lucide-react";
 

@@ -1,4 +1,6 @@
-import type { ChatThreadMessage, LinearIssueContext, SlackThreadContext } from "@t3tools/contracts";
+import type { ChatThreadMessage } from "@t3tools/contracts/chatThread";
+import type { LinearIssueContext } from "@t3tools/contracts/linear";
+import type { SlackThreadContext } from "@t3tools/contracts/slack";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

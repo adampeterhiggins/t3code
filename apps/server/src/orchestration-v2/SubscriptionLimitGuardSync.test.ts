@@ -1,10 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
-import {
-  type ModelSelection,
-  type OrchestrationV2DomainEvent,
-  ProviderInstanceId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 
 import { subscriptionLimitGuardUpdate } from "./SubscriptionLimitGuardSync.ts";
 

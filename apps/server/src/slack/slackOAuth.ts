@@ -1,4 +1,4 @@
-import { SLACK_REDIRECT_URI, SLACK_USER_SCOPES } from "@t3tools/contracts";
+import { SLACK_REDIRECT_URI, SLACK_USER_SCOPES } from "@t3tools/contracts/slack";
 
 const SLACK_AUTHORIZE_URL = "https://slack.com/oauth/v2/authorize";
 export const SLACK_API_URL = "https://slack.com/api";

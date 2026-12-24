@@ -5,7 +5,8 @@ import {
   latestThreadPreviewItems,
   type ThreadPreviewItem,
 } from "@t3tools/client-runtime/work-log/tool-preview";
-import type { ThreadContextRecord, ThreadId } from "@t3tools/contracts";
+import type { ThreadContextRecord } from "@t3tools/contracts/composerContext";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useAtomValue } from "@effect/atom-react";
 import {
   ArrowRightLeftIcon,

@@ -1,10 +1,9 @@
+import { MessageDraftId, type MessageDraft } from "@t3tools/contracts/messageDrafts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  MessageDraftId,
-  ThreadId,
-  type MessageDraft,
   type ChatFileAttachment,
   type ChatImageAttachment,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/chatAttachment";
 import { describe, expect, it } from "vite-plus/test";
 
 import { attachmentContextRecord } from "../../lib/composerContextRecords";

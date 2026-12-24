@@ -1,4 +1,4 @@
-import type { GoogleFileContextRecord } from "@t3tools/contracts";
+import type { GoogleFileContextRecord } from "@t3tools/contracts/composerContext";
 import { T, Var } from "gt-react";
 import type { MouseEvent } from "react";
 import ChatMarkdown from "./ChatMarkdown";

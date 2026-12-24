@@ -4,7 +4,7 @@ import {
   type ContextRepositoryClone,
   type ContextRepositoryGitStatus,
   type ContextRepositoryOutcome,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/contextRepositories";
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 

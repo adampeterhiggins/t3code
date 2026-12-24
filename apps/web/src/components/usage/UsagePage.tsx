@@ -4,14 +4,14 @@ import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { useAtomValue } from "@effect/atom-react";
 import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import * as Atom from "effect/reactivity/Atom";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import {
-  ProviderDriverKind,
   USAGE_CONTRACT_VERSION,
-  type EnvironmentId,
   type UsageAccountConsumption,
   type UsageProviderKind,
   type UsageSummaryInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/usage";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   CircleAlertIcon,
   ChevronDownIcon,

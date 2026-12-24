@@ -1,4 +1,8 @@
-import { parseGitHubRefUrl, type GitHubRefLink, type GitHubRefType } from "@t3tools/contracts";
+import {
+  parseGitHubRefUrl,
+  type GitHubRefLink,
+  type GitHubRefType,
+} from "@t3tools/contracts/githubRefs";
 import {
   CirclePlayIcon,
   FileCodeIcon,

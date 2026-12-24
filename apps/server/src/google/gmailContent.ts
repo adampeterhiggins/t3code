@@ -1,5 +1,5 @@
 import * as Schema from "effect/Schema";
-import { GOOGLE_FILE_MARKDOWN_MAX_CHARS } from "@t3tools/contracts";
+import { GOOGLE_FILE_MARKDOWN_MAX_CHARS } from "@t3tools/contracts/google";
 
 interface MailPart {
   readonly mimeType?: string;

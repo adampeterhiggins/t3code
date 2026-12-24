@@ -2,7 +2,7 @@ import {
   ProviderDriverKind,
   type ProviderInstanceEnvironment,
   type ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
 import { resolveInstanceHomePath } from "@t3tools/provider-core/server/instanceEnvironment";
 import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 import type { ProviderUsageScan } from "@t3tools/provider-core/server/usage";

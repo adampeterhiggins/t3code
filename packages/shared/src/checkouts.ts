@@ -1,11 +1,13 @@
 import {
   type CheckoutAccess,
   type CheckoutInspectEntry,
-  type ComposerContextId,
-  type CheckoutContextRecord,
   MAX_LINKED_CHECKOUTS,
   type ThreadLinkedCheckout,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/checkouts";
+import {
+  type ComposerContextId,
+  type CheckoutContextRecord,
+} from "@t3tools/contracts/composerContext";
 
 /**
  * Checkouts are local folders the user already has: project roots, T3 worktrees,

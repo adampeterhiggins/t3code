@@ -97,7 +97,7 @@ describe("buildHomeListFilterMenuItems", () => {
     expect(onClearOrganisations).toHaveBeenCalled();
   });
 });
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { findAppBarMenuItem } from "../../components/ui/menuActionItems";
 

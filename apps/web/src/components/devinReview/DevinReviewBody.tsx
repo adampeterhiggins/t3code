@@ -10,8 +10,8 @@ import type {
   DevinReviewRun,
   DevinReviewSummary,
   DevinReviewWalkthroughSection,
-  EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/devinReview";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages, Var, part, plural as gtPlural } from "gt-react";
 import {

@@ -1,4 +1,5 @@
-import { CommandId, MessageId, type ThreadLinkKind } from "@t3tools/contracts";
+import { CommandId, MessageId } from "@t3tools/contracts/baseSchemas";
+import { type ThreadLinkKind } from "@t3tools/contracts/threadLinkWatch";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

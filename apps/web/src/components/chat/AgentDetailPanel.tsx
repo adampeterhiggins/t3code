@@ -32,14 +32,9 @@ import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subage
 import { isActiveSubagentStatus } from "@t3tools/client-runtime/state/subagentRuntime";
 import { deriveThreadRuntime } from "@t3tools/client-runtime/state/thread-execution";
 import { shouldShowLoadEarlierControl } from "@t3tools/client-runtime/state/threads";
-import type {
-  NodeId,
-  OrchestrationV2ProjectedTurnItem,
-  RunId,
-  ScopedThreadRef,
-  ThreadId,
-  TurnItemId,
-} from "@t3tools/contracts";
+import type { NodeId, RunId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { shouldPreserveAssistantLineBreaks } from "@t3tools/shared/assistantInsights";
 import { markdownWithTypedBullets } from "@t3tools/shared/markdownBullets";
 import { useNavigate } from "@tanstack/react-router";

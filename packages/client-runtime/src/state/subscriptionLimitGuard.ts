@@ -1,4 +1,5 @@
-import type { ModelSelection, ServerProvider } from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { getModelSelectionBooleanOptionValue } from "@t3tools/shared/model";
 
 const SUBSCRIPTION_LIMIT_OPTION_ID = "stopAtSubscriptionLimit";

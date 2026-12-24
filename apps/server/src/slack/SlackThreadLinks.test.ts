@@ -1,4 +1,5 @@
-import { SlackError, type SlackThreadContext, ThreadId } from "@t3tools/contracts";
+import { SlackError, type SlackThreadContext } from "@t3tools/contracts/slack";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { assert, it } from "@effect/vitest";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";

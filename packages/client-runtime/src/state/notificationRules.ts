@@ -1,10 +1,6 @@
-import type {
-  ClientSettings,
-  EnvironmentId,
-  NotificationEvent,
-  ProjectId,
-  ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import type { ClientSettings, NotificationEvent } from "@t3tools/contracts/settings";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 
 /** What a thread notification can be about; see `NotificationEvent`. */
 export type ThreadNotificationEvent = NotificationEvent;

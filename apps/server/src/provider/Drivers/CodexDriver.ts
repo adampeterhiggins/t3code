@@ -1,10 +1,8 @@
 // Each instance owns its Codex home and child processes; the registry owns its scope.
-import {
-  CodexSettings,
-  ProviderDriverKind,
-  ProviderSetupError,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { CodexSettings } from "@t3tools/contracts/settings";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { ProviderSetupError } from "@t3tools/contracts/providerSetup";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import { resolveProviderProbeTimeoutMs } from "@t3tools/provider-core/server/snapshotProbe";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";

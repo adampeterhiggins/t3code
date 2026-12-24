@@ -1,11 +1,10 @@
 import { m } from "~/i18n/messages";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
-  ProjectId,
   ScopedThreadRef,
   ExecutionEnvironmentCapabilities,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { parsePullRequestAnchor } from "@t3tools/shared/pullRequestAnchor";
 import { useAtomValue } from "@effect/atom-react";

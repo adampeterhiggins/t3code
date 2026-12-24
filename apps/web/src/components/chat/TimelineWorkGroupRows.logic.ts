@@ -3,7 +3,7 @@ import {
   type ToolGroupAction,
 } from "@t3tools/client-runtime/work-log/presentation";
 import { toServerClock } from "@t3tools/client-runtime/clock";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 import * as DateTime from "effect/DateTime";
 import { type M, msg } from "gt-react";

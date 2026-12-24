@@ -1,17 +1,15 @@
 import {
   DiscordSnowflake,
   discordBotInviteUrl,
-  NOTION_REDIRECT_URI,
-  GOOGLE_REDIRECT_URI,
-  WS_METHODS,
   type DiscordConnectionState,
-  type GranolaConnectionState,
-  type LinearConnectionState,
-  type NotionConnectionState,
-  type GoogleConnectionState,
-  type ServerSettings,
-  type SlackConnectionState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/discord";
+import { NOTION_REDIRECT_URI, type NotionConnectionState } from "@t3tools/contracts/notion";
+import { GOOGLE_REDIRECT_URI, type GoogleConnectionState } from "@t3tools/contracts/google";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { type GranolaConnectionState } from "@t3tools/contracts/granola";
+import { type LinearConnectionState } from "@t3tools/contracts/linear";
+import { type ServerSettings } from "@t3tools/contracts/settings";
+import { type SlackConnectionState } from "@t3tools/contracts/slack";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";

@@ -3,13 +3,9 @@ import {
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
 } from "@t3tools/source-control-definitions/composerPullRequestMatches";
-import type {
-  EnvironmentId,
-  ProjectId,
-  PullRequestListEntry,
-  PullRequestListInput,
-  ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestListEntry, PullRequestListInput } from "@t3tools/contracts/pullRequest";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { useState } from "react";
 
 import { pullRequestEnvironment, usePullRequestList } from "~/state/pullRequests";

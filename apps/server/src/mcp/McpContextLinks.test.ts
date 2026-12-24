@@ -1,21 +1,19 @@
 import { assert, it } from "@effect/vitest";
+import { type DiscordGetThreadInput, type DiscordThreadContext } from "@t3tools/contracts/discord";
+import { type LinearGetObjectInput, type LinearIssueContext } from "@t3tools/contracts/linear";
+import { NotionError } from "@t3tools/contracts/notion";
+import { GoogleError } from "@t3tools/contracts/google";
 import {
-  type DiscordGetThreadInput,
-  type DiscordThreadContext,
-  type LinearGetObjectInput,
-  type LinearIssueContext,
-  NotionError,
-  GoogleError,
   type SlackGetThreadInput,
   SlackError,
   type SlackThreadContext,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/slack";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import * as DevinReviews from "../devinReview/DevinReviews.ts";
 import * as WebPages from "../webPage/WebPages.ts";
-import { WebPageError } from "@t3tools/contracts";
+import { WebPageError } from "@t3tools/contracts/webPage";
 import * as DiscordApi from "../discord/DiscordApi.ts";
 import * as GitHubIssues from "../githubIssues/GitHubIssues.ts";
 import * as LinearApi from "../linear/LinearApi.ts";

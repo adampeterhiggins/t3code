@@ -3,12 +3,9 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  DEFAULT_LINEAR_LINK_TARGET,
-  type EnvironmentId,
-  type LinearConnectionState,
-  type LinearLinkTarget,
-} from "@t3tools/contracts";
+import { DEFAULT_LINEAR_LINK_TARGET, type LinearLinkTarget } from "@t3tools/contracts/settings";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type LinearConnectionState } from "@t3tools/contracts/linear";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useRef, useState } from "react";
 

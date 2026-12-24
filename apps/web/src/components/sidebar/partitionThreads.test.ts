@@ -1,5 +1,6 @@
 import { expect, it } from "vite-plus/test";
-import { EnvironmentId, ProjectId, ThreadId, type ServerConfig } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ServerConfig } from "@t3tools/contracts/server";
 import { createInboxReturnTracker } from "@t3tools/client-runtime/state/thread-inbox";
 
 import { makeThreadFixture } from "../../test-fixtures";

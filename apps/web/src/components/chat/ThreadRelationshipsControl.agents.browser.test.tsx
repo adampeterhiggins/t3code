@@ -1,15 +1,12 @@
 import { createContext, use, type ReactElement, type ReactNode } from "react";
 import { act, render as renderUI } from "../../../test/render";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import {
-  DEFAULT_CLIENT_SETTINGS,
-  EnvironmentId,
-  ThreadId,
-  type ModelSelection,
-  type ScopedThreadRef,
-  type ProviderOptionDescriptor,
-  type OrchestrationV2ContextTransfer,
-} from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ProviderOptionDescriptor } from "@t3tools/contracts/model";
+import { type OrchestrationV2ContextTransfer } from "@t3tools/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 import { expect, it, onTestFinished, vi } from "vite-plus/test";
 

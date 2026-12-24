@@ -1,4 +1,5 @@
-import type { EnvironmentId, GoogleFileSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { GoogleFileSummary } from "@t3tools/contracts/google";
 
 import { googleEnvironment } from "~/state/google";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";

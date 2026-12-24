@@ -1,9 +1,6 @@
-import {
-  type ThreadId,
-  type ThreadLinkKind,
-  type ThreadLinkWatch,
-  WS_METHODS,
-} from "@t3tools/contracts";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ThreadLinkKind, type ThreadLinkWatch } from "@t3tools/contracts/threadLinkWatch";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import type * as Atom from "effect/reactivity/Atom";
 
 import {

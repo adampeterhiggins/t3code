@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
-  ProjectId,
   type ThreadPullRequestKey,
   type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 import {
   composerPullRequestRepositories,
   composerPullRequestsFromLinks,
@@ -41,7 +41,7 @@ describe("thread repository numeric references", () => {
   it("includes attached repositories and visible PR links, normalizes and deduplicates them", () => {
     expect(
       composerPullRequestRepositories({
-        projectId: "p1" as import("@t3tools/contracts").ProjectId,
+        projectId: "p1" as import("@t3tools/contracts/baseSchemas").ProjectId,
         repository: "owner/repo",
         remoteUrls: ["git@github.com:Other/Repo.git", "https://github.com/other/repo"],
         pullRequests: [

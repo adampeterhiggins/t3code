@@ -7,7 +7,8 @@ import {
   GoogleIcon,
   SlackIcon,
 } from "../Icons";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { T } from "gt-react";
 import { useEnvironmentSettings } from "~/hooks/useSettings";
 import { MenuItem } from "../ui/menu";

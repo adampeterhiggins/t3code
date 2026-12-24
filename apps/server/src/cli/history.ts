@@ -1,10 +1,9 @@
 import {
   type HistoryImportPreview,
   type HistoryTransferJob,
-  ProjectId,
-  ThreadId,
-  WS_METHODS,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/historyTransfer";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Console from "effect/Console";

@@ -7,12 +7,11 @@ import {
   type RuntimeSubagent,
   type WorkflowOpening,
 } from "@t3tools/client-runtime/state/subagentRuntime";
+import { ThreadId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  ThreadId,
-  type EnvironmentId,
   type ProviderDriverKind,
   type ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
 import { ChevronRightIcon, WorkflowIcon } from "lucide-react";
 import { useState } from "react";
 

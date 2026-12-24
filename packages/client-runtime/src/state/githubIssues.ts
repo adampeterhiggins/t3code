@@ -1,9 +1,7 @@
-import {
-  type GitHubIssueThreadLink,
-  type RepositoryIdentity,
-  type ThreadId,
-  WS_METHODS,
-} from "@t3tools/contracts";
+import { type GitHubIssueThreadLink } from "@t3tools/contracts/githubIssues";
+import { type RepositoryIdentity } from "@t3tools/contracts/environment";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Atom from "effect/reactivity/Atom";
 
 import {

@@ -30,7 +30,7 @@ import { type MouseEvent as ReactMouseEvent, type ReactNode, useRef, useState } 
 
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import type { ThreadGroups } from "@t3tools/contracts/settings";
-import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import type { OrganisationOption, SidebarPage, SidebarScope } from "./organization.logic";
 import { type SidebarScopeChange, sidebarScopeChanges } from "./filterDefaults.logic";

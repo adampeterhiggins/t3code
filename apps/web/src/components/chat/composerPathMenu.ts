@@ -1,4 +1,5 @@
-import type { ThreadId, ThreadTabGroup } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadTabGroup } from "@t3tools/contracts/threadTabs";
 import { msg } from "gt-react";
 import { m, type MessageResolver } from "~/i18n/messages";
 import type { ComposerCommandItem } from "./ComposerCommandMenu";

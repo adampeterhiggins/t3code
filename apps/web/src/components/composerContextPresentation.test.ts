@@ -1,5 +1,7 @@
 import { buildMessageContext } from "~/lib/composerContextRecords";
-import { ChatAttachmentId, ComposerContextId, EnvironmentId } from "@t3tools/contracts";
+import { ChatAttachmentId } from "@t3tools/contracts/chatAttachment";
+import { ComposerContextId } from "@t3tools/contracts/composerContext";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 // Record conversion does not use the diff worker pulled in by presentation components.

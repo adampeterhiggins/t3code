@@ -9,15 +9,13 @@ import {
 } from "@t3tools/client-runtime/thread-tabs";
 import {
   COMPOSER_CONTEXT_THREAD_TAB_SUMMARY_MAX_CHARS,
-  AuthOrchestrationOperateScope,
   type ComposerContextId,
-  type EnvironmentId,
-  type ModelSelection,
-  type ProjectId,
-  ThreadId,
   type ThreadTabContextRecord,
-  type ThreadTabGroup,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId, type ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ThreadTabGroup } from "@t3tools/contracts/threadTabs";
 import {
   formatComposerContextReference,
   sanitizeComposerContextLabel,

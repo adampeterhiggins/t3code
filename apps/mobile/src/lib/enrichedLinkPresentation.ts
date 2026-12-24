@@ -1,5 +1,6 @@
-import { parseGoogleFileLink } from "@t3tools/contracts";
-import type { ComposerContextRecord, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { parseGoogleFileLink } from "@t3tools/contracts/google";
+import type { ComposerContextRecord } from "@t3tools/contracts/composerContext";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   composerChipSizeSuffix,
   contextChipIcon,

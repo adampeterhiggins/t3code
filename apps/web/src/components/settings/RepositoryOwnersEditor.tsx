@@ -1,4 +1,4 @@
-import { MAX_CONTEXT_REPOSITORY_OWNERS } from "@t3tools/contracts";
+import { MAX_CONTEXT_REPOSITORY_OWNERS } from "@t3tools/contracts/contextRepositories";
 import { useGT } from "gt-react";
 import { ArrowDownIcon, ArrowUpIcon, XIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";

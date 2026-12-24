@@ -8,7 +8,7 @@ import {
   type LinearCompleteLoginInput,
   type LinearConnectionState,
   LinearError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/linear";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";

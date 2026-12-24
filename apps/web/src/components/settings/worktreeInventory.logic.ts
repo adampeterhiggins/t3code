@@ -1,6 +1,6 @@
 import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { m } from "~/i18n/messages";
-import type { ManagedWorktree, ManagedWorktreeState } from "@t3tools/contracts";
+import type { ManagedWorktree, ManagedWorktreeState } from "@t3tools/contracts/worktreeInventory";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";

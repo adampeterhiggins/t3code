@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import type { ThreadId, TurnTokenUsage } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { TurnTokenUsage } from "@t3tools/contracts/providerRuntime";
 import * as Effect from "effect/Effect";
 
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";

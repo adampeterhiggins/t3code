@@ -1,6 +1,8 @@
 import {
   isProviderSendTurnSupportedImageMimeType,
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
+} from "@t3tools/contracts/chatAttachment";
+import {
   SLACK_RESOURCE_MARKDOWN_MAX_CHARS,
   SLACK_THREAD_MARKDOWN_MAX_CHARS,
   SlackError,
@@ -17,7 +19,7 @@ import {
   type SlackSuggestionsResult,
   type SlackResourceContext,
   type SlackThreadContext,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/slack";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

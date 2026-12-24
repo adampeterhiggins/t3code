@@ -2,7 +2,7 @@ import {
   WEB_PAGE_DESCRIPTION_MAX_CHARS,
   WEB_PAGE_TITLE_MAX_CHARS,
   type WebPageContext,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/webPage";
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: "&",
