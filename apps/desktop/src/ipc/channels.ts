@@ -179,6 +179,7 @@ export const MAIN_DESTINATION_EVENT_CHANNEL = "desktop:main-destination-event";
 export const SET_MAIN_DESTINATION_RECEIVER_READY_CHANNEL =
   "desktop:set-main-destination-receiver-ready";
 export const COMPLETE_MAIN_DESTINATION_CHANNEL = "desktop:complete-main-destination";
+export const FLUSH_LOCAL_STORAGE_CHANNEL = "desktop:flush-local-storage";
 
 export const RESTART_AUDIO_SERVICE_CHANNEL = "desktop:restart-audio-service";
 
