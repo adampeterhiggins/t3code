@@ -14,6 +14,7 @@ import {
   CircleCheckIcon,
   EyeOffIcon,
   FolderIcon,
+  FolderPlusIcon,
   LayersIcon,
   ListFilterIcon,
   ListIcon,
@@ -190,6 +191,7 @@ function SidebarProjectFilter(props: {
   onExclude: (key: string) => void;
   onProjectSettings: (event: ReactMouseEvent<HTMLElement>, project: SidebarProjectSnapshot) => void;
   projectBadge: (project: SidebarProjectSnapshot) => ReactNode;
+  onAddProject: () => void;
 }) {
   const { canPinProjectGroup, toggleProjectGroupPin } = useProjectPin();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
@@ -314,6 +316,11 @@ function SidebarProjectFilter(props: {
             </>
           )}
         </MenuSearch>
+        <MenuSeparator />
+        <MenuItem onClick={props.onAddProject}>
+          <FolderPlusIcon aria-hidden className="size-3.5" />
+          <T>Add project</T>
+        </MenuItem>
       </MenuSubPopup>
     </MenuSub>
   );
@@ -643,6 +650,7 @@ export function SidebarFilterMenu(props: {
   onExcludedProjectKeysChange: (keys: readonly string[]) => void;
   onProjectSettings: (event: ReactMouseEvent<HTMLElement>, project: SidebarProjectSnapshot) => void;
   projectBadge: (project: SidebarProjectSnapshot) => ReactNode;
+  onAddProject: () => void;
 }) {
   const pagesFiltered = props.changes.pages.length > 0;
   const machines = selectedMachines(props.machineFilter);
@@ -840,6 +848,7 @@ export function SidebarFilterMenu(props: {
             }}
             onProjectSettings={props.onProjectSettings}
             projectBadge={props.projectBadge}
+            onAddProject={props.onAddProject}
           />
         ) : null}
         <MenuSeparator />

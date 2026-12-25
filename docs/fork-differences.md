@@ -849,7 +849,9 @@ Code: [`Sidebar.tsx`](../apps/web/src/components/Sidebar.tsx),
 
 ## Sidebar filter menu
 
-On web and desktop, one filter button in the sidebar header replaces upstream's project picker.
+On web and desktop, one filter button in the sidebar header replaces upstream's project picker,
+its environment checkboxes, and its active-project chip. An upstream sync must not bring them back beside it;
+**Add project**, which upstream keeps in that picker, is at the foot of **Projects**.
 Each row opens a multi-select submenu, like the pull request filters: **Show** picks which of
 Threads, your thread groups, Automations, Snoozed, Hidden, and Settled the list holds. **Machines** filters by the environment hosting each thread, even when one project groups checkouts on several machines. **Organisations** scopes
 it to repository owners, read per checkout from `repositoryIdentity` (a fork counts under its own

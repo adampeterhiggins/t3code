@@ -8,9 +8,9 @@ branch, so T3 Code refuses a branch switch there while one of them is working.
 
 ## Filter the thread list
 
-On web and desktop, open **Projects** beside Search. If you have multiple environments, expand **All environments** and uncheck the ones you want to hide. This also hides their drafts and search results. Check **All environments** to show everything again.
+On web and desktop, click the filter button beside Search to choose which threads the sidebar lists. **Projects**, **Machines**, and **Organisations** narrow the list, including its drafts and search results; hover a choice and click **Exclude** to hide just that one. To add a project, choose **Projects → Add project**.
 
-The app remembers your choices on this device. New environments appear by default. If you hide the last environment that contains your selected project, the filter switches to **All projects**. If you uncheck every environment, the app remembers the project and restores it when you select an environment that contains it.
+The app remembers your choices on this device. [Pin and reorder threads](#pin-and-reorder-threads) covers **Show**, pills, and saving a default.
 
 ## Start a thread
 
