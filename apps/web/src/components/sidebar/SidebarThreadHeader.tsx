@@ -1,6 +1,6 @@
 /**
  * The sidebar header: one row holding search, then the icon group — attention inbox, tabs,
- * thread filters, new project and new thread.
+ * thread filters and new thread.
  */
 import { useGT } from "gt-react";
 import { SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
@@ -25,11 +25,8 @@ import {
 } from "./SidebarSearchResults";
 
 export interface SidebarThreadHeaderProps {
-  /** Without projects there is nothing to scope, so those controls stay out. */
-  hasProjects: boolean;
   /** Leads the icon group; renders nothing while no thread needs the user. */
   attentionInbox: ReactNode;
-  projectScope: ReactNode;
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
   newThreadShortcutLabel: string | null | undefined;
@@ -51,9 +48,7 @@ export interface SidebarThreadHeaderProps {
 }
 
 export function SidebarThreadHeader({
-  hasProjects,
   attentionInbox,
-  projectScope,
   onNewThread,
   newThreadDisabled,
   newThreadShortcutLabel,
@@ -110,7 +105,6 @@ export function SidebarThreadHeader({
         {attentionInbox}
         {tabsMenu}
         {filterMenu}
-        {hasProjects ? projectScope : null}
         <SidebarHeaderIconButton
           label={gt`New thread`}
           tooltip={

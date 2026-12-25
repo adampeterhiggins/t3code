@@ -1178,13 +1178,13 @@ export function isSidebarNestedLinkClick(target: EventTarget | null): boolean {
   return nodeClosest(parent, "a[href]") !== null;
 }
 
-/** An environment filter restricts automatic targets to the visible groups. */
+/** The "New thread in" picker opens unless there is one open project or none; then the current context decides. */
 export function shouldCreateNewThreadInCurrentProject(
-  hasEnvironmentFilter: boolean,
+  shiftKey: boolean,
   openProjectGroupCount: number,
   projectGroupCount: number,
 ): boolean {
-  return !hasEnvironmentFilter && (openProjectGroupCount === 1 || projectGroupCount === 0);
+  return shiftKey || openProjectGroupCount === 1 || projectGroupCount === 0;
 }
 
 /**
@@ -1779,32 +1779,6 @@ export function pullRequestMatchesSearchQuery(
   if (normalizedQuery.length === 0) return false;
   const haystack = normalizeSearchText(threadPullRequestSearchTerms(pullRequest).join(" "));
   return normalizedQuery.split(" ").every((token) => haystack.includes(token));
-}
-
-export const ADD_PROJECT_SCOPE_ITEM_VALUE = "add-project";
-
-interface SidebarProjectScopeMenuState {
-  readonly open: boolean;
-  readonly query: string;
-}
-
-type SidebarProjectScopeMenuAction =
-  | { readonly type: "query-changed"; readonly query: string }
-  | { readonly type: "open-changed"; readonly open: boolean }
-  | { readonly type: "project-settings-opened" };
-
-export function reduceSidebarProjectScopeMenuState(
-  state: SidebarProjectScopeMenuState,
-  action: SidebarProjectScopeMenuAction,
-): SidebarProjectScopeMenuState {
-  switch (action.type) {
-    case "query-changed":
-      return { ...state, query: action.query };
-    case "open-changed":
-      return { open: action.open, query: "" };
-    case "project-settings-opened":
-      return { open: false, query: "" };
-  }
 }
 
 /** The timestamp a working thread's elapsed label counts from: when its

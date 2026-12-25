@@ -20,9 +20,14 @@ test(
     await screen.getByRole("button", "Pull requests", { exact: true }).click();
     await screen.getByRole("button", "Back", { exact: true }).waitFor();
 
-    await screen.getByRole("combobox", "Projects", { exact: true }).click();
-    await screen.getByRole("option", "other-project", { exact: true }).click();
-    await screen.getByRole("combobox", "Projects: other-project").waitFor();
+    await screen.getByRole("button", /^Filter threads/).click();
+    await screen.getByRole("menuitem", /^Projects/).click();
+    await screen
+      .getByRole("menuitemcheckbox", /^other-project/)
+      .getByText("other-project")
+      .click();
+    await screen.getByRole("button", "Remove other-project filter").waitFor();
+    await browser.keyboard.press("Escape");
     await threadRow.waitFor({ state: "hidden" });
 
     await browser.back();

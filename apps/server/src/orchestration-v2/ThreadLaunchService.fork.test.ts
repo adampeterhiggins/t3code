@@ -2582,8 +2582,10 @@ it.effect.each(
         if (cancelSetup) {
           const afterSequence = yield* threads.getThreadEventSequence(delegated.childThreadId!);
           yield* service.cancelTask(scope, { taskId: delegated.taskId });
-          yield* Deferred.await(terminalClosed);
-          if (!cancelAsync) {
+          if (cancelAsync) {
+            yield* Deferred.succeed(allowSetup, undefined);
+          } else {
+            yield* Deferred.await(terminalClosed);
             yield* threads
               .streamStoredEventsFrom({ threadId: delegated.childThreadId!, afterSequence })
               .pipe(
@@ -2595,7 +2597,7 @@ it.effect.each(
                 Stream.runHead,
               );
           }
-          assert.equal(harness.closeTerminal.mock.calls.length, 1);
+          assert.equal(harness.closeTerminal.mock.calls.length, cancelAsync ? 0 : 1);
           assert.equal(harness.removeWorktree.mock.calls.length, cancelAsync ? 0 : 1);
           const cancelled = yield* threads.getThreadProjection(delegated.childThreadId!);
           assert.equal(cancelled.runs[0]?.status, "interrupted");

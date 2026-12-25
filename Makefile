@@ -49,7 +49,7 @@ KEEP_RELEASES ?= 3
 PEER_SSH ?=
 PEER_DIR ?=
 PEER_KEY ?= $(HOME)/.ssh/t3_update_sync
-PEER_SSH_CMD = ssh -i $(PEER_KEY) -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=10
+PEER_SSH_CMD = ssh -i $(PEER_KEY) -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=10
 PEER_MOCK = $(PEER_DIR)/$(MOCK_DIR)
 # Fails only when the other Mac cannot be read; no manifest there reads as empty.
 PEER_MANIFEST = $(PEER_SSH_CMD) $(PEER_SSH) 'ls $(PEER_DIR) >/dev/null && if [ -e $(PEER_MOCK)/latest-mac.yml ]; then cat $(PEER_MOCK)/latest-mac.yml; fi'
@@ -62,7 +62,7 @@ VP = $(if $(wildcard node_modules/.bin/vp),./node_modules/.bin/vp,vp)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help deps phone update-cert update-install update-next update-prune update-pull update-push update-serve update-serve-stop update-status
+.PHONY: help deps phone update-cert update-install update-next update-prune update-pull update-push update-setup update-serve update-serve-stop update-status
 
 ##@ Local update loop
 
@@ -81,6 +81,7 @@ help: ## Show the available targets
 	@printf "  make update-cert            one-time self-signed cert in your keychain\n"
 	@printf "  make update-build-$(UPSTREAM_VERSION)-fork.$$(date +%Y%m%d).1    build the first version\n"
 	@printf "  make update-install-$(UPSTREAM_VERSION)-fork.$$(date +%Y%m%d).1  install it once by hand\n"
+	@printf "  make update-setup           install the feed and periodic sync on a paired Mac\n"
 	@printf "  make update-serve           start the feed on :3000\n"
 	@printf "\n\033[1mEvery update after that\033[0m\n"
 	@printf "  make update-next            build the next dated fork version\n"
@@ -269,6 +270,10 @@ update-install: ## Install the version release-mock/latest-mac.yml advertises
 		exit 1; \
 	fi; \
 	$(MAKE) --no-print-directory update-install-$$CUR
+
+update-setup: ## Install the per-user macOS feed and peer sync jobs
+	@$(REQUIRE_PEER)
+	@zsh scripts/setup-update-agents.zsh "$(PORT)" "$(PEER_KEY)"
 
 update-serve: ## Serve release-mock/ on :$(PORT) in the background
 	@if lsof -ti :$(PORT) -sTCP:LISTEN >/dev/null 2>&1; then \
