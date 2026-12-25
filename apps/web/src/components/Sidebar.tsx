@@ -204,6 +204,7 @@ import {
   type ProviderEntrySummary,
 } from "../state/providerEntries";
 
+import { usePagePanelRef } from "../state/pagePanel";
 import { primaryServerKeybindingsAtom } from "../state/server";
 
 import { threadEnvironment } from "../state/threads";
@@ -720,6 +721,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     routeDraftRedirect,
   );
   const routeThreadKey = routeThreadRef ? scopedThreadKey(routeThreadRef) : null;
+  const pagePanelRef = usePagePanelRef();
+  const shortcutPanelRef = routeThreadRef ?? pagePanelRef;
+
   const routeRowThreadKey = routeThreadRef
     ? scopedThreadKey(resolveListedAncestorThreadRef(routeThreadRef, threads))
     : null;
@@ -3857,7 +3861,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           capture
             ? threadTraversalDirectionFromCommand(candidate) !== null
             : threadJumpIndexFromCommand(candidate) !== null,
-        readContext: () => threadShortcutContext(routeThreadRef),
+        readContext: () => threadShortcutContext(shortcutPanelRef),
       });
       const navigateToRowKey = (targetRowKey: string | null) => {
         if (!targetRowKey) return false;
@@ -3912,12 +3916,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     navigateToThread,
     orderedRowKeys,
     routeRowKey,
-    routeThreadRef,
+    shortcutPanelRef,
     threadByKey,
     toggleShowTabs,
   ]);
 
-  const showJumpHints = useThreadJumpHintsVisible(keybindings, routeThreadRef);
+  const showJumpHints = useThreadJumpHintsVisible(keybindings, shortcutPanelRef);
   const draftJumpLabelById = showJumpHints
     ? new Map(
         listedDraftIds.flatMap((id) => {

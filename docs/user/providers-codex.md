@@ -12,8 +12,8 @@ Use **Sign in to Codex** in **Settings → Providers** to use the CLI’s own si
 
 - **Same computer**: OpenAI's sign-in page opens in your browser. Sign in with your ChatGPT account and T3 Code updates.
 - **Another device**: T3 Code shows a code. Open the link, enter the code, and sign in. The first time, turn on device code sign-in in your ChatGPT security settings.
-- **API key**: Pick **API key** as the sign-in method and paste your key.
-- **Your own login**: You can also run `codex login` on the environment's machine. To use a custom binary or `CODEX_HOME`, add a Codex instance with **Configure manually**. See [provider setup](./install.md#providers).
+- **API key**: Choose **Use API key** instead of **Sign in** and paste your key.
+- **Your own login**: You can also run `codex login` on the environment's machine. To use a custom binary or `CODEX_HOME`, set **Command** or **Config folder** in a Codex provider's settings. See [provider setup](./install.md#providers).
 
 Manage shared usage and credits in ChatGPT through **Manage usage** in T3 Code.
 If a request uses a feature that ChatGPT sharing does not support, use another
@@ -94,14 +94,14 @@ CODEX_HOME=~/.codex_personal codex login
 
 Then add a second Codex instance in **Settings > Providers**:
 
-| Instance       | CODEX_HOME path | Shadow home path    |
-| -------------- | --------------- | ------------------- |
-| Codex Work     | `~/.codex`      | Leave empty         |
-| Codex Personal | `~/.codex`      | `~/.codex_personal` |
+| Instance       | Config folder | Account folder      |
+| -------------- | ------------- | ------------------- |
+| Codex Work     | `~/.codex`    | Leave empty         |
+| Codex Personal | `~/.codex`    | `~/.codex_personal` |
 
-![Settings → Providers with a Codex instance selected; its CODEX_HOME path and Shadow home path fields are highlighted](./images/provider-instance-card.webp)
+![Settings → Providers with a Codex instance selected; its Config folder and Account folder fields are highlighted](./images/provider-instance-card.webp)
 
-Both instances must use the same **CODEX_HOME path**. T3 Code prepares the shared
+Both instances must use the same **Config folder**. T3 Code prepares the shared
 state in the shadow directory; do not populate it by copying your whole Codex
 home.
 
@@ -111,15 +111,15 @@ store, configure file storage for this setup. See
 
 ## Connect a ChatGPT account
 
-T3 Code can also run its own Codex runtime on a ChatGPT account connection. Open **Settings → Providers → Add provider → Codex** and choose **Connect a ChatGPT account instead**. On mobile, choose **ChatGPT** in **Add provider**. Connections you made earlier keep working as before.
+T3 Code can also run its own Codex runtime on a ChatGPT account connection. Open **Settings → Providers → Add provider → Codex** and choose **ChatGPT account**. On mobile, choose **ChatGPT** in **Add provider**. Connections you made earlier keep working as before.
 
 - **Usage limits**: T3 Code cannot show 5-hour and weekly limits for this connection. **Manage usage** opens shared usage and credits in ChatGPT. Use a Codex CLI subscription sign-in to see limits in T3 Code.
 - **Remote sign-in**: If sign-in doesn't return automatically, paste the full `localhost` redirect URL into the sign-in panel.
 - **Speed options**: Fast and Ultrafast speeds are not available on this connection. Use the Codex CLI sign-in for them.
 - **Use existing CLI** on the connection's settings switches it to the Codex CLI.
-- Disconnecting stops running threads while preserving history.
+- Signing out stops running threads while preserving history.
 
-Use a completely separate **CODEX_HOME path**, with no shadow home, when you want
+Use a completely separate **Config folder**, with no shadow home, when you want
 separate Codex sessions and configuration. That instance cannot continue threads
 from the other home.
 
@@ -131,7 +131,7 @@ Choose **Persistent** under **Reasoning** in the model picker to let Codex work 
 
 Open the model picker and choose the other account from the account menu in its
 footer (shown when more than one Codex account is enabled). T3 Code offers compatible Codex
-instances that share the thread's **CODEX_HOME path**. Changing accounts does
+instances that share the thread's **Config folder**. Changing accounts does
 not move the conversation into a separate Codex home. The transcript marks the
 switch with the two account names. Once the thread has started, accounts that
 do not share that home are marked **New tab**. Choosing one opens a new tab on
