@@ -29,7 +29,7 @@ import {
   type GhosttyCellMetrics,
 } from "./renderer";
 import symbolsFontUrl from "./fonts/SymbolsNerdFontMono-Regular.woff2?url";
-import { loadGhosttyRuntime } from "./runtime";
+import { loadGhosttyModules } from "./runtime";
 
 const DEFAULT_TERMINAL_FONT_SIZE = 12;
 const MIN_TERMINAL_FONT_SIZE = 6;
@@ -88,7 +88,7 @@ function ensureTerminalSymbolsFont(doc: Document): Promise<void> {
  * (such as a hover preview, on hover intent) skips most of the wait.
  */
 export function preloadGhosttyTerminal(): void {
-  void loadGhosttyRuntime().catch(() => {});
+  void loadGhosttyModules().catch(() => {});
   void ensureTerminalSymbolsFont(document);
 }
 

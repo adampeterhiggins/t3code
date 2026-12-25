@@ -202,6 +202,8 @@ than** on the task.
 
 ## Defaults and inheritance
 
+With **All environments** selected, a **Mixed** control groups connected environments by value. Choose **Apply to all** to copy one group’s value to the other connected environments. Offline environments keep their settings.
+
 Threads contains the model and workspace for new threads. Browser controls agent browser
 access and [thread control](./agent-access.md#let-agents-start-threads). Source control & issues contains automatic pull, the default pull request merge method and text
 generation. The same rows edit environment defaults or project overrides depending on the
@@ -354,6 +356,8 @@ are listed here too.
 
 Browser captures and rotated logs have separate retention periods. Expired capture links stop
 working. Current logs, message attachments, and browser profiles are kept.
+
+**Kept worktrees**: When a worktree is due but stays for its local changes, cleanup still deletes what can be reinstalled or rebuilt: Git-ignored `node_modules` folders, and Git-ignored folders that the tool that made them tagged as a cache with `CACHEDIR.TAG` (such as Cargo's `target`). Every other file stays, including `.env`. With **Any local files**, only `node_modules` goes. An ignore rule must name the folder itself: a rule for its contents, such as `node_modules/*`, does not count. Folders that contain a Git repository stay, and so do installs that would free under 50 MB, such as pnpm packages that share disk space with the pnpm store. The thread shows a notice. Your setup script does not run again, so reinstall before you continue.
 
 ## Choose what notifies you
 

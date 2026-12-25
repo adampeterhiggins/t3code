@@ -10,10 +10,12 @@ import { useState } from "react";
 
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { m as resolveNow } from "../../i18n/messages";
-import {
-  createServerAgentAccessToken,
-  type ServerClientSessionRecord,
-} from "~/environments/primary";
+import { createServerAgentAccessToken } from "~/environments/primary";
+import type { AccessClientSession } from "@t3tools/client-runtime/environment-access";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
+import { authEnvironment } from "../../state/auth";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -62,7 +64,7 @@ const ACCESS_OPTIONS: ReadonlyArray<{
  * Agent tokens are bot sessions that can read history and, for operate tokens, drive
  * threads, whether made here or with `t3 auth session issue --read-only` or `--operate`.
  */
-function agentAccessLevel(session: ServerClientSessionRecord): AgentAccessLevel | null {
+function agentAccessLevel(session: AccessClientSession): AgentAccessLevel | null {
   if (session.client.deviceType !== "bot") return null;
   const scopes = new Set(session.scopes);
   if (scopes.size === 1 && scopes.has(AuthOrchestrationReadScope)) return "read";
@@ -121,30 +123,43 @@ async function copy(value: string, what: keyof typeof COPY_TARGETS) {
 }
 
 /**
- * Settings → Connections → Agent access. Tokens let agents outside T3 Code,
+ * Settings → Sharing & access → Agent access. Tokens let agents outside T3 Code,
  * such as a scheduled Claude Code run, read history through `/mcp/query`, or
  * also drive threads through `/mcp/operate`. They appear in the authorized
  * clients list too; revoking works from either.
  */
 export function AgentAccessSection({
   clientSessions,
-  revokingSessionId,
-  onRevoke,
+  environmentId,
+  canCreate,
+  canRevoke,
 }: {
-  readonly clientSessions: ReadonlyArray<ServerClientSessionRecord>;
-  readonly revokingSessionId: string | null;
-  readonly onRevoke: (sessionId: ServerClientSessionRecord["sessionId"]) => void;
+  readonly clientSessions: ReadonlyArray<AccessClientSession>;
+  readonly environmentId: EnvironmentId;
+  readonly canCreate: boolean;
+  readonly canRevoke: boolean;
 }) {
   const gt = useGT();
   const searchableSetting = useSearchableSetting();
+  const revokeClient = useAtomCommand(authEnvironment.revokeClient, { reportFailure: false });
+  const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
+  const onRevoke = async (sessionId: AccessClientSession["sessionId"]) => {
+    setRevokingSessionId(sessionId);
+    const result = await revokeClient({ environmentId, input: { sessionId } });
+    setRevokingSessionId(null);
+    if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+      toastManager.add({ type: "error", title: gt`Could not revoke client access` });
+    }
+  };
   const tokens = clientSessions.flatMap((session) => {
     const access = agentAccessLevel(session);
     return access === null ? [] : [{ session, access }];
   });
+  if (!canCreate && tokens.length === 0) return null;
   return (
     <SettingsSection
       {...searchableSetting("agent-access")}
-      headerAction={<CreateAgentTokenDialog />}
+      headerAction={canCreate ? <CreateAgentTokenDialog /> : undefined}
     >
       <SettingsRow
         title={gt`Agent MCP servers`}
@@ -159,8 +174,8 @@ export function AgentAccessSection({
             <Button
               size="xs"
               variant="destructive-outline"
-              disabled={revokingSessionId === token.sessionId}
-              onClick={() => onRevoke(token.sessionId)}
+              disabled={!canRevoke || revokingSessionId !== null}
+              onClick={() => void onRevoke(token.sessionId)}
             >
               {revokingSessionId === token.sessionId ? gt`Revoking…` : gt`Revoke`}
             </Button>

@@ -15,6 +15,8 @@ import { createSidebarRowTabs } from "./sidebar/SidebarTabRows";
 import { groupSidebarThreadsByName, projectSidebarPages } from "./sidebar/pageProjection";
 import {
   sidebarThreadView,
+  sidebarScopedMemberKeys,
+  widenSidebarScopes,
   buildSidebarFilterFacets,
   sidebarGroupPage,
   type SidebarScope,
@@ -147,8 +149,8 @@ import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
 import {
   buildProjectGroups,
   memberIconFallbacks,
-  isSubfolderOfRepositoryGroup,
   pickableProjectGroups,
+  projectDisplayNamesByKey,
   selectProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
 import {
@@ -800,17 +802,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       });
     }),
   );
-  const projectDisplayNameByKey = new Map(
-    projects.map((project) => [`${project.environmentId}:${project.id}`, project.title]),
-  );
-  for (const group of projectGroups) {
-    for (const project of group.memberProjects) {
-      projectDisplayNameByKey.set(
-        `${project.environmentId}:${project.id}`,
-        isSubfolderOfRepositoryGroup(group.projectKey, project) ? project.title : group.displayName,
-      );
-    }
-  }
+  const projectDisplayNameByKey = new Map([
+    ...projects.map(
+      (project) => [`${project.environmentId}:${project.id}`, project.title] as const,
+    ),
+    ...projectDisplayNamesByKey(
+      projects,
+      projectGroups.map((group) => ({
+        key: group.projectKey,
+        label: group.displayName,
+        memberProjectRefs: group.memberProjectRefs,
+      })),
+    ),
+  ]);
   const delegatedUnderParent = useDelegatedUnderParent();
   const nowMinute = useNowMinute();
   // Snooze wake times are second-precise, so classifying with the quantized
@@ -851,7 +855,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         ? null
         : `page:${routeUtilityPathname}`);
   const routeKeyInPlace = routeDraftThread?.promotedTo != null;
-  const { widensScope: revealWidensScope } = resolveSidebarRouteReveal({
+  const { hiddenThread } = resolveSidebarRouteReveal({
     reveal: routeReveal,
     routeKey: routeRevealKey,
     routeKeyInPlace,
@@ -863,19 +867,41 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         ? threads.find((thread) => sidebarThreadKey(thread) === key)
         : undefined,
   });
-  const scopedProjectKeys = revealWidensScope ? null : chosenScopeProjectKeys;
-  const scopedProjectGroups = revealWidensScope ? [] : chosenProjectGroups;
-  const clearRevealedThreadScope = useStableCallback(() => {
-    setPickedProjectScopeKeys([]);
-    setExcludedProjectKeys([]);
-    setOrganisationKeys([]);
-    setExcludedOrganisationKeys([]);
-    setMachineScope({ picked: [], excluded: [] });
+  const widened =
+    hiddenThread === null
+      ? null
+      : widenSidebarScopes({
+          thread: hiddenThread,
+          groups: scopeGroups,
+          projectScope,
+          organisationScope,
+          machineScope,
+        });
+  const scopedProjectKeys =
+    widened === null
+      ? chosenScopeProjectKeys
+      : sidebarScopedMemberKeys({ projects: projectGroups, ...widened });
+  const scopedProjectGroups =
+    widened === null
+      ? chosenProjectGroups
+      : scopeGroups.filter((group) => widened.projectScope.picked.includes(group.projectKey));
+  const persistRevealedThreadScope = useStableCallback(() => {
+    if (widened === null) return;
+    clearSelection();
+    if (widened.projectScope !== projectScope) {
+      setPickedProjectScopeKeys(widened.projectScope.picked);
+      setExcludedProjectKeys(widened.projectScope.excluded);
+    }
+    if (widened.organisationScope !== organisationScope) {
+      setOrganisationKeys(widened.organisationScope.picked);
+      setExcludedOrganisationKeys(widened.organisationScope.excluded);
+    }
+    if (widened.machineScope !== machineScope) setMachineScope(widened.machineScope);
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- persists the widened scope after route navigation
   useEffect(() => {
-    if (revealWidensScope) clearRevealedThreadScope();
-  }, [clearRevealedThreadScope, revealWidensScope]);
+    if (widened !== null) persistRevealedThreadScope();
+  }, [persistRevealedThreadScope, widened]);
   const revealActiveRow = useActiveRowReveal(routeReveal, routeRevealKey, routeKeyInPlace);
   const revealSidebarRow = useStableCallback((row: HTMLElement) =>
     sidebarRouteThreadKey === null ? undefined : revealActiveRow(row, sidebarRouteThreadKey),

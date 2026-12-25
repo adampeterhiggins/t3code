@@ -12,10 +12,8 @@ import { pullRequestEnvironment, usePullRequestList } from "~/state/pullRequests
 import { useDebouncedValue } from "~/state/queries";
 import { useAtomValue } from "@effect/atom-react";
 import { createComposerPullRequestLookupAtomFamily } from "@t3tools/client-runtime/state/pull-requests";
-import {
-  matchesPullRequestQuery,
-  rankPullRequestMatches,
-} from "../pullRequest/pullRequestList.logic";
+import { matchesPullRequestQuery } from "@t3tools/shared/pullRequestComposerTrigger";
+import { rankPullRequestMatches } from "../pullRequest/pullRequestList.logic";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";
 
 const exactLookup = createComposerPullRequestLookupAtomFamily(pullRequestEnvironment.detail);

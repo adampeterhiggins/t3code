@@ -484,6 +484,8 @@ export function SortableThreadRow(
   );
 }
 export const draftSurfaceClassName = "bg-warning/4 hover:bg-warning/8";
+/** Stronger inside a colored group, whose own tint mutes the amber. */
+const groupedDraftSurfaceClassName = "bg-warning/8 hover:bg-warning/12";
 export const draftPenClassName = "size-3 shrink-0 text-warning-foreground";
 export type SidebarSweepAction = "settle" | "unsettle" | "unsnooze";
 // Unhide is a row action but not a sweep: hidden rows are few and deliberate.
@@ -937,6 +939,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   // Each listed tab shows its own status, so the header would only repeat the
   // first tab's and read as the whole group's. Woke belongs to the group.
   const headerStatus = unifyTabs && !isWokeStatus ? null : topStatus;
+  // A thread dragged on its own can land in another group, so it drops its tint.
+  const groupTint =
+    variant === "outline" && props.dragInGroup == null ? props.groupTint : undefined;
   const rowSurfaceClassName = cn(
     "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-md text-left outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
     variantAction === "unsettle" && "[&:not(:hover):not(:focus-within)_*]:text-secondary-label/70",
@@ -947,7 +952,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         : isSelected || props.sweepAction !== null
           ? "bg-sidebar-row-selected text-sidebar-foreground"
           : hasUnsentDraft
-            ? cn(draftSurfaceClassName, "text-sidebar-foreground")
+            ? cn(
+                groupTint ? groupedDraftSurfaceClassName : draftSurfaceClassName,
+                "text-sidebar-foreground",
+              )
             : shouldRecede
               ? "text-sidebar-muted-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
               : "bg-transparent text-sidebar-foreground hover:bg-sidebar-row-hover",
@@ -1634,14 +1642,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           // A dragged row sits at the depth the drop gives it.
           (props.dragInGroup ?? outline) && "ps-5",
           outline && "relative",
-          // A thread dragged on its own can land in another group, so it drops its tint.
-          outline &&
-            props.groupTint &&
-            props.dragInGroup == null &&
+          groupTint &&
             cn(
               "isolate before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10",
               props.lastInGroup && "before:rounded-b-md",
-              projectIconTintClassName(props.groupTint),
+              projectIconTintClassName(groupTint),
             ),
         )}
       >

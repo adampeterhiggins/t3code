@@ -1861,7 +1861,7 @@ shown by [AssistantCitationChip.tsx](../apps/web/src/components/chat/AssistantCi
 
 ## Cite a stretch of the transcript, tool calls included
 
-Upstream citations quote text inside one assistant response. The fork also quotes a stretch of
+Upstream citations quote text inside one assistant response or HTML preview. The fork also quotes a stretch of
 the transcript: dragging a selection from one message to another cites everything between,
 including user messages and the tool calls and thoughts the drag passes over, with only the
 selected part of the first and last response. Text selected inside an expanded thought is quoted
@@ -2076,7 +2076,7 @@ threads it starts with `t3_thread_launch` record the token's label.
 Both authenticate with an environment bearer token, never a cookie: `/mcp/query` needs
 `orchestration:read`, `/mcp/operate` also `orchestration:operate`.
 
-Tokens come from **Settings → Connections → Agent access** (`POST /api/auth/agent-access-tokens`,
+Tokens come from **Settings → Sharing & access → Agent access** (`POST /api/auth/agent-access-tokens`,
 `access: "read" | "operate"`) or `t3 auth session issue --read-only` / `--operate`. Each token is a
 normal client session, so revoking it works like revoking any client. Web and desktop only.
 
