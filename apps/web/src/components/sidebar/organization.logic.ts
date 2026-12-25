@@ -4,6 +4,7 @@ import {
   effectiveSnoozed,
   type ThreadSnoozeShell,
 } from "@t3tools/client-runtime/state/thread-settled";
+import { ALL_SCOPE } from "./filterDefaults.logic";
 import type { SidebarThreadSummary } from "../../types";
 import type { SidebarThreadViews, ThreadGroups } from "@t3tools/contracts/settings";
 import { repositoryGroupingKeyOf, type RepositoryIdentity } from "@t3tools/contracts/environment";
@@ -144,6 +145,41 @@ const passesScope = (scope: SidebarScope, key: string | undefined) =>
 
 const scopeIsOff = (scope: SidebarScope) =>
   scope.picked.length === 0 && scope.excluded.length === 0;
+
+function includeInScope(scope: SidebarScope, key: string): SidebarScope {
+  if (passesScope(scope, key)) return scope;
+  return scope.picked.length > 0
+    ? { picked: [...scope.picked, key], excluded: [] }
+    : { picked: [], excluded: scope.excluded.filter((item) => item !== key) };
+}
+
+export function widenSidebarScopes(input: {
+  readonly thread: { readonly environmentId: string; readonly projectId: string };
+  readonly groups: Parameters<typeof sidebarScopedMemberKeys>[0]["projects"];
+  readonly projectScope: SidebarScope;
+  readonly organisationScope: SidebarScope;
+  readonly machineScope: SidebarScope;
+}) {
+  for (const group of input.groups) {
+    const member = group.memberProjects.find(
+      (project) =>
+        project.environmentId === input.thread.environmentId &&
+        project.id === input.thread.projectId,
+    );
+    if (member) {
+      return {
+        projectScope: includeInScope(input.projectScope, group.projectKey),
+        organisationScope: includeInScope(
+          input.organisationScope,
+          repositoryOrganisationKeyOf(member.repositoryIdentity),
+        ),
+        machineScope: includeInScope(input.machineScope, member.environmentId),
+      };
+    }
+  }
+  // Archived or missing projects have no group to add to the filter.
+  return { projectScope: ALL_SCOPE, organisationScope: ALL_SCOPE, machineScope: ALL_SCOPE };
+}
 
 /** The checkouts allowed by the active filters, or null when unrestricted. */
 export function sidebarScopedMemberKeys(input: {

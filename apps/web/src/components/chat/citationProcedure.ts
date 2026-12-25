@@ -1,4 +1,4 @@
-import { sentMessageFromToolItem } from "@t3tools/shared/toolOutput";
+import { htmlRenderFromToolItem, sentMessageFromToolItem } from "@t3tools/shared/toolOutput";
 import { citationRowIndex, transcriptItemId } from "./transcriptCitation.logic";
 import { useAtomValue } from "@effect/atom-react";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
@@ -115,6 +115,7 @@ export function resolveCitationPhase(input: {
   if (!source) return { _tag: "loading" };
   if (
     !input.segments &&
+    source.kind !== "html-render" &&
     source.kind !== "sent-message" &&
     source.kind !== "proposed-plan" &&
     (source.kind !== "message" || source.message.role !== "assistant")
@@ -169,7 +170,8 @@ export function citedThreadSnapshot(input: {
         (item.type === "dynamic_tool" &&
           item.id === input.messageId &&
           item.status === "completed" &&
-          sentMessageFromToolItem(item) !== undefined),
+          (sentMessageFromToolItem(item) !== undefined ||
+            htmlRenderFromToolItem(item) !== undefined)),
   )?.item;
   const deferredTurnFolds = input.thread.projection.visibleTurnItems.filter(
     (row) => row.item.deferredWork?.deferredTurn === true,

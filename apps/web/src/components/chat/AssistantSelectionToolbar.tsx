@@ -7,7 +7,7 @@ import {
 import { MessageId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useGT } from "gt-react";
-import { MessagesSquareIcon, QuoteIcon, Volume2Icon, XIcon } from "lucide-react";
+import { QuoteIcon, XIcon } from "lucide-react";
 import {
   type MouseEvent as ReactMouseEvent,
   use,
@@ -33,9 +33,11 @@ import {
   observeSelectionActions,
   resolveSelectionToolbarMaxWidth,
   resolveSelectionToolbarPosition,
+  selectionClipRects,
   type SelectionPoint,
 } from "~/lib/selectionActions";
 import { useOwnerWindow } from "~/lib/ownerWindow";
+import { AssistantSelectionMenu } from "./AssistantSelectionMenu";
 import { usePortalContainer } from "../ui/portal-container";
 import { serializeSelectedMarkdownQuote } from "@t3tools/shared/markdownClipboard";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
@@ -87,26 +89,7 @@ function isRangeVisible(range: Range, viewport: HTMLElement): boolean {
     if (!fragment.toString().trim()) continue;
     const lines = Array.from(fragment.getClientRects());
     if (!lines.some((line) => isSelectionRectVisible(line, [viewportRect]))) continue;
-    const clips: Pick<DOMRect, "left" | "right" | "top" | "bottom">[] = [viewportRect];
-    for (
-      let element = node.parentElement;
-      element && element !== viewport;
-      element = element.parentElement
-    ) {
-      const style = view.getComputedStyle(element);
-      const clipX = style.overflowX !== "visible";
-      const clipY = style.overflowY !== "visible";
-      if (!clipX && !clipY) continue;
-      const bounds = element.getBoundingClientRect();
-      const left = bounds.left + element.clientLeft;
-      const top = bounds.top + element.clientTop;
-      clips.push({
-        left: clipX ? left : -Infinity,
-        right: clipX ? left + element.clientWidth : Infinity,
-        top: clipY ? top : -Infinity,
-        bottom: clipY ? top + element.clientHeight : Infinity,
-      });
-    }
+    const clips = [viewportRect, ...selectionClipRects(node.parentElement, viewport)];
     if (lines.some((line) => isSelectionRectVisible(line, clips))) return true;
   }
   return false;
@@ -305,7 +288,6 @@ export function AssistantSelectionToolbar({
   const backgroundThread = use(BackgroundThreadContext);
   const hiddenThread = use(HiddenThreadContext);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
-  const gt = useGT();
   const view = useOwnerWindow();
   const portalContainer = usePortalContainer();
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -533,60 +515,15 @@ export function AssistantSelectionToolbar({
       {pill}
       {onCite || onAskInSideChat || readable
         ? createPortal(
-            <div
+            <AssistantSelectionMenu
               ref={toolbarRef}
-              role="toolbar"
-              aria-label={gt`Selection actions`}
-              className="fixed z-50 flex max-w-[calc(100vw-1rem)] gap-1"
-              onPointerDown={(event) => event.preventDefault()}
-              onKeyDown={(event) => {
-                event.stopPropagation();
-                if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  dismiss();
-                }
-              }}
-            >
-              {onCite ? (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="glass"
-                  ref={citeButtonRef}
-                  data-assistant-cite-action={
-                    hiddenThread ? undefined : tooLong ? "disabled" : "enabled"
-                  }
-                  disabled={tooLong}
-                  aria-label={
-                    tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`
-                  }
-                  onClick={cite}
-                >
-                  <QuoteIcon aria-hidden="true" className="size-3.5" />
-                  {tooLong
-                    ? gt`Shorten selection`
-                    : gt({ context: "verb, button that quotes the selected text" })`Cite`}
-                </Button>
-              ) : null}
-              {onAskInSideChat ? (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="glass"
-                  disabled={tooLong}
-                  onClick={askInSideChat}
-                >
-                  <MessagesSquareIcon aria-hidden="true" className="size-3.5" />
-                  {gt`Ask in side chat`}
-                </Button>
-              ) : null}
-              {readable ? (
-                <Button type="button" size="xs" variant="glass" onClick={read}>
-                  <Volume2Icon aria-hidden="true" className="size-3.5" />
-                  {gt`Read from here`}
-                </Button>
-              ) : null}
-            </div>,
+              citeButtonRef={citeButtonRef}
+              tooLong={tooLong}
+              onCite={onCite && cite}
+              onAskInSideChat={onAskInSideChat && askInSideChat}
+              onRead={readable ? read : undefined}
+              dismiss={dismiss}
+            />,
             portalContainer ?? view.document.body,
           )
         : null}

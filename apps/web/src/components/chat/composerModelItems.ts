@@ -2,7 +2,7 @@ import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerProviderModel } from "@t3tools/contracts/server";
 
 import type { AppModelOption } from "~/modelSelection";
-import { providerModelKey } from "~/modelOrdering";
+import { providerModelKey } from "@t3tools/client-runtime/model-ordering";
 import { isProviderInstancePickerVisible, type ProviderInstanceEntry } from "~/providerInstances";
 
 import type { ComposerCommandItem } from "./ComposerCommandMenu";

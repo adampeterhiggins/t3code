@@ -1,3 +1,4 @@
+import * as AgentPullRequestEnds from "./AgentPullRequestEnds.ts";
 import * as ContextRepositories from "../contextRepositories/ContextRepositories.ts";
 import * as ConductorWorkspace from "../project/ConductorWorkspace.ts";
 import { USAGE_LIMIT_RESUME_GRACE_MS } from "@t3tools/shared/orchestrationV2ThreadError";
@@ -383,6 +384,7 @@ const layerProjectionReplayTest = ProjectionReplay.layer.pipe(
 );
 
 const layerTest = Layer.mergeAll(
+  AgentPullRequestEnds.layer,
   RuntimeLayer.layer,
   layerProjectionReplayTest,
   RuntimeLayer.layerEventSink,

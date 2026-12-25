@@ -8,7 +8,7 @@ import { useState } from "react";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ComposerTrigger } from "../../composer-logic";
 import { useEnvironmentModelPreferences } from "~/hooks/useSettings";
-import { providerModelKey } from "~/modelOrdering";
+import { providerModelKey } from "@t3tools/client-runtime/model-ordering";
 import type { ProviderInstanceEntry } from "~/providerInstances";
 import type { AppModelOption } from "../../modelSelection";
 import type { ChatComposerProps } from "./ChatComposer";
