@@ -2000,6 +2000,14 @@ finishes; `make update-push` and `make update-pull` copy it later. Both Macs mus
 certificate. `make update-next` refuses a checkout that lacks commits the latest release was built
 with, which would offer older code as a newer version; `FORCE=1` overrides it.
 
+Run `make update-setup` on each paired Mac from its permanent checkout after installing dependencies
+and confirming `make update-pull` can connect without prompting. Stop any manually started feed
+with `make update-serve-stop` first. Setup installs two per-user LaunchAgents in
+`~/Library/LaunchAgents`. One serves the feed, and the other pulls at login and every 15 minutes
+so missed pushes recover when both Macs are reachable. Check `~/Library/Logs/t3-update-pull.log`
+for connection failures. Rerun setup after moving the checkout or changing Node installations.
+Keep SSH keys, signing identities and peer settings local to each Mac.
+
 ## Personal iPhone updates
 
 [`make phone`](../Makefile) builds and installs a self-contained Personal Team Release app onto a
