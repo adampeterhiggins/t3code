@@ -34,8 +34,11 @@ for job in server pull; do
     plutil -insert KeepAlive -bool YES "$file"
     plutil -insert ThrottleInterval -integer 30 "$file"
   else
-    plutil -insert ProgramArguments.0 -string /usr/bin/make "$file"
-    plutil -insert ProgramArguments.1 -string update-pull "$file"
+    # macOS blocks launchd from running make directly in ~/Documents; via node
+    # it uses the same folder access as the server job.
+    plutil -insert ProgramArguments.0 -string "$node" "$file"
+    plutil -insert ProgramArguments.1 -string -e "$file"
+    plutil -insert ProgramArguments.2 -string 'process.exit(require("node:child_process").spawnSync("/usr/bin/make", ["update-pull"], { stdio: "inherit" }).status ?? 1)' "$file"
     plutil -insert EnvironmentVariables.PATH -string "${node:h}:/usr/bin:/bin:/usr/sbin:/sbin" "$file"
     plutil -insert StartInterval -integer 900 "$file"
   fi
