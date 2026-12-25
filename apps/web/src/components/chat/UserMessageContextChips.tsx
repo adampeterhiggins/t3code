@@ -9,11 +9,11 @@ import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { useRightPanelStore } from "~/rightPanelStore";
 import {
   COMPOSER_CONTEXT_KINDS,
-  INTEGRATION_CONTEXT_KINDS,
   type ComposerContextId,
   type KnownComposerContextKind,
   type KnownComposerContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { INTEGRATION_CONTEXT_KINDS } from "@t3tools/contracts/composerContextIntegrations";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import {
   use,
@@ -65,7 +65,7 @@ import { type ReviewCommentContext } from "../../reviewCommentContext";
 import { TimelineRowCtx, type TimelineRowSharedState } from "./timelineRowContext";
 
 export interface UserMessageContextRenderContext {
-  environmentId: import("@t3tools/contracts").EnvironmentId;
+  environmentId: import("@t3tools/contracts/baseSchemas").EnvironmentId;
   reference: ChatMarkdownContextReference;
   annotationImage: ChatImageAttachment | null;
   attachment: ChatImageAttachment | ChatFileAttachment | null;

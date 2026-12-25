@@ -1,4 +1,4 @@
-import { type EDITORS, type CustomEditorIcon } from "@t3tools/contracts";
+import { type EDITORS, type CustomEditorIcon } from "@t3tools/contracts/editor";
 import { CodeIcon, FolderClosedIcon, GlobeIcon, TerminalIcon } from "lucide-react";
 import { editorLabelForPlatform } from "../editorLabels";
 import { msg } from "gt-react";

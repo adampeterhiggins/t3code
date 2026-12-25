@@ -2,7 +2,7 @@ import {
   CheckoutInspectEntry,
   type CheckoutInspectInput,
   type CheckoutInspectResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/checkouts";
 import { checkoutDisplayName, checkoutPathKey } from "@t3tools/shared/checkouts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

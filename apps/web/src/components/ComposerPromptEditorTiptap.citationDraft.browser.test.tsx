@@ -1,6 +1,6 @@
 import { vi } from "vite-plus/test";
 import { isMacPlatform } from "~/lib/utils";
-import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   serializeAssistantCitation,
   withAssistantCitationComment,

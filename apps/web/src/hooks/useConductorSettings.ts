@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   CONDUCTOR_LOCAL_SETTINGS_PATH,
   CONDUCTOR_SETTINGS_PATH,

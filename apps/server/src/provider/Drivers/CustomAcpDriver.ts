@@ -1,4 +1,6 @@
-import { CustomAcpSettings, type ServerProvider, TextGenerationError } from "@t3tools/contracts";
+import { CustomAcpSettings } from "@t3tools/contracts/settings";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { TextGenerationError } from "@t3tools/contracts/git";
 import { resolveSelfInvocation } from "@t3tools/shared/nodeRuntime";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

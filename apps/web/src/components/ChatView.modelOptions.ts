@@ -1,4 +1,4 @@
-import type { ModelCapabilities, ProviderOptionSelection } from "@t3tools/contracts";
+import type { ModelCapabilities, ProviderOptionSelection } from "@t3tools/contracts/model";
 
 /**
  * Keeps only the selections the next model also exposes, so options it lacks are not sent

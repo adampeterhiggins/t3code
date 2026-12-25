@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { resolveToolPath, toolPathTextParts } from "@t3tools/client-runtime/work-log/tool-paths";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { msg, useGT, useMessages } from "gt-react";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";

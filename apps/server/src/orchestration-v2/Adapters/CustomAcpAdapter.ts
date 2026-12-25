@@ -1,5 +1,6 @@
 /** Custom agents advertise their own models, options, and modes through the shared ACP adapter. */
-import type { CustomAcpSettings, ProviderInstanceId } from "@t3tools/contracts";
+import type { CustomAcpSettings } from "@t3tools/contracts/settings";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { SelfInvocation } from "@t3tools/shared/nodeRuntime";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

@@ -4,6 +4,13 @@ import {
   CommandId,
   MessageId,
   NodeId,
+  ProjectId,
+  ProviderSessionId,
+  ProviderThreadId,
+  RunId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
   type OrchestrationV2Command,
   type OrchestrationV2ProviderThread,
   type OrchestrationV2Run,
@@ -11,14 +18,8 @@ import {
   type OrchestrationV2Subagent,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2ThreadShell,
-  ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  ProviderSessionId,
-  ProviderThreadId,
-  RunId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

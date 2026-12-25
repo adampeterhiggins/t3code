@@ -1,17 +1,19 @@
 import {
   GITHUB_ISSUE_MARKDOWN_MAX_CHARS,
-  GITHUB_REF_MARKDOWN_MAX_CHARS,
   GitHubIssueError,
   type GitHubGetIssueInput,
-  type GitHubGetRefInput,
   type GitHubIssueContext,
   type GitHubIssueSummary,
   type GitHubListIssuesInput,
   type GitHubListIssuesResult,
-  type GitHubRefContext,
   parseGitHubIssueUrl,
+} from "@t3tools/contracts/githubIssues";
+import {
+  GITHUB_REF_MARKDOWN_MAX_CHARS,
+  type GitHubGetRefInput,
+  type GitHubRefContext,
   parseGitHubRefUrl,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/githubRefs";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

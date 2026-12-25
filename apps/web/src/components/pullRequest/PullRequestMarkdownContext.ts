@@ -1,5 +1,6 @@
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
-import type { ScopedThreadRef, ProjectId } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import { createContext, useContext } from "react";
 
 import { useLinkClickHandler } from "~/browser/useOpenLink";

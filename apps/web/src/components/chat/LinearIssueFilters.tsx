@@ -1,10 +1,10 @@
 import type { Msg } from "gt-react";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   LinearFilterOptions,
   LinearIssueFilters,
   LinearIssueSort,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/linear";
 import {
   ArrowDownUpIcon,
   BoxIcon,

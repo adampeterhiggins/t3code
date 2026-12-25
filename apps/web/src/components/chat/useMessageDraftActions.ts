@@ -3,14 +3,13 @@ import * as Schema from "effect/Schema";
 import { msg } from "gt-react";
 import {
   MessageDraftError,
-  type ChatAttachment,
-  type EnvironmentId,
   type MessageDraft,
   type MessageDraftId,
   type MessageDraftSendMode,
-  type OrchestrationMessageContext,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/messageDrafts";
+import { type ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 
 import { m } from "../../i18n/messages";
 import { LOCAL_MESSAGE_DRAFT_ORIGIN, messageDraftEnvironment } from "../../state/messageDrafts";

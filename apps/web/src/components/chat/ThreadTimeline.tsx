@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { type ComponentProps, useLayoutEffect } from "react";
 import { useIncrementalTimelineEntries } from "../../hooks/useIncrementalTimelineEntries";
 import type { TimelineEntriesInput, TimelineEntry } from "../../session-logic";
@@ -29,7 +29,9 @@ export function ThreadTimeline({
   detailLoading,
   ...timelineProps
 }: Omit<ComponentProps<typeof MessagesTimeline>, "timelineEntries"> & {
-  pendingModelChange: import("@t3tools/contracts").OrchestrationV2ProjectedTurnItem | null;
+  pendingModelChange:
+    | import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProjectedTurnItem
+    | null;
   /** Null until the thread's detail may load; see resolveThreadDetailRef. */
   threadDetailRef: ScopedThreadRef | null;
   /** Without the nodes: every tool call replaces them, so the timeline reads them itself. */

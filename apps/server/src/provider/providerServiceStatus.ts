@@ -1,9 +1,6 @@
 /** Failed status reads retain the previous rollup; a transient error must not clear degradation. */
-import {
-  ProviderDriverKind,
-  type ServerProvider,
-  type ServerProviderServiceStatus,
-} from "@t3tools/contracts";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider, type ServerProviderServiceStatus } from "@t3tools/contracts/server";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

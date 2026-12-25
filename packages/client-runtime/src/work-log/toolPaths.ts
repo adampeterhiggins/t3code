@@ -1,9 +1,7 @@
-import {
-  DEFAULT_CONTEXT_REPOSITORY_DIRECTORY,
-  type EnvironmentId,
-  type OrchestrationProjectShell,
-  type OrchestrationV2ThreadShell,
-} from "@t3tools/contracts";
+import { DEFAULT_CONTEXT_REPOSITORY_DIRECTORY } from "@t3tools/contracts/contextRepositories";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import { type OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import { isWindowsAbsolutePath } from "@t3tools/shared/path";
 import { collectToolFilePaths } from "@t3tools/shared/toolActivity";
 import * as Atom from "effect/reactivity/Atom";

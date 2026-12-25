@@ -6,13 +6,13 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { slackThreadContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";
 import { parseComposerObjectLink } from "@t3tools/source-control-definitions/composerObjectLinks";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type {
-  EnvironmentId,
-  ScopedThreadRef,
   SlackGetThreadInput,
   SlackMessageSummary,
   SlackSearchScope,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/slack";
 import { useNavigate } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages } from "gt-react";

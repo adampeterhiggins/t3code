@@ -3,7 +3,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { DevinReviewConnectionState, EnvironmentId } from "@t3tools/contracts";
+import type { DevinReviewConnectionState } from "@t3tools/contracts/devinReview";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 import { useRef, useState } from "react";

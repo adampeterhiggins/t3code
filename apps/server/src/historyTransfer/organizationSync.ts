@@ -1,10 +1,9 @@
+import { type EventId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EventId,
   OrchestrationV2AppThreadJson,
   type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { NamedThreadGroup, ThreadGroups } from "@t3tools/contracts/settings";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as DateTime from "effect/DateTime";

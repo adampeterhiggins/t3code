@@ -3,8 +3,8 @@ import {
   PROJECT_SCOPED_SERVER_SETTING_KEYS,
   ServerSettings,
   ServerSettingsPatch,
-  WS_METHODS,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

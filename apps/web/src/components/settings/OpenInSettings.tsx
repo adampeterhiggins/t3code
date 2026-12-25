@@ -4,7 +4,7 @@ import {
   type CustomEditor,
   type CustomEditorIcon,
   type FileOpenTarget,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/editor";
 import { resolveCustomEditorIcon, resolveCustomEditorIconOptions } from "../editorIcons";
 import { randomUUID } from "../../lib/utils";
 import { editorLabelForPlatform } from "../../editorLabels";

@@ -10,7 +10,7 @@ import {
   type LinearIssueSummary,
   type LinearListIssuesInput,
   type LinearListIssuesResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/linear";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

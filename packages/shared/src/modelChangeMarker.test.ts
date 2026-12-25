@@ -1,11 +1,6 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  RunId,
-  ThreadId,
-  TurnItemId,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { RunId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

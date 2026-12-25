@@ -1,9 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import {
-  DEFAULT_CLIENT_SETTINGS,
-  type ClientSettings,
-  type DesktopQuickMessagePresentation,
-} from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS, type ClientSettings } from "@t3tools/contracts/settings";
+import { type DesktopQuickMessagePresentation } from "@t3tools/contracts/ipc";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";

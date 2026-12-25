@@ -1,4 +1,4 @@
-import type { GoogleFileLocation } from "@t3tools/contracts";
+import type { GoogleFileLocation } from "@t3tools/contracts/google";
 
 const object = (value: unknown): Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)

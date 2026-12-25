@@ -1,6 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { notionLinkForThread } from "@t3tools/client-runtime/state/notion";
-import type { EnvironmentId, ScopedThreadRef, NotionThreadLink } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { NotionThreadLink } from "@t3tools/contracts/notion";
 import { T, useGT } from "gt-react";
 import { ExternalLinkIcon, PencilIcon, UnlinkIcon } from "lucide-react";
 

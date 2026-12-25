@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import { type ContextMenuItem, type MessageDraft, MessageDraftId } from "@t3tools/contracts";
+import { type ContextMenuItem } from "@t3tools/contracts/ipc";
+import { type MessageDraft, MessageDraftId } from "@t3tools/contracts/messageDrafts";
 import {
   SAVE_DRAFT_MENU_ITEM,
   findComposerSendMenuAction,

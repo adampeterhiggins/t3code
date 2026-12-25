@@ -1,10 +1,15 @@
+import { canonicalJsonDigest } from "@t3tools/contracts/canonicalDigest";
 import {
-  canonicalJsonDigest,
   CommandId,
   type EnvironmentId,
   MessageId,
   NodeId,
   RuntimeRequestId,
+  type ProjectId,
+  type RunId,
+  type ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
   OrchestratorMcpCapabilitiesInput,
   OrchestratorMcpCapabilitiesResult,
   OrchestratorMcpFailure,
@@ -14,15 +19,13 @@ import {
   type OrchestratorMcpThreadSendInput,
   type OrchestratorMcpThreadSendResult,
   type OrchestratorMcpThreadTimelineItem,
+} from "@t3tools/contracts/orchestratorMcp";
+import {
   type OrchestrationV2RemoteTaskChild,
   type OrchestrationV2Subagent,
-  type ProjectId,
-  type ProviderInstanceId,
-  ProviderDriverKind,
-  repositoryGroupingKeyOf,
-  type RunId,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { type ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { repositoryGroupingKeyOf } from "@t3tools/contracts/environment";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

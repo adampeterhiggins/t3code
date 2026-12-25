@@ -2,13 +2,11 @@ import { ToolPathText } from "./ToolPathText";
 import { T, Var, useGT, useMessages } from "gt-react";
 import { providerErrorPresentation } from "@t3tools/client-runtime/work-log/presentation";
 import type { ToolCallDiffTarget } from "../../diffPanelStore";
+import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   OrchestrationV2ProjectedTurnItem,
   OrchestrationV2TurnItem,
-  RunId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { formatPathsForWorkspace } from "@t3tools/client-runtime/work-log/command-display";
 
 import {

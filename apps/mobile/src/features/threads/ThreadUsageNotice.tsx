@@ -2,7 +2,7 @@ import { useComposerDraft } from "../../state/use-composer-drafts";
 import { T, useGT, Var } from "gt-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   deriveThreadUsageSummary,
   latestProviderContextUsage,

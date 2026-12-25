@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { mergeUsage } from "@t3tools/shared/usageMerge";
-import { UsageDay } from "@t3tools/contracts";
+import { UsageDay } from "@t3tools/contracts/usage";
 import { usageToCsv, usageToJson } from "./usageExport";
 
 const input = {

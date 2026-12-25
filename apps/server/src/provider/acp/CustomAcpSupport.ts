@@ -1,13 +1,13 @@
 /** Only advertised selections are sent back to a custom ACP agent. */
 import {
   CUSTOM_ACP_DEFAULT_MODEL,
-  type CustomAcpSettings,
   type ModelCapabilities,
   type ProviderOptionDescriptor,
-  ProviderDriverKind,
-  type RuntimeMode,
-  type ServerProviderModel,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/model";
+import { type CustomAcpSettings } from "@t3tools/contracts/settings";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import { type ServerProviderModel } from "@t3tools/contracts/server";
 import { createModelCapabilities } from "@t3tools/shared/model";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

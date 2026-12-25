@@ -2,7 +2,7 @@ import type {
   ModelCapabilities,
   ProviderOptionDescriptor,
   ProviderOptionSelection,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/model";
 import { describe, expect, it } from "vite-plus/test";
 
 import { preserveCompatibleOptions } from "./ChatView.modelOptions";

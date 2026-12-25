@@ -1,14 +1,9 @@
-import {
-  EnvironmentId,
-  GitCommandError,
-  GitManagerError,
-  ProjectId,
-  SourceControlProviderKind,
-  ThreadId,
-  type PullRequestDetailView,
-  type ScopedThreadRef,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { GitCommandError, GitManagerError } from "@t3tools/contracts/git";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
+import { type PullRequestDetailView } from "@t3tools/contracts/pullRequest";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import * as Cause from "effect/Cause";
 import type { ComponentProps, ComponentType } from "react";
 import { act, render as renderScreen } from "../../../test/render";

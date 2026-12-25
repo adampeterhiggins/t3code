@@ -1,4 +1,4 @@
-import type { MessageDraft, MessageDraftSendMode } from "@t3tools/contracts";
+import type { MessageDraft, MessageDraftSendMode } from "@t3tools/contracts/messageDrafts";
 import { useGT, useMessages, part, plural as gtPlural } from "gt-react-native";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 

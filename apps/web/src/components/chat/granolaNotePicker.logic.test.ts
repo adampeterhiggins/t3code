@@ -1,4 +1,4 @@
-import type { GranolaNoteSummary } from "@t3tools/contracts";
+import type { GranolaNoteSummary } from "@t3tools/contracts/granola";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

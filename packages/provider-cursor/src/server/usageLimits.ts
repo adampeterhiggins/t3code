@@ -1,4 +1,5 @@
-import { type ServerProviderUsageWindow, TrimmedNonEmptyString } from "@t3tools/contracts";
+import { type ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
+import { TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import type { CursorSettings } from "../settings.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { CURSOR_USAGE_WINDOWS } from "@t3tools/shared/usageLimits";

@@ -3,10 +3,10 @@ import {
   ClaudeSettings,
   CodexSettings,
   DevinSettings,
-  type ExecutionEnvironmentPlatformOs,
-  type ServerProvider,
   type ServerSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import { type ExecutionEnvironmentPlatformOs } from "@t3tools/contracts/environment";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

@@ -1,9 +1,7 @@
 import { googleFileContextRecord } from "@t3tools/client-runtime/state/google";
-import {
-  parseGoogleFileLink,
-  type EnvironmentId,
-  type GoogleFileContextRecord,
-} from "@t3tools/contracts";
+import { parseGoogleFileLink } from "@t3tools/contracts/google";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type GoogleFileContextRecord } from "@t3tools/contracts/composerContext";
 import { useState } from "react";
 import { ComposerContextSheet } from "../../components/ComposerContextSheet";
 import { googleEnvironment } from "../../state/google";

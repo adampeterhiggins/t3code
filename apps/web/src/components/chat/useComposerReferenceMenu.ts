@@ -4,12 +4,9 @@ import {
   configuredContextRepositoryOwners,
   describeContextRepositoryOwners,
 } from "@t3tools/client-runtime/context-repositories";
-import type {
-  EnvironmentId,
-  ProjectId,
-  RepositoryContextRecord,
-  ThreadPullRequestLink,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { RepositoryContextRecord } from "@t3tools/contracts/composerContext";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 

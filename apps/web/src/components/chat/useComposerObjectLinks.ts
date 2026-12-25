@@ -17,7 +17,8 @@ import {
 import type { ComposerPromptEditorHandle } from "../ComposerPromptEditor";
 import type { RefObject } from "react";
 import { useLayoutEffect, useRef, useState } from "react";
-import type { ScopedThreadRef, UnreadLinkContextRecord } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { UnreadLinkContextRecord } from "@t3tools/contracts/composerContext";
 import { type ComposerThreadTarget, useComposerDraftStore } from "~/composerDraftStore";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { unreadLinkContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";

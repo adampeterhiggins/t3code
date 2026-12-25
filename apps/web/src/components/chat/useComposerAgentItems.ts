@@ -3,7 +3,7 @@ import {
   deriveThreadAgentFleet,
 } from "@t3tools/client-runtime/state/agent-fleet";
 import { matchesSubagentQuery } from "@t3tools/client-runtime/state/subagent-handles";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useGT } from "gt-react";
 
 import { useThreadProjection, useThreadShells } from "~/state/entities";

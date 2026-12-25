@@ -5,7 +5,7 @@ import {
   parseDesktopMainDestinationHref,
   type DesktopMainDestinationRequest,
   type DesktopMainDestinationResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopMainDestination";
 
 import { buildThreadRouteParams, isThreadRoutePathname } from "../../threadRoutes";
 

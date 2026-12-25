@@ -1,5 +1,5 @@
 import type { TokenUsage } from "@cursor/sdk";
-import type { ProviderRuntimeTurnStatus, TurnTokenUsage } from "@t3tools/contracts";
+import type { ProviderRuntimeTurnStatus, TurnTokenUsage } from "@t3tools/contracts/providerRuntime";
 
 function count(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) && value >= 0

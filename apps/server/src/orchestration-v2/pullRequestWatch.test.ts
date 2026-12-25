@@ -1,11 +1,7 @@
-import {
-  MessageId,
-  ThreadId,
-  type DevinReviewStatus,
-  type PullRequestCheck,
-  type PullRequestComment,
-  type ThreadPullRequestWatch,
-} from "@t3tools/contracts";
+import { MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type DevinReviewStatus } from "@t3tools/contracts/devinReview";
+import { type PullRequestCheck, type PullRequestComment } from "@t3tools/contracts/pullRequest";
+import { type ThreadPullRequestWatch } from "@t3tools/contracts/threadPullRequest";
 import { assert, describe, it } from "@effect/vitest";
 import { PULL_REQUEST_WATCH_FOLLOW_UP_LIMIT } from "@t3tools/shared/pullRequestWatch";
 import { offerablePromptSuggestion } from "@t3tools/provider-core/server/promptSuggestion";

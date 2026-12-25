@@ -27,10 +27,10 @@ import {
 import type {
   OrchestrationV2RemoteTaskChild,
   OrchestrationV2ThreadShell,
-  ProviderInstanceId,
-  ScopedThreadRef,
-  TurnItemId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { TurnItemId } from "@t3tools/contracts/baseSchemas";
 import { resolveSubagentMetadata } from "@t3tools/client-runtime/state/subagent-display";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { CheckIcon, CornerDownRightIcon, FolderIcon, GitBranchIcon, XIcon } from "lucide-react";

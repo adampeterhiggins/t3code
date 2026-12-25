@@ -1,11 +1,8 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import {
-  type ContextMenuSource,
-  EnvironmentId,
-  ThreadId,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { type ContextMenuSource } from "@t3tools/contracts/ipc";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 

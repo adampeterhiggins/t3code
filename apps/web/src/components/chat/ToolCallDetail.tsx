@@ -1,5 +1,5 @@
 import type { TurnItemSource } from "./timelineRowContext";
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useGT, useMessages } from "gt-react";
 import { claudeSkillInvocation } from "@t3tools/shared/toolActivity";
 import { turnItemNeedsDetailFetch } from "@t3tools/client-runtime/work-log/item-detail";

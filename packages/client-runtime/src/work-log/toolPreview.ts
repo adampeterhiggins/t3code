@@ -1,9 +1,9 @@
 import type { Msg } from "gt-i18n";
+import { ScheduledTaskSchedule } from "@t3tools/contracts/scheduledTask";
 import {
-  ScheduledTaskSchedule,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2TurnItem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";

@@ -2,18 +2,16 @@
  * The fork's `t3 thread` subcommands, kept out of upstream's `thread.ts` so
  * upstream syncs touch as little of it as possible.
  */
+import { OrchestrationSearchThreadsResult } from "@t3tools/contracts/threadSearch";
 import {
-  OrchestrationSearchThreadsResult,
   OrchestratorMcpThreadInterruptResult,
   OrchestratorMcpThreadReadResult,
   OrchestratorMcpThreadRollbackResult,
   OrchestratorMcpThreadUsageLimitResumeResult,
-  RunId,
-  RuntimeRequestId,
-  ThreadId,
   type OrchestratorMcpThreadDetail,
   type OrchestratorMcpThreadTimelineItem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestratorMcp";
+import { RunId, RuntimeRequestId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import * as Console from "effect/Console";
 import * as DateTime from "effect/DateTime";

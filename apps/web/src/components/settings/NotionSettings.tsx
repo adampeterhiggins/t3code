@@ -3,11 +3,8 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  type EnvironmentId,
-  NOTION_REDIRECT_URI,
-  type NotionConnectionState,
-} from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { NOTION_REDIRECT_URI, type NotionConnectionState } from "@t3tools/contracts/notion";
 import { ExternalLinkIcon } from "lucide-react";
 import { msg, T, useGT, Var } from "gt-react";
 import { useRef, useState } from "react";

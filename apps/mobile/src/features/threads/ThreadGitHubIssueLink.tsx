@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { gitHubIssueLinkForThread } from "@t3tools/client-runtime/state/github-issues";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, GitHubIssueThreadLink, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { GitHubIssueThreadLink } from "@t3tools/contracts/githubIssues";
 import { useGT } from "gt-react-native";
 import { Alert, Pressable, Text, View } from "react-native";
 

@@ -1,10 +1,5 @@
-import {
-  EnvironmentId,
-  MessageId,
-  RunId,
-  ThreadId,
-  type OrchestrationV2ProjectedTurnItem,
-} from "@t3tools/contracts";
+import { EnvironmentId, MessageId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 import { describe, expect, it } from "vite-plus/test";
 import {
   hiddenSidebarTabThreadKeys,

@@ -1,4 +1,4 @@
-import type { DesktopAppearanceSnapshot } from "@t3tools/contracts";
+import type { DesktopAppearanceSnapshot } from "@t3tools/contracts/desktopAppearance";
 
 import { isQuickMessageWindow } from "./components/quickMessage/quickMessageWindow";
 import type {

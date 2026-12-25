@@ -1,12 +1,9 @@
+import { ComposerContextId } from "@t3tools/contracts/composerContext";
+import { MessageId, PlanId, RunId, TurnItemId } from "@t3tools/contracts/baseSchemas";
 import {
-  ComposerContextId,
-  MessageId,
-  PlanId,
-  RunId,
-  TurnItemId,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";

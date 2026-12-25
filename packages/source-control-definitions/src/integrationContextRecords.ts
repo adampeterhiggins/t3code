@@ -1,36 +1,34 @@
 import type {
   ComposerContextId,
-  DevinReviewContext,
   DevinReviewContextRecord,
-  DiscordThreadContext,
   DiscordThreadContextRecord,
-  GitHubIssueContext,
   GitHubIssueContextRecord,
-  GitHubRefContext,
   GitHubRefContextRecord,
-  GranolaNoteContext,
   GranolaNoteContextRecord,
-  LinearIssueContext,
   LinearIssueContextRecord,
-  LinearObjectContext,
   LinearObjectContextRecord,
   ModelContextOption,
   ModelContextRecord,
-  NotionPageContext,
-  GoogleFileContext,
   NotionPageContextRecord,
   GoogleFileContextRecord,
   PromptLinkContextRecord,
-  ProviderInstanceId,
   RepositoryContextRecord,
-  SlackResourceContext,
   SlackResourceContextRecord,
-  SlackThreadContext,
   SlackThreadContextRecord,
   UnreadLinkContextRecord,
-  WebPageContext,
   WebPageContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import type { DevinReviewContext } from "@t3tools/contracts/devinReview";
+import type { DiscordThreadContext } from "@t3tools/contracts/discord";
+import type { GitHubIssueContext } from "@t3tools/contracts/githubIssues";
+import type { GitHubRefContext } from "@t3tools/contracts/githubRefs";
+import type { GranolaNoteContext } from "@t3tools/contracts/granola";
+import type { LinearIssueContext, LinearObjectContext } from "@t3tools/contracts/linear";
+import type { NotionPageContext } from "@t3tools/contracts/notion";
+import type { GoogleFileContext } from "@t3tools/contracts/google";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { SlackResourceContext, SlackThreadContext } from "@t3tools/contracts/slack";
+import type { WebPageContext } from "@t3tools/contracts/webPage";
 
 import {
   sanitizeComposerContextLabel,

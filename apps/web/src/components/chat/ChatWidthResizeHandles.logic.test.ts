@@ -1,4 +1,4 @@
-import { MIN_CHAT_CUSTOM_WIDTH } from "@t3tools/contracts";
+import { MIN_CHAT_CUSTOM_WIDTH } from "@t3tools/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 import { resolveDraggedChatWidth } from "./ChatWidthResizeHandles.logic";
 

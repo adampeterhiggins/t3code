@@ -1,4 +1,4 @@
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { sourceControlDefinitions } from "../../sourceControl/sourceControlDefinitions.ts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

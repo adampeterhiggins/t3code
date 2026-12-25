@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 
 import { threadRuntimeIsActive, type EnvironmentThreadShell } from "./models.ts";
 import { effectiveSnoozed, type ThreadSnoozeShell } from "./threadSettled.ts";

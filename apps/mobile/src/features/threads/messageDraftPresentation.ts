@@ -1,5 +1,5 @@
 import type { Msg } from "gt-react-native";
-import type { MessageDraftOrigin, MessageDraftSendMode } from "@t3tools/contracts";
+import type { MessageDraftOrigin, MessageDraftSendMode } from "@t3tools/contracts/messageDrafts";
 import { draftMenuLabel } from "@t3tools/client-runtime/state/send-menu";
 import { mSource, msg } from "gt-react-native";
 

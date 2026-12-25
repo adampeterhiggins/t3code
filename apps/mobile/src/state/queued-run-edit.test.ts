@@ -1,19 +1,18 @@
 import { mSource } from "gt-react-native";
 import { startQueuedRunEditSave } from "./queued-run-edit";
-import { EnvironmentId, ThreadId, ProviderInstanceId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { scopedThreadKey } from "../lib/scopedEntities";
 import { selectThreadModel } from "./thread-model-selection";
 import { describe, expect, it, vi } from "vite-plus/test";
 import * as Atom from "effect/reactivity/Atom";
+import { MessageId, RunId } from "@t3tools/contracts/baseSchemas";
+import { ChatAttachmentId, type ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import {
-  ChatAttachmentId,
   ComposerContextId,
-  MessageId,
-  RunId,
-  type ChatAttachment,
   type ComposerContextRecord,
   type OrchestrationMessageContext,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import { appAtomRegistry } from "./atom-registry";
 import {

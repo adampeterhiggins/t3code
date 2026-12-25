@@ -1,4 +1,6 @@
-import { ComposerContextId, ProjectId, type ScheduledTask } from "@t3tools/contracts";
+import { ComposerContextId } from "@t3tools/contracts/composerContext";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type ScheduledTask } from "@t3tools/contracts/scheduledTask";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import { describe, expect, it } from "vite-plus/test";
 

@@ -1,4 +1,4 @@
-import type { GoogleFileSummary } from "@t3tools/contracts";
+import type { GoogleFileSummary } from "@t3tools/contracts/google";
 import {
   applyFilterDimensions,
   type FilterDimension,

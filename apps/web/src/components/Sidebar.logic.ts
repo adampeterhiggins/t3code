@@ -28,15 +28,10 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { defaultAnimateLayoutChanges, type AnimateLayoutChanges } from "@dnd-kit/sortable";
 import type { ThreadSearchShell } from "@t3tools/client-runtime/state/thread-search";
-import {
-  type ContextMenuItem,
-  type EnvironmentId,
-  type ProjectId,
-  type ResolvedKeybindingsConfig,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { type ContextMenuItem } from "@t3tools/contracts/ipc";
+import { type EnvironmentId, type ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
+import { type ScopedProjectRef, type ScopedThreadRef } from "@t3tools/contracts/environment";
 import type {
   SidebarProjectSortOrder,
   SidebarTabSortDirection,

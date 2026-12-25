@@ -1,19 +1,22 @@
 import {
   defaultInstanceIdForDriver,
-  PROVIDER_DISPLAY_NAMES,
+  type ProviderInstanceId,
+} from "@t3tools/contracts/providerInstance";
+import { PROVIDER_DISPLAY_NAMES, type ProviderOptionDescriptor } from "@t3tools/contracts/model";
+import {
   TurnItemId,
-  type ModelSelection,
+  type ProviderThreadId,
+  type RunId,
+  type ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import {
   type OrchestrationV2ContextTransfer,
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2Run,
   type OrchestrationV2TurnItem,
-  type ProviderInstanceId,
-  type ProviderOptionDescriptor,
-  type ProviderThreadId,
-  type RunId,
-  type ServerProvider,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import * as DateTime from "effect/DateTime";
 
 import { buildTraitsTriggerDisplay, getProviderOptionDescriptors } from "./model.ts";

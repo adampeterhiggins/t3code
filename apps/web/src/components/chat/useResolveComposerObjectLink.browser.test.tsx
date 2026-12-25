@@ -2,14 +2,11 @@ import {
   parseComposerObjectLink,
   parsePastedComposerObjectLink,
 } from "@t3tools/source-control-definitions/composerObjectLinks";
-import {
-  EnvironmentId,
-  ThreadId,
-  type GranolaNoteContext,
-  type NotionPageContext,
-  type SlackThreadContext,
-  WebPageError,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type GranolaNoteContext } from "@t3tools/contracts/granola";
+import { type NotionPageContext } from "@t3tools/contracts/notion";
+import { type SlackThreadContext } from "@t3tools/contracts/slack";
+import { WebPageError } from "@t3tools/contracts/webPage";
 import * as Cause from "effect/Cause";
 import { useLayoutEffect } from "react";
 import { render } from "../../../test/render";

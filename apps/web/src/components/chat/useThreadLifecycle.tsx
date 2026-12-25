@@ -46,13 +46,11 @@ import { type usePendingThreadRequests } from "./usePendingThreadRequests";
 import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
-  type EnvironmentId,
-  type ProviderDriverKind,
-  type ScopedThreadRef,
-  type ThreadId,
-  ProviderInteractionMode,
-  RuntimeMode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { effectiveSnoozed, threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
 import {
   BACKGROUND_WORK_STOP_RETRY_AFTER_MS,
@@ -153,7 +151,7 @@ interface ThreadLifecycleInput {
   readonly phase: import("../../types").SessionPhase;
   readonly activeProject: import("../../types").Project | null;
   readonly activeThreadBranch: string | null;
-  readonly settings: import("@t3tools/contracts").UnifiedSettings;
+  readonly settings: import("@t3tools/contracts/settings").UnifiedSettings;
   readonly messageDraftActions: ReturnType<
     typeof import("./useMessageDraftActions").useMessageDraftActions
   >;

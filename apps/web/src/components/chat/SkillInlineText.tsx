@@ -1,10 +1,8 @@
 import { collectComposerModelMentions } from "@t3tools/client-runtime/composer-model-mentions";
 import { ModelMentionChip } from "./ModelMentionChip";
-import {
-  type EnvironmentId,
-  type ScopedThreadRef,
-  type ServerProviderSkill,
-} from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ServerProviderSkill } from "@t3tools/contracts/server";
 import { formatProviderSkillDisplayName, matchInlineSkills } from "@t3tools/shared/inlineSkills";
 import { msg, useMessages } from "gt-react";
 import { Children, cloneElement, isValidElement, type ReactNode } from "react";

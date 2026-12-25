@@ -1,4 +1,4 @@
-import type { OrchestrationV2TurnItem } from "@t3tools/contracts";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 
 /** Stored workspace-change notices render as timeline dividers rather than warnings. */
 export const WORKSPACE_CHANGED_NOTICE_TITLE = "Workspace changed";

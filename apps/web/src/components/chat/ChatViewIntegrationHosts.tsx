@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 import type { Project } from "../../types";
-import type { ScopedProjectRef } from "@t3tools/contracts";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import { CheckoutAttachPickerHost } from "./CheckoutAttachPicker";
 import { LinearIssuePickerHost } from "./LinearIssuePicker";
-import { type ScopedThreadRef } from "@t3tools/contracts";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { PullRequestAttachPickerHost } from "./PullRequestAttachPicker";
 import { RepositoryAttachPickerHost } from "./RepositoryAttachPicker";
 import { StartFromPickerHost } from "./StartFromPicker";

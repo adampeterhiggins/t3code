@@ -1,4 +1,4 @@
-import type { ChatThreadMessage } from "@t3tools/contracts";
+import type { ChatThreadMessage } from "@t3tools/contracts/chatThread";
 import { useGT, part, plural as gtPlural } from "gt-react";
 import { ArrowUpRightIcon, FileIcon } from "lucide-react";
 import { useState, type MouseEvent, type ReactNode } from "react";

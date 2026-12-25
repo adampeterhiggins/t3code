@@ -1,10 +1,7 @@
-import {
-  type GoogleThreadLink,
-  type OrchestrationV2ThreadShell,
-  type SlackThreadContext,
-  type SlackThreadLink,
-  ThreadId,
-} from "@t3tools/contracts";
+import { type GoogleThreadLink } from "@t3tools/contracts/google";
+import { type OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import { type SlackThreadContext, type SlackThreadLink } from "@t3tools/contracts/slack";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "@effect/vitest";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as DateTime from "effect/DateTime";

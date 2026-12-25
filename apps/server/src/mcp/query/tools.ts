@@ -1,9 +1,5 @@
-import {
-  PositiveInt,
-  TrimmedNonEmptyString,
-  UsageSummary,
-  UsageSummaryInput,
-} from "@t3tools/contracts";
+import { PositiveInt, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
+import { UsageSummary, UsageSummaryInput } from "@t3tools/contracts/usage";
 import * as Schema from "effect/Schema";
 import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";

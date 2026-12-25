@@ -1,4 +1,4 @@
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useGT } from "gt-react";
 import { CheckIcon, ChevronDownIcon, CircleSlashIcon, PlusIcon } from "lucide-react";

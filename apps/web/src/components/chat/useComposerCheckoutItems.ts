@@ -1,4 +1,5 @@
-import type { CheckoutInspectEntry, EnvironmentId } from "@t3tools/contracts";
+import type { CheckoutInspectEntry } from "@t3tools/contracts/checkouts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react";
 import {
   checkoutAccessForDriver,
@@ -17,7 +18,7 @@ import { useProjects, useServerConfigs, useThreadShells } from "~/state/entities
 import { sourceControlEnvironment } from "~/state/sourceControl";
 import { threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";
 

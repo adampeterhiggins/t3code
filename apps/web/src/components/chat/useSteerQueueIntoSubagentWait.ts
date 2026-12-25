@@ -1,5 +1,5 @@
 import { deriveSubagentWaitSteer } from "@t3tools/client-runtime/state/thread-workflows";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useEffect, useRef } from "react";
 
 import { threadEnvironment } from "../../state/threads";

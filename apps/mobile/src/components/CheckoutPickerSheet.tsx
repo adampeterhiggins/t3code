@@ -1,5 +1,5 @@
 import { LegendList } from "@legendapp/list/react-native";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import {
   checkoutAccessForDriver,

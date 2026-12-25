@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { ServerProvider } from "@t3tools/contracts";
+import { ServerProvider } from "@t3tools/contracts/server";
 import * as Schema from "effect/Schema";
 
 import { formatProviderTable } from "./provider.ts";

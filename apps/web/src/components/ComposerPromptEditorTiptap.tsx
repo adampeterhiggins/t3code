@@ -48,13 +48,11 @@ import { ComposerColorCodesExtension, useComposerColorCodeHover } from "./compos
 import {
   ASSISTANT_CITATION_MAX_COMMENT_LENGTH,
   type AssistantCitation,
-  type ComposerContextClipboardFragment,
-  type EnvironmentId,
-  type ModelSelection,
-  type ProjectId,
-  type ServerProviderSkill,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/assistantCitations";
+import { type ComposerContextClipboardFragment } from "@t3tools/contracts/composerContextClipboard";
+import { type EnvironmentId, type ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ServerProviderSkill } from "@t3tools/contracts/server";
 import {
   serializeAssistantCitation,
   withAssistantCitationComment,

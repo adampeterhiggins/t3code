@@ -1,4 +1,5 @@
-import type { ClientSettings, DesktopAppearanceSnapshot } from "@t3tools/contracts";
+import type { ClientSettings } from "@t3tools/contracts/settings";
+import type { DesktopAppearanceSnapshot } from "@t3tools/contracts/desktopAppearance";
 
 export type DesktopAppearanceCoordinatorRole = "main" | "floating";
 

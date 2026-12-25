@@ -1,4 +1,6 @@
-import { type GoogleThreadLink, type ThreadId, WS_METHODS } from "@t3tools/contracts";
+import { type GoogleThreadLink } from "@t3tools/contracts/google";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Atom from "effect/reactivity/Atom";
 import {
   createEnvironmentRpcCommand,

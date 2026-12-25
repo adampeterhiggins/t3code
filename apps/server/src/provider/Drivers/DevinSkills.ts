@@ -1,7 +1,8 @@
 /** The CLI catalog includes project scopes and skill states that filesystem scans cannot reproduce. */
 import * as NodeOS from "node:os";
 
-import type { DevinSettings, ServerProviderSkill } from "@t3tools/contracts";
+import type { DevinSettings } from "@t3tools/contracts/settings";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";

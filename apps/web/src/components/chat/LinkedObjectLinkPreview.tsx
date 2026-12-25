@@ -10,7 +10,8 @@ import { granolaNoteContextRecord } from "@t3tools/client-runtime/state/granola"
 import { devinReviewContextRecord } from "@t3tools/client-runtime/state/devinReview";
 import { notionPageContextRecord } from "@t3tools/client-runtime/state/notion";
 import { googleFileContextRecord } from "@t3tools/client-runtime/state/google";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   type ComposerObjectLink,
   slackLinkSnapshotInput,

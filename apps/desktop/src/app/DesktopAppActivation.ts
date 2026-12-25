@@ -15,7 +15,7 @@ import {
   type DesktopAppControlResponse,
   type DesktopAppNetworkAccessRequest,
   type DesktopAppNetworkAccessResponse,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopAppActivation";
 import {
   MACOS_SOCKET_RECLAIM_INTERVAL_MS,
   resolveDesktopAppControlAddress,

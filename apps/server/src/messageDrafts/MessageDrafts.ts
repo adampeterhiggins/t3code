@@ -1,8 +1,13 @@
 import * as DocumentText from "../provider/DocumentText.ts";
+import { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import {
-  ChatAttachment,
   CommandId,
   IsoDateTime,
+  MessageId,
+  type ProjectId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
   type MessageDraft,
   MessageDraftError,
   MessageDraftId,
@@ -11,13 +16,12 @@ import {
   type MessageDraftSaveInput,
   type MessageDraftSendInput,
   type MessageDraftSendResult,
-  MessageId,
-  OrchestrationMessageContext,
+} from "@t3tools/contracts/messageDrafts";
+import { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
+import {
   type OrchestrationV2Actor,
-  type ProjectId,
   type OrchestrationV2CreationSource,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { remapComposerContextAttachments } from "@t3tools/shared/composerContextReferences";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

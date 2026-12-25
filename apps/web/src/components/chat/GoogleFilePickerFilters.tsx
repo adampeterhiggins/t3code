@@ -1,6 +1,7 @@
 import type { Msg } from "gt-react";
 import { ArrowDownUpIcon, CalendarIcon, FileIcon, ListFilterIcon, UserIcon } from "lucide-react";
-import type { EnvironmentId, GoogleCalendarSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { GoogleCalendarSummary } from "@t3tools/contracts/google";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 

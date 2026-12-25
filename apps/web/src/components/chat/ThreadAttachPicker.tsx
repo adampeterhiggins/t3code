@@ -3,12 +3,10 @@ import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environ
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { listThreadTabMemberships } from "@t3tools/client-runtime/thread-tabs";
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
-import type {
-  ProviderInstanceId,
-  ScopedThreadRef,
-  ThreadId,
-  ThreadTabMembership,
-} from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadTabMembership } from "@t3tools/contracts/threadTabs";
 import * as Option from "effect/Option";
 import * as Atom from "effect/reactivity/Atom";
 import { T, useGT, useMessages } from "gt-react";

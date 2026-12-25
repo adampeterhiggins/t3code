@@ -1,4 +1,4 @@
-import type { SyncedTheme } from "@t3tools/contracts";
+import type { SyncedTheme } from "@t3tools/contracts/settings";
 import { MOBILE_DEFAULT_THEME_ID } from "@t3tools/shared/themePalettes";
 
 /** The synced id for the standard T3 Code theme, which web stores as a bare appearance. */

@@ -9,7 +9,9 @@ import {
 } from "@t3tools/client-runtime/state/thread-inbox";
 import { createMemoizedSettledThreadSorter } from "@t3tools/client-runtime/state/thread-list";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId, ServerConfig, ThreadGroup } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerConfig } from "@t3tools/contracts/server";
+import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import {
   applySidebarThreadDrop,
   filterSidebarVisibleThreads,

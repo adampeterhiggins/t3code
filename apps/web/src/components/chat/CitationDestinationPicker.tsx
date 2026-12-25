@@ -5,13 +5,9 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/models";
 import { listThreadTabMemberships } from "@t3tools/client-runtime/thread-tabs";
-import type {
-  EnvironmentId,
-  ModelSelection,
-  ProjectId,
-  ThreadId,
-  ThreadTabMembership,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ThreadTabMembership } from "@t3tools/contracts/threadTabs";
 import { createModelSelection } from "@t3tools/shared/model";
 import * as Option from "effect/Option";
 import { T, useGT, part, plural as gtPlural } from "gt-react";

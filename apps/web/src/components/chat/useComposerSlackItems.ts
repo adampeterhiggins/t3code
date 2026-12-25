@@ -1,4 +1,5 @@
-import type { EnvironmentId, SlackMessageSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { SlackMessageSummary } from "@t3tools/contracts/slack";
 
 import { slackEnvironment } from "~/state/slack";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";

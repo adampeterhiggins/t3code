@@ -1,10 +1,6 @@
 import { LegendList } from "@legendapp/list/react-native";
-import type {
-  EnvironmentId,
-  GoogleFileSummary,
-  GoogleSearchFilesInput,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { GoogleFileSummary, GoogleSearchFilesInput } from "@t3tools/contracts/google";
 import { useAtomValue } from "@effect/atom-react";
 import { googleFileContextRecord } from "@t3tools/client-runtime/state/google";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";

@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import type { EnvironmentId, EnvironmentTheme } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentTheme } from "@t3tools/contracts/server";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,

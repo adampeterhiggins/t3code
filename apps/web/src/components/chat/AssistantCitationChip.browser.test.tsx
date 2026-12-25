@@ -1,11 +1,6 @@
 import { page, userEvent } from "vite-plus/test/browser";
-import {
-  EnvironmentId,
-  MessageId,
-  ThreadId,
-  ProjectId,
-  ProviderInstanceId,
-} from "@t3tools/contracts";
+import { EnvironmentId, MessageId, ThreadId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 import {
   serializeAssistantCitation,

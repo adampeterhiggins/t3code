@@ -3,9 +3,9 @@ import { formatSelectedEffort } from "@t3tools/client-runtime/state/thread-execu
 import type {
   OrchestrationV2Subagent,
   OrchestrationV2ThreadShell,
-  ProviderInstanceId,
-  ServerProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { resolveSelectableModel } from "@t3tools/shared/model";
 
 import { getTraitsSpeedDisplay, TraitsSpeedIcon } from "./TraitsSpeed";

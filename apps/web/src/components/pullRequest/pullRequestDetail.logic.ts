@@ -39,7 +39,11 @@ import * as Schema from "effect/Schema";
 import type * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   COMPOSER_CONTEXT_REVIEW_TEXT_MAX_CHARS,
-  GitCommandError,
+  type PullRequestContextMetadata,
+  type ReviewCommentThreadContext,
+} from "@t3tools/contracts/composerContext";
+import { GitCommandError, type VcsRef } from "@t3tools/contracts/git";
+import {
   PullRequestDetail,
   PullRequestOperationError,
   type PullRequestAction,
@@ -49,24 +53,23 @@ import {
   type PullRequestComment,
   type PullRequestActivity,
   type PullRequestCommit,
-  type PullRequestContextMetadata,
   type PullRequestDetailView,
   type PullRequestMergeability,
   type PullRequestReaction,
   type PullRequestMergeMethod,
   type PullRequestRef,
-  type RepositoryIdentity,
   type PullRequestConversationThread,
   type PullRequestReviewThread,
   type PullRequestThreadComment,
   type PullRequestState,
   type PullRequestUpdateMethod,
-  type ReviewCommentThreadContext,
-  type SourceControlProviderKind,
+} from "@t3tools/contracts/pullRequest";
+import { type RepositoryIdentity } from "@t3tools/contracts/environment";
+import { type SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
+import {
   type ThreadLinkedPullRequest,
   type ThreadPullRequestLink,
-  type VcsRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 import {
   resolveThreadCurrentPullRequestLink,
   threadPullRequestKeysEqual,

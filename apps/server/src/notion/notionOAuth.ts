@@ -7,7 +7,7 @@ export const NOTION_REVOKE_URL = "https://api.notion.com/v1/oauth/revoke";
  * listener has one fixed port that must stay registered on the OAuth app.
  */
 export const NOTION_LOOPBACK_PORT = 47833;
-import { NOTION_REDIRECT_URI } from "@t3tools/contracts";
+import { NOTION_REDIRECT_URI } from "@t3tools/contracts/notion";
 export { NOTION_REDIRECT_URI };
 /** The main server's callback, for a `T3CODE_NOTION_REDIRECT_URI` registered on the connection. */
 export const NOTION_SERVER_CALLBACK_PATH = "/oauth/notion/callback";

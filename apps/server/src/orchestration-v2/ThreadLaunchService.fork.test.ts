@@ -13,25 +13,22 @@ import { createPendingAttachmentId, resolveAttachmentPath } from "../attachmentS
 import * as ThreadMessageIntake from "./ThreadMessageIntake.ts";
 import { assert, describe, it, vi } from "@effect/vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import { ChatAttachmentId, type ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import { ComposerContextId } from "@t3tools/contracts/composerContext";
+import { type OrchestrationV2DelegatedTaskWorkspaceStrategy } from "@t3tools/contracts/orchestrationV2";
 import {
-  ChatAttachmentId,
-  ComposerContextId,
-  type OrchestrationV2DelegatedTaskWorkspaceStrategy,
-  type ChatAttachment,
   CommandId,
   EnvironmentId,
-  GitCommandError,
-  GitManagerError,
   MessageId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   RuntimeRequestId,
   ScheduledTaskId,
-  type ServerProvider,
   ThreadId,
-  VcsProcessExitError,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { GitCommandError, GitManagerError } from "@t3tools/contracts/git";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { VcsProcessExitError } from "@t3tools/contracts/vcs";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

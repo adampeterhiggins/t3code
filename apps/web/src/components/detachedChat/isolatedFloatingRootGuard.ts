@@ -4,7 +4,7 @@ import {
   desktopMainDestinationCarriesSeed,
   joinDesktopMainDestinationHref,
   parseDesktopMainDestinationHref,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopMainDestination";
 
 import { scheduledTaskSeedWouldBeDropped } from "./floatingNavigation";
 

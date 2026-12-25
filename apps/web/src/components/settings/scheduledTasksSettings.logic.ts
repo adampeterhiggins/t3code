@@ -1,22 +1,19 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import type { ThreadId } from "@t3tools/contracts";
-import { isWebhookDedupeTemplate } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { isWebhookDedupeTemplate } from "@t3tools/contracts/scheduledTask";
+import { EnvironmentId, type ProjectId, ScheduledTaskId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
   MAX_WEBHOOK_DELIVERY_AGE_MINUTES,
-  type ProjectId,
-  ScheduledTaskId,
   type ScheduledTask,
   type ScheduledTaskSchedule,
   type ScheduledTaskThreadMode,
   type ScheduledTaskSendMode,
   type ScheduledTaskUpsertSchedule,
   scheduledTaskThreadMode,
-  type ModelSelection,
-  type RuntimeMode,
-  type ProviderInteractionMode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/scheduledTask";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type RuntimeMode, type ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import { scheduledTaskPromptFromComposer } from "@t3tools/client-runtime/scheduled-task-picker";
 import {
   parseMaxDeliveryAge,

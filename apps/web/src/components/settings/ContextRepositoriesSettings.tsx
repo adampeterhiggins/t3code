@@ -3,7 +3,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { ContextRepositoryClone } from "@t3tools/contracts";
+import type { ContextRepositoryClone } from "@t3tools/contracts/contextRepositories";
 import { msg, useGT, useMessages, part as gtPart, plural as gtPlural } from "gt-react";
 import { useState } from "react";
 

@@ -30,15 +30,10 @@ import {
   type SidebarOptimisticDrop,
 } from "./sidebar/partitionThreads";
 import { SidebarGroupHeader } from "./sidebar/SidebarGroupHeader";
-import {
-  type ScopedProjectRef,
-  type EnvironmentId,
-  AuthOrchestrationOperateScope,
-  type ContextMenuSource,
-  ProjectId,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { type ScopedProjectRef, type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type EnvironmentId, ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type ContextMenuSource } from "@t3tools/contracts/ipc";
 import { CollapsibleSectionHeader } from "./ui/collapsible-section-header";
 import {
   dropThreadContext,

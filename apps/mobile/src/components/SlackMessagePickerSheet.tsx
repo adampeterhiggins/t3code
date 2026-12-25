@@ -1,10 +1,6 @@
 import { LegendList } from "@legendapp/list/react-native";
-import type {
-  EnvironmentId,
-  SlackMessageSummary,
-  SlackSearchScope,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { SlackMessageSummary, SlackSearchScope } from "@t3tools/contracts/slack";
 import { useAtomValue } from "@effect/atom-react";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";

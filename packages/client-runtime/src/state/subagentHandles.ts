@@ -8,12 +8,13 @@
 import {
   COMPOSER_CONTEXT_SUBAGENT_TEXT_MAX_CHARS,
   type ComposerContextId,
-  type EnvironmentId,
+  type SubagentContextRecord,
+} from "@t3tools/contracts/composerContext";
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import {
   type OrchestrationV2Subagent,
   type OrchestrationV2ThreadShell,
-  type SubagentContextRecord,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { sanitizeComposerContextLabel } from "@t3tools/shared/composerContextReferences";
 import * as DateTime from "effect/DateTime";
 

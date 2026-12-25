@@ -1,6 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { resolveStartedBy, startedByThreadRef } from "@t3tools/client-runtime/state/startedBy";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useMessages } from "gt-react-native";
 import { Pressable, Text } from "react-native";
 

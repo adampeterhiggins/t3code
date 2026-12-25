@@ -3,8 +3,8 @@ import type {
   ModelPricing,
   ProviderOptionChoice,
   ProviderOptionSelection,
-  ServerProviderModel,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/model";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
 
 // ── uid suffix grammar ───────────────────────────────────────────────────
 //

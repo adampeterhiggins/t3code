@@ -1,9 +1,6 @@
-import type {
-  OrchestrationV2ProjectedTurnItem,
-  ScheduledTask,
-  ScheduledTaskId,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
+import type { ScheduledTaskId, ThreadId } from "@t3tools/contracts/baseSchemas";
 
 /**
  * The scheduled tasks a thread can run now: those bound to it and those whose

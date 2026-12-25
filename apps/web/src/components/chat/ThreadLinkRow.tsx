@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { threadLinkWatchFor } from "@t3tools/client-runtime/state/threadLinkWatches";
-import type { ScopedThreadRef, ThreadLinkKind } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ThreadLinkKind } from "@t3tools/contracts/threadLinkWatch";
 import { parseComposerObjectLink } from "@t3tools/source-control-definitions/composerObjectLinks";
 import { T, useGT } from "gt-react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";

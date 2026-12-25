@@ -8,18 +8,17 @@ import {
   prepareThreadTabHandoff,
 } from "@t3tools/client-runtime/thread-tabs";
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
+import { COMPOSER_CONTEXT_THREAD_TAB_SUMMARY_MAX_CHARS } from "@t3tools/contracts/composerContext";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import {
-  COMPOSER_CONTEXT_THREAD_TAB_SUMMARY_MAX_CHARS,
-  AuthOrchestrationOperateScope,
   type EnvironmentId,
   type MessageId,
-  type ModelSelection,
   type RunId,
-  type ScopedThreadRef,
   type ThreadId,
-  type ThreadTab,
-  type ThreadTabGroup,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ThreadTab, type ThreadTabGroup } from "@t3tools/contracts/threadTabs";
 import {
   scopeProjectRef,
   scopedThreadKey,

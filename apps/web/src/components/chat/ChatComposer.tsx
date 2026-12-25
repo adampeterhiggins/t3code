@@ -1,4 +1,4 @@
-import { AuthProvidersManageScope } from "@t3tools/contracts";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
 import { buildDraftThreadRouteParams, buildThreadRouteParams } from "../../threadRoutes";
 import { ComposerPlanFollowUpBanner } from "./ComposerPlanFollowUpBanner";
 import {
@@ -39,42 +39,48 @@ import { useComposerAttachControls } from "./useComposerAttachControls";
 import { useComposerPathMenu } from "./useComposerPathMenu";
 import {
   PRIMARY_LOCAL_ENVIRONMENT_ID,
-  MessageDraftId,
-  ModelContextRecord,
-  ThreadTabGroup,
-  type UnreadLinkContextRecord,
-  type KeybindingCommand,
-  type AssistantCitation,
-  type ComposerContextId,
-  type ChatAttachment as ContractChatAttachment,
-  type ChatFileAttachment,
-  type EnvironmentId,
-  type ModelSelection,
-  type ProjectId,
   type PreviewAnnotationPayload,
+} from "@t3tools/contracts/ipc";
+import { MessageDraftId } from "@t3tools/contracts/messageDrafts";
+import {
+  ModelContextRecord,
+  type UnreadLinkContextRecord,
+  type ComposerContextId,
   type ThreadContextRecord,
-  type ProviderInteractionMode,
-  type ResolvedKeybindingsConfig,
-  type RuntimeMode,
-  type RuntimeRequestId,
-  type ScopedThreadRef,
-  type ServerProvider,
-  type ThreadId,
-  EnvironmentRequestInvalidError,
-  AuthOrchestrationOperateScope,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-  PROVIDER_SEND_TURN_MAX_FILE_BYTES,
-  PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   type ComposerContextRecord,
-  type ThreadPullRequestLink,
   type PullRequestContextMetadata,
   type ResponseContextRecord,
   type EnvironmentContextRecord,
-  clampManagedRuntimeMode,
-  type OrchestrationV2Run,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { ThreadTabGroup } from "@t3tools/contracts/threadTabs";
+import {
+  type KeybindingCommand,
+  type ResolvedKeybindingsConfig,
+} from "@t3tools/contracts/keybindings";
+import { type AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import {
+  type ChatAttachment as ContractChatAttachment,
+  type ChatFileAttachment,
+  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
+  PROVIDER_SEND_TURN_MAX_FILE_BYTES,
+  PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
+} from "@t3tools/contracts/chatAttachment";
+import {
+  type EnvironmentId,
+  type ProjectId,
+  type RuntimeRequestId,
+  type ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ProviderInteractionMode, type RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { EnvironmentRequestInvalidError } from "@t3tools/contracts/environmentHttp";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
+import { clampManagedRuntimeMode } from "@t3tools/contracts/managedPolicy";
+import { type OrchestrationV2Run } from "@t3tools/contracts/orchestrationV2";
 
 import { ThreadUsageSummary } from "@t3tools/client-runtime/thread-usage";
 import { ComposerStartFromButton } from "./ComposerStartFromButton";

@@ -14,8 +14,8 @@ import {
   OrchestrationV2RuntimeRequestJson,
   OrchestrationV2SubagentJson,
   OrchestrationV2TurnItemJson,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { type ProjectId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

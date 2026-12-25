@@ -1,13 +1,8 @@
 import type { Msg } from "gt-react-native";
 import { LegendList } from "@legendapp/list/react-native";
-import type {
-  EnvironmentId,
-  GitHubIssueStateFilter,
-  GitHubIssueSummary,
-  OrchestrationMessageContext,
-  ProjectId,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { GitHubIssueStateFilter, GitHubIssueSummary } from "@t3tools/contracts/githubIssues";
+import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import {
   gitHubIssueContextRecord,
   gitHubIssueLabel,

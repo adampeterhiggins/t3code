@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { checkoutPathsEqual, sameCheckoutRepository } from "@t3tools/shared/checkouts";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT } from "gt-react";

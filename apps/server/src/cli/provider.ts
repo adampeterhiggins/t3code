@@ -1,9 +1,6 @@
-import {
-  ProviderInstanceId,
-  WS_METHODS,
-  type ServerProvider,
-  type ServerProviders,
-} from "@t3tools/contracts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { type ServerProvider, type ServerProviders } from "@t3tools/contracts/server";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

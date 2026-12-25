@@ -1,9 +1,7 @@
-import {
-  ClaudeSettings,
-  ProviderDriverKind,
-  ProviderSetupError,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { ClaudeSettings } from "@t3tools/contracts/settings";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { ProviderSetupError } from "@t3tools/contracts/providerSetup";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import * as Cache from "effect/Cache";
 import type * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";

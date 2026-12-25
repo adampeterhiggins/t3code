@@ -1,10 +1,10 @@
+import type { ContextRepositoryGitStatus } from "@t3tools/contracts/contextRepositories";
+import type { IntegrationContextRecord } from "@t3tools/contracts/composerContextIntegrations";
 import type {
-  ContextRepositoryGitStatus,
-  IntegrationContextRecord,
   ModelContextRecord,
   RepositoryContextRecord,
   SubagentContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
 
 import { formatCheckoutPayload } from "./checkouts.ts";
 

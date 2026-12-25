@@ -1,13 +1,13 @@
 /** Probe the JSON model listing; creating an ACP session for each health refresh boots an agent. */
+import type { DevinSettings } from "@t3tools/contracts/settings";
+import type { ModelCapabilities } from "@t3tools/contracts/model";
 import type {
-  DevinSettings,
-  ModelCapabilities,
   ServerProvider,
   ServerProviderAuth,
   ServerProviderModel,
   ServerProviderState,
-} from "@t3tools/contracts";
-import { ProviderDriverKind } from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import { causeErrorTag } from "@t3tools/shared/observability";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";

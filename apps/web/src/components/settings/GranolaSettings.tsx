@@ -3,7 +3,8 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, GranolaConnectionState } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { GranolaConnectionState } from "@t3tools/contracts/granola";
 import { msg, T, useGT, Var } from "gt-react";
 import { useRef, useState } from "react";
 

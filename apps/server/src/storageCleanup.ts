@@ -1,30 +1,31 @@
 // oxlint-disable effecttsgo/node-builtin-import -- readdir withFileTypes returns Dirents, which Effect's readDirectory does not
 import * as NodeFSP from "node:fs/promises";
+import { CheckpointScopeId, trimAsciiWhitespace } from "@t3tools/contracts/baseSchemas";
+import { GitCommandError, TextGenerationError } from "@t3tools/contracts/git";
 import {
-  CheckpointScopeId,
-  GitCommandError,
   OrchestrationV2AppThreadJson,
   OrchestrationV2ProviderSessionJson,
+} from "@t3tools/contracts/orchestrationV2";
+import {
   StorageCleanupReportEntry,
   parseWorktreeCleanupIgnoredNames,
-  TextGenerationError,
   WORKTREE_CLEANUP_IGNORED_NAME_MAX_COUNT,
-  trimAsciiWhitespace,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import type {
   OrchestrationV2ThreadShell,
   OrchestrationV2ThreadShellSnapshot,
-  ProjectId,
+} from "@t3tools/contracts/orchestrationV2";
+import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
   ServerSettings,
   ServerSettingsError,
   WorktreeCleanupRules,
   StorageCleanupReport,
-  TaskFolder,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import type { TaskFolder } from "@t3tools/contracts/workspaceFolders";
 import { usageLimitNoticeResetAt } from "@t3tools/shared/orchestrationV2ThreadError";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { unquoteGitPatchPath } from "@t3tools/shared/gitPatchPath";

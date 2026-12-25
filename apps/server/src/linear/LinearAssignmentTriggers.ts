@@ -1,9 +1,5 @@
-import {
-  CommandId,
-  type LinearAssignmentTrigger,
-  MessageId,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { CommandId, MessageId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type LinearAssignmentTrigger } from "@t3tools/contracts/settings";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import { linearIssueContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { GOOGLE_FILE_MARKDOWN_MAX_CHARS } from "@t3tools/contracts";
+import { GOOGLE_FILE_MARKDOWN_MAX_CHARS } from "@t3tools/contracts/google";
 import { gmailBody } from "./gmailContent.ts";
 
 const body = (text: string) => ({ data: Buffer.from(text).toString("base64url") });

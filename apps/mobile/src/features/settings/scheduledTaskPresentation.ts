@@ -1,5 +1,5 @@
 import { weekdayShortLabel } from "@t3tools/client-runtime/weekday-label";
-import type { ScheduledTask } from "@t3tools/contracts";
+import type { ScheduledTask } from "@t3tools/contracts/scheduledTask";
 import { mSource, msg, plural, part, select } from "gt-react-native";
 
 import { scheduleTimeZoneLabel } from "@t3tools/client-runtime/scheduled-task-time-zone";

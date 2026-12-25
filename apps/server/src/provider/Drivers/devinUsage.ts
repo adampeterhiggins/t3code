@@ -4,7 +4,7 @@
  *
  * @module provider/Drivers/devinUsage
  */
-import type { DevinSettings } from "@t3tools/contracts";
+import type { DevinSettings } from "@t3tools/contracts/settings";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import type { ProviderUsageReader, ProviderUsageScan } from "@t3tools/provider-core/server/usage";
 import * as HostProcess from "@t3tools/shared/HostProcess";

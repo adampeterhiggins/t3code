@@ -1,9 +1,7 @@
-import {
-  WS_METHODS,
-  type AgentSessionSummary,
-  type ConductorWorkspaceSummary,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { type AgentSessionSummary } from "@t3tools/contracts/agentSessions";
+import { type ConductorWorkspaceSummary } from "@t3tools/contracts/conductor";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

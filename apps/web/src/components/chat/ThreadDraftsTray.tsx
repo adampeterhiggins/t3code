@@ -1,12 +1,12 @@
 import { useAtomValue } from "@effect/atom-react";
 import { resolveComposerDispatchMode } from "@t3tools/client-runtime/state/composer-dispatch";
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import type {
-  ContextMenuItem,
   MessageDraft,
   MessageDraftId,
   MessageDraftSendMode,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/messageDrafts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { msg, T, useGT, useMessages, part, plural as gtPlural } from "gt-react";
 import {
   ArrowUpIcon,

@@ -1,9 +1,9 @@
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import {
-  WS_METHODS,
   type ManagedWorktree,
-  type StorageCleanupReport,
   type WorktreeInventoryRemoveResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/worktreeInventory";
+import { type StorageCleanupReport } from "@t3tools/contracts/settings";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";

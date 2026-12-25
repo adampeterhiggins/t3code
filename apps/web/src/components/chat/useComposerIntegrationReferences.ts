@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";
 import { useAttachLinearIssue } from "./LinearIssuePicker";
 import { useAttachNotionPage } from "./NotionPagePicker";

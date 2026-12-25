@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { EnvironmentId, ThreadId, type ThreadTabGroup } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ThreadTabGroup } from "@t3tools/contracts/threadTabs";
 import { expect, it } from "vite-plus/test";
 
 import { render } from "../../../test/render";

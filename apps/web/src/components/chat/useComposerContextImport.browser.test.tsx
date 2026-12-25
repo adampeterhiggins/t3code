@@ -5,7 +5,7 @@ import {
   addPreparingComposerImages,
   countPreparingComposerImages,
 } from "./preparingComposerImages";
-import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import {
   collectComposerContextReferences,
   toKindScopedComposerContextId,
@@ -17,13 +17,8 @@ import {
 } from "@t3tools/client-runtime/state/thread-requests";
 import * as Atom from "effect/reactivity/Atom";
 import { useEffect } from "react";
-import {
-  type ComposerContextRecord,
-  ComposerContextId,
-  EnvironmentId,
-  RuntimeRequestId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { type ComposerContextRecord, ComposerContextId } from "@t3tools/contracts/composerContext";
+import { EnvironmentId, RuntimeRequestId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { expect, it, vi } from "vite-plus/test";
 
 import { act, render, stubGlobal } from "../../../test/render";

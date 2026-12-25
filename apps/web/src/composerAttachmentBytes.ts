@@ -1,4 +1,4 @@
-import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@t3tools/contracts";
+import { PROVIDER_SEND_TURN_MAX_FILE_BYTES } from "@t3tools/contracts/chatAttachment";
 
 const DATABASE_NAME = "t3code:composer-attachment-bytes";
 const STORE_NAME = "files";

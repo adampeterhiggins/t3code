@@ -1,4 +1,4 @@
-import type { EnvironmentTheme } from "@t3tools/contracts";
+import type { EnvironmentTheme } from "@t3tools/contracts/server";
 
 import defaultThemeVariables from "../../generated-uniwind-default-theme-variables.json";
 import {

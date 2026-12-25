@@ -2,16 +2,18 @@ import { graphemePrefixByCodePoints } from "@t3tools/shared/graphemes";
 
 import {
   CommandId,
-  type ProviderUserInputAnswers,
   type RuntimeRequestId,
   ThreadId,
-  type OrchestrationV2ThreadProjection,
   type RunId,
-  OrchestratorMcpFailure,
+  type ProjectId,
+} from "@t3tools/contracts/baseSchemas";
+import { type ProviderUserInputAnswers } from "@t3tools/contracts/providerPolicy";
+import {
+  type OrchestrationV2ThreadProjection,
   type OrchestrationV2Command,
   type OrchestrationV2ThreadMoveWorkspaceStrategy,
-  type ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import * as DateTime from "effect/DateTime";
 import { INDEFINITE_SNOOZE_UNTIL } from "@t3tools/contracts/settings";
 import * as Effect from "effect/Effect";

@@ -3,7 +3,7 @@
  * into. They live here, not in `threadFork.ts`, because `threadFork.ts`
  * imports `thread.ts` and building commands across a cycle hits TDZ errors.
  */
-import { AuthAgentOperateScopes } from "@t3tools/contracts";
+import { AuthAgentOperateScopes } from "@t3tools/contracts/auth";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

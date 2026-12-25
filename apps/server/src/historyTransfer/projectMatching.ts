@@ -1,12 +1,12 @@
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
-  ModelSelection,
   type ProjectIconOverride,
   ProjectScript,
   ProjectTrackedFolder,
   StoredProjectIcon,
-  ThreadEnvMode,
-  type HistoryImportProjectPlan,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/project";
+import { ThreadEnvMode } from "@t3tools/contracts/environment";
+import { type HistoryImportProjectPlan } from "@t3tools/contracts/historyTransfer";
 import { normalizeProjectPathForComparison } from "@t3tools/shared/path";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

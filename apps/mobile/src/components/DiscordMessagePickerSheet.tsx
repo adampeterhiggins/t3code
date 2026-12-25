@@ -1,5 +1,6 @@
 import { LegendList } from "@legendapp/list/react-native";
-import type { DiscordMessageSummary, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { DiscordMessageSummary } from "@t3tools/contracts/discord";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useAtomValue } from "@effect/atom-react";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";

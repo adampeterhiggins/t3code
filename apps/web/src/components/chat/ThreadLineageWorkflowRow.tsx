@@ -2,13 +2,12 @@ import {
   type SubagentWorkflowGroup,
   type RuntimeSubagent,
 } from "@t3tools/client-runtime/state/subagentRuntime";
+import { ThreadId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  ThreadId,
-  type EnvironmentId,
   type ProviderDriverKind,
   type ProviderInstanceId,
-  type ServerProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import { msg, T, useGT, useMessages, plural, part, type Msg } from "gt-react";

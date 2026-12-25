@@ -2,13 +2,15 @@
 import {
   type ProviderSetupAuthMethod,
   type ProviderAuthState,
+  ProviderSetupError,
+} from "@t3tools/contracts/providerSetup";
+import {
   ProviderDriverKind,
   type ProviderInstanceEnvironmentVariable,
   ProviderInstanceEnvironmentVariableName,
   type ProviderInstanceId,
-  ProviderSetupError,
-  type ServerProviderAuth,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import { type ServerProviderAuth } from "@t3tools/contracts/server";
 import { resolveSpawnCommand } from "@t3tools/shared/shell";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";

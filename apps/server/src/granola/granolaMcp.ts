@@ -2,7 +2,7 @@ import {
   GRANOLA_NOTE_MARKDOWN_MAX_CHARS,
   type GranolaNoteContext,
   type GranolaNoteSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/granola";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";

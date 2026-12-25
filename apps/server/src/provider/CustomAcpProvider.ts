@@ -1,5 +1,6 @@
 // ACP advertises models, modes, and config options only after session/new.
-import type { CustomAcpSettings, ServerProviderModel } from "@t3tools/contracts";
+import type { CustomAcpSettings } from "@t3tools/contracts/settings";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
 import { causeErrorTag } from "@t3tools/shared/observability";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";

@@ -10,7 +10,7 @@ import {
   type GoogleFileContext,
   type GoogleFileSummary,
   type GoogleSearchFilesInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/google";
 import * as DateTime from "effect/DateTime";
 import * as Clock from "effect/Clock";
 import * as Stream from "effect/Stream";

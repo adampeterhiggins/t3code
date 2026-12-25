@@ -3,12 +3,10 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type LinearAssignmentTrigger,
-  type LinearConnectionState,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type LinearAssignmentTrigger } from "@t3tools/contracts/settings";
+import { type LinearConnectionState } from "@t3tools/contracts/linear";
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import { useRef, useState } from "react";
 import { View } from "react-native";

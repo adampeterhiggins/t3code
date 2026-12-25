@@ -2,7 +2,7 @@ import { INTEGRATION_ICONS, toolActivityBrandMark } from "@t3tools/shared/brandM
 import { GlobeIcon } from "lucide-react";
 import { Children, memo, type ReactNode } from "react";
 
-import type { GitHubRefType } from "@t3tools/contracts";
+import type { GitHubRefType } from "@t3tools/contracts/githubRefs";
 
 import { GitHubRefIcon } from "../gitHubRefPresentation";
 

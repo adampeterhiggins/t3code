@@ -7,8 +7,8 @@ import type { MessageResolver } from "../i18n/messages";
 import {
   findProviderHandoffAtRewindBoundary,
   type OrchestrationV2ProviderTurn,
-  type RunAttemptId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { type RunAttemptId } from "@t3tools/contracts/baseSchemas";
 import { findRevertCheckpoint } from "@t3tools/client-runtime/state/thread-checkpoints";
 import { turnChanges } from "@t3tools/client-runtime/state/thread-repositories";
 import { COMPACT_COMMAND_PATTERN } from "@t3tools/client-runtime/state/context-window";
@@ -33,35 +33,39 @@ import type {
   ThreadStructure,
   ThreadStructureRuntime,
 } from "@t3tools/client-runtime/state/shell";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
 import {
-  ANTIGRAVITY_DEFAULT_MODEL,
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-  type AssetCreateUrlInput,
-  type AssetCreateUrlResult,
   type ChatFileAttachment,
+} from "@t3tools/contracts/chatAttachment";
+import { type AssetCreateUrlInput, type AssetCreateUrlResult } from "@t3tools/contracts/assets";
+import {
   type CommandId,
   type EnvironmentId,
-  isProviderDriverKind,
   ProjectId,
   type MessageId,
-  type ModelSelection,
-  type OrchestrationMessageContext,
-  type PreviewAnnotationPayload,
-  type ProviderInteractionMode,
+  type ProviderThreadId,
+  type ThreadId,
+  type RunId,
+} from "@t3tools/contracts/baseSchemas";
+import {
+  isProviderDriverKind,
   ProviderDriverKind,
   type ProviderInstanceId,
-  type ProviderThreadId,
-  type ServerProvider,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
+} from "@t3tools/contracts/providerInstance";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import {
+  type OrchestrationMessageContext,
   type ThreadContextRecord,
   type EnvironmentContextRecord,
   type ResponseContextRecord,
-  type ThreadId,
-  type ThreadLinkedPullRequest,
-  type RunId,
-  type WorktreeSetupSnapshot,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { type PreviewAnnotationPayload } from "@t3tools/contracts/ipc";
+import { type ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { type ScopedProjectRef, type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ThreadLinkedPullRequest } from "@t3tools/contracts/threadPullRequest";
+import { type WorktreeSetupSnapshot } from "@t3tools/contracts/worktreeSetup";
 import { worktreeSetupAgentStarted } from "@t3tools/client-runtime/worktree-setup";
 import * as DateTime from "effect/DateTime";
 import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";

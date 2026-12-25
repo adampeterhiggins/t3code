@@ -3,8 +3,8 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   type OrchestrationV2ThreadShell,
   type OrchestrationV2ThreadShellSnapshot,
-  DEFAULT_SERVER_SETTINGS,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

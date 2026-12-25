@@ -15,7 +15,7 @@ import type {
   SlackResourceContextRecord,
   SlackThreadContextRecord,
   WebPageContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
 import { msg } from "gt-react";
 import { FolderGit2Icon, GlobeIcon, MessageSquareTextIcon } from "lucide-react";
 import type { MouseEvent } from "react";

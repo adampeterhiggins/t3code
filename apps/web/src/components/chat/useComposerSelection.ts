@@ -1,20 +1,17 @@
 import { createModelSelection, normalizeSelectionOptions } from "@t3tools/shared/model";
 import { getProviderModelCapabilities } from "../../providerModels";
 import { preserveCompatibleOptions } from "../ChatView.modelOptions";
-import type { ProviderInteractionMode } from "@t3tools/contracts";
+import type { ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { msg, useMessages } from "gt-react";
 import type { MessageResolver } from "~/i18n/messages";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
-import {
-  type UnifiedSettings,
-  type EnvironmentId,
-  type ModelSelection,
-  ProviderInstanceId,
-  type ServerProvider,
-  type ThreadId,
-  RuntimeMode,
-} from "@t3tools/contracts";
+import { type UnifiedSettings } from "@t3tools/contracts/settings";
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { type Dispatch, type SetStateAction } from "react";
 import {
   composerTargetKey,

@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
-import type { ScopedThreadRef, ServerSettings } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ServerSettings } from "@t3tools/contracts/settings";
 import type { Project } from "../types";
 import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "../components/CommandPalette.logic";
 import { isGitHubProject } from "@t3tools/client-runtime/state/github-issues";

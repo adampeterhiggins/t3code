@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 import { assert, it } from "@effect/vitest";
-import { NOTION_PAGE_MARKDOWN_MAX_CHARS } from "@t3tools/contracts";
+import { NOTION_PAGE_MARKDOWN_MAX_CHARS } from "@t3tools/contracts/notion";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as HttpClient from "effect/http/HttpClient";

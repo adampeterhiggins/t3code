@@ -1,5 +1,7 @@
 import { assert, it } from "@effect/vitest";
-import { ProviderInstanceId, ThreadId, type AgentSessionSummary } from "@t3tools/contracts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type AgentSessionSummary } from "@t3tools/contracts/agentSessions";
 
 import { formatImportRow, importRows } from "./importSessions.ts";
 import { matchId } from "./liveRpc.ts";

@@ -1,10 +1,7 @@
 import { PierreEntryIcon } from "./chat/PierreEntryIcon";
-import type {
-  EnvironmentId,
-  ProjectId,
-  PullRequestContextMetadata,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestContextMetadata } from "@t3tools/contracts/composerContext";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useGT } from "gt-react";
 import { CircleDashedIcon, FilmIcon, ImageIcon } from "lucide-react";
 import {

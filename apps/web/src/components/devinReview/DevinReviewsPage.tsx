@@ -5,9 +5,8 @@ import type {
   DevinReviewContext,
   DevinReviewFinding,
   DevinReviewSummary,
-  EnvironmentId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/devinReview";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPreferences";

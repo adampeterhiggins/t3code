@@ -17,14 +17,10 @@ import {
   subagentHandleSlug,
 } from "@t3tools/client-runtime/state/subagent-handles";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type {
-  EnvironmentId,
-  NodeId,
-  OrchestrationV2Subagent,
-  ScopedThreadRef,
-  SubagentContextRecord,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, NodeId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2Subagent } from "@t3tools/contracts/orchestrationV2";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { SubagentContextRecord } from "@t3tools/contracts/composerContext";
 
 import { msg } from "gt-react";
 

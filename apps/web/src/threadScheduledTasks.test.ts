@@ -1,11 +1,7 @@
-import {
-  type OrchestrationV2ProjectedTurnItem,
-  ProjectId,
-  ProviderInstanceId,
-  type ScheduledTask,
-  ScheduledTaskId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { type OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
+import { ProjectId, ScheduledTaskId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ScheduledTask } from "@t3tools/contracts/scheduledTask";
 import { describe, expect, it } from "vite-plus/test";
 
 import { resolveThreadScheduledTasks } from "./threadScheduledTasks";

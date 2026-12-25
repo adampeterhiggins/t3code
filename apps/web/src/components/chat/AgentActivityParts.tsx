@@ -20,12 +20,11 @@ import {
   formatSubagentTokenCount,
   subagentUsageUnreportedLabel,
 } from "@t3tools/client-runtime/state/subagentRuntime";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   OrchestrationV2ModelCallUsage,
   OrchestrationV2SubagentUsage,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { formatDuration } from "@t3tools/shared/orchestrationTiming";
 import { msg, T, useGT, useMessages, Var } from "gt-react";

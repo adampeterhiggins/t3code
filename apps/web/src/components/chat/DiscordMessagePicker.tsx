@@ -5,11 +5,8 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { discordThreadContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";
-import type {
-  DiscordGetThreadInput,
-  DiscordMessageSummary,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { DiscordGetThreadInput, DiscordMessageSummary } from "@t3tools/contracts/discord";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages } from "gt-react";

@@ -2,7 +2,7 @@ import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
-import { HistoryTransferError } from "@t3tools/contracts";
+import { HistoryTransferError } from "@t3tools/contracts/historyTransfer";
 
 import {
   BUILD_MIGRATION_HEAD,

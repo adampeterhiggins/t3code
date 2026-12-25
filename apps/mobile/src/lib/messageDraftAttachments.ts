@@ -1,6 +1,7 @@
 import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
 import { executeAtomQuery, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { ChatAttachment, EnvironmentId, UploadChatImageAttachment } from "@t3tools/contracts";
+import type { ChatAttachment, UploadChatImageAttachment } from "@t3tools/contracts/chatAttachment";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 
 import { appAtomRegistry } from "../state/atom-registry";

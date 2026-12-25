@@ -1,4 +1,4 @@
-import type { DesktopWindowRole } from "@t3tools/contracts";
+import type { DesktopWindowRole } from "@t3tools/contracts/ipc";
 
 /**
  * Electron appends each additionalArgument to the renderer argv for the life of

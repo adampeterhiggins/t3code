@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 import * as Effect from "effect/Effect";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeChildProcess from "node:child_process";
-import { HistoryTransferError } from "@t3tools/contracts";
+import { HistoryTransferError } from "@t3tools/contracts/historyTransfer";
 
 import {
   parseThreadSegmentFromAttachmentId,

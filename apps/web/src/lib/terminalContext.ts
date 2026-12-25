@@ -1,5 +1,5 @@
-import type { ThreadId } from "@t3tools/contracts";
-import { COMPOSER_CONTEXT_TERMINAL_STYLED_TEXT_MAX_CHARS } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { COMPOSER_CONTEXT_TERMINAL_STYLED_TEXT_MAX_CHARS } from "@t3tools/contracts/composerContext";
 import { msg } from "gt-react";
 import {
   formatComposerContextReference,

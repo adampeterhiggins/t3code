@@ -1,6 +1,7 @@
 import { create } from "zustand";
 
-import type { CheckoutContextRecord, ThreadId } from "@t3tools/contracts";
+import type { CheckoutContextRecord } from "@t3tools/contracts/composerContext";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 
 const EMPTY: ReadonlyArray<CheckoutContextRecord> = [];
 

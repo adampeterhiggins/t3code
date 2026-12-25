@@ -4,7 +4,8 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { linearIssueContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";
-import type { LinearIssueSummary, ScopedThreadRef } from "@t3tools/contracts";
+import type { LinearIssueSummary } from "@t3tools/contracts/linear";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT } from "gt-react";

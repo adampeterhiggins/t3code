@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 
-import { SLACK_REDIRECT_URI } from "@t3tools/contracts";
+import { SLACK_REDIRECT_URI } from "@t3tools/contracts/slack";
 
 import {
   buildSlackAuthorizeUrl,

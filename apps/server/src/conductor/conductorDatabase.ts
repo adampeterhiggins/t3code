@@ -4,7 +4,7 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeSqlite from "node:sqlite";
 
-import type { ConductorAgent } from "@t3tools/contracts";
+import type { ConductorAgent } from "@t3tools/contracts/conductor";
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 import * as DateTime from "effect/DateTime";
 

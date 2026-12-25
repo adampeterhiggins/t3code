@@ -1,4 +1,4 @@
-import type { LinearIssueFilters, LinearIssueSort } from "@t3tools/contracts";
+import type { LinearIssueFilters, LinearIssueSort } from "@t3tools/contracts/linear";
 
 const CLOSED_STATE_TYPES = ["completed", "canceled"];
 

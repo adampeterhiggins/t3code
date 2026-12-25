@@ -1,4 +1,5 @@
-import type { ModelContextOption, ServerProviderModel } from "@t3tools/contracts";
+import type { ModelContextOption } from "@t3tools/contracts/composerContext";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
 import { useGT } from "gt-react";
 import { BrainIcon, ZapIcon } from "lucide-react";
 

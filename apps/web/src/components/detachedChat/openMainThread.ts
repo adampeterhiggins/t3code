@@ -1,4 +1,5 @@
-import type { DesktopMainDestinationResult, ScopedThreadRef } from "@t3tools/contracts";
+import type { DesktopMainDestinationResult } from "@t3tools/contracts/desktopMainDestination";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import { randomUUID } from "../../lib/utils";
 import { dismissDetachedChat } from "../quickMessage/detachedChatPresentation";

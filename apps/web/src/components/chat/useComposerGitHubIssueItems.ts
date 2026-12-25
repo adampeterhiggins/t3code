@@ -1,4 +1,5 @@
-import type { EnvironmentId, GitHubIssueSummary } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { GitHubIssueSummary } from "@t3tools/contracts/githubIssues";
 
 import { githubIssueEnvironment } from "~/state/githubIssues";
 import type { ComposerReferenceItem } from "./composerReferenceMenu.logic";

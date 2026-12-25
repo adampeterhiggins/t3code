@@ -1,5 +1,7 @@
 // Devin normal mode is spawn-only; restoring approval-required in-session uses accept-edits.
-import type { DevinSettings, ProviderOptionSelection, RuntimeMode } from "@t3tools/contracts";
+import type { DevinSettings } from "@t3tools/contracts/settings";
+import type { ProviderOptionSelection } from "@t3tools/contracts/model";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";

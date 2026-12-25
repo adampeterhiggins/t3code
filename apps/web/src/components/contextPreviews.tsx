@@ -8,15 +8,14 @@ import {
 import type { RuntimeSubagent } from "@t3tools/client-runtime/state/subagentRuntime";
 import type {
   ElementContextRecord,
-  EnvironmentId,
-  OrchestrationV2RemoteTaskChild,
   PreviewAnnotationContextRecord,
-  ProviderInstanceId,
-  ScopedThreadRef,
-  ServerProviderSkill,
   SubagentContextRecord,
-  TurnItemId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import type { EnvironmentId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2RemoteTaskChild } from "@t3tools/contracts/orchestrationV2";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import { filePreviewKind } from "@t3tools/shared/filePreview";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { PaintbrushIcon } from "lucide-react";

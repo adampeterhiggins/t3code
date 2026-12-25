@@ -5,7 +5,7 @@ import {
   joinDesktopMainDestinationHref,
   parseDesktopMainDestinationHref,
   type DesktopMainDestinationHrefParts,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopMainDestination";
 
 export type FloatingNavigationDecision =
   | { readonly action: "allow" }

@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { isGitHubProject } from "@t3tools/client-runtime/state/github-issues";
-import type { ProjectId, ScopedThreadRef } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useGT } from "gt-react";
 import { PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";

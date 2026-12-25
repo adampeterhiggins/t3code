@@ -1,11 +1,8 @@
-import type {
-  ModelContextOption,
-  ModelContextRecord,
-  ProviderInstanceId,
-  ProviderOptionSelection,
-  ScopedThreadRef,
-  ServerProviderModel,
-} from "@t3tools/contracts";
+import type { ModelContextOption, ModelContextRecord } from "@t3tools/contracts/composerContext";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderOptionSelection } from "@t3tools/contracts/model";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
 import { modelContextRecord } from "@t3tools/source-control-definitions/integrationContextRecords";
 
 import { useComposerDraftStore } from "~/composerDraftStore";

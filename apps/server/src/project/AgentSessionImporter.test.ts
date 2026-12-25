@@ -2,22 +2,23 @@ import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
+import { type AgentSessionSource } from "@t3tools/contracts/agentSessions";
+import { type ServerSettingsError } from "@t3tools/contracts/settings";
 import {
-  type AgentSessionSource,
-  type ServerSettingsError,
   EventId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderThreadId,
   MessageId,
   RunId,
   ThreadId,
-  type ApplicationStoredEvent,
+} from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ApplicationStoredEvent } from "@t3tools/contracts/applicationEvent";
+import {
   type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ProviderThread,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as AcpRegistryRuntimeCoordinator from "@t3tools/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";

@@ -3,16 +3,16 @@
  * viewed thread's projection; deeper ones only from shell lineage, so listing them never
  * subscribes to another thread's projection.
  */
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
-  ThreadId,
-  type ModelSelection,
   type OrchestrationV2Run,
   type OrchestrationV2RunAttempt,
   type OrchestrationV2Subagent,
   type OrchestrationV2SubagentUsage,
   type OrchestrationV2ThreadShell,
-  type ProviderInstanceId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 
 import {

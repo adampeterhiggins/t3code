@@ -1,11 +1,8 @@
 /** Shares registry Devin protocol handling while applying the dedicated instance configuration. */
-import {
-  type DevinSettings,
-  type ModelSelection,
-  ProviderDriverKind,
-  type ProviderInstanceId,
-  type OrchestrationV2ProviderCapabilities,
-} from "@t3tools/contracts";
+import { type DevinSettings } from "@t3tools/contracts/settings";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderDriverKind, type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type OrchestrationV2ProviderCapabilities } from "@t3tools/contracts/orchestrationV2";
 import type { SelfInvocation } from "@t3tools/shared/nodeRuntime";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

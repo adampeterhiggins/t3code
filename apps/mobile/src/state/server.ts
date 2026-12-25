@@ -1,4 +1,5 @@
-import type { EnvironmentId, EnvironmentTheme } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentTheme } from "@t3tools/contracts/server";
 import { createServerEnvironmentAtoms } from "@t3tools/client-runtime/state/server";
 import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";

@@ -1,4 +1,4 @@
-import type { ProjectScriptIcon } from "@t3tools/contracts";
+import type { ProjectScriptIcon } from "@t3tools/contracts/project";
 import { conductorScriptEnv, type ConductorRunScript } from "@t3tools/shared/conductorSettings";
 
 /**

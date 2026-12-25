@@ -2,7 +2,7 @@ import "../../index.css";
 
 import { InfoIcon } from "lucide-react";
 import { render as renderScreen } from "../../../test/render";
-import { RunId } from "@t3tools/contracts";
+import { RunId } from "@t3tools/contracts/baseSchemas";
 import { act } from "../../../test/render";
 
 import { expect, it, vi } from "vite-plus/test";

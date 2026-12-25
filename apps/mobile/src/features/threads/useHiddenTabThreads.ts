@@ -5,7 +5,8 @@ import {
   threadTabGroupNames,
 } from "@t3tools/client-runtime/thread-tabs";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type { EnvironmentId, ThreadTabMembership } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadTabMembership } from "@t3tools/contracts/threadTabs";
 import { useEffect, useMemo, useState } from "react";
 
 import { AppState } from "react-native";

@@ -4,7 +4,8 @@ import {
   isComposerIntegrationPicker,
   openComposerIntegrationPicker,
 } from "./composerIntegrationPickers";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   CpuIcon,
   KeyRoundIcon,

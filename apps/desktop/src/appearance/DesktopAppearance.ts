@@ -1,4 +1,4 @@
-import { DesktopAppearanceSnapshot } from "@t3tools/contracts";
+import { DesktopAppearanceSnapshot } from "@t3tools/contracts/desktopAppearance";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
 import * as Context from "effect/Context";

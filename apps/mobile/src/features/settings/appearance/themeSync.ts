@@ -1,4 +1,5 @@
-import type { EnvironmentId, SyncedTheme } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { SyncedTheme } from "@t3tools/contracts/settings";
 import {
   isAtomCommandInterrupted,
   runAtomCommand,

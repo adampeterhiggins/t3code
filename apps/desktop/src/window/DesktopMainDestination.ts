@@ -2,7 +2,7 @@ import {
   type DesktopMainDestinationRequest,
   type DesktopMainDestinationResult,
   desktopMainDestinationHrefCarriesSeed,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopMainDestination";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";

@@ -1,4 +1,4 @@
-import { DiscordError } from "@t3tools/contracts";
+import { DiscordError } from "@t3tools/contracts/discord";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";

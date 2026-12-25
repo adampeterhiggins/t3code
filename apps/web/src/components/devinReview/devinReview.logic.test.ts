@@ -1,4 +1,4 @@
-import type { DevinReviewFinding } from "@t3tools/contracts";
+import type { DevinReviewFinding } from "@t3tools/contracts/devinReview";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

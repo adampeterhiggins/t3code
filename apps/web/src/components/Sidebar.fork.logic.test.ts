@@ -5,7 +5,7 @@ import {
 } from "./sidebar/filterDefaults.logic";
 import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
-import { isListedThreadLineage } from "@t3tools/contracts";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { defaultAnimateLayoutChanges, type AnimateLayoutChanges } from "@dnd-kit/sortable";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -81,7 +81,8 @@ import {
   type SidebarPage,
   repositoryOrganisationOf,
 } from "./sidebar/organization.logic";
-import { EnvironmentId, ProjectId, ProviderInstanceId, RunId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 import {
   DEFAULT_INTERACTION_MODE,

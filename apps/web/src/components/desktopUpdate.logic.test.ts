@@ -1,6 +1,6 @@
 import { getDesktopUpdateReleaseUrl } from "./desktopUpdate.logic";
 import { describe, expect, it } from "vite-plus/test";
-import type { DesktopUpdateState } from "@t3tools/contracts";
+import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
 
 import {
   getArm64IntelBuildWarningDescription,

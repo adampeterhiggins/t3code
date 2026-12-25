@@ -5,7 +5,8 @@ import { notionLinkForThread } from "@t3tools/client-runtime/state/notion";
 import { googleLinkForThread } from "@t3tools/client-runtime/state/google";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { slackLinkForThread } from "@t3tools/client-runtime/state/slack";
-import type { EnvironmentId, ThreadId, ThreadLinkKind } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadLinkKind } from "@t3tools/contracts/threadLinkWatch";
 import { useGT } from "gt-react-native";
 import { Alert, Pressable, Text } from "react-native";
 

@@ -3,7 +3,7 @@ import type {
   ThreadStructureVisibleTurnItem,
 } from "@t3tools/client-runtime/state/shell";
 import * as DateTime from "effect/DateTime";
-import type { ServerProvider } from "@t3tools/contracts";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { pendingModelChangeProjection } from "@t3tools/shared/modelChangeMarker";
 import { useComposerDraftStore, type ComposerThreadTarget } from "../../composerDraftStore";
 /**

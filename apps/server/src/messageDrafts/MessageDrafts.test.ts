@@ -6,14 +6,13 @@ import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
+import { type ChatAttachment, ChatAttachmentId } from "@t3tools/contracts/chatAttachment";
+import { ComposerContextId } from "@t3tools/contracts/composerContext";
 import {
-  type ChatAttachment,
-  ChatAttachmentId,
-  ComposerContextId,
   type MessageDrafts as MessageDraftsList,
   MessageDraftId,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/messageDrafts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

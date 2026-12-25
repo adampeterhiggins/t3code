@@ -12,7 +12,7 @@ import {
   splitContextRepositoryOwnerQuery,
 } from "@t3tools/client-runtime/context-repositories";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { msg, useGT, useMessages } from "gt-react-native";
 import { useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";

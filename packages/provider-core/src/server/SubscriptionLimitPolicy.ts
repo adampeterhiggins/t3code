@@ -1,10 +1,8 @@
-import {
-  type ModelSelection,
-  OrchestrationV2ProviderFailure,
-  type ServerProviderModel,
-  type ServerProviderUsageLimits,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { OrchestrationV2ProviderFailure } from "@t3tools/contracts/orchestrationV2";
+import { type ServerProviderModel } from "@t3tools/contracts/server";
+import { type ServerProviderUsageLimits } from "@t3tools/contracts/providerUsageLimits";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { getModelSelectionBooleanOptionValue } from "@t3tools/shared/model";
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";

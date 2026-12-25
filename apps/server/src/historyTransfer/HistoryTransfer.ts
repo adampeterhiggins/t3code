@@ -5,7 +5,7 @@ import {
   HistoryTransferError,
   type HistoryTransferJob,
   type HistoryTransferStatus,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/historyTransfer";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

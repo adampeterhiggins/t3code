@@ -1,10 +1,9 @@
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
-  ProjectId,
   PullRequestInvolvement,
   PullRequestListFilters,
   PullRequestListState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import { T, useMessages } from "gt-react";
 import { ArrowDownUpIcon } from "lucide-react";
 import { useState } from "react";

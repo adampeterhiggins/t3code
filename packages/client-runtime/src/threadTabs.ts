@@ -1,14 +1,12 @@
 import {
   latestThreadForkPoint,
   type CreateThreadTabInput,
-  type EnvironmentId,
   type ForkThreadTabInput,
-  type MessageId,
   type ThreadForkPoint,
-  type ThreadId,
   type ThreadTabHandoffInput,
   type ThreadTabMembership,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadTabs";
+import { type EnvironmentId, type MessageId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 
 import { RemoteEnvironmentAuthorization } from "./authorization/service.ts";

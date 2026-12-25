@@ -134,15 +134,23 @@ import {
 } from "@t3tools/shared/claudeCompaction";
 import {
   type AgentFeedbackMode,
+  ClaudeSettings,
+  resolveIdleCompaction,
+} from "@t3tools/contracts/settings";
+import {
   type ChatAttachment,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
-  ClaudeSettings,
+} from "@t3tools/contracts/chatAttachment";
+import {
   TrimmedNonEmptyString,
+  type MessageId,
+  type ProviderThreadId,
+  type RunId,
+  type ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
   isCompactionCommandMessage,
   parseGoalCommand,
-  type MessageId,
-  mcpServerVariableRecord,
-  type ModelSelection,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2ExecutionNode,
   type OrchestrationV2ProviderFailure,
@@ -164,23 +172,22 @@ import {
   type OrchestrationV2SubagentUsage,
   type OrchestrationV2TurnItem,
   type OrchestrationV2WebSearchResult,
+  isDelegatedAppThread,
+} from "@t3tools/contracts/orchestrationV2";
+import { mcpServerVariableRecord, type ResolvedMcpServer } from "@t3tools/contracts/agentTools";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import {
   type ProviderApprovalDecision,
   type ProviderApprovalFullAccessOverride,
-  ProviderMcpSignInError,
   type ProviderApprovalOption,
   type ProviderApprovalPushHooks,
-  type ProviderInstanceId,
-  type ServerProviderUsageLimits,
-  type ProviderRuntimeModeLimitReason,
   type ProviderRequestKind,
   type ProviderUserInputAnswers,
-  type ProviderThreadId,
-  type RunId,
-  type ResolvedMcpServer,
-  type ThreadId,
-  resolveIdleCompaction,
-  isDelegatedAppThread,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
+import { ProviderMcpSignInError } from "@t3tools/contracts/provider";
+import { type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProviderUsageLimits } from "@t3tools/contracts/providerUsageLimits";
+import { type ProviderRuntimeModeLimitReason } from "@t3tools/contracts/server";
 
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- A synchronous digest inside the pure note filter.
 import * as NodeCrypto from "node:crypto";

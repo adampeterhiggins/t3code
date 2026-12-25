@@ -1,5 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { EnvironmentId, ThreadId, type ThreadTabMembership } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ThreadTabMembership } from "@t3tools/contracts/threadTabs";
 import { useLayoutEffect } from "react";
 import { expect, it, vi } from "vite-plus/test";
 

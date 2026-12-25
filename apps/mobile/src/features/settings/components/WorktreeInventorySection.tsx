@@ -1,6 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { createEnvironmentRpcCommand } from "@t3tools/client-runtime/state/runtime";
-import { WS_METHODS, type EnvironmentId, type ManagedWorktree } from "@t3tools/contracts";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ManagedWorktree } from "@t3tools/contracts/worktreeInventory";
 import { useGT, part, plural as gtPlural } from "gt-react-native";
 import { useState } from "react";
 import { Alert, Linking, View } from "react-native";

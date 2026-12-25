@@ -1,4 +1,4 @@
-import { INTEGRATION_WS_METHODS, IntegrationRpcGroup } from "@t3tools/contracts";
+import { INTEGRATION_WS_METHODS, IntegrationRpcGroup } from "@t3tools/contracts/integrationRpc";
 import * as Effect from "effect/Effect";
 import * as LinearApi from "../linear/LinearApi.ts";
 import * as LinearAuth from "../linear/LinearAuth.ts";

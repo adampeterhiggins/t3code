@@ -1,11 +1,7 @@
 import { LegendList } from "@legendapp/list/react-native";
-import type {
-  EnvironmentId,
-  LinearIssueSummary,
-  OrchestrationMessageContext,
-  ProjectId,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { LinearIssueSummary } from "@t3tools/contracts/linear";
+import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import { useAtomValue } from "@effect/atom-react";
 import { threadsForLinearIssue } from "@t3tools/client-runtime/state/linear";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";

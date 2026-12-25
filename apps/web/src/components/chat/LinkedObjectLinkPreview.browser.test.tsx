@@ -1,4 +1,6 @@
-import { EnvironmentId, type NotionPageContext, type SlackThreadContext } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type NotionPageContext } from "@t3tools/contracts/notion";
+import { type SlackThreadContext } from "@t3tools/contracts/slack";
 import { parseComposerObjectLink } from "@t3tools/source-control-definitions/composerObjectLinks";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";

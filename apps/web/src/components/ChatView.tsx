@@ -82,11 +82,9 @@ import { useAttachmentPreviewHandoff } from "./chat/useAttachmentPreviewHandoff"
 import { orchestrationV2WorktreePending } from "@t3tools/shared/orchestrationV2ThreadError";
 import { resolveWorktreeRepositorySelection } from "@t3tools/client-runtime/state/thread-repositories";
 import { heldComposerSendBannerItem } from "./chat/ComposerHeldSendBanner";
-import {
-  MessageDraftId,
-  type UsageLimitSourceSnapshots,
-  parseDevinReviewUrl,
-} from "@t3tools/contracts";
+import { MessageDraftId } from "@t3tools/contracts/messageDrafts";
+import { type UsageLimitSourceSnapshots } from "@t3tools/contracts/providerUsageLimits";
+import { parseDevinReviewUrl } from "@t3tools/contracts/devinReview";
 import {
   pendingHandoffCoveredByModelChange,
   resolvePendingHandoff,
@@ -192,24 +190,25 @@ import {
   AuthSourceControlWriteScope,
   AuthPreviewOperateScope,
   AuthTerminalOperateScope,
+} from "@t3tools/contracts/auth";
+import {
   missingWorkspacePath,
   WORKSPACE_MISSING_ERROR_CODE,
-  type AssistantCitation,
+} from "@t3tools/contracts/orchestrationV2";
+import { type AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import {
   type ResponseContextRecord,
-  type ChatFileAttachment,
-  type EnvironmentId,
-  type MessageId,
-  type ModelSelection,
-  type PreviewAnnotationPayload,
-  ProviderInstanceId,
-  type ServerProvider,
-  type ScopedThreadRef,
   type ThreadContextRecord,
-  type ThreadId,
-  ProviderInteractionMode,
-  resolveIdleCompaction,
-  RuntimeMode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { type ChatFileAttachment } from "@t3tools/contracts/chatAttachment";
+import { type EnvironmentId, type MessageId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type PreviewAnnotationPayload } from "@t3tools/contracts/ipc";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import { resolveIdleCompaction } from "@t3tools/contracts/settings";
 import {
   deriveActiveRunAwaitsSubagents,
   canResumeThread,

@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ThreadGroups } from "@t3tools/contracts/settings";
 import type { ThreadListPage } from "../threads/threadList";
 import type { ThreadListOrganisation } from "./thread-list-organisations";

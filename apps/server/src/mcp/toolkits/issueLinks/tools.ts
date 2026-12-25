@@ -1,15 +1,18 @@
+import { ComposerContextKind } from "@t3tools/contracts/composerContext";
 import {
-  ComposerContextKind,
   DevinReviewError,
   DevinReviewGetInput,
   DevinReviewListInput,
   DevinReviewListResult,
   DevinReviewSummary,
-  DiscordError,
-  DiscordThreadLink,
+} from "@t3tools/contracts/devinReview";
+import { DiscordError, DiscordThreadLink } from "@t3tools/contracts/discord";
+import {
   GitHubIssueError,
   GitHubIssueThreadLink,
   GitHubIssueUrl,
+} from "@t3tools/contracts/githubIssues";
+import {
   LinearError,
   LinearFilterOptions,
   LinearIssueContext,
@@ -17,29 +20,26 @@ import {
   LinearIssueSort,
   LinearListIssuesResult,
   LinearThreadLink,
-  GranolaError,
-  GranolaThreadLink,
-  McpCapabilityUnavailableError,
-  NotionError,
+} from "@t3tools/contracts/linear";
+import { GranolaError, GranolaThreadLink } from "@t3tools/contracts/granola";
+import { McpCapabilityUnavailableError } from "@t3tools/contracts/previewAutomation";
+import { NotionError, NotionSearchPagesResult, NotionThreadLink } from "@t3tools/contracts/notion";
+import {
   GoogleError,
-  NotionSearchPagesResult,
   GoogleSearchFilesResult,
   GoogleListCalendarsResult,
   GoogleSearchPeopleResult,
   GOOGLE_CALENDAR_SEARCH_LIMIT,
-  NotionThreadLink,
   GoogleThreadLink,
-  IsoDateTime,
-  OrchestratorMcpFailure,
-  SlackError,
-  SlackSearchMessagesResult,
-  SlackThreadLink,
-  ThreadId,
+} from "@t3tools/contracts/google";
+import { IsoDateTime, ThreadId, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { SlackError, SlackSearchMessagesResult, SlackThreadLink } from "@t3tools/contracts/slack";
+import {
   ThreadLinkKind,
   ThreadLinkWatch,
   ThreadLinkWatchError,
-  TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadLinkWatch";
 import * as Schema from "effect/Schema";
 import * as Struct from "effect/Struct";
 import * as Tool from "effect/ai/Tool";

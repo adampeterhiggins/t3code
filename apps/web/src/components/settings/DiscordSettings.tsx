@@ -3,16 +3,14 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
+import { type EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import { type DiscordMentionTriggerSettings } from "@t3tools/contracts/settings";
+import { AuthSettingsWriteScope, AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import {
-  type EnvironmentId,
-  ProjectId,
-  type DiscordMentionTriggerSettings,
-  AuthSettingsWriteScope,
-  AuthOrchestrationOperateScope,
   discordBotInviteUrl,
   type DiscordConnectionState,
   type DiscordServer,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/discord";
 import { useAtomValue } from "@effect/atom-react";
 import { createModelSelection } from "@t3tools/shared/model";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";

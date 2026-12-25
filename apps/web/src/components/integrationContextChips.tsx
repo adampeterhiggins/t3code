@@ -1,10 +1,12 @@
 import type {
   CheckoutContextRecord,
+  KnownComposerContextRecord,
+} from "@t3tools/contracts/composerContext";
+import type {
   IntegrationContextKind,
   IntegrationContextRecord,
-  KnownComposerContextRecord,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContextIntegrations";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useAtomValue } from "@effect/atom-react";
 import { msg } from "gt-react";
 import { FolderIcon, MessagesSquareIcon } from "lucide-react";

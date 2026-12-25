@@ -5,15 +5,17 @@ import * as NodePath from "node:path";
 
 import {
   type DefaultAppearancePreference,
-  EnvironmentTheme,
   type ServerSettingsError,
+} from "@t3tools/contracts/settings";
+import {
+  EnvironmentTheme,
   EnvironmentThemeFile,
   EnvironmentThemeId,
   EnvironmentThemePublishError,
   type EnvironmentThemePublishInput,
   environmentThemeFileHasColors,
   THEME_CSS_MAX_LENGTH,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { fromJsonStringPretty } from "@t3tools/shared/schemaJson";
 import type { StoredSidebarRowLayout } from "@t3tools/shared/sidebarRowLayout";

@@ -1,19 +1,17 @@
 import {
   type ComposerContextRecord,
   type KnownComposerContextRecord,
-  DiscordGetThreadInput,
-  GitHubGetIssueInput,
-  GitHubGetRefInput,
-  GranolaGetNoteInput,
-  LinearGetIssueInput,
-  LinearGetObjectInput,
-  NotionGetPageInput,
-  GoogleGetFileInput,
   type OrchestrationMessageContext,
-  OrchestratorMcpFailure,
-  SlackGetResourceInput,
-  SlackGetThreadInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { DiscordGetThreadInput } from "@t3tools/contracts/discord";
+import { GitHubGetIssueInput } from "@t3tools/contracts/githubIssues";
+import { GitHubGetRefInput } from "@t3tools/contracts/githubRefs";
+import { GranolaGetNoteInput } from "@t3tools/contracts/granola";
+import { LinearGetIssueInput, LinearGetObjectInput } from "@t3tools/contracts/linear";
+import { NotionGetPageInput } from "@t3tools/contracts/notion";
+import { GoogleGetFileInput } from "@t3tools/contracts/google";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { SlackGetResourceInput, SlackGetThreadInput } from "@t3tools/contracts/slack";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import {
   type ComposerObjectLink,

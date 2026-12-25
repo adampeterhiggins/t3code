@@ -1,4 +1,4 @@
-import { type EnvironmentTheme, type EnvironmentThemeFile } from "@t3tools/contracts";
+import { type EnvironmentTheme, type EnvironmentThemeFile } from "@t3tools/contracts/server";
 import * as Equal from "effect/Equal";
 import {
   assertCustomThemeLibraryWritable,

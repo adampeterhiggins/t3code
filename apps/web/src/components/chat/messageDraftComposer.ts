@@ -2,9 +2,9 @@ import type {
   ChatAttachment,
   ChatFileAttachment,
   ChatImageAttachment,
-  ComposerContextRecord,
-  MessageDraft,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/chatAttachment";
+import type { ComposerContextRecord } from "@t3tools/contracts/composerContext";
+import type { MessageDraft } from "@t3tools/contracts/messageDrafts";
 
 import { attachmentContextRecord } from "../../lib/composerContextRecords";
 

@@ -1,4 +1,4 @@
-import type { SidebarTabSortOrder } from "@t3tools/contracts";
+import type { SidebarTabSortOrder } from "@t3tools/contracts/settings";
 import { useMessages } from "gt-react";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 

@@ -6,20 +6,23 @@ import {
   EnvironmentId,
   MessageId,
   NodeId,
-  type OrchestratorMcpDelegateTaskInput,
-  type Project,
-  type OrchestrationV2ThreadShell,
-  type ScheduledTask,
   ScheduledTaskId,
-  type ScheduledTaskUpsertInput,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   RunId,
   ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import { type OrchestratorMcpDelegateTaskInput } from "@t3tools/contracts/orchestratorMcp";
+import { type Project } from "@t3tools/contracts/project";
+import {
+  type OrchestrationV2ThreadShell,
   type OrchestrationV2ThreadProjection,
-  type ServerProvider,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import {
+  type ScheduledTask,
+  type ScheduledTaskUpsertInput,
+} from "@t3tools/contracts/scheduledTask";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

@@ -3,7 +3,8 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 import { resolveStorage } from "./lib/storage";
 
-import type { RepositoryContextRecord, ThreadId } from "@t3tools/contracts";
+import type { RepositoryContextRecord } from "@t3tools/contracts/composerContext";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 
 const EMPTY: ReadonlyArray<RepositoryContextRecord> = [];
 

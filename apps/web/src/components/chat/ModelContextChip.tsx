@@ -1,8 +1,6 @@
-import {
-  PROVIDER_DISPLAY_NAMES,
-  ProviderDriverKind,
-  type ModelContextRecord,
-} from "@t3tools/contracts";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { type ModelContextRecord } from "@t3tools/contracts/composerContext";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { BrainIcon, CpuIcon, ZapIcon } from "lucide-react";
 import type { ComponentProps, CSSProperties } from "react";

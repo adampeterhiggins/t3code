@@ -1,11 +1,8 @@
 import { GranolaIcon } from "../Icons";
 import { useAtomValue } from "@effect/atom-react";
 import { granolaNoteContextRecord } from "@t3tools/client-runtime/state/granola";
-import {
-  type GranolaNoteSummary,
-  parseGranolaNoteId,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { type GranolaNoteSummary, parseGranolaNoteId } from "@t3tools/contracts/granola";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT } from "gt-react";

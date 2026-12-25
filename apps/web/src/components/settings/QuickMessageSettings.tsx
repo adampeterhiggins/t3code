@@ -1,8 +1,5 @@
-import {
-  DEFAULT_CLIENT_SETTINGS,
-  isModifierPairShortcut,
-  type DesktopQuickMessageState,
-} from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS, isModifierPairShortcut } from "@t3tools/contracts/settings";
+import { type DesktopQuickMessageState } from "@t3tools/contracts/ipc";
 import { useAtomValue } from "@effect/atom-react";
 import { msg, useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";

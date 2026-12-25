@@ -20,8 +20,8 @@ import type {
   SlackResourceContextRecord,
   SlackThreadContextRecord,
   SubagentContextRecord,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 
 /**
  * An attached snapshot fetched from another service (a Linear or GitHub issue, a Slack or Discord

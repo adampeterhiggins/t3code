@@ -1,4 +1,4 @@
-import type { LinearObjectType } from "@t3tools/contracts";
+import type { LinearObjectType } from "@t3tools/contracts/linear";
 
 import { renderIssueMarkdown } from "../issueMarkdown.ts";
 

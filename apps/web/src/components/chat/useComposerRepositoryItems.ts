@@ -4,7 +4,8 @@ import {
   rankContextRepositoryCandidates,
   splitContextRepositoryOwnerQuery,
 } from "@t3tools/client-runtime/context-repositories";
-import type { ContextRepositoryCandidate, EnvironmentId } from "@t3tools/contracts";
+import type { ContextRepositoryCandidate } from "@t3tools/contracts/contextRepositories";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useState } from "react";
 
 import { useDebouncedValue } from "~/state/queries";

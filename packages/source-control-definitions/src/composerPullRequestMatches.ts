@@ -1,9 +1,9 @@
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestRef } from "@t3tools/contracts/pullRequest";
 import type {
-  ProjectId,
-  PullRequestRef,
   ThreadPullRequestKey,
   ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadPullRequest";
 import { builtInSourceControlDefinitions } from "./registry.ts";
 
 const parseChangeRequestUrl = (url: string) =>

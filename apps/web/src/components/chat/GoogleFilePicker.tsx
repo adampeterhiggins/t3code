@@ -3,11 +3,8 @@ import { LinkedObjectLinkPreview } from "./LinkedObjectLinkPreview";
 import { GoogleIcon, GoogleSourceIcon } from "../Icons";
 import { useAtomValue } from "@effect/atom-react";
 import { googleFileContextRecord } from "@t3tools/client-runtime/state/google";
-import {
-  parseGoogleFileLink,
-  type GoogleFileSummary,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { parseGoogleFileLink, type GoogleFileSummary } from "@t3tools/contracts/google";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, T, useGT, useMessages } from "gt-react";

@@ -1,4 +1,5 @@
-import type { EnvironmentId, ResourceTelemetryProcess } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ResourceTelemetryProcess } from "@t3tools/contracts/resourceTelemetry";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { ChevronDownIcon, ChevronRightIcon, GaugeIcon, MemoryStickIcon } from "lucide-react";

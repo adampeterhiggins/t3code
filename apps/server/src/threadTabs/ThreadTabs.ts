@@ -1,20 +1,19 @@
+import { CommandId, MessageId, ThreadId, type RunId } from "@t3tools/contracts/baseSchemas";
 import {
-  CommandId,
   latestThreadForkPoint,
-  MessageId,
-  ThreadId,
   type CreateThreadTabInput,
   type ForkThreadTabInput,
-  type ModelSelection,
-  type OrchestrationV2ThreadStartedBy,
-  type RunId,
-  type OrchestrationV2ServerCommand,
-  type OrchestrationV2ThreadShell,
   type ThreadTabGroup,
   type ThreadTabHandoff,
   type ThreadTabHandoffInput,
   type ThreadTabMemberships,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadTabs";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import {
+  type OrchestrationV2ThreadStartedBy,
+  type OrchestrationV2ServerCommand,
+  type OrchestrationV2ThreadShell,
+} from "@t3tools/contracts/orchestrationV2";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";

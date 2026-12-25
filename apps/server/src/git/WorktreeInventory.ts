@@ -4,13 +4,13 @@ import {
   type ManagedWorktreePullRequest,
   type ManagedWorktreeState,
   type ManagedWorktreeThread,
-  type OrchestrationV2ThreadShell,
   type WorktreeInventoryListResult,
   type WorktreeInventoryRemoveInput,
   type WorktreeInventoryRemoveResult,
   type WorktreeInventorySizeResult,
   type WorktreeRemoveOutcome,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/worktreeInventory";
+import { type OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
