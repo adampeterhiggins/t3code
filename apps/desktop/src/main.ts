@@ -86,6 +86,7 @@ import * as LoopbackTunnel from "./preview/LoopbackTunnel.ts";
 import * as PreviewManager from "./preview/Manager.ts";
 import * as PreviewPasskeys from "./preview/Passkeys.ts";
 import * as DesktopMainDestination from "./window/DesktopMainDestination.ts";
+import * as DesktopTray from "./window/DesktopTray.ts";
 import * as DesktopWindow from "./window/DesktopWindow.ts";
 import * as DesktopWslBackend from "./wsl/DesktopWslBackend.ts";
 import * as DesktopWslEnvironment from "./wsl/DesktopWslEnvironment.ts";
@@ -211,6 +212,11 @@ const layerDesktopMainDestination = DesktopMainDestination.layer.pipe(
   Layer.provide(layerDesktopWindow),
 );
 
+const layerDesktopTray = DesktopTray.layer.pipe(
+  Layer.provideMerge(layerDesktopWindow),
+  Layer.provideMerge(layerDesktopFoundation),
+);
+
 const layerDesktopShellEnvironment = DesktopShellEnvironment.layer.pipe(
   Layer.provide(
     Layer.succeed(
@@ -270,6 +276,7 @@ const layerDesktopApplication = Layer.mergeAll(
   Layer.provideMerge(DesktopCustomFrontend.layer),
   Layer.provideMerge(layerDesktopSnapShot),
   Layer.provideMerge(layerDesktopQuickMessage),
+  Layer.provideMerge(layerDesktopTray),
   Layer.provideMerge(
     DesktopUpdates.layer.pipe(
       Layer.provide(DesktopUpdatePolicy.layer),
@@ -304,7 +311,10 @@ const layerDesktopApplicationRuntime = layerDesktopApplication.pipe(
 // Pre-ready setup and Clerk must not yield before Clerk registers its scheme.
 const layerDesktopRuntime = layerDesktopClerk.pipe(
   Layer.flatMap((clerkContext) =>
-    layerDesktopApplicationRuntime.pipe(Layer.provideMerge(Layer.succeedContext(clerkContext))),
+    layerDesktopApplicationRuntime.pipe(
+      Layer.provideMerge(Layer.succeedContext(clerkContext)),
+      Layer.provide(DesktopPreReadyPlatform.layerWaylandOutputWatch),
+    ),
   ),
   Layer.provideMerge(DesktopPreReadyPlatform.layer),
 );

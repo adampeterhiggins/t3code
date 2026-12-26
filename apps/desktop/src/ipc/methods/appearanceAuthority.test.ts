@@ -19,6 +19,7 @@ import * as DesktopEnvironment from "../../app/DesktopEnvironment.ts";
 import * as ElectronApp from "../../electron/ElectronApp.ts";
 import * as ElectronTheme from "../../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../../electron/ElectronWindow.ts";
+import { DesktopTray } from "../../window/DesktopTray.ts";
 import * as DesktopQuickMessage from "../../quickMessage/DesktopQuickMessage.ts";
 import * as DesktopClientSettings from "../../settings/DesktopClientSettings.ts";
 import * as DesktopSnapShot from "../../snapShot/DesktopSnapShot.ts";
@@ -141,6 +142,7 @@ function runtime(input: {
         syncAllAppearance: () => Effect.void,
       }),
     ),
+    Layer.succeed(DesktopTray, { initialize: Effect.void, configure: () => Effect.void }),
     Layer.succeed(
       DesktopQuickMessage.DesktopQuickMessage,
       DesktopQuickMessage.DesktopQuickMessage.of({

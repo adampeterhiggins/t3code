@@ -1,7 +1,7 @@
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { LegendList } from "@legendapp/list/react-native";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { scopeThreadShell, type EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { MenuView } from "@react-native-menu/menu";
 import {
   deriveThreadSubagentsOverview,
@@ -57,6 +57,7 @@ import {
   environmentThreadShells,
   threadFamilies,
 } from "../../state/threads";
+import { useThreadListActions } from "../home/useThreadListActions";
 import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import {
   buildSubagentProviderLookup,
@@ -319,6 +320,7 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
   const insets = useSafeAreaInsets();
   const gt = useGT();
   const messages = useMessages();
+  const { confirmDeleteThread } = useThreadListActions();
 
   useMountThreadFamily(target, "sheet");
   const familyReadState = threadFamilyRead(
@@ -437,6 +439,7 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
     onOpen: openChildThread,
     references,
     onAttach: attachInChat,
+    onDelete: (child) => confirmDeleteThread(scopeThreadShell(target.environmentId, child)),
   };
 
   const listItems: AgentsListItem[] = flattenOverviewToListItems(overview.rows, false);
@@ -545,6 +548,7 @@ type AgentTreeContext = {
   readonly onOpen: (child: SubagentThreadTarget, title: string | null) => void;
   readonly references: ReadonlyMap<string, AgentReference>;
   readonly onAttach: (subagent: OrchestrationV2Subagent, reference: AgentReference) => void;
+  readonly onDelete: (child: OrchestrationV2ThreadShell) => void;
 };
 
 function AgentSubtree(props: {
@@ -647,6 +651,7 @@ function AgentRowBody(props: {
   const reference = row.subagent
     ? (tree.references.get(agentReferenceKey(row.subagent)) ?? null)
     : null;
+  const { childShell } = row;
   const displaySubagent =
     row.subagent ??
     (row.childShell !== null
@@ -749,6 +754,14 @@ function AgentRowBody(props: {
             : gt`Opens a read-only view of this agent's thread on ${{ label: target.linked.label }}`
       }
       stop={props.stop}
+      onDelete={
+        childShell === null || row.subtreeActive
+          ? null
+          : {
+              label: gt({ context: "verb, thread action" })`Delete`,
+              onPress: () => tree.onDelete(childShell),
+            }
+      }
     />
   );
   if (reference === null || subagent === null) return treeRow;

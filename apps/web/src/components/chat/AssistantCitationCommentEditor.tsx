@@ -1,3 +1,4 @@
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
 import {
@@ -479,16 +480,24 @@ export function AssistantCitationCommentEditor({
                 {...(saveDraft ? { onSaveDraft: saveDraft } : {})}
               />
             ) : (
-              <Button
-                size="xs"
-                disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
-                onPointerDown={(event) => event.preventDefault()}
-                onClick={submit}
+              <SharedTooltipTrigger
+                disabled={commentTooLong}
+                label={gt`Save to composer`}
+                side="bottom"
+                render={
+                  <Button
+                    size="xs"
+                    disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
+                    onPointerDown={(event) => event.preventDefault()}
+                    data-citation-save=""
+                    onClick={submit}
+                  />
+                }
               >
                 {commentTooLong
                   ? gt`Shorten comment`
                   : gt({ context: "verb, saves the comment" })`Save`}
-              </Button>
+              </SharedTooltipTrigger>
             )}
           </>
         )}

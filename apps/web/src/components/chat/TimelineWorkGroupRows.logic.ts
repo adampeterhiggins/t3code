@@ -4,10 +4,10 @@ import {
 } from "@t3tools/client-runtime/work-log/presentation";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 import * as DateTime from "effect/DateTime";
-import { type M, msg } from "gt-react";
+import { type M } from "gt-react";
 import { workEntryDisplayIndicatesToolFailure, type WorkLogEntry } from "../../session-logic";
+import { formatWholeSecondsDuration } from "@t3tools/shared/orchestrationTimingCopy";
 
 export function formatWorkingTimerNow(
   startIso: string,
@@ -15,19 +15,7 @@ export function formatWorkingTimerNow(
   m: M,
 ): string {
   const startedAtMs = Date.parse(startIso);
-  if (!Number.isFinite(startedAtMs)) {
-    return m(msg`${{ seconds: 0 }}s`);
-  }
-
-  const elapsedSeconds = Math.max(
-    0,
-    Math.floor((toServerClock(environmentId, Date.now()) - startedAtMs) / 1000),
-  );
-  if (elapsedSeconds < 60) {
-    return m(msg`${{ seconds: elapsedSeconds }}s`);
-  }
-
-  return formatDuration(elapsedSeconds * 1_000, m);
+  return formatWholeSecondsDuration(toServerClock(environmentId, Date.now()) - startedAtMs, m);
 }
 /** Calls at least this long stand out in a group's hover card. */
 export const SLOW_TOOL_CALL_MS = 10_000;
