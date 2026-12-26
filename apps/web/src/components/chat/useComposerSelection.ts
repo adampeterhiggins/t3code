@@ -93,6 +93,10 @@ interface ComposerSelectionInput {
   readonly scheduleComposerFocus: () => void;
 }
 
+export function rememberedModelOptions(instanceId: ProviderInstanceId, model: string) {
+  return useComposerDraftStore.getState().stickyOptionsByModelByProvider[instanceId]?.[model];
+}
+
 /**
  * The composer's choices for the next turn: provider and model, runtime and interaction mode,
  * and where a new thread runs (local or a new worktree, from the remote's tip or not).
@@ -255,11 +259,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       if (options?.focusComposer !== false) scheduleComposerFocus();
       return;
     }
-    // Restore this model's own remembered options; without any, carry over
-    // the previous model's options that the new model also exposes, so a
-    // reasoning-effort choice survives switching within a model family.
-    const rememberedOptions =
-      useComposerDraftStore.getState().stickyOptionsByModelByProvider[instanceId]?.[resolvedModel];
+    const rememberedOptions = rememberedModelOptions(instanceId, resolvedModel);
     const threadSelection = activeThread.modelSelection;
     // This pick replaces the stored options, so the thread's own model carries them over.
     const pickOptions =

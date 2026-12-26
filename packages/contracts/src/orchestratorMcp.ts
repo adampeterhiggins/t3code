@@ -48,6 +48,7 @@ import {
   OrchestrationV2DelegatedFrom,
   OrchestrationV2FileOperation,
   OrchestrationV2RunStatus,
+  OrchestrationV2ThreadShell,
   OrchestrationV2TurnItemStatus,
   type OrchestrationV2ThreadHandoff,
   isProviderNativeSubagentThread,
@@ -618,6 +619,8 @@ export const OrchestratorMcpThreadDetail = Schema.Struct({
   creationSource: OrchestrationV2CreationSource,
   status: OrchestratorMcpThreadStatus,
   latestRunId: Schema.NullOr(RunId),
+  lastErrorClass: OrchestrationV2ThreadShell.fields.lastErrorClass,
+  usageLimitResetAt: OrchestrationV2ThreadShell.fields.usageLimitResetAt,
   activeRunId: Schema.NullOr(RunId),
   providerInstanceId: ProviderInstanceId,
   model: Schema.String,
@@ -738,6 +741,39 @@ export const OrchestratorMcpContextLinks = Schema.Array(
     description:
       "Links to attach as context, read now and sent with the message: Slack message permalinks (the whole thread), Discord message links (the whole thread), Notion pages, Google Drive files, Calendar events and Gmail conversations (including heading and cell-range links), Granola meeting notes, Linear issues, projects, documents, and initiatives, GitHub issues, GitHub releases, tags, branches, and commits (with release notes or the commit message), GitHub repository roots (cloned into the thread's context folder), and up to 5 public web pages (their title and description). localhost, LAN and tailnet URLs cannot be read: leave them in the text. A link that also appears in the message text is replaced there by its chip; the rest are appended. Pull request links are not attachable; leave them in the text. Fails if an integration is not connected or the link cannot be read.",
   });
+/** A read item. An agent's leave out unset and default fields, and `text` that the command fields repeat. */
+export const OrchestratorMcpThreadReadItem = OrchestratorMcpThreadTimelineItem.mapFields(
+  Struct.mapPick(
+    [
+      "visibility",
+      "sourceThreadId",
+      "messageId",
+      "createdBy",
+      "creationSource",
+      "status",
+      "title",
+      "text",
+      "textTruncated",
+    ],
+    Schema.optional,
+  ),
+);
+export type OrchestratorMcpThreadReadItem = typeof OrchestratorMcpThreadReadItem.Type;
+
+/**
+ * What `t3_thread_read` returns. Clients outside a thread (the CLI, linked environments on other
+ * versions) get every `OrchestratorMcpThreadReadResult` field. An agent's items are short, and its
+ * later pages only identify the thread.
+ */
+export const OrchestratorMcpThreadReadPage = Schema.Struct({
+  ...OrchestratorMcpThreadReadResult.fields,
+  thread: Schema.Struct({
+    ...Struct.map(OrchestratorMcpThreadDetail.fields, Schema.optional),
+    ...Struct.pick(OrchestratorMcpThreadDetail.fields, ["threadId", "title", "link"]),
+  }),
+  items: Schema.Array(OrchestratorMcpThreadReadItem),
+});
+export type OrchestratorMcpThreadReadPage = typeof OrchestratorMcpThreadReadPage.Type;
 
 export const OrchestratorMcpThreadSendInput = Schema.Struct({
   environmentId: OrchestratorMcpEnvironmentTarget,
