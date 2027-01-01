@@ -62,7 +62,7 @@ VP = $(if $(wildcard node_modules/.bin/vp),./node_modules/.bin/vp,vp)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help deps phone update-cert update-install update-next update-prune update-pull update-push update-setup update-serve update-serve-stop update-status
+.PHONY: help deps phone update-cert update-config update-install update-next update-prune update-pull update-push update-setup update-serve update-serve-stop update-status
 
 ##@ Local update loop
 
@@ -129,7 +129,24 @@ deps: ## Run 'vp i' only if pnpm-lock.yaml changed since the last install
 		$(VP) i; \
 	fi
 
-update-build-%: deps ## Build version % into release-mock (signed, mock feed, zip)
+# Without these values a build still succeeds, but with T3 Connect turned off.
+# SKIP_BUILD=1 packages old output, so that must contain the current key too.
+update-config: ## Check that builds will include the T3 Connect config
+	@KEY="$$(node --input-type=module -e 'import { loadRepoEnv } from "./scripts/lib/public-config.ts"; const env = loadRepoEnv(); const missing = ["T3CODE_CLERK_PUBLISHABLE_KEY", "T3CODE_CLERK_JWT_TEMPLATE", "T3CODE_CLERK_CLI_OAUTH_CLIENT_ID", "T3CODE_RELAY_URL"].filter((name) => !env[name]?.trim()); if (missing.length > 0) { console.error("Missing T3 Connect config: " + missing.join(", ")); process.exit(1); } console.log(env.T3CODE_CLERK_PUBLISHABLE_KEY);')" || { \
+		echo "T3 Connect sign-in would not work in this build. Copy the missing values from .env.example into $(CURDIR)/.env."; \
+		exit 1; \
+	}; \
+	if [ "$(SKIP_BUILD)" = 1 ]; then \
+		for dir in apps/web/dist apps/server/dist apps/desktop/dist-electron; do \
+			if ! grep -rqF -- "$$KEY" "$$dir" 2>/dev/null; then \
+				echo "$$dir was not compiled with the current T3 Connect config. Build again without SKIP_BUILD=1."; \
+				exit 1; \
+			fi; \
+		done; \
+	fi; \
+	printf "  ok    T3 Connect config present\n"
+
+update-build-%: update-config deps ## Build version % into release-mock (signed, mock feed, zip)
 	@if ! security find-identity -v -p codesigning | grep -qF "$(IDENTITY)"; then \
 		echo "No identity \"$(IDENTITY)\" — run 'make update-cert' first."; \
 		echo "An adhoc build can check and download, but Squirrel refuses the install."; \

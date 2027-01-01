@@ -1997,6 +1997,10 @@ finishes; `make update-push` and `make update-pull` copy it later. Both Macs mus
 certificate. `make update-next` refuses a checkout that lacks commits the latest release was built
 with, which would offer older code as a newer version; `FORCE=1` overrides it.
 
+These builds stop before compiling if any T3 Connect value from `.env.example` is missing, because
+the app would build but sign-in could not load. Each checkout needs its own gitignored `.env`, and
+`FORCE=1` does not override this. Ordinary source builds can still leave T3 Connect off.
+
 Run `make update-setup` on each paired Mac from its permanent checkout after installing dependencies
 and confirming `make update-pull` can connect without prompting. Stop any manually started feed
 with `make update-serve-stop` first. Setup installs two per-user LaunchAgents in
