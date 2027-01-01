@@ -1,6 +1,12 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { SyncedTheme } from "@t3tools/contracts/settings";
 import {
+  installedThemes,
+  mobileThemeIdFromSynced,
+  retainEnvironmentThemeCopies,
+  syncedThemeIdOf,
+} from "@t3tools/client-runtime/environment-themes";
+import {
   isAtomCommandInterrupted,
   runAtomCommand,
   squashAtomCommandFailure,
@@ -15,22 +21,17 @@ import { getMessages, msg } from "gt-react-native";
 
 import * as Dialog from "../../../components/ui/Dialog";
 import { isSystemColorsAvailable } from "../../../lib/materialYouPalette";
-import {
-  isCustomMobileThemeId,
-  mobileThemeIdFromSynced,
-  resolveMobileThemeIds,
-  retainEnvironmentThemeCopies,
-  syncedThemeIdOf,
-} from "../../../lib/mobileTheme";
+import { customMobileThemeId } from "../../../lib/mobileTheme";
 import type { Preferences } from "../../../persistence/mobile-preferences";
 import { appAtomRegistry } from "../../../state/atom-registry";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../../state/preferences";
 import {
   environmentServerConfigsAtom,
-  publishedEnvironmentThemesAtom,
+  environmentThemes,
   serverEnvironment,
 } from "../../../state/server";
-import { resolveThemeAppearance } from "./AppearancePreferencesProvider";
+import { resolveStoredThemeIds, resolveThemeAppearance } from "./AppearancePreferencesProvider";
+import { shareTheme } from "./themeSharing";
 
 function readPreferences(): Preferences | null {
   const result = appAtomRegistry.get(mobilePreferencesAtom);
@@ -38,7 +39,7 @@ function readPreferences(): Preferences | null {
 }
 
 function localPair(preferences: Preferences): ThemePair {
-  const ids = resolveMobileThemeIds(preferences);
+  const ids = resolveStoredThemeIds(preferences);
   return { light: syncedThemeIdOf(ids.light), dark: syncedThemeIdOf(ids.dark) };
 }
 
@@ -58,13 +59,11 @@ function newestSyncedTheme(): {
 }
 
 function adoptPatch(preferences: Preferences, theme: SyncedTheme): Partial<Preferences> {
-  const published = appAtomRegistry.get(publishedEnvironmentThemesAtom);
+  const own = preferences.customThemes ?? [];
+  const published = appAtomRegistry.get(environmentThemes.publishedAtom);
   const copies = preferences.environmentThemes ?? [];
-  const available = [
-    ...published,
-    ...copies.filter((copy) => !published.some((p) => p.id === copy.id)),
-  ];
-  const current = resolveMobileThemeIds(preferences);
+  const available = installedThemes(own, published, copies);
+  const current = resolveStoredThemeIds(preferences);
   const light =
     mobileThemeIdFromSynced(theme.light, "light", available, isSystemColorsAvailable) ??
     current.light;
@@ -74,11 +73,21 @@ function adoptPatch(preferences: Preferences, theme: SyncedTheme): Partial<Prefe
     lightThemeId: light,
     darkThemeId: dark,
     themeId: resolveThemeAppearance(preferences) === "dark" ? dark : light,
-    environmentThemes: retainEnvironmentThemeCopies([light, dark], published, copies),
+    environmentThemes: retainEnvironmentThemeCopies({ light, dark }, own, published, copies),
   };
 }
 
-async function push(environmentIds: ReadonlyArray<EnvironmentId>, theme: SyncedTheme) {
+async function push(
+  preferences: Preferences,
+  environmentIds: ReadonlyArray<EnvironmentId>,
+  theme: SyncedTheme,
+) {
+  // Other devices can only show a theme added here once it is shared, and current.
+  const picked = Object.values(resolveStoredThemeIds(preferences));
+  for (const own of preferences.customThemes ?? []) {
+    if (!picked.includes(customMobileThemeId(own))) continue;
+    await shareTheme(own);
+  }
   const failures = await Promise.all(
     environmentIds.map(async (environmentId) => {
       const result = await runAtomCommand(
@@ -120,10 +129,8 @@ function evaluate(): void {
   const seen = { themeSyncSeenSetAts: rememberThemeSyncSetAt(seenSetAts, action.theme.setAt) };
   if (action.type === "push") {
     baseline = local;
-    // A theme added on this device has no published palette for the others to show.
-    if (isCustomMobileThemeId(local.light) || isCustomMobileThemeId(local.dark)) return;
     void runAtomCommand(appAtomRegistry, saveMobilePreferences, seen);
-    void push(environmentIds, action.theme);
+    void push(preferences, environmentIds, action.theme);
     return;
   }
   const patch = { ...adoptPatch(preferences, action.theme), ...seen };
@@ -145,7 +152,7 @@ export function installThemeSync(): () => void {
   const unsubscribes = [
     appAtomRegistry.subscribe(mobilePreferencesAtom, evaluate),
     appAtomRegistry.subscribe(environmentServerConfigsAtom, evaluate),
-    appAtomRegistry.subscribe(publishedEnvironmentThemesAtom, evaluate),
+    appAtomRegistry.subscribe(environmentThemes.publishedAtom, evaluate),
   ];
   evaluate();
   return () => {

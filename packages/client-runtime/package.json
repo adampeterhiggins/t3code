@@ -328,6 +328,8 @@
     "./pull-request-list": "./src/pullRequestList.ts",
     "./model-traits": "./src/modelTraits.ts",
     "./theme-editor": "./src/themeEditor.ts",
+    "./theme-sharing": "./src/themeSharing.ts",
+    "./environment-themes": "./src/environmentThemes.ts",
     "./pull-request-reviewers": "./src/pullRequestReviewers.ts",
     "./checkout-branch": "./src/checkoutBranch.ts",
     "./issue-links": "./src/issueLinks.ts",

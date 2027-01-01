@@ -17,7 +17,7 @@ import { useSyncExternalStore } from "react";
 import { Platform } from "nitro-ui-core";
 import { Appearance } from "nitro-ui-renderer";
 
-import { preferencesAtom } from "../state/preferences.ts";
+import { installedThemesAtom, preferencesAtom } from "../state/preferences.ts";
 import type { ThemeId } from "../state/preferences.logic.ts";
 import {
   materialYouPaletteToMobileThemeVariables,
@@ -340,7 +340,7 @@ export function useTheme(): Theme {
   const themeId = useAtomValue(preferencesAtom, (preferences) =>
     appearance === "dark" ? preferences.darkThemeId : preferences.lightThemeId,
   );
-  const customThemes = useAtomValue(preferencesAtom, (preferences) => preferences.customThemes);
+  const customThemes = useAtomValue(installedThemesAtom);
   return themeFor(themeId, appearance, customThemes);
 }
 

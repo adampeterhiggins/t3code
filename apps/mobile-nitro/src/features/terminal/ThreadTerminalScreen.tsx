@@ -31,7 +31,7 @@ import {
   normalizeTerminalFontSize,
   TERMINAL_FONT_SIZE_STEP,
 } from "../../state/preferences.logic.ts";
-import { preferencesAtom, savePreferences } from "../../state/preferences.ts";
+import { installedThemesAtom, preferencesAtom, savePreferences } from "../../state/preferences.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { environmentSession, readEnvironmentScope } from "../../state/server.ts";
 import {
@@ -246,7 +246,7 @@ function ThreadTerminal(props: {
   const activeThemeId = useAtomValue(preferencesAtom, (p) =>
     appearance === "dark" ? p.darkThemeId : p.lightThemeId,
   );
-  const customThemes = useAtomValue(preferencesAtom, (p) => p.customThemes);
+  const customThemes = useAtomValue(installedThemesAtom);
   const fontSize = typography.appearance.terminalFontSize;
   const terminalTheme = getMobileTerminalTheme(activeThemeId, appearance, customThemes);
   const presentation = useAtomValue(environmentPresentations.presentationAtom(environmentId));

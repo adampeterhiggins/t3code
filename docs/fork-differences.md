@@ -2598,14 +2598,17 @@ card offers to update the shared copy after an edit or to stop sharing. A shared
 follows edits other devices publish while it still matches what this device last saw shared.
 Sharing needs the settings-write permission.
 
-Upstream mobile ignores environment themes. Here mobile lists the themes every connected
-environment publishes next to its own, applies the chosen palette (terminal included) at
-runtime, and keeps a copy so the theme still works offline. Mobile can also create, edit, and
-delete shared themes from a background and accent color, and has web's **Contrast** setting,
-applied to the same text and border colors. Mobile still does not follow an environment's default
-theme.
+Upstream mobile keeps the themes added with **Add theme** on the device and ignores environment
+themes. Here both mobile clients list the themes every connected environment publishes next to the
+device's own, and keep a copy of a picked one so it still works offline. The card's menu can edit,
+share, stop sharing, and remove a theme. A theme created on mobile is shared with every connected
+environment that allows it, an edit to a shared theme updates the shared copies, and an imported
+theme stays on the device until it is shared. An added theme's terminal uses its own 16 ANSI colors.
+Mobile does not follow an environment's default theme.
 
-**Sync theme across devices** is a per-device toggle on web, desktop, and mobile. Devices with it
+The Expo app also has web's **Contrast** setting, applied to the same text and border colors.
+
+**Sync theme across devices** is a per-device toggle on web, desktop, and the Expo app. Devices with it
 on share their light and dark theme choices through the `syncedTheme` server setting, separate
 from the `t3 theme set` default.
 
@@ -2614,7 +2617,8 @@ controls in [ThemeSettings.tsx](../apps/web/src/components/settings/ThemeSetting
 [themeSync.ts](../packages/client-runtime/src/themeSync.ts) with its web
 ([useThemeSync.ts](../apps/web/src/hooks/useThemeSync.ts)) and mobile
 ([themeSync.ts](../apps/mobile/src/features/settings/appearance/themeSync.ts)) controllers, and
-the mobile [theme editor](../apps/mobile/src/features/settings/SettingsThemeEditorRouteScreen.tsx),
+[environmentThemes.ts](../packages/client-runtime/src/environmentThemes.ts) and
+[themeSharing.ts](../packages/client-runtime/src/themeSharing.ts) for both mobile clients,
 and `applyMobileContrast` in [mobileTheme.ts](../packages/shared/src/mobileTheme.ts).
 User guide: [Appearance](./user/appearance.md#share-a-custom-theme).
 
@@ -2624,8 +2628,8 @@ Themes carry the terminal's 16 ANSI colors. A VS Code import reads `terminal.ans
 ones with VS Code's defaults, and the theme editor's advanced view edits them under **Terminal
 colors**. Built-in themes keep Ghostty's stock palette. Appearance settings add **Terminal cursor**
 (block, bar, or underline) and **Terminal line height**, and terminal text is centred on the
-font's line box rather than its ink. This is web and desktop; mobile keeps its own terminal palette
-and metrics.
+font's line box rather than its ink. This is web and desktop; mobile keeps its own metrics, and its
+own palette for built-in themes.
 
 Code: `TERMINAL_ANSI_ROLES` in [themePalettes.ts](../packages/shared/src/themePalettes.ts),
 `applyPalette` and `setDefaultCursorStyle` in

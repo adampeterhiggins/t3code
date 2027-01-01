@@ -1,6 +1,3 @@
-import type { EnvironmentTheme } from "@t3tools/contracts/server";
-import { useAtomValue } from "@effect/atom-react";
-import { useNavigation } from "@react-navigation/native";
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import { memo, useId, useState, type ReactNode } from "react";
@@ -13,8 +10,6 @@ import { mixThemePreviewBase, THEME_PREVIEW_RENDER_SPECS } from "@t3tools/shared
 import { SymbolView } from "../../../../components/ui/AppSymbol";
 import { AppText as Text } from "../../../../components/ui/AppText";
 import {
-  environmentMobileThemeId,
-  environmentThemeAppearances,
   getMobileThemePreviewColors,
   customMobileThemeId,
   MOBILE_THEME_OPTIONS,
@@ -27,12 +22,13 @@ import {
 import { getMobileUniwindThemeName } from "../../../../lib/mobileThemeRuntime";
 import type { MessageResolver } from "../../../../i18n/messages";
 import { cn } from "../../../../lib/cn";
-import {
-  publishedEnvironmentThemesAtom,
-  themeEditingEnvironmentIdsAtom,
-} from "../../../../state/server";
 import { useAppearancePreferences } from "../AppearancePreferencesProvider";
-import { AddThemeCard, CustomThemeMenu, ThemeEditorSheet } from "../components/CustomThemes";
+import {
+  AddThemeCard,
+  CustomThemeMenu,
+  SharedThemeMark,
+  ThemeEditorSheet,
+} from "../components/CustomThemes";
 import { ThemePreviewPane } from "../components/ThemePreviewPane";
 
 const THEME_NAMES: Readonly<Record<string, string | Msg>> = {
@@ -61,29 +57,20 @@ const APPEARANCE_MODES: ReadonlyArray<{
 
 const previewPercentage = (value: number) => `${value * 100}%`;
 
-export const PreviewOrb = memo(function PreviewOrb(props: {
+const PreviewOrb = memo(function PreviewOrb(props: {
   readonly appearance: MobileThemeAppearance;
   readonly compact?: boolean;
   readonly themeId: MobileThemeId;
-  /** Replaces the published themes, to preview a draft. */
-  readonly environmentThemes?: ReadonlyArray<EnvironmentTheme>;
 }) {
   const idPrefix = useId().replaceAll(":", "");
   const accentGradientId = `${idPrefix}-accent-glow`;
   const actionGradientId = `${idPrefix}-action-glow`;
-  const preferences = useAppearancePreferences();
-  const { systemColorPalettes, customThemes } = preferences;
-  const environmentThemes = props.environmentThemes ?? preferences.environmentThemes;
+  const { systemColorPalettes, customThemes } = useAppearancePreferences();
   const palette = systemColorPalettes?.[props.appearance];
   const colors =
     props.themeId === "material-you" && palette
       ? { canvas: palette.surface, accent: palette.primary, messageAction: palette.tertiary }
-      : getMobileThemePreviewColors(
-          props.themeId,
-          props.appearance,
-          customThemes,
-          environmentThemes,
-        );
+      : getMobileThemePreviewColors(props.themeId, props.appearance, customThemes);
   const spec = THEME_PREVIEW_RENDER_SPECS[props.appearance];
   const accentRadius = Math.hypot(
     Math.max(spec.accent.center[0], 1 - spec.accent.center[0]),
@@ -153,11 +140,8 @@ export const PreviewOrb = memo(function PreviewOrb(props: {
   );
 });
 
-const BOTH_APPEARANCES: ReadonlyArray<MobileThemeAppearance> = ["light", "dark"];
-
 function ThemeCard(props: {
   readonly disabled: boolean;
-  readonly onEdit?: () => void;
   readonly darkSelected: boolean;
   readonly label: string;
   readonly lightSelected: boolean;
@@ -166,11 +150,11 @@ function ThemeCard(props: {
   readonly themeId: MobileThemeId;
   /** The palettes the theme has. */
   readonly appearances?: ReadonlyArray<MobileThemeAppearance>;
-  /** Edits and removes a theme the user added. */
+  /** Edits, shares and removes a theme that was added. */
   readonly menu?: ReactNode;
 }) {
   const gt = useGT();
-  const appearances = props.appearances ?? BOTH_APPEARANCES;
+  const appearances = props.appearances ?? ["light", "dark"];
   const choice = (appearance: MobileThemeAppearance, selected: boolean) => (
     <Pressable
       accessibilityHint={
@@ -243,45 +227,7 @@ function ThemeCard(props: {
         </Text>
         {props.menu}
       </View>
-      {props.onEdit ? (
-        <Pressable
-          accessibilityLabel={gt`Edit ${{ theme: props.label }}`}
-          accessibilityRole="button"
-          className="absolute right-2 top-2 size-8 items-center justify-center rounded-full active:bg-subtle"
-          hitSlop={6}
-          onPress={props.onEdit}
-        >
-          <SymbolView
-            name="pencil"
-            size={14}
-            tintColorClassName="accent-foreground-muted"
-            type="monochrome"
-            weight="medium"
-          />
-        </Pressable>
-      ) : null}
     </View>
-  );
-}
-
-function CreateThemeCard(props: { readonly onPress: () => void }) {
-  const gt = useGT();
-  return (
-    <Pressable
-      accessibilityLabel={gt`Create theme`}
-      accessibilityRole="button"
-      className="min-h-[136px] min-w-36 flex-1 basis-[47%] items-center justify-center gap-2 rounded-[24px] border border-dashed border-border px-2 py-4 active:bg-subtle"
-      onPress={props.onPress}
-    >
-      <SymbolView
-        name="plus"
-        size={20}
-        tintColorClassName="accent-foreground-muted"
-        type="monochrome"
-        weight="medium"
-      />
-      <Text className="text-lg font-t3-medium">{gt`Create theme`}</Text>
-    </Pressable>
   );
 }
 
@@ -374,11 +320,7 @@ export function ThemeAppearanceSection() {
     themeMode,
     systemColorsAvailable,
     customThemes,
-    environmentThemes,
   } = useAppearancePreferences();
-  const navigation = useNavigation();
-  const canEditThemes = useAtomValue(themeEditingEnvironmentIdsAtom).length > 0;
-  const publishedThemes = useAtomValue(publishedEnvironmentThemesAtom);
   // What the open editor changes: a theme, or null for a new one.
   const [editing, setEditing] = useState<{ readonly theme: ThemeDefinition | null } | null>(null);
 
@@ -418,36 +360,6 @@ export function ThemeAppearanceSection() {
               themeId={theme.id}
             />
           ))}
-          {environmentThemes.map((theme) => {
-            const themeId = environmentMobileThemeId(theme.id);
-            const appearances = environmentThemeAppearances(theme);
-            return (
-              <ThemeCard
-                appearances={appearances}
-                disabled={!isReady}
-                key={themeId}
-                label={theme.name}
-                darkSelected={themeId === themeIds.dark}
-                lightSelected={themeId === themeIds.light}
-                onSelect={(appearance) => setThemeIdForAppearance(appearance, themeId)}
-                onSelectBoth={() =>
-                  appearances.length === 1
-                    ? setThemeIdForAppearance(appearances[0]!, themeId)
-                    : setThemeIdForBothAppearances(themeId)
-                }
-                {...(canEditThemes && publishedThemes.some((published) => published.id === theme.id)
-                  ? {
-                      onEdit: () =>
-                        navigation.navigate("SettingsThemeEditor", { themeId: theme.id }),
-                    }
-                  : {})}
-                themeId={themeId}
-              />
-            );
-          })}
-          {canEditThemes ? (
-            <CreateThemeCard onPress={() => navigation.navigate("SettingsThemeEditor", {})} />
-          ) : null}
           {customThemes.map((theme) => {
             const id = customMobileThemeId(theme);
             const appearances = mobileThemeAppearances(theme);
@@ -464,7 +376,12 @@ export function ThemeAppearanceSection() {
                   for (const appearance of appearances) setThemeIdForAppearance(appearance, id);
                 }}
                 themeId={id}
-                menu={<CustomThemeMenu theme={theme} onEdit={() => setEditing({ theme })} />}
+                menu={
+                  <>
+                    <SharedThemeMark theme={theme} />
+                    <CustomThemeMenu theme={theme} onEdit={() => setEditing({ theme })} />
+                  </>
+                }
               />
             );
           })}

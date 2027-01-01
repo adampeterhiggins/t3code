@@ -9,6 +9,7 @@ import {
   themeDraftSections,
   themeFromDraft,
 } from "@t3tools/client-runtime/theme-editor";
+import { storableTheme } from "@t3tools/client-runtime/theme-sharing";
 import { customMobileThemeId, type MobileThemeAppearance } from "@t3tools/shared/mobileTheme";
 import { msg } from "gt-i18n";
 import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navigation";
@@ -17,7 +18,9 @@ import { useMemo, useState } from "react";
 
 import { useMessages } from "../../i18n/messages.ts";
 import type { SettingsRoutes } from "../../routes.ts";
-import { preferencesAtom, readPreferences } from "../../state/preferences.ts";
+import { shareTheme } from "../../state/environmentThemes.ts";
+import { installedThemesAtom, publishedThemesAtom } from "../../state/preferences.ts";
+import { appAtomRegistry } from "../../state/registry.ts";
 import { ColorRow } from "../../ui/ColorRow.tsx";
 import { GroupedSection } from "../../ui/Grouped.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
@@ -55,10 +58,11 @@ export function ThemeEditorScreen() {
   const { themeId } = useRoute().params as SettingsRoutes["ThemeEditor"];
   const m = useMessages();
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
-  const customThemes = useAtomValue(preferencesAtom, (preferences) => preferences.customThemes);
-  const [opened] = useState(() =>
-    themeDraft(customThemes.find((theme) => theme.id === themeId) ?? null),
-  );
+  const customThemes = useAtomValue(installedThemesAtom);
+  const [opened] = useState(() => {
+    const edited = customThemes.find((theme) => theme.id === themeId);
+    return themeDraft(edited === undefined ? null : storableTheme(edited));
+  });
   const [saving, setSaving] = useState(false);
   const { draft, setDraft, leave, restore } = useGuardedDraft({
     key: `theme:${themeId ?? ""}`,
@@ -80,7 +84,7 @@ export function ThemeEditorScreen() {
     if (saving) return;
     dismissKeyboard();
     setAttempted(true);
-    const found = themeDraftProblem(draft, readPreferences().customThemes);
+    const found = themeDraftProblem(draft, appAtomRegistry.get(installedThemesAtom));
     if (found !== null) {
       if (found.appearance !== null) setAppearance(found.appearance);
       setScrollTo({ key: found.appearance === null ? "name" : "colors" });
@@ -90,6 +94,9 @@ export function ThemeEditorScreen() {
       const theme = themeFromDraft(draft, m);
       setSaving(true);
       await saveCustomTheme(theme, draft.editing === null);
+      // A theme made here is shared from the start; a change to a shared one reaches its copies.
+      const shared = appAtomRegistry.get(publishedThemesAtom).some(({ id }) => id === theme.id);
+      if (draft.editing === null || shared) void shareTheme(theme);
     } catch (cause) {
       setSaving(false);
       await showAlert(m(msg("Could not save the theme.")), errorDisplayMessage(cause, m) ?? "");

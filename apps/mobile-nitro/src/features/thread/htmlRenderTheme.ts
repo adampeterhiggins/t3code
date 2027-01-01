@@ -13,7 +13,7 @@ import {
   nativeColors,
 } from "@t3tools/shared/mobileTheme";
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
-import { preferencesAtom } from "../../state/preferences.ts";
+import { installedThemesAtom, preferencesAtom } from "../../state/preferences.ts";
 import type { ThemeId } from "../../state/preferences.logic.ts";
 import {
   materialYouPaletteToMobileThemeVariables,
@@ -77,9 +77,10 @@ function themeFor(
 export function useHtmlRenderTheme(): HtmlRenderTheme {
   const appearance = useTheme().appearance;
   const preferences = useAtomValue(preferencesAtom);
+  const installedThemes = useAtomValue(installedThemesAtom);
   return themeFor(
     appearance === "dark" ? preferences.darkThemeId : preferences.lightThemeId,
     appearance,
-    preferences.customThemes,
+    installedThemes,
   );
 }

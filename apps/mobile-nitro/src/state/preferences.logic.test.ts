@@ -56,6 +56,8 @@ describe("decodePreferences", () => {
       customThemes: [
         { id: "mine", label: "Mine", appearance: "dark", colors: T3_CHAT_DARK, managed: true },
       ],
+      environmentThemes: [{ id: "nightfall", name: "Nightfall", appearance: "dark", colors: {} }],
+      sharedThemeBases: { "laptop:mine": "1" },
       toolCallVisibility: "hideSuccessful",
       fontId: "dm-sans",
       monoFontId: "meslo",

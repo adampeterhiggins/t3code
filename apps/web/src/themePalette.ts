@@ -31,6 +31,7 @@ import {
   type ThemeRgbColor,
 } from "@t3tools/shared/themeColors";
 import {
+  environmentThemeFileFromDefinition,
   getThemeColorsForMode,
   getThemeModes,
   isRecord,
@@ -833,18 +834,7 @@ export function serializeThemeFile(theme: ThemeDefinition): string {
   return `${JSON.stringify(file, null, 2)}\n`;
 }
 
-/** The full palette, so clients without the web's seed generator (mobile) render it exactly. */
-export function environmentThemeFileFromDefinition(theme: ThemeDefinition): EnvironmentThemeFile {
-  const canonicalTheme = canonicalizeThemeDefinition(theme);
-  return {
-    version: THEME_FILE_VERSION,
-    name: canonicalTheme.label,
-    appearance: canonicalTheme.appearance,
-    colors: canonicalTheme.colors,
-    ...(canonicalTheme.variants ? { variants: canonicalTheme.variants } : {}),
-    ...(canonicalTheme.css ? { css: canonicalTheme.css } : {}),
-  };
-}
+export { environmentThemeFileFromDefinition };
 
 export type EnvironmentThemeShareState = "unshared" | "shared" | "outdated";
 

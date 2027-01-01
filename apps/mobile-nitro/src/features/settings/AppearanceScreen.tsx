@@ -18,6 +18,7 @@ import { Text, View } from "nitro-ui-renderer";
 
 import { type MessageResolver, useFormattingLocale, useMessages } from "../../i18n/messages.ts";
 import {
+  installedThemesAtom,
   preferencesAtom,
   preferencesLoadedAtom,
   savePreferences,
@@ -50,7 +51,7 @@ import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { themeFor, useTheme } from "../../ui/theme.ts";
 import { ChoiceMenuRow, Note, ToggleRow } from "./controls.tsx";
-import { AddThemeCard, CustomThemeMenu } from "./CustomThemes.tsx";
+import { AddThemeCard, CustomThemeMenu, SharedThemeMark } from "./CustomThemes.tsx";
 import { ThemePreviewPane } from "./ThemePreviewPane.tsx";
 
 const MODES: ReadonlyArray<{ readonly id: ThemePreference; readonly label: string | Msg }> = [
@@ -143,7 +144,7 @@ function ModeCard(props: {
   readonly themeIds: { readonly light: ThemeId; readonly dark: ThemeId };
 }) {
   const theme = useTheme();
-  const customThemes = useAtomValue(preferencesAtom, (preferences) => preferences.customThemes);
+  const customThemes = useAtomValue(installedThemesAtom);
   const panes: ReadonlyArray<MobileThemeAppearance> =
     props.mode === "auto" ? ["light", "dark"] : [props.mode];
   return (
@@ -225,7 +226,7 @@ function Orb(props: {
   readonly onPress: () => void;
 }) {
   const theme = useTheme();
-  const customThemes = useAtomValue(preferencesAtom, (preferences) => preferences.customThemes);
+  const customThemes = useAtomValue(installedThemesAtom);
   const stops = orbGradient(props.themeId, props.appearance, props.systemPalettes, customThemes);
   return (
     <Pressable
@@ -288,8 +289,9 @@ function ThemeCard(props: {
   readonly darkSelected: boolean;
   /** The palettes the theme has. */
   readonly appearances?: ReadonlyArray<MobileThemeAppearance>;
-  /** Edits and removes a theme the user added. */
+  /** Edits, shares and removes a theme that was added. */
   readonly menu?: ReactNode;
+  readonly mark?: ReactNode;
 }) {
   const theme = useTheme();
   const light = props.appearances?.includes("light") !== false;
@@ -347,6 +349,9 @@ function ThemeCard(props: {
         </Text>
         {props.menu === undefined ? null : (
           <View layout={{ position: "absolute", right: -4, top: -10 }}>{props.menu}</View>
+        )}
+        {props.mark === undefined ? null : (
+          <View layout={{ position: "absolute", left: 8, top: 5 }}>{props.mark}</View>
         )}
       </View>
     </Pressable>
@@ -577,7 +582,8 @@ export function AppearanceScreen() {
   const availableThemes = MOBILE_THEME_OPTIONS.filter(
     (option) => option.id !== "material-you" || systemColorsAvailable,
   );
-  const themeIds = resolveMobileThemeIds(preferences);
+  const customThemes = useAtomValue(installedThemesAtom);
+  const themeIds = resolveMobileThemeIds({ ...preferences, customThemes });
   const themeTiles = [
     ...availableThemes.map((option) => ({
       key: option.id as string,
@@ -591,7 +597,7 @@ export function AppearanceScreen() {
         />
       ),
     })),
-    ...preferences.customThemes.map((custom) => {
+    ...customThemes.map((custom) => {
       const id = customMobileThemeId(custom);
       return {
         key: id as string,
@@ -599,6 +605,7 @@ export function AppearanceScreen() {
           <ThemeCard
             id={id}
             label={custom.label}
+            mark={<SharedThemeMark theme={custom} />}
             systemPalettes={null}
             lightSelected={themeIds.light === id}
             darkSelected={themeIds.dark === id}

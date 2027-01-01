@@ -2,8 +2,7 @@ import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import { HTML_RENDER_DEFAULT_FONTS, htmlRenderTheme } from "@t3tools/shared/htmlRender";
 
 import {
-  bundledPaletteThemeId,
-  environmentThemeIdOf,
+  DEFAULT_MOBILE_THEME_ID,
   getMobileThemeColors,
   nativeColors,
   type MobileThemeAppearance,
@@ -22,14 +21,12 @@ export function mobileHtmlRenderTheme(input: {
 }) {
   const { variables: v } = input;
   const palette = getMobileThemeColors(
-    bundledPaletteThemeId(input.themeId),
+    input.themeId === "material-you" ? DEFAULT_MOBILE_THEME_ID : input.themeId,
     input.appearance,
     input.customThemes,
   );
-  // Runtime palettes exist only as variables, so read their roles back from them.
-  const fromVariables = input.systemColors || environmentThemeIdOf(input.themeId) !== null;
   const colors = nativeColors(
-    fromVariables
+    input.systemColors
       ? {
           ...palette,
           text: v["--color-foreground"],
