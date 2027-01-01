@@ -222,6 +222,8 @@ const RPC_AGGREGATES = {
   [WS_METHODS.desktopUpdatesAddCertificates]: "desktopUpdates",
   [WS_METHODS.desktopUpdatesPublicCertificates]: "desktopUpdates",
   [WS_METHODS.desktopUpdatesSetPublicCertificate]: "desktopUpdates",
+  [WS_METHODS.machineUpdatesStatus]: "machineUpdates",
+  [WS_METHODS.machineUpdatesStart]: "machineUpdates",
   [WS_METHODS.serverGetSettings]: "server",
   [WS_METHODS.threadHandoffOptions]: "threadHandoff",
   [WS_METHODS.threadHandoffStart]: "threadHandoff",

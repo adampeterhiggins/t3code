@@ -399,7 +399,13 @@ const make = Effect.gen(function* () {
       );
       if (body.error !== undefined) {
         return Result.fail(
-          new OrchestratorMcpFailure({ code: "invalid_request", message: body.error.message }),
+          new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message:
+              body.error.message === `Tool '${input.tool}' not found`
+                ? `T3 Code there is too old for ${input.tool}. Update it with the update button in the app first.`
+                : body.error.message,
+          }),
         );
       }
       if (body.result === undefined) {

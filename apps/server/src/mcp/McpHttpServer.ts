@@ -100,6 +100,8 @@ import { FeedbackToolkit } from "./toolkits/feedback/tools.ts";
 import * as Feedback from "../feedback/FeedbackService.ts";
 import { BackupToolkit } from "./toolkits/backup/tools.ts";
 import * as BackupHandlers from "./toolkits/backup/handlers.ts";
+import { MachineUpdateToolkit } from "./toolkits/machineUpdate/tools.ts";
+import * as MachineUpdateHandlers from "./toolkits/machineUpdate/handlers.ts";
 import { HistoryToolkit } from "./toolkits/history/tools.ts";
 import * as HistoryHandlers from "./toolkits/history/handlers.ts";
 import { EnvironmentToolkit } from "./toolkits/environment/tools.ts";
@@ -1811,6 +1813,10 @@ export const layerEnvironmentToolkit = servedToolkitRegistration(
 
 const layerHistoryToolkit = servedToolkitRegistration(HistoryToolkit, HistoryHandlers.layer);
 const layerBackupToolkit = servedToolkitRegistration(BackupToolkit, BackupHandlers.layer);
+const layerMachineUpdateToolkit = servedToolkitRegistration(
+  MachineUpdateToolkit,
+  MachineUpdateHandlers.layer,
+);
 
 const layerThemeToolkit = servedToolkitRegistration(ThemeToolkit, ThemeHandlers.layer).pipe(
   Layer.provide(ThreadCommandExecutor.layer),
@@ -1947,6 +1953,7 @@ export const layerTools = Layer.mergeAll(
   layerThemeToolkit,
   layerHistoryToolkit,
   layerBackupToolkit,
+  layerMachineUpdateToolkit,
   layerHomeWidgetToolkit,
   layerPreviewControlsRegistration,
   layerWorktreeToolkitRegistration,

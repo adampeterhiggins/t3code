@@ -52,6 +52,12 @@ import {
   SigningCertificateSharingInput,
 } from "./desktopUpdateSetup.ts";
 import {
+  MachineUpdateError,
+  MachineUpdateStartInput,
+  MachineUpdateStatus,
+  MachineUpdateStatusInput,
+} from "./machineUpdate.ts";
+import {
   StorageDeviceAddInput,
   StorageDeviceError,
   StorageDeviceRemoveInput,
@@ -800,6 +806,8 @@ export const WS_METHODS = {
   desktopUpdatesAddCertificates: "desktopUpdates.addCertificates",
   desktopUpdatesPublicCertificates: "desktopUpdates.publicCertificates",
   desktopUpdatesSetPublicCertificate: "desktopUpdates.setPublicCertificate",
+  machineUpdatesStatus: "machineUpdates.status",
+  machineUpdatesStart: "machineUpdates.start",
   serverGetSettings: "server.getSettings",
   serverUpdateSettings: "server.updateSettings",
   serverSuggestWorktreeCleanupIgnoredNames: "server.suggestWorktreeCleanupIgnoredNames",
@@ -1368,6 +1376,19 @@ const WsDesktopUpdatesCreateInstallLinkRpc = Rpc.make(WS_METHODS.desktopUpdatesC
   payload: Schema.Struct({}),
   success: DesktopInstallLink,
   error: Schema.Union([DesktopUpdateSetupError, EnvironmentAuthorizationError]),
+});
+
+/** For this machine or, with `environmentId`, a linked one. */
+const WsMachineUpdatesStatusRpc = Rpc.make(WS_METHODS.machineUpdatesStatus, {
+  payload: MachineUpdateStatusInput,
+  success: MachineUpdateStatus,
+  error: Schema.Union([MachineUpdateError, EnvironmentAuthorizationError]),
+});
+
+const WsMachineUpdatesStartRpc = Rpc.make(WS_METHODS.machineUpdatesStart, {
+  payload: MachineUpdateStartInput,
+  success: MachineUpdateStatus,
+  error: Schema.Union([MachineUpdateError, EnvironmentAuthorizationError]),
 });
 
 const WsDesktopUpdatesSetCertificateSharingRpc = Rpc.make(
@@ -3339,6 +3360,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsDesktopUpdatesAddCertificatesRpc,
   WsDesktopUpdatesPublicCertificatesRpc,
   WsDesktopUpdatesSetPublicCertificateRpc,
+  WsMachineUpdatesStatusRpc,
+  WsMachineUpdatesStartRpc,
   WsServerDiscoverSourceControlRpc,
   WsServerCheckSecretSourceRpc,
   WsServerSearchAcpRegistryRpc,

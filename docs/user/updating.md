@@ -40,6 +40,29 @@ below.
 
 - Confirmation dialogs show which machines are skipped (offline, manual-only, or already refused by the server's own check) and how many active threads will pause/resume.
 
+## Ask an agent, or use the command line
+
+Ask an agent to check for updates or to update T3 Code, on the machine it runs on or on any
+[linked environment](./remote-access.md#link-another-environment). Or run it yourself:
+
+```sh
+t3 environment update --all --check     # what each machine runs, and what it can update to
+t3 environment update laptop            # a linked machine, by name or environment id
+t3 environment update                   # this machine
+t3 environment update --all             # every linked machine, then this one
+```
+
+The command waits until each machine is back on the new version, and fails if one is not. To update a
+linked machine, the link needs full access.
+
+A machine with running threads, background work or terminal commands is left alone, and you are told
+what is running. To update it anyway, tell the agent so or add `--stop-running-work`. Running threads
+are paused, and you can resume them afterwards.
+
+The machine needs the desktop app or the background service, and a version of T3 Code that has this
+command. Update an older one with the update button first. Agents and the command do not replace an
+app that was signed with another certificate; use **Set up updates** below for that.
+
 ## Update the desktop app from your own machines
 
 If you build your own desktop app, your machines can update each other without a download site.
