@@ -65,24 +65,6 @@ export function resolvePendingHandoff(
     : null;
 }
 
-/**
- * The pending model-change divider already names this switch, including a
- * handoff. The separate handoff preview would repeat it.
- */
-export function pendingHandoffCoveredByModelChange(
-  handoff: HandoffEndpoints,
-  change: { readonly from: ModelSelection; readonly to: ModelSelection } | null,
-): boolean {
-  if (change === null || handoff.from.length !== 1) return false;
-  const source = handoff.from[0];
-  return (
-    source !== undefined &&
-    source.instanceId === change.from.instanceId &&
-    source.model === change.from.model &&
-    handoff.to.instanceId === change.to.instanceId &&
-    handoff.to.model === change.to.model
-  );
-}
 /** Whether `to` resumes a conversation held by `from`, instead of starting its own. */
 export function canContinueConversation(
   from: ProviderInstanceId,

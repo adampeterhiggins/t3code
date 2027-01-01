@@ -1,3 +1,4 @@
+import { isInlineComposerCommand } from "@t3tools/client-runtime/composer-editor/trigger-continuation";
 import { foldSearchText } from "@t3tools/shared/path";
 import {
   insertRankedSearchResult,
@@ -24,11 +25,7 @@ export function slashCommandItemsForPromptPosition(
   return items.filter(
     (item) =>
       item.type === "skill" ||
-      (item.type === "slash-command" &&
-        (item.command === "model" ||
-          item.command === "plan" ||
-          item.command === "default" ||
-          item.command === "secret")),
+      (item.type === "slash-command" && isInlineComposerCommand(item.command)),
   );
 }
 

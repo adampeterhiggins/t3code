@@ -16,7 +16,6 @@ import { matchAgentAnswer, pickAgent } from "./triage.ts";
 const cliPath = NodeURL.fileURLToPath(new URL("../bin.ts", import.meta.url));
 
 async function fixture(commands: ReadonlyArray<string>) {
-  // realpath: macOS tmpdir is a /var symlink, while the agent reports its resolved cwd.
   const root = await NodeFSP.realpath(
     await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "t3-triage-")),
   );

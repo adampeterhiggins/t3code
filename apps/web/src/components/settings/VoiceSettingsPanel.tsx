@@ -665,7 +665,7 @@ function CleanupModelRow() {
                   settingLabel={gt`Cleanup model`}
                   getModelDisabledReason={modelDisabledReason}
                   onInstanceModelChange={(instanceId, model) =>
-                    setModel(pickModelSelection(selection, instanceId, model))
+                    setModel(pickModelSelection(selection, instanceId, model, instanceEntries))
                   }
                 />
                 <TraitsPicker
@@ -1355,7 +1355,7 @@ function TranscriptionTest(props: {
                 onSkipPostProcessing={() => speech.skipPostProcessing()}
               />
             )}
-            {speech.available ? (
+            {speech.available && !speech.destinationDisconnected ? (
               speech.state.phase === "idle" ? (
                 <Button
                   size="sm"
@@ -1363,6 +1363,9 @@ function TranscriptionTest(props: {
                   onPointerEnter={speech.prewarm}
                   onFocus={speech.prewarm}
                   onClick={() => {
+                    // Dictation appends to the draft and reads it before the next render.
+                    draftRef.current = "";
+                    setTranscript(null);
                     setShowTranscript(true);
                     void speech.start();
                   }}
@@ -2102,7 +2105,7 @@ export function VoiceSettingsPanel() {
               </SettingsRow>
               {settingsScope !== null ? <CleanupModelRow /> : null}
               <SettingsRow
-                {...setting("speech-correction-word")}
+                id={catalog.loading ? undefined : setting("speech-correction-word").id}
                 title={gt`Correction cue`}
                 devicePreference
                 description={gt`The phrase you say to fix a mistake, like “scratch that”.`}

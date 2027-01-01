@@ -1829,6 +1829,7 @@ function delegationLayer(
           followUp: () => Effect.die("unused"),
           cancel: () => Effect.die("unused"),
           runStatus: () => Effect.die("unused"),
+          delegationClaims: () => Effect.die("unused"),
           start: () => Effect.die("unused"),
         }),
       ),

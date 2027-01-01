@@ -29,14 +29,14 @@ import {
 } from "~/lib/assistantTextSelection";
 import { isEditableFocused } from "~/lib/editableFocus";
 import {
+  intersectSelectionRects,
   isSelectionRectVisible,
   observeSelectionActions,
   resolveSelectionToolbarMaxWidth,
   resolveSelectionToolbarPosition,
   selectionClipRects,
-  type SelectionPoint,
 } from "~/lib/selectionActions";
-import { useOwnerWindow } from "~/lib/ownerWindow";
+import { isElementOfAnyWindow, useOwnerWindow } from "~/lib/ownerWindow";
 import { AssistantSelectionMenu } from "./AssistantSelectionMenu";
 import { usePortalContainer } from "../ui/portal-container";
 import { serializeSelectedMarkdownQuote } from "@t3tools/shared/markdownClipboard";
@@ -136,7 +136,7 @@ export function AssistantSelectionToolbar({
     citation: AssistantCitation;
     placement: Pick<
       Parameters<typeof resolveSelectionToolbarPosition>[0],
-      "bounds" | "selection" | "anchorLeft" | "release"
+      "bounds" | "selection" | "anchorLeft" | "releaseX" | "touchClearance"
     >;
     sourceAnchor?: AssistantCitationSourceAnchor;
     range: Range;
@@ -339,7 +339,6 @@ export function AssistantSelectionToolbar({
     toolbar.style.maxWidth = `${resolveSelectionToolbarMaxWidth({ bounds: selection.placement.bounds, viewport })}px`;
     const position = resolveSelectionToolbarPosition({
       ...selection.placement,
-      release: onCite ? (selection.placement.release ?? null) : null,
       size: { width: toolbar.offsetWidth, height: toolbar.offsetHeight },
       viewport,
     });
@@ -349,14 +348,14 @@ export function AssistantSelectionToolbar({
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the working row can move the selection without a scroll or selectionchange
   useEffect(() => {
-    if (!isWorking && toolbarRef.current) actionsRef.current?.selectionChanged();
+    if (!isWorking && toolbarRef.current) actionsRef.current?.refresh();
   }, [isWorking]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to document selectionchange and keydown to track text selections in the viewport
   useEffect(() => {
     if (!viewport) return;
     const clear = () => setSelection(null);
-    const update = (release: SelectionPoint | null) => {
+    const update = (releaseX: number | null, touchClearance: number) => {
       const nativeSelection = view.getSelection();
       const show = (
         citation: AssistantCitation,
@@ -364,18 +363,33 @@ export function AssistantSelectionToolbar({
         sourceAnchor?: AssistantCitationSourceAnchor,
         partialItemIds?: ReadonlyArray<string>,
       ) => {
-        const bounds = viewport.getBoundingClientRect();
+        const viewportRect = viewport.getBoundingClientRect();
         const rect = range.getBoundingClientRect();
+        const common = range.commonAncestorContainer;
         setSelection({
           citation,
           range,
           ...(sourceAnchor ? { sourceAnchor } : {}),
           ...(partialItemIds ? { partialItemIds } : {}),
           placement: {
-            release,
-            bounds,
-            selection: rect,
+            // The toolbar may cover the composer to stay below text at the end of the timeline.
+            bounds: {
+              left: viewportRect.left,
+              top: viewportRect.top,
+              right: viewportRect.right,
+              bottom: view.innerHeight,
+            },
+            // Text scrolled out of a code block must not push the toolbar away from the rest.
+            selection: intersectSelectionRects(rect, [
+              viewportRect,
+              ...selectionClipRects(
+                common.nodeType === Node.ELEMENT_NODE ? (common as Element) : common.parentElement,
+                viewport,
+              ),
+            ]),
             anchorLeft: sourceAnchor?.source.getBoundingClientRect().left ?? rect.left,
+            releaseX,
+            touchClearance,
           },
         });
       };
@@ -420,6 +434,12 @@ export function AssistantSelectionToolbar({
       getActionElement: () => toolbarRef.current,
       restoreAfterScroll: true,
       immediateMultiClick: true,
+      canHandleTouchSelection: (target) =>
+        isElementOfAnyWindow(target) &&
+        !target.closest("a, button, img, [role=button]") &&
+        !isEditableFocused(target) &&
+        captureAssistantTextSelection(viewport, view.getSelection())?.source.contains(target) ===
+          true,
       onSelection: update,
       onDismiss: clear,
     });

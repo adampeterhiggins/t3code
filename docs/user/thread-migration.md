@@ -50,7 +50,7 @@ Messages and tool output keep the paths they were written with, so links to file
 
 ### Continue an imported thread
 
-Your next message starts a fresh provider session with the thread's history as context, within the [portable handoff budget](./portable-handoffs.md). A thread that was running when you exported it arrives stopped. If it used a custom provider that the new machine does not have, choose a model first.
+Your next message starts a fresh provider session with the thread's history as context, within the [portable handoff budget](./composer.md#switch-providers). A thread that was running when you exported it arrives stopped. If it used a custom provider that the new machine does not have, choose a model first.
 
 An import that is stopped or interrupted leaves no half-imported threads. Run it again to add the rest. Messages sent on the old machine after a thread was imported are not added later.
 
@@ -65,7 +65,7 @@ On your first V2 launch, T3 Code automatically copies your V1 database (`state.s
 
 ### Continuing a migrated thread
 
-Sending your first message starts a fresh provider session using the [portable handoff budget](./portable-handoffs.md). Omitted text remains saved in the thread and readable by the agent, though for long or critical threads it's worth restating key constraints—or starting a fresh thread with a short summary.
+Sending your first message starts a fresh provider session using the [portable handoff budget](./composer.md#switch-providers). Omitted text remains saved in the thread and readable by the agent, though for long or critical threads it's worth restating key constraints—or starting a fresh thread with a short summary.
 
 ### Keeping a recovery copy
 

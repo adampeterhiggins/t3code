@@ -84,7 +84,7 @@ export function ReviewCommentCard(props: {
   const pullRequest = comment.pullRequest;
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-background">
+    <div className="overflow-hidden rounded-lg border border-border bg-background [--code-block-backdrop:var(--background)]">
       {pullRequest ? <PullRequestHeader pullRequest={pullRequest} /> : null}
       <div className="flex min-w-0 items-center gap-1.5 border-b border-border bg-muted/60 px-2.5 py-1.5 font-mono text-xs">
         <ChevronDownIcon aria-hidden className="size-3 shrink-0 text-muted-foreground" />

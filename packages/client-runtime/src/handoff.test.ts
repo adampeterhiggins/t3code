@@ -4,7 +4,6 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import { describe, expect, it } from "vite-plus/test";
 import {
-  pendingHandoffCoveredByModelChange,
   resolveModelSwitchChange,
   resolvePendingHandoff,
   type HandoffTimelineRun,
@@ -56,22 +55,6 @@ describe("pending context handoff", () => {
       resolvePendingHandoff(projection, { instanceId: from, model: "other" }, providers)?.to.model,
     ).toBe("other");
   });
-  it("treats the pending model-change divider as the handoff preview", () => {
-    const handoff = resolvePendingHandoff(projection, { instanceId: to, model: "first" }, []);
-    expect(
-      pendingHandoffCoveredByModelChange(handoff!, {
-        from: { instanceId: from, model: "source" },
-        to: { instanceId: to, model: "first" },
-      }),
-    ).toBe(true);
-    expect(
-      pendingHandoffCoveredByModelChange(handoff!, {
-        from: { instanceId: from, model: "source" },
-        to: { instanceId: to, model: "other" },
-      }),
-    ).toBe(false);
-  });
-
   it("is none for a fresh session until its run starts", () => {
     const selection = { instanceId: to, model: "first" };
     // Armed by /clear, before the send.

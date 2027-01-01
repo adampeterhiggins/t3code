@@ -1,3 +1,4 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { RelayDeviceRegistrationRequest } from "@t3tools/contracts/relay";
 
 import type { Preferences } from "../../persistence/mobile-preferences";
@@ -19,6 +20,7 @@ export function makeRelayDeviceRegistrationRequest(
     readonly pushToStartToken?: string;
     readonly notificationsEnabled: boolean;
     readonly preferences: Preferences;
+    readonly liveActivityEnvironmentId?: EnvironmentId | null;
   } & (
     | { readonly platform?: "ios"; readonly iosMajorVersion: number }
     | {
@@ -48,6 +50,9 @@ export function makeRelayDeviceRegistrationRequest(
     ...(input.pushToStartToken ? { pushToStartToken: input.pushToStartToken } : {}),
     preferences: {
       liveActivitiesEnabled,
+      ...(input.platform !== "android" && input.liveActivityEnvironmentId
+        ? { liveActivityEnvironmentId: input.liveActivityEnvironmentId }
+        : {}),
       notificationsEnabled: pushAvailable && input.notificationsEnabled,
       notifyOnApproval: input.preferences.notifyOnApproval !== false,
       notifyOnInput: input.preferences.notifyOnInput !== false,

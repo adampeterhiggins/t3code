@@ -200,6 +200,7 @@ interface CheckFields {
   readonly appName?: string | null | undefined;
   readonly annotations?: ReadonlyArray<PullRequestCheckAnnotation> | undefined;
   readonly placeholder?: boolean;
+  readonly unreported?: boolean;
 }
 
 interface PageInfoFields {
@@ -830,6 +831,7 @@ function toCheckEntries(raw: ReadonlyArray<CheckFields> | null | undefined): Rea
             ? { annotations: check.annotations }
             : {}),
           ...(check.placeholder ? { placeholder: true } : {}),
+          ...(check.unreported ? { unreported: true } : {}),
         },
         workflowName: trimmed(check.workflowName),
         at:
@@ -873,6 +875,7 @@ function missingRequiredChecks(
     name,
     state: "EXPECTED",
     isRequired: true,
+    unreported: true,
     description: "Waiting for this required check to report a status.",
   }));
 }

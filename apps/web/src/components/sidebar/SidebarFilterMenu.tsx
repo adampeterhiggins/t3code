@@ -270,7 +270,7 @@ function SidebarProjectFilter(props: {
                       return;
                     event.preventDefault();
                     event.stopPropagation();
-                    void toggleProjectGroupPin(project);
+                    if (!event.repeat) void toggleProjectGroupPin(project);
                   }}
                   onContextMenu={(event) => props.onProjectSettings(event, project)}
                 >

@@ -115,6 +115,7 @@ const layerDesktopWindow = (
     handleBackendNotReady: Effect.void,
     flushMainWindowBounds: Effect.void,
     prepareCaptureReveal: Effect.void,
+    activateForCapture: Effect.void,
     dispatchMenuAction: (action, options) =>
       Effect.sync(() => {
         dispatches?.push({ action, options });
@@ -123,6 +124,7 @@ const layerDesktopWindow = (
     allowThreadPopout: () => Effect.void,
     revealThreadPopout: () => Effect.void,
     threadPopout: () => Effect.succeedNone,
+    workingThreadPopout: Effect.succeedNone,
     zoomMain: (direction) =>
       Deferred.succeed(selectedAction, `zoom-${direction}`).pipe(Effect.asVoid),
     runMainContentsCommand: (command) =>

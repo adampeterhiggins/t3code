@@ -1068,7 +1068,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               className="leading-6"
             />
           ) : null}
-          {createdThread ? (
+          {createdThread && canOpenThreads ? (
             <InlineButton
               aria-label={
                 createdThread.title != null
@@ -1084,7 +1084,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               <T>Open chat</T>
             </InlineButton>
           ) : null}
-          {notifiedSubagentThreadId ? (
+          {notifiedSubagentThreadId && canOpenThreads ? (
             <NotifiedSubagentOpenButton
               threadId={notifiedSubagentThreadId}
               onOpenThread={ctx.onOpenThread}

@@ -511,6 +511,8 @@ it("taskStatus returns task.providerInstanceId rather than the driver kind", asy
             if (threadId === childThreadId) return Effect.succeed(childProjection);
             return Effect.die(`unexpected thread ${threadId}`);
           },
+          delegatedWaitState: (_, { subagents }) =>
+            Effect.succeed({ limitedRunIds: new Set(), subagents }),
         } satisfies Partial<ThreadManagementService.ThreadManagementService["Service"]>),
         ServerSettings.layerTest(),
         Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),

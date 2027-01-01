@@ -514,18 +514,22 @@ describe("pasteAsText", () => {
 describe("revealWindow", () => {
   it.effect("reveals the main window only when it asks", () => {
     const window = { webContents: { id: 42 } } as unknown as Electron.BrowserWindow;
-    const reveal = vi.fn(() => Effect.void);
+    let reveals = 0;
     return Effect.gen(function* () {
       yield* revealWindow.handler(undefined, { sender: { id: 99 } });
-      assert.equal(reveal.mock.calls.length, 0);
+      assert.equal(reveals, 0);
       yield* revealWindow.handler(undefined, { sender: { id: 42 } });
-      assert.deepEqual(reveal.mock.calls, [[window]]);
+      assert.equal(reveals, 1);
     }).pipe(
       Effect.provide(
-        Layer.mock(ElectronWindow.ElectronWindow)({
-          main: Effect.succeedSome(window),
-          reveal,
-        }),
+        Layer.merge(
+          Layer.mock(ElectronWindow.ElectronWindow)({ main: Effect.succeedSome(window) }),
+          Layer.mock(DesktopWindow.DesktopWindow)({
+            activate: Effect.sync(() => {
+              reveals += 1;
+            }),
+          }),
+        ),
       ),
     );
   });

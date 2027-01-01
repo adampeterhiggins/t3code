@@ -81,6 +81,7 @@ const makeBrowser = () => {
       page,
       cdp,
       renderScale: 1,
+      zoomFactor: 1,
       consoleEntries: [],
       networkEntries: [],
       actionTimeline: [],

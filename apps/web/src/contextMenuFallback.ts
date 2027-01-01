@@ -4,7 +4,7 @@ import { type M, mSource, msg } from "gt-react";
 import { watchBack } from "./components/ui/open-popups";
 import { trackSafePolygon, type SafePolygonSide } from "./lib/safePolygon";
 import { windowControlsOverlayHeight } from "./lib/windowControlsOverlay";
-import { focusedThreadPopout } from "./threadPopoutStore";
+import { lastInputThreadPopout, onInputWindowChange } from "./threadPopoutStore";
 
 import { INTEGRATION_ICONS } from "@t3tools/shared/brandMarks";
 
@@ -387,7 +387,7 @@ export function showContextMenuFallback<T extends string>(
   dismissContextMenu();
   return new Promise<T | null>((resolve) => {
     // A thread pop-out's chat runs in this page, so the globals name the main window.
-    const popout = focusedThreadPopout();
+    const popout = lastInputThreadPopout();
     const view = popout?.window ?? window;
     const ownerDocument = popout?.window.document ?? document;
     let focusedElement = ownerDocument.activeElement;
@@ -436,6 +436,7 @@ export function showContextMenuFallback<T extends string>(
       ownerDocument.removeEventListener("contextmenu", onContextMenu, true);
       ownerDocument.removeEventListener("focusin", onFocusIn);
       view.removeEventListener("blur", onWindowBlur);
+      stopWatchingInputWindow();
       menuButton?.setAttribute("aria-expanded", "false");
       const shouldRestoreFocus =
         restoreFocus && isNodeWithinMenuStack(ownerDocument.activeElement, menuStack);
@@ -487,6 +488,7 @@ export function showContextMenuFallback<T extends string>(
           break;
         case " ":
         case "Enter":
+          if (event.repeat) break;
           // Keyboard activation must not depend on the opening pointer gesture's frame.
           canDismissFromPointer = true;
           buttons[index]?.click();
@@ -495,6 +497,7 @@ export function showContextMenuFallback<T extends string>(
           if (level === 0) return;
         // Fall through to cancel this submenu only.
         case "Escape":
+          if (event.key === "Escape" && event.repeat) break;
           closeMenu(level);
           break;
         case "Tab":
@@ -525,9 +528,12 @@ export function showContextMenuFallback<T extends string>(
     };
 
     const onContextMenu = (event: MouseEvent) => {
-      if (!canDismissFromPointer || isNodeWithinMenuStack(event.target, menuStack)) {
+      if (isNodeWithinMenuStack(event.target, menuStack)) {
+        // Windows sends this when the Applications key that opened the menu is released.
+        event.preventDefault();
         return;
       }
+      if (!canDismissFromPointer) return;
       event.preventDefault();
       cleanup(null);
     };
@@ -848,6 +854,19 @@ export function showContextMenuFallback<T extends string>(
         inner.appendChild(button);
       }
 
+      // Hover moves focus. A wheel scroll can hide that action without moving the pointer,
+      // leaving Enter to activate an invisible row or its detached submenu.
+      inner.addEventListener("scroll", () => {
+        const focused = ownerDocument.activeElement;
+        const trigger = submenuTriggerStack[level + 1];
+        const row = focused && inner.contains(focused) ? focused : trigger;
+        if (!row) return;
+        const bounds = inner.getBoundingClientRect();
+        const rect = row.getBoundingClientRect();
+        if (rect.bottom > bounds.top && rect.top < bounds.bottom) return;
+        closeMenusFromLevel(level + 1);
+        menu.focus({ preventScroll: true });
+      });
       menu.appendChild(inner);
 
       menu.addEventListener("mouseenter", () => {
@@ -889,6 +908,8 @@ export function showContextMenuFallback<T extends string>(
       });
     };
 
+    // An inactive window can hold the menu, and reports no blur when the user moves on.
+    const stopWatchingInputWindow = onInputWindowChange(onWindowBlur);
     ownerDocument.addEventListener("keydown", onKeyDown, true);
     ownerDocument.addEventListener("pointerdown", onPointerDown, true);
     ownerDocument.addEventListener("contextmenu", onContextMenu, true);

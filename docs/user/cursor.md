@@ -90,7 +90,7 @@ The SDK has in-process custom callback tools, but the V2 adapter intentionally u
 authenticated, thread-scoped MCP server instead.
 
 Portable handoffs summarize eligible timeline items and can omit the end of long messages. Read
-[Context in portable handoffs](./portable-handoffs.md) before using a fork for work whose exact
+[Switch providers](./composer.md#switch-providers) before using a fork for work whose exact
 instructions must carry forward.
 
 Cursor task events include an `agentId`, but the local SDK does not register that identifier as a
