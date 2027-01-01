@@ -181,28 +181,31 @@ export function certificateExpiryNotice(
     : resolve(msg("The signing certificate has expired. Renew it in Xcode to build updates."));
 }
 
+/** What sharing does, under its switch. How each Mac stands is on that Mac's own row. */
 export function certificateSharingText(
-  certificate: NonNullable<DesktopUpdateSetup["certificate"]>,
+  sharing: NonNullable<DesktopUpdateSetup["certificate"]>["sharing"],
   resolve: M = mSource,
 ): string {
-  if (certificate.sharing === "outdated") {
-    return resolve(msg("Linked Macs still get the certificate this one replaced."));
+  switch (sharing) {
+    case "outdated":
+      return resolve(msg("Linked Macs still get the certificate this one replaced."));
+    case "off":
+      return resolve(
+        msg(
+          "Every Mac linked to yours with full access then gets it, can build updates, and passes it on. Storage devices keep a locked copy. Anyone who has it can sign apps as you.",
+        ),
+      );
+    case "on":
+      return resolve(
+        msg(
+          "Macs linked with full access get it the next time they look for updates, and pass it on. Storage devices keep a locked copy.",
+        ),
+      );
   }
-  if (certificate.sharing === "off") {
-    return resolve(
-      msg(
-        "Every Mac linked to yours with full access then gets it, can build updates, and passes it on. Storage devices keep a locked copy. Anyone who has it can sign apps as you.",
-      ),
-    );
-  }
-  return certificate.sharedWith.length === 0
-    ? resolve(msg("Macs linked with full access get it the next time they look for updates."))
-    : resolve(msg`Shared with ${{ machines: certificate.sharedWith.join(", ") }}`);
 }
 
 interface MacCertificate {
   readonly environmentId: EnvironmentId;
-  readonly label: string;
   readonly certificate: DesktopUpdateSetup["certificate"];
 }
 
@@ -226,11 +229,7 @@ export function fleetCertificateSharing<Mac extends MacCertificate>(macs: Readon
       ? "outdated"
       : latest.certificate.sharing;
   return {
-    certificate: {
-      ...latest.certificate,
-      sharing,
-      sharedWith: [...new Set(holders.flatMap(({ certificate }) => certificate.sharedWith))],
-    },
+    sharing,
     /** Turning it on exports the key, which can ask for a password, so only one Mac does it. */
     turnOnAt: outdated ?? first,
     /** Turning it off needs no password, so every Mac stops at once. */
@@ -248,96 +247,98 @@ export const connectedUpdatingMacs = (
       : [],
   );
 
-interface MacSetup {
-  readonly environmentId: EnvironmentId;
-  readonly label: string;
-  readonly setup: DesktopUpdateSetup;
-}
-
 /**
- * Where the shared certificates stand across the Macs, in one line, and what gets the first Mac
- * that lacks something further. Null while sharing is off or a Mac has yet to hear of it.
- * `share`: that Mac has one the others were not given. `add`: it has yet to be added there.
+ * How one Mac stands with the certificate for public releases, and what gets it further. Null while
+ * sharing is off, and when no Mac has one. `share`: it has one the others were not given. `add`: it
+ * has yet to be added there.
  */
-export function fleetCertificatesStanding<Mac extends MacSetup>(
-  macs: ReadonlyArray<Mac>,
+export function macPublicCertificateStanding(
+  setup: DesktopUpdateSetup,
+  fleet: ReadonlyArray<DesktopUpdateSetup>,
   resolve: M = mSource,
 ): {
   readonly text: string;
-  readonly step: { readonly kind: "share" | "add"; readonly mac: Mac } | null;
+  /** Nothing left to do or wait for. */
+  readonly settled: boolean;
+  readonly step: "share" | "add" | null;
 } | null {
-  const sharing = macs.filter(({ setup }) => setup.certificate?.sharing === "on");
-  if (macs.length === 0 || sharing.length === 0) return null;
-  const standing = (...wanted: ReadonlyArray<DesktopUpdateSetup["publicCertificate"]>) =>
-    macs.filter(({ setup }) => wanted.includes(setup.publicCertificate));
-  const names = (some: ReadonlyArray<Mac>) => some.map(({ label }) => label).join(", ");
-  const withoutOwn = macs.filter(({ setup }) => setup.buildingNeeds.includes("certificate"));
-  if (withoutOwn.length > 0) {
-    return {
-      text: resolve(
-        msg`Not on ${{ machines: names(withoutOwn) }} yet. Macs linked with full access get it the next time they look for updates.`,
-      ),
-      step: null,
-    };
+  const has = { text: resolve(msg("Can sign public releases")), settled: true, step: null };
+  if (setup.publicCertificate === undefined) {
+    // An older T3 Code says nothing, which must not pass for having it.
+    return fleet.some(({ publicCertificate }) => publicCertificate !== undefined)
+      ? {
+          text: resolve(
+            msg(
+              "Has not said whether it has the certificate for public releases. It may need a newer T3 Code.",
+            ),
+          ),
+          settled: false,
+          step: null,
+        }
+      : null;
   }
-  const undecided = standing("undecided");
-  if (undecided.length > 0) {
-    return {
-      text: resolve(
-        msg`These Macs have different certificates for public releases: ${{ machines: names(undecided) }}. Choose which one to use.`,
-      ),
-      step: null,
-    };
+  switch (setup.publicCertificate) {
+    case "ready":
+      return has;
+    case "not_shared":
+      return fleet.some(({ publicCertificate }) => publicCertificate === "ready")
+        ? has
+        : {
+            text: resolve(msg("Has the certificate for public releases, but has not shared it")),
+            settled: false,
+            step: "share",
+          };
+    case "not_added":
+    case "different":
+      return {
+        text: resolve(msg("The certificate for public releases still has to be added")),
+        settled: false,
+        step: "add",
+      };
+    case "missing":
+      return {
+        text: resolve(
+          msg("Does not have the certificate for public releases. Wake a Mac that has it."),
+        ),
+        settled: false,
+        step: null,
+      };
+    case "undecided":
+      return {
+        text: resolve(msg("Has its own certificate for public releases")),
+        settled: false,
+        step: null,
+      };
   }
-  const notShared = standing("not_shared");
-  const ready = standing("ready");
-  if (ready.length === 0 && notShared[0] !== undefined) {
-    return {
-      text: resolve(
-        msg`The certificate for public releases is only on ${{ machines: names(notShared) }}.`,
-      ),
-      step: { kind: "share", mac: notShared[0] },
-    };
-  }
-  const notAdded = standing("not_added", "different");
-  if (notAdded[0] !== undefined) {
-    return {
-      text: resolve(
-        msg`The certificate for public releases still has to be added to ${{ machines: names(notAdded) }}.`,
-      ),
-      step: { kind: "add", mac: notAdded[0] },
-    };
-  }
-  const missing = standing("missing");
-  if (missing.length > 0) {
-    return {
-      text: resolve(
-        msg`The certificate for public releases is not on ${{ machines: names(missing) }}. Wake a Mac that has it.`,
-      ),
-      step: null,
-    };
-  }
-  const notRecoverable = [
-    ...new Set(sharing.flatMap(({ setup }) => setup.certificate?.notRecoverableFrom ?? [])),
+}
+
+/** What someone has to decide or set up for shared certificates, whichever Mac it came from. */
+export function certificateSharingNotices(
+  fleet: ReadonlyArray<DesktopUpdateSetup>,
+  resolve: M = mSource,
+): ReadonlyArray<string> {
+  const sharing = fleet.filter(({ certificate }) => certificate?.sharing === "on");
+  if (sharing.length === 0) return [];
+  return [
+    ...(fleet.some(({ publicCertificate }) => publicCertificate === "undecided")
+      ? [
+          resolve(
+            msg(
+              "Your Macs have different certificates for public releases. Choose one under Public releases.",
+            ),
+          ),
+        ]
+      : []),
+    ...(sharing.some(({ certificate }) => (certificate?.notRecoverableFrom ?? []).length > 0)
+      ? [
+          resolve(
+            msg(
+              "If you lose every Mac, the certificates are lost too. Turn on thread backups, and your recovery code brings them back.",
+            ),
+          ),
+        ]
+      : []),
   ];
-  const both = ready.length > 0;
-  const text =
-    macs.length > 2
-      ? both
-        ? resolve(msg`Both certificates are on all ${{ count: macs.length }} Macs.`)
-        : resolve(msg`On all ${{ count: macs.length }} Macs.`)
-      : both
-        ? resolve(msg`Both certificates are on ${{ machine: names(macs) }}.`)
-        : resolve(msg`On ${{ machine: names(macs) }}.`);
-  return {
-    text:
-      notRecoverable.length === 0
-        ? text
-        : `${text} ${resolve(
-            msg`Your recovery code cannot bring them back from ${{ devices: notRecoverable.join(", ") }}, because no threads are backed up there.`,
-          )}`,
-    step: null,
-  };
 }
 
 /** A certificate public releases can be signed with, and the Mac that would see to it. */
@@ -356,7 +357,7 @@ export interface PublicCertificateOption {
   readonly leavesPeopleBehind: boolean;
 }
 
-/** Every Mac's answer as one list of choices. The first Mac that can do it is the one to ask. */
+/** Every Mac's answer as one list of choices. The first Mac that can do it is the one asked. */
 export function publicCertificateOptions(
   macs: ReadonlyArray<{
     readonly environmentId: EnvironmentId;
@@ -403,8 +404,9 @@ export function publicCertificateOptions(
     ...existing.sort(
       (a, b) => Number(b.inUse) - Number(a.inUse) || (b.madeAt ?? "").localeCompare(a.madeAt ?? ""),
     ),
-    ...macs.map(({ environmentId, label }) => ({
-      key: `new:${environmentId}`,
+    // Every Mac gets it, so which one makes it is not a choice worth asking about.
+    ...macs.slice(0, 1).map(({ environmentId, label }) => ({
+      key: "make",
       fingerprint: null,
       madeAt: null,
       environmentId,
@@ -424,7 +426,7 @@ export const publicCertificateTitle = (
   resolve: M = mSource,
 ) =>
   option.fingerprint === null
-    ? resolve(msg`A new one, made on ${{ machine: option.machine }}`)
+    ? resolve(msg("Make a new one"))
     : resolve(msg`Made on ${{ date: madeOn }}`);
 
 export function publicCertificateDetail(
@@ -464,7 +466,6 @@ export const publicCertificateChangeText = (
 /** What came back after a recovery code was entered on a Mac. Null when there is nothing to say. */
 export function addedCertificatesText(
   { certificates }: AddSigningCertificatesResult,
-  label: string,
   resolve: M = mSource,
 ): { readonly text: string; readonly complete: boolean } | null {
   if (certificates === null) return null;
@@ -477,9 +478,7 @@ export function addedCertificatesText(
   }
   if (builds !== "ready") {
     return {
-      text: resolve(
-        msg`The certificate for your own builds could not be added to ${{ machine: label }}.`,
-      ),
+      text: resolve(msg("The certificate for your own builds could not be added.")),
       complete: false,
     };
   }
@@ -487,13 +486,13 @@ export function addedCertificatesText(
     case "ready":
     case "not_shared":
       return {
-        text: resolve(msg`Both signing certificates are on ${{ machine: label }} again.`),
+        text: resolve(msg("Both signing certificates are back.")),
         complete: true,
       };
     case "none":
       return {
         text: resolve(
-          msg`The certificate for your own builds is on ${{ machine: label }} again. None for public releases was stored.`,
+          msg("The certificate for your own builds is back. None for public releases was stored."),
         ),
         complete: true,
       };
@@ -501,7 +500,9 @@ export function addedCertificatesText(
       return {
         text: [
           resolve(
-            msg`The certificate for your own builds is on ${{ machine: label }} again, but not the one for public releases.`,
+            msg(
+              "The certificate for your own builds is back, but not the one for public releases.",
+            ),
           ),
           ...(problem === null ? [] : [problem]),
         ].join(" "),
@@ -531,9 +532,9 @@ export const replaceMacAppPrompt = (label: string, version: string, resolve: M =
 export const replacingMacAppText = (label: string, version: string, resolve: M = mSource) =>
   resolve(msg`${{ label }} is installing ${{ version }} and comes back in a minute`);
 
-/** Shown while sharing turns on: nothing else says why it takes so long. */
-export const sharingCertificateText = (label: string, resolve: M = mSource) =>
-  resolve(msg`macOS may be asking for a password on the screen of ${{ label }}.`);
+/** Shown with the Mac that is being asked: nothing else says why it takes so long. */
+export const macAskingPasswordText = (resolve: M = mSource) =>
+  resolve(msg("macOS may be asking for a password on this Mac's screen."));
 
 /** A Mac whose app cannot be replaced from here. */
 export const macNeedsCommandText = (app: "older" | "needs_command", resolve: M = mSource) =>

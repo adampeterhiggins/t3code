@@ -303,9 +303,10 @@ const make = Effect.gen(function* () {
             : ("outdated" as const),
       sharingChangedAt: decidedAt(state),
       sharedWith: [...state.sharedWith, ...savedTo].map(({ label }) => label),
-      notRecoverableFrom: savedTo.flatMap(({ label, recoverable }) =>
-        recoverable === false ? [label] : [],
-      ),
+      // One device the code opens is enough.
+      notRecoverableFrom: savedTo.some(({ recoverable }) => recoverable === true)
+        ? []
+        : savedTo.flatMap(({ label, recoverable }) => (recoverable === false ? [label] : [])),
     };
   }).pipe(Effect.withSpan("SigningCertificate.summary"));
 

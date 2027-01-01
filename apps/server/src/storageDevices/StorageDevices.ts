@@ -366,18 +366,19 @@ const make = Effect.gen(function* () {
         isSshAuthFailure(cause)
           ? new StorageDeviceError({
               reason: "key_rejected",
-              message: `${device.label} no longer accepts this machine's key. Remove it and add it again.`,
+              message:
+                "The storage device no longer accepts this machine's key. Remove it and add it again.",
               cause,
             })
           : cause.message.includes("REMOTE HOST IDENTIFICATION HAS CHANGED")
             ? new StorageDeviceError({
                 reason: "unreachable",
-                message: `${device.label} answered with a different host key than before.`,
+                message: "The storage device answered with a different host key than before.",
                 cause,
               })
             : new StorageDeviceError({
                 reason: "unreachable",
-                message: `${device.label} did not answer, or its folder could not be read.`,
+                message: "The storage device did not answer, or its folder could not be read.",
                 cause,
               }),
       ),
@@ -623,7 +624,7 @@ const make = Effect.gen(function* () {
     if (written.trim() !== sealed) {
       return yield* new StorageDeviceError({
         reason: "unreachable",
-        message: `${device.label} did not keep what was saved there.`,
+        message: "The storage device did not keep what was saved there.",
       });
     }
   });
@@ -690,10 +691,10 @@ const make = Effect.gen(function* () {
       shared: state.shared.filter(({ environmentId }) => environmentIds.includes(environmentId)),
     })).pipe(Effect.ignore({ log: true }));
 
-  const transferFailed = (device: StorageDevice) => (cause: unknown) =>
+  const transferFailed = (cause: unknown) =>
     new StorageDeviceError({
       reason: "unreachable",
-      message: `The connection to ${device.label} ended before the file was complete.`,
+      message: "The connection to the storage device ended before the file was complete.",
       cause,
     });
 
@@ -731,13 +732,13 @@ const make = Effect.gen(function* () {
           },
         ),
       )
-      .pipe(Effect.mapError(transferFailed(device)));
+      .pipe(Effect.mapError(transferFailed));
   });
-  const succeeded = (device: StorageDevice, handle: ChildProcessSpawner.ChildProcessHandle) =>
+  const succeeded = (handle: ChildProcessSpawner.ChildProcessHandle) =>
     handle.exitCode.pipe(
-      Effect.mapError(transferFailed(device)),
+      Effect.mapError(transferFailed),
       Effect.flatMap((code) =>
-        Number(code) === 0 ? Effect.void : Effect.fail(transferFailed(device)(`exit ${code}`)),
+        Number(code) === 0 ? Effect.void : Effect.fail(transferFailed(`exit ${code}`)),
       ),
     );
 
@@ -749,8 +750,8 @@ const make = Effect.gen(function* () {
         spawnTransfer(device, `cat ${file}`).pipe(
           Effect.map((handle) =>
             handle.stdout.pipe(
-              Stream.mapError(transferFailed(device)),
-              Stream.concat(Stream.fromEffectDrain(succeeded(device, handle))),
+              Stream.mapError(transferFailed),
+              Stream.concat(Stream.fromEffectDrain(succeeded(handle))),
             ),
           ),
         ),
@@ -758,22 +759,20 @@ const make = Effect.gen(function* () {
     },
   );
 
-  const timed =
-    (device: StorageDevice) =>
-    <A, E, R>(transfer: Effect.Effect<A, E, R>) =>
-      transfer.pipe(
-        Effect.timeoutOrElse({
-          duration: UPLOAD_TIMEOUT,
-          orElse: () => Effect.fail(transferFailed(device)("timed out")),
-        }),
-      );
+  const timed = <A, E, R>(transfer: Effect.Effect<A, E, R>) =>
+    transfer.pipe(
+      Effect.timeoutOrElse({
+        duration: UPLOAD_TIMEOUT,
+        orElse: () => Effect.fail(transferFailed("timed out")),
+      }),
+    );
 
   const send: StorageDevices["Service"]["send"] = Effect.fn("StorageDevices.send")(
     (device, script, file) =>
       spawnTransfer(device, script, fs.stream(file)).pipe(
-        Effect.flatMap((handle) => succeeded(device, handle)),
+        Effect.flatMap((handle) => succeeded(handle)),
         Effect.scoped,
-        timed(device),
+        timed,
       ),
   );
 
@@ -783,12 +782,12 @@ const make = Effect.gen(function* () {
         Effect.flatMap((handle) =>
           handle.stdout.pipe(
             Stream.run(fs.sink(file)),
-            Effect.mapError(transferFailed(device)),
-            Effect.andThen(succeeded(device, handle)),
+            Effect.mapError(transferFailed),
+            Effect.andThen(succeeded(handle)),
           ),
         ),
         Effect.scoped,
-        timed(device),
+        timed,
       ),
   );
 
@@ -807,10 +806,10 @@ const make = Effect.gen(function* () {
           `mkdir -p ${folder} && cat > ${incoming} && [ "$(wc -c < ${incoming})" -eq ${size} ] && mv -f ${incoming} ${remotePath(device, url)}`,
           fs.stream(filePath(url)),
         ).pipe(
-          Effect.flatMap((handle) => succeeded(device, handle)),
+          Effect.flatMap((handle) => succeeded(handle)),
           Effect.scoped,
           Effect.timeout(UPLOAD_TIMEOUT),
-          Effect.catchTags({ TimeoutError: (cause) => Effect.fail(transferFailed(device)(cause)) }),
+          Effect.catchTags({ TimeoutError: (cause) => Effect.fail(transferFailed(cause)) }),
         );
       }
       // The manifest goes last, so it never names a file that has not finished copying.

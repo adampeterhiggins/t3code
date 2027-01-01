@@ -43,12 +43,12 @@ const newerFormat = () =>
 const deviceFailed = (error: StorageDeviceError) =>
   new ThreadBackupError({ reason: "device", detail: error.message, cause: error });
 
-const unreadable = (device: StorageDevice) => (cause: unknown) =>
+const unreadable = (cause: unknown) =>
   isSealedFileError(cause) && cause.reason === "newer"
     ? newerFormat()
     : new ThreadBackupError({
         reason: "failed",
-        detail: `Some of the backups on ${device.label} are damaged and could not be read.`,
+        detail: "Some of the backups on the storage device are damaged and could not be read.",
         cause,
       });
 
@@ -98,7 +98,7 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
     const file = remote("vault.json");
     const text = yield* run(`if [ -e ${file} ]; then cat ${file}; fi`);
     if (text.trim() === "") return null;
-    const vault = yield* decodeVault(text).pipe(Effect.mapError(unreadable(device)));
+    const vault = yield* decodeVault(text).pipe(Effect.mapError(unreadable));
     if (vault.version > BACKUP_FORMAT_VERSION) return yield* newerFormat();
     return vault;
   }).pipe(Effect.withSpan("BackupStore.readVault"));
@@ -154,7 +154,7 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
               keys.files,
               manifestName(machine),
             ),
-          catch: unreadable(device),
+          catch: unreadable,
         }).pipe(
           Effect.flatMap((bytes) =>
             Effect.gen(function* () {
@@ -162,7 +162,7 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
               const { version } = yield* decodeManifestVersion(text);
               if (version > BACKUP_FORMAT_VERSION) return yield* newerFormat();
               return yield* decodeManifest(text);
-            }).pipe(Effect.catchTags({ SchemaError: (cause) => unreadable(device)(cause) })),
+            }).pipe(Effect.catchTags({ SchemaError: (cause) => unreadable(cause) })),
           ),
         );
         const manifest = yield* machine === environmentId
@@ -261,7 +261,8 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
     if (answer.trim() === "changed") {
       return yield* new ThreadBackupError({
         reason: "failed",
-        detail: `Another T3 Code with the same identity is backing up to ${device.label}. Only one of them can.`,
+        detail:
+          "Another T3 Code with the same identity is backing up to the same storage device. Only one of them can.",
       });
     }
     return answer.trim();
@@ -336,7 +337,7 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
     getObjects,
     machineChecksum,
     deleteMachine,
-    unreadable: unreadable(device),
+    unreadable: unreadable,
   };
 });
 export type BackupStore = Effect.Success<ReturnType<typeof makeBackupStore>>;

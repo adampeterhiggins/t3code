@@ -104,7 +104,7 @@ function HistoryTransferRows({ environment }: { readonly environment: Environmen
         description={
           device === null
             ? gt`Save threads with their attachments to a folder, to import on another machine.`
-            : gt`Save threads with their attachments to a folder or to ${{ device }}, to import on another machine.`
+            : gt`Save threads with their attachments to a folder or the storage device, to import on another machine.`
         }
         status={allowed ? undefined : gt`This connection is not allowed to maintain the machine.`}
         control={
@@ -123,7 +123,7 @@ function HistoryTransferRows({ environment }: { readonly environment: Environmen
         description={
           device === null
             ? gt`Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads imported before are brought up to date, unless you have carried them on here.`
-            : gt`Add the threads from ${{ device }}, an exported folder, or a copy of another machine's T3 Code data. Threads imported before are brought up to date, unless you have carried them on here.`
+            : gt`Add the threads from the storage device, an exported folder, or a copy of another machine's T3 Code data. Threads imported before are brought up to date, unless you have carried them on here.`
         }
         control={
           <Button
@@ -576,11 +576,11 @@ function ExportForm({
         </DialogTitle>
         <DialogDescription>
           {toDevice ? (
-            gt`They join the backups on ${{ device }}, encrypted. Any machine that backs up there can open them.`
+            gt`They join the backups on the storage device, encrypted. Any machine that backs up there can open them.`
           ) : (
             <T>
-              The folder is saved on <Var>{label}</Var>. It holds your chats in full, including
-              anything pasted into them, so keep it private.
+              The folder is saved on the machine the threads are on. It holds your chats in full,
+              including anything pasted into them, so keep it private.
             </T>
           )}
         </DialogDescription>
@@ -730,7 +730,7 @@ export function ImportForm({
         </DialogTitle>
         <DialogDescription>
           {fromDevice ? (
-            gt`Adds threads from ${{ device }} that are not on ${{ machine: label }}, and brings the others up to date. Nothing is removed.`
+            gt`Adds saved threads this machine does not have, and brings the others up to date. Nothing is removed.`
           ) : (
             <T>
               Choose a folder on <Var>{label}</Var>: one that T3 Code exported, or a copy of another

@@ -96,11 +96,9 @@ export function beginThreadRestore(
 /** Asks what becomes of the thread that is here. Nothing is replaced without this. */
 export function RestoreThreadDialog({
   thread,
-  device,
   onClose,
 }: {
   readonly thread: ThreadToRestore | null;
-  readonly device: string;
   readonly onClose: () => void;
 }) {
   const gt = useGT();
@@ -119,8 +117,7 @@ export function RestoreThreadDialog({
           <AlertDialogDescription>
             <T>
               Restore “<Var>{thread?.title ?? ""}</Var>” as a new thread next to it, or replace the
-              one that is here. The one here is backed up to <Var>{device}</Var> before it is
-              replaced.
+              one that is here. The one here is backed up before it is replaced.
             </T>
           </AlertDialogDescription>
         </AlertDialogHeader>

@@ -3,17 +3,18 @@ import { useFocusEffect, type StaticScreenProps } from "@react-navigation/native
 import {
   canReplaceMacApp,
   certificateExpiryNotice,
+  certificateSharingNotices,
   certificateSharingText,
   connectedUpdatingMacs,
-  fleetCertificatesStanding,
+  macAskingPasswordText,
   macBuildingText,
   macInstallCommand,
   macInstallCommandHint,
+  macPublicCertificateStanding,
   macUpdatesText,
   noMacInstallAddressText,
   replaceMacAppPrompt,
   replacingMacAppText,
-  sharingCertificateText,
 } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import {
   atomCommandFailureMessage,
@@ -148,7 +149,6 @@ export function SettingsDesktopUpdatesRouteScreen({
         {setup?.certificate ? (
           <CertificateSection
             environmentId={environmentId}
-            label={label}
             setup={setup}
             certificate={setup.certificate}
           />
@@ -190,12 +190,10 @@ function SetupRows({ setup }: { readonly setup: DesktopUpdateSetup }) {
 
 function CertificateSection({
   environmentId,
-  label,
   setup,
   certificate,
 }: {
   readonly environmentId: EnvironmentId;
-  readonly label: string;
   readonly setup: DesktopUpdateSetup;
   readonly certificate: NonNullable<DesktopUpdateSetup["certificate"]>;
 }) {
@@ -221,8 +219,7 @@ function CertificateSection({
   const administered = useEnvironmentsWithScope(macs, AuthAccessWriteScope);
   const [now] = useState(() => Date.now());
   const [turning, setTurning] = useState<boolean | null>(null);
-  /** The Mac that macOS may be asking for a password on. */
-  const [asking, setAsking] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const share = async (enabled: boolean) => {
     setTurning(enabled);
@@ -236,12 +233,14 @@ function CertificateSection({
     const its = setups.find(({ environmentId: id }) => id === mac.environmentId)?.setup;
     return its === undefined ? [] : [{ ...mac, setup: its }];
   });
-  const standing = certificate.sharing === "on" ? fleetCertificatesStanding(known, m) : null;
+  const fleet = known.map((mac) => mac.setup);
+  const sharing = certificate.sharing === "on";
+  const standing = sharing ? macPublicCertificateStanding(setup, fleet, m) : null;
   const step = standing?.step ?? null;
-  const add = async (mac: { readonly environmentId: EnvironmentId; readonly label: string }) => {
-    setAsking(mac.label);
-    const result = await addCertificates({ environmentId: mac.environmentId, input: {} });
-    setAsking(null);
+  const add = async () => {
+    setAdding(true);
+    const result = await addCertificates({ environmentId, input: {} });
+    setAdding(false);
     const problem =
       result._tag === "Success"
         ? (result.value.certificates?.problem ?? null)
@@ -250,20 +249,28 @@ function CertificateSection({
           : atomCommandFailureMessage(result, m);
     if (problem !== null) Dialog.alert(gt`Could not finish with the certificates`, problem);
   };
-  const choosable = known.filter(
-    (mac) => mac.setup.publicCertificate !== undefined && administered.has(mac.environmentId),
-  );
-  const busy = turning !== null || asking !== null;
+  // This Mac first, as the one that would make a new certificate.
+  const choosable = known
+    .filter(
+      (mac) => mac.setup.publicCertificate !== undefined && administered.has(mac.environmentId),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.environmentId === environmentId) - Number(a.environmentId === environmentId),
+    );
+  const busy = turning !== null || adding;
+  const problems = [
+    certificateExpiryNotice(setup, now, m),
+    ...(sharing ? certificateSharingNotices(fleet, m) : []),
+  ].filter((text) => text !== null);
   const section = (
     <SettingsSection
       separated
-      problem={certificateExpiryNotice(setup, now, m) ?? undefined}
+      problem={problems.length === 0 ? undefined : problems.join(" ")}
       footer={
-        turning === true
-          ? sharingCertificateText(label, m)
-          : asking !== null
-            ? sharingCertificateText(asking, m)
-            : (standing?.text ?? certificateSharingText(certificate, m))
+        turning === true || adding
+          ? macAskingPasswordText(m)
+          : certificateSharingText(certificate.sharing, m)
       }
     >
       <SettingsSwitchRow
@@ -281,17 +288,14 @@ function CertificateSection({
           onPress={() => void share(true)}
         />
       ) : null}
-      {step !== null && administered.has(step.mac.environmentId) ? (
+      {standing === null ? null : <ListRowLayout label={standing.text} />}
+      {step !== null && administered.has(environmentId) ? (
         <ListActionRow
           icon="plus"
-          label={
-            step.kind === "share"
-              ? gt`Share the one for public releases too`
-              : gt`Add it to ${{ machine: step.mac.label }}`
-          }
-          loading={asking !== null}
+          label={step === "share" ? gt`Share certificate` : gt`Add certificate`}
+          loading={adding}
           disabled={busy}
-          onPress={() => void add(step.mac)}
+          onPress={() => void add()}
         />
       ) : null}
       {choosable.length > 0 && !choosing ? (

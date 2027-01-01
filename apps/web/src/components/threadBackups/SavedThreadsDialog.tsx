@@ -5,7 +5,7 @@ import {
 import { atomCommandFailureMessage } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ThreadBackupMachine, ThreadBackupThread } from "@t3tools/contracts/threadBackup";
-import { T, part, plural, useGT, useMessages, Var } from "gt-react";
+import { T, part, plural, useGT, useMessages } from "gt-react";
 import { useDeferredValue, useState } from "react";
 
 import { requestConfirmDialog } from "~/confirmDialog";
@@ -37,11 +37,9 @@ const MAX_LISTED = 200;
 /** Every thread a storage device holds, once each, to get back or to open on this machine. */
 export function SavedThreadsDialog({
   environmentId,
-  device,
   onRestoreAll,
 }: {
   readonly environmentId: EnvironmentId;
-  readonly device: string;
   readonly onRestoreAll: (from: EnvironmentId | undefined) => void;
 }) {
   const gt = useGT();
@@ -71,13 +69,12 @@ export function SavedThreadsDialog({
     <>
       <DialogHeader>
         <DialogTitle>
-          <T>
-            Threads on <Var>{device}</Var>
-          </T>
+          <T>Saved threads</T>
         </DialogTitle>
         <DialogDescription>
           <T>
-            Backups from all your machines, and threads that live there. Each thread is listed once.
+            Backups from all your machines, and threads that live on the storage device. Each thread
+            is listed once.
           </T>
         </DialogDescription>
       </DialogHeader>
@@ -138,7 +135,6 @@ export function SavedThreadsDialog({
               <SavedThreadRow
                 key={thread.threadId}
                 environmentId={environmentId}
-                device={device}
                 machine={
                   machines.find((candidate) => candidate.environmentId === thread.environmentId) ??
                   null
@@ -166,7 +162,6 @@ export function SavedThreadsDialog({
         {chosen === undefined || chosen.own ? null : (
           <DeleteMachineBackups
             environmentId={environmentId}
-            device={device}
             machine={chosen}
             onDeleted={() => setMachine(ALL_MACHINES)}
           />
@@ -187,20 +182,18 @@ export function SavedThreadsDialog({
           <T>Done</T>
         </DialogClose>
       </DialogFooter>
-      <RestoreThreadDialog thread={asking} device={device} onClose={() => setAsking(null)} />
+      <RestoreThreadDialog thread={asking} onClose={() => setAsking(null)} />
     </>
   );
 }
 
 function SavedThreadRow({
   environmentId,
-  device,
   machine,
   thread,
   onAsk,
 }: {
   readonly environmentId: EnvironmentId;
-  readonly device: string;
   readonly machine: ThreadBackupMachine | null;
   readonly thread: ThreadBackupThread;
   readonly onAsk: (thread: ThreadToRestore) => void;
@@ -226,7 +219,7 @@ function SavedThreadRow({
             .join(" · ")}
         </p>
         <p className="text-muted-foreground text-xs">
-          {threadBackupHereLabel(thread.here, device, messages)}
+          {threadBackupHereLabel(thread.here, messages)}
         </p>
       </div>
       {thread.versions > 1 ? (
@@ -271,12 +264,10 @@ function SavedThreadRow({
 /** For a machine that is gone. Its backups stay until someone says otherwise. */
 function DeleteMachineBackups({
   environmentId,
-  device,
   machine,
   onDeleted,
 }: {
   readonly environmentId: EnvironmentId;
-  readonly device: string;
   readonly machine: ThreadBackupMachine;
   readonly onDeleted: () => void;
 }) {
@@ -287,7 +278,7 @@ function DeleteMachineBackups({
   const [busy, setBusy] = useState(false);
   const run = async () => {
     const confirmed = await (requestConfirmDialog(
-      gt`Delete the backups of ${{ machine: machine.label }} from ${{ device }}? Threads that are on none of your machines are gone for good.`,
+      gt`Delete the backups of ${{ machine: machine.label }}? Threads that are on none of your machines are gone for good.`,
       { variant: "destructive" },
     ) ?? Promise.resolve(false));
     if (!confirmed) return;
@@ -311,7 +302,7 @@ function DeleteMachineBackups({
       <p className="min-w-0 text-muted-foreground text-xs tabular-nums">
         {gt`Last backup of ${{ machine: machine.label }}: ${{
           date: new Date(machine.lastBackupAt).toLocaleDateString(locale, { dateStyle: "medium" }),
-        }}. ${{ size: formatBytes(machine.bytes) }} on ${{ device }}.`}
+        }}. ${{ size: formatBytes(machine.bytes) }}.`}
       </p>
       <Button variant="destructive-outline" size="xs" disabled={busy} onClick={() => void run()}>
         <T>Delete…</T>

@@ -310,6 +310,36 @@ describe("thread backups", () => {
     }).pipe(Effect.provide(services)),
   );
 
+  it.live("moves a thread back from the device it is on after backups went to another", () =>
+    Effect.gen(function* () {
+      const { old, code, machine } = yield* backedUp;
+      const one = ThreadId.make("one");
+      yield* old.backups.storeThreads([one]);
+      yield* old.jobDone;
+      const attic = yield* old.run(
+        StorageDevices.StorageDevices.pipe(
+          Effect.flatMap((devices) => devices.add({ ...nas, label: "attic", folder: "attic" })),
+        ),
+      );
+      expect((yield* old.backups.setUp({ deviceId: attic.id })).newRecoveryCode).toBeNull();
+      yield* old.backUp();
+
+      yield* old.backups.bringBackThreads([one]);
+      expect(yield* old.jobDone).toMatchObject({ status: "completed", error: null });
+      expect((yield* old.thread("one")).storedOn).toBeUndefined();
+      expect(yield* old.backups.status).toMatchObject({
+        device: { label: "attic" },
+        storedThreads: 0,
+      });
+
+      // A machine that still backs up to the first device no longer finds it living there.
+      const other = yield* machine("other");
+      yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
+      const { threads } = yield* other.backups.library({ refresh: true });
+      expect(threads.find(({ threadId }) => threadId === one)).toMatchObject({ stored: false });
+    }).pipe(Effect.provide(services)),
+  );
+
   it.live("does not take a thread that was carried on here, is not stored, or lost files", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -318,7 +348,7 @@ describe("thread backups", () => {
       const other = yield* machine("other");
       yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
       yield* other.backups.bringBackThreads([one]);
-      expect((yield* other.jobDone).error).toContain("does not live on nas");
+      expect((yield* other.jobDone).error).toContain("does not live on the storage device");
       expect(yield* other.threadIds).toEqual([]);
 
       yield* other.restore({ threadIds: [one], mode: "merge" });

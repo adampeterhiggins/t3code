@@ -189,18 +189,14 @@ function threadBackupJobText(job: ThreadBackupJob, resolve: M = mSource): string
 }
 
 /** What a running job is called. */
-function threadBackupJobTitle(
-  job: Pick<ThreadBackupJob, "kind">,
-  device: string,
-  resolve: M = mSource,
-): string {
+function threadBackupJobTitle(job: Pick<ThreadBackupJob, "kind">, resolve: M = mSource): string {
   switch (job.kind) {
     case "backup":
-      return resolve(msg`Backing up to ${{ device }}`);
+      return resolve(msg("Backing up threads"));
     case "store":
-      return resolve(msg`Moving to ${{ device }}`);
+      return resolve(msg("Moving threads to the storage device"));
     case "bring-back":
-      return resolve(msg`Moving from ${{ device }}`);
+      return resolve(msg("Moving threads off the storage device"));
   }
 }
 
@@ -230,7 +226,6 @@ export function threadBackupSummary(
   resolve: M = mSource,
   nowMs: number = Date.now(),
 ): ThreadBackupSummary {
-  const device = status.device?.label ?? resolve(msg("storage device"));
   const kept =
     status.threads === 0
       ? null
@@ -258,8 +253,8 @@ export function threadBackupSummary(
     case "needs-code":
       return {
         tone: "warning",
-        title: resolve(msg`Waiting for the recovery code of ${{ device }}`),
-        detail: resolve(msg("Another machine started the backups there.")),
+        title: resolve(msg("Waiting for the recovery code")),
+        detail: resolve(msg("Another machine already backs up to this storage device.")),
         problem: resolve(msg("Enter the recovery code to start backing up this machine.")),
       };
     case "ready":
@@ -268,7 +263,7 @@ export function threadBackupSummary(
   if (status.job?.status === "running") {
     return {
       tone: "busy",
-      title: threadBackupJobTitle(status.job, device, resolve),
+      title: threadBackupJobTitle(status.job, resolve),
       detail: threadBackupJobText(status.job, resolve),
       problem: null,
     };
@@ -284,7 +279,7 @@ export function threadBackupSummary(
         );
   return {
     tone: status.error !== null || status.overdue ? "warning" : "ok",
-    title: resolve(msg`Backups to ${{ device }}`),
+    title: resolve(msg("Backups are on")),
     detail: lines(last ?? resolve(msg("No backup yet.")), kept),
     problem:
       status.error ??
@@ -321,15 +316,14 @@ export function deletedStoredThreadLines(
   resolve: M = mSource,
 ): string[] {
   const stored = threads.find(({ storedOn }) => storedOn != null);
-  const first = stored?.storedOn;
-  if (stored === undefined || first == null) return [];
+  if (stored === undefined) return [];
   const keepDeletedDays =
     configs.get(stored.environmentId)?.settings.threadBackups.keepDeletedDays ??
     DEFAULT_THREAD_BACKUP_DELETED_DAYS;
   return [
     threads.length === 1
       ? resolve(
-          msg`It is on ${{ device: first.label }}, and goes from there ${plural(
+          msg`It is on a storage device, and goes from there ${plural(
             { count: keepDeletedDays },
             {
               one: part`${{ count: keepDeletedDays }} day`,
@@ -338,7 +332,7 @@ export function deletedStoredThreadLines(
           )} from now.`,
         )
       : resolve(
-          msg`Some are on ${{ device: first.label }}, and go from there ${plural(
+          msg`Some are on a storage device, and go from there ${plural(
             { count: keepDeletedDays },
             {
               one: part`${{ count: keepDeletedDays }} day`,
@@ -350,20 +344,18 @@ export function deletedStoredThreadLines(
 }
 
 const HERE_LABELS = {
+  stored: msg("Only on the storage device"),
   absent: msg("Not on this machine"),
   same: msg("Same as here"),
   older: msg("Newer than here"),
   newer: msg("You have carried on here since"),
   different: msg("Carried on here and elsewhere"),
   deleted: msg("Deleted here"),
-} satisfies Record<Exclude<ThreadBackupHere, "stored">, string>;
+} satisfies Record<ThreadBackupHere, string>;
 
 /** How a saved thread compares with the one here. */
-export const threadBackupHereLabel = (
-  here: ThreadBackupHere,
-  device: string,
-  resolve: M = mSource,
-): string => resolve(here === "stored" ? msg`Lives on ${{ device }}` : HERE_LABELS[here]);
+export const threadBackupHereLabel = (here: ThreadBackupHere, resolve: M = mSource): string =>
+  resolve(HERE_LABELS[here]);
 
 /** What getting a saved thread back does: nothing here is ever lost without being asked. */
 export type ThreadRestoreChoice = "add" | "bring-back" | "catch-up" | "choose";
@@ -434,15 +426,14 @@ export function followJob<Job extends { readonly id: string; readonly status: st
 /** What a finished job comes to, for a notice. Null when there is nothing to say. */
 function threadBackupJobOutcome(
   job: ThreadBackupJob | null,
-  device: string,
   resolve: M = mSource,
 ): ThreadBackupNotice | null {
   if (job === null || job.status === "running" || job.status === "cancelled") return null;
   if (job.status === "failed") {
     const title = {
-      backup: msg`Could not back up to ${{ device }}`,
-      store: msg`Could not move to ${{ device }}`,
-      "bring-back": msg`Could not move from ${{ device }}`,
+      backup: msg("Could not back up"),
+      store: msg("Could not move to the storage device"),
+      "bring-back": msg("Could not move off the storage device"),
     }[job.kind];
     return {
       type: "error",
@@ -451,9 +442,9 @@ function threadBackupJobOutcome(
     };
   }
   const title = {
-    backup: msg`Backed up to ${{ device }}`,
-    store: msg`Moved to ${{ device }}`,
-    "bring-back": msg`Moved from ${{ device }}`,
+    backup: msg("Backed up"),
+    store: msg("Moved to the storage device"),
+    "bring-back": msg("Moved off the storage device"),
   }[job.kind];
   return { type: "success", title: resolve(title) };
 }
@@ -507,6 +498,5 @@ export async function runThreadBackupJob(
   for (const threadId of threadIds) {
     registry.refresh(environment.thread({ environmentId, input: { threadId } }));
   }
-  const device = AsyncResult.getOrElse(registry.get(statusAtom), () => null)?.device?.label;
-  return threadBackupJobOutcome(job, device ?? resolve(msg("storage device")), resolve);
+  return threadBackupJobOutcome(job, resolve);
 }

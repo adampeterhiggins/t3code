@@ -1,7 +1,7 @@
 import { recoveryCodeOpensCertificatesText } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import { atomCommandFailureMessage } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
@@ -121,9 +121,9 @@ export function ShowRecoveryCode({
   );
 }
 
-export const RecoveryCodeHint = ({ device }: { readonly device: string }) => (
+export const RecoveryCodeHint = () => (
   <T>
-    Another machine already keeps its backups on <Var>{device}</Var>. Enter the recovery code you
-    saved then. It is also on that machine, under Recovery code in these settings.
+    Another machine already backs up to this storage device. Enter the recovery code you saved then.
+    It is also on that machine, under Recovery code in these settings.
   </T>
 );
