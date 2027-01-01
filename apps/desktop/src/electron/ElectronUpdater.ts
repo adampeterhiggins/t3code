@@ -273,6 +273,9 @@ export const make = ElectronUpdater.of({
   setFeedURL: Effect.fn("ElectronUpdater.setFeedURL")(function (options) {
     return Effect.suspend(() => {
       autoUpdater.setFeedURL(options);
+      // electron-updater reads a feed's headers only when constructed with that feed.
+      autoUpdater.requestHeaders =
+        (typeof options === "string" ? undefined : options.requestHeaders) ?? null;
       return Effect.void;
     });
   }),
