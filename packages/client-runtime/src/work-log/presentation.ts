@@ -1058,6 +1058,7 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "theme-set":
     case "history-export":
     case "history-import":
+    case "machine-update":
     case "backup-start":
     case "thread-store":
     case "widget-set":

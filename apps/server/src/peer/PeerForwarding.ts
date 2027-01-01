@@ -1,4 +1,5 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { MachineUpdateStatusInput } from "@t3tools/contracts/machineUpdate";
 import {
   OrchestratorMcpFailure,
   OrchestratorMcpThreadInterruptInput,
@@ -18,6 +19,7 @@ import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import type * as Tool from "effect/ai/Tool";
 
@@ -283,6 +285,26 @@ const make = Effect.gen(function* () {
       : undefined;
   };
 
+  /** A machine being updated answers nothing while it restarts, which is what the caller waits for. */
+  const awaitRestart = <A>(ask: Effect.Effect<A, OrchestratorMcpFailure>) =>
+    ask.pipe(
+      Effect.retry({
+        while: PeerMcpClient.isPeerTransportFailure,
+        schedule: Schedule.spaced("2 seconds"),
+      }),
+      Effect.timeoutOrElse({
+        duration: MAX_WAIT_TIMEOUT_MS,
+        orElse: () =>
+          Effect.fail(
+            new OrchestratorMcpFailure({
+              code: "orchestration_error",
+              message:
+                "That machine has not answered for a while. Installing can take a few minutes, so wait for it again. If it stays silent for five minutes, tell the user.",
+            }),
+          ),
+      }),
+    );
+
   const call: PeerForwarding["Service"]["call"] = (scope, tool, environmentId, params) => {
     const forwardTool = (
       args: unknown,
@@ -310,9 +332,12 @@ const make = Effect.gen(function* () {
             );
           }),
         ) as Effect.Effect<Tool.Success<typeof tool>, OrchestratorMcpFailure>)
-      : newest === undefined
-        ? forwardTool(params)
-        : readNewestOrRetry(forwardTool, newest, params);
+      : tool.name === "t3_environment_update_status" &&
+          (params as MachineUpdateStatusInput).wait === true
+        ? awaitRestart(forwardTool(params))
+        : newest === undefined
+          ? forwardTool(params)
+          : readNewestOrRetry(forwardTool, newest, params);
     return Effect.andThen(requireEnabled, forwarded);
   };
 

@@ -12242,6 +12242,16 @@
   "b92ed6e2a1ff7185": "Worktree",
   "b92f8d767141ea49": "Wyłączono automatyczne scalanie",
   "b931d0434917063d": [["count", "plural", { "few": ["Próbowano zaimportować historię ", ["count"], " razy"], "many": ["Próbowano zaimportować historię ", ["count"], " razy"], "one": ["Próbowano zaimportować historię ", ["count"], " raz"], "other": ["Próbowano zaimportować historię ", ["count"], " razy"] }]],
+  "c688cc90b56fa417": [["count", "plural", { "few": ["Uruchomiono aktualizację T3 Code ", ["count"], " razy"], "many": ["Uruchomiono aktualizację T3 Code ", ["count"], " razy"], "one": ["Uruchomiono aktualizację T3 Code ", ["count"], " raz"], "other": ["Uruchomiono aktualizację T3 Code ", ["count"], " raza"] }]],
+  "53a7940d92e84492": [["count", "plural", { "few": ["Próbowano zaktualizować T3 Code ", ["count"], " razy"], "many": ["Próbowano zaktualizować T3 Code ", ["count"], " razy"], "one": ["Próbowano zaktualizować T3 Code ", ["count"], " raz"], "other": ["Próbowano zaktualizować T3 Code ", ["count"], " raza"] }]],
+  "fd11904b963dddd0": [["count", "plural", { "few": ["Sprawdzono aktualizacje T3 Code ", ["count"], " razy"], "many": ["Sprawdzono aktualizacje T3 Code ", ["count"], " razy"], "one": ["Sprawdzono aktualizacje T3 Code ", ["count"], " raz"], "other": ["Sprawdzono aktualizacje T3 Code ", ["count"], " raza"] }]],
+  "dfb0981590469467": [
+    [
+      "count",
+      "plural",
+      { "few": ["Próbowano sprawdzić aktualizacje T3 Code ", ["count"], " razy"], "many": ["Próbowano sprawdzić aktualizacje T3 Code ", ["count"], " razy"], "one": ["Próbowano sprawdzić aktualizacje T3 Code ", ["count"], " raz"], "other": ["Próbowano sprawdzić aktualizacje T3 Code ", ["count"], " raza"] }
+    ]
+  ],
   "0c1e3e791059d37f": [["count", "plural", { "few": ["Uruchomiono kopię zapasową wątków ", ["count"], " razy"], "many": ["Uruchomiono kopię zapasową wątków ", ["count"], " razy"], "one": ["Uruchomiono kopię zapasową wątków ", ["count"], " raz"], "other": ["Uruchomiono kopię zapasową wątków ", ["count"], " raza"] }]],
   "42c0918e5205b4f9": [
     [

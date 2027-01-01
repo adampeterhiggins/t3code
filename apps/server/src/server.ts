@@ -276,6 +276,7 @@ import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
 import * as DesktopBuilds from "./desktopBuilds/DesktopBuilds.ts";
 import * as DesktopBuildStore from "./desktopBuilds/DesktopBuildStore.ts";
 import * as DesktopBuildsHttp from "./desktopBuilds/http.ts";
+import * as MachineUpdates from "./desktopUpdate/MachineUpdates.ts";
 import * as DesktopUpdateSetup from "./desktopBuilds/DesktopUpdateSetup.ts";
 import * as MacSigning from "./desktopBuilds/MacSigning.ts";
 import * as SigningCertificate from "./desktopBuilds/SigningCertificate.ts";
@@ -1311,7 +1312,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ),
   ),
   // Links agents ask for: shown in a thread from /mcp, answered over WebSocket.
-  Layer.provide(PeerLinkRequests.layer),
+  Layer.provide(Layer.merge(PeerLinkRequests.layer, MachineUpdates.layer)),
   // Moving a thread to a linked environment, from Settings, menus and agents,
   // and applying one moved here (t3_thread_import).
   Layer.provide(
@@ -1345,7 +1346,7 @@ const layerMakeRoutes = Layer.mergeAll(
             Layer.provideMerge(StorageDevices.layer),
           ),
         ),
-        Layer.provide(MacSigning.layer),
+        Layer.provideMerge(MacSigning.layer),
         Layer.provide(ProcessRunner.layer),
       ),
     ).pipe(Layer.provideMerge(PeerMcpClient.layer), Layer.provideMerge(PeerLinks.layer)),

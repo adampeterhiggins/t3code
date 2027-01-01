@@ -109,6 +109,7 @@ import {
   UNLINKED_PULL_REQUEST_NEXT,
 } from "../../apps/server/src/mcp/toolkits/pullRequests/tools.ts";
 import { BackupToolkit } from "../../apps/server/src/mcp/toolkits/backup/tools.ts";
+import { MachineUpdateToolkit } from "../../apps/server/src/mcp/toolkits/machineUpdate/tools.ts";
 import { HistoryToolkit } from "../../apps/server/src/mcp/toolkits/history/tools.ts";
 import { ThemeToolkit } from "../../apps/server/src/mcp/toolkits/theme/tools.ts";
 import { HomeWidgetToolkit } from "../../apps/server/src/mcp/toolkits/homeWidgets/tools.ts";
@@ -612,6 +613,7 @@ const t3SourceTools: ReadonlyArray<Tool.Any> = [
   ThemeToolkit,
   HistoryToolkit,
   BackupToolkit,
+  MachineUpdateToolkit,
   HomeWidgetToolkit,
   FeedbackToolkit,
   PreviewControlsToolkit,

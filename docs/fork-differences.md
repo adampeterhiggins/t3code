@@ -2176,7 +2176,8 @@ that is how the others hear of it.
   the app that is already installed keeps accepting updates signed with the old key until someone
   installs the app again.
 
-None of this is offered to agents over MCP: it hands out signing keys or replaces the running app.
+None of this is offered to agents over MCP, because it hands out signing keys. Agents can only [start an
+update](#updating-machines-from-an-agent-or-the-command-line).
 
 Code: [`desktopBuilds/`](../apps/server/src/desktopBuilds/),
 [`DesktopUpdates.ts`](../apps/desktop/src/updates/DesktopUpdates.ts),
@@ -2191,6 +2192,18 @@ has moved on. With a second Mac set in `~/.config/t3code/update-peer.mk` (`PEER_
 LaunchAgents that serve that feed and pull every 15 minutes. `make update-next` refuses a checkout
 that lacks commits the latest release was built with, which would offer older code as a newer
 version; `FORCE=1` overrides it.
+
+#### Updating machines from an agent or the command line
+
+Agents can check for and start an update with `t3_environment_update_status` and
+`t3_environment_update`, and `t3 environment update` does the same from a terminal. Both run the same
+update as the button in the app, for a background service as well as the desktop app, and both reach
+linked environments with full access. They refuse while threads, background work or terminal commands
+run on that machine, and look again once the download is done, before anything restarts.
+
+Code: [`MachineUpdates.ts`](../apps/server/src/desktopUpdate/MachineUpdates.ts) and
+[`environmentUpdate.ts`](../apps/server/src/cli/environmentUpdate.ts). User guide:
+[updating.md](user/updating.md#ask-an-agent-or-use-the-command-line).
 
 ## Personal iPhone updates
 

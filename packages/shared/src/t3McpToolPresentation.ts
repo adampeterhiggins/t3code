@@ -67,6 +67,8 @@ export type T3McpToolSummaryAction =
   | "history-export"
   | "history-import"
   | "history-status"
+  | "machine-update"
+  | "machine-update-status"
   | "backup-start"
   | "backup-status"
   | "thread-store"
@@ -549,6 +551,14 @@ const T3_MCP_TOOL_DEFINITIONS = {
   t3_history_export: tool(["Export", "Exporting", "Exported", "thread history"], "history-export"),
   t3_history_import: tool(["Import", "Importing", "Imported", "thread history"], "history-import"),
   t3_history_status: tool(["Check", "Checking", "Checked", "a history transfer"], "history-status"),
+  t3_environment_update: tool(
+    ["Update", "Updating", "Updated", "T3 Code on a machine"],
+    "machine-update",
+  ),
+  t3_environment_update_status: tool(
+    ["Check", "Checking", "Checked", "for T3 Code updates"],
+    "machine-update-status",
+  ),
   t3_backup_start: tool(["Back up", "Backing up", "Backed up", "threads"], "backup-start"),
   t3_backup_status: tool(["Check", "Checking", "Checked", "thread backups"], "backup-status"),
   t3_thread_store: tool(["Move", "Moving", "Moved", "threads between locations"], "thread-store"),

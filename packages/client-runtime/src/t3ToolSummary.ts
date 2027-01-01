@@ -1772,6 +1772,52 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "machine-update": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Started a T3 Code update ${{ count }} time`,
+                other: part`Started a T3 Code update ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to update T3 Code ${{ count }} time`,
+                other: part`Tried to update T3 Code ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "machine-update-status": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Checked for T3 Code updates ${{ count }} time`,
+                other: part`Checked for T3 Code updates ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to check for T3 Code updates ${{ count }} time`,
+                other: part`Tried to check for T3 Code updates ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "backup-start": {
       const count = selected.length;
       label = done

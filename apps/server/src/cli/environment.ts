@@ -38,6 +38,7 @@ import {
   type CliAuthLocationFlags,
   resolveCliAuthConfig,
 } from "./config.ts";
+import { environmentUpdateCommand } from "./environmentUpdate.ts";
 import { readSettingsObject, resolveSettingsPaths, updateSettingsFile } from "./theme.ts";
 
 /**
@@ -402,12 +403,13 @@ const environmentNameCommand = Command.make("name", {
 
 export const environmentCommand = Command.make("environment").pipe(
   Command.withDescription(
-    "Name this environment, or link other T3 Code environments so agents here can work there.",
+    "Name this environment, or link other T3 Code environments so agents here can work there, or update T3 Code on them.",
   ),
   Command.withSubcommands([
     environmentNameCommand,
     environmentLinkCommand,
     environmentListCommand,
     environmentUnlinkCommand,
+    environmentUpdateCommand,
   ]),
 );

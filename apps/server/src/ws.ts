@@ -160,6 +160,7 @@ import { listAgentTools } from "./mcp/resolveAgentTools.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
 import * as DesktopBuilds from "./desktopBuilds/DesktopBuilds.ts";
+import * as MachineUpdates from "./desktopUpdate/MachineUpdates.ts";
 import * as DesktopUpdateSetup from "./desktopBuilds/DesktopUpdateSetup.ts";
 import * as SigningCertificate from "./desktopBuilds/SigningCertificate.ts";
 import * as StorageDevices from "./storageDevices/StorageDevices.ts";
@@ -3614,6 +3615,7 @@ const layerWsRpc = (
         const desktopBuilds = yield* DesktopBuilds.DesktopBuilds;
         const storageDevices = yield* StorageDevices.StorageDevices;
         const desktopUpdateSetup = yield* DesktopUpdateSetup.DesktopUpdateSetup;
+        const machineUpdates = yield* MachineUpdates.MachineUpdates;
         const signingCertificate = yield* SigningCertificate.SigningCertificate;
         const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
         const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
@@ -4594,6 +4596,14 @@ const layerWsRpc = (
             desktopUpdateSetup.publicCertificates,
           [WS_METHODS.desktopUpdatesSetPublicCertificate]: ({ fingerprint }) =>
             signingCertificate.setPublic(fingerprint),
+          [WS_METHODS.machineUpdatesStatus]: ({ environmentId, wait }) =>
+            environmentId === undefined
+              ? machineUpdates.status({ wait })
+              : machineUpdates.linkedStatus({ environmentId, wait }),
+          [WS_METHODS.machineUpdatesStart]: ({ environmentId, stopRunningWork }) =>
+            environmentId === undefined
+              ? machineUpdates.start({ stopRunningWork })
+              : machineUpdates.startLinked({ environmentId, stopRunningWork }),
           [WS_METHODS.peerLinksAnswerRequest]: (input) =>
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
               Effect.andThen(peerLinkRequests.answer(input)),
@@ -5522,6 +5532,7 @@ export const layer = Layer.unwrap(
     const desktopBuilds = yield* DesktopBuilds.DesktopBuilds;
     const storageDevices = yield* StorageDevices.StorageDevices;
     const desktopUpdateSetup = yield* DesktopUpdateSetup.DesktopUpdateSetup;
+    const machineUpdates = yield* MachineUpdates.MachineUpdates;
     const signingCertificate = yield* SigningCertificate.SigningCertificate;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
     const sql = yield* SqlClient.SqlClient;
@@ -5593,6 +5604,7 @@ export const layer = Layer.unwrap(
                   Layer.succeed(DesktopBuilds.DesktopBuilds, desktopBuilds),
                   Layer.succeed(StorageDevices.StorageDevices, storageDevices),
                   Layer.succeed(DesktopUpdateSetup.DesktopUpdateSetup, desktopUpdateSetup),
+                  Layer.succeed(MachineUpdates.MachineUpdates, machineUpdates),
                   Layer.succeed(SigningCertificate.SigningCertificate, signingCertificate),
                 ),
               ),
