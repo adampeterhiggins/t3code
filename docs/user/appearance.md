@@ -16,6 +16,8 @@ code, and terminal preferences. Themes shared by your connected environments app
 them; mobile does not follow an environment's default theme. Choose **Create theme** to make a
 theme from a background and accent color, or the pencil on a shared theme to edit or delete it.
 Themes made or edited on mobile are shared with every device connected to your environments.
+**Add theme** instead keeps a theme on this device only. Use it to add a T3 Code or VS Code theme from
+a file or copied JSON.
 **Contrast** works as it does on desktop and is set separately on each device.
 
 On Android 12 or newer, choose the **Material You** theme in Appearance to use colors from

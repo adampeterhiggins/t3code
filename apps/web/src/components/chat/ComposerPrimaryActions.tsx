@@ -1,9 +1,10 @@
 import {
   memo,
-  type MouseEvent as ReactMouseEvent,
   useEffect,
   useImperativeHandle,
+  useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type MouseEventHandler,
   type PointerEventHandler,
   type ReactNode,
@@ -39,6 +40,8 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
   alternateComposerDispatchAction,
   resolveComposerDispatchMode,
+  stopPressRepeatsSend,
+  type ComposerPress,
 } from "@t3tools/client-runtime/state/composer-dispatch";
 
 /** Which send button was right-clicked: a plain send, or a plan follow-up's. */
@@ -131,6 +134,21 @@ const preventPointerFocus: PointerEventHandler<HTMLElement> = (event) => {
 
 type StopPhase = "pending" | "timedOut" | "landed" | null;
 
+/** Where and with what a click was made. Null for the keyboard, which cannot repeat a click. */
+function pointerPress(event: ReactMouseEvent): ComposerPress | null {
+  if (event.detail === 0) return null;
+  const native = event.nativeEvent;
+  return {
+    at: performance.now(),
+    x: event.clientX,
+    y: event.clientY,
+    // Read by shape: a pop-out's events come from another window's PointerEvent, and some
+    // browsers still send a plain MouseEvent for click, which names no input.
+    source:
+      "pointerType" in native && typeof native.pointerType === "string" ? native.pointerType : null,
+  };
+}
+
 /** Lets the stop shortcut go through the same pending Stop state as a click. */
 export interface ComposerStopHandle {
   requestStop: () => void;
@@ -175,7 +193,17 @@ function useStopPhase(input: {
     onInterrupt();
   };
   useImperativeHandle(stopRef, () => ({ requestStop: () => requestStop(false) }));
-  return [stopPhase, requestStop] as const;
+  const sendPress = useRef<ComposerPress | null>(null);
+  // Stop takes the clicked action's place, so the second half of a double click would land on it.
+  const noteSendClick = (event: ReactMouseEvent) => {
+    sendPress.current = pointerPress(event);
+  };
+  const clickStop = (event: ReactMouseEvent) => {
+    const press = pointerPress(event);
+    if (press && sendPress.current && stopPressRepeatsSend(sendPress.current, press)) return;
+    requestStop(true);
+  };
+  return [stopPhase, clickStop, noteSendClick] as const;
 }
 
 function StopGenerationButton({
@@ -191,7 +219,7 @@ function StopGenerationButton({
   insidePendingAction: boolean;
   stopShortcutLabel: string | null;
   preserveComposerFocusOnPointerDown: boolean;
-  onStop: () => void;
+  onStop: MouseEventHandler;
 }) {
   const gt = useGT();
   const isStopDisabled = stopPhase === "pending";
@@ -247,7 +275,7 @@ export function CollapsedComposerStopAction({
   onInterrupt: () => void;
   stopRef?: Ref<ComposerStopHandle | null>;
 }) {
-  const [stopPhase, requestStop] = useStopPhase({
+  const [stopPhase, clickStop, noteSendClick] = useStopPhase({
     runId,
     canInterrupt,
     canOperateThread,
@@ -256,6 +284,7 @@ export function CollapsedComposerStopAction({
   });
   const guardLandedClick: MouseEventHandler = (event) => {
     if (stopPhase === "landed") event.stopPropagation();
+    else noteSendClick(event);
   };
   if (
     !(canInterrupt || stopPhase === "pending" || stopPhase === "timedOut") ||
@@ -280,7 +309,7 @@ export function CollapsedComposerStopAction({
         insidePendingAction={false}
         stopShortcutLabel={stopShortcutLabel}
         preserveComposerFocusOnPointerDown
-        onStop={() => requestStop(true)}
+        onStop={clickStop}
       />
     </span>
   );
@@ -326,7 +355,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   const gt = useGT();
   const m = useMessages();
   const formattingLocale = useFormattingLocale();
-  const [stopPhase, requestStop] = useStopPhase({
+  const [stopPhase, clickStop, noteSendClick] = useStopPhase({
     runId,
     canInterrupt,
     canOperateThread,
@@ -391,7 +420,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
       insidePendingAction={insidePendingAction}
       stopShortcutLabel={stopShortcutLabel}
       preserveComposerFocusOnPointerDown={preserveComposerFocusOnPointerDown}
-      onStop={() => requestStop(true)}
+      onStop={clickStop}
     />
   );
 
@@ -641,6 +670,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
           event.preventDefault();
           return;
         }
+        noteSendClick(event);
         if (showResume) onResume?.();
         else onSubmitMessage?.(event);
       }}

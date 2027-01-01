@@ -155,10 +155,10 @@ export function FileSearchResults(props: {
               {props.environmentId === undefined ? (
                 <FileToolResultPath
                   path={formatWorkspaceRelativePath(group.fileName, props.workspaceRoot)}
-                  className="min-w-0 truncate"
+                  className="min-w-0 truncate whitespace-pre"
                 />
               ) : (
-                <div className="min-w-0 truncate">
+                <div className="min-w-0 truncate whitespace-pre">
                   <ToolPathText
                     text={group.fileName}
                     environmentId={props.environmentId}

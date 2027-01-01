@@ -10,7 +10,7 @@ import { parseGranolaNoteId } from "@t3tools/contracts/granola";
 import { parseNotionPageId } from "@t3tools/contracts/notion";
 import { parseGoogleFileLink } from "@t3tools/contracts/google";
 import { parseGitHubIssueUrl } from "@t3tools/contracts/githubIssues";
-import { builtInSourceControlDefinitions, promptLinkSourceControl } from "./registry.ts";
+import { builtInSourceControlDefinitions, createPromptLinkSourceControl } from "./registry.ts";
 
 const parseChangeRequestUrl = (url: string) =>
   builtInSourceControlDefinitions.parseChangeRequestUrl(url)?.link ?? null;
@@ -248,7 +248,7 @@ function parsePromptLink(url: string) {
   if (appPath === null) return null;
   const search = new URL(url).search;
   if (appPath.startsWith("/new")) {
-    const parsed = parseNewThreadLink(search, promptLinkSourceControl);
+    const parsed = parseNewThreadLink(search, createPromptLinkSourceControl());
     if (!parsed.ok) return null;
     const link = parsed.value;
     if (link.kind === "pull-request") {

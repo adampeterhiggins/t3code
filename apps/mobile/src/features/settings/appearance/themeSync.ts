@@ -16,6 +16,7 @@ import { getMessages, msg } from "gt-react-native";
 import * as Dialog from "../../../components/ui/Dialog";
 import { isSystemColorsAvailable } from "../../../lib/materialYouPalette";
 import {
+  isCustomMobileThemeId,
   mobileThemeIdFromSynced,
   resolveMobileThemeIds,
   retainEnvironmentThemeCopies,
@@ -119,6 +120,8 @@ function evaluate(): void {
   const seen = { themeSyncSeenSetAts: rememberThemeSyncSetAt(seenSetAts, action.theme.setAt) };
   if (action.type === "push") {
     baseline = local;
+    // A theme added on this device has no published palette for the others to show.
+    if (isCustomMobileThemeId(local.light) || isCustomMobileThemeId(local.dark)) return;
     void runAtomCommand(appAtomRegistry, saveMobilePreferences, seen);
     void push(environmentIds, action.theme);
     return;

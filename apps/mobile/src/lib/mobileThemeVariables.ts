@@ -1,4 +1,5 @@
 import type { EnvironmentTheme } from "@t3tools/contracts/server";
+import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 
 import defaultThemeVariables from "../../generated-uniwind-default-theme-variables.json";
 import {
@@ -53,10 +54,11 @@ export function getMobileThemeRuntimeVariables(
   themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
   platform: string,
+  customThemes?: ReadonlyArray<ThemeDefinition>,
   environmentThemes: ReadonlyArray<EnvironmentTheme> = [],
 ): MobileThemeVariables {
   return withVisibleSelection(
-    platformThemeVariables(themeId, appearance, platform, environmentThemes),
+    platformThemeVariables(themeId, appearance, platform, customThemes, environmentThemes),
   );
 }
 
@@ -64,6 +66,7 @@ function platformThemeVariables(
   themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
   platform: string,
+  customThemes: ReadonlyArray<ThemeDefinition> | undefined,
   environmentThemes: ReadonlyArray<EnvironmentTheme>,
 ): MobileThemeVariables {
   const environmentTheme = findEnvironmentTheme(themeId, environmentThemes);
@@ -79,7 +82,7 @@ function platformThemeVariables(
     environmentVariables ??
     (usesDefaultPalette
       ? defaults[appearance]
-      : getMobileThemeVariables(bundledPaletteThemeId(themeId), appearance));
+      : getMobileThemeVariables(bundledPaletteThemeId(themeId), appearance, customThemes));
   const frame = themeColorWithAlpha(
     variables[usesDefaultPalette ? "--color-row-hover" : "--color-drawer"],
     1,

@@ -34,6 +34,7 @@ if (!skillSvg) {
 }
 
 const lucideIcons = [
+  "app-window",
   "bot",
   "circle-dashed",
   "circle-dot",

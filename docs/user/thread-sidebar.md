@@ -22,7 +22,7 @@ Move the mouse to the middle of the left window edge to find a handle. Drag it r
 it to show the sidebar again. Dragging back to the edge before releasing hides the preview
 and leaves it hidden. The sidebar toggle and shortcut still keep it open.
 
-- **Defaults**: New threads inherit your last mode. See [how T3 Code chooses the model](composer.md#custom-models-and-defaults).
+- **Defaults**: New threads inherit your last mode. See [how T3 Code chooses the model](composer.md#model-defaults).
 
 ### Start without a project
 
@@ -40,7 +40,7 @@ Threads don't require a project. Pick **No project** (or press `mod+alt+n` on we
 
 ## Move a thread on the same machine
 
-Choose **Move to project…** from an idle thread's menu or the command palette. The thread keeps its conversation and link. The next message runs in the destination project folder. Files stay in the folder where you left them.
+Choose **Move to project…** from an idle thread's menu or the command palette. The thread keeps its conversation, its side chats and [subagents](./subagents.md), and its link. The next message runs in the destination project folder. Files stay in the folder where you left them. A side chat or subagent that is still working, or a subagent with its own worktree, blocks the move.
 
 If a turn fails because its workspace folder is missing, T3 pauses sending and shows recovery options at the end of the conversation. If you restore the folder yourself, use **Check again** to re-enable sending.
 
@@ -336,17 +336,18 @@ choice.
 While this is on, the active list is ordered by when each thread last came back to you, so you
 cannot drag or move threads within it. Your saved order returns when you turn it off.
 
-### Group threads by project (beta)
+### Group threads by project
 
-Turn on **Settings → Labs → Boring sidebar (group by project)** on web and desktop to put active
+Turn on **Settings → General → Boring sidebar (group by project)** on web, desktop, or mobile to put active
 threads in a folder for each project. Pinned projects come first. A project with no active
 threads has no folder unless it is pinned or you pick it in the project filter. An archived
 project's folder comes last and shows only while it has active threads. Click a folder to open or
 close it. A closed folder shows how many threads it holds, and a dot when one of them
 needs you. Use the pen button on a folder, or right-click it, to start a thread in that project.
 Pinned threads stay above the folders, and Snoozed and Settled stay below them. In this mode you
-can drag a thread onto the composer to mention it, but not within the sidebar, and the Working
-section is off. Each device keeps its own choice.
+can drag a thread onto the composer to mention it, or onto another project's folder to open
+**Move to project…** with that project first, but not reorder threads, and the Working section is
+off. Each device keeps its own choice.
 
 ### Thread groups (beta)
 
@@ -384,8 +385,6 @@ when the thread settles** enabled in Settings > Projects > Actions. You can also
 `"stopOnSettle": true` on a `t3.json` action and import it there. Start the command through
 that action so T3 can stop its terminal and child processes. Commands started through an
 agent's own shell tools are managed by the provider.
-Enable **Settings → Labs → Boring sidebar (group by project)** on web, desktop, or mobile (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. In this mode, the Working section and active thread reordering are disabled (dragging a thread onto the composer on web/desktop still works). On web and desktop, drop a thread on another project's folder to open **Move to project…** with that project chosen.
-Enable **Settings → Labs → Boring sidebar (group by project)** on web, desktop, or mobile (per device) to group active threads into collapsible project folders. Pinned threads stay above; Snoozed and Settled stay below. In this mode, the Working section and active thread reordering are disabled (dragging a thread onto the composer on web/desktop still works). On web and desktop, drop a thread on another project's folder to open **Move to project…** with that project first.
 
 You can settle or snooze a thread while its environment is offline. The thread shows
 **Pending** (**Waiting to sync** on mobile), and the change is sent when the environment
@@ -417,6 +416,10 @@ but an old closed or merged pull request does not settle work you
 resumed after it closed. Your own messages count as resuming, and so does a
 message an agent sends with `t3_thread_send` or `t3 thread send`. A turn that finished
 background work or a pull request watch starts on its own does not.
+
+You can ask an agent to merge a PR and keep the thread open. With the built-in merge tool, that PR
+stays linked and its merge cannot settle the thread, even after a later wake. The inactivity rule
+still applies.
 
 ### Snooze options
 
@@ -564,6 +567,12 @@ usage limits** in **Settings → Threads** to schedule limit stops by default.
 The environment must be running when the reset arrives; it resumes overdue
 continuations after a restart. Stopping the thread, sending a new message,
 archiving, or settling it prevents a pending continuation from starting.
+
+Delegated work can wait up to five minutes for a known quota reset. For longer waits, the parent
+receives the limit and reset time. Settling or archiving the parent prevents automatic retries of
+its local subagents, but a **Resume at reset** choice on the child still applies. Cancel a task
+you've replaced so it stays stopped. Workflow steps follow the workflow's retry policy; you can
+still choose **Resume at reset** on a specific step.
 
 Choose **Snooze until reset** to hide the thread until its allowance returns.
 Snooze and auto-resume are independent: snooze alone wakes the thread without

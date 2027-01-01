@@ -28,7 +28,10 @@ import type { ComposerFileAttachment, ComposerImageAttachment } from "~/composer
 import type { IssueContextRecord } from "~/issueContextStore";
 import { composerFileNeedsReattach } from "~/composerDraftStore";
 import { useTheme } from "~/hooks/useTheme";
-import type { AttachmentUploadState } from "~/lib/attachmentUploadState";
+import {
+  type AttachmentUploadState,
+  attachmentUploadFailureText,
+} from "~/lib/attachmentUploadState";
 import { useAttachmentUploadProgress } from "~/hooks/useAttachmentUploadProgress";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { isDetachedChatWindow } from "./quickMessage/quickMessageWindow";
@@ -270,8 +273,14 @@ function UploadFileChip({
   uploadKey: string;
 }) {
   const gt = useGT();
-  const suffix = useUploadStatusSuffix(uploadKey, upload);
-  return <FileChip {...props} suffix={props.unresolved ? gt`attach again` : suffix} />;
+  const messages = useMessages();
+  const progress = useUploadStatusSuffix(uploadKey, upload);
+  const suffix = props.unresolved
+    ? gt`attach again`
+    : upload?.status === "failed"
+      ? attachmentUploadFailureText(upload, messages)
+      : progress;
+  return <FileChip {...props} suffix={suffix} />;
 }
 
 function UnresolvedContextChip(props: { label: string }) {

@@ -262,7 +262,7 @@ describe("mobile themes", () => {
       warning: "#ff0000",
     });
     expect(
-      getMobileThemeRuntimeVariables("environment:seeded", "light", "ios", [seeded])[
+      getMobileThemeRuntimeVariables("environment:seeded", "light", "ios", [], [seeded])[
         "--color-primary"
       ],
     ).toBe(
@@ -271,7 +271,7 @@ describe("mobile themes", () => {
       ],
     );
     // A picked theme nobody publishes and no copy remembers falls back to the standard palette.
-    expect(getMobileThemeRuntimeVariables("environment:gone", "dark", "ios", [])).toEqual(
+    expect(getMobileThemeRuntimeVariables("environment:gone", "dark", "ios", [], [])).toEqual(
       getMobileThemeRuntimeVariables(DEFAULT_MOBILE_THEME_ID, "dark", "ios"),
     );
   });

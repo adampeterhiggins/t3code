@@ -74,6 +74,10 @@ in Settings.
 - **PDF** (`preview.find`, default `mod+f`): Search the loaded document with the PDF pane focused. Press Esc to close Find.
 - **Browser page** (`preview.find`, default `mod+f` in a desktop browser tab): Searches the open page. If a page handles `mod+f` itself, use the browser's **⋮** menu. Not supported in web clients or streamed browser tabs.
 
+## Keyboard focus
+
+On web and desktop, `F6` and `Shift+F6` cycle workspace or Settings areas. Add `mod` if your browser takes F6. Use arrows to browse, `Enter` to open, `Tab` for actions, `F2` to rename and `Shift+F10` for the menu.
+
 ## Copy pull request references
 
 With a PR open in the right panel or on the Pull requests page, use `mod+shift+c`
@@ -96,6 +100,9 @@ another process changes. Change the shortcut under **File: Refresh** in Settings
 the start of the file picker's search to switch to commands, as in VS Code; the
 palette then shows only actions. Delete the `>` to go back to file search.
 
+In the command palette on web and desktop, `mod+c` copies the highlighted thread link and closes
+the palette. If you select any search text, `mod+c` copies just that text and leaves the palette open.
+
 ## Find in a diff
 
 Click into a diff in the Diff panel or a pull request's Code tab, then press
@@ -116,7 +123,7 @@ Use the arrow keys and Return to choose a result, or `Cmd+1` through `Cmd+9` to
 choose directly. Escape or `Cmd+K` closes the palette. Start a search with `>`
 to show only actions.
 
-In a new thread, `Cmd+Shift+H` moves the draft to the next machine.
+In a new thread, `Cmd+Shift+H` moves the draft to the next machine. `Cmd+Option+O` opens **Arrange threads**.
 
 In the composer, Return sends and `Shift+Return` inserts a new line. While a
 turn is running, `Cmd+Return` sends with the other follow-up action. To make
@@ -126,6 +133,7 @@ Keyboard; `Cmd+Return` then sends.
 ## Android
 
 Hold `Ctrl` to see thread numbers and use `Ctrl+1` through `Ctrl+9` to open them.
+`Ctrl+Alt+O` opens **Arrange threads**.
 With a hardware keyboard, the composer handles Return as on iPad, with `Ctrl` in
 place of `Cmd`. The on-screen keyboard's Return always inserts a new line.
 
@@ -145,7 +153,8 @@ It is a JSON array of rules:
 T3 Code creates the file with its defaults and adds new defaults on later startups.
 New defaults do not replace commands you customized. If a new default overlaps one
 of your shortcuts, [rule order](#precedence) decides which runs.
-Invalid rules are ignored; if the file cannot be parsed, T3 Code uses defaults.
+Invalid rules are ignored and listed at the top of **Settings → Keybindings**, where you can see
+what is wrong and remove them. If the file cannot be parsed, T3 Code uses defaults.
 
 ## Rule shape
 

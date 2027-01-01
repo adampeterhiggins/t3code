@@ -146,6 +146,7 @@ export function citedThreadSnapshot(input: {
   readonly history: ThreadDetail<"historyAtom">;
   readonly status: ThreadDetail<"statusAtom">;
   readonly error: ThreadDetail<"errorAtom">;
+  readonly catchingUp: ThreadDetail<"catchingUpAtom">;
   readonly messageId: string;
   readonly segments?: AssistantCitationRequest["citation"]["segments"];
 }): CitedThreadSnapshot | null {
@@ -176,6 +177,11 @@ export function citedThreadSnapshot(input: {
   const deferredTurnFolds = input.thread.projection.visibleTurnItems.filter(
     (row) => row.item.deferredWork?.deferredTurn === true,
   ).length;
+  // A message the thread lacks can also sit in a gap a jump left or inside a deferred turn fold.
+  const hasMoreHistory =
+    input.history.hasMoreHistory || (input.history.gaps?.length ?? 0) > 0 || deferredTurnFolds > 0;
+  // With nothing older to load, it can still be newer than the copy shown while the thread syncs.
+  if (item === undefined && !hasMoreHistory && input.catchingUp) return null;
   return {
     message:
       item === undefined
@@ -183,11 +189,7 @@ export function citedThreadSnapshot(input: {
         : input.segments || item.type === "assistant_message" || item.type === "dynamic_tool"
           ? "assistant"
           : "other",
-    // A message the thread lacks can also sit in a gap a jump left or inside a deferred turn fold.
-    hasMoreHistory:
-      input.history.hasMoreHistory ||
-      (input.history.gaps?.length ?? 0) > 0 ||
-      deferredTurnFolds > 0,
+    hasMoreHistory,
     deferredTurnFolds,
   };
 }
@@ -238,12 +240,14 @@ const citedHistoryAtom = Atom.family(
     const historyAtom = environmentThreadDetails.historyAtom(ref);
     const statusAtom = environmentThreadDetails.statusAtom(ref);
     const errorAtom = environmentThreadDetails.errorAtom(ref);
+    const catchingUpAtom = environmentThreadDetails.catchingUpAtom(ref);
     const settledThreadAtom = Atom.make((get) =>
       citedThreadSnapshot({
         thread: get(threadAtom),
         history: get(historyAtom),
         status: get(statusAtom),
         error: get(errorAtom),
+        catchingUp: get(catchingUpAtom),
         messageId,
         ...(segments ? { segments } : {}),
       }),
