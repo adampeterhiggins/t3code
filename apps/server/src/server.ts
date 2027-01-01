@@ -1002,7 +1002,12 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
     Layer.provideMerge(
       Layer.merge(ConductorImporter.layer, HistoryTransfer.layer).pipe(
         Layer.provide(
-          Layer.mergeAll(ThreadTabs.layer, RuntimeLayer.layerEventSink, IdAllocator.layer),
+          Layer.mergeAll(
+            ThreadTabs.layer,
+            RuntimeLayer.layerEventSink,
+            IdAllocator.layer,
+            ThreadCommandExecutor.layer,
+          ),
         ),
       ),
     ),

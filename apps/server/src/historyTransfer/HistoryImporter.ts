@@ -25,6 +25,7 @@ import type * as SqlError from "effect/sql/SqlError";
 
 import * as ServerConfig from "../config.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
+import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecutor.ts";
 import { searchableThreadCondition } from "../orchestration-v2/messageSearchIndex.ts";
 import { BUILD_MIGRATION_HEAD } from "../persistence/Migrations.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -81,7 +82,6 @@ import {
   caughtUpFiling,
   type GroupOrigin,
   importedFiling,
-  importedHome,
   planFilingUpdates,
   planGroupUpdates,
   recordGroups,
@@ -159,6 +159,8 @@ interface OpenSource {
   readonly sql: SqlClient.SqlClient;
   readonly needsUpgrade: boolean;
   readonly index: ReadonlyArray<ThreadIndexRow>;
+  /** When this history was written, or the last thing in it when nothing says. */
+  readonly writtenAt: string;
 }
 
 const make = Effect.gen(function* () {
@@ -168,6 +170,7 @@ const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const random = yield* SecureRandom.SecureRandom;
   const eventSink = yield* EventSink.EventSinkV2;
+  const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
   const projects = yield* ProjectService.ProjectService;
   const scheduledTasks = yield* ScheduledTaskService.ScheduledTaskService;
   const repositories = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
@@ -197,7 +200,17 @@ const make = Effect.gen(function* () {
     const needsUpgrade = (yield* readSchemaVersion(uri)) < BUILD_MIGRATION_HEAD;
     const sourceSql = yield* openDatabase(uri);
     const index = yield* readThreadIndex(sourceSql, "main");
-    return { source, databasePath, sql: sourceSql, needsUpgrade, index } satisfies OpenSource;
+    const [last] = yield* sourceSql.unsafe<{ readonly at: string | null }>(
+      `SELECT MAX(updated_at) AS at FROM ${THREADS_TABLE}`,
+    );
+    return {
+      source,
+      databasePath,
+      sql: sourceSql,
+      needsUpgrade,
+      index,
+      writtenAt: source.manifest?.createdAt ?? last?.at ?? "",
+    } satisfies OpenSource;
   });
 
   const settle = Effect.fnUntraced(function* (
@@ -601,6 +614,45 @@ const make = Effect.gen(function* () {
     return { stored: stored!, thread };
   });
 
+  /**
+   * A fork reads the turns it started from out of the thread it was made from. When that thread is
+   * here but went another way, those turns are missing here or are different ones.
+   */
+  const requireInheritedRuns = Effect.fnUntraced(function* (
+    source: SqlClient.SqlClient,
+    threadId: string,
+  ) {
+    const [parent] = yield* source.unsafe<{ readonly id: string }>(
+      `SELECT json_extract(payload_json, '$.forkedFrom.threadId') AS id
+       FROM ${THREADS_TABLE} WHERE thread_id = ? AND json_valid(payload_json)
+         AND json_extract(payload_json, '$.forkedFrom.type') = 'run'`,
+      [threadId],
+    );
+    if (parent === undefined) return;
+    const here = yield* sql.unsafe<{ readonly id: string; readonly at: string }>(
+      `SELECT run_id AS id, requested_at AS at FROM orchestration_v2_projection_runs WHERE thread_id = ?`,
+      [parent.id],
+    );
+    if (here.length === 0) return;
+    const inherited = yield* source.unsafe<{ readonly id: string; readonly at: string }>(
+      `SELECT run.run_id AS id, run.requested_at AS at
+       FROM orchestration_v2_projection_runs AS run
+       JOIN ${THREADS_TABLE} AS fork ON fork.thread_id = ?
+       JOIN orchestration_v2_projection_runs AS point
+         ON point.run_id = json_extract(fork.payload_json, '$.forkedFrom.runId')
+       WHERE run.thread_id = point.thread_id AND run.ordinal <= point.ordinal`,
+      [threadId],
+    );
+    const known = new Map(here.map((run) => [run.id, run.at]));
+    if (inherited.some((run) => known.get(run.id) !== run.at)) {
+      return yield* Effect.fail(
+        new UnreadableRow(
+          "It was forked from a thread that went on differently here, so it would show the wrong messages.",
+        ),
+      );
+    }
+  });
+
   const importThread = Effect.fn("HistoryImporter.importThread")(function* (input: {
     readonly source: SqlClient.SqlClient;
     readonly tables: Parameters<typeof copyRows>[1];
@@ -612,8 +664,10 @@ const make = Effect.gen(function* () {
     readonly environmentId: string | null;
     readonly mapPath: MapPath | null;
     readonly home: HistoryImportHome | undefined;
+    readonly writtenAt: string;
   }) {
     const { source, threadId } = input;
+    yield* requireInheritedRuns(source, threadId);
     const { stored, thread } = yield* readSourceThread(source, {
       threadId,
       projectId: input.projectId,
@@ -643,7 +697,11 @@ const make = Effect.gen(function* () {
             (kind, id, state, archive_id, source_environment_id, fork_run_ids_json, filing_json,
              imported_at)
           VALUES ('thread', ${threadId}, 'copying', ${input.archiveId}, ${input.environmentId},
-            ${stored.fork_run_ids_json}, ${importedFiling(thread, stored.updated_at, input.home)},
+            ${stored.fork_run_ids_json}, ${importedFiling(thread, {
+              updatedAt: stored.updated_at,
+              sourceAt: input.writtenAt,
+              home: input.home,
+            })},
             ${DateTime.formatIso(now)})
         `;
       }),
@@ -699,14 +757,10 @@ const make = Effect.gen(function* () {
   const catchUpThread = Effect.fn("HistoryImporter.catchUpThread")(
     function* (input: Omit<Parameters<typeof importThread>[0], "projectId" | "mapPath">) {
       const { source, threadId } = input;
-      const [record] = yield* sql<{ readonly filing: string | null }>`
-        SELECT filing_json AS filing FROM fork_history_imports
-        WHERE kind = 'thread' AND id = ${threadId}
-      `;
       const first = yield* readThreadHere(threadId);
       if (first === null) return yield* Effect.fail(new UnreadableRow("It is no longer here."));
       if (first.reason !== null) return first.reason;
-      const home = input.home ?? importedHome(record?.filing);
+      const home = input.home ?? first.filing.home;
       const mapPath = yield* makeMapPath(home);
       const { stored, thread } = yield* readSourceThread(source, {
         threadId,
@@ -717,7 +771,7 @@ const make = Effect.gen(function* () {
         threadId,
         endedAt: stored.updated_at,
         mapPath,
-        importedAt: first.importedAt,
+        knownUntil: first.knownUntil,
       });
       const [tab] = yield* sql<{ readonly id: string }>`
         SELECT group_id AS id FROM fork_thread_tabs WHERE thread_id = ${threadId}
@@ -729,9 +783,9 @@ const make = Effect.gen(function* () {
         // A link from before the last import came with it, and was removed here since.
         (row) =>
           (tab === undefined || row.group_id === tab.id) &&
-          (typeof row.linked_at !== "string" || row.linked_at > first.importedAt),
+          (typeof row.linked_at !== "string" || row.linked_at > first.knownUntil),
       );
-      const keepWorktree =
+      const worktreeExists =
         first.thread.worktreePath !== null &&
         (yield* fileSystem
           .exists(first.thread.worktreePath)
@@ -743,20 +797,21 @@ const make = Effect.gen(function* () {
         { concurrency: 4 },
       );
 
-      for (let attempt = 0; attempt < CATCH_UP_ATTEMPTS; attempt++) {
+      const attempt = Effect.gen(function* () {
         const here = yield* readThreadHere(threadId);
         if (here === null) return yield* Effect.fail(new UnreadableRow("It is no longer here."));
         if (here.reason !== null) return here.reason;
         const now = yield* DateTime.now;
+        const merged = mergedThread(thread, here.thread, here.filing.settings, worktreeExists);
         const written = yield* eventSink.write({
           events: [
             {
               id: historyCatchUpEventId(threadId, yield* random.uuidV4().pipe(Effect.orDie)),
               type: "thread.created",
               threadId,
-              providerInstanceId: thread.providerInstanceId,
+              providerInstanceId: merged.providerInstanceId,
               occurredAt: now,
-              payload: mergedThread(thread, here.thread, keepWorktree),
+              payload: merged,
             },
           ],
           onlyIf: Effect.gen(function* () {
@@ -767,13 +822,22 @@ const make = Effect.gen(function* () {
               UPDATE fork_history_imports
               SET archive_id = ${input.archiveId}, source_environment_id = ${input.environmentId},
                 imported_at = ${DateTime.formatIso(now)},
-                filing_json = ${caughtUpFiling(record?.filing ?? null, stored.updated_at, home)}
+                filing_json = ${caughtUpFiling(here.filingJson, thread, {
+                  updatedAt: stored.updated_at,
+                  sourceAt: input.writtenAt,
+                  home,
+                })}
               WHERE kind = 'thread' AND id = ${threadId}
             `;
             return true;
           }).pipe(Effect.provideService(SqlClient.SqlClient, sql), Effect.orDie),
         });
-        if (written.length > 0) return copied.filter(Boolean).length;
+        return written.length > 0 ? copied.filter(Boolean).length : null;
+      });
+      for (let tries = 0; tries < CATCH_UP_ATTEMPTS; tries++) {
+        // A message being sent here reads the thread, then writes: it must see all of this or none.
+        const result = yield* threadCommands.withLock(threadId, attempt);
+        if (result !== null) return result;
       }
       return yield* Effect.fail(
         new UnreadableRow("It kept changing here. Import again to add it."),
@@ -906,7 +970,8 @@ const make = Effect.gen(function* () {
       const { fresh, existing } = yield* selectThreads(open.index);
       const catchUp = yield* planUpdates(open, existing);
       const kept = [...catchUp.kept];
-      const copied = [...fresh, ...catchUp.updates];
+      // Updates first: a new fork can read turns that its thread here is about to gain.
+      const copied = [...catchUp.updates, ...fresh];
       yield* onProgress({
         threadsTotal: copied.length,
         existingThreads: existing.length,
@@ -1001,6 +1066,7 @@ const make = Effect.gen(function* () {
           archiveId,
           environmentId,
           home: input.mapHome,
+          writtenAt: open.writtenAt,
         };
         const result = yield* (
           !isFresh.has(thread)

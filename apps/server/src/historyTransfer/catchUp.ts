@@ -6,6 +6,7 @@ import {
 } from "@t3tools/contracts/orchestrationV2";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as Equal from "effect/Equal";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -13,6 +14,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { quoteIdentifier, tableColumns, type ThreadIndexRow } from "./archiveDatabase.ts";
 import type { MapPath } from "./homePaths.ts";
 import { importedRow, isPayloadTable, keepFolders, UnreadableRow } from "./importedRows.ts";
+import { readFiling, type SourceSettings } from "./organizationSync.ts";
 import { THREADS_TABLE } from "./tables.ts";
 
 type Sql = SqlClient.SqlClient;
@@ -173,7 +175,7 @@ export const planCatchUp = Effect.fn("HistoryImport.planCatchUp")(function* (
     const reason =
       local.importedAt === null
         ? "not-imported"
-        : ((yield* changeHere(sql, id, local.importedAt)) ?? (addedHere ? "changed-here" : null));
+        : ((yield* readThreadHere(id))?.reason ?? (addedHere ? "changed-here" : null));
     if (reason === null) updates.push(thread);
     else kept.push({ thread, reason });
   }
@@ -204,7 +206,8 @@ export const planRows = Effect.fn("HistoryImport.planRows")(function* (
     readonly threadId: string;
     readonly endedAt: string;
     readonly mapPath: MapPath | null;
-    readonly importedAt: string;
+    /** When the history it was last imported from was written. */
+    readonly knownUntil: string;
   },
 ) {
   const sql = yield* SqlClient.SqlClient;
@@ -231,9 +234,9 @@ export const planRows = Effect.fn("HistoryImport.planRows")(function* (
     const here = new Map((yield* readKeys(sql)).map((row) => [keyOf(row), row]));
     const wanted = (yield* readKeys(source)).filter((row) => {
       const local = here.get(keyOf(row));
-      // A draft from before the import came with it, and was sent or discarded here since.
+      // A draft the last import had came with it, and was sent or discarded here since.
       if (local === undefined) {
-        return table.name !== DRAFTS || String(row.created_at) > thread.importedAt;
+        return table.name !== DRAFTS || String(row.created_at) > thread.knownUntil;
       }
       if (table.name === DRAFTS) return false;
       if (table.name === POSITIONS) return row.ordinal !== local.ordinal;
@@ -351,6 +354,7 @@ const KEPT_FIELDS = [
   "guestShare",
   "limitRecovery",
   "titleRegeneration",
+  "handoff",
 ] as const satisfies ReadonlyArray<keyof OrchestrationV2AppThread>;
 
 /** The source's links, with any that were made here since. */
@@ -365,22 +369,41 @@ function withLinksFromHere<Link>(
   return [...merged, ...(here ?? []).filter((link) => !known.has(keyOf(link)))];
 }
 
-/** The thread with the source's progress and everything the user decides about it kept as it is here. */
+const RUN_SETTINGS = [
+  "modelSelection",
+  "runtimeMode",
+  "interactionMode",
+  "linkedCheckouts",
+] as const;
+
+/**
+ * The thread with the source's progress and everything the user decides about it kept as it is
+ * here. What it runs with follows the source only while it is still what the last import set;
+ * when that is not known it stays, so an import never loosens a permission chosen here.
+ */
 export function mergedThread(
   source: OrchestrationV2AppThread,
   here: OrchestrationV2AppThread,
-  keepWorktree: boolean,
+  known: SourceSettings | undefined,
+  worktreeExists: boolean,
 ): OrchestrationV2AppThread {
+  const changed = (field: keyof SourceSettings) =>
+    known === undefined || !Equal.equals(here[field] ?? null, known[field] ?? null);
   const merged: Record<string, unknown> = { ...source };
-  for (const field of KEPT_FIELDS) {
+  const kept = [...KEPT_FIELDS, ...RUN_SETTINGS.filter(changed)];
+  for (const field of changed("modelSelection") ? [...kept, "providerInstanceId" as const] : kept) {
     if (here[field] === undefined) delete merged[field];
     else merged[field] = here[field];
   }
   const visits = [source.lastVisitedAt, here.lastVisitedAt].filter((time) => time !== null);
   return {
     ...(merged as OrchestrationV2AppThread),
-    ...(here.titleRenamed === true ? { title: here.title, titleRenamed: true } : {}),
-    ...(keepWorktree ? { worktreePath: here.worktreePath, branch: here.branch } : {}),
+    ...(here.titleRenamed === true && changed("title")
+      ? { title: here.title, titleRenamed: true }
+      : {}),
+    ...(worktreeExists || changed("worktreePath") || changed("branch")
+      ? { worktreePath: here.worktreePath, branch: here.branch }
+      : {}),
     ...(source.pullRequests === undefined && here.pullRequests === undefined
       ? {}
       : {
@@ -405,8 +428,10 @@ export const readThreadHere = Effect.fn("HistoryImport.readThreadHere")(function
   const [row] = yield* sql.unsafe<{
     readonly payload: string;
     readonly importedAt: string;
+    readonly filing: string | null;
   }>(
-    `SELECT payload_json AS payload, imported.imported_at AS importedAt
+    `SELECT payload_json AS payload, imported.imported_at AS importedAt,
+       imported.filing_json AS filing
      FROM ${THREADS_TABLE} AS thread
      JOIN fork_history_imports AS imported
        ON imported.kind = 'thread' AND imported.state = 'complete' AND imported.id = thread_id
@@ -415,10 +440,21 @@ export const readThreadHere = Effect.fn("HistoryImport.readThreadHere")(function
   );
   const thread = Option.getOrUndefined(decodeThread(row?.payload));
   if (row === undefined || thread === undefined) return null;
+  const filing = readFiling(row.filing);
+  const { handoff } = thread;
+  // It continues on another machine from here. One that had already left its source came that way.
+  const moved =
+    handoff !== undefined &&
+    handoff.state !== "failed" &&
+    handoff.handoffId !== filing.settings?.handoff?.handoffId;
   return {
     payload: row.payload,
-    importedAt: row.importedAt,
+    filing,
+    filingJson: row.filing,
+    knownUntil: filing.sourceAt ?? row.importedAt,
     thread,
-    reason: yield* changeHere(sql, threadId, row.importedAt),
+    reason:
+      (yield* changeHere(sql, threadId, row.importedAt)) ??
+      (moved ? ("changed-here" as const) : null),
   };
 });

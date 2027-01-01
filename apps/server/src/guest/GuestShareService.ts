@@ -52,6 +52,7 @@ import {
 } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
 import { CloudManagedEndpointRuntime } from "../cloud/ManagedEndpointRuntime.ts";
+import { isHistoryCatchUpEvent } from "../historyTransfer/historyImportEvent.ts";
 import * as CommandOutputHub from "../orchestration-v2/CommandOutputHub.ts";
 import { GUEST_FAILURE } from "../orchestration-v2/GuestShareDecider.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
@@ -638,7 +639,8 @@ const make = Effect.gen(function* () {
       .pipe(
         Stream.map(threadStreamEventItem),
         // Ending the source here flushes what the coalescer holds, so `ended` is not held back.
-        Stream.takeUntil((item) => endsShare(item.event)),
+        // An import adds messages without events of their own, so the guest reconnects to see them.
+        Stream.takeUntil((item) => endsShare(item.event) || isHistoryCatchUpEvent(item.event)),
         coalesceThreadLiveStream,
         Stream.filter(
           (item): item is Extract<OrchestrationV2ThreadStreamItem, { readonly kind: "event" }> =>
