@@ -40,6 +40,28 @@ below.
 
 - Confirmation dialogs show which machines are skipped (offline, manual-only, or already refused by the server's own check) and how many active threads will pause/resume.
 
+## Update the desktop app from your own machines
+
+If you build your own desktop app, your machines can update each other without a download site.
+This works for builds made with `make update-next`. The regular releases are unchanged.
+
+1. Sign every build with the same certificate. The app refuses an update signed with another one.
+2. [Link your machines](./remote-access.md#link-another-environment). Each then offers its newest
+   build to the others.
+3. To update while the other machines sleep, add an always-on device such as a NAS: **Settings →
+   Environments → Storage devices → Add** on web and desktop, or **Settings → Environments**, a
+   machine, then **Storage devices** on mobile. It needs SSH turned on and a user with a home folder. On a Synology NAS, that means
+   **Control Panel → Terminal & SNMP → Enable SSH service**, and **User & Group → Advanced → Enable
+   user home service**.
+
+You enter the device's password once. T3 Code uses it to let in a key made only for this, and does
+not save it. Machines linked with full access pick the device up from each other at their next
+update check. Agents never run on a storage device.
+
+To stop using one, select **Remove** on the machine where you added it. The builds on it stay. If it
+was off at the time, T3 Code tells you which lines to delete there so it no longer accepts your
+machines' keys.
+
 ## Switch between Stable and Nightly
 
 In the desktop app, change **Settings → About → Update track**. T3 Code shows each

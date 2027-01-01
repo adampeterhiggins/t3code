@@ -82,6 +82,7 @@ export interface SettingsSearchItem {
   readonly wslAvailableOnly?: boolean;
   readonly managedTunnelOnly?: boolean;
   readonly peerLinksOnly?: boolean;
+  readonly storageDevicesOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
   readonly deleteOldToolCallsOnly?: boolean;
   readonly phoneAlertHoldOnly?: boolean;
@@ -102,6 +103,7 @@ export interface SettingsSearchAvailability {
   readonly hasThreadAutoSettlement: boolean;
   readonly managedTunnelActive?: boolean;
   readonly hasPeerLinkHost?: boolean;
+  readonly hasStorageDeviceHost?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
   readonly hasDeleteOldToolCallsEnvironment?: boolean;
   readonly hasPhoneAlertHoldEnvironment?: boolean;
@@ -2147,6 +2149,14 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
+    id: "storage-devices",
+    storageDevicesOnly: true,
+    title: msg("Storage devices"),
+    to: "/settings/connections",
+    targetId: "storage-devices",
+    searchTerms: [msg("nas synology ssh folder backup copies of desktop app updates builds")],
+  },
+  {
     id: "remote-environments",
     title: msg("Environments"),
     to: "/settings/connections",
@@ -2593,6 +2603,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.requiresThreadAutoSettlement || availability.hasThreadAutoSettlement) &&
       (!item.managedTunnelOnly || availability.managedTunnelActive === true) &&
       (!item.peerLinksOnly || availability.hasPeerLinkHost === true) &&
+      (!item.storageDevicesOnly || availability.hasStorageDeviceHost === true) &&
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&
       (!item.deleteOldToolCallsOnly || availability.hasDeleteOldToolCallsEnvironment === true) &&

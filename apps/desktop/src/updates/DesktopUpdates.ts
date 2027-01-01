@@ -13,7 +13,9 @@ import {
 } from "@t3tools/contracts/ipc";
 import { errorTag } from "@t3tools/shared/observability";
 import * as Cause from "effect/Cause";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
+import * as Mac from "effect/crypto/Mac";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -55,6 +57,12 @@ import {
   releaseNotesOfOfferedVersion,
 } from "./releaseNotes.ts";
 import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
+import { currentDesktopBootstrapToken } from "@t3tools/shared/desktopBootstrapToken";
+import {
+  DESKTOP_UPDATE_FEED_ROUTE,
+  DESKTOP_UPDATE_FEED_TOKEN_HEADER,
+  LINKED_UPDATES_FEED_URL,
+} from "@t3tools/shared/desktopBuilds";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import {
   createInitialDesktopUpdateState,
@@ -79,6 +87,8 @@ const AUTO_UPDATE_RETRY_DELAY = "2 minutes";
 const DOWNLOAD_RETRY_DELAY_MS = 24 * 60 * 60_000;
 const DOWNLOAD_HISTORY_LIMIT = 8;
 const UPDATE_CHECK_WAIT = Duration.seconds(90);
+/** A check at startup begins before the server is up. */
+const SERVER_FEED_READY_TIMEOUT = Duration.seconds(60);
 // The Windows installer can take over a minute to replace the app (Defender scans the payload), and
 // an old-version launch in that window is not a failed install.
 const INSTALL_APPLY_GRACE_MS = 5 * 60_000;
@@ -472,6 +482,7 @@ export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const desktopSettings = yield* DesktopAppSettings.DesktopAppSettings;
   const policy = yield* DesktopUpdatePolicy.DesktopUpdatePolicy;
+  const mac = yield* Mac.Mac;
   // Any user can set the mock flag, so it never replaces an administrator's update source.
   const mockUpdates = config.mockUpdates && policy.message === null;
 
@@ -533,6 +544,12 @@ export const make = Effect.gen(function* () {
         }),
       ),
     );
+
+  // A build that updates from the user's own machines asks its own server, which knows them all.
+  const linkedFeed =
+    !mockUpdates &&
+    policy.feedUrl === undefined &&
+    Option.exists(appUpdateYmlConfig, (feed) => feed.url === LINKED_UPDATES_FEED_URL);
 
   // electron-updater uses this marker to install .deb updates with dpkg.
   const hasDebMarker =
@@ -689,10 +706,33 @@ export const make = Effect.gen(function* () {
     });
   });
 
+  // Before each check: the server's port and the token both change while the app runs.
+  const useServerFeed = Effect.fn("desktop.updates.useServerFeed")(function* () {
+    const primary = yield* pool.primary;
+    const ready = yield* primary.waitForReady(SERVER_FEED_READY_TIMEOUT);
+    const backend = Option.getOrUndefined(yield* primary.currentConfig);
+    const secret = backend?.bootstrap.desktopBootstrapSecret;
+    if (!ready || backend === undefined || secret === undefined) {
+      return yield* new ElectronUpdater.ElectronUpdaterCheckForUpdatesError({
+        channel: null,
+        cause: new Error("The server that looks for updates is not running."),
+      });
+    }
+    const token = yield* currentDesktopBootstrapToken(secret, yield* Clock.currentTimeMillis).pipe(
+      Effect.provideService(Mac.Mac, mac),
+    );
+    yield* electronUpdater.setFeedURL({
+      provider: "generic",
+      url: new URL(DESKTOP_UPDATE_FEED_ROUTE, backend.httpBaseUrl).href,
+      requestHeaders: { [DESKTOP_UPDATE_FEED_TOKEN_HEADER]: token },
+    } as ElectronUpdater.ElectronUpdaterFeedUrl);
+  });
+
   // The flag is shared updater state, so callers flip it only while holding a reservation.
   const runUpdaterCheck = Effect.fn("desktop.updates.runUpdaterCheck")(function* (
     allowDowngrade: boolean,
   ) {
+    if (linkedFeed) yield* useServerFeed();
     const restoreDowngrade = yield* electronUpdater.allowDowngrade;
     if (allowDowngrade && !manualInstall) yield* electronUpdater.setAllowDowngrade(true);
     return yield* electronUpdater

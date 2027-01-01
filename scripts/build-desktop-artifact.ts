@@ -17,6 +17,7 @@ import {
   type DirectoryRecord,
 } from "@electron/asar";
 
+import { LINKED_UPDATES_FEED_URL } from "@t3tools/shared/desktopBuilds";
 import { fromYaml } from "@t3tools/shared/schemaYaml";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { clerkFrontendApiHostnameFromPublishableKey } from "@t3tools/shared/relayAuth";
@@ -194,6 +195,7 @@ interface BuildCliInput {
   readonly verbose: Option.Option<boolean>;
   readonly mockUpdates: Option.Option<boolean>;
   readonly mockUpdateServerPort: Option.Option<number>;
+  readonly linkedUpdates: Option.Option<boolean>;
   readonly wslRuntime: Option.Option<string>;
 }
 
@@ -991,6 +993,7 @@ interface ResolvedBuildOptions {
   readonly verbose: boolean;
   readonly mockUpdates: boolean;
   readonly mockUpdateServerPort: number | undefined;
+  readonly linkedUpdates: boolean;
   readonly wslRuntime: string | undefined;
 }
 
@@ -1911,9 +1914,11 @@ export const resolveBuildOptions = Effect.fn("resolveBuildOptions")(function* (
     });
   }
   const version = mergeOptions(input.buildVersion, env.version, undefined);
-  const releaseDir = resolveBooleanFlag(input.mockUpdates, env.mockUpdates)
-    ? "release-mock"
-    : "release";
+  const linkedUpdates = Option.getOrElse(input.linkedUpdates, () => false);
+  const releaseDir =
+    linkedUpdates || resolveBooleanFlag(input.mockUpdates, env.mockUpdates)
+      ? "release-mock"
+      : "release";
   const outputDir = path.resolve(
     repoRoot,
     mergeOptions(input.outputDir, env.outputDir, releaseDir),
@@ -1951,6 +1956,7 @@ export const resolveBuildOptions = Effect.fn("resolveBuildOptions")(function* (
     verbose,
     mockUpdates,
     mockUpdateServerPort,
+    linkedUpdates,
     wslRuntime,
   } satisfies ResolvedBuildOptions;
 });
@@ -3033,6 +3039,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   wslRuntimeBundled = false,
   arch?: typeof BuildArch.Type,
   officeUnpack: readonly string[] = [],
+  linkedUpdates = false,
 ) {
   const buildConfig: Record<string, unknown> = {
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
@@ -3087,7 +3094,11 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   buildConfig.publish = null;
   if (!isDesktopPreviewVersion(version)) {
     const publishConfig = yield* resolveGitHubPublishConfig(updateChannel);
-    if (publishConfig) {
+    if (linkedUpdates) {
+      buildConfig.publish = [
+        { provider: "generic", url: LINKED_UPDATES_FEED_URL, channel: updateChannel },
+      ];
+    } else if (publishConfig) {
       buildConfig.publish = [publishConfig];
     } else if (mockUpdates) {
       buildConfig.publish = [
@@ -4501,6 +4512,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       bundlesWslRuntime({ platform: options.platform, runtimeArchivePath: options.wslRuntime }),
       options.arch,
       options.platform === "mac" ? yield* macOfficeUnpackPatterns(repoRoot, stageAppDir) : [],
+      options.linkedUpdates,
     ),
     dependencies: stageDependencies,
     devDependencies: {
@@ -4807,6 +4819,12 @@ const buildDesktopArtifactCli = Command.make("build-desktop-artifact", {
   mockUpdateServerPort: Flag.Int("mock-update-server-port").pipe(
     Flag.withSchema(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 65535 }))),
     Flag.withDescription("Mock update server port (env: T3CODE_DESKTOP_MOCK_UPDATE_SERVER_PORT)."),
+    Flag.optional,
+  ),
+  linkedUpdates: Flag.Boolean("linked-updates").pipe(
+    Flag.withDescription(
+      "Update from the newest build on linked environments and storage devices, through the app's own server.",
+    ),
     Flag.optional,
   ),
   wslRuntime: Flag.String("wsl-runtime").pipe(

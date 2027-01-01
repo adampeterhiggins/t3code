@@ -20,6 +20,7 @@ import {
 } from "@t3tools/client-runtime/environment-page";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { firstSentence } from "@t3tools/client-runtime/provider-page-text";
+import { offersStorageDevices } from "@t3tools/client-runtime/state/storageDevices";
 import { AuthAccessReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
@@ -173,6 +174,7 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
 
   const canReadLinks = useEnvironmentScope(environmentId, AuthAccessReadScope);
   const offersLinks = canReadLinks && offersLinkedEnvironments(serverConfig);
+  const offersDevices = canReadLinks && offersStorageDevices(serverConfig);
   const { offer } = update;
   const pressOffer = () => {
     if (offer === null) return;
@@ -331,12 +333,20 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
         {connected && serverConfig?.environment.capabilities.worktreeInventory === true && (
           <WorktreeInventorySection environmentId={environmentId} />
         )}
-        {connected && (offersLinks || update.version !== null) ? (
+        {connected && (offersLinks || offersDevices || update.version !== null) ? (
           <SettingsSection separated>
             {offersLinks ? (
               <LinkedEnvironmentsRow
                 environmentId={environmentId}
                 onOpen={() => navigation.navigate("SettingsLinkedEnvironments", { environmentId })}
+              />
+            ) : null}
+            {offersDevices ? (
+              <ListRow
+                icon="server.rack"
+                label={gt`Storage devices`}
+                oneLine
+                onPress={() => navigation.navigate("SettingsStorageDevices", { environmentId })}
               />
             ) : null}
             {update.version === null ? null : (
