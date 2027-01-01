@@ -1,7 +1,7 @@
 // Exports the named code-signing certificates, with their keys, to one password-protected .p12.
 // `security export` cannot do this: it writes every identity in the keychain.
 //
-// Usage: swift export-signing-certificates.swift <output.p12> <keychain> <name or SHA-1>...
+// Usage: swift exportSigningCertificates.raw.swift <output.p12> <keychain> <name or SHA-1>...
 import CryptoKit
 import Foundation
 import Security
@@ -70,6 +70,9 @@ for name in wanted where !found.contains(name) { fail("No certificate \"\(name)\
 let password = readPassword("Choose a password for the file: ")
 guard password.count >= 8 else { fail("Use at least 8 characters.") }
 guard readPassword("Type it again: ") == password else { fail("The passwords do not match.") }
+
+// macOS may now wait for someone at the screen. Give up even if what started this has died.
+alarm(180)
 
 var parameters = SecItemImportExportKeyParameters()
 parameters.version = UInt32(SEC_KEY_IMPORT_EXPORT_PARAMS_VERSION)

@@ -38,6 +38,7 @@ import { EnvironmentsScreen } from "./EnvironmentsScreen.tsx";
 import { LabsScreen } from "./LabsScreen.tsx";
 import { LinkedEnvironmentsScreen } from "./LinkedEnvironmentsScreen.tsx";
 import { LinkEnvironmentScreen } from "./LinkEnvironmentScreen.tsx";
+import { DesktopUpdatesScreen } from "./DesktopUpdatesScreen.tsx";
 import { StorageDeviceNewScreen, StorageDevicesScreen } from "./StorageDevicesScreens.tsx";
 import { PullRequestRoutingScreen } from "./PullRequestRoutingScreen.tsx";
 import { ThemeEditorScreen } from "./ThemeEditorScreen.tsx";
@@ -116,6 +117,7 @@ function standardSettings<P extends object>(Component: ComponentType<P>): Compon
 
 const StandardEnvironmentDiagnosisScreen = standardSettings(EnvironmentDiagnosisScreen);
 const StandardLinkedEnvironmentsScreen = standardSettings(LinkedEnvironmentsScreen);
+const StandardDesktopUpdatesScreen = standardSettings(DesktopUpdatesScreen);
 const StandardStorageDevicesScreen = standardSettings(StorageDevicesScreen);
 const StandardPullRequestRoutingScreen = standardSettings(PullRequestRoutingScreen);
 const StandardNotificationsScreen = standardSettings(NotificationsScreen);
@@ -187,6 +189,11 @@ export function SettingsTab() {
         name="LinkedEnvironments"
         component={StandardLinkedEnvironmentsScreen}
         options={{ title: m(msg("Linked environments")) }}
+      />
+      <SettingsStack.Screen
+        name="DesktopUpdates"
+        component={StandardDesktopUpdatesScreen}
+        options={{ title: m(msg("Desktop updates")) }}
       />
       <SettingsStack.Screen
         name="StorageDevices"

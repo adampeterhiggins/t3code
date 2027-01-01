@@ -2015,8 +2015,9 @@ One build serves both your own machines and the public, signed differently for e
 - **Your machines** get the build signed with an Apple Development certificate, which is free. macOS
   then asks once for access to the app's saved encryption key. A self-signed app is asked about after
   every update, and does not finish starting until someone answers. `make update-cert` checks for the
-  certificate, and `make update-cert-export` and `make update-cert-import` copy it, the self-signed one
-  below, and the Apple certificate it depends on to another Mac. Without it, `make update-next` stops.
+  certificate. Linked Macs can [share it](#setting-up-macs-and-sharing-a-certificate), or
+  `make update-cert-export` and `make update-cert-import` copy it, the self-signed one below, and the
+  Apple certificate it depends on. Without it, `make update-next` stops.
 - **The public** gets it from `make update-release`, which is only ever run by hand. An Apple
   Development certificate contains its owner's email address, so each build sets the app aside before
   signing it. This signs that copy with the self-signed certificate from `make update-cert`, points
@@ -2024,16 +2025,16 @@ One build serves both your own machines and the public, signed differently for e
   `main`, or one that contains an email address of yours. `DRY_RUN=1` stops before the upload. The
   copy stays on the Mac that built it, so release from there.
 
-Changing to a different certificate needs one install by hand on each Mac, because the app refuses an
-update signed with another one. macOS may also ask again for permissions such as screen recording.
+macOS lets an app update only to one signed with the same certificate, so changing it means setting up
+each Mac again, below. macOS may also ask again for permissions such as screen recording.
 
 Code: [`sign-macos-local.ts`](../scripts/sign-macos-local.ts),
 [`release-desktop-build.ts`](../scripts/release-desktop-build.ts), and
-[`export-signing-certificates.swift`](../scripts/export-signing-certificates.swift).
+[`exportSigningCertificates.raw.swift`](../apps/server/src/desktopBuilds/exportSigningCertificates.raw.swift).
 
 These builds stop before compiling if any T3 Connect value from `.env.example` is missing, because
-the app would build but sign-in could not load. Each checkout needs its own gitignored `.env`, and
-`FORCE=1` does not override this. Ordinary source builds can still leave T3 Connect off.
+the app would build but sign-in could not load. A checkout without a `.env` gets a copy of
+`.env.example`, and `FORCE=1` does not override the check. Ordinary source builds can still leave T3 Connect off.
 
 ### Updates from linked Macs and storage devices
 
@@ -2041,8 +2042,8 @@ A build made here looks for updates on your own machines instead of at one addre
 app asks its own server, which asks every [linked environment](user/remote-access.md#link-another-environment)
 and every storage device for the newest build it holds, and offers the newest of all. The download
 comes through the same link or device. A machine that is asleep is skipped after 12 seconds, so the
-check still finishes. Linking a new Mac is all it takes to add it, but every Mac must sign its builds
-with the same certificate, and the app on it must be a build made this way.
+check still finishes. Each build's manifest says which certificate signed it, so a Mac is only
+offered one that macOS will install. If a newer build is signed differently, the check says so.
 
 A **storage device**, such as a NAS, is listed under **Settings → Environments → Storage devices**,
 apart from linked environments, so nothing that picks where an agent works can offer one. Its one
@@ -2062,8 +2063,31 @@ it again if a device was off. These downloads are always whole files.
 
 Update checks count as use of a link, so a link between two Macs that are both on does not expire.
 
+#### Setting up Macs and sharing a certificate
+
+**Settings → Environments → Updates on your Macs** shows, for each connected Mac, its version,
+whether it gets updates from your machines, and what it still needs to build them: a certificate,
+Apple's developer tools, or a project with this source. On mobile it is **Desktop updates** on the
+machine's own page. From there:
+
+- **Set up updates** replaces an app that cannot update on its own, because it was signed differently or
+  looks for updates elsewhere. The server downloads the newest build, checks it, then quits, replaces and
+  reopens the app. It refuses a build older than the app or its database, and puts the old app
+  back if the new one cannot be written.
+- **Install on another Mac** makes a Terminal command for a Mac with no T3 Code, or the regular one.
+  It works for an hour and runs the installer only if it matches a hash in the command.
+- **Share signing certificate with linked Macs**, off by default, gives this Mac's certificate and its
+  private key to Macs linked with full access, so they can build too. They fetch it when they look
+  for updates, over the link; on a plain `http://` address, that is only as private as the network. macOS may ask
+  for a password on this Mac once, and a renewed certificate has to be shared again. A Mac that already
+  has a certificate from another team keeps its own. Unlinking does not take it back, and says so.
+  The server keeps the shared copy in its secret store until sharing is turned off.
+
+None of this is offered to agents over MCP: it hands out a signing key or replaces the running app.
+
 Code: [`desktopBuilds/`](../apps/server/src/desktopBuilds/),
 [`DesktopUpdates.ts`](../apps/desktop/src/updates/DesktopUpdates.ts),
+[`DesktopUpdatesSettings.tsx`](../apps/web/src/components/settings/DesktopUpdatesSettings.tsx),
 [`StorageDevicesSettings.tsx`](../apps/web/src/components/settings/StorageDevicesSettings.tsx) and its
 mobile counterparts. User guide:
 [updating.md](user/updating.md#update-the-desktop-app-from-your-own-machines).

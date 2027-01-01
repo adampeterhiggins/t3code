@@ -1,4 +1,5 @@
 {
+  "9ced40ac3c079540": "Your machines' newest build is signed with a different certificate, so macOS would refuse it. Set this Mac up in Settings → Environments.",
   "eb8939d7f18bd058": "T3 Code failed to start",
   "eb7a98801da6a8d7": "This T3 home is unavailable",
   "a296e790f9a214aa": ["Switch to ", ["requestedApp"], "?"],

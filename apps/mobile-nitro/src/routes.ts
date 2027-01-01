@@ -339,6 +339,7 @@ export type SettingsRoutes = {
   PairingLink: { readonly environmentId: EnvironmentId };
   LinkEnvironment: { readonly environmentId: EnvironmentId };
   LinkedEnvironments: { readonly environmentId: EnvironmentId };
+  DesktopUpdates: { readonly environmentId: EnvironmentId };
   StorageDevices: { readonly environmentId: EnvironmentId };
   StorageDeviceNew: { readonly environmentId: EnvironmentId };
   EnvironmentRoute: { readonly environmentId: EnvironmentId; readonly routeId: string };

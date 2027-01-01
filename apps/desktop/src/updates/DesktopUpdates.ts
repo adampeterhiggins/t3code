@@ -337,6 +337,19 @@ export function describeUpdateErrorCause(cause: unknown): string {
   }
 }
 
+/** The server answers 409 when the only builds it found are signed by someone else. */
+const checkFailureMessage = (error: ElectronUpdater.ElectronUpdaterCheckForUpdatesError) =>
+  typeof error.cause === "object" &&
+  error.cause !== null &&
+  "code" in error.cause &&
+  error.cause.code === "HTTP_ERROR_409"
+    ? m(
+        msg(
+          "Your machines' newest build is signed with a different certificate, so macOS would refuse it. Set this Mac up in Settings → Environments.",
+        ),
+      )
+    : error.message;
+
 function parseAppUpdateYml(raw: string): Effect.Effect<Option.Option<AppUpdateYmlConfig>> {
   const entries: Record<string, string> = {};
   for (const line of raw.split("\n")) {
@@ -791,7 +804,11 @@ export const make = Effect.gen(function* () {
               // A failed check does not withdraw the offer an earlier check found.
               current.status === "available" || current.status === "manual"
                 ? { ...current, checkedAt: failedAt }
-                : reduceDesktopUpdateStateOnCheckFailure(current, error.message, failedAt),
+                : reduceDesktopUpdateStateOnCheckFailure(
+                    current,
+                    checkFailureMessage(error),
+                    failedAt,
+                  ),
             );
             yield* logUpdaterError(error.message, {
               errorTag: error._tag,

@@ -47,12 +47,20 @@ This works for builds made with `make update-next`. The regular releases are unc
 
 1. Sign every build with the same certificate. The app refuses an update signed with another one.
    Run `make update-cert` to set it up. It uses your Apple Development certificate, which is free
-   from **Xcode → Settings → Accounts → Manage Certificates**. To build on another Mac too, run
-   `make update-cert-export`, AirDrop the file it saves, and run `make update-cert-import` there. Then
-   delete the file from both: anyone with it and its password can sign apps as you.
+   from **Xcode → Settings → Accounts → Manage Certificates**.
 2. [Link your machines](./remote-access.md#link-another-environment). Each then offers its newest
    build to the others.
-3. To update while the other machines sleep, add an always-on device such as a NAS: **Settings →
+3. Open **Settings → Environments → Updates on your Macs** to see which Macs get updates and which can
+   build them. On mobile, open a machine's page and select **Desktop updates**.
+   - If a Mac cannot update, select **Set up updates**. T3 Code quits there, is replaced with your
+     newest build, and opens again. Anything running on that Mac stops.
+   - For a Mac without your build, select **Install on another Mac**, then paste the command into
+     Terminal there. It works for an hour. Link the Mac afterwards.
+   - To build on your other Macs too, turn on **Share signing certificate with linked Macs**. Macs linked
+     with full access get it at their next update check. macOS may ask for a password on the Mac you
+     share from. Anyone who has the certificate can sign apps as you, so only do this if every Mac you
+     link is yours. Turning it off, or unlinking a Mac, does not remove copies already shared.
+4. To update while the other machines sleep, add an always-on device such as a NAS: **Settings →
    Environments → Storage devices → Add** on web and desktop, or **Settings → Environments**, a
    machine, then **Storage devices** on mobile. It needs SSH turned on and a user with a home folder. On a Synology NAS, that means
    **Control Panel → Terminal & SNMP → Enable SSH service**, and **User & Group → Advanced → Enable

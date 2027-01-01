@@ -141,6 +141,7 @@ import {
 import { SettingsDiffsRouteScreen } from "./features/settings/SettingsDiffsRouteScreen";
 import { SettingsFollowUpRouteScreen } from "./features/settings/SettingsFollowUpRouteScreen";
 import { SettingsLinkEnvironmentRouteScreen } from "./features/settings/SettingsLinkEnvironmentRouteScreen";
+import { SettingsDesktopUpdatesRouteScreen } from "./features/settings/SettingsDesktopUpdatesRouteScreen";
 import {
   SettingsStorageDeviceNewRouteScreen,
   SettingsStorageDevicesRouteScreen,
@@ -221,6 +222,7 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
   SettingsPairingLink: msg("New pairing link"),
   SettingsLinkEnvironment: msg("Link an environment"),
   SettingsLinkedEnvironments: msg("Linked environments"),
+  SettingsDesktopUpdates: msg("Desktop updates"),
   SettingsStorageDevices: msg("Storage devices"),
   SettingsStorageDeviceNew: msg("Add a storage device"),
   SettingsEnvironmentRoute: msg({ context: "a way to reach a machine" })`Route`,
@@ -351,6 +353,10 @@ const SETTINGS_SCREENS = {
   }),
   SettingsLinkedEnvironments: createNativeStackScreen({
     screen: SettingsLinkedEnvironmentsRouteScreen,
+    options: settingsPage(),
+  }),
+  SettingsDesktopUpdates: createNativeStackScreen({
+    screen: SettingsDesktopUpdatesRouteScreen,
     options: settingsPage(),
   }),
   SettingsStorageDevices: createNativeStackScreen({

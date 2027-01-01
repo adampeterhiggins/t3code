@@ -147,9 +147,9 @@ update-cert: ## Check this Mac's signing certificates and create what it can
 
 update-cert-export: ## Save this Mac's signing certificates to a file for another Mac
 	@if [ -z "$(IDENTITY)" ]; then echo "No Apple Development certificate on this Mac — run 'make update-cert'."; exit 1; fi
-	@swift -suppress-warnings scripts/export-signing-certificates.swift "$(CERT_FILE)" "$(KEYCHAIN)" "$(IDENTITY)" "$(PUBLIC_IDENTITY)"
+	@swift -suppress-warnings apps/server/src/desktopBuilds/exportSigningCertificates.raw.swift "$(CERT_FILE)" "$(KEYCHAIN)" "$(IDENTITY)" "$(PUBLIC_IDENTITY)"
 	@echo "Saved $(CERT_FILE)."
-	@echo "AirDrop it to the other Mac, then run 'make update-cert-import' there. Delete the file from both Macs afterwards:"
+	@echo "Copy it to the other Mac, then run 'make update-cert-import' there. Delete the file from both Macs afterwards:"
 	@echo "anyone with it and its password can sign apps as you."
 
 # Without -P, macOS asks for the file's password in its own window.
@@ -174,8 +174,11 @@ deps: ## Run 'vp i' only if pnpm-lock.yaml changed since the last install
 	fi
 
 # Without these values a build still succeeds, but with T3 Connect turned off.
-# SKIP_BUILD=1 packages old output, so that must contain the current key too.
-update-config: ## Check that builds will include the T3 Connect config
+# A fresh checkout has no .env, and the defaults it needs are public, so they are
+# filled in from .env.example. SKIP_BUILD=1 packages old output, so that must
+# contain the current key too.
+update-config: ## Make sure builds will include the T3 Connect config
+	@[ -e .env ] || { cp .env.example .env; echo "--> Created .env from .env.example"; }
 	@KEY="$$(node --input-type=module -e 'import { loadRepoEnv } from "./scripts/lib/public-config.ts"; const env = loadRepoEnv(); const missing = ["T3CODE_CLERK_PUBLISHABLE_KEY", "T3CODE_CLERK_JWT_TEMPLATE", "T3CODE_CLERK_CLI_OAUTH_CLIENT_ID", "T3CODE_RELAY_URL"].filter((name) => !env[name]?.trim()); if (missing.length > 0) { console.error("Missing T3 Connect config: " + missing.join(", ")); process.exit(1); } console.log(env.T3CODE_CLERK_PUBLISHABLE_KEY);')" || { \
 		echo "T3 Connect sign-in would not work in this build. Copy the missing values from .env.example into $(CURDIR)/.env."; \
 		exit 1; \

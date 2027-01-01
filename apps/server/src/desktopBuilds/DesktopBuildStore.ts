@@ -15,6 +15,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
 import * as ServerConfig from "../config.ts";
+import * as MacSigning from "./MacSigning.ts";
 
 /** The manifest of the newest build seen on another machine, so a release can number past it. */
 const FLEET_MANIFEST = "fleet-latest-mac.yml";
@@ -47,6 +48,7 @@ const make = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const config = yield* ServerConfig.ServerConfig;
+  const signing = yield* MacSigning.MacSigning;
   const context = yield* Effect.context<FileSystem.FileSystem | Path.Path>();
   const root = path.join(config.stateDir, "desktop-builds");
 
@@ -79,6 +81,7 @@ const make = Effect.gen(function* () {
         .pipe(Effect.orElseSucceed(() => ""));
       const [fingerprint, commit] = stamp.split("\n").map((line) => line.trim());
       const hex = /^[0-9a-f]{40,64}$/;
+      const signer = yield* signing.signerOfBuild(path.join(directory, source.value.manifest.path));
       // The updater ignores keys it does not know.
       const text = [
         source.value.text.trimEnd(),
@@ -87,6 +90,13 @@ const make = Effect.gen(function* () {
           : []),
         ...(commit && hex.test(commit) && !source.value.manifest.sourceCommit
           ? [`sourceCommit: "${commit}"`]
+          : []),
+        ...(signer && !source.value.manifest.signingRequirement
+          ? [
+              `signingRequirement: "${signer.requirement}"`,
+              ...(signer.team ? [`signingTeam: "${signer.team}"`] : []),
+              ...(signer.expiresAt ? [`signingExpires: "${signer.expiresAt}"`] : []),
+            ]
           : []),
         "",
       ].join("\n");

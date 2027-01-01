@@ -1,4 +1,5 @@
 {
+  "9ced40ac3c079540": "Dina datorers senaste bygge är signerat med ett annat certifikat, så macOS skulle neka det. Ställ in den här Mac-datorn i Inställningar → Miljöer.",
   "eb8939d7f18bd058": "T3 Code kunde inte starta",
   "eb7a98801da6a8d7": "Den här T3-hemkatalogen är inte tillgänglig",
   "a296e790f9a214aa": ["Byt till ", ["requestedApp"], "?"],

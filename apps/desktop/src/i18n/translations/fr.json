@@ -1,4 +1,5 @@
 {
+  "9ced40ac3c079540": "Le build le plus récent de vos machines est signé avec un autre certificat, macOS le refuserait donc. Configurez ce Mac dans Paramètres → Environnements.",
   "eb8939d7f18bd058": "Échec du démarrage de T3 Code",
   "eb7a98801da6a8d7": "Ce home T3 n’est pas disponible",
   "a296e790f9a214aa": ["Passer à ", ["requestedApp"], " ?"],

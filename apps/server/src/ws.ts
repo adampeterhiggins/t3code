@@ -160,6 +160,8 @@ import { listAgentTools } from "./mcp/resolveAgentTools.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
 import * as DesktopBuilds from "./desktopBuilds/DesktopBuilds.ts";
+import * as DesktopUpdateSetup from "./desktopBuilds/DesktopUpdateSetup.ts";
+import * as SigningCertificate from "./desktopBuilds/SigningCertificate.ts";
 import * as StorageDevices from "./desktopBuilds/StorageDevices.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
@@ -3610,6 +3612,8 @@ const layerWsRpc = (
         const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
         const desktopBuilds = yield* DesktopBuilds.DesktopBuilds;
         const storageDevices = yield* StorageDevices.StorageDevices;
+        const desktopUpdateSetup = yield* DesktopUpdateSetup.DesktopUpdateSetup;
+        const signingCertificate = yield* SigningCertificate.SigningCertificate;
         const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
         const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
         const workspaceEntries = yield* WorkspaceEntries.WorkspaceEntries;
@@ -4525,7 +4529,13 @@ const layerWsRpc = (
           [WS_METHODS.peerLinksNames]: (_input) =>
             peerLinks.names.pipe(Effect.map((links) => ({ links }))),
           [WS_METHODS.peerLinksLink]: (input) => peerLinks.link(input),
-          [WS_METHODS.peerLinksUnlink]: ({ environmentId }) => peerLinks.unlink(environmentId),
+          [WS_METHODS.peerLinksUnlink]: ({ environmentId }) =>
+            Effect.zipWith(
+              peerLinks.unlink(environmentId),
+              signingCertificate.staysAfterUnlink(environmentId),
+              (unlinked, certificateStays) =>
+                certificateStays === undefined ? unlinked : { ...unlinked, certificateStays },
+            ),
           [WS_METHODS.peerLinksSubscribeThread]: (input) => peerThreadRelay.subscribe(input),
           [WS_METHODS.peerLinksThreadHistoryPage]: (input) =>
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
@@ -4543,6 +4553,13 @@ const layerWsRpc = (
             desktopBuilds.storageDevices.pipe(Effect.map((devices) => ({ devices }))),
           [WS_METHODS.storageDevicesAdd]: (input) => storageDevices.add(input),
           [WS_METHODS.storageDevicesRemove]: ({ id }) => storageDevices.remove(id),
+          [WS_METHODS.desktopUpdatesStatus]: (_input) =>
+            desktopUpdateSetup.status.pipe(Effect.map((setup) => ({ setup }))),
+          [WS_METHODS.desktopUpdatesReplaceApp]: (_input) => desktopUpdateSetup.replaceApp,
+          [WS_METHODS.desktopUpdatesCreateInstallLink]: (_input) =>
+            desktopUpdateSetup.createInstallLink,
+          [WS_METHODS.desktopUpdatesSetCertificateSharing]: ({ enabled }) =>
+            signingCertificate.setSharing(enabled),
           [WS_METHODS.peerLinksAnswerRequest]: (input) =>
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
               Effect.andThen(peerLinkRequests.answer(input)),
@@ -5470,6 +5487,8 @@ export const layer = Layer.unwrap(
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
     const desktopBuilds = yield* DesktopBuilds.DesktopBuilds;
     const storageDevices = yield* StorageDevices.StorageDevices;
+    const desktopUpdateSetup = yield* DesktopUpdateSetup.DesktopUpdateSetup;
+    const signingCertificate = yield* SigningCertificate.SigningCertificate;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
     const sql = yield* SqlClient.SqlClient;
     return makeWsRoute((connection) =>
@@ -5539,6 +5558,8 @@ export const layer = Layer.unwrap(
                   Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing),
                   Layer.succeed(DesktopBuilds.DesktopBuilds, desktopBuilds),
                   Layer.succeed(StorageDevices.StorageDevices, storageDevices),
+                  Layer.succeed(DesktopUpdateSetup.DesktopUpdateSetup, desktopUpdateSetup),
+                  Layer.succeed(SigningCertificate.SigningCertificate, signingCertificate),
                 ),
               ),
               Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),

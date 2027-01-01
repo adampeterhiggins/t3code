@@ -43,6 +43,12 @@ import {
   PeerLinkThreadReadError,
 } from "./peerLink.ts";
 import {
+  DesktopInstallLink,
+  DesktopUpdateSetupError,
+  DesktopUpdateStatusResult,
+  SigningCertificateSharingInput,
+} from "./desktopUpdateSetup.ts";
+import {
   StorageDeviceAddInput,
   StorageDeviceError,
   StorageDeviceRemoveInput,
@@ -755,6 +761,10 @@ export const WS_METHODS = {
   storageDevicesList: "storageDevices.list",
   storageDevicesAdd: "storageDevices.add",
   storageDevicesRemove: "storageDevices.remove",
+  desktopUpdatesStatus: "desktopUpdates.status",
+  desktopUpdatesReplaceApp: "desktopUpdates.replaceApp",
+  desktopUpdatesCreateInstallLink: "desktopUpdates.createInstallLink",
+  desktopUpdatesSetCertificateSharing: "desktopUpdates.setCertificateSharing",
   serverGetSettings: "server.getSettings",
   serverUpdateSettings: "server.updateSettings",
   serverSuggestWorktreeCleanupIgnoredNames: "server.suggestWorktreeCleanupIgnoredNames",
@@ -1306,6 +1316,32 @@ const WsStorageDevicesRemoveRpc = Rpc.make(WS_METHODS.storageDevicesRemove, {
   success: StorageDeviceRemoveResult,
   error: Schema.Union([StorageDeviceError, EnvironmentAuthorizationError]),
 });
+
+const WsDesktopUpdatesStatusRpc = Rpc.make(WS_METHODS.desktopUpdatesStatus, {
+  payload: Schema.Struct({}),
+  success: DesktopUpdateStatusResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsDesktopUpdatesReplaceAppRpc = Rpc.make(WS_METHODS.desktopUpdatesReplaceApp, {
+  payload: Schema.Struct({}),
+  success: Schema.Struct({ version: Schema.String }),
+  error: Schema.Union([DesktopUpdateSetupError, EnvironmentAuthorizationError]),
+});
+
+const WsDesktopUpdatesCreateInstallLinkRpc = Rpc.make(WS_METHODS.desktopUpdatesCreateInstallLink, {
+  payload: Schema.Struct({}),
+  success: DesktopInstallLink,
+  error: Schema.Union([DesktopUpdateSetupError, EnvironmentAuthorizationError]),
+});
+
+const WsDesktopUpdatesSetCertificateSharingRpc = Rpc.make(
+  WS_METHODS.desktopUpdatesSetCertificateSharing,
+  {
+    payload: SigningCertificateSharingInput,
+    error: Schema.Union([DesktopUpdateSetupError, EnvironmentAuthorizationError]),
+  },
+);
 
 const WsPeerLinksAnswerRequestRpc = Rpc.make(WS_METHODS.peerLinksAnswerRequest, {
   payload: PeerLinkRequestAnswerInput,
@@ -3155,6 +3191,10 @@ export const WsRpcGroup = RpcGroup.make(
   WsStorageDevicesListRpc,
   WsStorageDevicesAddRpc,
   WsStorageDevicesRemoveRpc,
+  WsDesktopUpdatesStatusRpc,
+  WsDesktopUpdatesReplaceAppRpc,
+  WsDesktopUpdatesCreateInstallLinkRpc,
+  WsDesktopUpdatesSetCertificateSharingRpc,
   WsServerDiscoverSourceControlRpc,
   WsServerCheckSecretSourceRpc,
   WsServerSearchAcpRegistryRpc,

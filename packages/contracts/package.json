@@ -36,6 +36,7 @@
     "./desktopBootstrap": "./src/desktopBootstrap.ts",
     "./desktopBrowser": "./src/desktopBrowser.ts",
     "./desktopMainDestination": "./src/desktopMainDestination.ts",
+    "./desktopUpdateSetup": "./src/desktopUpdateSetup.ts",
     "./device": "./src/device.ts",
     "./devinReview": "./src/devinReview.ts",
     "./discord": "./src/discord.ts",

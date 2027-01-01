@@ -276,6 +276,9 @@ import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
 import * as DesktopBuilds from "./desktopBuilds/DesktopBuilds.ts";
 import * as DesktopBuildStore from "./desktopBuilds/DesktopBuildStore.ts";
 import * as DesktopBuildsHttp from "./desktopBuilds/http.ts";
+import * as DesktopUpdateSetup from "./desktopBuilds/DesktopUpdateSetup.ts";
+import * as MacSigning from "./desktopBuilds/MacSigning.ts";
+import * as SigningCertificate from "./desktopBuilds/SigningCertificate.ts";
 import * as StorageDevices from "./desktopBuilds/StorageDevices.ts";
 import * as CloudLink from "./cloud/CloudLink.ts";
 import * as HostEnrollment from "./cloud/HostEnrollment.ts";
@@ -1327,8 +1330,13 @@ const layerMakeRoutes = Layer.mergeAll(
       PeerForwarding.layer,
       PeerThreadRelay.layer,
       PeerClientPairing.layer,
-      DesktopBuilds.layer.pipe(
-        Layer.provideMerge(Layer.merge(DesktopBuildStore.layer, StorageDevices.layer)),
+      DesktopUpdateSetup.layer.pipe(
+        Layer.provideMerge(DesktopBuilds.layer),
+        Layer.provideMerge(
+          Layer.mergeAll(DesktopBuildStore.layer, StorageDevices.layer, SigningCertificate.layer),
+        ),
+        Layer.provide(MacSigning.layer),
+        Layer.provide(ProcessRunner.layer),
       ),
     ).pipe(Layer.provideMerge(PeerMcpClient.layer), Layer.provideMerge(PeerLinks.layer)),
   ),

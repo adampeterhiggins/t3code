@@ -1,4 +1,9 @@
 import {
+  PEER_LINK_SIGNING_CERTIFICATE_ROUTE,
+  PeerLinkSigningCertificateRequest,
+  type PeerLinkSigningCertificateResponse,
+} from "@t3tools/contracts/desktopUpdateSetup";
+import {
   PEER_LINK_STORAGE_DEVICES_ROUTE,
   PeerLinkStorageDevicesRequest,
   type PeerLinkStorageDevicesResponse,
@@ -6,6 +11,8 @@ import {
 import { isValidDesktopBootstrapToken } from "@t3tools/shared/desktopBootstrapToken";
 import {
   DESKTOP_BUILD_MANIFEST,
+  DESKTOP_INSTALL_ROUTE,
+  DESKTOP_INSTALL_SCRIPT,
   DESKTOP_UPDATE_FEED_ROUTE,
   DESKTOP_UPDATE_FEED_TOKEN_HEADER,
   desktopBuildFile,
@@ -28,6 +35,8 @@ import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as DesktopBuilds from "./DesktopBuilds.ts";
 import * as DesktopBuildStore from "./DesktopBuildStore.ts";
+import * as DesktopUpdateSetup from "./DesktopUpdateSetup.ts";
+import * as SigningCertificate from "./SigningCertificate.ts";
 import * as StorageDevices from "./StorageDevices.ts";
 
 // no-transform keeps the compression middleware off a file that is already a zip.
@@ -74,6 +83,19 @@ const withLink = Effect.fn("desktopBuilds.withLink")(function* <E, R>(
       );
 });
 
+/** As `withLink`, for what would hand a lower link a login or a key its agents do not have. */
+const withFullAccessLink = <E, R>(answer: Parameters<typeof withLink<E, R>>[0]) =>
+  withLink<E, R | ServerSettings.ServerSettingsService>((caller, request) =>
+    Effect.gen(function* () {
+      const ceiling = (yield* ServerSettings.ServerSettingsService).managedPolicy?.limits
+        ?.maxRuntimeMode;
+      if (caller.access !== "full-access" || (ceiling !== undefined && ceiling !== "full-access")) {
+        return refusal(403, "not_a_full_access_link");
+      }
+      return yield* answer(caller, request);
+    }),
+  );
+
 // Resolved as the layer is built: a route's own needs would otherwise be asked of every request.
 const makeRoutes = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;
@@ -81,6 +103,8 @@ const makeRoutes = Effect.gen(function* () {
   const builds = yield* DesktopBuilds.DesktopBuilds;
   const store = yield* DesktopBuildStore.DesktopBuildStore;
   const devices = yield* StorageDevices.StorageDevices;
+  const setup = yield* DesktopUpdateSetup.DesktopUpdateSetup;
+  const certificate = yield* SigningCertificate.SigningCertificate;
 
   /**
    * The desktop app's update feed. Only the app that started this server holds the token, so a
@@ -105,12 +129,14 @@ const makeRoutes = Effect.gen(function* () {
       }
       const { name = "" } = yield* HttpRouter.params;
       if (name === DESKTOP_BUILD_MANIFEST) {
-        const newest = yield* builds.newest;
-        return Option.isNone(newest)
+        const { offered, newest } = yield* builds.check;
+        if (offered !== undefined) return manifestResponse(offered.text);
+        // The app tells its user what to do about this one.
+        return newest === undefined
           ? refusal(404, "no_build")
-          : manifestResponse(newest.value.text);
+          : refusal(409, "different_certificate");
       }
-      const file = yield* builds.file(name);
+      const file = yield* builds.file("offered", name);
       return Option.isNone(file)
         ? refusal(404, "no_such_file")
         : fileResponse(file.value.size, file.value.stream);
@@ -137,18 +163,9 @@ const makeRoutes = Effect.gen(function* () {
   const peerStorageDevicesRoute = HttpRouter.add(
     "POST",
     PEER_LINK_STORAGE_DEVICES_ROUTE,
-    withLink(
-      Effect.fnUntraced(function* (caller) {
-        // Its agents already run as this machine's user, who can sign in to these devices. A lower
-        // link would gain a login it does not have.
-        const ceiling = (yield* ServerSettings.ServerSettingsService).managedPolicy?.limits
-          ?.maxRuntimeMode;
-        if (
-          caller.access !== "full-access" ||
-          (ceiling !== undefined && ceiling !== "full-access")
-        ) {
-          return refusal(403, "not_a_full_access_link");
-        }
+    withFullAccessLink(
+      Effect.fnUntraced(function* () {
+        // Its agents already run as this machine's user, who can sign in to these devices.
         const body = yield* HttpServerRequest.schemaBodyJson(PeerLinkStorageDevicesRequest).pipe(
           Effect.option,
         );
@@ -161,7 +178,48 @@ const makeRoutes = Effect.gen(function* () {
     ),
   );
 
-  return Layer.mergeAll(feedRoute, peerBuildRoute, peerStorageDevicesRoute);
+  const peerCertificateRoute = HttpRouter.add(
+    "POST",
+    PEER_LINK_SIGNING_CERTIFICATE_ROUTE,
+    withFullAccessLink(
+      Effect.fnUntraced(function* () {
+        const body = yield* HttpServerRequest.schemaBodyJson(
+          PeerLinkSigningCertificateRequest,
+        ).pipe(Effect.option);
+        if (Option.isNone(body)) return refusal(400, "invalid_request");
+        const given: PeerLinkSigningCertificateResponse = {
+          certificate: yield* certificate.giveTo(body.value),
+        };
+        return HttpServerResponse.jsonUnsafe(given, { headers: HEADERS });
+      }),
+    ),
+  );
+
+  /** For a Mac that is not linked yet, so the token in the address is all it has to show. */
+  const installRoute = HttpRouter.add(
+    "GET",
+    `${DESKTOP_INSTALL_ROUTE}/:token/:name`,
+    Effect.gen(function* () {
+      const { token = "", name = "" } = yield* HttpRouter.params;
+      const script = yield* setup.installer(token);
+      if (script === undefined) return refusal(404, "expired");
+      if (name === DESKTOP_INSTALL_SCRIPT) {
+        return HttpServerResponse.text(script, { headers: HEADERS });
+      }
+      const file = yield* builds.file("newest", name);
+      return Option.isNone(file)
+        ? refusal(404, "no_such_file")
+        : fileResponse(file.value.size, file.value.stream);
+    }),
+  );
+
+  return Layer.mergeAll(
+    feedRoute,
+    peerBuildRoute,
+    peerStorageDevicesRoute,
+    peerCertificateRoute,
+    installRoute,
+  );
 });
 
 export const layer = Layer.unwrap(makeRoutes);

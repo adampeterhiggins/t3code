@@ -1,4 +1,5 @@
 import { useGT, useMessages } from "gt-react-native";
+import { certificateStaysNotice } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
   type LinkDraft,
@@ -112,11 +113,17 @@ export function LinkedEnvironmentsList(props: {
     });
     setForgetting((ids) => new Set([...ids].filter((id) => id !== link.environmentId)));
     if (result._tag === "Success") {
+      const certificateStays = certificateStaysNotice(link.label, result.value, m);
       if (result.value.removed && result.value.endedThere !== true) {
         Dialog.alert(
           gt`${{ label: link.label }} did not answer`,
-          gt`Revoke "T3 Code · …" in ${{ label: link.label }}'s Sharing & access to end the session there too.`,
+          [
+            gt`Revoke "T3 Code · …" in ${{ label: link.label }}'s Sharing & access to end the session there too.`,
+            ...(certificateStays === null ? [] : [certificateStays]),
+          ].join("\n\n"),
         );
+      } else if (certificateStays !== null) {
+        Dialog.alert(gt`The signing certificate stays`, certificateStays);
       }
     } else if (!isAtomCommandInterrupted(result)) {
       Dialog.alert(gt`Could not forget the link`, atomCommandFailureMessage(result, m));
