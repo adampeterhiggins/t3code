@@ -2,18 +2,19 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
   canReplaceMacApp,
   certificateExpiryNotice,
+  certificateSharingNotices,
   certificateSharingText,
   fleetCertificateSharing,
-  fleetCertificatesStanding,
+  macAskingPasswordText,
   macBuildingText,
   macInstallCommand,
   macInstallCommandHint,
   macNeedsCommandText,
+  macPublicCertificateStanding,
   macUpdatesText,
   noMacInstallAddressText,
   replaceMacAppPrompt,
   replacingMacAppText,
-  sharingCertificateText,
 } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import {
   atomCommandFailureMessage,
@@ -73,6 +74,7 @@ export function DesktopUpdatesSettings() {
     desktopUpdateSetupEnvironment.createInstallLink.permissionAtom(server?.environmentId ?? null),
   );
   const install = useInstallCommand(server?.environmentId ?? null);
+  const certificates = useFleetCertificates(servers);
   if (server === undefined) return null;
   return (
     <SettingsSection
@@ -88,7 +90,7 @@ export function DesktopUpdatesSettings() {
     >
       {macs.map((mac) =>
         mac.app === "can_set_up" ? (
-          <MacRow key={mac.environmentId} mac={mac} />
+          <MacRow key={mac.environmentId} mac={mac} certificates={certificates} />
         ) : (
           <MacWithOtherAppRow
             key={mac.environmentId}
@@ -98,7 +100,7 @@ export function DesktopUpdatesSettings() {
           />
         ),
       )}
-      <ShareCertificate macs={servers} />
+      <ShareCertificate certificates={certificates} />
       <InstallOnMacDialog server={server} install={install} />
     </SettingsSection>
   );
@@ -175,7 +177,13 @@ function MacWithOtherAppRow({
   );
 }
 
-function MacRow({ mac: { environmentId, label } }: { readonly mac: Mac }) {
+function MacRow({
+  mac: { environmentId, label },
+  certificates,
+}: {
+  readonly mac: Mac;
+  readonly certificates: FleetCertificates;
+}) {
   const gt = useGT();
   const m = useMessages();
   const status = useEnvironmentQuery(
@@ -205,11 +213,20 @@ function MacRow({ mac: { environmentId, label } }: { readonly mac: Mac }) {
     );
   }
   const expiry = certificateExpiryNotice(setup, now, m);
+  const standing =
+    certificates.fleet?.sharing === "on"
+      ? macPublicCertificateStanding(setup, certificates.setups, m)
+      : null;
+  const step = certificates.administered.has(environmentId) ? (standing?.step ?? null) : null;
   return (
     <MacRowLayout
       label={label}
       version={setup.version}
-      status={macUpdatesText(setup, m)}
+      status={[
+        macUpdatesText(setup, m),
+        macBuildingText(setup, m),
+        ...(standing?.settled ? [standing.text] : []),
+      ].join(" · ")}
       ready={setup.updates === "ready"}
       action={
         canReplaceMacApp(setup) ? (
@@ -218,13 +235,28 @@ function MacRow({ mac: { environmentId, label } }: { readonly mac: Mac }) {
             label={label}
             version={setup.newestVersion!}
           />
-        ) : null
+        ) : step === null ? null : (
+          <Button
+            size="xs"
+            variant="outline"
+            disabled={certificates.disabled}
+            onClick={() => void certificates.add(environmentId)}
+          >
+            {step === "share" ? gt`Share certificate` : gt`Add certificate`}
+          </Button>
+        )
       }
     >
       {setup.setUpProblem === null || setup.updates === "ready" ? null : (
         <p className="text-xs text-destructive-foreground">{setup.setUpProblem}</p>
       )}
-      <p className="text-xs text-muted-foreground">{macBuildingText(setup, m)}</p>
+      {certificates.asking === environmentId ? (
+        <p className="text-xs text-muted-foreground" role="status">
+          {macAskingPasswordText(m)}
+        </p>
+      ) : standing === null || standing.settled ? null : (
+        <p className="text-xs text-muted-foreground">{standing.text}</p>
+      )}
       {expiry === null ? null : <p className="text-xs text-warning-foreground">{expiry}</p>}
     </MacRowLayout>
   );
@@ -278,10 +310,9 @@ function ReplaceAppButton({
   );
 }
 
-/** One setting for every Mac, so it sits below them all rather than on the one that was asked. */
-function ShareCertificate({ macs }: { readonly macs: ReadonlyArray<Mac> }) {
+/** The certificates all Macs share, read and changed in one place: their rows and the one switch. */
+function useFleetCertificates(macs: ReadonlyArray<Mac>) {
   const gt = useGT();
-  const m = useMessages();
   const registry = useContext(RegistryContext);
   const primaryId = usePrimaryEnvironment()?.environmentId;
   const setups = useAtomValue(
@@ -291,18 +322,16 @@ function ShareCertificate({ macs }: { readonly macs: ReadonlyArray<Mac> }) {
   );
   const administered = useEnvironmentsWithScope(macs, AuthAccessWriteScope);
   // This Mac first: turning sharing on may ask for a password on the screen of the Mac it is on.
-  const ordered = [...macs].sort(
-    (a, b) => Number(b.environmentId === primaryId) - Number(a.environmentId === primaryId),
-  );
-  const withCertificates = ordered.map(({ environmentId, label }) => ({
-    environmentId,
-    label,
-    certificate:
-      setups.find((known) => known.environmentId === environmentId)?.setup.certificate ?? null,
-  }));
-  const allowed = withCertificates.filter(({ environmentId }) => administered.has(environmentId));
+  const known = [...macs]
+    .sort((a, b) => Number(b.environmentId === primaryId) - Number(a.environmentId === primaryId))
+    .flatMap(({ environmentId, label }) => {
+      const setup = setups.find((mac) => mac.environmentId === environmentId)?.setup;
+      return setup === undefined
+        ? []
+        : [{ environmentId, label, setup, certificate: setup.certificate }];
+    });
+  const allowed = known.filter(({ environmentId }) => administered.has(environmentId));
   const changeable = fleetCertificateSharing(allowed);
-  const fleet = changeable ?? fleetCertificateSharing(withCertificates);
   const setSharing = useAtomCommand(desktopUpdateSetupEnvironment.setCertificateSharing, {
     label: "share signing certificate",
   });
@@ -311,61 +340,71 @@ function ShareCertificate({ macs }: { readonly macs: ReadonlyArray<Mac> }) {
   });
   const [turning, setTurning] = useState<"on" | "off" | null>(null);
   /** The Mac that macOS may be asking for a password on. */
-  const [asking, setAsking] = useState<string | null>(null);
-  const [choosing, setChoosing] = useState(false);
-  if (fleet === null) return null;
-  const { certificate, turnOnAt, turnOffAt } = fleet;
-  const share = async (enabled: boolean) => {
-    setTurning(enabled ? "on" : "off");
-    const results = await Promise.all(
-      (enabled ? [turnOnAt] : turnOffAt).map(({ environmentId }) =>
-        setSharing({ environmentId, input: { enabled } }),
-      ),
-    );
-    setTurning(null);
-    const failed = results.find(
-      (result) => result._tag !== "Success" && !isAtomCommandInterrupted(result),
-    );
-    if (failed !== undefined && failed._tag !== "Success") {
-      failureToast(
-        gt`Could not change certificate sharing`,
-        atomCommandFailureMessage(failed, await getMessages()),
-      );
-    }
-    // Asking a Mac how it is also has it look for updates, which is when it hears of the change.
-    refreshMacs();
-  };
-  const refreshMacs = () => {
+  const [asking, setAsking] = useState<EnvironmentId | null>(null);
+  const refresh = () => {
     for (const { environmentId } of macs) {
       registry.refresh(desktopUpdateSetupEnvironment.status({ environmentId, input: {} }));
     }
   };
-  const known = ordered.flatMap(({ environmentId, label }) => {
-    const setup = setups.find((mac) => mac.environmentId === environmentId)?.setup;
-    return setup === undefined ? [] : [{ environmentId, label, setup }];
-  });
-  const standing = certificate.sharing === "on" ? fleetCertificatesStanding(known, m) : null;
-  const step = standing?.step ?? null;
-  const stepAllowed = step !== null && administered.has(step.mac.environmentId);
-  const add = async (mac: { readonly environmentId: EnvironmentId; readonly label: string }) => {
-    setAsking(mac.label);
-    const result = await addCertificates({ environmentId: mac.environmentId, input: {} });
-    setAsking(null);
-    const problem =
-      result._tag === "Success"
-        ? (result.value.certificates?.problem ?? null)
-        : isAtomCommandInterrupted(result)
-          ? null
-          : atomCommandFailureMessage(result, await getMessages());
-    if (problem !== null) failureToast(gt`Could not finish with the certificates`, problem);
-    refreshMacs();
+  return {
+    fleet: changeable ?? fleetCertificateSharing(known),
+    setups: known.map(({ setup }) => setup),
+    // Only Macs whose T3 Code knows of it, and only once there is one to change.
+    choosable: allowed.filter(({ setup }) => setup.publicCertificate !== undefined),
+    administered,
+    turning,
+    asking,
+    disabled: changeable === null || turning !== null || asking !== null,
+    refresh,
+    share: async (enabled: boolean) => {
+      if (changeable === null) return;
+      const { turnOnAt, turnOffAt } = changeable;
+      setTurning(enabled ? "on" : "off");
+      if (enabled) setAsking(turnOnAt.environmentId);
+      const results = await Promise.all(
+        (enabled ? [turnOnAt] : turnOffAt).map(({ environmentId }) =>
+          setSharing({ environmentId, input: { enabled } }),
+        ),
+      );
+      setTurning(null);
+      setAsking(null);
+      const failed = results.find(
+        (result) => result._tag !== "Success" && !isAtomCommandInterrupted(result),
+      );
+      if (failed !== undefined && failed._tag !== "Success") {
+        failureToast(
+          gt`Could not change certificate sharing`,
+          atomCommandFailureMessage(failed, await getMessages()),
+        );
+      }
+      // Asking a Mac how it is also has it look for updates, which is when it hears of the change.
+      refresh();
+    },
+    add: async (environmentId: EnvironmentId) => {
+      setAsking(environmentId);
+      const result = await addCertificates({ environmentId, input: {} });
+      setAsking(null);
+      const problem =
+        result._tag === "Success"
+          ? (result.value.certificates?.problem ?? null)
+          : isAtomCommandInterrupted(result)
+            ? null
+            : atomCommandFailureMessage(result, await getMessages());
+      if (problem !== null) failureToast(gt`Could not finish with the certificates`, problem);
+      refresh();
+    },
   };
-  // Only Macs whose T3 Code knows of it, and only once there is one to change.
-  const choosable = known.filter(
-    ({ environmentId, setup }) =>
-      setup.publicCertificate !== undefined && administered.has(environmentId),
-  );
-  const disabled = changeable === null || turning !== null || asking !== null;
+}
+
+type FleetCertificates = ReturnType<typeof useFleetCertificates>;
+
+/** One setting for every Mac, so it sits below them all rather than on the one that was asked. */
+function ShareCertificate({ certificates }: { readonly certificates: FleetCertificates }) {
+  const gt = useGT();
+  const m = useMessages();
+  const { fleet, setups, choosable, turning, disabled, share, refresh } = certificates;
+  const [choosing, setChoosing] = useState(false);
+  if (fleet === null) return null;
   return (
     <div className={ITEM_ROW_CLASSNAME} tabIndex={-1}>
       <div className="flex items-start justify-between gap-4">
@@ -373,14 +412,17 @@ function ShareCertificate({ macs }: { readonly macs: ReadonlyArray<Mac> }) {
           <h3 className="text-sm font-medium text-foreground">
             {gt`Share signing certificate with linked Macs`}
           </h3>
-          <p className="text-xs text-muted-foreground" role="status">
-            {turning === "on"
-              ? sharingCertificateText(turnOnAt.label, m)
-              : asking !== null
-                ? sharingCertificateText(asking, m)
-                : (standing?.text ?? certificateSharingText(certificate, m))}
+          <p className="text-xs text-muted-foreground">
+            {certificateSharingText(fleet.sharing, m)}
           </p>
-          {certificate.sharing === "outdated" && changeable !== null ? (
+          {fleet.sharing === "on"
+            ? certificateSharingNotices(setups, m).map((notice) => (
+                <p key={notice} className="text-xs text-warning-foreground">
+                  {notice}
+                </p>
+              ))
+            : null}
+          {fleet.sharing === "outdated" ? (
             <Button
               size="xs"
               variant="outline"
@@ -391,37 +433,21 @@ function ShareCertificate({ macs }: { readonly macs: ReadonlyArray<Mac> }) {
               {gt`Share the new one`}
             </Button>
           ) : null}
-          {stepAllowed || choosable.length > 0 ? (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {stepAllowed ? (
-                <Button
-                  size="xs"
-                  variant="outline"
-                  disabled={disabled}
-                  onClick={() => void add(step.mac)}
-                >
-                  {step.kind === "share"
-                    ? gt`Share it too`
-                    : gt`Add it to ${{ machine: step.mac.label }}`}
-                </Button>
-              ) : null}
-              {choosable.length > 0 ? (
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  className={stepAllowed ? undefined : "-ms-2"}
-                  disabled={disabled}
-                  onClick={() => setChoosing(true)}
-                >
-                  {gt`Public releases…`}
-                </Button>
-              ) : null}
-            </div>
+          {choosable.length > 0 ? (
+            <Button
+              size="xs"
+              variant="ghost"
+              className="-ms-2"
+              disabled={disabled}
+              onClick={() => setChoosing(true)}
+            >
+              {gt`Public releases…`}
+            </Button>
           ) : null}
         </div>
         <Switch
           size="sm"
-          checked={turning === null ? certificate.sharing !== "off" : turning === "on"}
+          checked={turning === null ? fleet.sharing !== "off" : turning === "on"}
           disabled={disabled}
           onCheckedChange={(enabled) => void share(enabled)}
           aria-label={gt`Share signing certificate with linked Macs`}
@@ -431,7 +457,7 @@ function ShareCertificate({ macs }: { readonly macs: ReadonlyArray<Mac> }) {
         open={choosing}
         macs={choosable}
         onClose={() => setChoosing(false)}
-        onChanged={refreshMacs}
+        onChanged={refresh}
       />
     </div>
   );

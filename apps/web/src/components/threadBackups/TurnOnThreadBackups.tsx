@@ -12,7 +12,7 @@ import { ThreadBackupError } from "@t3tools/contracts/threadBackup";
 import { Link } from "@tanstack/react-router";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { HardDriveIcon } from "lucide-react";
 import { useId, useState } from "react";
 
@@ -46,14 +46,15 @@ const isThreadBackupError = Schema.is(ThreadBackupError);
  */
 export function TurnOnThreadBackups({
   environmentId,
-  machine,
   deviceId,
+  changing,
   onClose,
 }: {
   readonly environmentId: EnvironmentId;
-  readonly machine: string;
   /** The device picked to begin with. */
   readonly deviceId?: string | undefined;
+  /** Whether backups already go to that device, and this is to use another. */
+  readonly changing: boolean;
   readonly onClose: () => void;
 }) {
   const gt = useGT();
@@ -89,7 +90,7 @@ export function TurnOnThreadBackups({
   const bringBackCertificates = async () => {
     const result = await addCertificates({ environmentId, input: {} });
     if (result._tag !== "Success") return;
-    const added = addedCertificatesText(result.value, machine, messages);
+    const added = addedCertificatesText(result.value, messages);
     if (added === null) return;
     toastManager.add(
       stackedThreadToast({
@@ -142,13 +143,21 @@ export function TurnOnThreadBackups({
     >
       <DialogHeader>
         <DialogTitle>
-          <T>Back up threads</T>
+          {changing ? <T>Change storage device</T> : <T>Back up threads</T>}
         </DialogTitle>
         <DialogDescription>
-          <T>
-            <Var>{machine}</Var> keeps an encrypted copy of every thread on the storage device, and
-            updates it once a day. You can also move threads to it, to free up space.
-          </T>
+          {changing ? (
+            <T>
+              This machine backs up to the device you choose from now on, starting with every
+              thread. What is on the current device stays there, and threads you moved to it can
+              still be moved back.
+            </T>
+          ) : (
+            <T>
+              This machine keeps an encrypted copy of every thread on the storage device, and
+              updates it once a day. You can also move threads to it, to free up space.
+            </T>
+          )}
         </DialogDescription>
       </DialogHeader>
       <DialogPanel>
@@ -188,9 +197,13 @@ export function TurnOnThreadBackups({
                     <span className="text-muted-foreground text-xs">
                       {device.message ?? gt`Not answering right now.`}
                     </span>
+                  ) : changing && device.id === deviceId ? (
+                    <span className="text-muted-foreground text-xs">
+                      {gt({ context: "the storage device backups go to" })`In use`}
+                    </span>
                   ) : device.hasThreadBackups === true ? (
                     <span className="text-muted-foreground text-xs">
-                      {gt`Another machine already backs up here. Its threads can be opened on this one too.`}
+                      {gt`Already has thread backups, which this machine can open too.`}
                     </span>
                   ) : null}
                 </span>
@@ -198,6 +211,14 @@ export function TurnOnThreadBackups({
             ))}
           </RadioGroup>
         )}
+        {changing && options.length === 1 ? (
+          <p className="text-muted-foreground text-sm">
+            <T>This is the only storage device.</T>{" "}
+            <Link to="/settings/connections" className="underline" onClick={onClose}>
+              {gt`Add another in Connections`}
+            </Link>
+          </p>
+        ) : null}
         {needsCode && chosen !== undefined ? (
           <div className="space-y-1.5 text-sm">
             <label htmlFor={`${formId}-code`} className="font-medium">
@@ -216,13 +237,13 @@ export function TurnOnThreadBackups({
               }}
             />
             <p className="text-muted-foreground text-xs">
-              <RecoveryCodeHint device={chosen.label} />
+              <RecoveryCodeHint />
             </p>
             {isMac ? (
               <p className="text-muted-foreground text-xs">
                 <T>
                   Your signing certificates come back too, if they are kept there. macOS may then
-                  ask for the login password on the screen of <Var>{machine}</Var>.
+                  ask for the login password on that Mac's screen.
                 </T>
               </p>
             ) : null}
@@ -240,9 +261,18 @@ export function TurnOnThreadBackups({
         </DialogClose>
         <Button
           type="submit"
-          disabled={pending || chosen === undefined || (needsCode && code.trim() === "")}
+          disabled={
+            pending ||
+            chosen === undefined ||
+            (changing && chosen.id === deviceId) ||
+            (needsCode && code.trim() === "")
+          }
         >
-          {pending ? gt`Connecting…` : gt`Turn on`}
+          {pending
+            ? gt`Connecting…`
+            : changing
+              ? gt({ context: "button: back up to the chosen storage device" })`Use this one`
+              : gt`Turn on`}
         </Button>
       </DialogFooter>
     </form>

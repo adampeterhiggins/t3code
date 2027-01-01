@@ -81,9 +81,9 @@ This works for builds made with `make update-next`. The regular releases are unc
      Terminal there. It works for an hour. Link the Mac afterwards.
    - To build on your other Macs too, turn on **Share signing certificate with linked Macs**. One switch
      covers all your Macs. Each one linked with full access gets the certificate for your own builds, and
-     the one for public releases if you have one, and passes them on. The line below the switch says
-     which Macs have them and what is left to do. macOS may ask for the login password once for each.
-     Anyone who has the certificates can sign apps as you, so only do this if every Mac you link is
+     the one for public releases if you have one, and passes them on. Each Mac in the list
+     says whether it can sign public releases, or what is left to do there. macOS may ask for the login
+     password once for each. Anyone who has the certificates can sign apps as you, so only do this if every Mac you link is
      yours. Turning it off, or unlinking a Mac, does not remove copies already shared.
 4. To update while the other machines sleep, add an always-on device such as a NAS: **Settings →
    Environments → Storage devices → Add** on web and desktop, or **Settings → Environments**, a
@@ -108,9 +108,10 @@ machines' keys.
 ### Change the certificate for public releases
 
 If you publish your build on GitHub with `make update-release`, it is signed with a certificate of its
-own, which `make update-cert` makes the first time. To see which one or change it, turn on certificate sharing, then select **Public releases…** below
-it, on any device. Choose one that a Mac has, or make a new one on a Mac you pick. macOS may ask for the
-login password on that Mac. All your Macs then use it, and the old one is kept in case you switch back.
+own, which `make update-cert` makes the first time. To see which one or change it, turn on certificate
+sharing, then select **Public releases…** below it, on any device. Choose one that a Mac has, or make a
+new one. macOS may ask for the login password on the Mac that has it or makes it, and T3 Code says
+which. All your Macs then use it, and the old one is kept in case you switch back.
 
 People who installed a release signed with the old certificate cannot update to the next one. They have
 to download the app again, once. T3 Code warns you first, and the next release's notes say so.

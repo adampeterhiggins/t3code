@@ -1533,10 +1533,12 @@ device never runs agents, so it is not offered where agents start work, and not 
 
 **Settings → Maintenance → Thread backups** keeps an encrypted backup of every thread on the device,
 once a day and on request, with earlier versions, restore, and a warning after three days without one.
-A thread's **Backup behavior** follows settings, or is always or never on. One recovery code opens the
-backups of all your machines; full-access links pass it on with the device, and a new Mac needs only
-the device and the code. Each thread is listed once, whichever machine saved it. Restore and catch-up
-go through history import, so its rules on threads carried on here apply.
+Each machine backs up to one device at a time, and **Change…** picks another. What is on the old one
+stays, and threads that live there can still be moved back. A thread's **Backup behavior** follows
+settings, or is always or never on. One recovery code opens the backups of all your machines;
+full-access links pass it on with the device, and a new Mac needs only the device and the code. Each
+thread is listed once, whichever machine saved it. Restore and catch-up go through history import, so
+its rules on threads carried on here apply.
 
 What a change here has to keep:
 
@@ -2123,10 +2125,13 @@ machine's own page. From there:
   it off on any Mac reaches the others the same way, and stops new Macs getting them; those that have
   them keep them. Unlinking does not take them back, and says so.
 
-One line under the switch says where things stand, such as "Both certificates are on all 3 Macs", or
-which Mac lacks one and what to do. macOS may ask for the login password once per certificate when a Mac
-first shares it, and once on each Mac that adds the one for public releases, because that one has to be
-trusted. T3 Code only does either when you ask, never while it looks for updates.
+Each Mac's row says whether it can sign public releases, or what is left to do there, with a button to
+do it. A Mac too old to say so is listed as not having said, never as having the certificate. Text in
+settings does not name machines or devices: a name is a row's heading, a value you pick, or what a
+confirmation acts on, so it reads the same however many there are. macOS may ask for the login password
+once per certificate when a Mac first shares it, and once on each Mac that adds the one for public
+releases, because that one has to be trusted. T3 Code only does either when you ask, never while it
+looks for updates.
 
 There is no main Mac. Each keeps a list, in its secret store, of which certificate signs what, by
 fingerprint. The lists are merged, so Macs that hear things in a different order still agree.
@@ -2150,7 +2155,7 @@ Macs would install. There are two ways to open it:
   backed up there. Add the device on a new Mac and enter the code. The certificates come back with the
   threads, T3 Code says which, and macOS may ask for the login password. So while sharing is on, anyone
   with both the code and the device can sign apps as you. T3 Code says so where it shows the code, and
-  says under the switch when a device has no copy the code can open. Turning on backups never turns on
+  warns under the switch while no device has a copy the code can open. Turning on backups never turns on
   sharing.
 
 Turning sharing off removes the certificates from the device, and so does removing the device. Macs that
@@ -2160,9 +2165,9 @@ cannot undo a choice made on a newer Mac.
 ##### The certificate for public releases
 
 **Public releases…**, below the switch, shows which certificate signs releases on GitHub: when it was
-made, which Macs have it, and whether it signed the latest release. There you can use another one that a
-Mac has or make a new one on a Mac you pick, for all your Macs at once. It needs sharing to be on, since
-that is how the others hear of it.
+made, which Macs have it, and whether it signed the latest release. There you can use another one that
+a Mac has or make a new one, for all your Macs at once. It needs sharing to be on, since that is how
+the others hear of it.
 
 - People who installed a release signed with another certificate cannot update, and have to download the
   app again once. T3 Code says so before you confirm, unless nothing was published or you pick the one

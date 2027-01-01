@@ -45,7 +45,10 @@ export const DesktopUpdateSetup = Schema.Struct({
       sharingChangedAt: Schema.optionalKey(Schema.Int),
       /** Names of the Macs that got it from this one, and of storage devices keeping a copy. */
       sharedWith: Schema.Array(Schema.String),
-      /** Storage devices whose copy the recovery code cannot open, as no threads are saved there. */
+      /**
+       * Storage devices whose copy the recovery code cannot open, as no threads are saved there.
+       * Empty once it opens the copy on any device.
+       */
       notRecoverableFrom: Schema.optionalKey(Schema.Array(Schema.String)),
     }),
   ),

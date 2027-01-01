@@ -15,8 +15,8 @@ import type {
 } from "@t3tools/contracts/desktopUpdateSetup";
 
 import {
-  fleetCertificatesStanding,
   macInstallCommand,
+  macPublicCertificateStanding,
   publicCertificateOptions,
 } from "./desktopUpdateSetup.ts";
 
@@ -67,42 +67,31 @@ describe("macInstallCommand", () => {
   });
 });
 
-const mac = (label: string, setup: Partial<DesktopUpdateSetup>) => ({
-  environmentId: EnvironmentId.make(label),
-  label,
-  setup: {
+const setup = (values: Partial<DesktopUpdateSetup>) =>
+  ({
     buildingNeeds: [],
     certificate: { sharing: "on" },
-    ...setup,
-  } as unknown as DesktopUpdateSetup,
-});
+    ...values,
+  }) as unknown as DesktopUpdateSetup;
 
-describe("fleetCertificatesStanding", () => {
-  it("names the Mac that needs something, and stays quiet about public releases when there are none", () => {
-    const text = (...macs: Parameters<typeof fleetCertificatesStanding>[0]) =>
-      fleetCertificatesStanding(macs);
-    expect(
-      text(
-        mac("Desk", { publicCertificate: "ready" }),
-        mac("Laptop", { publicCertificate: "ready" }),
-      )?.text,
-    ).toBe("Both certificates are on Desk, Laptop.");
-    expect(text(mac("Desk", {}), mac("Laptop", {}), mac("Studio", {}))?.text).toBe(
-      "On all 3 Macs.",
-    );
-    const waiting = text(
-      mac("Desk", { publicCertificate: "ready" }),
-      mac("Laptop", { publicCertificate: "not_added" }),
-    );
-    expect(waiting?.text).toContain("Laptop");
-    expect(waiting?.step).toMatchObject({ kind: "add", mac: { label: "Laptop" } });
-    // Only one Mac has it, so the others have nothing to add yet.
-    expect(
-      text(
-        mac("Desk", { publicCertificate: "not_shared" }),
-        mac("Laptop", { publicCertificate: "missing" }),
-      )?.step,
-    ).toMatchObject({ kind: "share", mac: { label: "Desk" } });
+describe("macPublicCertificateStanding", () => {
+  it("says what each Mac reported, and never counts a silent one as having it", () => {
+    const standing = (
+      publicCertificate: DesktopUpdateSetup["publicCertificate"],
+      ...others: ReadonlyArray<DesktopUpdateSetup["publicCertificate"]>
+    ) => {
+      const fleet = [publicCertificate, ...others].map((value) =>
+        setup(value === undefined ? {} : { publicCertificate: value }),
+      );
+      return macPublicCertificateStanding(fleet[0]!, fleet);
+    };
+    expect(standing("ready", undefined)).toMatchObject({ settled: true, step: null });
+    expect(standing(undefined, "ready")).toMatchObject({ settled: false, step: null });
+    expect(standing(undefined, undefined)).toBeNull();
+    expect(standing("not_added", "ready")?.step).toBe("add");
+    // Once another Mac was given it, there is nothing left to share.
+    expect(standing("not_shared", "missing")?.step).toBe("share");
+    expect(standing("not_shared", "ready")?.step).toBeNull();
   });
 });
 
@@ -138,7 +127,7 @@ describe("publicCertificateOptions", () => {
         published: "yes",
       }),
     ]);
-    expect(options.map(({ key }) => key)).toEqual(["new", "old", "new:Desk", "new:Laptop"]);
+    expect(options.map(({ key }) => key)).toEqual(["new", "old", "make"]);
     expect(options[0]).toMatchObject({ inUse: true, macs: ["Desk", "Laptop"] });
     // Going back to what people have installed leaves nobody behind, but a new one does.
     expect(options[1]).toMatchObject({ inUse: false, macs: ["Desk"], leavesPeopleBehind: false });
@@ -149,6 +138,6 @@ describe("publicCertificateOptions", () => {
     const options = publicCertificateOptions([
       answer("Desk", { certificates: [], chosenAt: null, published: "no" }),
     ]);
-    expect(options).toMatchObject([{ key: "new:Desk", leavesPeopleBehind: false }]);
+    expect(options).toMatchObject([{ key: "make", leavesPeopleBehind: false }]);
   });
 });

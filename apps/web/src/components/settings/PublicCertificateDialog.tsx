@@ -4,7 +4,6 @@ import {
   publicCertificateDetail,
   publicCertificateOptions,
   publicCertificateTitle,
-  sharingCertificateText,
 } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import {
   atomCommandFailureMessage,
@@ -144,9 +143,7 @@ function Choices({ macs, onClose, onChanged }: Props) {
         )}
         {isChange ? (
           <p className="text-muted-foreground text-sm" role="status">
-            {changing
-              ? sharingCertificateText(option.machine, m)
-              : publicCertificateChangeText(option, m)}
+            {publicCertificateChangeText(option, m)}
           </p>
         ) : null}
       </DialogPanel>

@@ -440,14 +440,14 @@ const make = Effect.gen(function* () {
     if (vault === null) {
       return yield* failure(
         "device",
-        `There are no thread backups in the folder on ${device.label} anymore. Check that its disk is connected, or choose the device again in Settings to start new ones.`,
+        "There are no thread backups on the storage device anymore. Check that its disk is connected, or choose the device again in Settings to start new ones.",
       );
     }
     const code = (yield* codesHere)[vault.vaultId];
     if (code === undefined) {
       return yield* failure(
         "needs-code",
-        `Enter the recovery code of the backups on ${device.label}.`,
+        "Enter the recovery code of the backups on the storage device.",
       );
     }
     return { device, store, keys: deriveVaultKeys(code, vault.vaultId) } satisfies Connection;
@@ -952,7 +952,7 @@ const make = Effect.gen(function* () {
     const typed = given === undefined ? undefined : parseRecoveryCode(Redacted.value(given));
     const wrongCode = failure(
       "wrong-code",
-      `That is not the recovery code of the backups on ${device.label}. Check it for a mistyped character.`,
+      "That is not the recovery code of the backups there. Check it for a mistyped character.",
     );
     if (typed === null) return yield* wrongCode;
     let made: string | null = null;
@@ -971,7 +971,7 @@ const make = Effect.gen(function* () {
         check: deriveVaultKeys(code, vaultId).check,
       });
       if (vault === null) {
-        return yield* failure("device", `${device.label} did not keep what was written to it.`);
+        return yield* failure("device", "The storage device did not keep what was written to it.");
       }
       // Otherwise another machine started the backups there at the same moment.
       if (vault.vaultId === vaultId) {
@@ -987,7 +987,7 @@ const make = Effect.gen(function* () {
       if (typed !== undefined) return yield* wrongCode;
       return yield* failure(
         "needs-code",
-        `Another machine keeps its backups on ${device.label}. Enter the recovery code you saved when you set that up.`,
+        "Another machine already backs up there. Enter the recovery code you saved when you set that up.",
       );
     }
     yield* saveCode(vaultId, code);
@@ -1222,13 +1222,12 @@ const make = Effect.gen(function* () {
         return yield* failure("selection", "Choose the threads to restore as new ones.");
       }
       const connection = yield* connect();
-      const { label } = connection.device;
       const manifests = yield* look(connection);
       const here = yield* threadsHere(manifests);
       const named = new Set<string>(input.threadIds ?? []);
       const saved = candidates(manifests, input.environmentId, named);
       if ([...named].some((id) => !saved.has(id))) {
-        return yield* failure("selection", `${label} has no backup of this thread.`);
+        return yield* failure("selection", "The storage device has no backup of this thread.");
       }
       if (input.mode === "merge" && input.versionId === undefined) {
         const plan = planRestore(input, manifests, here);
@@ -1285,7 +1284,7 @@ const make = Effect.gen(function* () {
       if (row !== undefined && !row.deleted && row.storedOn !== null) {
         return yield* failure(
           "selection",
-          `This thread is on ${label}. Move it to this machine first.`,
+          "This thread is on a storage device. Move it to this machine first.",
         );
       }
       if (row?.deleted === false && row.handoff === "departed") {
@@ -1530,7 +1529,7 @@ const make = Effect.gen(function* () {
           ) {
             return yield* failure(
               "failed",
-              `${connection.device.label} no longer has everything of this thread. Its files may have been put back to an earlier day.`,
+              "The storage device no longer has everything of this thread. Its files may have been put back to an earlier day.",
             );
           }
           yield* Effect.gen(function* () {
@@ -1544,7 +1543,6 @@ const make = Effect.gen(function* () {
         if (fromElsewhere.length > 0) {
           const connection = yield* connect();
           const manifests = yield* look(connection);
-          const { label } = connection.device;
           const notStored = fromElsewhere.find(
             (id) =>
               ![...manifests.values()].some(({ threads }) => {
@@ -1557,7 +1555,7 @@ const make = Effect.gen(function* () {
               "selection",
               isHere(notStored)
                 ? "This thread is already on this machine."
-                : `This thread does not live on ${label}. Restore it from its backups instead.`,
+                : "This thread does not live on the storage device. Restore it from its backups instead.",
             );
           }
           const before = yield* threadsHere(manifests);
@@ -1566,7 +1564,7 @@ const make = Effect.gen(function* () {
           const family = withChildren([...saved.values()].map(indexRow), fromElsewhere);
           const carriedOn = failure(
             "selection",
-            `This thread was also carried on here, so the one on ${label} stays there. Restore that one as a new thread to have both.`,
+            "This thread was also carried on here, so the one on the storage device stays there. Restore that one as a new thread to have both.",
           );
           for (const id of family) {
             const compared = compareWithHere(saved.get(id)!, before);
@@ -1587,9 +1585,14 @@ const make = Effect.gen(function* () {
         }
         // The other machines read on the device where the thread lives now.
         const moved = withChildren((yield* rowsHere).values(), threadIds);
-        yield* Effect.flatMap(connect(), (connection) =>
-          save(connection, { wanted: ({ threadId }) => moved.has(threadId), prune: false }),
-        ).pipe(Effect.ignore({ log: true }));
+        const { deviceId: current } = yield* settings;
+        const left = new Set(stored.map((id) => rows.get(id)!.storedOn!));
+        // The device in use goes last, since what was read last is what settings show.
+        for (const deviceId of [...[...left].filter((id) => id !== current), undefined]) {
+          yield* Effect.flatMap(connect(deviceId), (connection) =>
+            save(connection, { wanted: ({ threadId }) => moved.has(threadId), prune: false }),
+          ).pipe(Effect.ignore({ log: true }));
+        }
         yield* updateJob({ threadsDone: threadIds.length });
       }).pipe(
         Effect.mapError(
@@ -1617,7 +1620,7 @@ const make = Effect.gen(function* () {
     if (stored > 0) {
       return yield* failure(
         "selection",
-        `${stored} of its threads live on ${connection.device.label}. Move them to a machine first.`,
+        `${stored} of its threads live there. Move them to a machine first.`,
       );
     }
     const deleted = yield* connection.store.deleteMachine(machine, checksum);
@@ -1644,10 +1647,9 @@ const make = Effect.gen(function* () {
       (row) => !row.deleted && !isChild(row) && row.storedOn === id,
     ).length;
     if (stored > 0) {
-      const label = (yield* devices.all).find(({ device }) => device.id === id)?.device.label;
       return yield* new StorageDeviceError({
         reason: "in_use",
-        message: `${stored} of this machine's threads live on ${label ?? "it"}. Move them back first.`,
+        message: `${stored} of this machine's threads live there. Move them back first.`,
       });
     }
     const result = yield* devices.remove(id);

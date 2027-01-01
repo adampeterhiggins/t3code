@@ -15,6 +15,7 @@ import { AuthEnvironmentMaintainScope, AuthSettingsWriteScope } from "@t3tools/c
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ThreadBackupSettings as Settings } from "@t3tools/contracts/threadBackup";
 import { T, part, plural, useGT, useMessages } from "gt-react";
+import { HardDriveIcon } from "lucide-react";
 import { useState } from "react";
 
 import { requestConfirmDialog } from "../../confirmDialog";
@@ -118,12 +119,11 @@ function BackupRows({ environment }: { readonly environment: EnvironmentPresenta
       report(result, gt`Could not change the backup settings`),
     );
   const summary = threadBackupSummary(status, messages);
-  const device = status.device?.label ?? gt`the storage device`;
   const running = isThreadBackupRunning(status);
   const ready = status.state === "ready";
   const turnOff = async () => {
     const question = [
-      gt`Stop backing up ${{ machine: label }}? What is on ${{ device }} stays there.`,
+      gt`Stop backing up ${{ machine: label }}? What is already saved stays on the storage device.`,
       ...(status.storedThreads > 0
         ? [
             gt`${plural(
@@ -192,6 +192,30 @@ function BackupRows({ environment }: { readonly environment: EnvironmentPresenta
           )
         }
       />
+      {ready && status.device !== null ? (
+        <SettingsRow
+          title={gt`Storage device`}
+          description={gt`Where this machine's backups go, and the threads you move off it.`}
+          control={
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex min-w-0 items-center gap-1.5 text-sm">
+                <HardDriveIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="truncate" dir="auto">
+                  {status.device.label}
+                </span>
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!canMaintain || running}
+                onClick={() => setDialog({ kind: "turn-on" })}
+              >
+                <T>Change…</T>
+              </Button>
+            </div>
+          }
+        />
+      ) : null}
       {ready ? (
         <>
           <SettingsRow
@@ -240,7 +264,7 @@ function BackupRows({ environment }: { readonly environment: EnvironmentPresenta
             }
           />
           <SettingsRow
-            title={gt`Threads on ${{ device }}`}
+            title={gt`Saved threads`}
             description={gt`Find a thread from any of your machines, restore it, or go back to an earlier version.`}
             control={
               <Button
@@ -306,7 +330,7 @@ function BackupRows({ environment }: { readonly environment: EnvironmentPresenta
       {status.state === "off" ? null : (
         <SettingsRow
           title={gt`Turn off backups`}
-          description={gt`What is saved on ${{ device }} stays there until you delete it.`}
+          description={gt`What is already saved stays on the storage device until you delete it.`}
           control={
             <Button
               variant="outline"
@@ -324,20 +348,19 @@ function BackupRows({ environment }: { readonly environment: EnvironmentPresenta
           {dialog?.kind === "turn-on" ? (
             <TurnOnThreadBackups
               environmentId={environmentId}
-              machine={label}
               deviceId={status.device?.id}
+              changing={ready}
               onClose={() => setDialog(null)}
             />
           ) : dialog?.kind === "browse" ? (
             <SavedThreadsDialog
               environmentId={environmentId}
-              device={device}
               onRestoreAll={(from) => setDialog({ kind: "restore", from })}
             />
           ) : dialog?.kind === "restore" ? (
             <ImportForm
               environment={environment}
-              device={device}
+              device={status.device?.label ?? gt`Storage device`}
               initialPlace="device"
               from={dialog.from}
               onStarted={() => setDialog(null)}

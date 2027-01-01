@@ -85,7 +85,6 @@ function ThreadVersions({
     messages,
   );
   const [asking, setAsking] = useState<ThreadToRestore | null>(null);
-  const device = detail.data?.device?.label ?? "";
   const title = shell?.title ?? detail.data?.title ?? "";
   const here: ThreadBackupHere =
     shell === null ? "deleted" : shell.storedOn != null ? "stored" : "different";
@@ -102,7 +101,7 @@ function ThreadVersions({
                 title
               ) : (
                 <T>
-                  “<Var>{title}</Var>” as it was each time it was backed up to <Var>{device}</Var>.
+                  “<Var>{title}</Var>” as it was each time it was backed up.
                 </T>
               )}
             </DialogDescription>
@@ -171,7 +170,7 @@ function ThreadVersions({
           </DialogFooter>
         </DialogPopup>
       </Dialog>
-      <RestoreThreadDialog thread={asking} device={device} onClose={onClose} />
+      <RestoreThreadDialog thread={asking} onClose={onClose} />
     </>
   );
 }

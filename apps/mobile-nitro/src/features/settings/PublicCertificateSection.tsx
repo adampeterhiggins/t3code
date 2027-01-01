@@ -5,7 +5,6 @@ import {
   publicCertificateOptions,
   type PublicCertificateOption,
   publicCertificateTitle,
-  sharingCertificateText,
 } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import {
   atomCommandFailureMessage,
@@ -82,7 +81,7 @@ export function PublicCertificateSection({
                 "Signs the releases you publish on GitHub. Your own Macs use another one, so they keep updating whichever you choose here.",
               ),
             )
-          : sharingCertificateText(changing.machine, m)
+          : publicCertificateChangeText(changing, m)
       }
     >
       {isPending ? (

@@ -131,6 +131,9 @@ function Backups({
             ? { description: summary.detail }
             : { problem: `${summary.detail} ${summary.problem}` })}
         />
+        {ready && status.device !== null ? (
+          <ListRowLayout label={gt`Storage device`} detail={status.device.label} />
+        ) : null}
         {ready && canStart ? (
           running ? (
             <ListActionRow

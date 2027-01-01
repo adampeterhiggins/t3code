@@ -2,17 +2,18 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   canReplaceMacApp,
   certificateExpiryNotice,
+  certificateSharingNotices,
   certificateSharingText,
   connectedUpdatingMacs,
-  fleetCertificatesStanding,
+  macAskingPasswordText,
   macBuildingText,
   macInstallCommand,
   macInstallCommandHint,
+  macPublicCertificateStanding,
   macUpdatesText,
   noMacInstallAddressText,
   replaceMacAppPrompt,
   replacingMacAppText,
-  sharingCertificateText,
 } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import {
   atomCommandFailureMessage,
@@ -20,7 +21,6 @@ import {
   runAtomCommand,
 } from "@t3tools/client-runtime/state/runtime";
 import { AuthAccessWriteScope } from "@t3tools/contracts/auth";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-i18n";
 import { useRoute } from "nitro-ui-navigation";
@@ -63,8 +63,7 @@ export function DesktopUpdatesScreen() {
   const [replacing, setReplacing] = useState(false);
   const [making, setMaking] = useState(false);
   const [turning, setTurning] = useState<boolean | null>(null);
-  /** The Mac that macOS may be asking for a password on. */
-  const [asking, setAsking] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const macs = connectedUpdatingMacs(useAtomValue(environmentPresentations.presentationsAtom));
   const setups = useAtomValue(
@@ -77,12 +76,24 @@ export function DesktopUpdatesScreen() {
     const its = setups.find(({ environmentId: id }) => id === mac.environmentId)?.setup;
     return its === undefined ? [] : [{ ...mac, setup: its }];
   });
-  const standing = certificate?.sharing === "on" ? fleetCertificatesStanding(known, m) : null;
+  const fleet = known.map((mac) => mac.setup);
+  const sharing = certificate?.sharing === "on";
+  const standing = sharing && setup !== null ? macPublicCertificateStanding(setup, fleet, m) : null;
   const step = standing?.step ?? null;
-  const choosable = known.filter(
-    (mac) => mac.setup.publicCertificate !== undefined && administered.has(mac.environmentId),
-  );
-  const busy = turning !== null || asking !== null;
+  // This Mac first, as the one that would make a new certificate.
+  const choosable = known
+    .filter(
+      (mac) => mac.setup.publicCertificate !== undefined && administered.has(mac.environmentId),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.environmentId === environmentId) - Number(a.environmentId === environmentId),
+    );
+  const busy = turning !== null || adding;
+  const problems = [
+    setup === null ? null : certificateExpiryNotice(setup, now, m),
+    ...(sharing ? certificateSharingNotices(fleet, m) : []),
+  ].filter((text) => text !== null);
   const focused = useIsFocused();
   const foreground = useAppForeground();
   const shown = focused && foreground;
@@ -133,15 +144,15 @@ export function DesktopUpdatesScreen() {
       );
     }
   };
-  const add = async (mac: { readonly environmentId: EnvironmentId; readonly label: string }) => {
-    setAsking(mac.label);
+  const add = async () => {
+    setAdding(true);
     const added = await runAtomCommand(
       appAtomRegistry,
       desktopUpdateSetupEnvironment.addCertificates,
-      { environmentId: mac.environmentId, input: {} },
+      { environmentId, input: {} },
       { reportFailure: false },
     );
-    setAsking(null);
+    setAdding(false);
     const problem =
       added._tag === "Success"
         ? (added.value.certificates?.problem ?? null)
@@ -226,13 +237,11 @@ export function DesktopUpdatesScreen() {
         <GroupedSection
           key="certificate"
           separated
-          problem={certificateExpiryNotice(setup, now, m) ?? undefined}
+          problem={problems.length === 0 ? undefined : problems.join(" ")}
           footer={
-            turning === true
-              ? sharingCertificateText(label, m)
-              : asking !== null
-                ? sharingCertificateText(asking, m)
-                : (standing?.text ?? certificateSharingText(certificate, m))
+            turning === true || adding
+              ? macAskingPasswordText(m)
+              : certificateSharingText(certificate.sharing, m)
           }
         >
           <ToggleRow
@@ -252,19 +261,16 @@ export function DesktopUpdatesScreen() {
               onPress={() => void share(true)}
             />
           ) : null}
-          {step !== null && administered.has(step.mac.environmentId) ? (
+          {standing === null ? null : <TextBlock key="standing" lines={[standing.text]} />}
+          {step !== null && administered.has(environmentId) ? (
             <ActionRow
               key="add"
               icon="plus"
-              title={
-                step.kind === "share"
-                  ? m(msg("Share the one for public releases too"))
-                  : m(msg`Add it to ${{ machine: step.mac.label }}`)
-              }
-              busy={asking !== null}
+              title={step === "share" ? m(msg("Share certificate")) : m(msg("Add certificate"))}
+              busy={adding}
               disabled={busy}
               spinner
-              onPress={() => void add(step.mac)}
+              onPress={() => void add()}
             />
           ) : null}
           {choosable.length > 0 && !choosing ? (

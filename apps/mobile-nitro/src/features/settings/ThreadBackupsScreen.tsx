@@ -115,6 +115,9 @@ export function ThreadBackupsScreen() {
           lines={[summary.detail, summary.problem]}
           {...(summary.problem === null ? {} : { tone: "danger" as const })}
         />
+        {ready && status.device !== null ? (
+          <GroupedRow key="device" title={m(msg("Storage device"))} detail={status.device.label} />
+        ) : null}
         {!ready || !canStart ? null : running ? (
           <ActionRow
             key="stop"
