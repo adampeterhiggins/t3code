@@ -340,6 +340,7 @@ export type SettingsRoutes = {
   LinkEnvironment: { readonly environmentId: EnvironmentId };
   LinkedEnvironments: { readonly environmentId: EnvironmentId };
   DesktopUpdates: { readonly environmentId: EnvironmentId };
+  ThreadBackups: { readonly environmentId: EnvironmentId };
   StorageDevices: { readonly environmentId: EnvironmentId };
   StorageDeviceNew: { readonly environmentId: EnvironmentId };
   EnvironmentRoute: { readonly environmentId: EnvironmentId; readonly routeId: string };

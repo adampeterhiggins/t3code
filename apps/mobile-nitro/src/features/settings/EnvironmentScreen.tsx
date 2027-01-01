@@ -29,6 +29,8 @@ import { firstSentence } from "@t3tools/client-runtime/provider-page-text";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { macDesktopApp } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import { offersStorageDevices } from "@t3tools/client-runtime/state/storageDevices";
+import { offersThreadBackups } from "@t3tools/client-runtime/state/thread-backups";
+import { STORAGE_DEVICE_SYMBOL } from "@t3tools/client-runtime/machine-symbols";
 import { AuthAccessReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -438,9 +440,13 @@ function AboutBlock() {
   const canReadLinks = useEnvironmentScope(environmentId, AuthAccessReadScope);
   const offersLinks = canReadLinks && offersLinkedEnvironments(presentation.serverConfig);
   const offersDevices = canReadLinks && offersStorageDevices(presentation.serverConfig);
+  const offersBackups = canReadLinks && offersThreadBackups(presentation.serverConfig);
   const offersUpdates = canReadLinks && macDesktopApp(presentation.serverConfig) === "can_set_up";
   const { version, note } = update.view;
-  if (!access.connected || (!offersLinks && !offersDevices && !offersUpdates && version === null)) {
+  if (
+    !access.connected ||
+    (!offersLinks && !offersDevices && !offersBackups && !offersUpdates && version === null)
+  ) {
     return null;
   }
   return (
@@ -458,6 +464,14 @@ function AboutBlock() {
             title={m(msg("Storage devices"))}
             chevron
             onPress={() => navigation.push("StorageDevices", { environmentId })}
+          />
+        ) : null}
+        {offersBackups ? (
+          <GroupedRow
+            icon={STORAGE_DEVICE_SYMBOL}
+            title={m(msg("Thread backups"))}
+            chevron
+            onPress={() => navigation.push("ThreadBackups", { environmentId })}
           />
         ) : null}
         {offersUpdates ? (

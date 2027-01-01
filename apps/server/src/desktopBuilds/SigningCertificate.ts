@@ -16,8 +16,8 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
+import * as StorageDevices from "../storageDevices/StorageDevices.ts";
 import * as MacSigning from "./MacSigning.ts";
-import * as StorageDevices from "./StorageDevices.ts";
 
 const SECRET = "signing-certificate";
 

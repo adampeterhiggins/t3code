@@ -54,9 +54,10 @@ import { closeThreadPopout, isThreadPoppedOut, threadPopoutsSupported } from "..
 import { buildThreadRouteParams } from "../threadRoutes";
 import { openedThreadCopy } from "@t3tools/client-runtime/state/thread-copies";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
-import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
-import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
+import { openThreadHandoffDialog, readCanMoveThreadLocation } from "../state/threadHandoff";
+import { readCanBackUpThreads, storedCopiesGoLines } from "../state/threadBackups";
+import { runThreadBackupAction } from "../components/threadBackups/threadBackupActions";
 import { otherCopiesStayLines, readThreadCopies } from "../state/threadCopies";
 import { threadEnvironment } from "../state/threads";
 import { threadTriagePermitted, useOrchestrationCommand } from "../state/use-orchestration-command";
@@ -272,8 +273,10 @@ export function useThreadActionMenu(input: {
         integrations: readEnvironmentLinkIntegrations(threadRef.environmentId),
         canShareWithGuest,
         canMoveWorkspace: canMoveThreadWorkspace(thread),
-        canContinueElsewhere:
-          threadCanStartHandoff(thread.handoff) && readCanMoveThreads(threadRef.environmentId),
+        canContinueElsewhere: readCanMoveThreadLocation(thread),
+        ...(readCanBackUpThreads(threadRef.environmentId)
+          ? { backup: { behavior: thread.backup ?? null, stored: thread.storedOn != null } }
+          : {}),
         canTurnIntoProject: canTurnThreadIntoProject(threadRef),
         ...(shortcutLabel ? { shortcutLabel } : {}),
       },
@@ -350,6 +353,7 @@ export function useThreadActionMenu(input: {
         });
         return;
       }
+      if (runThreadBackupAction(action, threadRef)) return;
       const reportFailure = async (
         title: string,
         run: () => Promise<AtomCommandResult<unknown, unknown>>,
@@ -589,6 +593,7 @@ export function useThreadActionMenu(input: {
                   m(msg`Delete thread "${{ title: thread.title }}"?`),
                   m(msg("This permanently clears conversation history for this thread.")),
                   ...otherCopiesStayLines([threadRef], m),
+                  ...storedCopiesGoLines([threadRef], m),
                 ].join("\n"),
                 { variant: "destructive" },
               ),

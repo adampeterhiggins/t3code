@@ -272,6 +272,9 @@ export interface EnvironmentThreadShell {
   readonly groupName?: string | null;
   /** The scheduled task that launched or runs in the thread; files it under Automations. */
   readonly scheduledTaskId?: string | null;
+  readonly backup?: OrchestrationV2ThreadShell["backup"];
+  readonly storedOn?: OrchestrationV2ThreadShell["storedOn"];
+  readonly movedHereAt?: OrchestrationV2ThreadShell["movedHereAt"];
   /** Slot in the user-arranged pinned order; null for keyless (legacy) pins. */
   readonly pinOrderKey: string | null;
   readonly activeOrderKey: string | null;
@@ -474,6 +477,9 @@ export function presentThreadShell(
     hiddenAt: nullableIso(thread.hiddenAt ?? null),
     groupName: thread.groupName ?? null,
     scheduledTaskId: thread.scheduledTaskId ?? null,
+    ...(thread.backup == null ? {} : { backup: thread.backup }),
+    ...(thread.storedOn == null ? {} : { storedOn: thread.storedOn }),
+    ...(thread.movedHereAt === undefined ? {} : { movedHereAt: thread.movedHereAt }),
     pinOrderKey: thread.pinOrderKey ?? null,
     activeOrderKey: thread.activeOrderKey ?? null,
     ...(thread.activeOrderAt === undefined

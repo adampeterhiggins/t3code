@@ -1,5 +1,12 @@
-import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
-import { CloudIcon, LaptopIcon, MonitorIcon, ServerIcon, type LucideProps } from "lucide-react";
+import type { ThreadLocationKind } from "@t3tools/client-runtime/machine-symbols";
+import {
+  CloudIcon,
+  HardDriveIcon,
+  LaptopIcon,
+  MonitorIcon,
+  ServerIcon,
+  type LucideProps,
+} from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
 import { LinuxIcon } from "./Icons";
 
@@ -38,7 +45,7 @@ function MacStudioIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-const ICON_BY_KIND: Record<EnvironmentMachineKind, FunctionComponent<LucideProps>> = {
+const ICON_BY_KIND: Record<ThreadLocationKind, FunctionComponent<LucideProps>> = {
   server: ServerIcon,
   cloud: CloudIcon,
   linux: LinuxIcon,
@@ -46,18 +53,17 @@ const ICON_BY_KIND: Record<EnvironmentMachineKind, FunctionComponent<LucideProps
   laptop: LaptopIcon,
   "mac-mini": MacMiniIcon,
   "mac-studio": MacStudioIcon,
+  storage: HardDriveIcon,
 };
 
-export function environmentMachineIcon(
-  kind: EnvironmentMachineKind,
-): FunctionComponent<LucideProps> {
+export function environmentMachineIcon(kind: ThreadLocationKind): FunctionComponent<LucideProps> {
   return ICON_BY_KIND[kind];
 }
 
 export function EnvironmentMachineIcon({
   kind,
   ...props
-}: LucideProps & { readonly kind: EnvironmentMachineKind }) {
+}: LucideProps & { readonly kind: ThreadLocationKind }) {
   const Icon = ICON_BY_KIND[kind];
   return <Icon {...props} />;
 }

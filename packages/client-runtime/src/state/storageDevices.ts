@@ -138,9 +138,13 @@ export function storageDeviceStatusText(
   if (device.status === "unreachable") {
     return device.message ?? resolve(msg("Not answering right now."));
   }
-  return device.buildVersion === null
-    ? resolve(msg("Reachable. No update saved yet."))
-    : resolve(msg`Newest update: ${{ version: device.buildVersion }}`);
+  const holds = [
+    device.hasThreadBackups === true ? resolve(msg("Keeps thread backups")) : null,
+    device.buildVersion === null
+      ? null
+      : resolve(msg`Newest update: ${{ version: device.buildVersion }}`),
+  ].filter((text) => text !== null);
+  return holds.length === 0 ? resolve(msg("Reachable. Nothing saved yet.")) : holds.join(" · ");
 }
 
 /** What to tell someone after removing a device, or null when nothing is left to do. */

@@ -1,0 +1,59 @@
+# Thread locations and backups
+
+Every thread has a location: the machine it lives on, or a storage device such as a NAS. Its location shows on its sidebar row and at the top of the thread's details. You can move a thread between locations, and keep an encrypted backup of every thread on a storage device.
+
+## Move a thread
+
+Choose **Move to location…** from the thread's menu or the command palette, or select its location in the details panel. On mobile, it is in the thread's long-press menu. Then pick where it should go:
+
+- **Another machine**: the thread carries on there with its code. See [Continue a thread on another machine](./remote-access.md#continue-a-thread-on-another-machine).
+- **A storage device**: frees the space the thread takes on this machine. It settles, and you can still read its messages here. What its agent did in between, such as commands and edits, goes with it. Its code stays where it is.
+
+Agents cannot run on a storage device. To carry on with a thread there, select **Move to** in the notice above the composer, or use **Move to location…** to choose another of your machines. A thread has to be idle to move.
+
+## Back up threads
+
+You need an always-on device you can reach over SSH, such as a NAS. [Add it](./updating.md#update-the-desktop-app-from-your-own-machines) under **Settings → Environments → Storage devices**, then open **Settings → Maintenance → Thread backups** on web or desktop and select **Turn on…**.
+
+T3 Code shows a recovery code the first time. **Keep it in your password manager.** Backups are encrypted, and if you lose every machine, the code is the only way to open them. It is the same for all your machines. Machines linked with full access get the device and the code from each other, so there you only turn backups on. To see the code again, select **Show…** next to **Recovery code**.
+
+The first backup starts right away and can take a while. Later ones run once a day and send only what changed. T3 Code has to be running, and a day that was missed is caught up when it next is. If there has been no good backup for three days, a warning appears at the bottom of the sidebar.
+
+- **Back up now** is in the same settings, in each thread's **Backup behavior** menu, and on mobile under **Settings → Thread backups**.
+- **Back up automatically** turns the daily backup off. Threads set to **Enabled** are still backed up every day.
+- **Backup behavior**, in a thread's menu, is **Follow settings**, **Enabled**, or **Disabled**. A disabled thread is left out, also when you back everything up by hand.
+- **Versions to keep** is how many earlier versions of each thread stay, 10 to begin with.
+- **Keep deleted threads for** is how long a thread can be restored after you delete it, 30 days to begin with. Backups of a machine you no longer have stay until you delete them.
+
+A backup holds the same things as [an export](./thread-migration.md#what-comes-across): no sign-ins, secrets, or settings, and no files from your projects.
+
+## Get threads back
+
+- **An earlier version**: choose **Backup behavior → Earlier versions…** in the thread's menu, then **Restore…**. Add it as a new thread, or replace the one that is here. The current version is backed up before it is replaced.
+- **A thread from any machine**: select **Browse…** next to **Threads on** your device, then **Restore**.
+- **Everything, on a new Mac**: add the storage device, select **Turn on…** under **Thread backups**, and enter your recovery code. Then select **Browse…** and **Restore all…**. It shows what will be added first. Clone your repositories before that to have threads land in them.
+
+Restored threads keep their identity, so one that is also on another machine still shows once. Restoring never removes a thread. Threads you have carried on here are left alone and listed.
+
+## Keep machines in step
+
+**Catch up now** adds what other machines did to threads that are on this one too. Turn on **Catch up from other machines** to do it after each backup; it is off to begin with. A thread carried on in both places is left alone and listed.
+
+## Turn backups off, or remove the device
+
+Turning backups off, or removing the storage device, leaves what is saved there. Threads that live on the device open again once backups are back on, and T3 Code asks you to move them back before it removes the device. To delete one machine's backups, choose the machine under **Browse…**, then **Delete…**.
+
+Backups are in `thread-backups` in the folder you chose for the device. T3 Code touches only its own files. The device sees how many files there are and how large they are, but not your threads, their titles, or your machines' names.
+
+## From the command line
+
+```sh
+t3 backup setup nas                      # start here, or --recovery-code - to use what is there
+t3 backup status
+t3 backup now
+t3 backup restore --dry-run              # then without --dry-run
+t3 backup store <thread-id>              # move to the storage device
+t3 backup bring-back <thread-id>         # move to this machine
+```
+
+Agents can check and start backups, and move threads to and from the device. They cannot add or remove devices, read the recovery code, restore, or delete backups.

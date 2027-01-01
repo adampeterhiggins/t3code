@@ -113,6 +113,7 @@ export type SettingsLinkScreen =
         | "LinkEnvironment"
         | "LinkedEnvironments"
         | "DesktopUpdates"
+        | "ThreadBackups"
         | "StorageDevices"
         | "StorageDeviceNew"
         | "EnvironmentRoute"

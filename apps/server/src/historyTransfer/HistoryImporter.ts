@@ -37,6 +37,8 @@ import {
   closeThreadSelection,
   quoteIdentifier,
   readOnlyDatabaseUri,
+  readRowChunks,
+  readRows,
   readSchemaVersion,
   readThreadIndex,
   tableColumns,
@@ -50,6 +52,7 @@ import {
 } from "./attachmentFiles.ts";
 import {
   type CatchUpPlan,
+  followSource,
   mergedThread,
   planCatchUp,
   planRows,
@@ -94,9 +97,6 @@ import {
   THREADS_TABLE,
 } from "./tables.ts";
 
-/** Bounds how much of a thread is in memory, and how long one write holds up the server's own. */
-const CHUNK_BYTES = 1024 * 1024;
-const CHUNK_ROWS = 500;
 const LISTED_THREADS = 50;
 /** How often a thread that keeps changing here, such as by being read, is tried again. */
 const CATCH_UP_ATTEMPTS = 5;
@@ -123,6 +123,14 @@ export type HistoryImportProgress = Partial<
   >
 >;
 
+export interface HistoryImportOptions {
+  /**
+   * Threads put back as the source has them. The caller asked the user, and says when the one that
+   * may go was last changed, or null for one that was deleted here.
+   */
+  readonly replace?: ReadonlyMap<string, string | null>;
+}
+
 const isHistoryTransferError = Schema.is(HistoryTransferError);
 const decodeTask = Schema.decodeUnknownEffect(ScheduledTaskUpsertInput);
 const parseJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
@@ -147,6 +155,7 @@ export class HistoryImporter extends Context.Service<
     readonly import: (
       input: HistoryImportInput,
       onProgress?: (progress: HistoryImportProgress) => Effect.Effect<void>,
+      options?: HistoryImportOptions,
     ) => Effect.Effect<void, HistoryTransferError>;
     /** Removes or completes the thread an import was on when the server stopped. */
     readonly recover: Effect.Effect<void, HistoryTransferError>;
@@ -512,32 +521,9 @@ const make = Effect.gen(function* () {
     const attachments = new Set<string>();
     for (const table of tables) {
       const quoted = table.columns.map(quoteIdentifier);
-      const size = quoted.map((column) => `COALESCE(octet_length(${column}), 0)`).join(" + ");
-      const rows = yield* source.unsafe<{ readonly id: number; readonly bytes: number }>(
-        `SELECT rowid AS id, ${size} AS bytes FROM ${table.name} WHERE ${table.thread} = ? ORDER BY rowid`,
-        [thread.threadId],
-      );
       const insert = `INSERT INTO ${table.name} (${quoted.join(", ")}) VALUES (${quoted.map(() => "?").join(", ")})`;
-      for (let start = 0; start < rows.length;) {
-        let end = start;
-        for (
-          let bytes = 0;
-          end < rows.length && end - start < CHUNK_ROWS && (end === start || bytes < CHUNK_BYTES);
-          end++
-        ) {
-          bytes += rows[end]!.bytes;
-        }
-        const chunk = yield* source.unsafe<Record<string, unknown>>(
-          `SELECT ${quoted.join(", ")} FROM ${table.name}
-           WHERE rowid IN (SELECT value FROM json_each(?)) ORDER BY rowid`,
-          [
-            `[${rows
-              .slice(start, end)
-              .map((row) => row.id)
-              .join(",")}]`,
-          ],
-        );
-        start = end;
+      for (const rowIds of yield* readRowChunks(source, table, thread.threadId)) {
+        const chunk = yield* readRows(source, table, rowIds);
         const ready: Array<Exclude<ReturnType<typeof importedRow>, UnreadableRow>> = [];
         for (const row of chunk) {
           const checked = importedRow(table.name, row, {
@@ -757,6 +743,7 @@ const make = Effect.gen(function* () {
   const catchUpThread = Effect.fn("HistoryImporter.catchUpThread")(
     function* (input: Omit<Parameters<typeof importThread>[0], "projectId" | "mapPath">) {
       const { source, threadId } = input;
+      yield* followSource(threadId);
       const first = yield* readThreadHere(threadId);
       if (first === null) return yield* Effect.fail(new UnreadableRow("It is no longer here."));
       if (first.reason !== null) return first.reason;
@@ -845,6 +832,132 @@ const make = Effect.gen(function* () {
     },
     Effect.provideService(SqlClient.SqlClient, sql),
   );
+
+  /**
+   * Puts a thread back as the source has it, in place of the one here or one that was deleted
+   * here. It changes in one transaction, so stopping or failing leaves what was there.
+   */
+  const replaceThread = Effect.fn("HistoryImporter.replaceThread")(function* (
+    input: Omit<Parameters<typeof importThread>[0], "home"> & {
+      readonly expected: string | null | undefined;
+    },
+  ) {
+    const { source, threadId } = input;
+    yield* requireInheritedRuns(source, threadId);
+    const readHere = Effect.map(
+      sql.unsafe<{
+        readonly project_id: string;
+        readonly updated_at: string;
+        readonly deleted_at: string | null;
+        readonly running: number;
+        readonly shown: number;
+      }>(
+        `SELECT project_id, updated_at, deleted_at,
+           EXISTS (SELECT 1 FROM orchestration_v2_projection_runs AS run
+             WHERE run.thread_id = ?1
+               AND run.status IN ('preparing', 'queued', 'starting', 'running', 'waiting')) AS running,
+           EXISTS (SELECT 1 FROM ${THREADS_TABLE} AS fork
+             WHERE fork.deleted_at IS NULL AND json_valid(fork.payload_json)
+               AND json_extract(fork.payload_json, '$.forkedFrom.type') = 'run'
+               AND json_extract(fork.payload_json, '$.forkedFrom.threadId') = ?1) AS shown
+         FROM ${THREADS_TABLE} WHERE thread_id = ?1`,
+        [threadId],
+      ),
+      (rows) => rows[0],
+    );
+    const here = yield* readHere;
+    const refusal = (state: typeof here) =>
+      state?.running === 1
+        ? "It is running here. Stop it or wait for it, then restore it again."
+        : state?.shown === 1
+          ? "Another thread was forked from it and still shows its messages. Restore it as a new thread instead."
+          : state !== undefined &&
+              (state.deleted_at === null ? state.updated_at : null) !== input.expected
+            ? "It changed here in the meantime, so it was left as it is. Try again."
+            : null;
+    const reason = refusal(here);
+    if (reason !== null) return yield* Effect.fail(new UnreadableRow(reason));
+    const { stored, thread } = yield* readSourceThread(source, {
+      threadId,
+      projectId:
+        here === undefined || here.deleted_at !== null
+          ? input.projectId
+          : ProjectId.make(here.project_id),
+      mapPath: input.mapPath,
+    });
+    const attachments = new Set<string>();
+    const inserts: Array<Statement> = [];
+    for (const table of input.tables) {
+      const columns = table.columns.map(quoteIdentifier).join(", ");
+      const insert = `INSERT INTO ${table.name} (${columns}) VALUES (${table.columns.map(() => "?").join(", ")})`;
+      for (const rowIds of yield* readRowChunks(source, table, threadId)) {
+        for (const row of yield* readRows(source, table, rowIds)) {
+          const checked = importedRow(table.name, row, {
+            threadId,
+            threadColumn: table.thread,
+            endedAt: stored.updated_at,
+            mapPath: input.mapPath,
+          });
+          if (checked instanceof UnreadableRow) return yield* Effect.fail(checked);
+          for (const id of checked.attachmentIds) attachments.add(id);
+          inserts.push({
+            sql: insert,
+            values: table.columns.map((column) => checked.row[column] as string | number | null),
+          });
+        }
+      }
+    }
+    const copied = yield* Effect.forEach(
+      threadAttachmentNames(input.files, threadId, attachments),
+      (name) => copyAttachment(name, input.files.directory, config.attachmentsDir),
+      { concurrency: 4 },
+    );
+    const now = yield* DateTime.now;
+    const restored: OrchestrationV2AppThread = {
+      ...thread,
+      archivedAt: null,
+      deletedAt: null,
+      updatedAt: now,
+    };
+    const written = yield* threadCommands.withLock(
+      threadId,
+      eventSink.write({
+        events: [
+          {
+            id: historyCatchUpEventId(threadId, yield* random.uuidV4().pipe(Effect.orDie)),
+            type: "thread.created",
+            threadId,
+            providerInstanceId: restored.providerInstanceId,
+            occurredAt: now,
+            payload: restored,
+          },
+        ],
+        onlyIf: Effect.gen(function* () {
+          if (refusal(yield* readHere) !== null) return false;
+          yield* sql.batch(threadRows(threadId));
+          yield* runStatements(inserts);
+          yield* sql`
+            INSERT OR REPLACE INTO fork_history_imports
+              (kind, id, state, archive_id, source_environment_id, filing_json, imported_at)
+            VALUES ('thread', ${threadId}, 'complete', ${input.archiveId}, ${input.environmentId},
+              ${importedFiling(restored, {
+                updatedAt: stored.updated_at,
+                sourceAt: input.writtenAt,
+                home: undefined,
+              })},
+              ${DateTime.formatIso(now)})
+          `;
+          return true;
+        }).pipe(Effect.provideService(SqlClient.SqlClient, sql), Effect.orDie),
+      }),
+    );
+    if (written.length === 0) {
+      return yield* Effect.fail(
+        new UnreadableRow("It changed here in the meantime, so it was left as it is. Try again."),
+      );
+    }
+    return copied.filter(Boolean).length;
+  });
 
   const createProject = Effect.fn("HistoryImporter.createProject")(function* ({
     source,
@@ -962,16 +1075,20 @@ const make = Effect.gen(function* () {
   });
 
   const importHistory: HistoryImporter["Service"]["import"] = Effect.fn("HistoryImporter.import")(
-    function* (input, onProgress = () => Effect.void) {
+    function* (input, onProgress = () => Effect.void, options = {}) {
       const mapPath = yield* makeMapPath(input.mapHome);
       yield* recover;
       const workDir = yield* scopedWorkDir;
       const open = yield* openSource(input.source, workDir);
-      const { fresh, existing } = yield* selectThreads(open.index);
+      const selected = yield* selectThreads(open.index);
+      const { fresh } = selected;
+      const isReplaced = (thread: ThreadIndexRow) => options.replace?.has(thread.threadId) === true;
+      const replaced = selected.existing.filter(isReplaced);
+      const existing = selected.existing.filter((thread) => !isReplaced(thread));
       const catchUp = yield* planUpdates(open, existing);
       const kept = [...catchUp.kept];
       // Updates first: a new fork can read turns that its thread here is about to gain.
-      const copied = [...catchUp.updates, ...fresh];
+      const copied = [...catchUp.updates, ...replaced, ...fresh];
       yield* onProgress({
         threadsTotal: copied.length,
         existingThreads: existing.length,
@@ -1001,11 +1118,11 @@ const make = Effect.gen(function* () {
         source = yield* openDatabase(readOnlyDatabaseUri(upgraded, { immutable: true }));
       }
 
-      const used = projectIdsOf([...fresh, ...existing]);
+      const used = projectIdsOf([...fresh, ...replaced, ...existing]);
       const tasks = yield* readTasks(source, used);
       const matches = yield* matchProjects(open, used, mapPath);
       const needed = new Set([
-        ...fresh.map((thread) => thread.projectId),
+        ...[...fresh, ...replaced].map((thread) => thread.projectId),
         ...tasks.map((task) => String(task.project_id)),
       ]);
       const projectIds = new Map<string, ProjectId>();
@@ -1069,11 +1186,18 @@ const make = Effect.gen(function* () {
           writtenAt: open.writtenAt,
         };
         const result = yield* (
-          !isFresh.has(thread)
+          !isFresh.has(thread) && !isReplaced(thread)
             ? catchUpThread(common)
             : target === undefined
               ? Effect.fail(new UnreadableRow("Its project is missing from this history."))
-              : importThread({ ...common, projectId: target, mapPath })
+              : isReplaced(thread)
+                ? replaceThread({
+                    ...common,
+                    projectId: target,
+                    mapPath,
+                    expected: options.replace?.get(threadId),
+                  })
+                : importThread({ ...common, projectId: target, mapPath })
         ).pipe(
           Effect.catchCause((cause) => {
             if (Cause.hasInterrupts(cause)) return Effect.failCause(cause);
@@ -1101,7 +1225,7 @@ const make = Effect.gen(function* () {
         } else {
           threadsDone += 1;
           attachmentsCopied += result;
-          if (!isFresh.has(thread)) caughtUp += 1;
+          if (!isFresh.has(thread) && !isReplaced(thread)) caughtUp += 1;
         }
         yield* onProgress({
           threadsDone,

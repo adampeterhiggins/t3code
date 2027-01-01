@@ -28,6 +28,7 @@ import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolv
 import { resolveCliAuthConfig } from "./config.ts";
 import {
   jsonFlag,
+  type LiveRpcClient,
   LiveRpcFailedError,
   LiveUsageError,
   liveLocationFlags,
@@ -38,17 +39,17 @@ import {
 } from "./liveRpc.ts";
 
 /** A history of many gigabytes takes longer than an ordinary command. */
-const IMPORT_SESSION_TTL = Duration.hours(24);
+export const IMPORT_SESSION_TTL = Duration.hours(24);
 const PROGRESS_STEP = 100;
 
-const count = (value: number, noun: string) => `${value} ${noun}${value === 1 ? "" : "s"}`;
+export const count = (value: number, noun: string) => `${value} ${noun}${value === 1 ? "" : "s"}`;
 
 const resolveFolder = Effect.fn("cli.history.resolveFolder")(function* (folder: string) {
   const path = yield* Path.Path;
   return path.resolve(yield* HostProcess.WorkingDirectory, yield* expandHomePath(folder));
 });
 
-const dryRunFlag = Flag.Boolean("dry-run").pipe(
+export const dryRunFlag = Flag.Boolean("dry-run").pipe(
   Flag.withDescription("Say what would happen without changing anything."),
   Flag.withDefault(false),
 );
@@ -193,7 +194,7 @@ const formatBehind = ({
           : []),
       ];
 
-const formatPreview = (preview: HistoryImportPreview) => [
+export const formatPreview = (preview: HistoryImportPreview) => [
   `${count(preview.newThreads, "new thread")}; ${preview.existingThreads} already here, ${preview.caughtUpThreads} of them to be brought up to date.`,
   ...formatBehind(preview),
   ...formatUpdates(preview),
@@ -214,7 +215,7 @@ const formatPreview = (preview: HistoryImportPreview) => [
     : []),
 ];
 
-const formatImported = (job: HistoryTransferJob) => [
+export const formatImported = (job: HistoryTransferJob) => [
   `Imported ${count(job.threadsDone - job.caughtUpThreads, "thread")} and ${count(job.attachmentsCopied, "attachment")}; ${job.existingThreads} were already here, and ${job.caughtUpThreads} of them were brought up to date.`,
   ...formatBehind(job),
   ...formatUpdates(job),
@@ -241,6 +242,39 @@ const parseMapHome = (value: string) => {
       )
     : Effect.succeed({ from: value.slice(0, split), to: value.slice(split + 1) });
 };
+
+/** Shows how an import gets on until it is over. Ctrl-C stops the import too. */
+export const followImport = Effect.fn("cli.history.followImport")(function* (
+  client: LiveRpcClient,
+  started: HistoryTransferJob,
+) {
+  const progress = makeProgress();
+  const last = yield* rpc(
+    client[WS_METHODS.historySubscribe]({}).pipe(
+      Stream.map(({ job }) => job),
+      Stream.filter((job) => job?.id === started.id),
+      Stream.tap((job) =>
+        job?.status === "running"
+          ? progress(job.phase, job.threadsDone + job.failedThreadCount, job.threadsTotal)
+          : Effect.void,
+      ),
+      Stream.filter((job) => job?.status !== "running"),
+      Stream.runHead,
+    ),
+  ).pipe(Effect.onInterrupt(() => client[WS_METHODS.historyCancel]({}).pipe(Effect.ignore)));
+  const job = Option.getOrUndefined(last);
+  if (job == null) {
+    return yield* new LiveRpcFailedError({
+      detail: "Lost track of the import. It may still be running; look in Settings.",
+    });
+  }
+  if (job.status !== "completed") {
+    return yield* new LiveRpcFailedError({
+      detail: job.error ?? "The import was stopped. Run it again to add the rest.",
+    });
+  }
+  return job;
+});
 
 const importCommand = Command.make("import", {
   ...liveLocationFlags,
@@ -285,32 +319,10 @@ const importCommand = Command.make("import", {
           for (const line of formatPreview(preview)) yield* Console.log(line);
           return;
         }
-        const started = yield* rpc(client[WS_METHODS.historyStartImport](input));
-        const progress = makeProgress();
-        const last = yield* rpc(
-          client[WS_METHODS.historySubscribe]({}).pipe(
-            Stream.map(({ job }) => job),
-            Stream.filter((job) => job?.id === started.id),
-            Stream.tap((job) =>
-              job?.status === "running"
-                ? progress(job.phase, job.threadsDone + job.failedThreadCount, job.threadsTotal)
-                : Effect.void,
-            ),
-            Stream.filter((job) => job?.status !== "running"),
-            Stream.runHead,
-          ),
-        ).pipe(Effect.onInterrupt(() => client[WS_METHODS.historyCancel]({}).pipe(Effect.ignore)));
-        const job = Option.getOrUndefined(last);
-        if (job == null) {
-          return yield* new LiveRpcFailedError({
-            detail: "Lost track of the import. It may still be running; look in Settings.",
-          });
-        }
-        if (job.status !== "completed") {
-          return yield* new LiveRpcFailedError({
-            detail: job.error ?? "The import was stopped. Run it again to add the rest.",
-          });
-        }
+        const job = yield* followImport(
+          client,
+          yield* rpc(client[WS_METHODS.historyStartImport](input)),
+        );
         if (flags.json) return yield* printJson(job);
         for (const line of formatImported(job)) yield* Console.log(line);
       }),

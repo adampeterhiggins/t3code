@@ -11,6 +11,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-order";
 import { canSnooze, resolveCustomSnooze } from "@t3tools/client-runtime/state/thread-settled";
 import { pinOrderKeyBetween } from "@t3tools/client-runtime/state/thread-sort";
+import { deletedStoredThreadLines } from "@t3tools/client-runtime/state/thread-backups";
 import { otherCopiesStayLines } from "@t3tools/client-runtime/state/thread-copies";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
@@ -348,7 +349,11 @@ export function archiveThread(thread: Thread) {
 /** A delete ends one copy of a thread, so its confirmation says what other machines keep. */
 function withOtherCopiesNote(message: string, threads: ReadonlyArray<Thread>): string {
   const refs = threads.map(({ environmentId, id }) => ({ environmentId, threadId: id }));
-  return [message, ...otherCopiesStayLines(refs, readThreadCopies, m)].join("\n\n");
+  return [
+    message,
+    ...otherCopiesStayLines(refs, readThreadCopies, m),
+    ...deletedStoredThreadLines(threads, appAtomRegistry.get(environmentServerConfigsAtom), m),
+  ].join("\n\n");
 }
 
 export async function confirmDeleteThread(thread: Thread) {

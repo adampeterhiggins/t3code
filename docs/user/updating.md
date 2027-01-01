@@ -69,7 +69,8 @@ This works for builds made with `make update-next`. The regular releases are unc
 
 You enter the device's password once. T3 Code uses it to let in a key made only for this, and does
 not save it. Machines linked with full access pick the device up from each other at their next
-update check. Agents never run on a storage device.
+update check. Agents never run on a storage device. It can also hold
+[threads and their backups](./thread-backups.md).
 
 While certificate sharing is on, the device also keeps an encrypted copy of the certificate for Macs
 that are awake when the others are not. The device cannot read it.

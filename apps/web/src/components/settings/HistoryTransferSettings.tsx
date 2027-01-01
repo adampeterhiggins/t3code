@@ -27,7 +27,9 @@ import {
 } from "../../state/historyTransfer";
 import { useEnvironmentQuery } from "../../state/query";
 import { useEnvironmentScope } from "../../state/session";
+import { threadBackupEnvironment, useReadyBackupDevice } from "../../state/threadBackups";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { runThreadBackupJob } from "../threadBackups/threadBackupActions";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import {
@@ -47,6 +49,7 @@ import { useSettingsScope } from "./SettingsScopeContext";
 import { SettingsScopeNotice } from "./SettingsScopeNotice";
 
 const ALL_PROJECTS = "all";
+const ALL_MACHINES = "all";
 
 const MATCH_LABELS = {
   same: msg("Same project"),
@@ -90,6 +93,7 @@ function HistoryTransferRows({ environment }: { readonly environment: Environmen
   const status = useEnvironmentQuery(
     allowed ? historyTransferStatus({ environmentId, input: {} }) : null,
   );
+  const device = useReadyBackupDevice(environmentId);
   const [dialog, setDialog] = useState<"export" | "import" | null>(null);
   const job = status.data?.job ?? null;
   const disabled = !allowed || status.data === null || job?.status === "running";
@@ -97,7 +101,11 @@ function HistoryTransferRows({ environment }: { readonly environment: Environmen
     <>
       <SettingsRow
         title={gt`Export threads`}
-        description={gt`Save threads with their attachments to a folder, to import on another machine.`}
+        description={
+          device === null
+            ? gt`Save threads with their attachments to a folder, to import on another machine.`
+            : gt`Save threads with their attachments to a folder or to ${{ device }}, to import on another machine.`
+        }
         status={allowed ? undefined : gt`This connection is not allowed to maintain the machine.`}
         control={
           <Button
@@ -112,7 +120,11 @@ function HistoryTransferRows({ environment }: { readonly environment: Environmen
       />
       <SettingsRow
         title={gt`Import threads`}
-        description={gt`Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads imported before are brought up to date, unless you have carried them on here.`}
+        description={
+          device === null
+            ? gt`Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads imported before are brought up to date, unless you have carried them on here.`
+            : gt`Add the threads from ${{ device }}, an exported folder, or a copy of another machine's T3 Code data. Threads imported before are brought up to date, unless you have carried them on here.`
+        }
         control={
           <Button
             variant="outline"
@@ -128,10 +140,18 @@ function HistoryTransferRows({ environment }: { readonly environment: Environmen
       <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
         <DialogPopup>
           {dialog === "export" ? (
-            <ExportForm environment={environment} onStarted={() => setDialog(null)} />
+            <ExportForm
+              environment={environment}
+              device={device}
+              onStarted={() => setDialog(null)}
+            />
           ) : null}
           {dialog === "import" ? (
-            <ImportForm environment={environment} onStarted={() => setDialog(null)} />
+            <ImportForm
+              environment={environment}
+              device={device}
+              onStarted={() => setDialog(null)}
+            />
           ) : null}
         </DialogPopup>
       </Dialog>
@@ -206,8 +226,8 @@ function BehindThreads({
         {gt`${plural(
           { count },
           {
-            one: part`${{ count }} thread has newer messages in the folder but is left as it is here.`,
-            other: part`${{ count }} threads have newer messages in the folder but are left as they are here.`,
+            one: part`${{ count }} thread has newer messages there but is left as it is here.`,
+            other: part`${{ count }} threads have newer messages there but are left as they are here.`,
           },
         )}`}
       </summary>
@@ -389,6 +409,108 @@ function FolderField({
   );
 }
 
+type Place = "folder" | "device";
+
+function PlaceField({
+  label,
+  machine,
+  device,
+  value,
+  onChange,
+  disabled,
+}: {
+  readonly label: string;
+  readonly machine: string;
+  readonly device: string;
+  readonly value: Place;
+  readonly onChange: (value: Place) => void;
+  readonly disabled: boolean;
+}) {
+  const gt = useGT();
+  const names = { folder: gt`A folder on ${{ machine }}`, device };
+  return (
+    <ChoiceField
+      label={label}
+      value={value}
+      options={[
+        { value: "folder", label: names.folder },
+        { value: "device", label: names.device },
+      ]}
+      onChange={(next) => onChange(next as Place)}
+      disabled={disabled}
+    />
+  );
+}
+
+/** Which machine's saved threads: every one's, each thread once, or only one machine's. */
+function MachineField({
+  environmentId,
+  value,
+  onChange,
+  disabled,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly value: string;
+  readonly onChange: (value: string) => void;
+  readonly disabled: boolean;
+}) {
+  const gt = useGT();
+  const library = useEnvironmentQuery(
+    threadBackupEnvironment.library({ environmentId, input: { limit: 1 } }),
+  );
+  return (
+    <ChoiceField
+      label={gt`Threads`}
+      value={value}
+      options={[
+        { value: ALL_MACHINES, label: gt`From all machines` },
+        ...(library.data?.machines ?? []).map((machine) => ({
+          value: machine.environmentId,
+          label: gt`From ${{ machine: machine.label }}`,
+        })),
+      ]}
+      onChange={onChange}
+      disabled={disabled}
+    />
+  );
+}
+
+function ChoiceField({
+  label,
+  value,
+  options,
+  onChange,
+  disabled,
+}: {
+  readonly label: string;
+  readonly value: string;
+  readonly options: ReadonlyArray<{ readonly value: string; readonly label: string }>;
+  readonly onChange: (value: string) => void;
+  readonly disabled: boolean;
+}) {
+  return (
+    <div className="space-y-1.5 text-sm">
+      <span>{label}</span>
+      <Select
+        value={value}
+        onValueChange={(next) => next !== null && onChange(next)}
+        disabled={disabled}
+      >
+        <SelectTrigger aria-label={label}>
+          <SelectValue>{options.find((option) => option.value === value)?.label}</SelectValue>
+        </SelectTrigger>
+        <SelectPopup>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectPopup>
+      </Select>
+    </div>
+  );
+}
+
 function FormError({ children }: { readonly children: ReactNode }) {
   return children ? (
     <p role="alert" className="wrap-anywhere text-destructive-foreground text-sm">
@@ -399,9 +521,12 @@ function FormError({ children }: { readonly children: ReactNode }) {
 
 function ExportForm({
   environment,
+  device,
   onStarted,
 }: {
   readonly environment: EnvironmentPresentation;
+  /** The storage device the machine's backups go to, which can take an export too. */
+  readonly device: string | null;
   readonly onStarted: () => void;
 }) {
   const gt = useGT();
@@ -412,7 +537,18 @@ function ExportForm({
   const [project, setProject] = useState<string>(ALL_PROJECTS);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [place, setPlace] = useState<Place>("folder");
+  const toDevice = device !== null && place === "device";
   const start = async () => {
+    if (toDevice) {
+      onStarted();
+      void runThreadBackupJob(
+        "backup",
+        environmentId,
+        project === ALL_PROJECTS ? {} : { projectIds: [ProjectId.make(project)] },
+      );
+      return;
+    }
     setPending(true);
     setError(null);
     const result = await startExport({
@@ -439,23 +575,39 @@ function ExportForm({
           <T>Export threads</T>
         </DialogTitle>
         <DialogDescription>
-          <T>
-            The folder is saved on <Var>{label}</Var>. It holds your chats in full, including
-            anything pasted into them, so keep it private.
-          </T>
+          {toDevice ? (
+            gt`They join the backups on ${{ device }}, encrypted. Any machine that backs up there can open them.`
+          ) : (
+            <T>
+              The folder is saved on <Var>{label}</Var>. It holds your chats in full, including
+              anything pasted into them, so keep it private.
+            </T>
+          )}
         </DialogDescription>
       </DialogHeader>
       <DialogPanel>
-        <FolderField
-          environment={environment}
-          label={gt`New folder`}
-          value={destination}
-          onChange={setDestination}
-          onPick={(folder) =>
-            setDestination(`${folder}${folder.includes("\\") ? "\\" : "/"}${defaultExportName()}`)
-          }
-          disabled={pending}
-        />
+        {device === null ? null : (
+          <PlaceField
+            label={gt`Save to`}
+            machine={label}
+            device={device}
+            value={place}
+            onChange={setPlace}
+            disabled={pending}
+          />
+        )}
+        {toDevice ? null : (
+          <FolderField
+            environment={environment}
+            label={gt`New folder`}
+            value={destination}
+            onChange={setDestination}
+            onPick={(folder) =>
+              setDestination(`${folder}${folder.includes("\\") ? "\\" : "/"}${defaultExportName()}`)
+            }
+            disabled={pending}
+          />
+        )}
         <div className="space-y-1.5 text-sm">
           <span>
             <T>Threads</T>
@@ -488,7 +640,7 @@ function ExportForm({
         <DialogClose render={<Button variant="outline" />}>
           <T>Cancel</T>
         </DialogClose>
-        <Button type="submit" disabled={pending || destination.trim() === ""}>
+        <Button type="submit" disabled={pending || (!toDevice && destination.trim() === "")}>
           <T>Export</T>
         </Button>
       </DialogFooter>
@@ -496,40 +648,62 @@ function ExportForm({
   );
 }
 
-function ImportForm({
+export function ImportForm({
   environment,
+  device,
+  initialPlace = "folder",
+  from,
   onStarted,
 }: {
   readonly environment: EnvironmentPresentation;
+  readonly device: string | null;
+  readonly initialPlace?: Place;
+  /** The machine whose saved threads to begin with. */
+  readonly from?: EnvironmentId | undefined;
   readonly onStarted: () => void;
 }) {
   const gt = useGT();
   const { environmentId, label } = environment;
   const previewImport = useAtomCommand(historyPreviewImport, { reportFailure: false });
   const startImport = useAtomCommand(historyStartImport, { reportFailure: false });
+  const previewRestore = useAtomCommand(threadBackupEnvironment.previewRestore, {
+    reportFailure: false,
+  });
+  const startRestore = useAtomCommand(threadBackupEnvironment.restore, { reportFailure: false });
+  const [place, setPlace] = useState<Place>(initialPlace);
+  const [machine, setMachine] = useState<string>(from ?? ALL_MACHINES);
+  const fromDevice = device !== null && place === "device";
+  const selection = machine === ALL_MACHINES ? {} : { environmentId: machine as EnvironmentId };
   const [source, setSource] = useState("");
   const [preview, setPreview] = useState<HistoryImportPreview | null>(null);
   const [overwrite, setOverwrite] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const changeSource = (value: string) => {
-    setSource(value);
+  const startOver = () => {
     setPreview(null);
     setOverwrite(false);
     setError(null);
+  };
+  const changeSource = (value: string) => {
+    setSource(value);
+    startOver();
   };
   const submit = async () => {
     setPending(true);
     setError(null);
     if (preview === null) {
-      const result = await previewImport({ environmentId, input: { source } });
+      const result = fromDevice
+        ? await previewRestore({ environmentId, input: selection })
+        : await previewImport({ environmentId, input: { source } });
       if (result._tag === "Success") setPreview(result.value);
       else setError(commandError(result, gt`An error occurred.`));
     } else {
-      const result = await startImport({
-        environmentId,
-        input: { source, ...(overwrite ? { overwrite } : {}) },
-      });
+      const result = fromDevice
+        ? await startRestore({ environmentId, input: { ...selection, mode: "merge" } })
+        : await startImport({
+            environmentId,
+            input: { source, ...(overwrite ? { overwrite } : {}) },
+          });
       if (result._tag === "Success") onStarted();
       else setError(commandError(result, gt`An error occurred.`));
     }
@@ -555,22 +729,51 @@ function ImportForm({
           <T>Import threads</T>
         </DialogTitle>
         <DialogDescription>
-          <T>
-            Choose a folder on <Var>{label}</Var>: one that T3 Code exported, or a copy of another
-            machine's userdata folder. The folder is only read.
-          </T>
+          {fromDevice ? (
+            gt`Adds threads from ${{ device }} that are not on ${{ machine: label }}, and brings the others up to date. Nothing is removed.`
+          ) : (
+            <T>
+              Choose a folder on <Var>{label}</Var>: one that T3 Code exported, or a copy of another
+              machine's userdata folder. The folder is only read.
+            </T>
+          )}
         </DialogDescription>
       </DialogHeader>
       <DialogPanel>
-        <FolderField
-          environment={environment}
-          label={gt`Folder`}
-          value={source}
-          placeholder="~/t3-history"
-          onChange={changeSource}
-          onPick={changeSource}
-          disabled={pending}
-        />
+        {device === null ? null : (
+          <PlaceField
+            label={gt({ context: "where threads are imported from" })`From`}
+            machine={label}
+            device={device}
+            value={place}
+            onChange={(next) => {
+              setPlace(next);
+              startOver();
+            }}
+            disabled={pending}
+          />
+        )}
+        {fromDevice ? (
+          <MachineField
+            environmentId={environmentId}
+            value={machine}
+            onChange={(next) => {
+              setMachine(next);
+              startOver();
+            }}
+            disabled={pending}
+          />
+        ) : (
+          <FolderField
+            environment={environment}
+            label={gt`Folder`}
+            value={source}
+            placeholder="~/t3-history"
+            onChange={changeSource}
+            onPick={changeSource}
+            disabled={pending}
+          />
+        )}
         {preview ? (
           <ImportPreview
             preview={preview}
@@ -585,11 +788,16 @@ function ImportForm({
         <DialogClose render={<Button variant="outline" />}>
           <T>Cancel</T>
         </DialogClose>
-        <Button type="submit" disabled={pending || source.trim() === "" || nothingNew}>
+        <Button
+          type="submit"
+          disabled={pending || (!fromDevice && source.trim() === "") || nothingNew}
+        >
           {preview === null
             ? pending
               ? gt`Checking…`
-              : gt`Check folder`
+              : fromDevice
+                ? gt`Check`
+                : gt`Check folder`
             : count === 0 && !nothingNew
               ? gt`Import`
               : gt`${plural(

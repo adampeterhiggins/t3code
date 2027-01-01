@@ -1506,6 +1506,7 @@ behind.
 **Settings → Maintenance → Thread history**
 does the same on web and desktop with a preview and progress, and agents have `t3_history_export`,
 `t3_history_import` and `t3_history_status`. All of them need the environment maintenance scope.
+With thread backups on, export and import on web and desktop also take the storage device in place of a folder.
 Mobile does not offer it, because it cannot reach the folders on the server's disk.
 
 Every table that holds thread data must be classified in
@@ -1519,6 +1520,42 @@ Code: [`historyTransfer/`](../apps/server/src/historyTransfer),
 [`history.ts`](../apps/server/src/cli/history.ts), and
 [`HistoryTransferSettings.tsx`](../apps/web/src/components/settings/HistoryTransferSettings.tsx).
 User guide: [thread-migration.md](./user/thread-migration.md#move-threads-to-another-machine).
+
+## Thread locations and backups
+
+Upstream keeps a thread on one machine and can hand it to another. Here a thread has a **location**,
+which can also be a storage device. The location takes the machine's place wherever a thread names
+one, and **Move to location…** replaces **Continue on another machine** with one list of machines and
+the device. A thread moved to the device settles and frees its rows here: its messages stay readable,
+what the agent did between them moves, and one button brings it back to this or another machine. The
+device never runs agents, so it is not offered where agents start work, and not in the sidebar's
+**Machines** filter.
+
+**Settings → Maintenance → Thread backups** keeps an encrypted backup of every thread on the device,
+once a day and on request, with earlier versions, restore, and a warning after three days without one.
+A thread's **Backup behavior** follows settings, or is always or never on. One recovery code opens the
+backups of all your machines; full-access links pass it on with the device, and a new Mac needs only
+the device and the code. Each thread is listed once, whichever machine saved it. Restore and catch-up
+go through history import, so its rules on threads carried on here apply.
+
+What a change here has to keep:
+
+- **Only the device's own login is trusted to store, not to read.** Contents, titles and machine names
+  are encrypted ([`sealedFile.ts`](../apps/server/src/threadBackups/sealedFile.ts)), and file names are
+  keyed hashes.
+- **A manifest is written last and replaced whole**, so a backup that is cut off leaves the previous
+  one, and each machine writes only its own folder. Nothing outside `thread-backups/` is touched.
+- **A thread's rows leave this machine only once its saved copy has been read back.**
+- **The latest move wins** when two machines hold equal copies: `storedOn.at` and `movedHereAt`.
+
+Agents have `t3_backup_start`, `t3_backup_status` and `t3_thread_store`, and the command line has
+`t3 backup`. On mobile you can back up, see the status, set a thread's behavior, and move threads;
+turning backups on, the recovery code, and restoring need web or desktop.
+
+Code: [`threadBackups/`](../apps/server/src/threadBackups),
+[`storageDevices/`](../apps/server/src/storageDevices), and
+[`threadBackups.ts`](../packages/client-runtime/src/state/threadBackups.ts). User guide:
+[thread-backups.md](./user/thread-backups.md).
 
 ## Copied threads show once
 
@@ -2046,8 +2083,8 @@ check still finishes. Each build's manifest says which certificate signed it, so
 offered one that macOS will install. If a newer build is signed differently, the check says so.
 
 A **storage device**, such as a NAS, is listed under **Settings → Environments → Storage devices**,
-apart from linked environments, so nothing that picks where an agent works can offer one. Its one
-use is holding copies of desktop builds. Add it once, and linked machines with full access to each
+apart from linked environments, so nothing that picks where an agent works can offer one. It holds
+copies of desktop builds, and [threads and their backups](#thread-locations-and-backups). Add it once, and linked machines with full access to each
 other share it. Each machine signs in over SSH with a key made only for this; the password is used
 once and not kept. Three things to know:
 

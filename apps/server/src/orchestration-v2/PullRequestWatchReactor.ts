@@ -699,7 +699,7 @@ export const makeWithSource = Effect.fn("PullRequestWatchReactor.makeWithSource"
   // A merged snapshot still gets one read, so the wake can name the merge commit. A paused watch
   // reads nothing, so its snapshot alone ends it.
   const endsWithoutRead = ({ thread, link, watch }: WatchTarget): WatchEndReason | undefined =>
-    thread.handoff?.state === "departed"
+    thread.handoff?.state === "departed" || thread.storedOn != null
       ? "moved"
       : thread.lineage.relationshipToParent === "subagent"
         ? "subagent"

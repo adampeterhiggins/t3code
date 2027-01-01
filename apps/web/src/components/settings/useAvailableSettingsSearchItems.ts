@@ -2,6 +2,7 @@ import type { SettingsScopeSearch } from "./settingsScope";
 import { useMessages } from "gt-react";
 import { phoneAlertHoldTargets } from "@t3tools/client-runtime/phone-alert-hold";
 import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
+import { offersThreadBackups } from "@t3tools/client-runtime/state/thread-backups";
 import { AuthEnvironmentMaintainScope } from "@t3tools/contracts/auth";
 
 import { usePrimaryCloudLinkState } from "~/cloud/cloudLinkState";
@@ -84,6 +85,12 @@ export function useAvailableSettingsSearchItems(scopeSearch: SettingsScopeSearch
   const hasPeerLinkHost = usePeerLinkHosts().length > 0;
   const hasMacUpdatesHost = useMacDesktopApps().some(({ app }) => app === "can_set_up");
   const hasStorageDeviceHost = useStorageDeviceHosts().length > 0;
+  const hasThreadBackupsEnvironment =
+    environments.some(
+      (environment) =>
+        environment.connection.phase === "connected" &&
+        offersThreadBackups(environment.serverConfig),
+    ) === true;
   const cloudLinkState = usePrimaryCloudLinkState().data;
   const hasPhoneAlertHoldEnvironment =
     phoneAlertHoldTargets(
@@ -118,6 +125,7 @@ export function useAvailableSettingsSearchItems(scopeSearch: SettingsScopeSearch
     hasPeerLinkHost,
     hasMacUpdatesHost,
     hasStorageDeviceHost,
+    hasThreadBackupsEnvironment,
     hasFastWorktreeCheckoutEnvironment,
     hasDeleteOldToolCallsEnvironment,
     hasPhoneAlertHoldEnvironment,

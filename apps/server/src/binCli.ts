@@ -30,6 +30,7 @@ import type { settingsCommand } from "./cli/settings.ts";
 import type { providerCommand } from "./cli/provider.ts";
 import type { integrationCommand } from "./cli/integrations.ts";
 import type { usageCommand } from "./cli/usage.ts";
+import type { backupCommand } from "./cli/backup.ts";
 import type { historyCommand } from "./cli/history.ts";
 import type { importCommand } from "./cli/importSessions.ts";
 import type { worktreeCommand } from "./cli/worktree.ts";
@@ -149,6 +150,7 @@ type LoadedCliSubcommand =
   | typeof integrationCommand
   | typeof usageCommand
   | typeof historyCommand
+  | typeof backupCommand
   | typeof importCommand
   | typeof worktreeCommand
   | typeof feedbackCommand
@@ -288,6 +290,11 @@ function makeSubcommandEntries(
       name: "history",
       description: "Move threads between machines as a folder.",
       load: () => import("./cli/history.ts").then((m) => m.historyCommand),
+    },
+    {
+      name: "backup",
+      description: "Back threads up to a storage device, and restore or move them.",
+      load: () => import("./cli/backup.ts").then((m) => m.backupCommand),
     },
     {
       name: "import",

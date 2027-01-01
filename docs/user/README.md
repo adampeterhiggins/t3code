@@ -18,6 +18,7 @@ To work from a [phone or browser](./remote-access.md), keep that computer awake.
 
 - [Install, sign in and import conversations](./install.md)
 - [Welcome wizard](./welcome-wizard.md)
+- [Thread locations and backups](./thread-backups.md)
 - [Move and migrate threads](./thread-migration.md)
 - [FAQ and licenses](./faq.md)
 

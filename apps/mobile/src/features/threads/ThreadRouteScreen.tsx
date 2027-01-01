@@ -26,7 +26,7 @@ import {
   isBackgroundWorkRefusal,
 } from "@t3tools/client-runtime/state/thread-execution";
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
-import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
+import { threadLivesElsewhere } from "@t3tools/client-runtime/state/thread-backups";
 import {
   StackActions,
   useIsFocused,
@@ -1756,7 +1756,8 @@ function ThreadRouteContent(
   const pendingSideChats = sideChats.filter(resolveThreadRequest);
   const tasks = selectedThread?.pendingBackgroundTasks ?? [];
   const canShowActivity =
-    contentPresentation.kind === "ready" && !threadHandoffClosesComposer(selectedThread?.handoff);
+    contentPresentation.kind === "ready" &&
+    !(selectedThread && threadLivesElsewhere(selectedThread));
   // Work waiting on the user always shows its own line; the toggle is for the rest.
   const canShowBackground = canShowActivity && tasks.some((task) => task.needsUserAction !== true);
   const canShowSideChats = canShowActivity && sideChats.length > pendingSideChats.length;

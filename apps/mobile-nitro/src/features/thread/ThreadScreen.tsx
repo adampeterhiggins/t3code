@@ -7,10 +7,11 @@ import {
   type ThreadStructure,
   threadRuntimeCanArchive,
 } from "@t3tools/client-runtime/state/models";
+import { threadCanChangeProject } from "@t3tools/client-runtime/state/peerLinks";
 import {
-  threadCanChangeProject,
-  threadHandoffClosesComposer,
-} from "@t3tools/client-runtime/state/peerLinks";
+  threadCanMoveLocation,
+  threadLivesElsewhere,
+} from "@t3tools/client-runtime/state/thread-backups";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
@@ -194,6 +195,7 @@ import {
 import { BackgroundWorkLines } from "./ThreadBackgroundWorkScreen.tsx";
 import { ThreadGuestShareBar, useThreadGuestShare } from "./ThreadGuestShareBar.tsx";
 import { useCanShareWithGuest } from "./ThreadGuestShareScreen.tsx";
+import { useCanBackUpThreads } from "../../state/threadBackups.ts";
 import { ThreadHandoffCard } from "./ThreadHandoffCard.tsx";
 import {
   showThreadHostPressureNote,
@@ -601,8 +603,9 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
   const projection = thread?.projection ?? null;
   const promptSuggestion = usePromptSuggestion(environmentId, shell, projection?.runs ?? []);
   const isProviderSubagent = shell !== null && isProviderNativeSubagentThread(shell.source);
-  const handoffClosesComposer = shell !== null && threadHandoffClosesComposer(shell.handoff);
+  const handoffClosesComposer = shell !== null && threadLivesElsewhere(shell);
   const canMoveThreads = useCanMoveThreads(environmentId);
+  const canBackUpThreads = useCanBackUpThreads(environmentId);
   const canMoveWorkspace =
     useCanMoveThreadWorkspace(environmentId) &&
     shell !== null &&
@@ -751,11 +754,9 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
   };
 
   const canContinueElsewhere =
-    canMoveThreads &&
     shell !== null &&
     !isProviderSubagent &&
-    shell.handoff?.state !== "departed" &&
-    shell.handoff?.state !== "departing";
+    threadCanMoveLocation(shell, { moveThreads: canMoveThreads, backUp: canBackUpThreads });
 
   const sideChats = useAtomValue(environmentThreadShells.sideChatsAtom(threadRef));
   const pendingSideChats = sideChats.filter(resolveThreadRequest);
@@ -869,7 +870,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
       ? [
           {
             id: "thread-handoff",
-            title: m(msg("Continue on another machine")),
+            title: m(msg("Move to location")),
             icon: "arrow.up.right",
             disabled: !threadRuntimeCanArchive(shell.runtime),
             onPress: () => navigation.push("ThreadHandoff", threadRef),

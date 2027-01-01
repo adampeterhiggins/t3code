@@ -59,6 +59,7 @@ describe("createThreadRowPermissionsAtom", () => {
       sessionStateAtom: (id) => (id === ENV_A ? sessionA : sessionB),
       guestSharePermissionAtom: (id) => (id === ENV_A ? guestShareA : guestShareB),
       moveThreadPermissionAtom: (id) => (id === ENV_A ? moveA : moveB),
+      canBackUpThreadsAtom: () => Atom.make(false),
     });
 
     const initial = registry.get(permissionsAtom);
@@ -83,6 +84,7 @@ describe("createThreadRowPermissionsAtom", () => {
       triageOnly: false,
       canShareWithGuest: true,
       canMoveThreads: true,
+      canBackUpThreads: false,
       canGroupThreads: false,
     });
     expect(granted.get(ENV_B)).toBe(previousB);
@@ -95,6 +97,7 @@ describe("createThreadRowPermissionsAtom", () => {
       triageOnly: false,
       canShareWithGuest: false,
       canMoveThreads: false,
+      canBackUpThreads: false,
       canGroupThreads: false,
     });
     expect(deniedB.get(ENV_A)).toBe(granted.get(ENV_A));
@@ -121,6 +124,7 @@ describe("createThreadRowPermissionsAtom", () => {
       ),
       guestSharePermissionAtom: reading("share", true),
       moveThreadPermissionAtom: reading("move", true),
+      canBackUpThreadsAtom: reading("backup", true),
     });
     const unmount = registry.mount(permissionsAtom);
 
@@ -136,8 +140,9 @@ describe("createThreadRowPermissionsAtom", () => {
       triageOnly: false,
       canShareWithGuest: true,
       canMoveThreads: true,
+      canBackUpThreads: true,
     });
-    expect(reads.size).toBe(6);
+    expect(reads.size).toBe(8);
     unmount();
   });
 });

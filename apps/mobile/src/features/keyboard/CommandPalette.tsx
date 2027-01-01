@@ -62,12 +62,11 @@ import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/prefer
 import { useThreadSearch } from "../../state/queries";
 import { requestThreadMessageJump } from "@t3tools/client-runtime/thread-message-jump";
 import { useCanShareWithGuest } from "../threads/useCanShareWithGuest";
+import { threadCanMoveLocation } from "@t3tools/client-runtime/state/thread-backups";
+import { useCanBackUpThreads } from "../../state/threadBackups";
 import { useCanMoveThreads } from "../../state/threadHandoff";
 import { useCanMoveThreadWorkspace } from "../threads/useThreadWorkspace";
-import {
-  threadCanChangeProject,
-  threadCanStartHandoff,
-} from "@t3tools/client-runtime/state/peerLinks";
+import { threadCanChangeProject } from "@t3tools/client-runtime/state/peerLinks";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
 import { pickTriageEnvironment } from "@t3tools/client-runtime/state/triage-target";
 import { threadEnvironment } from "../../state/threads";
@@ -324,6 +323,7 @@ export function CommandPalette(props: {
     serverConfigs.get(triageEnvironmentId)?.environment.capabilities.triage === true;
   const canShareWithGuest = useCanShareWithGuest(activeThreadRef?.environmentId ?? null);
   const canMoveThreads = useCanMoveThreads(activeThreadRef?.environmentId ?? null);
+  const canBackUp = useCanBackUpThreads(activeThreadRef?.environmentId ?? null);
   const canMoveWorkspace = useCanMoveThreadWorkspace(activeThreadRef?.environmentId ?? null);
   const contentMatchByKey = useMemo(
     () =>
@@ -530,16 +530,23 @@ export function CommandPalette(props: {
         });
       }
       if (
-        canMoveThreads &&
         activeThread != null &&
-        threadCanStartHandoff(activeThread.handoff) &&
+        threadCanMoveLocation(activeThread, { moveThreads: canMoveThreads, backUp: canBackUp }) &&
         threadRuntimeCanArchive(activeThread.runtime)
       ) {
         actions.push({
           key: "continueElsewhere",
           kind: "action",
-          title: gt`Continue on another machine`,
-          searchTerms: ["continue", "move", "hand off", "handoff", "machine", "environment"],
+          title: gt`Move to location`,
+          searchTerms: [
+            "continue",
+            "move",
+            "hand off",
+            "handoff",
+            "machine",
+            "environment",
+            "storage",
+          ],
           run: () => navigation.navigate("ThreadHandoff", activeThreadRef),
         });
       }
@@ -580,7 +587,9 @@ export function CommandPalette(props: {
     const threadItems: CommandPaletteItem[] = filterSearchableThreads(listed).map((thread) => {
       const project = projectByKey.get(scopedProjectKey(thread.environmentId, thread.projectId));
       const environment =
-        savedConnectionsById[thread.environmentId]?.environmentLabel ?? thread.environmentId;
+        thread.storedOn?.label ??
+        savedConnectionsById[thread.environmentId]?.environmentLabel ??
+        thread.environmentId;
       return {
         key: scopedThreadKey(thread.environmentId, thread.id),
         kind: "thread",
@@ -626,6 +635,7 @@ export function CommandPalette(props: {
     canTriage,
     canShareWithGuest,
     canMoveThreads,
+    canBackUp,
     canMoveWorkspace,
     navigation,
     projects,

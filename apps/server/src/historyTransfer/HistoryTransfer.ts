@@ -45,6 +45,13 @@ export class HistoryTransfer extends Context.Service<
     readonly startImport: (
       input: HistoryImportInput,
     ) => Effect.Effect<HistoryTransferJob, HistoryTransferError>;
+    /** Runs an import that gets its folders by itself, such as from a storage device. */
+    readonly startImportWork: (
+      path: string,
+      work: (
+        onProgress: (progress: HistoryImporter.HistoryImportProgress) => Effect.Effect<void>,
+      ) => Effect.Effect<void, HistoryTransferError>,
+    ) => Effect.Effect<HistoryTransferJob, HistoryTransferError>;
     /** Stops the running transfer and waits until nothing half-written is left. */
     readonly cancel: Effect.Effect<HistoryTransferStatus>;
     readonly status: Effect.Effect<HistoryTransferStatus>;
@@ -165,10 +172,15 @@ const make = Effect.gen(function* () {
     "HistoryTransfer.startImport",
   )((input) => start("import", input.source, Effect.as(importer.import(input, update), {})));
 
+  const startImportWork: HistoryTransfer["Service"]["startImportWork"] = Effect.fn(
+    "HistoryTransfer.startImportWork",
+  )((path, work) => start("import", path, Effect.as(work(update), {})));
+
   return HistoryTransfer.of({
     preview: importer.preview,
     startExport,
     startImport,
+    startImportWork,
     cancel: Ref.getAndSet(running, null).pipe(
       Effect.flatMap((fiber) => (fiber === null ? Effect.void : Fiber.interrupt(fiber))),
       Effect.andThen(SubscriptionRef.get(current)),

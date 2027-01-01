@@ -1,5 +1,5 @@
-import { ENVIRONMENT_MACHINE_KIND_LABELS } from "@t3tools/client-runtime/environment-identity";
-import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import { THREAD_LOCATION_KIND_LABELS } from "@t3tools/client-runtime/environment-identity";
+import { LOCATION_SYMBOLS, type ThreadLocationKind } from "@t3tools/client-runtime/machine-symbols";
 import { useMessages } from "gt-react-native";
 
 import { SymbolView } from "./ui/AppSymbol";
@@ -8,15 +8,15 @@ import { ENVIRONMENT_MACHINE_SYMBOLS } from "./environmentMachineIcons";
 export { ENVIRONMENT_MACHINE_SYMBOLS };
 
 export function EnvironmentMachineSymbol(props: {
-  readonly kind: EnvironmentMachineKind;
+  readonly kind: ThreadLocationKind;
   readonly size: number;
   readonly tintColorClassName: string;
 }) {
   const m = useMessages();
   return (
     <SymbolView
-      accessibilityLabel={m(ENVIRONMENT_MACHINE_KIND_LABELS[props.kind])}
-      name={ENVIRONMENT_MACHINE_SYMBOLS[props.kind]}
+      accessibilityLabel={m(THREAD_LOCATION_KIND_LABELS[props.kind])}
+      name={LOCATION_SYMBOLS[props.kind]}
       size={props.size}
       tintColorClassName={props.tintColorClassName}
       type="monochrome"

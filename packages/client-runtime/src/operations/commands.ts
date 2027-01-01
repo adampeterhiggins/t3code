@@ -28,6 +28,7 @@ import {
   type OrchestrationV2Command,
   type OrchestrationV2CreationSource,
   type OrchestrationV2GetThreadProjectionInput,
+  type ThreadBackupBehavior,
   type ThreadGroup,
 } from "@t3tools/contracts/orchestrationV2";
 import type {
@@ -822,6 +823,21 @@ export const setThreadAutoSettle = Effect.fn("EnvironmentCommands.setThreadAutoS
     commandId: yield* allocateCommandId(input),
     threadId: input.threadId,
     enabled: input.enabled,
+  });
+});
+
+export interface SetThreadBackupInput extends ThreadCommandInput {
+  /** Null follows the settings of the thread's machine. */
+  readonly backup: ThreadBackupBehavior | null;
+}
+export const setThreadBackup = Effect.fn("EnvironmentCommands.setThreadBackup")(function* (
+  input: SetThreadBackupInput,
+) {
+  return yield* dispatch({
+    type: "thread.backup.set",
+    commandId: yield* allocateCommandId(input),
+    threadId: input.threadId,
+    backup: input.backup,
   });
 });
 

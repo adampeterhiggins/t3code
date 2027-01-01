@@ -13,6 +13,7 @@ import {
   storageDeviceRemovalNotice,
   storageDeviceStatusText,
 } from "@t3tools/client-runtime/state/storageDevices";
+import { STORAGE_DEVICE_SYMBOL } from "@t3tools/client-runtime/machine-symbols";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { StorageDeviceSummary } from "@t3tools/contracts/storageDevice";
 import { useGT, useMessages } from "gt-react-native";
@@ -51,7 +52,7 @@ function PageBody(props: { readonly children: ReactNode }) {
   );
 }
 
-/** The devices that keep copies of desktop updates for an environment and those linked to it. */
+/** The devices that keep threads and desktop updates for an environment and those linked to it. */
 export function SettingsStorageDevicesRouteScreen({ route }: EnvironmentProps) {
   const { environmentId } = route.params;
   const gt = useGT();
@@ -88,7 +89,7 @@ export function SettingsStorageDevicesRouteScreen({ route }: EnvironmentProps) {
   const confirmRemove = (device: StorageDeviceSummary) =>
     void Dialog.confirm({
       title: gt`Remove ${{ label: device.label }}?`,
-      message: gt`Your machines stop updating from it. The updates saved there stay.`,
+      message: gt`Your machines stop using it for backups and updates. What is saved there stays.`,
       confirmText: gt`Remove`,
       destructive: true,
       onConfirm: () => void remove(device),
@@ -122,7 +123,7 @@ export function SettingsStorageDevicesRouteScreen({ route }: EnvironmentProps) {
       <PageBody>
         <SettingsSection
           separated
-          footer={gt`They keep copies of desktop updates for your machines. Agents never run there.`}
+          footer={gt`Always-on places for thread backups, threads you move there, and desktop updates. Agents never run there.`}
         >
           {canAdd ? (
             <ListRow
@@ -141,7 +142,7 @@ export function SettingsStorageDevicesRouteScreen({ route }: EnvironmentProps) {
               return (
                 <ListRow
                   key={device.id}
-                  icon="server.rack"
+                  icon={STORAGE_DEVICE_SYMBOL}
                   label={device.label}
                   oneLine
                   disabled={removing.has(device.id)}
@@ -217,7 +218,7 @@ export function SettingsStorageDeviceNewRouteScreen({ route }: EnvironmentProps)
         <SettingsSection
           separated
           problem={error ?? storageDeviceDraftProblem(draft, m) ?? undefined}
-          footer={gt`It needs SSH turned on. New desktop updates are copied there, and your linked machines use it too.`}
+          footer={gt`It needs SSH turned on. It can keep thread backups and desktop updates, and your linked machines use it too.`}
         >
           <ListInputRow
             label={gt`Address`}

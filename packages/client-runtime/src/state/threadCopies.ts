@@ -20,6 +20,7 @@ export type CopiedThread = Pick<EnvironmentThreadShell, "environmentId" | "id"> 
   Partial<
     Pick<
       EnvironmentThreadShell,
+      | "handoff"
       | "hasActionableProposedPlan"
       | "hasPendingApprovals"
       | "hasPendingUserInput"
@@ -27,10 +28,12 @@ export type CopiedThread = Pick<EnvironmentThreadShell, "environmentId" | "id"> 
       | "itemCount"
       | "latestRun"
       | "latestUserMessageAt"
+      | "movedHereAt"
       | "pendingGuestMessageCount"
       | "pendingSubagentRequest"
       | "remoteWorking"
       | "runtime"
+      | "storedOn"
     >
   >;
 
@@ -106,6 +109,16 @@ function standing(thread: CopiedThread, options: ThreadCopyOptions) {
   };
 }
 
+/** What a thread leaves behind when it moves reads like the thread, but it goes on elsewhere. */
+const movedAway = (thread: CopiedThread) => thread.handoff?.state === "departed";
+
+/** When it moved to a storage device, or from one. The last move says which equal copy is it. */
+const lastMovedAt = (thread: CopiedThread) => thread.storedOn?.at ?? thread.movedHereAt ?? "";
+function compareMoves(left: CopiedThread, right: CopiedThread) {
+  const [from, to] = [lastMovedAt(left), lastMovedAt(right)];
+  return from === to ? 0 : from > to ? -1 : 1;
+}
+
 const isConnected = (thread: CopiedThread, options: ThreadCopyOptions) =>
   options.connectedEnvironmentIds?.has(thread.environmentId) !== false;
 
@@ -118,6 +131,8 @@ function compareCopies(left: CopiedThread, right: CopiedThread, options: ThreadC
     thread.environmentId === options.primaryEnvironmentId ? 1 : 0;
   return (
     standing(right, options).lastActivityAt - standing(left, options).lastActivityAt ||
+    Number(movedAway(left)) - Number(movedAway(right)) ||
+    compareMoves(left, right) ||
     (right.itemCount ?? 0) - (left.itemCount ?? 0) ||
     Number(isConnected(right, options)) - Number(isConnected(left, options)) ||
     primary(right) - primary(left) ||

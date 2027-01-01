@@ -5,7 +5,8 @@ import { EnvironmentId, TrimmedNonEmptyString } from "./baseSchemas.ts";
 /**
  * A device that only keeps files for the user's machines, such as a NAS. It runs no T3 Code, so
  * it is kept apart from linked environments: nothing that picks where an agent works reads this
- * list. It holds copies of desktop builds, which the machines update from.
+ * list. It holds copies of desktop builds, which the machines update from, and backups of their
+ * threads.
  */
 export const StorageDevice = Schema.Struct({
   id: TrimmedNonEmptyString,
@@ -22,7 +23,7 @@ export const StorageDevice = Schema.Struct({
 });
 export type StorageDevice = typeof StorageDevice.Type;
 
-export const STORAGE_DEVICE_DEFAULT_FOLDER = "t3code-updates";
+export const STORAGE_DEVICE_DEFAULT_FOLDER = "t3code";
 
 export const StorageDeviceSummary = Schema.Struct({
   ...StorageDevice.fields,
@@ -33,6 +34,8 @@ export const StorageDeviceSummary = Schema.Struct({
   message: Schema.NullOr(Schema.String),
   /** The newest desktop build it holds. */
   buildVersion: Schema.NullOr(Schema.String),
+  /** Whether any machine backs its threads up there. Left out when that is not known. */
+  hasThreadBackups: Schema.optionalKey(Schema.Boolean),
 });
 export type StorageDeviceSummary = typeof StorageDeviceSummary.Type;
 
@@ -67,6 +70,7 @@ export class StorageDeviceError extends Schema.TaggedError<StorageDeviceError>()
       "password_rejected",
       "key_rejected",
       "folder",
+      "in_use",
       "storage",
     ]),
     message: Schema.String,
@@ -94,5 +98,7 @@ export const PeerLinkStorageDevicesResponse = Schema.Struct({
   devices: Schema.Array(StorageDevice),
   /** By device id: what opens the secrets the user's machines leave for each other there. */
   sealingKeys: Schema.optionalKey(Schema.Record(Schema.String, StorageDeviceSealingKey)),
+  /** Recovery codes of the thread backups there, by vault, so the user types one only once. */
+  backupCodes: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
 });
 export type PeerLinkStorageDevicesResponse = typeof PeerLinkStorageDevicesResponse.Type;

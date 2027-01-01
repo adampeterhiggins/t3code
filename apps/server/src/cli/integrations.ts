@@ -15,7 +15,6 @@ import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import * as Stdio from "effect/Stdio";
 import * as Stream from "effect/Stream";
 import * as Argument from "effect/cli/Argument";
 import * as Command from "effect/cli/Command";
@@ -33,6 +32,7 @@ import {
   loadLiveSettings,
   type LiveRpcClient,
 } from "./liveRpc.ts";
+import { stdinLines, stdinIsTerminal, readSecretFlag } from "./stdinSecret.ts";
 
 const SESSION_LABEL = "t3 integration cli";
 const isDiscordSnowflake = Schema.is(DiscordSnowflake);
@@ -332,31 +332,6 @@ const loginClients = (client: LiveRpcClient): Record<LoginIntegration, Integrati
     disconnect: client[WS_METHODS.granolaDisconnect]({}),
   }),
 });
-
-const stdinLines = Stdio.Stdio.pipe(
-  Effect.map((stdio) => stdio.stdin.pipe(Stream.decodeText(), Stream.splitLines)),
-  Stream.unwrap,
-);
-
-const stdinIsTerminal = Stdio.Stdio.pipe(Effect.flatMap((stdio) => stdio.stdinIsTerminal));
-
-/** One non-empty line, so a terminal user can paste and press Enter without Ctrl-D. */
-const readSecretLine = Effect.fn("cli.integration.readSecretLine")(function* (prompt: string) {
-  if (yield* stdinIsTerminal) yield* Console.error(prompt);
-  const line = yield* stdinLines.pipe(
-    Stream.map((value) => value.trim()),
-    Stream.filter((value) => value.length > 0),
-    Stream.runHead,
-  );
-  if (Option.isNone(line)) {
-    return yield* new LiveUsageError({ detail: "Nothing was read from stdin." });
-  }
-  return line.value;
-});
-
-/** `-` reads the value from stdin, keeping it out of shell history. */
-const readSecretFlag = (value: string, prompt: string) =>
-  value === "-" ? readSecretLine(prompt) : Effect.succeed(value);
 
 /**
  * Opens the sign-in page on this machine. Skipped over SSH, where it would open

@@ -33,7 +33,7 @@ import {
 import { MissingWorkspaceCard } from "./ThreadWorkspaceSheet";
 import type { useMissingWorkspace } from "./useThreadWorkspace";
 import { UsageLimitRecoveryCard } from "./UsageLimitRecoveryCard";
-import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
+import { threadLivesElsewhere } from "@t3tools/client-runtime/state/thread-backups";
 import { ThreadHandoffCard } from "./ThreadHandoffCard";
 import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
 import { useStableCallback } from "../../lib/useStableCallback";
@@ -1328,7 +1328,7 @@ function ThreadDetailBody(
   const composerSlotHidden =
     activeUserInputRequestId !== null ||
     props.creationState?.kind === "failed" ||
-    threadHandoffClosesComposer(props.selectedThread.handoff);
+    threadLivesElsewhere(props.selectedThread);
   const pendingMessageEditBlocked =
     composerSlotHidden ||
     queuedRunEditBlockedReason(
@@ -2178,7 +2178,7 @@ function ThreadDetailBody(
                       </Animated.View>
                     ) : null}
                     {draftsEnabled &&
-                    !threadHandoffClosesComposer(props.selectedThread.handoff) &&
+                    !threadLivesElsewhere(props.selectedThread) &&
                     props.queuedRunEdit === null ? (
                       <ThreadDraftsTray
                         drafts={messageDrafts.drafts}
@@ -2197,7 +2197,7 @@ function ThreadDetailBody(
                     <View
                       // With the composer closed, the card pads the home indicator itself.
                       style={
-                        threadHandoffClosesComposer(props.selectedThread.handoff)
+                        threadLivesElsewhere(props.selectedThread)
                           ? { paddingBottom: composerBottomInset }
                           : undefined
                       }

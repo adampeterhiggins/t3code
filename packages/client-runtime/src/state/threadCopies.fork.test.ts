@@ -82,6 +82,17 @@ const layout = (
   }).items.map((item) => item.thread.environmentId);
 
 describe("one row for a thread several environments hold", () => {
+  it("shows an equal copy of a thread where the thread was last moved", () => {
+    const nas = { deviceId: "nas", label: "nas", at: at(5) };
+    const stored = copy(AIR, 1, { storedOn: nas });
+    const shownFrom = (pro: EnvironmentThreadShell) => shown([pro, stored]);
+    expect(shownFrom(copy(PRO, 1))).toEqual([AIR]);
+    expect(shownFrom(copy(PRO, 1, { movedHereAt: at(4) }))).toEqual([AIR]);
+    expect(shownFrom(copy(PRO, 1, { movedHereAt: at(6) }))).toEqual([PRO]);
+    // Carried on without the device, it went further.
+    expect(shownFrom(copy(PRO, 2))).toEqual([PRO]);
+  });
+
   it("shows the copy with the newest activity, not the one touched last", () => {
     const settledLater = copy(AIR, 1, { updatedAt: at(50) });
     expect(shown([settledLater, copy(PRO, 9)])).toEqual([PRO]);

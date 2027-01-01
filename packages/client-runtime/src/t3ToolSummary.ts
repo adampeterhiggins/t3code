@@ -1772,6 +1772,75 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "backup-start": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Started a thread backup ${{ count }} time`,
+                other: part`Started a thread backup ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to back up threads ${{ count }} time`,
+                other: part`Tried to back up threads ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "backup-status": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Checked thread backups ${{ count }} time`,
+                other: part`Checked thread backups ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to check thread backups ${{ count }} time`,
+                other: part`Tried to check thread backups ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "thread-store": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Moved threads between locations ${{ count }} time`,
+                other: part`Moved threads between locations ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to move threads between locations ${{ count }} time`,
+                other: part`Tried to move threads between locations ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "history-status": {
       const count = selected.length;
       label = done

@@ -1,4 +1,11 @@
-import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
+import { runThreadBackupAction } from "./threadBackupActions.ts";
+import { canBackUpThreadsAtom } from "../../state/threadBackups.ts";
+import { LOCATION_SYMBOLS, STORAGE_DEVICE_SYMBOL } from "@t3tools/client-runtime/machine-symbols";
+import {
+  threadBackupBehaviorOptions,
+  threadCanMoveLocation,
+  threadLocation,
+} from "@t3tools/client-runtime/state/thread-backups";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { issueChoiceLabels } from "@t3tools/client-runtime/issue-presentation";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
@@ -578,7 +585,7 @@ function preloadRowIcons(theme: Theme, tone: ThreadRowTone) {
       size: 12,
       color,
     })),
-    ...Object.values(MACHINE_SYMBOLS).map((name) => ({
+    ...Object.values(LOCATION_SYMBOLS).map((name) => ({
       name,
       size: 13,
       color: tone.tertiary,
@@ -860,6 +867,10 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
   const pr = threadPrBadge(thread);
   const outline = props.outline;
   const provider = threadCardProvider(thread, context);
+  const location = threadLocation(thread, {
+    label: context.environmentLabel,
+    kind: context.machine,
+  });
   const fadeOpacity = card.fade ? FADE_OPACITY : 1;
   const fadeStyle = card.fade ? OPACITY_DIM_STYLE : OPACITY_FULL_STYLE;
   const hostPressure = live?.hostPressure ?? null;
@@ -905,8 +916,8 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
                 color: prColor(theme, pr),
                 ...(live ? { onPress: () => live.onOpenPullRequest(pr) } : {}),
               },
-        environmentLabel: context.environmentLabel,
-        environmentMachine: context.machine,
+        environmentLabel: location.label,
+        environmentMachine: location.kind,
         copiesLabel: live?.copiesLabel ?? null,
         agents: provider,
         subagents: thread.runningSubagentCount ?? 0,
@@ -1058,6 +1069,10 @@ function defaultThreadCard(
   const cardTitleParts = searchTitleParts(thread.title, context.titleQuery);
   const pr = threadPrBadge(thread);
   const provider = threadCardProvider(thread, context);
+  const location = threadLocation(thread, {
+    label: context.environmentLabel,
+    kind: context.machine,
+  });
   const fadeOpacity = card.fade ? FADE_OPACITY : 1;
   const fadeStyle = card.fade ? OPACITY_DIM_STYLE : OPACITY_FULL_STYLE;
   const project = context.project;
@@ -1158,11 +1173,11 @@ function defaultThreadCard(
           >
             {error.text}
           </Text>
-        ) : context.environmentLabel !== null ? (
+        ) : location.label !== null ? (
           <View layout={ENV_ROW_LAYOUT}>
-            {context.machine === undefined ? null : (
+            {location.kind === undefined ? null : (
               <Icon
-                name={MACHINE_SYMBOLS[context.machine]}
+                name={LOCATION_SYMBOLS[location.kind]}
                 size={13}
                 color={tone.tertiary}
                 opacity={fadeOpacity}
@@ -1176,7 +1191,7 @@ function defaultThreadCard(
               layout={FLEX_SHRINK_ONE_LAYOUT}
               style={fadeStyle}
             >
-              {[context.environmentLabel, live.copiesLabel].filter(Boolean).join(" ")}
+              {[location.label, live.copiesLabel].filter(Boolean).join(" ")}
             </Text>
           </View>
         ) : (
@@ -1402,6 +1417,12 @@ function ThreadListRowView(props: ThreadRowData) {
       case "auto-settle:disabled":
         void Actions.setThreadAutoSettle(thread, false);
         return;
+      case "backup:follow":
+      case "backup:on":
+      case "backup:off":
+      case "backup:now":
+        void runThreadBackupAction(id, thread);
+        return;
       case "move-up":
         void Actions.moveThread(thread, "up");
         return;
@@ -1524,11 +1545,11 @@ function ThreadListRowView(props: ThreadRowData) {
       config?.environment.capabilities.threadWorkspaceMoves === true &&
       threadCanChangeProject(thread) &&
       thread.archivedAt === null;
-    const canContinueElsewhere =
-      handoffPermitted &&
-      offersLinkedEnvironments(config) &&
-      thread.handoff?.state !== "departed" &&
-      thread.handoff?.state !== "departing";
+    const canBackUpThreads = appAtomRegistry.get(canBackUpThreadsAtom(thread.environmentId));
+    const canContinueElsewhere = threadCanMoveLocation(thread, {
+      moveThreads: handoffPermitted && offersLinkedEnvironments(config),
+      backUp: canBackUpThreads,
+    });
     const canGroupThreads = canOperate && config?.settings.threadGroupsEnabled === true;
     const threadGroups = canGroupThreads
       ? appAtomRegistry.get(environmentThreadShells.listedThreadGroupsAtom)
@@ -1547,6 +1568,7 @@ function ThreadListRowView(props: ThreadRowData) {
       canShareWithGuest: canShareWithGuest(sharePermitted, config),
       canMoveWorkspace,
       canContinueElsewhere,
+      canBackUpThreads,
       canTurnIntoProject:
         thread.lineage.sideChat !== true &&
         thread.worktreePath !== null &&
@@ -2037,6 +2059,7 @@ function threadRowMenu(input: {
   readonly canShareWithGuest: boolean;
   readonly canMoveWorkspace: boolean;
   readonly canContinueElsewhere: boolean;
+  readonly canBackUpThreads: boolean;
   readonly canTurnIntoProject: boolean;
   readonly canGroupThreads: boolean;
   readonly threadGroups: ReadonlyArray<ThreadGroup>;
@@ -2113,6 +2136,27 @@ function threadRowMenu(input: {
               id: "auto-settle:disabled",
               title: m(msg({ context: "never auto-settle this thread" })`Never`),
               on: thread.autoSettleDisabledAt != null,
+            },
+          ],
+        },
+      ]
+    : [];
+  const backup: RowMenuAction[] = input.canBackUpThreads
+    ? [
+        {
+          id: "backup",
+          title: m(msg("Backup behavior")),
+          image: STORAGE_DEVICE_SYMBOL,
+          subactions: [
+            ...threadBackupBehaviorOptions(thread.backup, m).map(({ value, label, checked }) => ({
+              id: `backup:${value ?? "follow"}`,
+              title: label,
+              on: checked,
+            })),
+            {
+              id: "backup:now",
+              title: m(msg("Back up now")),
+              disabled: thread.storedOn != null,
             },
           ],
         },
@@ -2209,7 +2253,7 @@ function threadRowMenu(input: {
       ? [
           {
             id: "continue-elsewhere",
-            title: m(msg("Continue on another machine")),
+            title: m(msg("Move to location")),
             image: "arrow.up.right",
             disabled: !threadRuntimeCanArchive(thread.runtime),
           },
@@ -2229,7 +2273,7 @@ function threadRowMenu(input: {
     copies: input.copies,
     destructive: [DELETE],
   };
-  const trailingWithArchive = [...copy, ...autoSettle, ARCHIVE];
+  const trailingWithArchive = [...copy, ...autoSettle, ...backup, ARCHIVE];
   const layout = (parts: Parameters<typeof layoutThreadListRowMenuActions<RowMenuAction>>[0]) =>
     layoutThreadListRowMenuActions<RowMenuAction>(parts, m).map(toMenuEntry);
   const settle: RowMenuAction = {
@@ -2259,7 +2303,7 @@ function threadRowMenu(input: {
       ...shared,
       direct: [ARCHIVE, ...pin, ...quickTail],
       organize: [...organizeBase, ...reorder],
-      trailing: copy,
+      trailing: [...copy, ...backup],
     });
   }
   if (input.variant === "slim") {

@@ -17,6 +17,7 @@ export interface ThreadRowPermissions {
   readonly triageOnly: boolean;
   readonly canShareWithGuest: boolean;
   readonly canMoveThreads: boolean;
+  readonly canBackUpThreads: boolean;
   /** The machine has Thread groups on and this connection may change its threads. */
   readonly canGroupThreads: boolean;
 }
@@ -26,6 +27,7 @@ export const DEFAULT_THREAD_ROW_PERMISSIONS: ThreadRowPermissions = {
   triageOnly: true,
   canShareWithGuest: false,
   canMoveThreads: false,
+  canBackUpThreads: false,
   canGroupThreads: false,
 };
 
@@ -35,6 +37,7 @@ function samePermissions(left: ThreadRowPermissions, right: ThreadRowPermissions
     left.triageOnly === right.triageOnly &&
     left.canShareWithGuest === right.canShareWithGuest &&
     left.canMoveThreads === right.canMoveThreads &&
+    left.canBackUpThreads === right.canBackUpThreads &&
     left.canGroupThreads === right.canGroupThreads
   );
 }
@@ -58,6 +61,7 @@ export function createThreadRowPermissionsAtom(input: {
   ) => Atom.Atom<AsyncResult.AsyncResult<AuthSessionState, unknown>>;
   readonly guestSharePermissionAtom: (environmentId: EnvironmentId) => Atom.Atom<boolean>;
   readonly moveThreadPermissionAtom: (environmentId: EnvironmentId) => Atom.Atom<boolean>;
+  readonly canBackUpThreadsAtom: (environmentId: EnvironmentId) => Atom.Atom<boolean>;
 }): Atom.Atom<ReadonlyMap<EnvironmentId, ThreadRowPermissions>> {
   let previous = new Map<EnvironmentId, ThreadRowPermissions>();
   return Atom.make((get) => {
@@ -79,6 +83,7 @@ export function createThreadRowPermissionsAtom(input: {
         ),
         canMoveThreads:
           get(input.moveThreadPermissionAtom(environmentId)) && offersLinkedEnvironments(config),
+        canBackUpThreads: get(input.canBackUpThreadsAtom(environmentId)),
         canGroupThreads: canOperateThread && config?.settings.threadGroupsEnabled === true,
       };
     };

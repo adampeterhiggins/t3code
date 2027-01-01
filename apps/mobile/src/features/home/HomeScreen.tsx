@@ -1001,6 +1001,7 @@ export function HomeScreen(props: HomeScreenProps) {
         triageOnly={rowPermissions.triageOnly}
         canShareWithGuest={rowPermissions.canShareWithGuest}
         canMoveThreads={rowPermissions.canMoveThreads}
+        canBackUpThreads={rowPermissions.canBackUpThreads}
         settlementSupported={snoozePresetsByEnvironmentId.has(thread.environmentId)}
         onSettleThread={handleSettleThread}
         snoozeSupported={snoozePresetsByEnvironmentId.has(thread.environmentId)}

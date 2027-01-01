@@ -10,9 +10,10 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { storedThreadNotice } from "@t3tools/client-runtime/state/thread-backups";
 import { Navigate, useNavigate } from "@tanstack/react-router";
-import { mSource, msg, useGT } from "gt-react";
-import { ArrowUpRightIcon, MonitorUpIcon, TriangleAlertIcon } from "lucide-react";
+import { mSource, msg, useGT, useMessages } from "gt-react";
+import { ArrowUpRightIcon, HardDriveIcon, MonitorUpIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 
 import { environmentCatalog } from "~/connection/catalog";
@@ -25,22 +26,31 @@ import {
   openThreadHandoffDialog,
   threadHandoffEnvironment,
 } from "~/state/threadHandoff";
+import { environmentServerConfigsAtom } from "~/state/server";
+import { threadBackupEnvironment } from "~/state/threadBackups";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { linkedThreadRouteParams } from "../../linkedThreadSurface";
 import { buildThreadRouteParams } from "../../threadRoutes";
+import { runThreadBackupJob } from "../threadBackups/threadBackupActions";
 import { Button } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 
-type HandoffShell = Pick<EnvironmentThreadShell, "environmentId" | "id" | "handoff"> & {
+type HandoffShell = Pick<
+  EnvironmentThreadShell,
+  "environmentId" | "id" | "handoff" | "storedOn"
+> & {
   readonly linkOrigin?: EnvironmentThreadShell["linkOrigin"];
 };
 
-/** Why the composer is closed while a thread moves away, or null when it is open. */
+/** Why the composer is closed while a thread lives elsewhere, or null when it is open. */
 export function threadHandoffSendBlockReason(
-  shell: Pick<EnvironmentThreadShell, "handoff"> | null | undefined,
+  shell: Pick<EnvironmentThreadShell, "handoff" | "storedOn"> | null | undefined,
   resolve: MessageResolver = mSource,
 ): string | null {
+  if (shell?.storedOn != null) {
+    return resolve(msg`Lives on ${{ device: shell.storedOn.label }}`);
+  }
   const handoff = shell?.handoff;
   if (!threadHandoffClosesComposer(handoff)) return null;
   return handoff.state === "departing"
@@ -76,8 +86,55 @@ export function ThreadHandoffFollower({
   );
 }
 
+/** The notice of a thread that lives on a storage device, with the way to carry on with it. */
+function useStoredThreadBannerItem(
+  shell: HandoffShell | null | undefined,
+): ComposerBannerStackItem | null {
+  const gt = useGT();
+  const messages = useMessages();
+  const [moving, setMoving] = useState(false);
+  const environmentId = shell?.environmentId ?? null;
+  const allowed = useAtomValue(
+    threadBackupEnvironment.bringBack.permissionAtom(shell?.storedOn ? environmentId : null),
+  );
+  const machine = useAtomValue(
+    environmentServerConfigsAtom,
+    (configs) =>
+      (environmentId === null ? undefined : configs.get(environmentId))?.environment.label,
+  );
+  if (shell?.storedOn == null) return null;
+  const notice = storedThreadNotice(shell.storedOn, machine ?? gt`this machine`, messages);
+  return {
+    id: `thread-stored:${shell.id}`,
+    variant: "info",
+    icon: <HardDriveIcon />,
+    title: notice.title,
+    description: notice.description,
+    ...(allowed
+      ? {
+          actions: (
+            <Button
+              size="xs"
+              variant="ghost"
+              disabled={moving}
+              onClick={() => {
+                setMoving(true);
+                void runThreadBackupJob("bring-back", shell.environmentId, [shell.id]).finally(() =>
+                  setMoving(false),
+                );
+              }}
+            >
+              {moving ? gt`Moving…` : notice.action}
+            </Button>
+          ),
+        }
+      : {}),
+  };
+}
+
 /**
- * The notice for a thread's move to a linked machine: waiting (with a way to keep it here),
+ * The notice for a thread that lives elsewhere or is on its way: on a storage device, or
+ * moving to a linked machine: waiting (with a way to keep it here),
  * under way, moved (with a way to open it there), or failed (with a way to try again).
  */
 export function useThreadHandoffBannerItem(
@@ -98,6 +155,8 @@ export function useThreadHandoffBannerItem(
   const canAdopt = useAtomValue(
     threadHandoffEnvironment.adopt.permissionAtom(shell?.environmentId ?? null),
   );
+  const stored = useStoredThreadBannerItem(shell);
+  if (stored !== null) return stored;
   const handoff = shell?.handoff ?? null;
   if (shell != null && handoff === null && threadAwaitsAdoption(shell)) {
     const origin = shell.linkOrigin?.label ?? "";

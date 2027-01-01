@@ -25,6 +25,7 @@ const SETTINGS_ROUTE_ROW_ID: Readonly<
   LinkEnvironment: "environments",
   LinkedEnvironments: "environments",
   DesktopUpdates: "environments",
+  ThreadBackups: "environments",
   StorageDevices: "environments",
   StorageDeviceNew: "environments",
   EnvironmentRoute: "environments",

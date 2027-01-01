@@ -38,7 +38,9 @@ import * as PeerLinks from "../peer/PeerLinks.ts";
 import * as DesktopBuildStore from "./DesktopBuildStore.ts";
 import * as MacSigning from "./MacSigning.ts";
 import * as SigningCertificate from "./SigningCertificate.ts";
-import * as StorageDevices from "./StorageDevices.ts";
+import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
+import * as StorageDevices from "../storageDevices/StorageDevices.ts";
+import { addRecoveryCodes } from "../threadBackups/recoveryCodes.ts";
 
 /** An update check waits this long on a machine that is asleep, then goes on without it. */
 const SOURCE_TIMEOUT = Duration.seconds(12);
@@ -132,6 +134,7 @@ const make = Effect.gen(function* () {
   const signing = yield* MacSigning.MacSigning;
   const certificate = yield* SigningCertificate.SigningCertificate;
   const environment = yield* ServerEnvironment.ServerEnvironment;
+  const secrets = yield* ServerSecretStore.ServerSecretStore;
   const httpClient = yield* HttpClient.HttpClient;
   const layerScope = yield* Scope.Scope;
   /** Kept for the download that follows a check. */
@@ -243,7 +246,12 @@ const make = Effect.gen(function* () {
               ? Effect.void
               : response.json.pipe(
                   Effect.flatMap(decodeSharedDevices),
-                  Effect.flatMap((shared) => devices.keepShared({ environmentId, label, shared })),
+                  Effect.flatMap((shared) =>
+                    devices
+                      .keepShared({ environmentId, label, shared })
+                      .pipe(Effect.andThen(addRecoveryCodes(shared.backupCodes ?? {}))),
+                  ),
+                  Effect.provideService(ServerSecretStore.ServerSecretStore, secrets),
                 ),
           ),
           Effect.scoped,
