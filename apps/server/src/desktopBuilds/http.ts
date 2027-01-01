@@ -170,9 +170,9 @@ const makeRoutes = Effect.gen(function* () {
           Effect.option,
         );
         if (Option.isNone(body)) return refusal(400, "invalid_request");
-        const shared: PeerLinkStorageDevicesResponse = {
-          devices: yield* devices.shareWith(body.value.publicKey),
-        };
+        const shared: PeerLinkStorageDevicesResponse = yield* devices.shareWith(
+          body.value.publicKey,
+        );
         return HttpServerResponse.jsonUnsafe(shared, { headers: HEADERS });
       }),
     ),
@@ -187,9 +187,7 @@ const makeRoutes = Effect.gen(function* () {
           PeerLinkSigningCertificateRequest,
         ).pipe(Effect.option);
         if (Option.isNone(body)) return refusal(400, "invalid_request");
-        const given: PeerLinkSigningCertificateResponse = {
-          certificate: yield* certificate.giveTo(body.value),
-        };
+        const given: PeerLinkSigningCertificateResponse = yield* certificate.giveTo(body.value);
         return HttpServerResponse.jsonUnsafe(given, { headers: HEADERS });
       }),
     ),

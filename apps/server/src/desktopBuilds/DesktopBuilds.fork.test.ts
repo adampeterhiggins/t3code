@@ -153,7 +153,8 @@ const layerMac = (keychain: Ref.Ref<ReadonlyArray<MacSigning.SigningIdentity>>) 
 
 /** One of the user's machines, with a build folder and storage devices of its own. */
 const layerMachine = (ssh: ReturnType<typeof layerSshTo>, mac: ReturnType<typeof layerMac>) =>
-  Layer.mergeAll(DesktopBuildStore.layer, StorageDevices.layer, SigningCertificate.layer).pipe(
+  Layer.merge(DesktopBuildStore.layer, SigningCertificate.layer).pipe(
+    Layer.provideMerge(StorageDevices.layer),
     Layer.provide(ssh),
     Layer.provideMerge(mac),
     Layer.provideMerge(ServerSecretStore.layer),
@@ -219,6 +220,7 @@ const makeFleet = Effect.gen(function* () {
     miniStore: Context.get(mini, DesktopBuildStore.DesktopBuildStore),
     miniDevices: Context.get(mini, StorageDevices.StorageDevices),
     builds: Context.get(mini, DesktopBuilds.DesktopBuilds),
+    airBuilds: Context.get(airServices, DesktopBuilds.DesktopBuilds),
   };
 });
 
@@ -484,6 +486,97 @@ describe("desktop builds across machines", () => {
       yield* Ref.set(fleet.keychain, []);
       yield* fleet.builds.learnCertificate;
       expect(yield* held).toEqual([]);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("has each Mac pass the certificate on, and follow the latest sharing decision", () =>
+    Effect.gen(function* () {
+      const fleet = yield* makeFleet;
+      const held = certificate("A", "TEAM", 2027);
+      // Both have it, as Macs set up by hand do, so nothing has to be added to a keychain.
+      yield* Ref.set(fleet.keychain, [held]);
+      yield* Ref.set(fleet.airKeychain, [held]);
+      yield* linkTo(fleet.links, fleet.air, "full-access");
+      const third = {
+        environmentId: EnvironmentId.make("environment-third"),
+        label: "Third",
+        fingerprints: [],
+        sharingChangedAt: -1,
+      };
+      const given = fleet.certificate
+        .giveTo(third)
+        .pipe(Effect.map((answer) => answer.certificate?.fingerprint));
+      const learned = fleet.builds.learnCertificate.pipe(
+        Effect.andThen(fleet.certificate.summary),
+        Effect.map((summary) => summary?.sharing),
+      );
+      expect(yield* learned).toBe("off");
+      expect(yield* given).toBeUndefined();
+
+      yield* fleet.airCertificate.setSharing(true);
+      expect(yield* learned).toBe("on");
+      expect(yield* given).toBe(held.fingerprint);
+
+      // A Mac that has not heard it was turned off does not turn it back on.
+      yield* fleet.certificate.setSharing(false);
+      expect(yield* learned).toBe("off");
+      expect(yield* given).toBeUndefined();
+
+      yield* fleet.airCertificate.setSharing(true);
+      expect(yield* learned).toBe("on");
+      yield* fleet.airCertificate.setSharing(false);
+      expect(yield* learned).toBe("off");
+
+      // Another team's key is never replaced, nor shared because someone else's is.
+      const other = certificate("C", "OTHER", 2026);
+      yield* Ref.set(fleet.keychain, [other]);
+      yield* fleet.airCertificate.setSharing(true);
+      expect(yield* learned).toBe("off");
+      expect(yield* Ref.get(fleet.keychain)).toEqual([other]);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("leaves the certificate on a storage device for Macs that are never awake together", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const fleet = yield* makeFleet;
+      const shared = certificate("A", "TEAM", 2027);
+      yield* Ref.set(fleet.airKeychain, [shared]);
+      const device = yield* fleet.airDevices.add({ ...nas, password: Redacted.make("hunter2") });
+      yield* linkTo(fleet.links, fleet.air, "full-access");
+      yield* fleet.builds.storageDevices;
+      yield* Ref.set(fleet.air.asleep, true);
+
+      const file = `${fleet.home}/${nas.folder}/.t3code-secret-${device.id}`;
+      yield* fleet.airBuilds.learnCertificate;
+      expect(yield* fs.exists(file)).toBe(false);
+      yield* fleet.airCertificate.setSharing(true);
+      yield* fleet.airBuilds.learnCertificate;
+      expect((yield* fleet.airCertificate.summary)?.sharedWith).toEqual(["nas"]);
+      const sealed = yield* fs.readFileString(file);
+      expect(Buffer.from(sealed, "base64").toString("latin1")).not.toMatch(/TEAM|AAAA|one-time/);
+      expect(Number((yield* fs.stat(file)).mode) & 0o077).toBe(0);
+
+      yield* fleet.builds.learnCertificate;
+      expect(yield* Ref.get(fleet.keychain)).toEqual([shared]);
+      expect((yield* fleet.certificate.summary)?.sharing).toBe("on");
+
+      // Tampering reads as nothing there, and is put right.
+      const bytes = Buffer.from(sealed, "base64");
+      bytes[40]! ^= 1;
+      yield* fs.writeFileString(file, bytes.toString("base64"));
+      yield* fleet.builds.learnCertificate;
+      expect((yield* fleet.certificate.summary)?.sharing).toBe("on");
+
+      // Turned off on one, the device drops its copy and the other hears of it there.
+      yield* fleet.certificate.setSharing(false);
+      yield* fleet.builds.learnCertificate;
+      expect((yield* fs.readFileString(file)).length).toBeLessThan(200);
+      yield* fleet.airBuilds.learnCertificate;
+      expect((yield* fleet.airCertificate.summary)?.sharing).toBe("off");
+
+      yield* fleet.airDevices.remove(device.id);
+      expect(yield* fs.exists(file)).toBe(false);
     }).pipe(Effect.provide(services)),
   );
 

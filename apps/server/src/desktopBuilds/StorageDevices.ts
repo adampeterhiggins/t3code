@@ -1,10 +1,15 @@
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- authenticated encryption, which Effect has none of.
+import * as NodeCrypto from "node:crypto";
+
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   StorageDevice,
   StorageDeviceError,
+  StorageDeviceSealingKey,
   type StorageDeviceAddInput,
   type StorageDeviceRemoveResult,
   type StorageDeviceSummary,
+  type PeerLinkStorageDevicesResponse,
 } from "@t3tools/contracts/storageDevice";
 import { isSshAuthFailure } from "@t3tools/ssh/auth";
 import {
@@ -52,11 +57,13 @@ const OwnDevice = Schema.Struct({
   device: StorageDevice,
   /** Linked machines' public keys this machine has let in there. */
   sharedKeys: Schema.Array(Schema.String),
+  sealingKey: Schema.optionalKey(StorageDeviceSealingKey),
 });
 const SharedDevices = Schema.Struct({
   environmentId: EnvironmentId,
   label: Schema.String,
   devices: Schema.Array(StorageDevice),
+  sealingKeys: Schema.optionalKey(Schema.Record(Schema.String, StorageDeviceSealingKey)),
 });
 const State = Schema.Struct({
   own: Schema.Array(OwnDevice),
@@ -72,6 +79,8 @@ const EMPTY: State = { own: [], shared: [] };
 export interface KnownStorageDevice {
   readonly device: StorageDevice;
   readonly sharedBy: StorageDeviceSummary["sharedBy"];
+  /** Missing until the machine it was added on has made one and shared it. */
+  readonly sealingKey: string | undefined;
 }
 
 /**
@@ -91,12 +100,12 @@ export class StorageDevices extends Context.Service<
     readonly remove: (id: string) => Effect.Effect<StorageDeviceRemoveResult, StorageDeviceError>;
     readonly publicKey: Effect.Effect<string, StorageDeviceError>;
     /** Lets a linked environment's key in to the devices added here, and names those it can use. */
-    readonly shareWith: (publicKey: string) => Effect.Effect<ReadonlyArray<StorageDevice>>;
+    readonly shareWith: (publicKey: string) => Effect.Effect<PeerLinkStorageDevicesResponse>;
     /** Replaces what one linked environment shares. */
     readonly keepShared: (from: {
       readonly environmentId: EnvironmentId;
       readonly label: string;
-      readonly devices: ReadonlyArray<StorageDevice>;
+      readonly shared: PeerLinkStorageDevicesResponse;
     }) => Effect.Effect<void>;
     /** Forgets devices shared by environments no longer linked. */
     readonly retainSharedBy: (environmentIds: ReadonlyArray<EnvironmentId>) => Effect.Effect<void>;
@@ -114,6 +123,19 @@ export class StorageDevices extends Context.Service<
       build: DesktopBuild,
       filePath: (name: string) => string,
     ) => Effect.Effect<"saved" | "already_there" | "newer_there", StorageDeviceError>;
+    /** Makes the keys that `all` and `shareWith` then give, for devices added here. */
+    readonly ensureSealingKeys: Effect.Effect<void>;
+    /**
+     * A secret the user's machines leave for each other. The device holds only the sealed form, so
+     * nobody reads it there. None when it has none, or one this machine's key does not open.
+     */
+    readonly readSecret: (
+      known: KnownStorageDevice,
+    ) => Effect.Effect<Option.Option<string>, StorageDeviceError>;
+    readonly writeSecret: (
+      known: KnownStorageDevice,
+      secret: string,
+    ) => Effect.Effect<void, StorageDeviceError>;
   }
 >()("t3/desktopBuilds/StorageDevices") {}
 
@@ -123,6 +145,36 @@ const placeOf = (device: Omit<StorageDevice, "id" | "label">) =>
 /** Within quotes, so a folder's spaces and quotes stay part of its name. */
 const remotePath = (device: StorageDevice, name: string) =>
   shellSingleQuote(`${device.folder.replace(/\/+$/, "")}/${name}`);
+
+/** Named by id: the same folder added on two machines has a key from each. */
+const secretPath = (device: StorageDevice) => remotePath(device, `.t3code-secret-${device.id}`);
+
+const CIPHER = "aes-256-gcm";
+const IV_BYTES = 12;
+const TAG_BYTES = 16;
+
+const seal = (key: string, secret: string) => {
+  const iv = NodeCrypto.randomBytes(IV_BYTES);
+  const cipher = NodeCrypto.createCipheriv(CIPHER, Buffer.from(key, "base64"), iv);
+  const body = Buffer.concat([cipher.update(secret, "utf8"), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), body]).toString("base64");
+};
+
+/** Throws when the key is another one, or the device changed the contents. */
+const unseal = (key: string, sealed: string) => {
+  const bytes = Buffer.from(sealed, "base64");
+  const decipher = NodeCrypto.createDecipheriv(
+    CIPHER,
+    Buffer.from(key, "base64"),
+    bytes.subarray(0, IV_BYTES),
+    { authTagLength: TAG_BYTES },
+  );
+  decipher.setAuthTag(bytes.subarray(IV_BYTES, IV_BYTES + TAG_BYTES));
+  return (
+    decipher.update(bytes.subarray(IV_BYTES + TAG_BYTES), undefined, "utf8") +
+    decipher.final("utf8")
+  );
+};
 
 const ssh = (script: string) => `sh -c ${shellSingleQuote(script)}`;
 
@@ -284,11 +336,19 @@ const make = Effect.gen(function* () {
   const all = read.pipe(
     Effect.map((state) => {
       const known = new Map<string, KnownStorageDevice>();
-      for (const { device } of state.own) known.set(placeOf(device), { device, sharedBy: null });
-      for (const { environmentId, label, devices } of state.shared) {
+      for (const { device, sealingKey } of state.own) {
+        known.set(placeOf(device), { device, sharedBy: null, sealingKey });
+      }
+      for (const { environmentId, label, devices, sealingKeys } of state.shared) {
         for (const device of devices) {
           const place = placeOf(device);
-          if (!known.has(place)) known.set(place, { device, sharedBy: { environmentId, label } });
+          if (!known.has(place)) {
+            known.set(place, {
+              device,
+              sharedBy: { environmentId, label },
+              sealingKey: sealingKeys?.[device.id],
+            });
+          }
         }
       }
       return [...known.values()];
@@ -305,7 +365,7 @@ const make = Effect.gen(function* () {
     return parseDesktopBuild(yield* run(device, `if [ -e ${manifest} ]; then cat ${manifest}; fi`));
   });
 
-  const summarize = ({ device, sharedBy }: KnownStorageDevice) =>
+  const summarize = ({ device, sharedBy }: Omit<KnownStorageDevice, "sealingKey">) =>
     newestBuild(device).pipe(
       Effect.map((build): StorageDeviceSummary => ({
         ...device,
@@ -431,11 +491,15 @@ const make = Effect.gen(function* () {
         device.port === own.device.port &&
         device.username === own.device.username;
       // Another folder under the same login still needs the keys.
+      const forgetSecret = `rm -f ${secretPath(own.device)}`;
       if (state.own.some((other) => other !== own && sameLogin(other))) {
+        yield* run(own.device, forgetSecret).pipe(Effect.ignore({ log: true }));
         return { removed: true, keysRemain: false };
       }
       const keysRemain = yield* publicKey.pipe(
-        Effect.flatMap((key) => run(own.device, revokeScript([key, ...own.sharedKeys]))),
+        Effect.flatMap((key) =>
+          run(own.device, `${forgetSecret}; ${revokeScript([key, ...own.sharedKeys])}`),
+        ),
         Effect.as(false),
         Effect.orElseSucceed(() => true),
       );
@@ -443,8 +507,42 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const ensureSealingKeys = update((state) => ({
+    ...state,
+    own: state.own.map((entry) =>
+      entry.sealingKey === undefined
+        ? { ...entry, sealingKey: NodeCrypto.randomBytes(32).toString("base64") }
+        : entry,
+    ),
+  })).pipe(Effect.ignore({ log: true }));
+
+  const readSecret: StorageDevices["Service"]["readSecret"] = Effect.fn(
+    "StorageDevices.readSecret",
+  )(function* ({ device, sealingKey }) {
+    if (sealingKey === undefined) return Option.none();
+    const file = secretPath(device);
+    const sealed = yield* run(device, `if [ -e ${file} ]; then cat ${file}; fi`);
+    return yield* Effect.try({ try: () => unseal(sealingKey, sealed), catch: storageFailed }).pipe(
+      Effect.option,
+    );
+  });
+
+  const writeSecret: StorageDevices["Service"]["writeSecret"] = Effect.fn(
+    "StorageDevices.writeSecret",
+  )(function* ({ device, sealingKey }, secret) {
+    if (sealingKey === undefined) return;
+    // Two machines can write at once, so each has a file of its own until it is complete.
+    const incoming = remotePath(device, `.incoming-${yield* random.uuidV4()}`);
+    yield* run(
+      device,
+      `umask 077; mkdir -p ${shellSingleQuote(device.folder)} && cat > ${incoming} && mv -f ${incoming} ${secretPath(device)}`,
+      { stdin: seal(sealingKey, secret) },
+    );
+  });
+
   const shareWith: StorageDevices["Service"]["shareWith"] = Effect.fn("StorageDevices.shareWith")(
     function* (key) {
+      yield* ensureSealingKeys;
       const { own } = yield* read.pipe(Effect.orElseSucceed(() => EMPTY));
       const admitted = yield* Effect.forEach(
         own,
@@ -468,15 +566,23 @@ const make = Effect.gen(function* () {
               ),
         { concurrency: 4 },
       );
-      return admitted.flatMap(Option.toArray);
+      const shared = admitted.flatMap(Option.toArray);
+      return {
+        devices: shared,
+        sealingKeys: Object.fromEntries(
+          own.flatMap(({ device, sealingKey }) =>
+            sealingKey !== undefined && shared.includes(device) ? [[device.id, sealingKey]] : [],
+          ),
+        ),
+      };
     },
   );
 
-  const keepShared: StorageDevices["Service"]["keepShared"] = ({ environmentId, label, devices }) =>
+  const keepShared: StorageDevices["Service"]["keepShared"] = ({ environmentId, label, shared }) =>
     update((state) => {
-      const entry = { environmentId, label, devices };
+      const entry = { environmentId, label, ...shared };
       const held = state.shared.some((shared) => shared.environmentId === environmentId);
-      if (devices.length === 0) {
+      if (shared.devices.length === 0) {
         return {
           ...state,
           shared: state.shared.filter((shared) => shared.environmentId !== environmentId),
@@ -616,6 +722,9 @@ const make = Effect.gen(function* () {
     newestBuild,
     openFile,
     saveBuild,
+    ensureSealingKeys,
+    readSecret,
+    writeSecret,
   });
 });
 

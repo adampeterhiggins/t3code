@@ -2076,12 +2076,20 @@ machine's own page. From there:
   back if the new one cannot be written.
 - **Install on another Mac** makes a Terminal command for a Mac with no T3 Code, or the regular one.
   It works for an hour and runs the installer only if it matches a hash in the command.
-- **Share signing certificate with linked Macs**, off by default, gives this Mac's certificate and its
-  private key to Macs linked with full access, so they can build too. They fetch it when they look
-  for updates, over the link; on a plain `http://` address, that is only as private as the network. macOS may ask
-  for a password on this Mac once, and a renewed certificate has to be shared again. A Mac that already
-  has a certificate from another team keeps its own. Unlinking does not take it back, and says so.
-  The server keeps the shared copy in its secret store until sharing is turned off.
+- **Share signing certificate with linked Macs**, off by default, is one setting for all your Macs. It
+  gives the certificate and its private key to every Mac linked with full access, so they can build
+  too. Each Mac that has it passes it on to Macs linked to it, so it reaches them all even when they
+  are not all linked to each other. They fetch it when they look for updates, over the link; on a
+  plain `http://` address, that is only as private as the network. macOS may ask for a password once,
+  on the Mac that turns it on, and a renewed certificate has to be shared again. Turning it off on any
+  Mac reaches the others the same way, and stops new Macs getting it; those that have it keep it. A
+  Mac that already has a certificate from another team keeps its own. Unlinking does not take it
+  back, and says so. Each server keeps the copy it passes on in its secret store until sharing is off.
+- **Storage devices keep a copy too**, so a Mac can get the certificate, or hear that sharing changed,
+  when no other Mac is awake. The copy is encrypted with a key your Macs give each other over full-access
+  links and never write to the device, because a device that could read it could sign a build your
+  Macs would install. So a Mac has to have been linked to the one that added the device first. Turning
+  sharing off replaces the copy, and removing the device deletes it.
 
 None of this is offered to agents over MCP: it hands out a signing key or replaces the running app.
 

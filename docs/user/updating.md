@@ -56,10 +56,11 @@ This works for builds made with `make update-next`. The regular releases are unc
      newest build, and opens again. Anything running on that Mac stops.
    - For a Mac without your build, select **Install on another Mac**, then paste the command into
      Terminal there. It works for an hour. Link the Mac afterwards.
-   - To build on your other Macs too, turn on **Share signing certificate with linked Macs**. Macs linked
-     with full access get it at their next update check. macOS may ask for a password on the Mac you
-     share from. Anyone who has the certificate can sign apps as you, so only do this if every Mac you
-     link is yours. Turning it off, or unlinking a Mac, does not remove copies already shared.
+   - To build on your other Macs too, turn on **Share signing certificate with linked Macs**. One switch
+     covers all your Macs. Each one linked with full access gets the certificate at its next update
+     check and passes it on. macOS may ask for a password once. Anyone who has the certificate can
+     sign apps as you, so only do this if every Mac you link is yours. Turning it off, or unlinking a
+     Mac, does not remove copies already shared.
 4. To update while the other machines sleep, add an always-on device such as a NAS: **Settings →
    Environments → Storage devices → Add** on web and desktop, or **Settings → Environments**, a
    machine, then **Storage devices** on mobile. It needs SSH turned on and a user with a home folder. On a Synology NAS, that means
@@ -69,6 +70,9 @@ This works for builds made with `make update-next`. The regular releases are unc
 You enter the device's password once. T3 Code uses it to let in a key made only for this, and does
 not save it. Machines linked with full access pick the device up from each other at their next
 update check. Agents never run on a storage device.
+
+While certificate sharing is on, the device also keeps an encrypted copy of the certificate for Macs
+that are awake when the others are not. The device cannot read it.
 
 To stop using one, select **Remove** on the machine where you added it. The builds on it stay. If it
 was off at the time, T3 Code tells you which lines to delete there so it no longer accepts your
