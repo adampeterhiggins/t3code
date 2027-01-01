@@ -1,6 +1,7 @@
 import { CommandId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   HistoryTransferError,
+  type HistoryImportHome,
   type HistoryImportInput,
   type HistoryImportPreview,
   type HistoryTransferJob,
@@ -20,6 +21,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as SqlClient from "effect/sql/SqlClient";
+import type * as SqlError from "effect/sql/SqlError";
 
 import * as ServerConfig from "../config.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
@@ -45,7 +47,21 @@ import {
   listAttachmentFiles,
   threadAttachmentNames,
 } from "./attachmentFiles.ts";
-import { historyFilingEventId, historyImportEventId } from "./historyImportEvent.ts";
+import {
+  type CatchUpPlan,
+  mergedThread,
+  planCatchUp,
+  planRows,
+  readThreadHere,
+  runStatements,
+  type SourceTable,
+  type Statement,
+} from "./catchUp.ts";
+import {
+  historyCatchUpEventId,
+  historyFilingEventId,
+  historyImportEventId,
+} from "./historyImportEvent.ts";
 import {
   type HistorySource,
   locateHistorySource,
@@ -62,8 +78,10 @@ import {
 } from "./projectMatching.ts";
 import {
   applyFilingUpdate,
+  caughtUpFiling,
   type GroupOrigin,
   importedFiling,
+  importedHome,
   planFilingUpdates,
   planGroupUpdates,
   recordGroups,
@@ -79,7 +97,9 @@ import {
 /** Bounds how much of a thread is in memory, and how long one write holds up the server's own. */
 const CHUNK_BYTES = 1024 * 1024;
 const CHUNK_ROWS = 500;
-const LISTED_FAILURES = 50;
+const LISTED_THREADS = 50;
+/** How often a thread that keeps changing here, such as by being read, is tried again. */
+const CATCH_UP_ATTEMPTS = 5;
 const FREE_SPACE_HEADROOM = 1.2;
 
 export type HistoryImportProgress = Partial<
@@ -92,6 +112,9 @@ export type HistoryImportProgress = Partial<
     | "existingThreads"
     | "updatedThreads"
     | "updatedGroups"
+    | "caughtUpThreads"
+    | "behindThreads"
+    | "behindThreadCount"
     | "projectsCreated"
     | "scheduledTasks"
     | "scheduledTasksSkipped"
@@ -117,8 +140,9 @@ export class HistoryImporter extends Context.Service<
       input: HistoryImportInput,
     ) => Effect.Effect<HistoryImportPreview, HistoryTransferError>;
     /**
-     * Adds the folder's threads that are not here yet, and files the others as the folder has
-     * them. Stopping it keeps whole threads only.
+     * Adds the folder's threads that are not here yet, brings the others up to date where nobody
+     * carried them on here, and files them as the folder has them. Stopping it keeps whole
+     * threads only.
      */
     readonly import: (
       input: HistoryImportInput,
@@ -344,6 +368,19 @@ const make = Effect.gen(function* () {
     Effect.provideService(SqlClient.SqlClient, sql),
   );
 
+  const planUpdates = (
+    open: Pick<OpenSource, "sql">,
+    existing: ReadonlyArray<ThreadIndexRow>,
+  ): Effect.Effect<CatchUpPlan, SqlError.SqlError> =>
+    planCatchUp(open.sql, existing).pipe(Effect.provideService(SqlClient.SqlClient, sql));
+
+  const behind = (kept: CatchUpPlan["kept"]) => ({
+    behindThreadCount: kept.length,
+    behindThreads: kept
+      .slice(0, LISTED_THREADS)
+      .map(({ thread: { threadId, title }, reason }) => ({ threadId, title, reason })),
+  });
+
   const projectIdsOf = (threads: ReadonlyArray<ThreadIndexRow>) =>
     new Set(threads.map((thread) => thread.projectId));
 
@@ -356,6 +393,7 @@ const make = Effect.gen(function* () {
       const matches = yield* matchProjects(open, used, mapPath);
       const tasks = yield* readTasks(open.sql, used);
       const organization = yield* planOrganization(open, existing, input.overwrite === true);
+      const catchUp = yield* planUpdates(open, existing);
       const inProject = (threads: ReadonlyArray<ThreadIndexRow>, id: string) =>
         threads.filter((thread) => thread.projectId === id).length;
       return {
@@ -366,6 +404,8 @@ const make = Effect.gen(function* () {
         newThreads: fresh.length,
         existingThreads: existing.length,
         updatedThreads: organization.threads.updates.length,
+        caughtUpThreads: catchUp.updates.length,
+        ...behind(catchUp.kept),
         keptThreads: organization.threads.kept,
         updatedGroups: Object.keys(organization.groups.changed).length,
         keptGroups: organization.groups.kept,
@@ -449,11 +489,7 @@ const make = Effect.gen(function* () {
   /** The rows of one thread in order, a bounded part at a time. */
   const copyRows = Effect.fnUntraced(function* (
     source: SqlClient.SqlClient,
-    tables: ReadonlyArray<{
-      readonly name: string;
-      readonly thread: string;
-      readonly columns: ReadonlyArray<string>;
-    }>,
+    tables: ReadonlyArray<SourceTable>,
     thread: {
       readonly threadId: string;
       readonly endedAt: string;
@@ -520,6 +556,51 @@ const make = Effect.gen(function* () {
   const isSafeGroupRow = (row: Record<string, unknown>) =>
     typeof row.url !== "string" || /^https?:\/\//i.test(row.url);
 
+  /** Adds the settings and links of the tab group a thread sits in, next to any that are here. */
+  const groupStatements = Effect.fnUntraced(function* (
+    source: SqlClient.SqlClient,
+    groupColumns: ReadonlyMap<string, ReadonlyArray<string>>,
+    threadId: string,
+    wanted: (row: Record<string, unknown>) => boolean,
+  ) {
+    const statements: Array<Statement> = [];
+    for (const [table, columns] of groupColumns) {
+      const quoted = columns.map(quoteIdentifier).join(", ");
+      const rows = yield* source.unsafe<Record<string, unknown>>(
+        `SELECT ${quoted} FROM ${table}
+         WHERE group_id IN (SELECT group_id FROM fork_thread_tabs WHERE thread_id = ?)`,
+        [threadId],
+      );
+      for (const row of rows.filter((row) => isSafeGroupRow(row) && wanted(row))) {
+        statements.push({
+          sql: `INSERT OR IGNORE INTO ${table} (${quoted}) VALUES (${columns.map(() => "?").join(", ")})`,
+          values: columns.map((column) => row[column] as string | number | null),
+        });
+      }
+    }
+    return statements;
+  });
+
+  const readSourceThread = Effect.fnUntraced(function* (
+    source: SqlClient.SqlClient,
+    input: Parameters<typeof importedThread>[1],
+  ) {
+    const [stored] = yield* source.unsafe<{
+      readonly payload_json: unknown;
+      readonly updated_at: string;
+      readonly fork_run_ids_json: string | null;
+    }>(
+      `SELECT payload_json, updated_at, fork_run_ids_json FROM ${THREADS_TABLE} WHERE thread_id = ?`,
+      [input.threadId],
+    );
+    const thread: OrchestrationV2AppThread | UnreadableRow = importedThread(
+      stored?.payload_json,
+      input,
+    );
+    if (thread instanceof UnreadableRow) return yield* Effect.fail(thread);
+    return { stored: stored!, thread };
+  });
+
   const importThread = Effect.fn("HistoryImporter.importThread")(function* (input: {
     readonly source: SqlClient.SqlClient;
     readonly tables: Parameters<typeof copyRows>[1];
@@ -530,22 +611,14 @@ const make = Effect.gen(function* () {
     readonly archiveId: string | null;
     readonly environmentId: string | null;
     readonly mapPath: MapPath | null;
+    readonly home: HistoryImportHome | undefined;
   }) {
     const { source, threadId } = input;
-    const [stored] = yield* source.unsafe<{
-      readonly payload_json: unknown;
-      readonly updated_at: string;
-      readonly fork_run_ids_json: string | null;
-    }>(
-      `SELECT payload_json, updated_at, fork_run_ids_json FROM ${THREADS_TABLE} WHERE thread_id = ?`,
-      [threadId],
-    );
-    const thread: OrchestrationV2AppThread | UnreadableRow = importedThread(stored?.payload_json, {
+    const { stored, thread } = yield* readSourceThread(source, {
       threadId,
       projectId: input.projectId,
       mapPath: input.mapPath,
     });
-    if (thread instanceof UnreadableRow) return yield* Effect.fail(thread);
     const now = yield* DateTime.now;
 
     // Everything written from here is undone by thread id, so nothing may be there already.
@@ -570,7 +643,7 @@ const make = Effect.gen(function* () {
             (kind, id, state, archive_id, source_environment_id, fork_run_ids_json, filing_json,
              imported_at)
           VALUES ('thread', ${threadId}, 'copying', ${input.archiveId}, ${input.environmentId},
-            ${stored!.fork_run_ids_json}, ${importedFiling(thread, stored!.updated_at)},
+            ${stored.fork_run_ids_json}, ${importedFiling(thread, stored.updated_at, input.home)},
             ${DateTime.formatIso(now)})
         `;
       }),
@@ -579,23 +652,12 @@ const make = Effect.gen(function* () {
     return yield* Effect.gen(function* () {
       const attachmentIds = yield* copyRows(source, input.tables, {
         threadId,
-        endedAt: stored!.updated_at,
+        endedAt: stored.updated_at,
         mapPath: input.mapPath,
       });
-      for (const [table, columns] of input.groupColumns) {
-        const quoted = columns.map(quoteIdentifier).join(", ");
-        const rows = yield* source.unsafe<Record<string, unknown>>(
-          `SELECT ${quoted} FROM ${table}
-           WHERE group_id IN (SELECT group_id FROM fork_thread_tabs WHERE thread_id = ?)`,
-          [threadId],
-        );
-        for (const row of rows.filter(isSafeGroupRow)) {
-          yield* sql.unsafe(
-            `INSERT OR IGNORE INTO ${table} (${quoted}) VALUES (${columns.map(() => "?").join(", ")})`,
-            columns.map((column) => row[column] as string | number | null),
-          );
-        }
-      }
+      yield* runStatements(
+        yield* groupStatements(source, input.groupColumns, threadId, () => true),
+      );
       const copied = yield* Effect.forEach(
         threadAttachmentNames(input.files, threadId, attachmentIds),
         (name) => copyAttachment(name, input.files.directory, config.attachmentsDir),
@@ -628,6 +690,97 @@ const make = Effect.gen(function* () {
       ),
     );
   });
+
+  /**
+   * Adds what the source has gained to a thread nobody carried on here. Everything lands in one
+   * transaction, so stopping or failing leaves the thread as it was. Returns why it was left
+   * alone when it changed here since the plan was made.
+   */
+  const catchUpThread = Effect.fn("HistoryImporter.catchUpThread")(
+    function* (input: Omit<Parameters<typeof importThread>[0], "projectId" | "mapPath">) {
+      const { source, threadId } = input;
+      const [record] = yield* sql<{ readonly filing: string | null }>`
+        SELECT filing_json AS filing FROM fork_history_imports
+        WHERE kind = 'thread' AND id = ${threadId}
+      `;
+      const first = yield* readThreadHere(threadId);
+      if (first === null) return yield* Effect.fail(new UnreadableRow("It is no longer here."));
+      if (first.reason !== null) return first.reason;
+      const home = input.home ?? importedHome(record?.filing);
+      const mapPath = yield* makeMapPath(home);
+      const { stored, thread } = yield* readSourceThread(source, {
+        threadId,
+        projectId: first.thread.projectId,
+        mapPath,
+      });
+      const { statements, attachments } = yield* planRows(source, input.tables, {
+        threadId,
+        endedAt: stored.updated_at,
+        mapPath,
+        importedAt: first.importedAt,
+      });
+      const [tab] = yield* sql<{ readonly id: string }>`
+        SELECT group_id AS id FROM fork_thread_tabs WHERE thread_id = ${threadId}
+      `;
+      const groups = yield* groupStatements(
+        source,
+        input.groupColumns,
+        threadId,
+        // A link from before the last import came with it, and was removed here since.
+        (row) =>
+          (tab === undefined || row.group_id === tab.id) &&
+          (typeof row.linked_at !== "string" || row.linked_at > first.importedAt),
+      );
+      const keepWorktree =
+        first.thread.worktreePath !== null &&
+        (yield* fileSystem
+          .exists(first.thread.worktreePath)
+          .pipe(Effect.orElseSucceed(() => false)));
+      // Files only ever add to the folder, and a copy left by a failure is used by the next try.
+      const copied = yield* Effect.forEach(
+        threadAttachmentNames(input.files, threadId, attachments),
+        (name) => copyAttachment(name, input.files.directory, config.attachmentsDir),
+        { concurrency: 4 },
+      );
+
+      for (let attempt = 0; attempt < CATCH_UP_ATTEMPTS; attempt++) {
+        const here = yield* readThreadHere(threadId);
+        if (here === null) return yield* Effect.fail(new UnreadableRow("It is no longer here."));
+        if (here.reason !== null) return here.reason;
+        const now = yield* DateTime.now;
+        const written = yield* eventSink.write({
+          events: [
+            {
+              id: historyCatchUpEventId(threadId, yield* random.uuidV4().pipe(Effect.orDie)),
+              type: "thread.created",
+              threadId,
+              providerInstanceId: thread.providerInstanceId,
+              occurredAt: now,
+              payload: mergedThread(thread, here.thread, keepWorktree),
+            },
+          ],
+          onlyIf: Effect.gen(function* () {
+            const current = yield* readThreadHere(threadId);
+            if (current?.payload !== here.payload || current.reason !== null) return false;
+            yield* runStatements([...statements, ...groups]);
+            yield* sql`
+              UPDATE fork_history_imports
+              SET archive_id = ${input.archiveId}, source_environment_id = ${input.environmentId},
+                imported_at = ${DateTime.formatIso(now)},
+                filing_json = ${caughtUpFiling(record?.filing ?? null, stored.updated_at, home)}
+              WHERE kind = 'thread' AND id = ${threadId}
+            `;
+            return true;
+          }).pipe(Effect.provideService(SqlClient.SqlClient, sql), Effect.orDie),
+        });
+        if (written.length > 0) return copied.filter(Boolean).length;
+      }
+      return yield* Effect.fail(
+        new UnreadableRow("It kept changing here. Import again to add it."),
+      );
+    },
+    Effect.provideService(SqlClient.SqlClient, sql),
+  );
 
   const createProject = Effect.fn("HistoryImporter.createProject")(function* ({
     source,
@@ -751,22 +904,29 @@ const make = Effect.gen(function* () {
       const workDir = yield* scopedWorkDir;
       const open = yield* openSource(input.source, workDir);
       const { fresh, existing } = yield* selectThreads(open.index);
-      yield* onProgress({ threadsTotal: fresh.length, existingThreads: existing.length });
+      const catchUp = yield* planUpdates(open, existing);
+      const kept = [...catchUp.kept];
+      const copied = [...fresh, ...catchUp.updates];
+      yield* onProgress({
+        threadsTotal: copied.length,
+        existingThreads: existing.length,
+        ...behind(kept),
+      });
       yield* onProgress(yield* updateOrganization(open, existing, input.overwrite === true));
 
       const files = yield* listAttachmentFiles(open.source.attachmentsDir);
       const databaseSize = Number((yield* fileSystem.stat(open.databasePath)).size);
-      const share = open.index.length === 0 ? 0 : fresh.length / open.index.length;
+      const share = open.index.length === 0 ? 0 : copied.length / open.index.length;
       yield* requireFreeSpace(
         config.stateDir,
         databaseSize * share * FREE_SPACE_HEADROOM * (open.needsUpgrade ? 2 : 1),
       );
 
       let source = open.sql;
-      if (open.needsUpgrade && fresh.length > 0) {
-        // Migrations write, so they run on a copy of the new threads and never on the source.
+      if (open.needsUpgrade && copied.length > 0) {
+        // Migrations write, so they run on a copy of these threads and never on the source.
         const upgraded = path.join(yield* workDir, "upgraded.sqlite");
-        const wanted = new Set(fresh.map((thread) => thread.threadId));
+        const wanted = new Set(copied.map((thread) => thread.threadId));
         yield* buildArchiveDatabase({
           source: open.databasePath,
           immutable: true,
@@ -803,7 +963,16 @@ const make = Effect.gen(function* () {
         return (yield* tableColumns(source, "main", table)).filter((column) => here.has(column));
       });
       const tables = (yield* Effect.forEach(THREAD_TABLES, (table) =>
-        Effect.map(shared(table.name), (columns) => ({ ...table, columns })),
+        Effect.all({
+          columns: shared(table.name),
+          key: Effect.map(
+            sql.unsafe<{ readonly name: string }>(
+              `SELECT name FROM pragma_table_info(?) WHERE pk > 0 ORDER BY pk`,
+              [table.name],
+            ),
+            (rows) => rows.map((row) => row.name),
+          ),
+        }).pipe(Effect.map((shape) => ({ ...table, ...shape }))),
       )).filter((table) => table.columns.length > 0);
       const groupColumns = new Map(
         (yield* Effect.forEach(GROUP_TABLES, (table) =>
@@ -816,28 +985,34 @@ const make = Effect.gen(function* () {
       const failures: Array<HistoryTransferJob["failedThreads"][number]> = [];
       let failed = 0;
       let threadsDone = 0;
+      let threadsTotal = copied.length;
       let attachmentsCopied = 0;
-      for (const { threadId, projectId, title } of fresh) {
+      let caughtUp = 0;
+      const isFresh = new Set(fresh);
+      for (const thread of copied) {
+        const { threadId, projectId, title } = thread;
         const target = projectIds.get(projectId);
+        const common = {
+          source,
+          tables,
+          groupColumns,
+          files,
+          threadId: ThreadId.make(threadId),
+          archiveId,
+          environmentId,
+          home: input.mapHome,
+        };
         const result = yield* (
-          target === undefined
-            ? Effect.fail(new UnreadableRow("Its project is missing from this history."))
-            : importThread({
-                source,
-                tables,
-                groupColumns,
-                files,
-                threadId: ThreadId.make(threadId),
-                projectId: target,
-                archiveId,
-                environmentId,
-                mapPath,
-              })
+          !isFresh.has(thread)
+            ? catchUpThread(common)
+            : target === undefined
+              ? Effect.fail(new UnreadableRow("Its project is missing from this history."))
+              : importThread({ ...common, projectId: target, mapPath })
         ).pipe(
           Effect.catchCause((cause) => {
             if (Cause.hasInterrupts(cause)) return Effect.failCause(cause);
             const error = Cause.squash(cause);
-            return Effect.logWarning("a thread was left out of a history import", {
+            return Effect.logWarning("a history import left a thread as it was", {
               threadId,
               cause: error instanceof UnreadableRow ? error.reason : error,
             }).pipe(
@@ -851,15 +1026,20 @@ const make = Effect.gen(function* () {
         );
         if (result instanceof UnreadableRow) {
           failed += 1;
-          if (failures.length < LISTED_FAILURES) {
+          if (failures.length < LISTED_THREADS) {
             failures.push({ threadId, title, reason: result.reason });
           }
+        } else if (typeof result === "string") {
+          kept.push({ thread, reason: result });
+          yield* onProgress({ ...behind(kept), threadsTotal: --threadsTotal });
         } else {
           threadsDone += 1;
           attachmentsCopied += result;
+          if (!isFresh.has(thread)) caughtUp += 1;
         }
         yield* onProgress({
           threadsDone,
+          caughtUpThreads: caughtUp,
           attachmentsCopied,
           failedThreadCount: failed,
           ...(result instanceof UnreadableRow ? { failedThreads: [...failures] } : {}),
@@ -889,6 +1069,7 @@ const make = Effect.gen(function* () {
     },
     Effect.scoped,
     Effect.provide(services),
+    Effect.provideService(SqlClient.SqlClient, sql),
     Effect.mapError(toTransferError("The import stopped. Threads already imported are kept.")),
   );
 

@@ -35,7 +35,7 @@ const HistoryExportTool = Tool.make("t3_history_export", {
 const HistoryImportTool = Tool.make("t3_history_import", {
   ...shared,
   description:
-    "Add the threads of an exported folder, or of a copied T3 Code data folder, to this T3 Code. Only when the user asks. `dryRun: true` returns what it would add and where; show the user that first. Threads already here only get a newer group and settled state. `overwrite: true` replaces those even if changed here: only when asked. Runs in the background; check `t3_history_status`. Live full-access or default caller thread only.",
+    "Add the threads of an exported folder, or of a copied T3 Code data folder, to this T3 Code. Only when the user asks. `dryRun: true` returns what it would add and where; show the user that first. Also updates earlier imports not carried on here; `behindThreads` lists the others. `overwrite: true` replaces groups and settled state changed here: only when asked. Runs in the background; check `t3_history_status`. Live full-access or default caller thread only.",
   parameters: Schema.Struct({
     source: HistoryImportInput.fields.source,
     overwrite: HistoryImportInput.fields.overwrite,

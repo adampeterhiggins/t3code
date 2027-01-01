@@ -11,6 +11,16 @@ export const historyImportEventId = (threadId: ThreadId) =>
 export const historyFilingEventId = (threadId: string, unique: string) =>
   EventId.make(`${EVENT_PREFIX}${threadId}:filed:${unique}`);
 
+const CAUGHT_UP = ":caught-up:";
+
+/** The id of the event that shows what an import added to a thread already here. */
+export const historyCatchUpEventId = (threadId: ThreadId, unique: string) =>
+  EventId.make(`${EVENT_PREFIX}${threadId}${CAUGHT_UP}${unique}`);
+
+/** The thread's messages and steps changed without events of their own, so a reader starts over. */
+export const isHistoryCatchUpEvent = (event: Pick<OrchestrationV2DomainEvent, "id">) =>
+  event.id.startsWith(EVENT_PREFIX) && event.id.includes(CAUGHT_UP);
+
 /** A thread that arrives with its work already done, so nothing should react to it as new. */
 export const isHistoryImportEvent = (event: Pick<OrchestrationV2DomainEvent, "id">) =>
   event.id.startsWith(EVENT_PREFIX);

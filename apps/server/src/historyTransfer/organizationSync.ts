@@ -4,6 +4,7 @@ import {
   type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
 } from "@t3tools/contracts/orchestrationV2";
+import { HistoryImportHome } from "@t3tools/contracts/historyTransfer";
 import { NamedThreadGroup, ThreadGroups } from "@t3tools/contracts/settings";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as DateTime from "effect/DateTime";
@@ -24,6 +25,8 @@ const ImportedFiling = Schema.Struct({
   groupName: Schema.optionalKey(Schema.NullOr(Schema.String)),
   settled: Schema.optionalKey(Schema.Boolean),
   updatedAt: Schema.optionalKey(Schema.String),
+  /** The home folders it was imported with, for a later import that does not name them. */
+  home: Schema.optionalKey(HistoryImportHome),
 });
 type ImportedFiling = typeof ImportedFiling.Type;
 
@@ -220,11 +223,29 @@ export const applyFilingUpdate = Effect.fn("HistoryImport.applyFilingUpdate")(fu
 export const importedFiling = (
   thread: Pick<OrchestrationV2AppThread, "groupName" | "settledOverride">,
   updatedAt: string,
+  home: HistoryImportHome | undefined,
 ) =>
   encodeFiling({
     groupName: thread.groupName ?? null,
     settled: thread.settledOverride === "settled",
     updatedAt,
+    ...(home === undefined ? {} : { home }),
+  });
+
+/** The home folders a thread was imported with, if that import named them. */
+export const importedHome = (filing: string | null | undefined) =>
+  Option.getOrUndefined(decodeFiling(filing))?.home;
+
+/** The same filing, for a thread that now has everything its source had at `updatedAt`. */
+export const caughtUpFiling = (
+  filing: string | null,
+  updatedAt: string,
+  home: HistoryImportHome | undefined,
+) =>
+  encodeFiling({
+    ...Option.getOrElse(decodeFiling(filing), (): ImportedFiling => ({})),
+    updatedAt,
+    ...(home === undefined ? {} : { home }),
   });
 
 /** The thread groups in a settings file, and nothing else from it. */

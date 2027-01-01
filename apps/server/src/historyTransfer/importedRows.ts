@@ -39,6 +39,8 @@ interface PayloadTable {
   readonly settle?: (payload: Json, endedAt: string) => Json;
   /** Moves the folders the app works in. Paths in messages and tool calls are a record, so they stay. */
   readonly relocate?: (payload: Json, mapPath: MapPath) => Json;
+  /** The fields `relocate` moves. A row already here keeps its own when it is brought up to date. */
+  readonly folders?: ReadonlyArray<string>;
   /** Columns that repeat a payload field, so a settled payload updates both. */
   readonly columns?: (payload: Json) => ImportedRow;
 }
@@ -189,6 +191,7 @@ const PAYLOAD_TABLES: Readonly<Record<string, PayloadTable>> = {
     id: "run_id",
     settle: settleRun,
     relocate: relocateRun,
+    folders: ["workspacePreparation"],
     columns: statusColumns,
   },
   orchestration_v2_projection_run_attempts: {
@@ -257,6 +260,7 @@ const PAYLOAD_TABLES: Readonly<Record<string, PayloadTable>> = {
     schema: OrchestrationV2CheckpointScopeJson,
     id: "scope_id",
     relocate: relocateFields("cwd", "repositoryPath"),
+    folders: ["cwd", "repositoryPath"],
   },
   orchestration_v2_projection_checkpoints: {
     schema: OrchestrationV2CheckpointJson,
@@ -346,6 +350,31 @@ export function importedRow(
     },
     attachmentIds: ids,
   };
+}
+
+export const isPayloadTable = (table: string) => readers.has(table);
+
+/** A newer copy of a row that is already here, still pointing at the folders it has here. */
+export function keepFolders(table: string, row: ImportedRow, here: ImportedRow): ImportedRow {
+  const folders = readers.get(table)?.folders ?? [];
+  const payload = parsePayload(row.payload_json);
+  const local = parsePayload(here.payload_json);
+  if (payload === null || local === null) return row;
+  const kept = folders.filter(
+    (field) =>
+      payload[field] !== undefined &&
+      local[field] !== undefined &&
+      JSON.stringify(payload[field]) !== JSON.stringify(local[field]),
+  );
+  return kept.length === 0
+    ? row
+    : {
+        ...row,
+        payload_json: JSON.stringify({
+          ...payload,
+          ...Object.fromEntries(kept.map((field) => [field, local[field]])),
+        }),
+      };
 }
 
 const decodeThread = Schema.decodeUnknownOption(OrchestrationV2AppThreadJson);

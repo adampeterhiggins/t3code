@@ -59,6 +59,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-status";
 import {
   createThreadNotificationGate,
+  isSeenResult,
   isSnoozedForNotification,
   type ThreadNotificationKind,
   type ThreadNotificationObservation,
@@ -80,6 +81,7 @@ interface NotificationState extends ThreadNotificationObservation {
   readonly subagentRequest: PendingSubagentRequest | null;
   readonly thread: EnvironmentThreadShell;
   readonly status: ThreadListStatus;
+  readonly seen: boolean;
   readonly pullRequestNews: ReadonlyArray<string>;
 }
 
@@ -615,8 +617,11 @@ export function startThreadNotifications(
       );
       if (status === "ready" && thread.latestRun?.status === "failed") status = "failed";
       // A side chat's requests notify through its parent.
+      const parsedCompletedAt = Date.parse(thread.latestRun?.completedAt ?? "");
+      const completedAt = Number.isFinite(parsedCompletedAt) ? parsedCompletedAt : null;
+      const seen = isSeenResult(rawThread, completedAt);
       const needsAttention =
-        status === "failed" ||
+        (status === "failed" && !seen) ||
         status === "limited" ||
         (!sideChat &&
           (status === "input" ||
@@ -634,9 +639,8 @@ export function startThreadNotifications(
       const completed = status === "ready" && thread.latestRun?.status === "completed";
       const settled =
         completed && (hasUnseenPermissionDenial(thread) || !monitorHoldsWakeCompletion(rawThread));
-      const parsedCompletedAt = Date.parse(thread.latestRun?.completedAt ?? "");
-      const completedAt = Number.isFinite(parsedCompletedAt) ? parsedCompletedAt : null;
       const state = {
+        seen,
         raw: rawThread,
         subagentRequest,
         thread,
@@ -669,6 +673,7 @@ export function startThreadNotifications(
         quiet:
           state.raw.latestRunStopRequested === true ||
           state.raw.latestRunQuiet === true ||
+          state.seen ||
           !inSidebarScope(environmentId, state.thread),
         snoozed: isSnoozedForNotification(state.thread, state.completedAt, now),
       });

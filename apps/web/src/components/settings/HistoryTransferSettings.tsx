@@ -6,6 +6,7 @@ import {
 import { AuthEnvironmentMaintainScope } from "@t3tools/contracts/auth";
 import { type EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
+  type HistoryImportKeptReason,
   type HistoryImportPreview,
   type HistoryTransferJob,
 } from "@t3tools/contracts/historyTransfer";
@@ -111,7 +112,7 @@ function HistoryTransferRows({ environment }: { readonly environment: Environmen
       />
       <SettingsRow
         title={gt`Import threads`}
-        description={gt`Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads already here keep their messages and get a newer group or settled status.`}
+        description={gt`Add the threads from an exported folder, or from a copy of another machine's T3 Code data. Threads imported before are brought up to date, unless you have carried them on here.`}
         control={
           <Button
             variant="outline"
@@ -175,7 +176,7 @@ function jobSummary(job: HistoryTransferJob, resolve: MessageResolver): string {
         return resolve(msg("Finishing…"));
     }
   }
-  const count = job.threadsDone;
+  const count = job.threadsDone - job.caughtUpThreads;
   if (job.kind === "export") {
     return resolve(
       msg`${plural({ count }, { one: part`${{ count }} thread saved.`, other: part`${{ count }} threads saved.` })}`,
@@ -183,6 +184,41 @@ function jobSummary(job: HistoryTransferJob, resolve: MessageResolver): string {
   }
   return resolve(
     msg`${plural({ count }, { one: part`${{ count }} thread added.`, other: part`${{ count }} threads added.` })} ${{ existing: job.existingThreads }} were already here.`,
+  );
+}
+
+const BEHIND_REASONS = {
+  "changed-here": msg("carried on here too"),
+  running: msg("running here"),
+  "not-imported": msg("not imported here before"),
+} satisfies Record<HistoryImportKeptReason, string>;
+
+/** Threads the folder has more of that stay as they are here. */
+function BehindThreads({
+  behindThreadCount: count,
+  behindThreads,
+}: Pick<HistoryImportPreview, "behindThreadCount" | "behindThreads">) {
+  const gt = useGT();
+  const messages = useMessages();
+  return count === 0 ? null : (
+    <details>
+      <summary className="cursor-pointer">
+        {gt`${plural(
+          { count },
+          {
+            one: part`${{ count }} thread has newer messages in the folder but is left as it is here.`,
+            other: part`${{ count }} threads have newer messages in the folder but are left as they are here.`,
+          },
+        )}`}
+      </summary>
+      <ul className="mt-1 space-y-0.5 select-text">
+        {behindThreads.map((thread) => (
+          <li
+            key={thread.threadId}
+          >{`${thread.title}: ${messages(BEHIND_REASONS[thread.reason])}`}</li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -200,6 +236,7 @@ function TransferRow({
   const failed = job.failedThreadCount;
   const updated = job.kind === "import" ? job.updatedThreads : 0;
   const groups = job.kind === "import" ? job.updatedGroups : 0;
+  const caughtUp = job.caughtUpThreads;
   return (
     <SettingsRow
       title={jobTitle(job, messages)}
@@ -209,8 +246,21 @@ function TransferRow({
         </span>
       }
       status={
-        job.status === "running" || tasks + failed + updated + groups === 0 ? undefined : (
+        job.status === "running" ||
+        tasks + failed + updated + groups + caughtUp + job.behindThreadCount === 0 ? undefined : (
           <div className="space-y-1">
+            {caughtUp > 0 ? (
+              <p>
+                {gt`${plural(
+                  { count: caughtUp },
+                  {
+                    one: part`${{ count: caughtUp }} thread already here was brought up to date.`,
+                    other: part`${{ count: caughtUp }} threads already here were brought up to date.`,
+                  },
+                )}`}
+              </p>
+            ) : null}
+            <BehindThreads {...job} />
             {updated > 0 ? (
               <p>
                 {gt`${plural(
@@ -250,8 +300,8 @@ function TransferRow({
                   {gt`${plural(
                     { count: failed },
                     {
-                      one: part`${{ count: failed }} thread could not be read and was left out.`,
-                      other: part`${{ count: failed }} threads could not be read and were left out.`,
+                      one: part`${{ count: failed }} thread could not be imported or updated.`,
+                      other: part`${{ count: failed }} threads could not be imported or updated.`,
                     },
                   )}`}
                 </summary>
@@ -490,7 +540,7 @@ function ImportForm({
     preview !== null &&
     count === 0 &&
     preview.scheduledTasks === 0 &&
-    preview.updatedThreads + preview.updatedGroups === 0 &&
+    preview.updatedThreads + preview.updatedGroups + preview.caughtUpThreads === 0 &&
     !overwrite;
   return (
     <form
@@ -581,6 +631,18 @@ function ImportPreview({
           },
         )} ${{ existing: existingThreads }} already here.`}
       </p>
+      {preview.caughtUpThreads > 0 ? (
+        <p>
+          {gt`${plural(
+            { count: preview.caughtUpThreads },
+            {
+              one: part`${{ count: preview.caughtUpThreads }} thread already here will be brought up to date.`,
+              other: part`${{ count: preview.caughtUpThreads }} threads already here will be brought up to date.`,
+            },
+          )}`}
+        </p>
+      ) : null}
+      <BehindThreads {...preview} />
       {updatedThreads > 0 ? (
         <p>
           {gt`${plural(
@@ -616,7 +678,7 @@ function ImportPreview({
               <T>Overwrite changes made here</T>
             </span>
             <span className="block text-muted-foreground text-xs">
-              {gt`Groups or settled status differ here for threads: ${{ threads: preview.keptThreads }}. Thread groups with different settings: ${{ groups: preview.keptGroups }}. Messages are not replaced.`}
+              {gt`Groups or settled status differ here for threads: ${{ threads: preview.keptThreads }}. Thread groups with different settings: ${{ groups: preview.keptGroups }}. This does not add messages.`}
             </span>
           </span>
         </label>
