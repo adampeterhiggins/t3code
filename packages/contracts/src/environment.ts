@@ -269,6 +269,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   /** Serves its own desktop build (`PEER_LINK_DESKTOP_BUILD_ROUTE`) and, to a full-access link,
       the storage devices added on it. Also marks a server with the `storageDevices` methods. */
   desktopBuilds: Schema.optionalKey(Schema.Boolean),
+  /** Answers the `desktopUpdates` methods, and shares a signing certificate with linked Macs. */
+  desktopUpdateSetup: Schema.optionalKey(Schema.Boolean),
   /** `t3_thread_wait` with `untilDelegatedWorkSettled` names the waited run's own answer as
       `resultRun`, never a run another send started or its restart. */
   runScopedThreadWait: Schema.optionalKey(Schema.Boolean),

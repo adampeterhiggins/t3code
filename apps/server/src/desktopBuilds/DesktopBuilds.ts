@@ -1,5 +1,11 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
+  PEER_LINK_SIGNING_CERTIFICATE_ROUTE,
+  PeerLinkSigningCertificateResponse,
+  type PeerLinkSigningCertificateRequest,
+} from "@t3tools/contracts/desktopUpdateSetup";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
+import {
   PEER_LINK_STORAGE_DEVICES_ROUTE,
   PeerLinkStorageDevicesResponse,
   type StorageDeviceSummary,
@@ -11,6 +17,7 @@ import {
   PEER_LINK_DESKTOP_BUILD_ROUTE,
   type DesktopBuild,
 } from "@t3tools/shared/desktopBuilds";
+import { compareSemverVersions } from "@t3tools/shared/semver";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -25,9 +32,12 @@ import * as Stream from "effect/Stream";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
+import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import * as PeerLinks from "../peer/PeerLinks.ts";
 import * as DesktopBuildStore from "./DesktopBuildStore.ts";
+import * as MacSigning from "./MacSigning.ts";
+import * as SigningCertificate from "./SigningCertificate.ts";
 import * as StorageDevices from "./StorageDevices.ts";
 
 /** An update check waits this long on a machine that is asleep, then goes on without it. */
@@ -37,6 +47,7 @@ const SHARING_TIMEOUT = Duration.seconds(30);
 /** How long opening the devices list waits for linked machines to say what they share. */
 const LIST_SHARING_TIMEOUT = Duration.seconds(5);
 
+const decodeSharedCertificate = Schema.decodeUnknownEffect(PeerLinkSigningCertificateResponse);
 const decodeSharedDevices = Schema.decodeUnknownEffect(PeerLinkStorageDevicesResponse);
 
 export class DesktopBuildUnavailable extends Schema.TaggedError<DesktopBuildUnavailable>()(
@@ -61,8 +72,28 @@ interface BuildSource {
   >;
 }
 
+/** What the last check found. Each list holds one build, from every place that has it. */
+interface Found {
+  /** The newest this Mac's app can update to. */
+  readonly offered: ReadonlyArray<BuildSource>;
+  /** The newest there is, which needs the app replaced when it is signed by someone else. */
+  readonly newest: ReadonlyArray<BuildSource>;
+}
+
 const unavailable = (source: string) => (cause: unknown) =>
   new DesktopBuildUnavailable({ source, cause });
+
+/**
+ * Whether macOS lets `build` replace an app signed by `signer`. A build from before its signature
+ * was noted, or an app whose own cannot be read, is left for macOS to judge.
+ */
+export const canUpdateTo = (
+  build: DesktopBuild,
+  signer: MacSigning.AppSigner | undefined,
+): boolean =>
+  signer === undefined ||
+  build.manifest.signingRequirement === undefined ||
+  build.manifest.signingRequirement === signer.requirement;
 
 /**
  * The newest desktop build across the user's machines: this one's, those its linked environments
@@ -71,10 +102,16 @@ const unavailable = (source: string) => (cause: unknown) =>
 export class DesktopBuilds extends Context.Service<
   DesktopBuilds,
   {
-    /** Asks every source now. None when none of them has a build. */
-    readonly newest: Effect.Effect<Option.Option<DesktopBuild>>;
-    /** A file of the newest build, from the first source that gives it. None for any other name. */
-    readonly file: (name: string) => Effect.Effect<
+    /** Asks every source now. `offered` is what this Mac's app can update to. */
+    readonly check: Effect.Effect<{
+      readonly offered: DesktopBuild | undefined;
+      readonly newest: DesktopBuild | undefined;
+    }>;
+    /** A file of one of those two, from the first source that gives it. None for any other name. */
+    readonly file: (
+      of: keyof Found,
+      name: string,
+    ) => Effect.Effect<
       Option.Option<{
         readonly size: number;
         readonly stream: Stream.Stream<Uint8Array, DesktopBuildUnavailable>;
@@ -82,6 +119,8 @@ export class DesktopBuilds extends Context.Service<
     >;
     /** Storage devices, after asking linked environments what they share. */
     readonly storageDevices: Effect.Effect<ReadonlyArray<StorageDeviceSummary>>;
+    /** Asks linked Macs for a signing certificate. */
+    readonly learnCertificate: Effect.Effect<void>;
   }
 >()("t3/desktopBuilds/DesktopBuilds") {}
 
@@ -90,10 +129,13 @@ const make = Effect.gen(function* () {
   const store = yield* DesktopBuildStore.DesktopBuildStore;
   const devices = yield* StorageDevices.StorageDevices;
   const links = yield* PeerLinks.PeerLinks;
+  const signing = yield* MacSigning.MacSigning;
+  const certificate = yield* SigningCertificate.SigningCertificate;
+  const environment = yield* ServerEnvironment.ServerEnvironment;
   const httpClient = yield* HttpClient.HttpClient;
   const layerScope = yield* Scope.Scope;
-  /** The sources of the build last offered, which is what the app then downloads. */
-  const offered = yield* Ref.make<ReadonlyArray<BuildSource>>([]);
+  /** Kept for the download that follows a check. */
+  const found = yield* Ref.make<Found>({ offered: [], newest: [] });
 
   const linkedEnvironments =
     links.disabled === undefined
@@ -104,10 +146,11 @@ const make = Effect.gen(function* () {
   const request = Effect.fn("DesktopBuilds.request")(function* (
     environmentId: EnvironmentId,
     build: (url: string) => HttpClientRequest.HttpClientRequest,
+    needs: keyof ExecutionEnvironmentCapabilities = "desktopBuilds",
   ) {
     const peer = yield* links.resolve(environmentId);
-    // One from before builds were shared would answer with the web app.
-    if (peer.capabilities.desktopBuilds !== true) return undefined;
+    // One from before the route existed would answer with the web app.
+    if (peer.capabilities[needs] !== true) return undefined;
     const response = yield* HttpClient.withScope(httpClient).execute(
       build(peer.url).pipe(HttpClientRequest.setHeaders({ authorization: `Bearer ${peer.token}` })),
     );
@@ -214,9 +257,49 @@ const make = Effect.gen(function* () {
     );
   }).pipe(Effect.ignore({ log: true }), Effect.withSpan("DesktopBuilds.learnDevices"));
 
+  /** Only a Mac's desktop app takes part: a phone has no use for a key, and a server no keychain. */
+  const learnCertificate = Effect.gen(function* () {
+    if ((yield* signing.app) === undefined) return;
+    const { environmentId: here, label } = yield* environment.getDescriptor;
+    const body: PeerLinkSigningCertificateRequest = {
+      environmentId: here,
+      label,
+      fingerprints: (yield* signing.identities).map(({ fingerprint }) => fingerprint),
+    };
+    yield* Effect.forEach(
+      yield* linkedEnvironments,
+      ({ environmentId }) =>
+        request(
+          environmentId,
+          (url) =>
+            HttpClientRequest.post(`${url}${PEER_LINK_SIGNING_CERTIFICATE_ROUTE}`).pipe(
+              HttpClientRequest.bodyJsonUnsafe(body),
+            ),
+          "desktopUpdateSetup",
+        ).pipe(
+          Effect.flatMap((response) =>
+            response === undefined
+              ? Effect.succeed({ certificate: null })
+              : response.json.pipe(Effect.flatMap(decodeSharedCertificate)),
+          ),
+          Effect.scoped,
+          Effect.timeout(SHARING_TIMEOUT),
+          Effect.flatMap((answer) =>
+            answer.certificate === null
+              ? Effect.void
+              : certificate.receive(environmentId, answer.certificate),
+          ),
+          Effect.ignore,
+        ),
+      { concurrency: 8, discard: true },
+    );
+  }).pipe(Effect.ignore({ log: true }), Effect.withSpan("DesktopBuilds.learnCertificate"));
+
   const gather = Effect.gen(function* () {
     // Not awaited: a device learned now is asked at the next check.
-    yield* learnDevices.pipe(Effect.forkIn(layerScope));
+    yield* Effect.all([learnDevices, learnCertificate], { concurrency: 2 }).pipe(
+      Effect.forkIn(layerScope),
+    );
     const { known, linked } = yield* Effect.all({
       known: devices.all,
       linked: linkedEnvironments,
@@ -240,52 +323,70 @@ const make = Effect.gen(function* () {
       { concurrency: "unbounded" },
     );
     const sources = answers.flatMap(Option.toArray);
-    const newest = newestDesktopBuild(sources);
-    if (newest === undefined) {
-      yield* Ref.set(offered, []);
-      return [];
-    }
     // Two machines can hold different builds under one version; only the same bytes stand in.
-    const same = sources.filter(
-      ({ build }) => build.manifest.sha512 === newest.build.manifest.sha512,
-    );
-    yield* Ref.set(offered, same);
-    yield* store.recordFleetNewest(newest.build);
+    const newestOf = (from: ReadonlyArray<BuildSource>) => {
+      const newest = newestDesktopBuild(from);
+      return from.filter(({ build }) => build.manifest.sha512 === newest?.build.manifest.sha512);
+    };
+    const app = yield* signing.app;
+    const isUpdate = ({ build }: BuildSource) =>
+      app === undefined || compareSemverVersions(build.manifest.version, app.version) > 0;
+    const installable = newestOf(sources.filter(({ build }) => canUpdateTo(build, app?.signer)));
+    const newest = newestOf(sources);
+    const result: Found = {
+      // The build this Mac already runs would say it is up to date while a newer one waits.
+      offered: newest.some(isUpdate) && !installable.some(isUpdate) ? [] : installable,
+      newest,
+    };
+    yield* Ref.set(found, result);
+    // A release numbers past every build, including one this app cannot install.
+    if (result.newest[0] !== undefined) yield* store.recordFleetNewest(result.newest[0].build);
     yield* Effect.annotateCurrentSpan({
-      version: newest.build.manifest.version,
-      sources: same.map(({ name }) => name).join(", "),
+      offered: result.offered[0]?.build.manifest.version,
+      newest: result.newest[0]?.build.manifest.version,
+      sources: result.offered.map(({ name }) => name).join(", "),
     });
-    return same;
+    return result;
   }).pipe(Effect.withSpan("DesktopBuilds.gather"));
 
-  const file: DesktopBuilds["Service"]["file"] = Effect.fn("DesktopBuilds.file")(function* (name) {
-    const holding = (sources: ReadonlyArray<BuildSource>) =>
-      sources.filter(({ build }) => desktopBuildFile(build, name) !== undefined);
-    let sources = holding(yield* Ref.get(offered));
-    // This server may have restarted since it made the offer.
-    if (sources.length === 0) sources = holding(yield* gather);
-    const [first] = sources;
-    if (first === undefined) return Option.none();
-    const opened = Effect.firstSuccessOf(
-      sources.map((source) =>
-        source.open(name).pipe(
-          Effect.timeout(SOURCE_TIMEOUT),
-          Effect.tap(() => Effect.logInfo("Sending a desktop build.", { from: source.name, name })),
-          Effect.catchTags({
-            TimeoutError: (cause) => Effect.fail(unavailable(source.name)(cause)),
-          }),
+  const file: DesktopBuilds["Service"]["file"] = Effect.fn("DesktopBuilds.file")(
+    function* (of, name) {
+      const holding = (result: Found) =>
+        result[of].filter(({ build }) => desktopBuildFile(build, name) !== undefined);
+      let sources = holding(yield* Ref.get(found));
+      // This server may have restarted since it made the offer.
+      if (sources.length === 0) sources = holding(yield* gather);
+      const [first] = sources;
+      if (first === undefined) return Option.none();
+      const opened = Effect.firstSuccessOf(
+        sources.map((source) =>
+          source.open(name).pipe(
+            Effect.timeout(SOURCE_TIMEOUT),
+            Effect.tap(() =>
+              Effect.logInfo("Sending a desktop build.", { from: source.name, name }),
+            ),
+            Effect.catchTags({
+              TimeoutError: (cause) => Effect.fail(unavailable(source.name)(cause)),
+            }),
+          ),
         ),
-      ),
-    );
-    return Option.some({
-      size: desktopBuildFile(first.build, name)!.size,
-      stream: Stream.unwrap(opened),
-    });
-  });
+      );
+      return Option.some({
+        size: desktopBuildFile(first.build, name)!.size,
+        stream: Stream.unwrap(opened),
+      });
+    },
+  );
 
   return DesktopBuilds.of({
-    newest: gather.pipe(Effect.map(([source]) => Option.fromNullishOr(source?.build))),
+    check: gather.pipe(
+      Effect.map(({ offered, newest }) => ({
+        offered: offered[0]?.build,
+        newest: newest[0]?.build,
+      })),
+    ),
     file,
+    learnCertificate,
     storageDevices: learnDevices.pipe(
       Effect.timeoutOption(LIST_SHARING_TIMEOUT),
       Effect.andThen(devices.list),

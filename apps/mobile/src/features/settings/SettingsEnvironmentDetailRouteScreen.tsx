@@ -20,6 +20,7 @@ import {
 } from "@t3tools/client-runtime/environment-page";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { firstSentence } from "@t3tools/client-runtime/provider-page-text";
+import { macDesktopApp } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import { offersStorageDevices } from "@t3tools/client-runtime/state/storageDevices";
 import { AuthAccessReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -175,6 +176,7 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
   const canReadLinks = useEnvironmentScope(environmentId, AuthAccessReadScope);
   const offersLinks = canReadLinks && offersLinkedEnvironments(serverConfig);
   const offersDevices = canReadLinks && offersStorageDevices(serverConfig);
+  const offersUpdates = canReadLinks && macDesktopApp(serverConfig) === "can_set_up";
   const { offer } = update;
   const pressOffer = () => {
     if (offer === null) return;
@@ -333,7 +335,7 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
         {connected && serverConfig?.environment.capabilities.worktreeInventory === true && (
           <WorktreeInventorySection environmentId={environmentId} />
         )}
-        {connected && (offersLinks || offersDevices || update.version !== null) ? (
+        {connected && (offersLinks || offersDevices || offersUpdates || update.version !== null) ? (
           <SettingsSection separated>
             {offersLinks ? (
               <LinkedEnvironmentsRow
@@ -347,6 +349,14 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
                 label={gt`Storage devices`}
                 oneLine
                 onPress={() => navigation.navigate("SettingsStorageDevices", { environmentId })}
+              />
+            ) : null}
+            {offersUpdates ? (
+              <ListRow
+                icon="arrow.down.circle"
+                label={gt`Desktop updates`}
+                oneLine
+                onPress={() => navigation.navigate("SettingsDesktopUpdates", { environmentId })}
               />
             ) : null}
             {update.version === null ? null : (

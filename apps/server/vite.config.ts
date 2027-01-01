@@ -26,7 +26,7 @@ const sourceDir = NodePath.join(import.meta.dirname, "src");
 // depend on unrelated files. Read the embedded assets only when packing the CLI.
 const readServerAssets = () =>
   Object.fromEntries(
-    NodeFS.globSync("**/*.raw.{html,js,mjs,cjs}", { cwd: sourceDir })
+    NodeFS.globSync("**/*.raw.{html,js,mjs,cjs,sh,swift}", { cwd: sourceDir })
       .sort()
       .map((file) => [
         file.replaceAll("\\", "/"),

@@ -112,6 +112,7 @@ export type SettingsLinkScreen =
         | "PairingLink"
         | "LinkEnvironment"
         | "LinkedEnvironments"
+        | "DesktopUpdates"
         | "StorageDevices"
         | "StorageDeviceNew"
         | "EnvironmentRoute"

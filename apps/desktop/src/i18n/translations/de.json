@@ -1,4 +1,5 @@
 {
+  "9ced40ac3c079540": "Der neueste Build deiner Rechner ist mit einem anderen Zertifikat signiert, daher würde macOS ihn ablehnen. Richte diesen Mac unter Einstellungen → Umgebungen ein.",
   "eb8939d7f18bd058": "T3 Code konnte nicht gestartet werden",
   "eb7a98801da6a8d7": "Dieses T3-Home ist nicht verfügbar",
   "a296e790f9a214aa": ["Zu ", ["requestedApp"], " wechseln?"],

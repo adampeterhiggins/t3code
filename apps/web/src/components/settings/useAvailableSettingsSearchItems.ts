@@ -11,6 +11,7 @@ import { isLocalEnvironmentDisabled } from "~/localEnvironment";
 import { desktopWslStateAtom } from "~/state/desktopWslState";
 import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
 import { usePeerLinkHosts } from "~/state/peerLinks";
+import { useMacDesktopApps } from "~/state/desktopUpdateSetup";
 import { useStorageDeviceHosts } from "~/state/storageDevices";
 import { useEnvironmentQuery } from "~/state/query";
 import { useEnvironmentScope } from "~/state/session";
@@ -81,6 +82,7 @@ export function useAvailableSettingsSearchItems(scopeSearch: SettingsScopeSearch
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const canMaintain = useEnvironmentScope(primaryEnvironmentId, AuthEnvironmentMaintainScope);
   const hasPeerLinkHost = usePeerLinkHosts().length > 0;
+  const hasMacUpdatesHost = useMacDesktopApps().some(({ app }) => app === "can_set_up");
   const hasStorageDeviceHost = useStorageDeviceHosts().length > 0;
   const cloudLinkState = usePrimaryCloudLinkState().data;
   const hasPhoneAlertHoldEnvironment =
@@ -114,6 +116,7 @@ export function useAvailableSettingsSearchItems(scopeSearch: SettingsScopeSearch
     hasThreadAutoSettlement,
     managedTunnelActive,
     hasPeerLinkHost,
+    hasMacUpdatesHost,
     hasStorageDeviceHost,
     hasFastWorktreeCheckoutEnvironment,
     hasDeleteOldToolCallsEnvironment,

@@ -67,6 +67,8 @@ export const PeerLinkRemoveResult = Schema.Struct({
   removed: Schema.Boolean,
   // Whether the peer ended the link's session. Older servers never ask it to.
   endedThere: Schema.optionalKey(Schema.Boolean),
+  /** Which machine keeps the signing certificate the other one shared, when one did. */
+  certificateStays: Schema.optionalKey(Schema.Literals(["here", "there"])),
 });
 export type PeerLinkRemoveResult = typeof PeerLinkRemoveResult.Type;
 

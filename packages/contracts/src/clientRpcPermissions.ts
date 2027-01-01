@@ -154,6 +154,10 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   // Adding one signs this machine in to another with a password.
   [WS_METHODS.storageDevicesAdd]: AuthAccessWriteScope,
   [WS_METHODS.storageDevicesRemove]: AuthAccessWriteScope,
+  // These replace the app, hand it to another Mac, and hand out a private key.
+  [WS_METHODS.desktopUpdatesReplaceApp]: AuthAccessWriteScope,
+  [WS_METHODS.desktopUpdatesCreateInstallLink]: AuthAccessWriteScope,
+  [WS_METHODS.desktopUpdatesSetCertificateSharing]: AuthAccessWriteScope,
   // Moving a thread ends its work here and starts it on the linked environment.
   [WS_METHODS.threadHandoffStart]: AuthOrchestrationOperateScope,
   [WS_METHODS.threadHandoffCancel]: AuthOrchestrationOperateScope,

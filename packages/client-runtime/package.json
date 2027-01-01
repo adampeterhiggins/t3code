@@ -369,6 +369,7 @@
     "./state/linear": "./src/state/linear.ts",
     "./state/slack": "./src/state/slack.ts",
     "./state/discord": "./src/state/discord.ts",
+    "./state/desktopUpdateSetup": "./src/state/desktopUpdateSetup.ts",
     "./state/devinReview": "./src/state/devinReview.ts",
     "./state/threadLinkWatches": "./src/state/threadLinkWatches.ts",
     "./state/subscription-limit-guard": "./src/state/subscriptionLimitGuard.ts",

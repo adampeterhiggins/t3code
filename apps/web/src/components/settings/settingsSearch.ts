@@ -82,6 +82,7 @@ export interface SettingsSearchItem {
   readonly wslAvailableOnly?: boolean;
   readonly managedTunnelOnly?: boolean;
   readonly peerLinksOnly?: boolean;
+  readonly macUpdatesOnly?: boolean;
   readonly storageDevicesOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
   readonly deleteOldToolCallsOnly?: boolean;
@@ -103,6 +104,7 @@ export interface SettingsSearchAvailability {
   readonly hasThreadAutoSettlement: boolean;
   readonly managedTunnelActive?: boolean;
   readonly hasPeerLinkHost?: boolean;
+  readonly hasMacUpdatesHost?: boolean;
   readonly hasStorageDeviceHost?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
   readonly hasDeleteOldToolCallsEnvironment?: boolean;
@@ -2149,6 +2151,16 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
+    id: "mac-updates",
+    macUpdatesOnly: true,
+    title: msg("Updates on your Macs"),
+    to: "/settings/connections",
+    targetId: "mac-updates",
+    searchTerms: [
+      msg("desktop app update version install another mac signing certificate share build"),
+    ],
+  },
+  {
     id: "storage-devices",
     storageDevicesOnly: true,
     title: msg("Storage devices"),
@@ -2603,6 +2615,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.requiresThreadAutoSettlement || availability.hasThreadAutoSettlement) &&
       (!item.managedTunnelOnly || availability.managedTunnelActive === true) &&
       (!item.peerLinksOnly || availability.hasPeerLinkHost === true) &&
+      (!item.macUpdatesOnly || availability.hasMacUpdatesHost === true) &&
       (!item.storageDevicesOnly || availability.hasStorageDeviceHost === true) &&
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&

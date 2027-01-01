@@ -13,6 +13,7 @@ import * as TestClock from "effect/testing/TestClock";
 
 import type { DesktopBackendStartConfig } from "../backend/DesktopBackendManager.ts";
 import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
+import * as ElectronUpdater from "../electron/ElectronUpdater.ts";
 import * as DesktopUpdates from "./DesktopUpdates.ts";
 import { makeHarness } from "./updatesTestHarness.ts";
 
@@ -86,3 +87,31 @@ it.effect("asks its own server where it runs now, and fails the check while it i
     }),
   ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
 });
+
+it.effect(
+  "says to set this Mac up when the only newer build is signed with another certificate",
+  () => {
+    const harness = makeHarness({
+      env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+      appUpdateYml: LINKED_YML,
+      backendInstances: [backendAt(() => 4001)],
+      checkForUpdates: Effect.fail(
+        new ElectronUpdater.ElectronUpdaterCheckForUpdatesError({
+          channel: "latest",
+          cause: Object.assign(new Error("409"), { code: "HTTP_ERROR_409" }),
+        }),
+      ),
+    });
+
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+        yield* updates.check("menu");
+        const state = yield* updates.getState;
+        assert.equal(state.status, "error");
+        assert.include(state.message ?? "", "different certificate");
+      }),
+    ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
+  },
+);

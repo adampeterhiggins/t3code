@@ -37,6 +37,7 @@ const SETTINGS_ROW_TARGET: Readonly<
   SettingsEnvironmentNew: "SettingsEnvironments",
   SettingsLinkEnvironment: "SettingsEnvironments",
   SettingsLinkedEnvironments: "SettingsEnvironments",
+  SettingsDesktopUpdates: "SettingsEnvironments",
   SettingsStorageDevices: "SettingsEnvironments",
   SettingsStorageDeviceNew: "SettingsEnvironments",
   SettingsEnvironmentRoute: "SettingsEnvironments",

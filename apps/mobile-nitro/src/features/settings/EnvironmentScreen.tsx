@@ -27,6 +27,7 @@ import { connectionRouteKind } from "@t3tools/client-runtime/connection";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { firstSentence } from "@t3tools/client-runtime/provider-page-text";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { macDesktopApp } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import { offersStorageDevices } from "@t3tools/client-runtime/state/storageDevices";
 import { AuthAccessReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -437,8 +438,11 @@ function AboutBlock() {
   const canReadLinks = useEnvironmentScope(environmentId, AuthAccessReadScope);
   const offersLinks = canReadLinks && offersLinkedEnvironments(presentation.serverConfig);
   const offersDevices = canReadLinks && offersStorageDevices(presentation.serverConfig);
+  const offersUpdates = canReadLinks && macDesktopApp(presentation.serverConfig) === "can_set_up";
   const { version, note } = update.view;
-  if (!access.connected || (!offersLinks && !offersDevices && version === null)) return null;
+  if (!access.connected || (!offersLinks && !offersDevices && !offersUpdates && version === null)) {
+    return null;
+  }
   return (
     <OptionalBlock>
       <GroupedSection separated>
@@ -454,6 +458,14 @@ function AboutBlock() {
             title={m(msg("Storage devices"))}
             chevron
             onPress={() => navigation.push("StorageDevices", { environmentId })}
+          />
+        ) : null}
+        {offersUpdates ? (
+          <GroupedRow
+            icon="arrow.down.circle"
+            title={m(msg("Desktop updates"))}
+            chevron
+            onPress={() => navigation.push("DesktopUpdates", { environmentId })}
           />
         ) : null}
         {version === null ? null : (

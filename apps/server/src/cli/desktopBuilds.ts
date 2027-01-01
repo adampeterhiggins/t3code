@@ -11,8 +11,10 @@ import * as GlobalFlag from "effect/cli/GlobalFlag";
 
 import * as ServerConfig from "../config.ts";
 import * as DesktopBuildStore from "../desktopBuilds/DesktopBuildStore.ts";
+import * as MacSigning from "../desktopBuilds/MacSigning.ts";
 import * as StorageDevices from "../desktopBuilds/StorageDevices.ts";
 import { expandHomePath } from "../os-jank.ts";
+import * as ProcessRunner from "../processRunner.ts";
 import { authLocationFlags, type CliAuthLocationFlags, resolveCliAuthConfig } from "./config.ts";
 
 /**
@@ -29,6 +31,8 @@ const run = Effect.fn("desktopBuilds.run")(function* <A, E, R>(
   return yield* effect.pipe(
     Effect.provide(
       Layer.merge(DesktopBuildStore.layer, StorageDevices.layer).pipe(
+        Layer.provide(MacSigning.layer),
+        Layer.provide(ProcessRunner.layer),
         Layer.provide(ServerConfig.layer(config)),
       ),
     ),

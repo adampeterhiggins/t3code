@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { certificateStaysNotice } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import {
   linkBackBlockLabel,
   linkBatchFailureLabel,
@@ -792,6 +793,12 @@ export function useForgetPeerLink(environmentId: EnvironmentId, link: PeerLinkSu
           description: gt`Revoke "T3 Code · …" in ${{ label: link.label }}'s Sharing & access to end the session there too.`,
         });
       }
+      const certificateStays = certificateStaysNotice(
+        link.label,
+        result.value,
+        await getMessages(),
+      );
+      if (certificateStays !== null) toastManager.add({ type: "warning", title: certificateStays });
     } else if (!isAtomCommandInterrupted(result)) {
       failureToast(
         gt`Could not forget the link`,

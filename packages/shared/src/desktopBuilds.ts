@@ -19,6 +19,10 @@ export const DESKTOP_UPDATE_FEED_TOKEN_HEADER = "x-t3-desktop-token";
 /** Where an environment serves its own build to one linked to it, under the link's session. */
 export const PEER_LINK_DESKTOP_BUILD_ROUTE = "/api/links/desktop-build";
 
+/** Where a server serves the installer and the build it installs, under a short-lived token. */
+export const DESKTOP_INSTALL_ROUTE = "/api/desktop-install";
+export const DESKTOP_INSTALL_SCRIPT = "install.sh";
+
 export const DESKTOP_BUILD_MANIFEST = "latest-mac.yml";
 
 /** A file name only: it is joined to folders here and on storage devices. */
@@ -43,6 +47,11 @@ export const DesktopBuildManifest = Schema.Struct({
   sourceCommit: Schema.optionalKey(Schema.String),
   /** Commit and local edits together, so the same source is not released twice. */
   sourceFingerprint: Schema.optionalKey(Schema.String),
+  /** Hash of the rule macOS holds the next update to. A Mac whose app has another cannot install it. */
+  signingRequirement: Schema.optionalKey(Schema.String),
+  signingTeam: Schema.optionalKey(Schema.String),
+  /** When the certificate it was signed with expires. */
+  signingExpires: Schema.optionalKey(Schema.String),
 });
 export type DesktopBuildManifest = typeof DesktopBuildManifest.Type;
 

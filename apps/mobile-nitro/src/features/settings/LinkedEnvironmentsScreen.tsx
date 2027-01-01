@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { certificateStaysNotice } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import {
   type LinkDraft,
   peerLinkStatusText,
@@ -128,13 +129,19 @@ function LinkedEnvironments({ environmentId, environmentLabel }: SectionProps) {
     );
     setForgetting((ids) => new Set([...ids].filter((id) => id !== link.environmentId)));
     if (unlinked._tag === "Success") {
+      const certificateStays = certificateStaysNotice(link.label, unlinked.value, mNow);
       if (unlinked.value.removed && unlinked.value.endedThere !== true) {
         alert(
           mNow(msg`${{ label: link.label }} did not answer`),
-          mNow(
-            msg`Revoke "T3 Code · …" in ${{ label: link.label }}'s Sharing & access to end the session there too.`,
-          ),
+          [
+            mNow(
+              msg`Revoke "T3 Code · …" in ${{ label: link.label }}'s Sharing & access to end the session there too.`,
+            ),
+            ...(certificateStays === null ? [] : [certificateStays]),
+          ].join("\n\n"),
         );
+      } else if (certificateStays !== null) {
+        alert(mNow(msg("The signing certificate stays")), certificateStays);
       }
     } else if (!isAtomCommandInterrupted(unlinked)) {
       alert(mNow(msg("Could not forget the link")), atomCommandFailureMessage(unlinked, mNow));
