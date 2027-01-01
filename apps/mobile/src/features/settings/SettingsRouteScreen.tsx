@@ -302,6 +302,7 @@ function useSettingsIndexSections(): SettingsListSection[] {
         ),
         serverPage("SettingsLinear", "ticket", gt`Linear`),
         serverPage("SettingsWorktrees", "square.on.square", gt`Worktrees`),
+        page("SettingsDiffs", "file.diff", gt`Diffs`),
       ],
     },
     {

@@ -8,7 +8,6 @@ import { isMacPlatform } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { Group, GroupSeparator } from "~/components/ui/group";
 import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuTrigger } from "~/components/ui/menu";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { readLocalApi } from "~/localApi";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
@@ -17,6 +16,7 @@ import {
   type PullRequestCompletionScope,
 } from "~/components/pullRequest/PullRequestMarkdownTextarea";
 import {
+  TextFieldDictationCover,
   SpeechTextField,
   TextFieldSpeechControls,
   type TextFieldSpeech,
@@ -69,6 +69,8 @@ interface DiffCommentAnnotationProps {
   onDelete?: () => void;
   placeholder?: string;
   submitLabel?: string;
+  /** What `onComment` adds the text to; named in the shortcut hint. */
+  submitTarget?: "draft" | "review";
   pending?: boolean;
   secondaryAction?: {
     readonly label: string;
@@ -95,6 +97,7 @@ export function DiffCommentAnnotation({
   onDelete,
   placeholder,
   submitLabel,
+  submitTarget = "draft",
   pending = false,
   secondaryAction,
   agentAction,
@@ -137,13 +140,13 @@ export function DiffCommentAnnotation({
       >
         <MessageCircle className="size-3.5 h-5 shrink-0 text-primary/70" aria-hidden="true" />
         <p
-          className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-5"
+          className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap text-sm leading-5"
           dir={markdownProseDirection(displayedText)}
         >
           {displayedText}
         </p>
         {onDelete ? (
-          <span className="-my-1 -mr-1 flex shrink-0 opacity-0 transition-opacity group-hover/comment:opacity-100 focus-within:opacity-100 max-sm:opacity-100">
+          <span className="-my-1 -mr-1 flex shrink-0 opacity-0 transition-opacity group-hover/comment:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 max-sm:opacity-100">
             <Button
               variant="ghost-muted"
               size="icon-xs"
@@ -192,54 +195,49 @@ export function DiffCommentAnnotation({
         else onCancel();
       }}
     >
-      <PullRequestMarkdownTextarea
-        ref={textareaRef}
-        completionScope={completionScope}
-        readOnly={speech?.freezesEditor}
-        autoFocus={focusOnMount}
-        size="sm"
-        value={displayedText}
-        dir={markdownProseDirection(displayedText)}
-        placeholder={placeholder ?? gt`Add a comment…`}
-        aria-label={gt`Comment on lines ${{ rangeLabel: reviewCommentRangeText(rangeLabel, messages) }}`}
-        onValueChange={onTextChange ?? setLocalDraftText}
-        onFocus={(event) => {
-          const end = event.currentTarget.value.length;
-          event.currentTarget.setSelectionRange(end, end);
-        }}
-        onKeyDown={(event) => {
-          // Unclaimed, an IME Escape would close the right panel sheet or leave the pull requests page.
-          if (event.nativeEvent.isComposing || event.keyCode === 229) {
-            event.stopPropagation();
-            return;
-          }
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            if (speech && speech.state.phase !== "idle") speech.cancel();
-            else onCancel();
-          }
-          if (!isCommentSubmitShortcut(event, trimmedText, pending, speech?.blocksSubmission))
-            return;
-          // Shift picks the agent where both are offered; the agent is all there is without a review.
-          if (agentAction && (event.shiftKey || !onComment)) {
-            event.preventDefault();
-            submit(speech, agentAction[AGENT_ACTION_HANDLERS[agentChoice]]);
-          } else if (onComment) {
-            event.preventDefault();
-            submit(speech, onComment);
-          }
-        }}
-      />
-      <div className="mt-1.5 flex items-center gap-1">
-        <Tooltip>
-          <TooltipTrigger
-            render={<span className="mr-auto min-w-0 truncate text-3xs text-muted-foreground/70" />}
-          >
-            {shortcutHint}
-          </TooltipTrigger>
-          <TooltipPopup side="top">{shortcutHint}</TooltipPopup>
-        </Tooltip>
+      <TextFieldDictationCover speech={speech}>
+        <PullRequestMarkdownTextarea
+          ref={textareaRef}
+          completionScope={completionScope}
+          readOnly={speech?.freezesEditor}
+          autoFocus={focusOnMount}
+          size="sm"
+          value={displayedText}
+          dir={markdownProseDirection(displayedText)}
+          placeholder={placeholder ?? gt`Add a comment…`}
+          aria-label={gt`Comment on lines ${{ rangeLabel: reviewCommentRangeText(rangeLabel, messages) }}`}
+          onValueChange={onTextChange ?? setLocalDraftText}
+          onFocus={(event) => {
+            const end = event.currentTarget.value.length;
+            event.currentTarget.setSelectionRange(end, end);
+          }}
+          onKeyDown={(event) => {
+            // Unclaimed, an IME Escape would close the right panel sheet or leave the pull requests page.
+            if (event.nativeEvent.isComposing || event.keyCode === 229) {
+              event.stopPropagation();
+              return;
+            }
+            if (!isCommentSubmitShortcut(event, trimmedText, pending, speech?.blocksSubmission))
+              return;
+            // Shift picks the agent where both are offered; the agent is all there is without a review.
+            if (agentAction && (event.shiftKey || !onComment)) {
+              event.preventDefault();
+              submit(speech, agentAction[AGENT_ACTION_HANDLERS[agentChoice]]);
+            } else if (onComment) {
+              event.preventDefault();
+              submit(speech, onComment);
+            }
+          }}
+        />
+      </TextFieldDictationCover>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1">
+        <span className="mr-auto text-3xs text-muted-foreground/70">
+          {agentAction
+            ? shortcutHint
+            : submitTarget === "review"
+              ? gt`${{ shortcut }} to add to review`
+              : gt`${{ shortcut }} to add to draft`}
+        </span>
         {speech ? <TextFieldSpeechControls speech={speech} disabled={pending} /> : null}
         <Button variant="ghost" size="xs" onClick={onCancel}>
           <T>Cancel</T>

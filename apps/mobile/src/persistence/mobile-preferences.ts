@@ -1,5 +1,10 @@
 import { ThreadSwipePreferences } from "@t3tools/client-runtime/state/thread-list";
 import { ReadAloudSettings } from "@t3tools/contracts/readAloud";
+import {
+  type DiffColorScheme,
+  type SidebarProjectGroupingMode,
+  ToolCallVisibility,
+} from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -23,8 +28,7 @@ import { EnvironmentTheme } from "@t3tools/contracts/server";
 import { IssueInvolvement, IssueListSort, IssueListState } from "@t3tools/contracts/issue";
 import { type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { PullRequestMergeMethod } from "@t3tools/contracts/pullRequest";
-import { type SidebarProjectGroupingMode } from "@t3tools/contracts/settings";
-import { ToolCallVisibility } from "@t3tools/contracts/settings";
+
 import type { AndroidNavigationStyle } from "../lib/androidNavigationStyle";
 import type { MobileFontId, MobileMonoFontId } from "../lib/fontFamilies";
 import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
@@ -168,6 +172,9 @@ export interface Preferences {
   readonly markdownFontSize?: number;
   readonly codeFontSize?: number | null;
   readonly codeWordBreak?: boolean;
+  readonly diffIgnoreWhitespace?: boolean;
+  readonly diffFilesCollapsed?: boolean;
+  readonly diffColorScheme?: DiffColorScheme;
   readonly usageLimitsShowUsed?: boolean;
   readonly mathRenderingEnabled?: boolean;
   /** Percent, as web's contrast setting; unset is 100. */
@@ -213,6 +220,7 @@ export interface Preferences {
   readonly sidebarThreadGroupTint?: boolean;
   readonly workingShelfEnabled?: boolean;
   readonly boringSidebarEnabled?: boolean;
+  readonly foldBackgroundUpdates?: boolean;
   /** Set once the Labs page's experimental-features notice is dismissed. */
   readonly labsWarningAccepted?: boolean;
   /** The kind of question the Workflows tab's Needs you list was last narrowed to. */
@@ -307,6 +315,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     markdownFontSize?: number;
     codeFontSize?: number | null;
     codeWordBreak?: boolean;
+    diffIgnoreWhitespace?: boolean;
+    diffFilesCollapsed?: boolean;
+    diffColorScheme?: DiffColorScheme;
     usageLimitsShowUsed?: boolean;
     mathRenderingEnabled?: boolean;
     appearanceContrast?: number;
@@ -340,6 +351,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     sidebarThreadGroupTint?: boolean;
     workingShelfEnabled?: boolean;
     boringSidebarEnabled?: boolean;
+    foldBackgroundUpdates?: boolean;
     labsWarningAccepted?: boolean;
     workflowQuestionKind?: string;
     useLastProjectForNewThreads?: boolean;
@@ -457,6 +469,12 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     preferences.codeFontSize = parsed.codeFontSize;
   }
   if (typeof parsed.codeWordBreak === "boolean") preferences.codeWordBreak = parsed.codeWordBreak;
+  if (typeof parsed.diffIgnoreWhitespace === "boolean")
+    preferences.diffIgnoreWhitespace = parsed.diffIgnoreWhitespace;
+  if (typeof parsed.diffFilesCollapsed === "boolean")
+    preferences.diffFilesCollapsed = parsed.diffFilesCollapsed;
+  if (parsed.diffColorScheme === "red-green" || parsed.diffColorScheme === "blue-orange")
+    preferences.diffColorScheme = parsed.diffColorScheme;
   if (typeof parsed.usageLimitsShowUsed === "boolean")
     preferences.usageLimitsShowUsed = parsed.usageLimitsShowUsed;
   if (typeof parsed.mathRenderingEnabled === "boolean")
@@ -581,6 +599,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.boringSidebarEnabled === "boolean") {
     preferences.boringSidebarEnabled = parsed.boringSidebarEnabled;
+  }
+  if (typeof parsed.foldBackgroundUpdates === "boolean") {
+    preferences.foldBackgroundUpdates = parsed.foldBackgroundUpdates;
   }
   if (typeof parsed.labsWarningAccepted === "boolean") {
     preferences.labsWarningAccepted = parsed.labsWarningAccepted;

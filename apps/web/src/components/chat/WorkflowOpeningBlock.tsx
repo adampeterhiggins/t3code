@@ -156,7 +156,7 @@ function WorkflowMemberRow(props: {
       </span>
       {member.startedAt ? (
         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          <WorkflowMemberElapsed member={member} />
+          <WorkflowMemberElapsed environmentId={props.environmentId} member={member} />
         </span>
       ) : null}
       {threadId !== null ? (

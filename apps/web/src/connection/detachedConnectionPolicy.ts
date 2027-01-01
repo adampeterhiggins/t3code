@@ -67,6 +67,7 @@ export function isolateDetachedConnectionCatalog(stores: {
   return {
     targets: {
       list: stores.targets.list.pipe(Effect.as([])),
+      listUnlisted: Effect.succeed([]),
       listDisabled: stores.targets.listDisabled.pipe(Effect.as([])),
       listRemoved: stores.targets.listRemoved.pipe(Effect.as([])),
       listLastConnectedRoutes: Effect.succeed(new Map()),

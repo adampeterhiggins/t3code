@@ -44,6 +44,7 @@ vi.mock(import("../../state/entities"), async (original) => {
   return {
     ...(await original()),
     useThreadShells: (() => state.shells) as never,
+    useThreadOutline: readProjection as never,
     useThreadProjection: readProjection as never,
     useQuietThreadProjection: ((ref: ScopedThreadRef | null) => {
       use(FixtureRevision);
@@ -63,7 +64,9 @@ vi.mock(import("../../state/entities"), async (original) => {
         (state.shells as ReadonlyArray<{ readonly source: { readonly id?: string } }>).find(
           (shell) => shell.source.id === ref.threadId,
         )?.source ?? (viewed?.id === ref.threadId ? viewed : null);
-      return source === null ? null : { ...source, environmentId: ref.environmentId, source };
+      return source === null
+        ? null
+        : { providerInstanceHistory: [], ...source, environmentId: ref.environmentId, source };
     }) as never,
     useProject: ((ref: { readonly environmentId: string; readonly projectId: string } | null) =>
       ref === null

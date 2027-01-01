@@ -37,7 +37,7 @@ describe("orchestrator MCP tool guidance", () => {
     );
     assert.include(
       OrchestratorToolkit.tools.t3_thread_send.description ?? "",
-      "a requested follow-up creates a fresh task",
+      "A send to a finished child thread starts a new task",
     );
     assert.include(
       OrchestratorToolkit.tools.task_cancel.description ?? "",

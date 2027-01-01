@@ -7,6 +7,7 @@ import {
   matchComposerThreadItems,
   type ComposerProjectCandidate,
 } from "./composerThreadItems.ts";
+import { settleComposerSearch } from "./composerEditor/triggerContinuation.ts";
 import { makeThreadOpenLedger } from "./state/threadSearch.ts";
 
 const environmentId = EnvironmentId.make("env-composer");
@@ -243,6 +244,31 @@ it("also offers threads on linked machines, naming the machine, but no other mac
       description: "Hetzner VPS",
     },
   ]);
+});
+
+it("offers a thread found by a typo only when no other result holds the typed text", () => {
+  const offered = (query: string, others: ReadonlyArray<{ label: string; path?: string }>) => {
+    const threads = matchComposerThreadItems({
+      threadOpens: makeThreadOpenLedger(),
+      shells: [shell("attract", "Trial attract demos"), shell("remodel", "Remodel settings")],
+      environmentId: env,
+      linkedEnvironments: new Map(),
+      excludeThreadId: null,
+      query,
+      now: Date.parse("2026-10-23T00:00:00.000Z"),
+    });
+    return settleComposerSearch({
+      trigger: { kind: "path", query, rangeStart: 0, rangeEnd: query.length + 1 },
+      results: [...threads, ...others],
+      isPending: false,
+    }).items.map((item) => item.label);
+  };
+  const file = { label: "index.ts", path: "src/astra/index.ts" };
+  const unrelated = { label: "aStreamReader.ts", path: "src/aStreamReader.ts" };
+  expect(offered("astra", [file])).toEqual(["index.ts"]);
+  expect(offered("astra", [unrelated])).toEqual(["Trial attract demos", "aStreamReader.ts"]);
+  // The typo pass also finds text inside a word, which is a real match.
+  expect(offered("model", [{ label: "model.ts" }])).toEqual(["Remodel settings", "model.ts"]);
 });
 
 describe("matchComposerEnvironmentItems", () => {

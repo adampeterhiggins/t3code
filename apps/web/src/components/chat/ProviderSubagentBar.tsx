@@ -1,7 +1,9 @@
+import { toServerClock } from "@t3tools/client-runtime/clock";
 import {
   formatProviderSubagentStatus,
   type ProviderSubagentStatus,
 } from "@t3tools/client-runtime/state/thread-execution";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { isOrchestrationV2WorkActive } from "@t3tools/contracts/orchestrationV2";
 import { T, useGT, useMessages } from "gt-react";
 import { ArrowUpLeftIcon, AtSignIcon } from "lucide-react";
@@ -23,6 +25,7 @@ export function ProviderSubagentBar(props: {
   readonly showInstanceBadge: boolean;
   readonly modelLabel: string;
   readonly effortLabel: string | null;
+  readonly environmentId: EnvironmentId;
   readonly status: ProviderSubagentStatus | null;
   /** Fork: attaches the subagent to the parent's chat, the way to steer it. The thread's
       "Subagent of" divider shows its `@handle`. */
@@ -30,7 +33,7 @@ export function ProviderSubagentBar(props: {
   readonly onOpenParent: (() => void) | null;
   readonly actions?: ReactNode;
 }) {
-  const { status } = props;
+  const { environmentId, status } = props;
   const gt = useGT();
   const messages = useMessages();
   const live = status !== null && isOrchestrationV2WorkActive(status.status);
@@ -104,7 +107,8 @@ export function ProviderSubagentBar(props: {
       </ReadOnlyComposerLead>
       <ReadOnlyComposerStatus
         ref={tickTextContent(
-          (nowMs) => formatProviderSubagentStatus(status, nowMs, messages),
+          (nowMs) =>
+            formatProviderSubagentStatus(status, toServerClock(environmentId, nowMs), messages),
           live,
         )}
         aria-hidden

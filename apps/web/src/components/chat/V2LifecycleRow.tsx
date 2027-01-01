@@ -437,7 +437,7 @@ export function SubagentNotificationLink(props: {
   const m = useMessages();
   // Follow-up tasks share a child conversation; this notice reports a particular task result.
   const agent = useAtomValue(
-    environmentThreadDetails.threadAtom(props.parentRef),
+    environmentThreadDetails.threadOutlineAtom(props.parentRef),
     (thread) =>
       thread?.projection.subagents.find((agent) =>
         props.taskIds === undefined
@@ -551,7 +551,7 @@ function SubagentTimelineLink(props: {
   };
 }) {
   const agent = useAtomValue(
-    environmentThreadDetails.threadAtom(props.parentRef),
+    environmentThreadDetails.threadOutlineAtom(props.parentRef),
     (thread) => thread?.projection.subagents.find((agent) => agent.id === props.subagentId) ?? null,
   );
   const remote = props.remote ?? agent?.remoteChild;
@@ -646,7 +646,11 @@ function SubagentTimelineLink(props: {
             </span>
             {timing.startedAt ? (
               <span className="min-w-9 shrink-0 text-end text-xs font-normal text-muted-foreground tabular-nums">
-                <AgentElapsed agent={timing} compact />
+                <AgentElapsed
+                  environmentId={props.parentRef.environmentId}
+                  agent={timing}
+                  compact
+                />
               </span>
             ) : null}
           </ThreadDetailsControl>
@@ -722,7 +726,7 @@ function SubagentTimelineLink(props: {
           </>
         ) : (
           <>
-            <AgentElapsed agent={timing} />
+            <AgentElapsed environmentId={props.parentRef.environmentId} agent={timing} />
             {failed ? (
               <XIcon aria-hidden className="size-3.5 text-destructive" />
             ) : liveStatus === "completed" ? (

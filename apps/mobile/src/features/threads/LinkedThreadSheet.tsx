@@ -22,6 +22,7 @@ import {
   type ThreadHistoryAutoLoadState,
 } from "@t3tools/client-runtime/state/threads";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { markdownWithCodexArtifactTemplateNames } from "@t3tools/shared/codexArtifactTemplatesMarkdown";
 import { T, useGT, useLocale, useMessages } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import type * as React from "react";
@@ -165,6 +166,7 @@ function LinkedThreadEntry(props: {
 }) {
   const { entry } = props;
   const styles = useMarkdownPreviewStyles();
+  const m = useMessages();
   if (entry.type === "activity-group") {
     return (
       <View className="gap-1.5">
@@ -178,7 +180,7 @@ function LinkedThreadEntry(props: {
   if (entry.type === "sent-message") {
     return (
       <SelectableMarkdownText
-        markdown={markdownWithTypedBullets(entry.text)}
+        markdown={markdownWithTypedBullets(markdownWithCodexArtifactTemplateNames(entry.text, m))}
         textStyle={styles.nativeTextStyle}
       />
     );
@@ -192,7 +194,9 @@ function LinkedThreadEntry(props: {
     </View>
   ) : (
     <SelectableMarkdownText
-      markdown={markdownWithTypedBullets(entry.message.text)}
+      markdown={markdownWithTypedBullets(
+        markdownWithCodexArtifactTemplateNames(entry.message.text, m),
+      )}
       textStyle={styles.nativeTextStyle}
     />
   );
@@ -438,6 +442,7 @@ export function LinkedThreadView(props: {
   const connect = async () => {
     const outcome = await connection.connect();
     if (outcome.type === "unreachable" || !shown.current) return;
+    if (!inInspector && !navigation.isFocused()) return;
     // The read-only view gives way either way: the thread opens where the app is now connected,
     // or the add-environment screen takes its place. In the inspector the thread replaces it there.
     if (outcome.type === "connected") {

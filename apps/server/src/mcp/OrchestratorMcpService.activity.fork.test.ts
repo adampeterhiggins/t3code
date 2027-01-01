@@ -1,3 +1,4 @@
+import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerConfig from "../config.ts";
 import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import * as Deferred from "effect/Deferred";
@@ -43,6 +44,7 @@ const codexDriver = ProviderDriverKind.make("codex");
 const childRunId = RunId.make("run-mcp-child");
 
 const layerOrchestratorService = OrchestratorMcpService.layer.pipe(
+  Layer.provide(SqlitePersistence.layerMemory),
   Layer.provide(
     ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-test-" }).pipe(
       Layer.provide(NodeServices.layer),

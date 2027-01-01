@@ -84,6 +84,7 @@ function modelItem(
   return {
     id: `model:${entry.instanceId}:${option.slug}`,
     type: "model",
+    modelSearchText: [option.slug, option.name, option.shortName, entry.displayName].join(" "),
     entry,
     option,
     model,

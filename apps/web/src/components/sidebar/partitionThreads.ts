@@ -45,6 +45,7 @@ export type SidebarOptimisticDrop = {
 const sortSettledThreads = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
 
 export function partitionSidebarThreads(input: {
+  renamingRow?: { readonly key: string; readonly section: SidebarSection } | null;
   threads: ReadonlyArray<EnvironmentThreadShell>;
   tabThreadGroups: ReadonlyMap<string, string>;
   groupsShownInThreads: ReadonlySet<string>;
@@ -109,7 +110,9 @@ export function partitionSidebarThreads(input: {
       optimisticDrop?.section === "pinned" ? optimisticDrop.assignedKeys.get(threadKey) : undefined;
     let row = thread;
     let shelf: SidebarThreadShelf;
-    if (optimisticDrop?.key === threadKey) {
+    if (input.renamingRow?.key === threadKey) {
+      shelf = input.renamingRow.section;
+    } else if (optimisticDrop?.key === threadKey) {
       const projected = applySidebarThreadDrop(
         thread,
         optimisticDrop.section,

@@ -85,6 +85,7 @@ export const REBUILT_TABLES = [
 
 /** Left behind: it only means something on the machine that wrote it, or it is a credential. */
 export const MACHINE_LOCAL_TABLES = [
+  "launch_notices",
   // Widgets belong to the environment, even when a button sends to a thread.
   "home_widgets",
   // Live provider sessions and work in flight.

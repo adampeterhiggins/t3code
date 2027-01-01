@@ -1175,6 +1175,7 @@ export function PullRequestDetailPanel({
   const canFixFindings = attachTarget !== null || canPrepareWorktree;
   const handoffLabels = pullRequestHandoffLabels(attachTarget !== null, resolve);
   const guideWriter = useReviewGuideWriter({
+    enabled: reviewGuidesEnabled,
     environmentId,
     reference,
     title: detail?.title ?? null,
@@ -1343,7 +1344,7 @@ export function PullRequestDetailPanel({
       acting?.projectId ?? handoffSummary.projectId,
     );
     // Checkout setup requires the thread to exist first.
-    const opened = await newThread(projectRef).then(
+    const opened = await newThread(projectRef, { environmentSelection: "manual" }).then(
       (session) => session,
       () => null,
     );
@@ -2546,11 +2547,12 @@ export function PullRequestDetailPanel({
                   data-guide-shown={tab === "guide" ? guideKey : undefined}
                 >
                   <PullRequestGuideTab
+                    key={guideKey}
                     getShortcutContext={getShortcutContext}
                     environmentId={environmentId}
                     reference={reference}
                     active={tab === "guide"}
-                    title={detail.title}
+                    writer={guideWriter}
                     workspaceRoot={detail.workspaceRoot}
                     canComment={
                       detail.capabilities.review.inlineComment && detail.viewerPermissions.comment

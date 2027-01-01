@@ -1,3 +1,4 @@
+import { LaunchNotices } from "./LaunchNotices.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as PeerLinks from "../peer/PeerLinks.ts";
 import * as PeerLinkRequests from "../peer/PeerLinkRequests.ts";
@@ -108,6 +109,7 @@ import * as ProjectCloneTracker from "../project/ProjectCloneTracker.ts";
 const RoutesLive = Layer.mergeAll(AgentAccessMcpServer.layer, ThreadMcpLive).pipe(
   Layer.provide(
     Layer.mergeAll(
+      Layer.mock(LaunchNotices)({ watch: () => Effect.void }),
       Layer.mock(DocumentText.DocumentText)({}),
       FakeEnvironmentAuth,
       Layer.mock(McpSignIn.McpSignIn)({}),

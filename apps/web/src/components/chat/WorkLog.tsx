@@ -210,6 +210,7 @@ export function WorkLogDetails({
   return (
     <div
       {...follow}
+      aria-keyshortcuts={kind === "text" ? "Space Shift+Space" : undefined}
       className={cn(
         "cursor-auto",
         kind === "text"

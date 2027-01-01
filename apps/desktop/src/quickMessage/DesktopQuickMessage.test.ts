@@ -379,7 +379,6 @@ const layerTest = (main: { webContents: FakeWebContents } | null, revealed: Arra
         }),
       setApplicationMenu: () => Effect.void,
       pasteAndMatchStyle: Effect.void,
-      showContextMenu: () => Effect.succeedNone,
     }),
     Layer.mock(ElectronShell.ElectronShell)({
       openExternal: (url) =>

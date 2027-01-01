@@ -295,6 +295,8 @@ file without its comments.
 
 Open **Settings → Worktrees → Managed worktrees** to review each selected machine’s checkouts, linked threads, and last synced pull request state. Click a column header to sort, and use **Filters** to narrow by state, checkout, pull request, or project. The arrow beside **Created** and **Updated** switches between relative dates, dates, and dates with times. Use **Measure all** to size every worktree shown, then sort by **Size** to find the largest. Select clean worktrees and remove them together, or remove one at a time. Running work and local changes are protected, including changes made since the list was loaded. Branches and thread history are kept; resuming a thread recreates its checkout. On mobile, open a machine in **Settings → Environments** to review and remove its worktrees.
 
+- **Continuing a cleaned-up thread**: Your next message recreates its worktrees, each on the branch or commit it had checked out. A [custom worktree layout](./multi-repo-projects.md#custom-worktree-layout) rebuilds them all on the thread's branch.
+
 ## Fast worktree checkout on macOS
 
 Fast worktree checkout is a beta. Turn it on for each Mac in **Settings → Labs → Fast worktree

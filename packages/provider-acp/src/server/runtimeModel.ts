@@ -1732,6 +1732,7 @@ export function sessionUpdateCountsAsLoadReplayActivity(
 export interface SessionLoadGate {
   readonly active: boolean;
   readonly sessionId: string;
+  readonly lastUpdateAtNanos: bigint;
   readonly lastActivityAtMillis: number | undefined;
   readonly idleGap: Duration.Duration;
   readonly initializeResult: EffectAcpSchema.InitializeResponse;

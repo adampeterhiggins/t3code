@@ -1,3 +1,4 @@
+import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import * as ServerConfig from "../../config.ts";
 import { ScheduledTask, ScheduledTaskError } from "@t3tools/contracts/scheduledTask";
 import { type OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
@@ -61,6 +62,7 @@ import * as PeerLinkRequests from "../../peer/PeerLinkRequests.ts";
 import * as PeerLinks from "../../peer/PeerLinks.ts";
 
 const layerOrchestratorToolkit = McpHttpServer.layerOrchestratorToolkit.pipe(
+  Layer.provide(SqlitePersistence.layerMemory),
   Layer.provide(
     ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-fork-" }).pipe(
       Layer.provide(NodeServices.layer),
@@ -617,13 +619,15 @@ it.effect(
     }).pipe(
       Effect.provide(
         layerOrchestratorToolkit.pipe(
+          Layer.provide(SqlitePersistence.layerMemory),
           Layer.provide(Layer.mock(McpContextLinks.McpContextLinks)({})),
           Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
           Layer.provide(NodeCrypto.layer),
           Layer.provide(
             Layer.mock(ThreadManagement.ThreadManagementService)({
               listProjectThreads: () => Effect.succeed([unsettled, settled]),
-              getShellSnapshot: () => Effect.succeed({ threads: [unsettled, settled] } as never),
+              readShellSnapshot: () =>
+                Effect.succeed(Effect.succeed({ threads: [unsettled, settled] } as never)),
             }),
           ),
           Layer.provide(ServerSettings.layerTest()),

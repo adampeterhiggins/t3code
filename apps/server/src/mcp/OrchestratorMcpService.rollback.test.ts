@@ -1,3 +1,4 @@
+import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerConfig from "../config.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as RemoteDelegation from "../peer/RemoteDelegation.ts";
@@ -111,6 +112,7 @@ const harness = (input: {
     const target = input.target ?? projection(targetId, { runs: [run(1, "completed")] });
     const byId = (threadId: ThreadId) => (threadId === callerId ? caller : target);
     const layer = OrchestratorMcpService.layer.pipe(
+      Layer.provide(SqlitePersistence.layerMemory),
       Layer.provide(
         ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-test-" }).pipe(
           Layer.provide(NodeServices.layer),

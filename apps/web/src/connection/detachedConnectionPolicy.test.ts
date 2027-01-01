@@ -78,6 +78,7 @@ describe("floating chat connections", () => {
       const isolated = isolateDetachedConnectionCatalog({
         targets: {
           list: Effect.succeed([relay, ssh, savedUrl]),
+          listUnlisted: Effect.succeed([]),
           listDisabled: Effect.succeed([relay.environmentId]),
           listRemoved: Effect.succeed([]),
           listLastConnectedRoutes: Effect.succeed(new Map()),

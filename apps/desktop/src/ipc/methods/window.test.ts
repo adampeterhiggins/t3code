@@ -30,7 +30,6 @@ import * as DesktopShellEnvironment from "../../shell/DesktopShellEnvironment.ts
 import * as DesktopManagedPolicy from "../../app/DesktopManagedPolicy.ts";
 import * as DesktopEnvironment from "../../app/DesktopEnvironment.ts";
 import * as ElectronDialog from "../../electron/ElectronDialog.ts";
-import * as ElectronMenu from "../../electron/ElectronMenu.ts";
 import * as NativeWindowInteraction from "../../electron/NativeWindowInteraction.ts";
 import * as ElectronShell from "../../electron/ElectronShell.ts";
 import * as ElectronWindow from "../../electron/ElectronWindow.ts";
@@ -49,7 +48,6 @@ import {
   pickThemeFiles,
   probeRemoteEditors,
   saveTextFile,
-  showContextMenu,
   showSavedFileInFolder,
   revealWindow,
   syncHtmlFullscreen,
@@ -723,87 +721,42 @@ describe("native interaction ownership", () => {
           : Effect.succeed(focused),
     });
 
-  const menuItem = { id: "copy", label: "Copy" };
+  const assertOwner = (expected: Electron.BrowserWindow, senderId?: number) =>
+    Effect.gen(function* () {
+      const owner = yield* NativeWindowInteraction.senderOwner(
+        senderId === undefined ? undefined : { sender: { id: senderId } },
+      );
+      assert.strictEqual(Option.getOrNull(owner), expected);
+      assert.isTrue(NativeWindowInteraction.nativeWindowInteractionInProgress(expected));
+    }).pipe(Effect.scoped);
 
-  it.effect("targets the quick-message window that sent the menu", () => {
+  it.effect("targets the quick-message window that sent the request", () => {
     setup();
     const quick = appWindow(2);
     ElectronWindow.markAuxiliaryWindow(quick.window);
     present(quick);
-    const showContextMenuMock = vi.fn((input: { readonly window: Electron.BrowserWindow }) =>
-      Effect.sync(() => {
-        assert.strictEqual(input.window, quick.window);
-        assert.isTrue(NativeWindowInteraction.nativeWindowInteractionInProgress(quick.window));
-        return Option.some("copy");
-      }),
-    );
-
     return Effect.gen(function* () {
-      const selected = yield* showContextMenu.handler(
-        { items: [menuItem] },
-        { sender: { id: quick.contents.id } },
-      );
-
-      assert.strictEqual(selected, "copy");
-      assert.strictEqual(showContextMenuMock.mock.calls[0]?.[0].window, quick.window);
+      yield* assertOwner(quick.window, quick.contents.id);
       assert.isFalse(NativeWindowInteraction.nativeWindowInteractionInProgress(quick.window));
-    }).pipe(
-      Effect.provide(
-        Layer.mergeAll(
-          selector(Option.none(), "unread"),
-          Layer.mock(ElectronMenu.ElectronMenu)({ showContextMenu: showContextMenuMock }),
-        ),
-      ),
-    );
+    }).pipe(Effect.provide(selector(Option.none(), "unread")));
   });
 
-  it.effect("targets the registered main window that sent the menu", () => {
+  it.effect("targets the registered main window that sent the request", () => {
     setup();
     const main = appWindow(1);
-    const quick = appWindow(2);
-    ElectronWindow.markAuxiliaryWindow(quick.window);
-    present(main, quick);
-    const showContextMenuMock = vi.fn((input: { readonly window: Electron.BrowserWindow }) =>
-      Effect.sync(() => {
-        assert.strictEqual(input.window, main.window);
-        assert.isTrue(NativeWindowInteraction.nativeWindowInteractionInProgress(main.window));
-        assert.isFalse(NativeWindowInteraction.nativeWindowInteractionInProgress(quick.window));
-        return Option.some("copy");
-      }),
-    );
-
-    return Effect.gen(function* () {
-      yield* showContextMenu.handler({ items: [menuItem] }, { sender: { id: main.contents.id } });
-      assert.strictEqual(showContextMenuMock.mock.calls[0]?.[0].window, main.window);
-    }).pipe(
-      Effect.provide(
-        Layer.mergeAll(
-          selector(Option.some(main.window), "unread"),
-          Layer.mock(ElectronMenu.ElectronMenu)({ showContextMenu: showContextMenuMock }),
-        ),
-      ),
+    present(main);
+    return assertOwner(main.window, main.contents.id).pipe(
+      Effect.provide(selector(Option.some(main.window), "unread")),
     );
   });
 
   it.effect("keeps the main-window selector when no sender is attached", () => {
     setup();
     const fallback = appWindow(3);
-    const showContextMenuMock = vi.fn((_input: { readonly window: Electron.BrowserWindow }) =>
-      Effect.succeedSome("copy"),
-    );
-
     return Effect.gen(function* () {
-      yield* showContextMenu.handler({ items: [menuItem] });
+      yield* assertOwner(fallback.window);
       assert.strictEqual(webContentsFromId.mock.calls.length, 0);
-      assert.strictEqual(showContextMenuMock.mock.calls[0]?.[0].window, fallback.window);
-    }).pipe(
-      Effect.provide(
-        Layer.mergeAll(
-          selector(Option.none(), Option.some(fallback.window)),
-          Layer.mock(ElectronMenu.ElectronMenu)({ showContextMenu: showContextMenuMock }),
-        ),
-      ),
-    );
+    }).pipe(Effect.provide(selector(Option.none(), Option.some(fallback.window))));
   });
 
   it.effect("does not trust a preview webview or an unregistered window", () => {
@@ -818,29 +771,12 @@ describe("native interaction ownership", () => {
       getType: () => "webview",
     };
     present(quick, stranger, { contents: guest, window: quick.window });
-    const showContextMenuMock = vi.fn((input: { readonly window: Electron.BrowserWindow }) =>
-      Effect.sync(() => {
-        assert.strictEqual(input.window, fallback.window);
-        assert.isTrue(NativeWindowInteraction.nativeWindowInteractionInProgress(fallback.window));
-        assert.isFalse(NativeWindowInteraction.nativeWindowInteractionInProgress(quick.window));
-        assert.isFalse(NativeWindowInteraction.nativeWindowInteractionInProgress(stranger.window));
-        return Option.some("copy");
-      }),
-    );
-    const layer = Layer.mergeAll(
-      selector(Option.some(appWindow(1).window), Option.some(fallback.window)),
-      Layer.mock(ElectronMenu.ElectronMenu)({ showContextMenu: showContextMenuMock }),
-    );
-
     return Effect.gen(function* () {
-      yield* showContextMenu
-        .handler({ items: [menuItem] }, { sender: { id: guest.id } })
-        .pipe(Effect.provide(layer));
-      yield* showContextMenu
-        .handler({ items: [menuItem] }, { sender: { id: stranger.contents.id } })
-        .pipe(Effect.provide(layer));
-      assert.strictEqual(showContextMenuMock.mock.calls.length, 2);
-    });
+      yield* assertOwner(fallback.window, guest.id);
+      yield* assertOwner(fallback.window, stranger.contents.id);
+    }).pipe(
+      Effect.provide(selector(Option.some(appWindow(1).window), Option.some(fallback.window))),
+    );
   });
 
   it.effect("falls back when the sender window is already destroyed", () => {
@@ -850,28 +786,10 @@ describe("native interaction ownership", () => {
     const fallback = appWindow(4);
     ElectronWindow.markAuxiliaryWindow(quick.window);
     present(quick, main);
-    const showContextMenuMock = vi.fn((input: { readonly window: Electron.BrowserWindow }) =>
-      Effect.sync(() => {
-        assert.strictEqual(input.window, fallback.window);
-        assert.isTrue(NativeWindowInteraction.nativeWindowInteractionInProgress(fallback.window));
-        assert.isFalse(NativeWindowInteraction.nativeWindowInteractionInProgress(quick.window));
-        assert.isFalse(NativeWindowInteraction.nativeWindowInteractionInProgress(main.window));
-        return Option.some("copy");
-      }),
-    );
-    const layer = Layer.mergeAll(
-      selector(Option.some(main.window), Option.some(fallback.window)),
-      Layer.mock(ElectronMenu.ElectronMenu)({ showContextMenu: showContextMenuMock }),
-    );
-
     return Effect.gen(function* () {
-      yield* showContextMenu
-        .handler({ items: [menuItem] }, { sender: { id: quick.contents.id } })
-        .pipe(Effect.provide(layer));
-      yield* showContextMenu
-        .handler({ items: [menuItem] }, { sender: { id: main.contents.id } })
-        .pipe(Effect.provide(layer));
-    });
+      yield* assertOwner(fallback.window, quick.contents.id);
+      yield* assertOwner(fallback.window, main.contents.id);
+    }).pipe(Effect.provide(selector(Option.some(main.window), Option.some(fallback.window))));
   });
 
   it.effect("owns folder, file, and save dialogs to the quick-message sender", () => {

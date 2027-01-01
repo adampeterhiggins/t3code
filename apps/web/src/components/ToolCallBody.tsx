@@ -16,6 +16,7 @@ export function ToolCallBody({ text, className }: { text: string; className?: st
   const blocks = parseToolCallBody(text);
   return (
     <div
+      aria-keyshortcuts="Space Shift+Space"
       className={cn(
         "space-y-2 overflow-auto font-mono text-2xs leading-relaxed select-text",
         className,

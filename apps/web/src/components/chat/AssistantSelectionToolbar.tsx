@@ -503,7 +503,7 @@ export function AssistantSelectionToolbar({
   const readable =
     selection.sourceAnchor !== undefined && readFromHere?.canRead(messageId) === true;
   const read = () => {
-    const range = selection.sourceAnchor?.range;
+    const range = selection.range;
     if (!range) return;
     readFromHere?.read(messageId, range.startContainer, range.startOffset);
     view.getSelection()?.removeAllRanges();
