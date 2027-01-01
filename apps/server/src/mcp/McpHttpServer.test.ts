@@ -724,7 +724,7 @@ it.effect("saves captured snapshot PNGs without replaying image data by default"
       expect(inputs).toEqual([
         { fullScreenshot: true },
         { pixelsRequired: false },
-        { fullScreenshot: true },
+        { fullScreenshot: true, pageDetailsRequired: false },
       ]);
     }),
   ).pipe(Effect.provide(layerTest)),

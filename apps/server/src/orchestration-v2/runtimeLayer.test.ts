@@ -5129,7 +5129,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         threadId,
         limitRecovery: arm.limitRecovery,
       });
-      yield* TestClock.adjust("1 minute");
+      yield* TestClock.adjust(60_000 + USAGE_LIMIT_RESUME_GRACE_MS);
       const sendResume = Effect.gen(function* () {
         const resume = yield* nextCommand;
         if (resume === null) return false;
@@ -5156,7 +5156,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       const { visibleTurnItems } = yield* orchestrator.getThreadProjection(threadId);
       assert.deepEqual(
         visibleTurnItems.flatMap(({ item }) => (item.type === "system_notice" ? [item.title] : [])),
-        ["Auto-resume stopped"],
+        ["Auto-resume scheduled", "Auto-resume stopped"],
       );
     }).pipe(Effect.provide(Layer.fresh(layerTest))),
   );
@@ -7707,7 +7707,7 @@ it.layer(layerTest)("usage-limit recovery", (it) => {
             });
           }
           if (automaticDelegate || scenario === "automatic-workflow") {
-            yield* advanceTo(retryAt);
+            yield* advanceTo(retryAt + USAGE_LIMIT_RESUME_GRACE_MS);
             yield* sweep();
             const after = yield* orchestrator.getThreadProjection(threadId);
             assert.isFalse(after.thread.limitRecovery?.autoResume);

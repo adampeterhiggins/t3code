@@ -485,10 +485,10 @@ describe("citation comment Enter shortcuts", () => {
     expect(onSaveAndSend).not.toHaveBeenCalled();
 
     await press({});
-    expect(onSave).toHaveBeenCalledExactlyOnceWith("draft");
+    expect(onSaveAndSend).toHaveBeenCalledExactlyOnceWith("draft");
 
     await press({ metaKey: true });
-    expect(onSaveAndSend).toHaveBeenCalledExactlyOnceWith("draft");
+    expect(onSave).toHaveBeenCalledExactlyOnceWith("draft");
   });
 });
 
@@ -808,7 +808,7 @@ describe("citation comment voice persistence across thread switches", () => {
     });
     await pressEscape(outsideButton, { repeat: true });
     await pressEscape(outsideButton, { shiftKey: true });
-    expect(textarea()).not.toBeNull();
+    expect(richCommentField()).not.toBeNull();
     await pressEscape(outsideButton);
     expect(richCommentField()).toBeNull();
     await finishEscaped("must not be written after escape");
