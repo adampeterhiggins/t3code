@@ -119,7 +119,7 @@ export class DesktopBuilds extends Context.Service<
     >;
     /** Storage devices, after asking linked environments what they share. */
     readonly storageDevices: Effect.Effect<ReadonlyArray<StorageDeviceSummary>>;
-    /** Asks linked Macs for a signing certificate. */
+    /** Asks linked Macs and storage devices for a signing certificate, and whether to share it. */
     readonly learnCertificate: Effect.Effect<void>;
   }
 >()("t3/desktopBuilds/DesktopBuilds") {}
@@ -243,9 +243,7 @@ const make = Effect.gen(function* () {
               ? Effect.void
               : response.json.pipe(
                   Effect.flatMap(decodeSharedDevices),
-                  Effect.flatMap((shared) =>
-                    devices.keepShared({ environmentId, label, devices: shared.devices }),
-                  ),
+                  Effect.flatMap((shared) => devices.keepShared({ environmentId, label, shared })),
                 ),
           ),
           Effect.scoped,
@@ -264,9 +262,9 @@ const make = Effect.gen(function* () {
     const body: PeerLinkSigningCertificateRequest = {
       environmentId: here,
       label,
-      fingerprints: (yield* signing.identities).map(({ fingerprint }) => fingerprint),
+      ...(yield* certificate.held),
     };
-    yield* Effect.forEach(
+    const askLinks = Effect.forEach(
       yield* linkedEnvironments,
       ({ environmentId }) =>
         request(
@@ -279,20 +277,19 @@ const make = Effect.gen(function* () {
         ).pipe(
           Effect.flatMap((response) =>
             response === undefined
-              ? Effect.succeed({ certificate: null })
+              ? Effect.undefined
               : response.json.pipe(Effect.flatMap(decodeSharedCertificate)),
           ),
           Effect.scoped,
           Effect.timeout(SHARING_TIMEOUT),
           Effect.flatMap((answer) =>
-            answer.certificate === null
-              ? Effect.void
-              : certificate.receive(environmentId, answer.certificate),
+            answer === undefined ? Effect.void : certificate.receive(environmentId, answer),
           ),
           Effect.ignore,
         ),
       { concurrency: 8, discard: true },
     );
+    yield* Effect.all([askLinks, certificate.syncDevices], { concurrency: 2, discard: true });
   }).pipe(Effect.ignore({ log: true }), Effect.withSpan("DesktopBuilds.learnCertificate"));
 
   const gather = Effect.gen(function* () {

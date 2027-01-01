@@ -50,15 +50,16 @@ export function createDesktopUpdateSetupEnvironmentAtoms<R, E>(
 
 /**
  * Whether an environment is a Mac run by the desktop app, and whether that app can be set up from
- * here. One that cannot is the regular app, or a build from before this.
+ * here. `older` may well update on its own, but is from before it could say so.
  */
 export function macDesktopApp(
   config: Pick<ServerConfig, "environment"> | null | undefined,
-): "can_set_up" | "needs_command" | null {
+): "can_set_up" | "older" | "needs_command" | null {
   if (config?.environment.platform.os !== "darwin") return null;
-  const { serverSelfUpdate, desktopUpdateSetup } = config.environment.capabilities;
+  const { serverSelfUpdate, desktopUpdateSetup, desktopBuilds } = config.environment.capabilities;
   if (serverSelfUpdate !== "desktop-managed") return null;
-  return desktopUpdateSetup === true ? "can_set_up" : "needs_command";
+  if (desktopUpdateSetup === true) return "can_set_up";
+  return desktopBuilds === true ? "older" : "needs_command";
 }
 
 /** Whether replacing the app would start it getting updates from the user's machines. */
@@ -126,13 +127,51 @@ export function certificateSharingText(
   if (certificate.sharing === "off") {
     return resolve(
       msg(
-        "Macs linked with full access then get it on their own, and can build updates. Anyone who has it can sign apps as you.",
+        "Every Mac linked to yours with full access then gets it, can build updates, and passes it on. Storage devices keep a locked copy. Anyone who has it can sign apps as you.",
       ),
     );
   }
   return certificate.sharedWith.length === 0
     ? resolve(msg("Macs linked with full access get it the next time they look for updates."))
     : resolve(msg`Shared with ${{ machines: certificate.sharedWith.join(", ") }}`);
+}
+
+interface MacCertificate {
+  readonly environmentId: EnvironmentId;
+  readonly label: string;
+  readonly certificate: DesktopUpdateSetup["certificate"];
+}
+
+/**
+ * The one sharing setting connected Macs have between them. Each hears of a change only when it
+ * next looks for updates, so the latest decision any of them knows is the one that counts. Null
+ * when none has a certificate to share.
+ */
+export function fleetCertificateSharing<Mac extends MacCertificate>(macs: ReadonlyArray<Mac>) {
+  const holders = macs.flatMap(({ certificate, ...mac }) =>
+    certificate === null ? [] : [{ ...mac, certificate }],
+  );
+  const [first] = holders;
+  if (first === undefined) return null;
+  const decidedAt = ({ certificate }: (typeof holders)[number]) =>
+    certificate.sharingChangedAt ?? (certificate.sharing === "off" ? -1 : 0);
+  const latest = holders.reduce((a, b) => (decidedAt(b) > decidedAt(a) ? b : a));
+  const outdated = holders.find(({ certificate }) => certificate.sharing === "outdated");
+  const sharing =
+    latest.certificate.sharing !== "off" && outdated !== undefined
+      ? "outdated"
+      : latest.certificate.sharing;
+  return {
+    certificate: {
+      ...latest.certificate,
+      sharing,
+      sharedWith: [...new Set(holders.flatMap(({ certificate }) => certificate.sharedWith))],
+    },
+    /** Turning it on exports the key, which can ask for a password, so only one Mac does it. */
+    turnOnAt: outdated ?? first,
+    /** Turning it off needs no password, so every Mac stops at once. */
+    turnOffAt: holders,
+  };
 }
 
 /** What to confirm before replacing a Mac's app, since everything running on it stops. */
@@ -152,9 +191,13 @@ export const replacingMacAppText = (label: string, version: string, resolve: M =
 export const sharingCertificateText = (label: string, resolve: M = mSource) =>
   resolve(msg`macOS may be asking for a password on the screen of ${{ label }}.`);
 
-/** A Mac whose app cannot be replaced from here, so someone has to run the command on it. */
-export const macNeedsCommandText = (resolve: M = mSource) =>
-  resolve(msg("Does not update from your machines. Install your build there with a command."));
+/** A Mac whose app cannot be replaced from here. */
+export const macNeedsCommandText = (app: "older" | "needs_command", resolve: M = mSource) =>
+  app === "older"
+    ? resolve(
+        msg("On an older version. Check for updates there, or install your build with a command."),
+      )
+    : resolve(msg("Does not update from your machines. Install your build there with a command."));
 
 export const macInstallCommandHint = (version: string, resolve: M = mSource) =>
   resolve(

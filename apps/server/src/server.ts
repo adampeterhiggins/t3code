@@ -1333,7 +1333,9 @@ const layerMakeRoutes = Layer.mergeAll(
       DesktopUpdateSetup.layer.pipe(
         Layer.provideMerge(DesktopBuilds.layer),
         Layer.provideMerge(
-          Layer.mergeAll(DesktopBuildStore.layer, StorageDevices.layer, SigningCertificate.layer),
+          Layer.merge(DesktopBuildStore.layer, SigningCertificate.layer).pipe(
+            Layer.provideMerge(StorageDevices.layer),
+          ),
         ),
         Layer.provide(MacSigning.layer),
         Layer.provide(ProcessRunner.layer),

@@ -85,7 +85,14 @@ export const PeerLinkStorageDevicesRequest = Schema.Struct({
 });
 export type PeerLinkStorageDevicesRequest = typeof PeerLinkStorageDevicesRequest.Type;
 
+/** 32 bytes in base64. Kept off the device, and out of anything a client is sent. */
+export const StorageDeviceSealingKey = Schema.String.check(
+  Schema.isPattern(/^[A-Za-z0-9+/]{43}=$/),
+);
+
 export const PeerLinkStorageDevicesResponse = Schema.Struct({
   devices: Schema.Array(StorageDevice),
+  /** By device id: what opens the secrets the user's machines leave for each other there. */
+  sealingKeys: Schema.optionalKey(Schema.Record(Schema.String, StorageDeviceSealingKey)),
 });
 export type PeerLinkStorageDevicesResponse = typeof PeerLinkStorageDevicesResponse.Type;

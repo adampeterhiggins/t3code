@@ -25,7 +25,9 @@ export const DesktopUpdateSetup = Schema.Struct({
       expiresAt: Schema.String,
       /** `outdated`: linked Macs still get the certificate this one replaced. */
       sharing: Schema.Literals(["off", "on", "outdated"]),
-      /** Names of the Macs that got it from this one. */
+      /** When that was decided, on whichever Mac. Linked Macs follow the latest decision. */
+      sharingChangedAt: Schema.optionalKey(Schema.Int),
+      /** Names of the Macs that got it from this one, and of storage devices keeping a copy. */
       sharedWith: Schema.Array(Schema.String),
     }),
   ),
@@ -76,11 +78,14 @@ export const PeerLinkSigningCertificateRequest = Schema.Struct({
   label: TrimmedNonEmptyString,
   /** The certificates it already has, so the key only crosses the network when it is needed. */
   fingerprints: Schema.Array(Fingerprint),
+  /** The sharing decision it follows now. Absent from a Mac that only takes the certificate. */
+  sharingChangedAt: Schema.optionalKey(Schema.Int),
 });
 export type PeerLinkSigningCertificateRequest = typeof PeerLinkSigningCertificateRequest.Type;
 
-/** Null when this environment shares none, or the caller already has it. */
 export const PeerLinkSigningCertificateResponse = Schema.Struct({
+  /** Null when this environment shares none, or the caller already has it to pass on. */
   certificate: Schema.NullOr(SharedSigningCertificate),
+  sharing: Schema.optionalKey(Schema.Struct({ enabled: Schema.Boolean, changedAt: Schema.Int })),
 });
 export type PeerLinkSigningCertificateResponse = typeof PeerLinkSigningCertificateResponse.Type;
