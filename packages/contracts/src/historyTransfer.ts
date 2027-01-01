@@ -63,11 +63,35 @@ export const HistoryImportInput = Schema.Struct({
   mapHome: Schema.optionalKey(HistoryImportHome),
   /**
    * Threads already here take their group and settled state from the source, and thread groups
-   * their settings, even when those were changed here since. Messages are never replaced.
+   * their settings, even when those were changed here since. Never decides about messages.
    */
   overwrite: Schema.optionalKey(Schema.Boolean),
 });
 export type HistoryImportInput = typeof HistoryImportInput.Type;
+
+/**
+ * Why a thread that has something newer at the source is left as it is here: it was carried on
+ * here too, it is running here, or it was not imported, so what changed here is not known.
+ */
+export const HistoryImportKeptReason = Schema.Literals(["changed-here", "running", "not-imported"]);
+export type HistoryImportKeptReason = typeof HistoryImportKeptReason.Type;
+
+export const HistoryImportBehindThread = Schema.Struct({
+  threadId: Schema.String,
+  title: Schema.String,
+  reason: HistoryImportKeptReason,
+});
+export type HistoryImportBehindThread = typeof HistoryImportBehindThread.Type;
+
+const CatchUpCounts = {
+  /** Threads already here that get the messages the source added. */
+  caughtUpThreads: CountSinceUpdates,
+  /** The first threads the source has more of that stay as they are; the count covers them all. */
+  behindThreads: Schema.Array(HistoryImportBehindThread).pipe(
+    Schema.withDecodingDefault(Effect.succeed([])),
+  ),
+  behindThreadCount: CountSinceUpdates,
+};
 
 export const HistoryImportProjectPlan = Schema.Struct({
   sourceProjectId: Schema.String,
@@ -92,6 +116,7 @@ export const HistoryImportPreview = Schema.Struct({
   existingThreads: NonNegativeInt,
   /** Threads already here whose group or settled state changes to the source's. */
   updatedThreads: CountSinceUpdates,
+  ...CatchUpCounts,
   /** Threads already here that differ but were changed here, which only `overwrite` replaces. */
   keptThreads: CountSinceUpdates,
   /** Thread groups whose settings are added or updated, and those changed here and kept. */
@@ -117,6 +142,7 @@ export const HistoryTransferJob = Schema.Struct({
   path: Schema.String,
   status: Schema.Literals(["running", "completed", "failed", "cancelled"]),
   phase: Schema.Literals(["preparing", "threads", "attachments", "finishing"]),
+  /** Threads exported, or added and brought up to date by an import. */
   threadsDone: NonNegativeInt,
   threadsTotal: NonNegativeInt,
   attachmentsCopied: NonNegativeInt,
@@ -124,6 +150,7 @@ export const HistoryTransferJob = Schema.Struct({
   existingThreads: NonNegativeInt,
   updatedThreads: CountSinceUpdates,
   updatedGroups: CountSinceUpdates,
+  ...CatchUpCounts,
   projectsCreated: NonNegativeInt,
   /** Imported switched off. `scheduledTasksSkipped` could not be saved here. */
   scheduledTasks: NonNegativeInt,

@@ -11,6 +11,7 @@ import {
   withProviderServiceStatus,
 } from "./provider/providerServiceStatus.ts";
 import * as ConductorImporter from "./conductor/ConductorImporter.ts";
+import { isHistoryCatchUpEvent } from "./historyTransfer/historyImportEvent.ts";
 import * as HistoryTransfer from "./historyTransfer/HistoryTransfer.ts";
 import {
   AcpRegistryOperationError,
@@ -1661,6 +1662,58 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
       .ensureLegacyTranscript(input.threadId)
       .pipe(Effect.mapError(threadError(`Failed to hydrate migrated thread ${input.threadId}`)));
 
+    const snapshotItem = Effect.fn("ws.orchestrationV2.threadSnapshotItem")(function* () {
+      const useBoundedSnapshot = shouldUseBoundedThreadSnapshot(input);
+      const snapshot = yield* (
+        useBoundedSnapshot
+          ? threadManagement.getThreadSnapshotWindow(input.threadId, {
+              rowLimit: THREAD_HISTORY_SNAPSHOT_ROW_LIMIT,
+              deferWork:
+                input.acceptDeferredWork === true
+                  ? input.acceptDeferredTurns === true
+                    ? "turn"
+                    : true
+                  : false,
+              pruneOffWindowMessages,
+              detachPrompt: input.acceptHistoryGap === true,
+              userTurnLimit: THREAD_HISTORY_PAGE_POLICY.maxUserTurns,
+            })
+          : threadManagement.getThreadSnapshot(input.threadId)
+      ).pipe(
+        Effect.mapError(threadError(`Failed to load orchestration V2 thread ${input.threadId}`)),
+      );
+      if (preloadAdapter)
+        yield* preloadAdapter(snapshot.projection.thread.modelSelection.instanceId);
+      const { snapshotSequence } = snapshot;
+      const item: Extract<OrchestrationV2ThreadStreamItem, { readonly kind: "snapshot" }> =
+        useBoundedSnapshot
+          ? buildBoundedThreadStreamSnapshot({
+              ...snapshot,
+              compactTurnItems: input.acceptCompactTurnItems === true,
+              dedupeBodies,
+              compactIds: input.acceptCompactIds === true,
+              compactItemBodies,
+              pruneOffWindowMessages,
+            })
+          : (() => {
+              const projection = projectThreadProjectionForWire(snapshot.projection, {
+                compactItemBodies,
+              });
+              return {
+                kind: "snapshot" as const,
+                snapshotSequence,
+                projection: dedupeBodies ? dedupeSnapshotBodies(projection) : projection,
+              };
+            })();
+      return item;
+    });
+
+    const isCaughtUp = (item: OrchestrationV2ThreadStreamItem) =>
+      item.kind === "event" && isHistoryCatchUpEvent(item.event);
+    const startOver = (
+      item: OrchestrationV2ThreadStreamItem,
+    ): Effect.Effect<OrchestrationV2ThreadStreamItem, OrchestrationV2GetThreadProjectionError> =>
+      isCaughtUp(item) ? snapshotItem() : Effect.succeed(item);
     const eventStreamFrom = (afterSequence: number) =>
       threadManagement
         .streamStoredEventsFrom({
@@ -1672,6 +1725,9 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
           coalesceThreadLiveStream,
           Stream.mapError(
             threadError(`Failed while streaming orchestration V2 thread ${input.threadId}`),
+          ),
+          Stream.mapArrayEffect((items) =>
+            items.some(isCaughtUp) ? Effect.forEach(items, startOver) : Effect.succeed(items),
           ),
         );
 
@@ -1717,48 +1773,8 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
       ).pipe(Stream.concat(eventStreamFrom(liveAfterSequence)), withLiveDedupe);
 
     const snapshotThenLive = Effect.fn("ws.orchestrationV2.threadSnapshotThenLive")(function* () {
-      const useBoundedSnapshot = shouldUseBoundedThreadSnapshot(input);
-      const snapshot = yield* (
-        useBoundedSnapshot
-          ? threadManagement.getThreadSnapshotWindow(input.threadId, {
-              rowLimit: THREAD_HISTORY_SNAPSHOT_ROW_LIMIT,
-              deferWork:
-                input.acceptDeferredWork === true
-                  ? input.acceptDeferredTurns === true
-                    ? "turn"
-                    : true
-                  : false,
-              pruneOffWindowMessages,
-              detachPrompt: input.acceptHistoryGap === true,
-              userTurnLimit: THREAD_HISTORY_PAGE_POLICY.maxUserTurns,
-            })
-          : threadManagement.getThreadSnapshot(input.threadId)
-      ).pipe(
-        Effect.mapError(threadError(`Failed to load orchestration V2 thread ${input.threadId}`)),
-      );
-      if (preloadAdapter)
-        yield* preloadAdapter(snapshot.projection.thread.modelSelection.instanceId);
-      const { snapshotSequence } = snapshot;
-      const snapshotItem = useBoundedSnapshot
-        ? buildBoundedThreadStreamSnapshot({
-            ...snapshot,
-            compactTurnItems: input.acceptCompactTurnItems === true,
-            dedupeBodies,
-            compactIds: input.acceptCompactIds === true,
-            compactItemBodies,
-            pruneOffWindowMessages,
-          })
-        : (() => {
-            const projection = projectThreadProjectionForWire(snapshot.projection, {
-              compactItemBodies,
-            });
-            return {
-              kind: "snapshot" as const,
-              snapshotSequence,
-              projection: dedupeBodies ? dedupeSnapshotBodies(projection) : projection,
-            };
-          })();
-      return initialThenLive([snapshotItem], snapshotSequence);
+      const item = yield* snapshotItem();
+      return initialThenLive([item], item.snapshotSequence);
     });
 
     // Subscribe before reading persisted events to retain concurrent publishes; clients dedupe overlap by sequence.

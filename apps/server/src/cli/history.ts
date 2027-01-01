@@ -1,4 +1,5 @@
 import {
+  type HistoryImportKeptReason,
   type HistoryImportPreview,
   type HistoryTransferJob,
 } from "@t3tools/contracts/historyTransfer";
@@ -169,8 +170,32 @@ const formatUpdates = (counts: {
         `Group or settled status updated: ${count(counts.updatedThreads, "thread")}. Group settings added or updated: ${count(counts.updatedGroups, "group")}.`,
       ];
 
+const KEPT_REASONS: Record<HistoryImportKeptReason, string> = {
+  "changed-here": "it was carried on here too",
+  running: "it is running here",
+  "not-imported": "it was not imported here, so what changed here is not known",
+};
+
+/** Threads the source has more of that stay as they are. */
+const formatBehind = ({
+  behindThreadCount,
+  behindThreads,
+}: Pick<HistoryImportPreview, "behindThreadCount" | "behindThreads">) =>
+  behindThreadCount === 0
+    ? []
+    : [
+        `Newer messages not added to ${count(behindThreadCount, "thread")}:`,
+        ...behindThreads.map(
+          (thread) => `  ${thread.title} (${thread.threadId}): ${KEPT_REASONS[thread.reason]}`,
+        ),
+        ...(behindThreadCount > behindThreads.length
+          ? [`  and ${behindThreadCount - behindThreads.length} more`]
+          : []),
+      ];
+
 const formatPreview = (preview: HistoryImportPreview) => [
-  `${count(preview.newThreads, "new thread")}; ${preview.existingThreads} already here.`,
+  `${count(preview.newThreads, "new thread")}; ${preview.existingThreads} already here, ${preview.caughtUpThreads} of them to be brought up to date.`,
+  ...formatBehind(preview),
   ...formatUpdates(preview),
   ...(preview.keptThreads === 0 && preview.keptGroups === 0
     ? []
@@ -190,7 +215,8 @@ const formatPreview = (preview: HistoryImportPreview) => [
 ];
 
 const formatImported = (job: HistoryTransferJob) => [
-  `Imported ${count(job.threadsDone, "thread")} and ${count(job.attachmentsCopied, "attachment")}; ${job.existingThreads} were already here.`,
+  `Imported ${count(job.threadsDone - job.caughtUpThreads, "thread")} and ${count(job.attachmentsCopied, "attachment")}; ${job.existingThreads} were already here, and ${job.caughtUpThreads} of them were brought up to date.`,
+  ...formatBehind(job),
   ...formatUpdates(job),
   ...(job.projectsCreated === 0 ? [] : [`Added ${count(job.projectsCreated, "project")}.`]),
   ...(job.scheduledTasks === 0
@@ -199,7 +225,9 @@ const formatImported = (job: HistoryTransferJob) => [
   ...(job.scheduledTasksSkipped === 0
     ? []
     : [`Left out ${count(job.scheduledTasksSkipped, "scheduled task")}; the server log says why.`]),
-  ...(job.failedThreadCount === 0 ? [] : [`Left out ${count(job.failedThreadCount, "thread")}:`]),
+  ...(job.failedThreadCount === 0
+    ? []
+    : [`Could not import or update ${count(job.failedThreadCount, "thread")}:`]),
   ...job.failedThreads.map((thread) => `  ${thread.title} (${thread.threadId}): ${thread.reason}`),
 ];
 
@@ -229,7 +257,7 @@ const importCommand = Command.make("import", {
   ),
   overwrite: Flag.Boolean("overwrite").pipe(
     Flag.withDescription(
-      "Take group, settled status and group settings from the folder even where they were changed here. Messages are never replaced.",
+      "Take group, settled status and group settings from the folder even where they were changed here. This does not add messages to a thread that was carried on here.",
     ),
     Flag.withDefault(false),
   ),
@@ -237,7 +265,7 @@ const importCommand = Command.make("import", {
   json: jsonFlag,
 }).pipe(
   Command.withDescription(
-    "Add another machine's threads to the running T3 Code. Threads already there only get a newer group or settled status, so it is safe to run again.",
+    "Add another machine's threads to the running T3 Code, and bring the ones imported before up to date. Threads carried on there since are left alone, so it is safe to run again.",
   ),
   Command.withHandler((flags) =>
     withLiveRpc(

@@ -1,3 +1,4 @@
+import type * as DateTime from "effect/DateTime";
 import {
   effectiveSnoozed,
   type ThreadSnoozeShell,
@@ -34,6 +35,25 @@ export function isSnoozedForNotification(
   if (completedAt === null) return false;
   if (thread.snoozedAt != null && completedAt < Date.parse(thread.snoozedAt)) return false;
   return effectiveSnoozed(thread, { now: new Date(completedAt).toISOString() });
+}
+
+/**
+ * Whether the user has already read the thread, or settled it, since this result came in. A result
+ * can arrive that late after reading it on another device, or when an import catches a thread up.
+ */
+export function isSeenResult(
+  thread: {
+    readonly lastVisitedAt?: DateTime.Utc | null | undefined;
+    readonly settledAt?: DateTime.Utc | null | undefined;
+  },
+  completedAt: number | null,
+): boolean {
+  return (
+    completedAt !== null &&
+    [thread.lastVisitedAt, thread.settledAt].some(
+      (seen) => seen != null && seen.epochMilliseconds >= completedAt,
+    )
+  );
 }
 
 export function createThreadNotificationGate<Key>(

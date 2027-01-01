@@ -1,9 +1,10 @@
 import { type EventId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
+  OrchestrationV2AppThread,
   OrchestrationV2AppThreadJson,
-  type OrchestrationV2AppThread,
   type OrchestrationV2DomainEvent,
 } from "@t3tools/contracts/orchestrationV2";
+import { HistoryImportHome } from "@t3tools/contracts/historyTransfer";
 import { NamedThreadGroup, ThreadGroups } from "@t3tools/contracts/settings";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as DateTime from "effect/DateTime";
@@ -16,6 +17,19 @@ import * as SqlClient from "effect/sql/SqlClient";
 
 import { THREADS_TABLE } from "./tables.ts";
 
+const SourceSettings = Schema.Struct({
+  title: OrchestrationV2AppThread.fields.title,
+  modelSelection: OrchestrationV2AppThread.fields.modelSelection,
+  runtimeMode: OrchestrationV2AppThread.fields.runtimeMode,
+  interactionMode: OrchestrationV2AppThread.fields.interactionMode,
+  worktreePath: OrchestrationV2AppThread.fields.worktreePath,
+  branch: OrchestrationV2AppThread.fields.branch,
+  linkedCheckouts: OrchestrationV2AppThread.fields.linkedCheckouts,
+  handoff: OrchestrationV2AppThread.fields.handoff,
+});
+/** What a thread was set to at its source, so a later import can tell what was changed here. */
+export type SourceSettings = typeof SourceSettings.Type;
+
 /**
  * How a thread was filed in the history it last came from. A later import changes only what
  * still matches this, so a choice made here since is kept. A missing field is not known.
@@ -24,6 +38,11 @@ const ImportedFiling = Schema.Struct({
   groupName: Schema.optionalKey(Schema.NullOr(Schema.String)),
   settled: Schema.optionalKey(Schema.Boolean),
   updatedAt: Schema.optionalKey(Schema.String),
+  /** The home folders it was imported with, for a later import that does not name them. */
+  home: Schema.optionalKey(HistoryImportHome),
+  settings: Schema.optionalKey(SourceSettings),
+  /** When that history was written, which can be well before it was imported. */
+  sourceAt: Schema.optionalKey(Schema.String),
 });
 type ImportedFiling = typeof ImportedFiling.Type;
 
@@ -217,15 +236,38 @@ export const applyFilingUpdate = Effect.fn("HistoryImport.applyFilingUpdate")(fu
 });
 
 /** What `planFilingUpdates` compares with on the next import of this thread. */
-export const importedFiling = (
-  thread: Pick<OrchestrationV2AppThread, "groupName" | "settledOverride">,
-  updatedAt: string,
-) =>
+export const importedFiling = (thread: OrchestrationV2AppThread, source: FilingSource) =>
   encodeFiling({
     groupName: thread.groupName ?? null,
     settled: thread.settledOverride === "settled",
-    updatedAt,
+    ...sourceFiling(thread, source),
   });
+
+interface FilingSource {
+  readonly updatedAt: string;
+  readonly sourceAt: string;
+  readonly home: HistoryImportHome | undefined;
+}
+
+const sourceFiling = (
+  thread: OrchestrationV2AppThread,
+  { updatedAt, sourceAt, home }: FilingSource,
+) => ({
+  updatedAt,
+  sourceAt,
+  settings: thread,
+  ...(home === undefined ? {} : { home }),
+});
+
+export const readFiling = (filing: string | null | undefined) =>
+  Option.getOrElse(decodeFiling(filing), (): ImportedFiling => ({}));
+
+/** The same filing, for a thread that now has everything its source had. */
+export const caughtUpFiling = (
+  filing: string | null,
+  thread: OrchestrationV2AppThread,
+  source: FilingSource,
+) => encodeFiling({ ...readFiling(filing), ...sourceFiling(thread, source) });
 
 /** The thread groups in a settings file, and nothing else from it. */
 export const readThreadGroups = Effect.fn("HistoryImport.readThreadGroups")(function* (

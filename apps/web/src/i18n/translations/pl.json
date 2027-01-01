@@ -3955,6 +3955,9 @@
   "3ec95125ff90f5aa": ["Oczekiwanie · ", { "i": 1, "v": "v" }],
   "3ecbe98a5b3228bd": ["Not cloned: ", ["path"], " is in the way"],
   "3ecbeef0c9e0d299": [["count", "plural", { "few": ["Dodano ", ["count"], " wątki."], "many": ["Dodano ", ["count"], " wątków."], "one": ["Dodano ", ["count"], " wątek."], "other": ["Dodano ", ["count"], " wątku."] }], " Już tu były: ", ["existing"], "."],
+  "8c57953e769b0de7": "kontynuowany także tutaj",
+  "f7ef7fd1192345ce": "działa tutaj",
+  "49e998803c970427": "nie był tu wcześniej importowany",
   "3ed7fdcf0e3fb353": [["host"], " uruchamia emulatory Android w chmurze za pomocą Expo Simulators."],
   "3ed82d8e7ae098b5": [["count", "plural", { "one": ["Counts cover the ", ["count"], " loaded pull request"], "other": ["Counts cover the ", ["count"], " loaded pull requests"] }]],
   "3ed9c97f8d57c3ee": "Szczegóły wątku",
@@ -7190,6 +7193,7 @@
       }
     ]
   ],
+  "e0f1c2ed8714679d": ["Wątki z inną grupą lub stanem dokończenia tutaj: ", ["threads"], ". Grupy wątków z innymi ustawieniami: ", ["groups"], ". To nie dodaje wiadomości."],
   "6fe02f72ebeedc56": "Konfiguruj",
   "6fe2a1d2cdd2b639": "Może być przeciążony, uśpiony lub poza siecią.",
   "6fe3385a8943d5ae": [["host"], " rozłączył się."],
@@ -9424,18 +9428,6 @@
   "922783a6b2755f58": "Instalacja nie powiodła się.",
   "9228bdd403fe7f36": "Start from a PR, branch, issue, or automation",
   "922ad738dc8c3f75": "Przechwyć okno i dołącz je do bieżącego szkicu.",
-  "923010fdc3d0df9e": [
-    [
-      "count",
-      "plural",
-      {
-        "few": ["Nie udało się odczytać ", ["count"], " wątków i zostały pominięte."],
-        "many": ["Nie udało się odczytać ", ["count"], " wątków i zostały pominięte."],
-        "one": ["Nie udało się odczytać ", ["count"], " wątku i został pominięty."],
-        "other": ["Nie udało się odczytać ", ["count"], " wątku i zostały pominięte."]
-      }
-    ]
-  ],
   "92309553bd187d26": [["count", "plural", { "one": ["Saved ", ["count"], " message draft"], "other": ["Saved ", ["count"], " message drafts"] }]],
   "92331a279d905231": "Punkt końcowy logów",
   "923433741e1c10a2": "Połączono",
@@ -11276,7 +11268,6 @@
   "ad4c0dc7cb149010": "Uruchom ponownie i wyłącz",
   "ad503706e1739f5f": "Resetuj usuwanie wkładu agentów do wartości domyślnej",
   "ad54b42fb39e5444": "przechodź między kontrolkami",
-  "ad57469ca4c59228": "Dodaje wątki z wyeksportowanego folderu lub z kopii danych T3 Code z innego komputera. Wątki, które już tu są, zachowują wiadomości i otrzymują nowszą grupę lub stan dokończenia.",
   "ad5d0ff0c5b4309a": "Nothing needs you right now.",
   "ad671b6fa96ec824": [["count", "plural", { "one": ["Deleted ", ["count"], " thread"], "other": ["Deleted ", ["count"], " threads"] }]],
   "ad68fc61081a248e": "VM w chmurze",
@@ -11602,6 +11593,18 @@
   "b1d7c1ea891b7db5": "Rozwinięte",
   "b1e11250dc044737": "Obróć do orientacji poziomej",
   "b1ea5d0faca2d77d": [["count", "plural", { "few": [["count"], " nowe wątki."], "many": [["count"], " nowych wątków."], "one": [["count"], " nowy wątek."], "other": [["count"], " nowego wątku."] }], " Już tu są: ", ["existing"], "."],
+  "19dacfce8756f919": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Wątki już tu obecne, które zostaną zaktualizowane: ", ["count"], "."],
+        "many": ["Wątki już tu obecne, które zostaną zaktualizowane: ", ["count"], "."],
+        "one": ["Wątki już tu obecne, które zostaną zaktualizowane: ", ["count"], "."],
+        "other": ["Wątki już tu obecne, które zostaną zaktualizowane: ", ["count"], "."]
+      }
+    ]
+  ],
   "b1ea9792207b9ce6": "Odśwież pliki obszaru roboczego",
   "b1f6f1d936661710": [["count", "plural", { "one": [["count"], " serwer nie został zaktualizowany"], "few": [["count"], " serwery nie zostały zaktualizowane"], "many": [["count"], " serwerów nie zostało zaktualizowanych"], "other": [["count"], " serwera nie zostało zaktualizowane"] }]],
   "b1fce9712969aab1": [
@@ -14525,6 +14528,18 @@
   "df2a9fa8b140ec2d": [
     ["count", "plural", { "few": ["Dodano ", ["count"], " zaplanowane zadania (wyłączone)."], "many": ["Dodano ", ["count"], " zaplanowanych zadań (wyłączonych)."], "one": ["Dodano ", ["count"], " zaplanowane zadanie (wyłączone)."], "other": ["Dodano ", ["count"], " zaplanowanego zadania (wyłączone)."] }]
   ],
+  "5f48ce65f15bdbe6": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Wątki, których nie udało się zaimportować ani zaktualizować: ", ["count"], "."],
+        "many": ["Wątki, których nie udało się zaimportować ani zaktualizować: ", ["count"], "."],
+        "one": ["Wątki, których nie udało się zaimportować ani zaktualizować: ", ["count"], "."],
+        "other": ["Wątki, których nie udało się zaimportować ani zaktualizować: ", ["count"], "."]
+      }
+    ]
+  ],
   "df30ff8c3f2734fa": ["Nie udało się zapisać katalogu połączeń lokalnych: ", ["cause"]],
   "df319c2f329d9589": "Uruchomienie",
   "df3222fe79bb95d2": "Domyślna wysokość viewportu",
@@ -14890,7 +14905,6 @@
   "e53f6cbec5550e10": "wznów uruchomione aktywne przerwane praca restart ponowne uruchomienie maszyna awaria pulpit aktualizacja automatycznie",
   "e544353b2d8a5979": "Otwieranie…",
   "e5463739226a8465": "Tylko remote",
-  "e5487608c6599e0b": ["Wątki z inną grupą lub stanem dokończenia tutaj: ", ["threads"], ". Grupy wątków z innymi ustawieniami: ", ["groups"], ". Wiadomości nie są zastępowane."],
   "e549e36f68bb634a": [["count", "plural", { "few": ["Importuj ", ["count"], " wątki"], "many": ["Importuj ", ["count"], " wątków"], "one": ["Importuj ", ["count"], " wątek"], "other": ["Importuj ", ["count"], " wątku"] }]],
   "e54f751c41b4342b": "Używaj liczb nieujemnych dla cen.",
   "e55b6868eba798d4": "Sesja",
@@ -15854,6 +15868,31 @@
   "f463760dbdf1e4fa": ["Zaktualizuj ręcznie T3 Code do wersji ", ["version"], " na tym komputerze."],
   "f46ef5a6005bb954": "Wyrejestruj serwer",
   "f472c6cd157d4d7a": "Importuj wątki",
+  "2de23534a54f6dbd": "Dodaje wątki z wyeksportowanego folderu lub z kopii danych T3 Code z innego komputera. Wątki zaimportowane wcześniej są aktualizowane, chyba że były tu kontynuowane.",
+  "07336616ff025ba0": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Wątki, które mają w folderze nowsze wiadomości, ale pozostają tu bez zmian: ", ["count"], "."],
+        "many": ["Wątki, które mają w folderze nowsze wiadomości, ale pozostają tu bez zmian: ", ["count"], "."],
+        "one": ["Wątki, które mają w folderze nowsze wiadomości, ale pozostają tu bez zmian: ", ["count"], "."],
+        "other": ["Wątki, które mają w folderze nowsze wiadomości, ale pozostają tu bez zmian: ", ["count"], "."]
+      }
+    ]
+  ],
+  "7ce8a42054173eb9": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Wątki już tu obecne, które zostały zaktualizowane: ", ["count"], "."],
+        "many": ["Wątki już tu obecne, które zostały zaktualizowane: ", ["count"], "."],
+        "one": ["Wątki już tu obecne, które zostały zaktualizowane: ", ["count"], "."],
+        "other": ["Wątki już tu obecne, które zostały zaktualizowane: ", ["count"], "."]
+      }
+    ]
+  ],
   "f47380114fac24c5": "Choose which providers, and with one entry per account which accounts, the footer and its panel show.",
   "f4746c09bca05263": "kolejka steruj uruchomione tura wyślij domyślne zachowanie composer",
   "f479c809a175ea47": [["count", "plural", { "one": ["Tried to stop watching ", ["count"], " linked item"], "other": ["Tried to stop watching ", ["count"], " linked items"] }]],

@@ -4,7 +4,7 @@
 
 Export your threads to a folder on the old machine, copy the folder across, and import it on the new one. Importing merges: the new machine keeps everything it has, so you can run it again or import from several machines.
 
-In **Settings → Maintenance → Thread history** on web or desktop, choose **Export…** on the old machine and **Import…** on the new one. Before importing, T3 Code shows how many threads are new and which project each one joins. Or use the command line:
+In **Settings → Maintenance → Thread history** on web or desktop, choose **Export…** on the old machine and **Import…** on the new one. Before importing, T3 Code shows how many threads are new, how many will be brought up to date, and which project each one joins. Or use the command line:
 
 ```sh
 # Old machine. T3 Code can keep running.
@@ -21,9 +21,21 @@ The folder holds your chats in full, including anything secret that was pasted i
 
 ### Import again
 
-Export and import again to bring over new threads. Threads already on the new machine keep their messages there, and take the old machine's newer sidebar group and settled status. Thread groups take their newer icon, colour, and list settings.
+Export and import again to bring over new threads and bring the earlier ones up to date. A thread you have not carried on here since it was imported gets everything the old machine added: messages, tool activity, plans, and attachments. Nothing that is already here is removed.
 
-Anything you changed on the new machine since the last import stays as it is, and so does the settled status of a thread you have carried on there. To replace those changes too, tick **Overwrite changes made here** after checking the folder, or add `--overwrite` to the command. It never replaces messages, and leaves the settled status of a thread that is running.
+These threads keep the messages they have:
+
+- **Carried on here**: you sent a message or reverted a turn here since the last import, or moved the thread from here to another machine. The two copies are not joined, so open the old machine for the rest.
+- **Running here**: import again once the thread has finished.
+- **Not imported**: the thread was started here, so T3 Code cannot tell what changed here since the copies were the same.
+
+The check before importing counts these and lists the first 50 with the reason. Each thread is updated completely or not at all, also when you stop the import.
+
+Threads also take the old machine's newer sidebar group and settled status, and thread groups take their newer icon, colour, and list settings. How a thread is filed here stays yours: its pin, tags, snooze, archive, and a title you gave it.
+
+The model, permissions, and workspace you chose here also stay. A new fork of a thread that went on differently here is left out and listed, because it would show the wrong messages.
+
+A group or settled status you changed on the new machine since the last import stays as it is, and so does the settled status of a thread you have carried on there. To replace those changes too, tick **Overwrite changes made here** after checking the folder, or add `--overwrite` to the command. It never adds messages to a thread you carried on here, and leaves the settled status of a thread that is running.
 
 ### Import from a backup
 
@@ -44,7 +56,7 @@ If your account name changed, tell the import both home folders:
 t3 history import --map-home /Users/old=/Users/new ~/t3-history
 ```
 
-Projects, worktrees, and checkpoints then point at the new home. Add it to the first import, because threads that are already there are not changed by a later one. It moves no files, so copy or clone the folders yourself.
+Projects, worktrees, and checkpoints then point at the new home. Add it to the first import, because the folders of threads that are already there stay as they are. Later imports remember it for each thread; for threads you imported with an older T3 Code, add it again. It moves no files, so copy or clone the folders yourself.
 
 Messages and tool output keep the paths they were written with, so links to files under the old home folder will not open. A symlink from the old home folder to the new one fixes those for folders you have copied.
 
@@ -52,7 +64,7 @@ Messages and tool output keep the paths they were written with, so links to file
 
 Your next message starts a fresh provider session with the thread's history as context, within the [portable handoff budget](./composer.md#switch-providers). A thread that was running when you exported it arrives stopped. If it used a custom provider that the new machine does not have, choose a model first.
 
-An import that is stopped or interrupted leaves no half-imported threads. Run it again to add the rest. Messages sent on the old machine after a thread was imported are not added later.
+An import that is stopped or interrupted leaves no half-imported threads. Run it again to add the rest.
 
 ## Threads from older T3 Code versions
 

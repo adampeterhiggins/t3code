@@ -17,8 +17,10 @@ import { type ScheduledTaskUpsertInput } from "@t3tools/contracts/scheduledTask"
 import type { ThreadGroups } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -31,6 +33,7 @@ import * as ServerConfig from "../config.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as EventStore from "../orchestration-v2/EventStore.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
+import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecutor.ts";
 import {
   makeDynamicToolItem,
   makeMessage,
@@ -96,6 +99,7 @@ function machine(baseDir: string, options: Machine = {}) {
   );
   return Layer.mergeAll(HistoryExporter.layer, HistoryImporter.layer).pipe(
     Layer.provideMerge(layerStores),
+    Layer.provideMerge(ThreadCommandExecutor.layer),
     Layer.provideMerge(layerDatabase),
     Layer.provideMerge(ServerSettings.layerTest({ threadGroups: options.threadGroups ?? {} })),
     Layer.provide(
@@ -211,6 +215,82 @@ const seedThread = Effect.fnUntraced(function* (
   `;
   yield* sql`INSERT INTO fork_thread_tab_groups (group_id, name) VALUES (${name}, ${`Tabs ${name}`})`;
   yield* fileSystem.makeDirectory(config.attachmentsDir, { recursive: true });
+  yield* fileSystem.writeFileString(path.join(config.attachmentsDir, `${attachment}.png`), "png!");
+});
+
+/** Another finished exchange in a seeded thread, with everything a run leaves behind. */
+const carryOn = Effect.fnUntraced(function* (
+  name: string,
+  time: string,
+  suffix = "later",
+  running = false,
+) {
+  const sink = yield* EventSink.EventSinkV2;
+  const projections = yield* ProjectionStore.ProjectionStoreV2;
+  const config = yield* ServerConfig.ServerConfig;
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const now = DateTime.makeUnsafe(time);
+  const threadId = ThreadId.make(name);
+  const id = `${name}-${suffix}`;
+  const runId = RunId.make(`run:${id}`);
+  const providerThreadId = ProviderThreadId.make(`provider:${name}`);
+  const status = running ? "running" : "completed";
+  const attachment = `${name}-00000000-0000-4000-8000-${suffix === "later" ? "2" : "3"}00000000000`;
+  const { thread } = yield* projections.getThreadProjection(threadId);
+  yield* sink.write({
+    events: [
+      providerThreadUpdatedEvent(
+        `provider:${id}`,
+        makeProviderThread(threadId, providerThreadId, now, {
+          nativeThreadRef: {
+            driver: "codex" as never,
+            nativeId: `native-${id}`,
+            strength: "strong",
+          },
+        }),
+      ),
+      runEvent(
+        `run:${id}`,
+        "run.created",
+        makeRun(threadId, runId, now, {
+          status,
+          ordinal: 2,
+          providerThreadId,
+          completedAt: running ? null : now,
+        }),
+      ),
+      nodeUpdatedEvent(
+        `node:${id}`,
+        makeNode(threadId, NodeId.make(`node:${id}`), now, { runId, status }),
+      ),
+      messageUpdatedEvent(
+        `message:${id}`,
+        makeMessage(threadId, MessageId.make(`message:${id}`), now, {
+          runId,
+          role: "user",
+          text: `findable ${name} ${suffix}`,
+          attachments: [
+            {
+              type: "image",
+              id: attachment as never,
+              name: "shot.png",
+              mimeType: "image/png",
+              sizeBytes: 4,
+            },
+          ],
+        }),
+      ),
+      turnItemUpdatedEvent(
+        `item:${id}`,
+        makeDynamicToolItem(threadId, TurnItemId.make(`item:${id}`), now, { runId, status }),
+      ),
+      {
+        ...threadCreatedEvent(`thread:${id}`, { ...thread, updatedAt: now }, now),
+        type: "thread.metadata-updated",
+      } as never,
+    ],
+  });
   yield* fileSystem.writeFileString(path.join(config.attachmentsDir, `${attachment}.png`), "png!");
 });
 
@@ -858,4 +938,485 @@ describe("history export and import", () => {
       }),
     ),
   );
+
+  describe("catching up a thread that is already here", () => {
+    const exportOld = <E>(
+      root: string,
+      name: string,
+      change: Effect.Effect<unknown, E, Layer.Success<ReturnType<typeof machine>>>,
+    ) =>
+      Effect.gen(function* () {
+        yield* change;
+        yield* exportTo(`${root}/${name}`);
+        return yield* copiedRows;
+      }).pipe(Effect.provide(machine(`${root}/old`)));
+    const setTime = (time: string) => TestClock.setTime(Date.parse(time));
+    const messagesOf = (threadId: string) =>
+      Effect.map(
+        Effect.flatMap(
+          SqlClient.SqlClient,
+          (sql) => sql<{ readonly text: string }>`
+            SELECT json_extract(payload_json, '$.text') AS text
+            FROM orchestration_v2_projection_messages
+            WHERE thread_id = ${threadId} ORDER BY created_at
+          `,
+        ),
+        (rows) => rows.map((row) => row.text),
+      );
+
+    it.effect("adds everything the source gained, and keeps how the thread is filed here", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          yield* makeArchive(root);
+          const providerThreads = "orchestration_v2_projection_provider_threads";
+          yield* setTime("2026-03-02T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            const sql = yield* SqlClient.SqlClient;
+            yield* importFrom(`${root}/archive`);
+            yield* sql`
+              UPDATE orchestration_v2_projection_threads
+              SET payload_json = json_set(payload_json, '$.groupName', 'Mine',
+                '$.pinnedAt', '2026-03-02T11:00:00.000Z', '$.title', 'Renamed here',
+                '$.titleRenamed', json('true'))
+              WHERE thread_id = 'one'
+            `;
+            // Old steps are cleared on each machine by itself.
+            yield* sql`DELETE FROM orchestration_v2_projection_turn_items WHERE thread_id = 'two'`;
+            yield* sql`DELETE FROM orchestration_v2_turn_item_positions WHERE thread_id = 'two'`;
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+
+          const before = yield* exportOld(
+            root,
+            "later",
+            carryOn("one", "2026-03-03T10:00:00.000Z"),
+          );
+          yield* setTime("2026-03-04T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            const importer = yield* HistoryImporter.HistoryImporter;
+            const projections = yield* ProjectionStore.ProjectionStoreV2;
+            const fileSystem = yield* FileSystem.FileSystem;
+            const config = yield* ServerConfig.ServerConfig;
+            expect(yield* importer.preview({ source: `${root}/later` })).toMatchObject({
+              newThreads: 0,
+              caughtUpThreads: 1,
+              behindThreadCount: 0,
+            });
+            expect(yield* importFrom(`${root}/later`)).toMatchObject({
+              threadsDone: 1,
+              caughtUpThreads: 1,
+              failedThreadCount: 0,
+              attachmentsCopied: 1,
+            });
+            const ofOne = (tables: Record<string, unknown>) =>
+              Object.fromEntries(
+                THREAD_TABLES.filter(({ name }) => name !== providerThreads).map(
+                  ({ name, thread }) => [
+                    name,
+                    (tables[name] as ReadonlyArray<Record<string, unknown>>).filter(
+                      (row) => row[thread] === "one",
+                    ),
+                  ],
+                ),
+              );
+            const after = yield* copiedRows;
+            expect(ofOne(after)).toEqual(ofOne(before));
+            const thread = yield* projections.getThreadProjection(ThreadId.make("one"));
+            expect(thread.thread).toMatchObject({
+              title: "Renamed here",
+              groupName: "Mine",
+              pinnedAt: DateTime.makeUnsafe("2026-03-02T11:00:00.000Z"),
+              updatedAt: DateTime.makeUnsafe("2026-03-03T10:00:00.000Z"),
+            });
+            expect(thread.providerThreads).toMatchObject([
+              { status: "error", nativeMetadata: { foreignNativeId: "native-one-later" } },
+            ]);
+            expect(yield* findable).toEqual(["one", "one", "two"]);
+            expect(
+              (yield* fileSystem.readDirectory(config.attachmentsDir)).filter((name) =>
+                name.startsWith("one-"),
+              ),
+            ).toHaveLength(2);
+
+            // Neither the same folder again nor the older one has anything to add.
+            for (const folder of ["later", "archive"]) {
+              expect(yield* importFrom(`${root}/${folder}`)).toMatchObject({
+                threadsTotal: 0,
+                behindThreadCount: 0,
+              });
+            }
+            expect(yield* copiedRows).toEqual(after);
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    it.effect("leaves a thread alone when it was carried on here or is running here", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          yield* makeArchive(root);
+          yield* setTime("2026-03-02T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            yield* importFrom(`${root}/archive`);
+            yield* carryOn("one", "2026-03-02T11:00:00.000Z", "here");
+            yield* carryOn("two", "2026-03-02T11:00:00.000Z", "here", true);
+            // Only ever here, so nothing says what changed since the two were the same.
+            yield* seedThread("native");
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+          yield* exportOld(
+            root,
+            "later",
+            Effect.gen(function* () {
+              yield* seedThread("native");
+              for (const name of ["one", "two", "native"]) {
+                yield* carryOn(name, "2026-03-03T10:00:00.000Z");
+              }
+            }),
+          );
+          yield* setTime("2026-03-04T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            const importer = yield* HistoryImporter.HistoryImporter;
+            const before = yield* copiedRows;
+            const kept = {
+              behindThreadCount: 3,
+              behindThreads: expect.arrayContaining([
+                expect.objectContaining({ threadId: "one", reason: "changed-here" }),
+                expect.objectContaining({ threadId: "two", reason: "running" }),
+                expect.objectContaining({ threadId: "native", reason: "not-imported" }),
+              ]),
+            };
+            expect(yield* importer.preview({ source: `${root}/later` })).toMatchObject({
+              caughtUpThreads: 0,
+              ...kept,
+            });
+            expect(yield* importFrom(`${root}/later`, { overwrite: true })).toMatchObject({
+              threadsTotal: 0,
+              ...kept,
+            });
+            expect(yield* copiedRows).toEqual(before);
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    it.effect("updates a thread whole or not at all, and a subagent's with its own", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          yield* makeArchive(
+            root,
+            Effect.flatMap(
+              SqlClient.SqlClient,
+              (sql) => sql`
+                UPDATE orchestration_v2_projection_threads
+                SET payload_json = json_set(payload_json, '$.lineage.parentThreadId', 'one',
+                  '$.lineage.relationshipToParent', 'subagent')
+                WHERE thread_id = 'two'
+              `,
+            ),
+          );
+          yield* setTime("2026-03-02T10:00:00.000Z");
+          yield* importFrom(`${root}/archive`).pipe(Effect.provide(machine(`${root}/new`)));
+          yield* exportOld(
+            root,
+            "later",
+            Effect.gen(function* () {
+              yield* carryOn("one", "2026-03-03T10:00:00.000Z");
+              yield* carryOn("two", "2026-03-03T10:00:00.000Z");
+            }),
+          );
+          yield* setTime("2026-03-04T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            const sql = yield* SqlClient.SqlClient;
+            const before = yield* copiedRows;
+            // Fails on the last rows of thread one, after its messages were written.
+            yield* sql`
+              CREATE TRIGGER fail_one BEFORE INSERT ON orchestration_v2_turn_item_positions
+              WHEN new.thread_id = 'one' BEGIN SELECT RAISE(ABORT, 'full'); END
+            `;
+            const importer = yield* HistoryImporter.HistoryImporter;
+            const stopped = yield* importer
+              .import({ source: `${root}/later` }, (progress) =>
+                progress.failedThreadCount === 1 ? Effect.interrupt : Effect.void,
+              )
+              .pipe(Effect.exit);
+            expect(Exit.hasInterrupts(stopped)).toBe(true);
+            expect(yield* copiedRows).toEqual(before);
+
+            yield* sql`DROP TRIGGER fail_one`;
+            expect(yield* importFrom(`${root}/later`)).toMatchObject({
+              caughtUpThreads: 2,
+              failedThreadCount: 0,
+            });
+            // A subagent's messages stay out of search.
+            expect(yield* findable).toEqual(["one", "one"]);
+            for (const name of ["one", "two"]) {
+              expect(yield* messagesOf(name)).toEqual([
+                `findable ${name}`,
+                `findable ${name} later`,
+              ]);
+            }
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    const setThread = (name: string, ...pairs: ReadonlyArray<string>) =>
+      Effect.flatMap(SqlClient.SqlClient, (sql) =>
+        sql.unsafe(
+          `UPDATE ${THREADS_TABLE} SET payload_json = json_set(payload_json, ${pairs
+            .map((value, index) => (index % 2 === 0 ? `'$.${value}'` : `json('${value}')`))
+            .join(", ")}) WHERE thread_id = ?`,
+          [name],
+        ),
+      );
+    const threadHere = (name: string) =>
+      Effect.flatMap(ProjectionStore.ProjectionStoreV2, (projections) =>
+        Effect.map(
+          projections.getThreadProjection(ThreadId.make(name)),
+          (projection) => projection.thread,
+        ),
+      );
+
+    it.effect("keeps the model, permissions and folder chosen here, and follows the source's", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          yield* makeArchive(
+            root,
+            Effect.all([
+              setThread("one", "titleRenamed", "true", "title", '"First"'),
+              setThread("two", "titleRenamed", "true", "title", '"First"'),
+            ]),
+          );
+          yield* setTime("2026-03-02T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            yield* importFrom(`${root}/archive`);
+            yield* setThread(
+              "one",
+              "runtimeMode",
+              '"approval-required"',
+              "interactionMode",
+              '"plan"',
+              "modelSelection",
+              '{"instanceId":"claudeAgent","model":"mine"}',
+              "providerInstanceId",
+              '"claudeAgent"',
+              "branch",
+              '"mine"',
+            );
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+          const there = { instanceId: "codex", model: "newer" };
+          yield* exportOld(
+            root,
+            "later",
+            Effect.gen(function* () {
+              for (const name of ["one", "two"]) {
+                yield* setThread(
+                  name,
+                  "title",
+                  '"Second"',
+                  "modelSelection",
+                  JSON.stringify(there),
+                  "worktreePath",
+                  '"/Users/old/wt"',
+                );
+                yield* carryOn(name, "2026-03-03T10:00:00.000Z");
+              }
+            }),
+          );
+          yield* setTime("2026-03-04T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            expect(yield* importFrom(`${root}/later`)).toMatchObject({ caughtUpThreads: 2 });
+            expect(yield* threadHere("one")).toMatchObject({
+              title: "Second",
+              runtimeMode: "approval-required",
+              interactionMode: "plan",
+              modelSelection: { instanceId: "claudeAgent", model: "mine" },
+              providerInstanceId: "claudeAgent",
+              branch: "mine",
+              worktreePath: null,
+            });
+            expect(yield* threadHere("two")).toMatchObject({
+              title: "Second",
+              modelSelection: there,
+              providerInstanceId: "codex",
+              worktreePath: "/Users/old/wt",
+            });
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    it.effect("leaves alone a thread that moved on, and a fork of one that went another way", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          yield* makeArchive(root);
+          yield* setTime("2026-03-02T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            yield* importFrom(`${root}/archive`);
+            yield* carryOn("one", "2026-03-02T11:00:00.000Z", "here");
+            yield* setThread(
+              "two",
+              "handoff",
+              '{"state":"departed","handoffId":"h","environmentId":"c","label":"C","threadId":"two"}',
+            );
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+          yield* exportOld(
+            root,
+            "later",
+            Effect.gen(function* () {
+              for (const name of ["one", "two"]) yield* carryOn(name, "2026-03-03T10:00:00.000Z");
+              const fork = (run: string) => [
+                "forkedFrom",
+                `{"type":"run","threadId":"one","runId":"${run}"}`,
+              ];
+              yield* seedThread("early-fork");
+              yield* setThread("early-fork", ...fork("run:one"));
+              yield* seedThread("late-fork");
+              yield* setThread("late-fork", ...fork("run:one-later"));
+            }),
+          );
+          yield* setTime("2026-03-04T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            expect(yield* importFrom(`${root}/later`)).toMatchObject({
+              threadsDone: 1,
+              behindThreads: expect.arrayContaining([
+                expect.objectContaining({ threadId: "one", reason: "changed-here" }),
+                expect.objectContaining({ threadId: "two", reason: "changed-here" }),
+              ]),
+              failedThreads: [expect.objectContaining({ threadId: "late-fork" })],
+            });
+            expect(yield* messagesOf("early-fork")).toEqual(["findable early-fork"]);
+            expect(yield* messagesOf("late-fork")).toEqual([]);
+            expect((yield* threadHere("two")).handoff).toMatchObject({ state: "departed" });
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    it.effect("brings a draft written after the folder was made and before it was imported", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          const draft = (id: string, time: string) =>
+            Effect.flatMap(
+              SqlClient.SqlClient,
+              (sql) => sql`
+                INSERT INTO fork_message_drafts
+                  (draft_id, thread_id, text, attachments_json, origin, created_at)
+                VALUES (${id}, 'one', 'later', '[]', 'user', ${time})
+              `,
+            );
+          const drafts = Effect.flatMap(
+            SqlClient.SqlClient,
+            (sql) => sql`SELECT draft_id AS id FROM fork_message_drafts WHERE thread_id = 'one'`,
+          );
+          yield* setTime("2026-03-01T12:00:00.000Z");
+          yield* makeArchive(root);
+          yield* setTime("2026-03-02T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            yield* importFrom(`${root}/archive`);
+            const sql = yield* SqlClient.SqlClient;
+            yield* sql`DELETE FROM fork_message_drafts`;
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+          yield* exportOld(
+            root,
+            "later",
+            Effect.andThen(
+              draft("between", "2026-03-01T18:00:00.000Z"),
+              carryOn("one", "2026-03-03T10:00:00.000Z"),
+            ),
+          );
+          yield* setTime("2026-03-04T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            expect(yield* importFrom(`${root}/later`)).toMatchObject({ caughtUpThreads: 1 });
+            // The draft the first import brought was discarded here, and stays discarded.
+            expect(yield* drafts).toEqual([{ id: "between" }]);
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    it.effect("waits for a message being sent here, then leaves the thread to it", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          yield* makeArchive(root);
+          yield* setTime("2026-03-02T10:00:00.000Z");
+          yield* importFrom(`${root}/archive`).pipe(Effect.provide(machine(`${root}/new`)));
+          yield* exportOld(root, "later", carryOn("one", "2026-03-03T10:00:00.000Z"));
+          yield* setTime("2026-03-04T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            const importer = yield* HistoryImporter.HistoryImporter;
+            const commands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
+            const started = yield* Deferred.make<void>();
+            let behind: unknown;
+            const importing = yield* commands.withLock(
+              ThreadId.make("one"),
+              Effect.gen(function* () {
+                const fiber = yield* importer
+                  .import({ source: `${root}/later` }, (progress) => {
+                    behind = progress.behindThreads ?? behind;
+                    return progress.phase === "threads"
+                      ? Deferred.succeed(started, undefined)
+                      : Effect.void;
+                  })
+                  .pipe(Effect.forkChild);
+                yield* Deferred.await(started);
+                // Far more reads than the import needs to reach its own write.
+                for (let read = 0; read < 200; read++) {
+                  expect(yield* messagesOf("one")).toEqual(["findable one"]);
+                }
+                yield* carryOn("one", "2026-03-04T10:00:01.000Z", "here");
+                return fiber;
+              }),
+            );
+            yield* Fiber.join(importing);
+            expect(behind).toEqual([
+              expect.objectContaining({ threadId: "one", reason: "changed-here" }),
+            ]);
+            expect(yield* messagesOf("one")).toEqual(["findable one", "findable one here"]);
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    it.effect("catches up from an older backup, moving folders as the first import did", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          const inWorktree = (name: string) =>
+            Effect.flatMap(
+              SqlClient.SqlClient,
+              (sql) => sql`
+                UPDATE orchestration_v2_projection_threads
+                SET payload_json = json_set(payload_json, '$.worktreePath', ${`/Users/old/wt/${name}`})
+                WHERE thread_id = 'one'
+              `,
+            );
+          yield* makeArchive(root, inWorktree("first"));
+          yield* setTime("2026-03-02T10:00:00.000Z");
+          yield* importFrom(`${root}/archive`, {
+            mapHome: { from: "/Users/old", to: "/Users/new" },
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+          yield* Effect.gen(function* () {
+            const sql = yield* SqlClient.SqlClient;
+            const config = yield* ServerConfig.ServerConfig;
+            const fileSystem = yield* FileSystem.FileSystem;
+            yield* carryOn("one", "2026-03-03T10:00:00.000Z");
+            yield* inWorktree("second");
+            yield* sql`DELETE FROM effect_sql_migrations WHERE migration_id > 136`;
+            yield* fileSystem.copy(config.stateDir, `${root}/backup`);
+          }).pipe(Effect.provide(machine(`${root}/old`)));
+          yield* setTime("2026-03-04T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            const sql = yield* SqlClient.SqlClient;
+            expect(yield* importFrom(`${root}/backup`)).toMatchObject({ caughtUpThreads: 1 });
+            expect(yield* messagesOf("one")).toEqual(["findable one", "findable one later"]);
+            expect(
+              yield* sql`
+              SELECT json_extract(payload_json, '$.worktreePath') AS folder
+              FROM orchestration_v2_projection_threads WHERE thread_id = 'one'
+            `,
+            ).toEqual([{ folder: "/Users/new/wt/second" }]);
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+  });
 });

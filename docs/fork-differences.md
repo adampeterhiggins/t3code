@@ -1495,10 +1495,11 @@ Code: [`threadTranscript.ts`](../apps/web/src/lib/threadTranscript.ts),
 `t3 history export` writes every thread, or chosen projects or threads, to a folder, and
 `t3 history import` merges that folder into a running server. It is lossless for threads: messages,
 tool activity, plans, attachments, tabs, groups and drafts keep their ids. Import also reads a copy
-of a `userdata` folder. Threads already present keep their messages and take the source's newer
-sidebar group and settled state, and thread groups their settings, unless those were changed here
-since the last import; `--overwrite` replaces them anyway (`organizationSync.ts`). Projects are
-matched by repository and then by folder, and scheduled tasks arrive switched off. `--map-home OLD=NEW` moves project,
+of a `userdata` folder. A thread imported before gets what the source added since, in one transaction,
+unless it was carried on or is running here, or was never imported; those are listed with the reason
+(`catchUp.ts`). Threads already present also take the source's newer sidebar group and settled state,
+and thread groups their settings, unless those were changed here since the last import; `--overwrite`
+replaces them anyway (`organizationSync.ts`). Projects are matched by repository and then by folder, and scheduled tasks arrive switched off. `--map-home OLD=NEW` moves project,
 worktree and checkpoint folders to another home folder and leaves chat text alone. Sign-ins,
 secrets, other settings, live provider sessions, Home Screen widgets and checkpoint snapshots stay
 behind.
@@ -1510,6 +1511,9 @@ Mobile does not offer it, because it cannot reach the folders on the server's di
 Every table that holds thread data must be classified in
 [`tables.ts`](../apps/server/src/historyTransfer/tables.ts), and a test fails when an upstream sync
 adds one that is not. Upstream can only hand a single thread's text to another machine.
+
+A result you read or settled after it came in does not notify, so catching threads up is quiet
+([`ThreadNotificationCoordinator.logic.ts`](../apps/web/src/components/ThreadNotificationCoordinator.logic.ts)).
 
 Code: [`historyTransfer/`](../apps/server/src/historyTransfer),
 [`history.ts`](../apps/server/src/cli/history.ts), and
