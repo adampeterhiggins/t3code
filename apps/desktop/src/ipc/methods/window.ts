@@ -1,6 +1,4 @@
 import {
-  ContextMenuItemSchema,
-  ContextMenuSource,
   DesktopAppBrandingSchema,
   DesktopEnvironmentBootstrapSchema,
   DesktopMediaReadSchema,
@@ -44,7 +42,6 @@ import * as ElectronApp from "../../electron/ElectronApp.ts";
 import * as ElectronAudio from "../../electron/ElectronAudio.ts";
 import * as ElectronClipboard from "../../electron/ElectronClipboard.ts";
 import * as ElectronDialog from "../../electron/ElectronDialog.ts";
-import * as ElectronMenu from "../../electron/ElectronMenu.ts";
 import * as NativeWindowInteraction from "../../electron/NativeWindowInteraction.ts";
 import * as ElectronShell from "../../electron/ElectronShell.ts";
 import * as ElectronTheme from "../../electron/ElectronTheme.ts";
@@ -65,17 +62,6 @@ import {
   resolveWslPickFolderDefaultPath,
   wslUncPathToLinuxPath,
 } from "../../wsl/wslPathParsing.ts";
-
-const ContextMenuPosition = Schema.Struct({
-  x: Schema.Number,
-  y: Schema.Number,
-});
-
-const ContextMenuInput = Schema.Struct({
-  items: Schema.Array(ContextMenuItemSchema),
-  position: Schema.optionalKey(ContextMenuPosition),
-  source: Schema.optionalKey(ContextMenuSource),
-});
 
 function toWebSocketBaseUrl(httpBaseUrl: URL): string {
   const url = new URL(httpBaseUrl.href);
@@ -425,27 +411,6 @@ export const setTheme = DesktopIpc.makeIpcMethod({
     const electronTheme = yield* ElectronTheme.ElectronTheme;
     yield* electronTheme.setSource(theme);
   }),
-});
-
-export const showContextMenu = DesktopIpc.makeIpcMethod({
-  channel: IpcChannels.CONTEXT_MENU_CHANNEL,
-  payload: ContextMenuInput,
-  result: Schema.NullOr(Schema.String),
-  handler: Effect.fn("desktop.ipc.window.showContextMenu")(function* (input, event) {
-    const electronMenu = yield* ElectronMenu.ElectronMenu;
-    const window = yield* NativeWindowInteraction.senderOwner(event);
-    if (Option.isNone(window)) {
-      return null;
-    }
-
-    const selectedItemId = yield* electronMenu.showContextMenu({
-      window: window.value,
-      items: input.items,
-      position: Option.fromNullishOr(input.position),
-      source: Option.fromNullishOr(input.source),
-    });
-    return Option.getOrNull(selectedItemId);
-  }, Effect.scoped),
 });
 
 export const openExternal = DesktopIpc.makeIpcMethod({

@@ -41,6 +41,7 @@ import { environmentThreadShells } from "../../state/threads";
 import { useThreadTitle } from "../../state/threadTitles";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { WORKTREE_KEEP_WHEN } from "@t3tools/client-runtime/worktree-cleanup-settings";
 import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
@@ -522,7 +523,7 @@ function IgnoredNamesModelControl() {
           instanceEntries={instanceEntries}
           modelOptionsByInstance={modelOptionsByInstance}
           triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
-          triggerAriaLabel={gt`Model for ignored-name suggestions`}
+          triggerLabel={gt`Model for ignored-name suggestions`}
           {...(environmentId
             ? {
                 onOpenProviderSetup: (instanceId: ProviderInstanceId) => {
@@ -569,12 +570,6 @@ function IgnoredNamesModelControl() {
     </div>
   );
 }
-
-const KEEP_WHEN_LABELS = {
-  "any-local-files": msg("Any local files"),
-  "uncommitted-changes": msg("Uncommitted changes"),
-  "tracked-changes": msg("Edited tracked files"),
-} as const;
 
 function lastRunSummary(
   entries: readonly { readonly label: string; readonly counts: string }[],
@@ -805,14 +800,15 @@ function CleanupSection() {
   const summaries = supported.map((environment) => {
     const query = state.find((entry) => entry.environmentId === environment.environmentId);
     const report = query?.report ?? null;
+    const { removed = 0, kept = 0, failed = 0 } = report?.counts ?? {};
     return {
       environment,
       report,
       label: settingsScopeEnvironmentLabel(environment, connectedEnvironments),
       counts: report
-        ? report.counts.failed > 0
-          ? gt`${{ removed: report.counts.removed }} removed, ${{ kept: report.counts.kept }} kept, ${{ failed: report.counts.failed }} failed`
-          : gt`${{ removed: report.counts.removed }} removed, ${{ kept: report.counts.kept }} kept`
+        ? failed > 0
+          ? gt`${plural({ removed }, { one: part`${{ removed }} removed`, other: part`${{ removed }} removed` })}, ${plural({ kept }, { one: part`${{ kept }} kept`, other: part`${{ kept }} kept` })}, ${plural({ failed }, { one: part`${{ failed }} failed`, other: part`${{ failed }} failed` })}`
+          : gt`${plural({ removed }, { one: part`${{ removed }} removed`, other: part`${{ removed }} removed` })}, ${plural({ kept }, { one: part`${{ kept }} kept`, other: part`${{ kept }} kept` })}`
         : "",
       description: report
         ? report.counts.failed > 0
@@ -1202,19 +1198,15 @@ export function WorktreeCleanupSection() {
                         <SelectValue>
                           {ruleStatus("worktreeKeepWhen")
                             ? gt`Mixed`
-                            : messages(KEEP_WHEN_LABELS[settings.worktreeKeepWhen])}
+                            : messages(WORKTREE_KEEP_WHEN[settings.worktreeKeepWhen].label)}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectPopup align="end" alignItemWithTrigger={false}>
-                        <SelectItem value="any-local-files">
-                          <T>Any local files</T>
-                        </SelectItem>
-                        <SelectItem value="uncommitted-changes">
-                          <T>Uncommitted changes</T>
-                        </SelectItem>
-                        <SelectItem value="tracked-changes">
-                          <T>Edited tracked files</T>
-                        </SelectItem>
+                        {Object.entries(WORKTREE_KEEP_WHEN).map(([value, { label }]) => (
+                          <SelectItem key={value} value={value}>
+                            {messages(label)}
+                          </SelectItem>
+                        ))}
                       </SelectPopup>
                     </Select>
                   }

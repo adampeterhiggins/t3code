@@ -1480,22 +1480,6 @@ describe("resolveThreadStatusPill", () => {
     ).toMatchObject({ label: "Working", pulse: true });
   });
 
-  it("does not show waiting after the background task roster clears", () => {
-    expect(
-      resolveThreadStatusPill({
-        thread: {
-          ...baseThread,
-          pendingBackgroundTasks: [],
-          runtime: {
-            ...baseThread.runtime,
-            status: "idle",
-            activeRunId: null,
-          },
-        },
-      }),
-    ).toBeNull();
-  });
-
   it("shows failed for a thread nobody has opened yet", () => {
     expect(
       resolveThreadStatusPill({

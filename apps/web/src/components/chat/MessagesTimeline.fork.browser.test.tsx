@@ -701,27 +701,32 @@ describe("MessagesTimeline work rows", () => {
       updatedAt: now,
       remoteChild,
     });
-    using _threadAtom = vi.spyOn(environmentThreadDetails, "threadAtom").mockImplementation((ref) =>
-      ref.threadId === parentThreadId
-        ? (Atom.make({
-            projection: {
-              thread: { projectId: parentProjectId, worktreePath: "/workspace/parent" },
-              subagents: [
-                makeSubagent("remote-connected", {
-                  environmentId: remoteEnvId,
-                  threadId: remoteThreadId,
-                  label: "Remote host",
-                }),
-                makeSubagent("remote-offline", {
-                  environmentId: offlineEnvId,
-                  threadId: ThreadId.make("offline-child"),
-                  label: "Offline host",
-                }),
-              ],
-            },
-          }) as never)
-        : (missing as never),
-    );
+    const parentThread = Atom.make({
+      projection: {
+        thread: { projectId: parentProjectId, worktreePath: "/workspace/parent" },
+        subagents: [
+          makeSubagent("remote-connected", {
+            environmentId: remoteEnvId,
+            threadId: remoteThreadId,
+            label: "Remote host",
+          }),
+          makeSubagent("remote-offline", {
+            environmentId: offlineEnvId,
+            threadId: ThreadId.make("offline-child"),
+            label: "Offline host",
+          }),
+        ],
+      },
+    });
+    const threadFor = (ref: { readonly threadId: ThreadId }) =>
+      (ref.threadId === parentThreadId ? parentThread : missing) as never;
+    // The row reads the outline; its hover card reads the full thread.
+    using _outlineAtom = vi
+      .spyOn(environmentThreadDetails, "threadOutlineAtom")
+      .mockImplementation(threadFor);
+    using _threadAtom = vi
+      .spyOn(environmentThreadDetails, "threadAtom")
+      .mockImplementation(threadFor);
     const makeItem = (subagentId: string, title: string) =>
       ({
         id: TurnItemId.make(subagentId),

@@ -6,7 +6,6 @@ import { Pressable } from "react-native";
 import { StackActions, useNavigation } from "@react-navigation/native";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { isActiveSubagentStatus } from "@t3tools/client-runtime/state/subagentRuntime";
-import type { EnvironmentThread } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
   OrchestrationV2Subagent,
@@ -29,7 +28,6 @@ import { WorkLogBlock, WorkLogIconSlot, WorkLogPressable } from "./work-log-layo
 import { useOpenThreadInspector } from "./thread-inspector-navigation";
 import { useOpenLinkedThreadRead } from "./useOpenLinkedThread";
 
-const selectSubagents = (thread: EnvironmentThread | null) => thread?.projection.subagents;
 const EMPTY_SUBAGENTS: ReadonlyArray<OrchestrationV2Subagent> = [];
 
 type SubagentItem = Extract<OrchestrationV2TurnItem, { type: "subagent" }>;
@@ -37,8 +35,15 @@ function AgentMark({ environmentId, item }: { environmentId: EnvironmentId; item
   return <SubagentProviderMark provider={useSubagentProvider(environmentId, item)} size={16} />;
 }
 
-function AgentElapsed({ agent }: { agent: SubagentItem }) {
+function AgentElapsed({
+  environmentId,
+  agent,
+}: {
+  environmentId: EnvironmentId;
+  agent: SubagentItem;
+}) {
   const nowMs = useVisibleElapsedClock(
+    environmentId,
     isActiveSubagentStatus(agent.status) && agent.startedAt
       ? DateTime.toEpochMillis(agent.startedAt)
       : null,
@@ -64,8 +69,10 @@ export function ThreadSubagentGroup(props: {
     projectedItem.item.type === "subagent" ? [projectedItem.item] : [],
   );
   const liveAgents = useAtomValue(
-    environmentThreadDetails.threadAtom(scopeThreadRef(props.environmentId, members[0]!.threadId)),
-    selectSubagents,
+    environmentThreadDetails.threadOutlineAtom(
+      scopeThreadRef(props.environmentId, members[0]!.threadId),
+    ),
+    (thread) => thread?.projection.subagents,
   );
   const references = useAgentReferences(
     props.environmentId,
@@ -151,7 +158,7 @@ export function ThreadSubagentGroup(props: {
               {presentation.title}
             </Text>
             {handle ? <Text className="text-xs text-foreground-muted">@{handle}</Text> : null}
-            <AgentElapsed agent={agent} />
+            <AgentElapsed environmentId={props.environmentId} agent={agent} />
             <Text className="text-xs text-foreground-muted">{presentation.statusLabel}</Text>
             <SubagentStatusDot tone={presentation.tone} placement="sheet" />
           </WorkLogPressable>

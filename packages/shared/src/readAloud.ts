@@ -7,7 +7,8 @@ import { remarkCodexDirectives } from "./codexMarkdownDirectives.ts";
 import { blankCodexQuestionFences } from "./codexQuestionBlocks.ts";
 import { remarkGithubAlerts } from "./markdownGithubAlerts.ts";
 import { markdownWithTypedBullets } from "./markdownBullets.ts";
-import { markdownMathRanges, mayContainMath, parseMarkdownWithMath } from "./markdownMath.ts";
+import { mayContainMath } from "./markdownDisplayMath.ts";
+import { markdownMathRanges, parseMarkdownWithMath } from "./markdownMath.ts";
 import {
   absoluteFilePathMatches,
   inlineCodeFilePathCandidate,
@@ -655,7 +656,7 @@ function speechOf(
       speak(spread(formula(node.value, node), node), node);
     else if (node.type === "code") {
       // A diagram's source says nothing a listener can follow.
-      if (!skipCodeBlocks && node.lang !== "mermaid")
+      if (!skipCodeBlocks && node.lang?.toLowerCase() !== "mermaid")
         speak(located(markdown, node.value, node), node);
     } else if (node.type !== "html" && node.type !== "definition" && "children" in node)
       for (const child of node.children) block(child);

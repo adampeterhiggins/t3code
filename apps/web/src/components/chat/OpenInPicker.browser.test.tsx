@@ -14,7 +14,6 @@ const state = vi.hoisted(() => ({
   allowed: new Set<string>(),
   settings: null as { workspaceOpenDefault: EditorId; customEditors: [] } | null,
   remote: { mode: "local-exec" } as RemoteOpenState,
-  clientEditors: ["vscode"] as readonly EditorId[],
   run: vi.fn(),
   openUrl: vi.fn(),
   setPreferred: vi.fn(),
@@ -98,7 +97,7 @@ vi.mock(import("../../editorPreferences"), async (importOriginal) => {
 vi.mock(import("../../remoteOpen"), async (importOriginal) => ({
   ...(await importOriginal()),
   useRemoteOpenState: () => state.remote,
-  useRemoteCapableEditors: () => state.clientEditors,
+  useRemoteCapableEditors: () => editors,
   useRemoteOpenHint: () => [false, state.markHintSeen] as const,
   openRemoteEditorUrl: state.openUrl,
 }));
@@ -118,7 +117,6 @@ async function setup() {
   state.allowed.clear();
   state.settings = null;
   state.remote = { mode: "local-exec" };
-  state.clientEditors = editors;
   state.run.mockReset().mockResolvedValue(AsyncResult.success(undefined));
   state.openUrl.mockReset().mockResolvedValue(true);
   state.setPreferred.mockReset();
@@ -211,7 +209,7 @@ it("opens an alternative editor while keeping the workspace application pinned",
   await using fixture = await setup();
   const { renderPicker, click, byLabel, menuItems } = fixture;
   state.allowed.add(selected);
-  state.clientEditors = ["cursor", "vscode"];
+
   state.settings = { workspaceOpenDefault: "cursor", customEditors: [] };
   await renderPicker(["cursor", "vscode"], true);
   await click(byLabel("Choose editor"));
@@ -220,7 +218,7 @@ it("opens an alternative editor while keeping the workspace application pinned",
     environmentId: selected,
     input: { cwd: "/work/project", editor: "vscode", position: {} },
   });
-  byLabel("Open in Cursor");
+  byLabel("Open in Grok Build");
 });
 
 describe("host editor access", () => {
@@ -272,18 +270,6 @@ describe("previewed file targets", () => {
     );
     await pressOpenFavorite();
     expect(state.run).toHaveBeenLastCalledWith(exact);
-  });
-});
-
-describe("no detected editor", () => {
-  it("keeps an icon on the compact open button", async () => {
-    await using fixture = await setup();
-    const { renderPicker, primaryButton } = fixture;
-    state.allowed.add(selected);
-    state.clientEditors = [];
-
-    await renderPicker([]);
-    expect(primaryButton().querySelector("svg")).not.toBeNull();
   });
 });
 

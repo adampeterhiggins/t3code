@@ -115,8 +115,7 @@ cannot use it.
 
 ## Steering
 
-If a shell command or subagent has run for three seconds and Claude hasn’t read your
-message, T3 Code asks Claude to move that work to the background. Other tools may
+When you steer, T3 Code immediately asks Claude to move eligible shell commands and subagents to the background. Other tools may
 need to finish before Claude can read the message. The message shows as unread until then. If Claude drops it before
 reading it, the message is sent as the next turn, after any messages queued before it.
 If Claude exits or the server restarts first, the message waits in the queue in that

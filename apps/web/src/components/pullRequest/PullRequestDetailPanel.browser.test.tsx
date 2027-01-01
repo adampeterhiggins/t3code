@@ -1,8 +1,9 @@
+import { scopedProjectKey } from "@t3tools/client-runtime/environment";
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { GitCommandError, GitManagerError } from "@t3tools/contracts/git";
 import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { type PullRequestDetailView } from "@t3tools/contracts/pullRequest";
-import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ScopedProjectRef, type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { type ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import * as Cause from "effect/Cause";
 import type { ComponentProps, ComponentType } from "react";
@@ -287,9 +288,16 @@ function setup() {
   useRightPanelStore.setState({ byThreadKey: {} });
   usePullRequestReviewStore.setState({ drafts: {}, summaries: {} });
   hostCommand.mockReset();
-  newThread
-    .mockReset()
-    .mockResolvedValue({ draftId: newDraftId, threadId: ThreadId.make("new-thread") });
+  // A checkout applies only while its draft is still in the project.
+  newThread.mockReset().mockImplementation(async (projectRef: ScopedProjectRef) => {
+    const threadId = ThreadId.make("new-thread");
+    useComposerDraftStore
+      .getState()
+      .setLogicalProjectDraftThreadId(scopedProjectKey(projectRef), projectRef, newDraftId, {
+        threadId,
+      });
+    return { draftId: newDraftId, threadId };
+  });
   addToast.mockReset().mockReturnValue("checkout-toast");
   updateToast.mockReset();
   checkoutState.error = null;

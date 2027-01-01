@@ -394,7 +394,8 @@ export function GuideCommentDraft({
       placeholder={
         commenting.canComment ? gt`Add a comment…` : gt`Ask the agent about these lines…`
       }
-      submitLabel={gt`Add to review`}
+      submitLabel={commenting.canComment ? gt`Add to review` : gt`Ask agent`}
+      submitTarget={commenting.canComment ? "review" : "draft"}
       {...(onAskAgent !== null
         ? {
             agentAction: {

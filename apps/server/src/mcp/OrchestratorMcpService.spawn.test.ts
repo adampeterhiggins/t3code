@@ -1,3 +1,4 @@
+import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerConfig from "../config.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as RemoteDelegation from "../peer/RemoteDelegation.ts";
@@ -119,6 +120,7 @@ const run = <A, E>(
             ...commands,
             command as OrchestrationV2Command,
           ]).pipe(Effect.as({ sequence: 1, storedEvents: [] } as never)),
+        hasAcceptedReceipt: () => Effect.succeed(false),
         hasReceipt: () => Effect.succeed(false),
         assertProviderInstanceEnabled: () => Effect.void,
       }),
@@ -161,6 +163,7 @@ const run = <A, E>(
     }).pipe(
       Effect.provide(
         OrchestratorMcpService.layer.pipe(
+          Layer.provide(SqlitePersistence.layerMemory),
           Layer.provide(
             ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-test-" }).pipe(
               Layer.provide(NodeServices.layer),

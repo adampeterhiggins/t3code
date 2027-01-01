@@ -1,3 +1,4 @@
+import { detectComposerTrigger } from "@t3tools/shared/composerTrigger";
 import { threadPullRequestKeyOf } from "@t3tools/client-runtime/thread-pull-requests";
 import { slashCommandItemsForPromptPosition } from "./components/chat/composerSlashCommandSearch";
 import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -19,7 +20,6 @@ import {
   composerSubmissionIntentForKey,
   sendAndNextChordMeanings,
   composerStateAtPromptEnd,
-  detectComposerTrigger,
   expandCollapsedComposerCursor,
 } from "./composer-logic";
 import { carryDisplacedCustomAnswerIntoPrompt } from "./pendingUserInput";

@@ -1,3 +1,4 @@
+import { LaunchNotices } from "../../LaunchNotices.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import { expect, it } from "@effect/vitest";
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -64,6 +65,7 @@ it.effect("attributes a launched thread's first message to the calling thread", 
     let launchedMessage: ThreadLaunch.ThreadLaunchInput["initialMessage"];
     const context = { version: 1, records: [] } as const;
     const layerDependencies = Layer.mergeAll(
+      Layer.mock(LaunchNotices)({ watch: () => Effect.void }),
       Layer.mock(DocumentText.DocumentText)({}),
       Layer.mock(ProviderRegistry.ProviderRegistry)({ getProviders: Effect.succeed([]) }),
       ServerSettings.layerTest(),
@@ -163,6 +165,7 @@ it.effect("launches a scratch thread into the Scratch project", () =>
     } as OrchestrationV2ThreadShell;
     const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
     const layerDependencies = Layer.mergeAll(
+      Layer.mock(LaunchNotices)({ watch: () => Effect.void }),
       Layer.mock(DocumentText.DocumentText)({}),
       Layer.mock(ProviderRegistry.ProviderRegistry)({ getProviders: Effect.succeed([]) }),
       ServerSettings.layerTest(),
@@ -278,6 +281,7 @@ it.effect("starts a project from just a title when workspaceRoot is omitted", ()
       deletedAt: null,
     };
     const layerDependencies = Layer.mergeAll(
+      Layer.mock(LaunchNotices)({ watch: () => Effect.void }),
       Layer.mock(DocumentText.DocumentText)({}),
       Layer.mock(ProviderRegistry.ProviderRegistry)({ getProviders: Effect.succeed([]) }),
       ServerSettings.layerTest(),

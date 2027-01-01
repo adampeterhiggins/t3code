@@ -120,9 +120,19 @@ function readRepository(value: string): PromptLinkRepository | null {
   return isRepositoryRoot(kind, host, path, webUrl) ? { host, path, url: webUrl } : null;
 }
 
+function withCloneUrl(repository: PromptLinkRepository): PromptLinkRepository {
+  const cloneUrl = builtInSourceControlDefinitions.repositoryUrlFromPage(repository.url);
+  return cloneUrl === null || repository.url.startsWith(`${cloneUrl}/`)
+    ? repository
+    : { ...repository, url: cloneUrl };
+}
+
 /** Reads a link's repository and pull request URLs with every built-in source control host. */
 export const promptLinkSourceControl: PromptLinkSourceControl = {
-  repository: readRepository,
+  repository: (value) => {
+    const repository = readRepository(value);
+    return repository && withCloneUrl(repository);
+  },
   pullRequest: (value) => {
     const parsed = builtInSourceControlDefinitions.parseChangeRequestUrl(value);
     if (parsed === null) return null;
@@ -135,6 +145,6 @@ export const promptLinkSourceControl: PromptLinkSourceControl = {
       number: link.number,
       webUrl: repository.url,
     });
-    return { repository, number: link.number, url: url ?? value };
+    return { repository: withCloneUrl(repository), number: link.number, url: url ?? value };
   },
 };

@@ -83,6 +83,21 @@ export function pendingHandoffCoveredByModelChange(
     handoff.to.model === change.to.model
   );
 }
+/** Whether `to` resumes a conversation held by `from`, instead of starting its own. */
+export function canContinueConversation(
+  from: ProviderInstanceId,
+  to: ProviderInstanceId,
+  providers: ReadonlyArray<ServerProvider>,
+): boolean {
+  if (from === to) return true;
+  const source = providers.find((provider) => provider.instanceId === from);
+  const target = providers.find((provider) => provider.instanceId === to);
+  return (
+    source?.continuation?.groupKey !== undefined &&
+    source.driver === target?.driver &&
+    source.continuation.groupKey === target.continuation?.groupKey
+  );
+}
 
 export function resolveHandoffEndpoints(
   item: Pick<

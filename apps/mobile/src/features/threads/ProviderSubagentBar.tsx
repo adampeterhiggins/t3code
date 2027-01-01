@@ -1,3 +1,4 @@
+import { toServerClock } from "@t3tools/client-runtime/clock";
 import {
   formatProviderSubagentStatus,
   type ProviderSubagentStatus,
@@ -42,8 +43,11 @@ export function ProviderSubagentBar(props: {
   const [inspecting, setInspecting] = useState(false);
   const { status } = props;
   const live = status !== null && isOrchestrationV2WorkActive(status.status);
-  const nowMs = useVisibleSecondClock(live);
-  const statusLabel = formatProviderSubagentStatus(props.status, nowMs, messages);
+  const nowMs = toServerClock(props.environmentId, useVisibleSecondClock(live));
+  const visibleStatus = formatProviderSubagentStatus(status, nowMs, messages);
+  const statusLabel = live
+    ? formatProviderSubagentStatus({ ...status, startedAt: null }, 0, messages)
+    : visibleStatus;
   const handle =
     useAgentReferences(props.environmentId, props.parentThreadId, NO_SUBAGENTS).get(props.threadId)
       ?.handle ?? null;

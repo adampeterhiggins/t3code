@@ -30,13 +30,15 @@ import {
 } from "@t3tools/client-runtime/state/thread-subagents";
 import { subagentRequest, threadFamilyRead } from "@t3tools/client-runtime/state/threads";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
-import {
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadShell,
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type {
+  OrchestrationV2Subagent,
+  OrchestrationV2ThreadShell,
 } from "@t3tools/contracts/orchestrationV2";
-import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+
 import { type ServerProvider } from "@t3tools/contracts/server";
-import { type ThreadId, type TurnItemId } from "@t3tools/contracts/baseSchemas";
+import { type TurnItemId } from "@t3tools/contracts/baseSchemas";
 import { deriveSubagentElapsedMs } from "@t3tools/shared/orchestrationTiming";
 import { useNavigate } from "@tanstack/react-router";
 import * as DateTime from "effect/DateTime";
@@ -284,6 +286,7 @@ function RowActionButton(props: {
 }
 
 function SubagentRowTrailing(props: {
+  readonly environmentId: EnvironmentId;
   readonly status: ThreadSubagentOverviewRow["status"];
   readonly active: boolean;
   readonly attention?: string | null;
@@ -325,7 +328,7 @@ function SubagentRowTrailing(props: {
             <span aria-hidden>·</span>
           ) : null}
           <span className="text-muted-foreground">
-            <AgentElapsed agent={props.timing} compact />
+            <AgentElapsed environmentId={props.environmentId} agent={props.timing} compact />
           </span>
         </>
       ) : null}
@@ -524,6 +527,7 @@ function RemoteSubagentRow(props: {
         }
         trailing={
           <SubagentRowTrailing
+            environmentId={ctx.threadRef.environmentId}
             status={row.status}
             active={row.active}
             timing={toSubagentElapsedInput(row)}
@@ -707,7 +711,11 @@ function SubagentRowItem(props: {
                       </span>
                     ) : null}
                     {member.cached || member.startedAt ? (
-                      <WorkflowMemberElapsed member={member} compact />
+                      <WorkflowMemberElapsed
+                        environmentId={ctx.threadRef.environmentId}
+                        member={member}
+                        compact
+                      />
                     ) : (
                       threadRelationshipStatusLabel(member.status, m)
                     )}
@@ -808,6 +816,7 @@ function SubagentRowItem(props: {
         }
         trailing={
           <SubagentRowTrailing
+            environmentId={ctx.threadRef.environmentId}
             status={shownStatus}
             active={active}
             attention={attention}
@@ -958,7 +967,11 @@ function SubagentRowItem(props: {
                     {phase.settledCount}/{phase.members.length}
                   </span>
                   <span className="shrink-0 tabular-nums empty:hidden">
-                    <AgentElapsed agent={phaseElapsed(phase)} compact />
+                    <AgentElapsed
+                      environmentId={ctx.threadRef.environmentId}
+                      agent={phaseElapsed(phase)}
+                      compact
+                    />
                   </span>
                 </button>
                 {isOpen ? renderWorkflowMembers(phase.members) : null}

@@ -7,6 +7,8 @@ import { renderClosingPositioner } from "./closing-positioner";
 import { OpenPopupRegistration, PopupActionsProvider, usePopupActionsRef } from "./open-popups";
 import { usePortalContainer } from "./portal-container";
 
+const supportsCssAnchor = typeof CSS !== "undefined" && CSS.supports?.("top", "anchor(top)");
+
 const PopoverCreateHandle = PopoverPrimitive.createHandle;
 
 function Popover<Payload = unknown>(props: PopoverPrimitive.Root.Props<Payload>) {
@@ -51,8 +53,10 @@ function PopoverPopup({
   alignOffset = 0,
   collisionAvoidance,
   tooltipStyle = false,
+  layoutWhileClosed = false,
   keepMounted = false,
   anchor,
+  scrollAnchor,
   touchBackdrop = false,
   initialFocus,
   ...props
@@ -65,19 +69,29 @@ function PopoverPopup({
   alignOffset?: PopoverPrimitive.Positioner.Props["alignOffset"];
   collisionAvoidance?: PopoverPrimitive.Positioner.Props["collisionAvoidance"];
   tooltipStyle?: boolean;
+  /** While `keepMounted` holds a closed popup, lay it out invisibly so opening only reveals it. */
+  layoutWhileClosed?: boolean;
   keepMounted?: PopoverPrimitive.Portal.Props["keepMounted"];
   anchor?: PopoverPrimitive.Positioner.Props["anchor"];
+  scrollAnchor?: { element: HTMLElement; name: string } | undefined;
   width?: keyof typeof popoverPopupWidthClassName;
   touchBackdrop?: boolean;
 }) {
   // Viewport rekeys on close; persistent single-trigger forms need stable containers for drafts and submit
-  // guards.
-  const Viewport = keepMounted ? "div" : PopoverPrimitive.Viewport;
+  // guards, and a popup laid out before it opens must not mount its content again.
+  const Viewport = keepMounted || layoutWhileClosed ? "div" : PopoverPrimitive.Viewport;
+  // Base UI repositions after a scroll has painted. The CSS anchor adds how far scrollAnchor moved since
+  // the last measurement, which Base UI takes each time it calls sideOffset.
+  const cssAnchor = supportsCssAnchor ? scrollAnchor : undefined;
   const positionerRef = useRef<HTMLDivElement>(null);
-  // Base UI 1.5 syncs `open` into its focus manager a render late. When an outside
-  // press closes a hover-opened popover mid-transition, the focus manager wakes up
-  // still thinking it is open and pulls focus from the clicked control into the
-  // closing popup. By the time initial focus resolves, the positioner is closed.
+  const scrollAnchorTopRef = useRef(0);
+  const trackedSideOffset: typeof sideOffset = cssAnchor
+    ? (data) => {
+        scrollAnchorTopRef.current = cssAnchor.element.getBoundingClientRect().top;
+        return typeof sideOffset === "function" ? sideOffset(data) : sideOffset;
+      }
+    : sideOffset;
+  // Written with the new position, because a style write between Base UI's measurements forces a layout.
   const resolveInitialFocus: PopoverPrimitive.Popup.Props["initialFocus"] = (openType) => {
     const positioner = positionerRef.current;
     if (positioner?.hasAttribute("data-closed")) return false;
@@ -90,6 +104,13 @@ function PopoverPopup({
     }
     return typeof initialFocus === "boolean" ? initialFocus : initialFocus.current;
   };
+  const commitScrollAnchor = cssAnchor
+    ? () =>
+        positionerRef.current?.style.setProperty(
+          "--scroll-anchor-top",
+          `${scrollAnchorTopRef.current}px`,
+        )
+    : undefined;
   return (
     <PopoverPrimitive.Portal container={usePortalContainer()} keepMounted={keepMounted}>
       {/* A kept-mounted portal stays mounted while closed, so it cannot tell when it is open. */}
@@ -102,6 +123,7 @@ function PopoverPopup({
         />
       ) : null}
       <PopoverPrimitive.Positioner
+        ref={positionerRef}
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
@@ -109,19 +131,42 @@ function PopoverPopup({
         collisionPadding={variant === "panel" ? 0 : undefined}
         className={cn(
           "h-(--positioner-height) max-h-(--available-height) w-(--positioner-width) max-w-(--available-width) data-anchor-hidden:pointer-events-none data-anchor-hidden:opacity-0",
+          layoutWhileClosed && "aria-hidden:[&_svg:not([tabindex])]:visible",
           // Kept-mounted positioners first paint at the window origin, so a transform transition slides them in from there.
-          !keepMounted && "transition-transform data-instant:transition-none",
+          !keepMounted && !layoutWhileClosed && "transition-transform data-instant:transition-none",
+          // Base UI places it during the popup's starting frame; only later moves may glide.
+          layoutWhileClosed &&
+            "not-has-[>[data-starting-style]]:transition-transform aria-hidden:transition-none data-instant:transition-none",
           // A panel opened as a popover joins the popover tier (50), so a resized preview
           // mini-player (47–49) never paints over it.
           variant === "panel"
             ? "z-50 w-[min(calc(var(--thread-details-panel-width)+--spacing(4)),calc(var(--anchor-width)---spacing(2)))] transition-[top] duration-150 ease-out data-instant:transition-[top] motion-reduce:transition-none motion-reduce:data-instant:transition-none"
             : "z-[130]",
+          cssAnchor &&
+            "top-[calc(anchor(top,var(--scroll-anchor-top,0px))-var(--scroll-anchor-top,0px))]!",
         )}
         data-slot="popover-positioner"
-        ref={positionerRef}
-        render={renderClosingPositioner}
+        // An absolute positioner cannot resolve an anchor inside a fixed sheet.
+        positionMethod={cssAnchor ? "fixed" : undefined}
+        style={cssAnchor && { positionAnchor: cssAnchor.name }}
+        render={(positionerProps, state) =>
+          renderClosingPositioner(
+            // Visibility removes tab stops, and the opacity hides SVGs, whose visibility changes
+            // force a fresh layout in Chromium.
+            layoutWhileClosed && positionerProps.hidden
+              ? {
+                  ...positionerProps,
+                  hidden: false,
+                  "aria-hidden": true,
+                  style: { ...positionerProps.style, visibility: "hidden", opacity: 0 },
+                }
+              : positionerProps,
+            state,
+            commitScrollAnchor,
+          )
+        }
         side={side}
-        sideOffset={sideOffset}
+        sideOffset={trackedSideOffset}
       >
         <PopoverPrimitive.Popup
           className={cn(

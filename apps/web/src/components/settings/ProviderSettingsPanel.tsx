@@ -60,7 +60,6 @@ import {
   resolveRemoteOperateAccess,
   settleProviderInstanceSave,
   withProviderEnabled,
-  withCodexSetupMode,
 } from "@t3tools/client-runtime/provider-instance-settings";
 import {
   isAtomCommandInterrupted,
@@ -102,7 +101,7 @@ import { useEnvironmentSessionState } from "../../state/session";
 import { useProjects } from "../../state/entities";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useRelativeTimeState } from "../../hooks/useRelativeTimeState";
-import { ProviderUpdatesAction } from "../ProviderUpdatesAction";
+import { ProviderUpdatesAction, UncheckedProvidersNote } from "../ProviderUpdatesAction";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
 import { ScrollArea } from "../ui/scroll-area";
@@ -128,9 +127,10 @@ import { UsageProviderSettings } from "./UsageProviderSettings";
 import { ProviderSetupSection, useProviderProgramActions } from "./ProviderSetupSection";
 import { ProviderAuthSection } from "./ProviderAuthSection";
 import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
+import { useCodexCliSwitch } from "./CodexCliSwitch";
 import { CodexSetupSection, CodexManagedRuntimeFields } from "./CodexSetupSection";
 import { providerClients } from "./providerDriverMeta";
-import { useSearchableSetting } from "./settingsSearch";
+import { useSearchableSetting, useSettingsSubsection } from "./settingsSearch";
 import { CompactIdleThreadsRow } from "./SettingsPanels";
 import { durationToSeconds, PROVIDER_HEALTH_INTERVAL_STEP_SECONDS } from "./SettingsPanels.logic";
 import {
@@ -361,6 +361,7 @@ export function EnvironmentProviderSettings({
   readonly readOnly?: boolean;
 }) {
   const resolveNow = useMessages();
+  const subsection = useSettingsSubsection();
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
   const registry = useContext(RegistryContext);
@@ -734,6 +735,7 @@ export function EnvironmentProviderSettings({
       <SettingsSection
         {...searchableSetting("providers")}
         variant="plain"
+        description={<UncheckedProvidersNote />}
         headerAction={
           <div className="flex min-w-0 items-center gap-2">
             <ProviderLastChecked
@@ -832,7 +834,7 @@ export function EnvironmentProviderSettings({
         />
       ) : null}
 
-      <SettingsSection title={gt`Advanced`}>
+      <SettingsSection {...subsection("providers-advanced")}>
         <SettingsRow
           {...searchableSetting("provider-auto-update")}
           settingKeys={["autoUpdateProviders"]}
@@ -1076,6 +1078,16 @@ function ProviderInstanceEntry({
 
   const enabled = resolveProviderInstanceEnabled(instance);
   const codexSetupMode = driver === "codex" ? readCodexSetupMode(instance.config) : null;
+  const codexCliSwitch = useCodexCliSwitch({
+    environmentId,
+    environmentLabel,
+    instanceId,
+    instance,
+    name: providerInstanceName(instance),
+    provider: liveProvider,
+    readOnly,
+    onUpdate,
+  });
   const setupProps = {
     environmentId,
     environmentLabel,
@@ -1107,10 +1119,8 @@ function ProviderInstanceEntry({
         environmentId={environmentId}
         instanceId={instanceId}
         provider={liveProvider}
-        mode={codexSetupMode}
         enabled={enabled}
         readOnly={readOnly}
-        onModeChange={(setupMode) => onUpdate(withCodexSetupMode(instance, setupMode))}
       />
     ) : !readOnly && liveProvider?.setup?.canInstall ? (
       // The server offers install only for the default command, so no binary path is custom here.
@@ -1169,6 +1179,7 @@ function ProviderInstanceEntry({
       projectOverride={projectOverride}
       secretSources={secretSources}
       account={account}
+      codexCliSwitch={codexCliSwitch}
       managedRuntime={
         codexSetupMode === "managed" ? (
           <CodexManagedRuntimeFields
