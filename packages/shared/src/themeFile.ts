@@ -1,8 +1,9 @@
-import { THEME_CSS_MAX_LENGTH } from "@t3tools/contracts/server";
+import { type EnvironmentThemeFile, THEME_CSS_MAX_LENGTH } from "@t3tools/contracts/server";
 import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import {
+  canonicalizeThemeDefinition,
   createVividThemeColors,
   getDefaultThemeColors,
   localizedError,
@@ -294,4 +295,17 @@ export function renameTheme(
     },
     resolve,
   );
+}
+
+/** The full palette, so clients without the web's seed generator (mobile) render it exactly. */
+export function environmentThemeFileFromDefinition(theme: ThemeDefinition): EnvironmentThemeFile {
+  const canonicalTheme = canonicalizeThemeDefinition(theme);
+  return {
+    version: THEME_FILE_VERSION,
+    name: canonicalTheme.label,
+    appearance: canonicalTheme.appearance,
+    colors: canonicalTheme.colors,
+    ...(canonicalTheme.variants ? { variants: canonicalTheme.variants } : {}),
+    ...(canonicalTheme.css ? { css: canonicalTheme.css } : {}),
+  };
 }

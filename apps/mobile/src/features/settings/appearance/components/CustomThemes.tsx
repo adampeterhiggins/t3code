@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import {
   copyOfInstalledTheme,
@@ -9,6 +10,7 @@ import {
   themeDraftSections,
   themeFromDraft,
 } from "@t3tools/client-runtime/theme-editor";
+import { storableTheme, themeSharingActions } from "@t3tools/client-runtime/theme-sharing";
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import * as Clipboard from "expo-clipboard";
 import { useGT, useMessages } from "gt-react-native";
@@ -34,8 +36,11 @@ import {
   getCustomMobileThemeVariables,
   type MobileThemeAppearance,
 } from "../../../../lib/mobileTheme";
+import { appAtomRegistry } from "../../../../state/atom-registry";
+import { environmentThemes } from "../../../../state/server";
 import { useAppearancePreferences } from "../AppearancePreferencesProvider";
 import { pickThemeFile } from "../pickThemeFile";
+import { shareTheme, stopSharingTheme } from "../themeSharing";
 import { ThemePreviewPane } from "./ThemePreviewPane";
 
 export function CustomThemeMenu(props: {
@@ -43,26 +48,47 @@ export function CustomThemeMenu(props: {
   readonly onEdit: () => void;
 }) {
   const gt = useGT();
-  const { removeCustomTheme } = useAppearancePreferences();
+  const { deviceThemes, removeCustomTheme } = useAppearancePreferences();
+  const published = useAtomValue(environmentThemes.publishedByEnvironmentAtom);
+  const editable = useAtomValue(environmentThemes.editableEnvironmentIdsAtom);
   const { label } = props.theme;
+  const actions = themeSharingActions(props.theme, deviceThemes, published, editable);
+  const confirmRemove = () =>
+    Dialog.confirm({
+      title: gt`Remove “${{ label }}”?`,
+      message:
+        actions.remove === "everywhere"
+          ? gt`${{ name: label }} will no longer be available on any device connected to these environments. Devices using it keep a copy.`
+          : gt`Its colors are deleted from this device.`,
+      confirmText: gt({ context: "verb, removes a theme" })`Remove`,
+      destructive: true,
+      onConfirm: () =>
+        void stopSharingTheme(props.theme).then((stopped) => {
+          if (stopped) removeCustomTheme(props.theme);
+        }),
+    });
   return (
     <Menu
       actions={[
         { id: "edit", title: gt`Edit theme` },
-        { id: "remove", title: gt`Remove theme`, attributes: { destructive: true } },
+        ...(actions.share === null
+          ? []
+          : [
+              {
+                id: "share",
+                title: actions.share === "update" ? gt`Update shared copy` : gt`Share theme`,
+              },
+            ]),
+        ...(actions.stopSharing ? [{ id: "stop-sharing", title: gt`Stop sharing` }] : []),
+        ...(actions.remove === null
+          ? []
+          : [{ id: "remove", title: gt`Remove theme`, attributes: { destructive: true } }]),
       ]}
       onPressAction={({ nativeEvent }) => {
-        if (nativeEvent.event === "edit") {
-          props.onEdit();
-          return;
-        }
-        void Dialog.confirm({
-          title: gt`Remove “${{ label }}”?`,
-          message: gt`Its colors are deleted from this device.`,
-          confirmText: gt({ context: "verb, removes a theme" })`Remove`,
-          destructive: true,
-          onConfirm: () => removeCustomTheme(props.theme),
-        });
+        if (nativeEvent.event === "edit") props.onEdit();
+        else if (nativeEvent.event === "share") void shareTheme(props.theme);
+        else if (nativeEvent.event === "stop-sharing") void stopSharingTheme(props.theme);
+        else void confirmRemove();
       }}
     >
       <Pressable
@@ -79,6 +105,25 @@ export function CustomThemeMenu(props: {
         />
       </Pressable>
     </Menu>
+  );
+}
+
+/** Marks a theme that connected environments share. */
+export function SharedThemeMark(props: { readonly theme: ThemeDefinition }) {
+  const gt = useGT();
+  const shared = useAtomValue(environmentThemes.publishedAtom).some(
+    ({ id }) => id === props.theme.id,
+  );
+  if (!shared) return null;
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={gt({ context: "theme shared with connected environments" })`Shared`}
+      pointerEvents="none"
+    >
+      <SymbolView name="cloud" size={14} tintColorClassName="accent-icon-muted" type="monochrome" />
+    </View>
   );
 }
 
@@ -168,6 +213,14 @@ export function AddThemeCard(props: { readonly disabled: boolean; readonly onCre
   );
 }
 
+/** A theme made here is shared from the start; a change to a shared one reaches its copies. */
+function shareSavedTheme(theme: ThemeDefinition, created: boolean) {
+  const shared = appAtomRegistry
+    .get(environmentThemes.publishedAtom)
+    .some(({ id }) => id === theme.id);
+  if (created || shared) void shareTheme(theme);
+}
+
 /** Creates a theme, or changes one: two colors that shape the rest, or every color. */
 export function ThemeEditorSheet(props: {
   readonly theme: ThemeDefinition | null;
@@ -176,7 +229,7 @@ export function ThemeEditorSheet(props: {
   const gt = useGT();
   const m = useMessages();
   const { customThemes, saveCustomTheme, themeAppearance } = useAppearancePreferences();
-  const [initial] = useState(() => themeDraft(props.theme));
+  const [initial] = useState(() => themeDraft(props.theme && storableTheme(props.theme)));
   const [draft, setDraft] = useState(initial);
   const [appearance, setAppearance] = useState<MobileThemeAppearance>(() =>
     initial.appearances.includes(themeAppearance)
@@ -205,6 +258,7 @@ export function ThemeEditorSheet(props: {
       setSaving(true);
       await saveCustomTheme(theme, { select: draft.editing === null });
       setOpen(false);
+      shareSavedTheme(theme, draft.editing === null);
     } catch (cause) {
       setSaving(false);
       Dialog.alert(gt`Could not save the theme.`, errorDisplayMessage(cause, m) ?? undefined);

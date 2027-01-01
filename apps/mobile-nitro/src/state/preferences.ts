@@ -1,3 +1,6 @@
+import { installedThemes } from "@t3tools/client-runtime/environment-themes";
+import type { EnvironmentTheme } from "@t3tools/contracts/server";
+import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import { T3Voice } from "app-t3voice";
 import * as Atom from "effect/reactivity/Atom";
 import { Appearance } from "nitro-ui-renderer";
@@ -17,6 +20,26 @@ import { appAtomRegistry } from "./registry.ts";
 export const preferencesAtom = Atom.make<Preferences>(DEFAULT_PREFERENCES).pipe(
   Atom.keepAlive,
   Atom.withLabel("nitro:preferences"),
+);
+
+/** Themes connected environments publish. `installEnvironmentThemes` keeps it current. */
+export const publishedThemesAtom = Atom.make<ReadonlyArray<EnvironmentTheme>>([]).pipe(
+  Atom.keepAlive,
+  Atom.withLabel("nitro:published-themes"),
+);
+
+/** Every theme this device can show besides the built-in ones. */
+export const installedThemesAtom = Atom.make((get) => {
+  const { customThemes, environmentThemes } = get(preferencesAtom);
+  return installedThemes(customThemes, get(publishedThemesAtom), environmentThemes);
+}).pipe(
+  // Every preference save runs this, and every view reads its theme from it.
+  Atom.withEquality(
+    (left: ReadonlyArray<ThemeDefinition>, right: ReadonlyArray<ThemeDefinition>) =>
+      left.length === right.length && left.every((theme, index) => theme === right[index]),
+  ),
+  Atom.keepAlive,
+  Atom.withLabel("nitro:installed-themes"),
 );
 
 export const preferencesLoadedAtom = Atom.make(false).pipe(

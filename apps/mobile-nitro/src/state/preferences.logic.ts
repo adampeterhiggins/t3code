@@ -1,4 +1,8 @@
 import {
+  readSavedMobileThemeId,
+  readSharedThemeBases,
+} from "@t3tools/client-runtime/environment-themes";
+import {
   DEFAULT_THREAD_SWIPES,
   ThreadSwipePreferences,
 } from "@t3tools/client-runtime/state/thread-list";
@@ -20,9 +24,14 @@ import {
   SidebarProjectGroupingMode,
   ToolCallVisibility,
 } from "@t3tools/contracts/settings";
+import { EnvironmentTheme } from "@t3tools/contracts/server";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { MOBILE_THEME_IDS, readSavedMobileThemes } from "@t3tools/shared/mobileTheme";
+import {
+  MOBILE_THEME_IDS,
+  type MobileThemeId,
+  readSavedMobileThemes,
+} from "@t3tools/shared/mobileTheme";
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 
 import { NAVIGATION_TAB_ORDER, type NavigationTab } from "../navigation/navigationTabs.ts";
@@ -164,7 +173,7 @@ export const ThemeId = Schema.Union([
   Schema.Literals(MOBILE_THEME_IDS),
   Schema.TemplateLiteral(["custom:", Schema.String]),
 ]);
-export type ThemeId = typeof ThemeId.Type;
+export type ThemeId = MobileThemeId;
 
 export const MobileFontId = Schema.Literals(["system", "dm-sans"]);
 export type MobileFontId = typeof MobileFontId.Type;
@@ -257,6 +266,10 @@ const Preferences = Schema.Struct({
       (value): value is ThemeDefinition => typeof value === "object" && value !== null,
     ),
   ),
+  /** Copies of the picked environment themes, for when no environment publishes them. */
+  environmentThemes: Schema.Array(EnvironmentTheme),
+  /** The version of each of this device's themes it last saw an environment share. */
+  sharedThemeBases: Schema.Record(Schema.String, Schema.String),
   toolCallVisibility: ToolCallVisibility,
   /** `null` follows the platform default (`system` on iOS, `dm-sans` on Android). */
   fontId: Schema.NullOr(MobileFontId),
@@ -343,6 +356,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   lightThemeId: "t3-code",
   darkThemeId: "t3-code",
   customThemes: [],
+  environmentThemes: [],
+  sharedThemeBases: {},
   toolCallVisibility: "showAll",
   fontId: null,
   monoFontId: "system",
@@ -480,9 +495,21 @@ export function decodePreferences(raw: string | undefined): Preferences {
   return {
     language: stringOr(record.language, DEFAULT_PREFERENCES.language),
     theme: fieldOr(ThemePreference, record.theme, DEFAULT_PREFERENCES.theme),
-    lightThemeId: fieldOr(ThemeId, record.lightThemeId, DEFAULT_PREFERENCES.lightThemeId),
-    darkThemeId: fieldOr(ThemeId, record.darkThemeId, DEFAULT_PREFERENCES.darkThemeId),
+    lightThemeId: fieldOr(
+      ThemeId,
+      readSavedMobileThemeId(record.lightThemeId),
+      DEFAULT_PREFERENCES.lightThemeId,
+    ),
+    darkThemeId: fieldOr(
+      ThemeId,
+      readSavedMobileThemeId(record.darkThemeId),
+      DEFAULT_PREFERENCES.darkThemeId,
+    ),
     customThemes: readSavedMobileThemes(record.customThemes),
+    environmentThemes: Array.isArray(record.environmentThemes)
+      ? record.environmentThemes.filter(cachedSchemaIs(EnvironmentTheme))
+      : DEFAULT_PREFERENCES.environmentThemes,
+    sharedThemeBases: readSharedThemeBases(record.sharedThemeBases),
     toolCallVisibility: fieldOr(
       ToolCallVisibility,
       record.toolCallVisibility,

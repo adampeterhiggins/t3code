@@ -71,8 +71,6 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`math`,
     msg({ context: "settings search keyword" })`contrast`,
     msg({ context: "settings search keyword" })`sync theme`,
-    msg({ context: "settings search keyword" })`create theme`,
-    msg({ context: "settings search keyword" })`custom theme`,
     msg({ context: "settings search keyword" })`tool calls in chat`,
     msg({ context: "settings search keyword" })`hide tool calls`,
     msg({ context: "settings search keyword" })`commands edits searches`,

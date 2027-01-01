@@ -55,6 +55,7 @@ import {
   installAppearanceRuntime,
   useAppearancePreferences,
 } from "./features/settings/appearance/AppearancePreferencesProvider";
+import { installSharedThemeFollow } from "./features/settings/appearance/themeSharing";
 import { installThemeSync } from "./features/settings/appearance/themeSync";
 import { installAgentThreadRowLayout } from "./features/threads/agentThreadRowLayout";
 import { RootStack, rootPathnameFromState, workspaceLocationFromState } from "./Stack";
@@ -323,6 +324,7 @@ const appServiceDisposers = [
     move: (from, to) => moveComposerDraftContent(scopedThreadKey(from), scopedThreadKey(to)),
   }),
   installAppearanceRuntime(),
+  installSharedThemeFollow(),
   installThemeSync(),
   installAgentThreadRowLayout(),
   installSubscriptionUsageRefresh(),

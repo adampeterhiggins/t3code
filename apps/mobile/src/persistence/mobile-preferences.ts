@@ -35,9 +35,13 @@ import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
 import type { FollowUpBehavior } from "../lib/followUpBehavior";
 import type { ReviewDefaultSection } from "../features/review/reviewModel";
 import { isMicrophoneKind, type MicrophoneEntry } from "../lib/microphonePriority";
+import {
+  readSavedMobileThemeId,
+  readSharedThemeBases,
+  type SharedThemeBases,
+} from "@t3tools/client-runtime/environment-themes";
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import {
-  isMobileThemeId,
   readSavedMobileThemes,
   type MobileThemeId,
   type MobileThemeMode,
@@ -169,6 +173,8 @@ export interface Preferences {
   readonly themeMode?: MobileThemeMode;
   /** Copies of the environment themes picked above, for when no environment publishes them. */
   readonly environmentThemes?: ReadonlyArray<EnvironmentTheme>;
+  /** The version of each of this device's themes it last saw an environment share. */
+  readonly sharedThemeBases?: SharedThemeBases;
   readonly themeSyncEnabled?: boolean;
   /** Synced theme changes this device adopted or pushed, newest first. */
   readonly themeSyncSeenSetAts?: readonly string[];
@@ -322,6 +328,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     customThemes?: ReadonlyArray<ThemeDefinition>;
     themeMode?: MobileThemeMode;
     environmentThemes?: ReadonlyArray<EnvironmentTheme>;
+    sharedThemeBases?: SharedThemeBases;
     themeSyncEnabled?: boolean;
     themeSyncSeenSetAts?: readonly string[];
     androidNavigationStyle?: AndroidNavigationStyle;
@@ -444,9 +451,10 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     const value = parsed[key];
     if (typeof value === "boolean") preferences[key] = value;
   }
-  if (isMobileThemeId(parsed.themeId)) preferences.themeId = parsed.themeId;
-  if (isMobileThemeId(parsed.lightThemeId)) preferences.lightThemeId = parsed.lightThemeId;
-  if (isMobileThemeId(parsed.darkThemeId)) preferences.darkThemeId = parsed.darkThemeId;
+  for (const key of ["themeId", "lightThemeId", "darkThemeId"] as const) {
+    const themeId = readSavedMobileThemeId(parsed[key]);
+    if (themeId !== undefined) preferences[key] = themeId;
+  }
   if (
     parsed.themeMode === "system" ||
     parsed.themeMode === "light" ||
@@ -456,6 +464,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (Array.isArray(parsed.environmentThemes)) {
     preferences.environmentThemes = parsed.environmentThemes.filter(isEnvironmentTheme);
+  }
+  if (parsed.sharedThemeBases !== undefined) {
+    preferences.sharedThemeBases = readSharedThemeBases(parsed.sharedThemeBases);
   }
   if (typeof parsed.themeSyncEnabled === "boolean") {
     preferences.themeSyncEnabled = parsed.themeSyncEnabled;

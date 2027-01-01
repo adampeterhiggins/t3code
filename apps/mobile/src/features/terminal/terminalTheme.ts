@@ -1,20 +1,12 @@
 import { TERMINAL_ANSI_ROLES, type ThemeDefinition } from "@t3tools/shared/themePalettes";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-
 import {
-  bundledPaletteThemeId,
-  environmentThemeColors,
-  findEnvironmentTheme,
-  getEnvironmentThemeVariables,
+  findCustomMobileTheme,
   flattenThemeColor,
   getMobileThemeColors,
   getMobileThemeVariables,
   themeColorToNativeColor,
   type MobileThemeId,
 } from "../../lib/mobileTheme";
-import { appAtomRegistry } from "../../state/atom-registry";
-import { mobilePreferencesAtom } from "../../state/preferences";
-import { publishedEnvironmentThemesAtom } from "../../state/server";
 
 export type TerminalAppearanceScheme = "light" | "dark";
 
@@ -105,42 +97,13 @@ function getPierreTerminalTheme(scheme: TerminalAppearanceScheme): TerminalTheme
   return scheme === "light" ? PIERRE_LIGHT_THEME : PIERRE_DARK_THEME;
 }
 
-/** Callers re-render on theme changes through the appearance context, so a read is current. */
-function readEnvironmentTheme(themeId: MobileThemeId) {
-  const published = appAtomRegistry.get(publishedEnvironmentThemesAtom);
-  const preferences = appAtomRegistry.get(mobilePreferencesAtom);
-  const copies = AsyncResult.isSuccess(preferences)
-    ? (preferences.value.environmentThemes ?? [])
-    : [];
-  return findEnvironmentTheme(themeId, [...published, ...copies]);
-}
-
 export function getMobileTerminalTheme(
   themeId: MobileThemeId,
   scheme: TerminalAppearanceScheme,
   customThemes?: ReadonlyArray<ThemeDefinition>,
 ): TerminalTheme {
   const base = getPierreTerminalTheme(scheme);
-  const environmentTheme = readEnvironmentTheme(themeId);
-  const environmentColors =
-    environmentTheme === null ? null : environmentThemeColors(environmentTheme, scheme);
-  const environmentVariables =
-    environmentTheme === null ? null : getEnvironmentThemeVariables(environmentTheme, scheme);
-  if (environmentColors !== null && environmentVariables !== null) {
-    const background = themeColorToNativeColor(environmentColors.terminalBackground);
-    return {
-      background,
-      foreground: themeColorToNativeColor(environmentColors.terminalForeground),
-      mutedForeground: environmentVariables["--color-foreground-muted"],
-      border: environmentVariables["--color-border"],
-      cursorForeground: themeColorToNativeColor(environmentColors.terminalCursor),
-      cursorBackground: background,
-      palette: TERMINAL_ANSI_ROLES.map((role) =>
-        themeColorToNativeColor(environmentColors[role]),
-      ) as unknown as TerminalPalette,
-    };
-  }
-  const paletteId = bundledPaletteThemeId(themeId);
+  const paletteId = themeId === "material-you" ? "t3-code" : themeId;
   const palette = getMobileThemeColors(paletteId, scheme, customThemes);
   const colors = getMobileThemeVariables(paletteId, scheme, customThemes);
   // The native terminals only read opaque hex, and an added theme can have translucent colors.
@@ -159,6 +122,14 @@ export function getMobileTerminalTheme(
       background,
     ),
     cursorBackground: background,
+    // Built-in themes keep the palette above; an added theme brings its own.
+    ...(findCustomMobileTheme(themeId, customThemes ?? []) === undefined
+      ? {}
+      : {
+          palette: TERMINAL_ANSI_ROLES.map((role) =>
+            flattenThemeColor(themeColorToNativeColor(palette[role]), background),
+          ) as unknown as TerminalPalette,
+        }),
   };
 }
 

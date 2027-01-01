@@ -1,14 +1,8 @@
-import type { EnvironmentTheme } from "@t3tools/contracts/server";
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
-
 import defaultThemeVariables from "../../generated-uniwind-default-theme-variables.json";
 import {
-  bundledPaletteThemeId,
   iconTileColor,
   DEFAULT_MOBILE_THEME_ID,
-  environmentThemeIdOf,
-  findEnvironmentTheme,
-  getEnvironmentThemeVariables,
   flattenThemeColor,
   getMobileThemeVariables,
   themeColorWithAlpha,
@@ -55,11 +49,8 @@ export function getMobileThemeRuntimeVariables(
   appearance: MobileThemeAppearance,
   platform: string,
   customThemes?: ReadonlyArray<ThemeDefinition>,
-  environmentThemes: ReadonlyArray<EnvironmentTheme> = [],
 ): MobileThemeVariables {
-  return withVisibleSelection(
-    platformThemeVariables(themeId, appearance, platform, customThemes, environmentThemes),
-  );
+  return withVisibleSelection(platformThemeVariables(themeId, appearance, platform, customThemes));
 }
 
 function platformThemeVariables(
@@ -67,22 +58,11 @@ function platformThemeVariables(
   appearance: MobileThemeAppearance,
   platform: string,
   customThemes: ReadonlyArray<ThemeDefinition> | undefined,
-  environmentThemes: ReadonlyArray<EnvironmentTheme>,
 ): MobileThemeVariables {
-  const environmentTheme = findEnvironmentTheme(themeId, environmentThemes);
-  const environmentVariables = environmentTheme
-    ? getEnvironmentThemeVariables(environmentTheme, appearance)
-    : null;
-  const usesDefaultPalette =
-    environmentVariables === null &&
-    (themeId === DEFAULT_MOBILE_THEME_ID ||
-      themeId === "material-you" ||
-      environmentThemeIdOf(themeId) !== null);
-  const variables =
-    environmentVariables ??
-    (usesDefaultPalette
-      ? defaults[appearance]
-      : getMobileThemeVariables(bundledPaletteThemeId(themeId), appearance, customThemes));
+  const usesDefaultPalette = themeId === DEFAULT_MOBILE_THEME_ID || themeId === "material-you";
+  const variables = usesDefaultPalette
+    ? defaults[appearance]
+    : getMobileThemeVariables(themeId, appearance, customThemes);
   const frame = themeColorWithAlpha(
     variables[usesDefaultPalette ? "--color-row-hover" : "--color-drawer"],
     1,

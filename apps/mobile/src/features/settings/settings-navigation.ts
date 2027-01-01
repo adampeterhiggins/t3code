@@ -43,7 +43,6 @@ const SETTINGS_ROW_TARGET: Readonly<
   SettingsAccessClient: "SettingsAccess",
   SettingsAccessPermissions: "SettingsAccess",
   SettingsPairingLink: "SettingsAccess",
-  SettingsThemeEditor: "SettingsAppearance",
   SettingsProjectGrouping: "SettingsOrganization",
   SettingsLanguage: "SettingsOrganization",
   SettingsVoiceAdvanced: "SettingsVoice",

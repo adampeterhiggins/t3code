@@ -1,11 +1,5 @@
 import type { ProjectIconColor } from "@t3tools/contracts/project";
 import {
-  EnvironmentThemeId,
-  type EnvironmentTheme,
-  type EnvironmentThemeFile,
-} from "@t3tools/contracts/server";
-import * as Schema from "effect/Schema";
-import {
   BUILT_IN_THEMES,
   T3_CHAT_THEME,
   T3_CODE_LIGHT_THEME_COLORS,
@@ -21,7 +15,6 @@ import {
   type ThemeColors,
   type ThemeDefinition,
 } from "./themePalettes.ts";
-import { createVividThemeColors, getDefaultThemeColors, hexToThemeRgb } from "./themeGenerator.ts";
 import { STANDARD_THEME_PREVIEW_COLORS, type ThemePreviewColors } from "./themePreview.ts";
 
 export const PROJECT_ICON_COLORS: Record<ProjectIconColor, string> = {
@@ -49,23 +42,18 @@ export const DEFAULT_MOBILE_THEME_ID = MOBILE_DEFAULT_THEME_ID;
 export const MOBILE_THEME_IDS = [...SHARED_MOBILE_THEME_IDS, "material-you"] as const;
 /** A theme the user added. The prefix keeps it apart from "t3-code" and "material-you". */
 export type CustomMobileThemeId = `custom:${string}`;
-/** A theme a connected environment publishes; the palette arrives at runtime, not in the bundle. */
-export type EnvironmentMobileThemeId = `environment:${string}`;
-export type BundledMobileThemeId = SharedMobileThemeId | "material-you";
-/** A theme this device can draw without an environment. */
-export type DeviceMobileThemeId = BundledMobileThemeId | CustomMobileThemeId;
-export type MobileThemeId = DeviceMobileThemeId | EnvironmentMobileThemeId;
+export type MobileThemeId = SharedMobileThemeId | "material-you" | CustomMobileThemeId;
 export type MobileThemeAppearance = ThemeAppearance;
 export type MobileThemeMode = MobileThemeAppearance | "system";
 export type MobileThemeIds = Readonly<Record<MobileThemeAppearance, MobileThemeId>>;
 
 export const MOBILE_THEME_OPTIONS: ReadonlyArray<{
-  readonly id: BundledMobileThemeId;
+  readonly id: MobileThemeId;
   readonly label: string;
 }> = [
   { id: DEFAULT_MOBILE_THEME_ID, label: "T3 Code" },
   { id: "material-you", label: "Material You" },
-  ...BUILT_IN_THEMES.map((theme) => ({ id: theme.id as SharedMobileThemeId, label: theme.label })),
+  ...BUILT_IN_THEMES.map((theme) => ({ id: theme.id as MobileThemeId, label: theme.label })),
 ];
 
 export type MobileThemeVariable = keyof ReturnType<typeof createMobileThemeVariables>;
@@ -78,8 +66,12 @@ export function customMobileThemeId(theme: { readonly id: string }): CustomMobil
   return `custom:${theme.id}`;
 }
 
-export function isCustomMobileThemeId(value: unknown): value is CustomMobileThemeId {
+function isCustomMobileThemeId(value: unknown): value is CustomMobileThemeId {
   return typeof value === "string" && value.startsWith("custom:");
+}
+
+export function isMobileThemeId(value: unknown): value is MobileThemeId {
+  return isCustomMobileThemeId(value) || (MOBILE_THEME_IDS as readonly unknown[]).includes(value);
 }
 
 export function findCustomMobileTheme(
@@ -170,207 +162,16 @@ export function readSavedMobileThemes(value: unknown): CustomThemes {
   return themes;
 }
 
-const ENVIRONMENT_THEME_PREFIX = "environment:";
-const isEnvironmentThemeId = Schema.is(EnvironmentThemeId);
-
-export function environmentMobileThemeId(id: EnvironmentThemeId): EnvironmentMobileThemeId {
-  return `${ENVIRONMENT_THEME_PREFIX}${id}`;
-}
-
-export function environmentThemeIdOf(themeId: MobileThemeId): EnvironmentThemeId | null {
-  return themeId.startsWith(ENVIRONMENT_THEME_PREFIX)
-    ? themeId.slice(ENVIRONMENT_THEME_PREFIX.length)
-    : null;
-}
-
-export function isMobileThemeId(value: unknown): value is MobileThemeId {
-  if (typeof value !== "string") return false;
-  if (value.startsWith(ENVIRONMENT_THEME_PREFIX)) {
-    return isEnvironmentThemeId(value.slice(ENVIRONMENT_THEME_PREFIX.length));
-  }
-  return isCustomMobileThemeId(value) || (MOBILE_THEME_IDS as readonly string[]).includes(value);
-}
-
-/** The theme whose palette is readable without its environment; added themes carry their own. */
-export function bundledPaletteThemeId(
-  themeId: MobileThemeId,
-): SharedMobileThemeId | CustomMobileThemeId {
-  if (isCustomMobileThemeId(themeId)) return themeId;
-  return (SHARED_MOBILE_THEME_IDS as readonly string[]).includes(themeId)
-    ? (themeId as SharedMobileThemeId)
-    : DEFAULT_MOBILE_THEME_ID;
-}
-
-export function findEnvironmentTheme(
-  themeId: MobileThemeId,
-  themes: ReadonlyArray<EnvironmentTheme>,
-): EnvironmentTheme | null {
-  const id = environmentThemeIdOf(themeId);
-  return id === null ? null : (themes.find((theme) => theme.id === id) ?? null);
-}
-
-export function environmentThemeAppearances(
-  theme: EnvironmentTheme,
-): ReadonlyArray<MobileThemeAppearance> {
-  const other = theme.appearance === "dark" ? "light" : "dark";
-  return theme.variants?.[other] === undefined ? [theme.appearance] : ["light", "dark"];
-}
-
-/** Theme sync ids: built-in ids as they are, environment themes by their bare id. */
-export function syncedThemeIdOf(themeId: MobileThemeId): string {
-  return environmentThemeIdOf(themeId) ?? themeId;
-}
-
-/** Null when this device cannot show the synced theme in that appearance. */
-export function mobileThemeIdFromSynced(
-  id: string,
-  appearance: MobileThemeAppearance,
-  environmentThemes: ReadonlyArray<EnvironmentTheme>,
-  systemColorsAvailable: boolean,
-): MobileThemeId | null {
-  if ((MOBILE_THEME_IDS as readonly string[]).includes(id)) {
-    return id === "material-you" && !systemColorsAvailable ? null : (id as MobileThemeId);
-  }
-  const theme = environmentThemes.find((candidate) => candidate.id === id);
-  return theme !== undefined && environmentThemeAppearances(theme).includes(appearance)
-    ? environmentMobileThemeId(theme.id)
-    : null;
-}
-
-/** Resolves a published file the way web clients do, so every surface shows one palette. */
-export function environmentThemeColors(
-  theme: EnvironmentTheme,
-  appearance: MobileThemeAppearance,
-): ThemeColors | null {
-  const overrides = appearance === theme.appearance ? theme.colors : theme.variants?.[appearance];
-  if (appearance !== theme.appearance && overrides === undefined) return null;
-  // A variant builds on stock defaults: seeds describe the base appearance only.
-  const base =
-    appearance === theme.appearance && theme.canvas !== undefined && theme.accent !== undefined
-      ? createVividThemeColors(appearance, hexToThemeRgb(theme.canvas), hexToThemeRgb(theme.accent))
-      : getDefaultThemeColors(appearance);
-  const known = Object.entries(overrides ?? {}).filter(([role]) => Object.hasOwn(base, role));
-  return { ...base, ...Object.fromEntries(known) };
-}
-
-const HEX_COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
-
-export function isThemeHexColor(value: string): boolean {
-  return HEX_COLOR_PATTERN.test(value);
-}
-
-/** The background and accent a theme is edited from: its seeds, else its rendered colors. */
-export function environmentThemeSeeds(theme: EnvironmentTheme): {
-  readonly canvas: string;
-  readonly accent: string;
-} {
-  const colors =
-    environmentThemeColors(theme, theme.appearance) ?? getDefaultThemeColors(theme.appearance);
-  const seed = (value: string | undefined, rendered: string) => {
-    const candidate = value ?? themeColorToNativeColor(rendered);
-    return isThemeHexColor(candidate) ? candidate.toLowerCase() : themeColorToNativeColor(rendered);
-  };
-  return { canvas: seed(theme.canvas, colors.canvas), accent: seed(theme.accent, colors.accent) };
-}
-
-/**
- * Changing a seed regenerates the base appearance from it, dropping its hand-tuned colors;
- * the other appearance's variant is kept. Unchanged seeds leave the palette as it was.
- */
-export function environmentThemeFileFromSeeds(input: {
-  readonly existing: EnvironmentTheme | null;
-  readonly name: string;
-  readonly appearance: MobileThemeAppearance;
-  readonly canvas: string;
-  readonly accent: string;
-}): EnvironmentThemeFile {
-  const canvas = input.canvas.toLowerCase();
-  const accent = input.accent.toLowerCase();
-  const name = input.name.trim();
-  const { existing } = input;
-  if (existing !== null) {
-    const seeds = environmentThemeSeeds(existing);
-    if (seeds.canvas === canvas && seeds.accent === accent) {
-      const { id: _id, ...file } = existing;
-      return { ...file, version: 1, name };
-    }
-  }
-  return {
-    version: 1,
-    name,
-    appearance: existing?.appearance ?? input.appearance,
-    canvas,
-    accent,
-    ...(existing?.variants !== undefined ? { variants: existing.variants } : {}),
-  };
-}
-
-/** A new theme's id from its name, unique among `taken`. */
-export function newEnvironmentThemeId(
-  name: string,
-  taken: ReadonlyArray<string>,
-): EnvironmentThemeId {
-  const slug =
-    name
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40)
-      .replace(/-+$/, "") || "theme";
-  const base = isEnvironmentThemeId(slug) ? slug : `theme-${slug}`.slice(0, 40);
-  const unavailable = new Set([...taken, ...MOBILE_THEME_IDS]);
-  if (!unavailable.has(base)) return base;
-  for (let suffix = 2; ; suffix++) {
-    const candidate = `${base}-${suffix}`;
-    if (!unavailable.has(candidate)) return candidate;
-  }
-}
-
-/**
- * Keeps a copy of each environment theme the user picked, so it still applies
- * offline or after the environment stops publishing it. Unpicked copies drop.
- */
-export function retainEnvironmentThemeCopies(
-  themeIds: ReadonlyArray<MobileThemeId>,
-  published: ReadonlyArray<EnvironmentTheme>,
-  copies: ReadonlyArray<EnvironmentTheme>,
-): ReadonlyArray<EnvironmentTheme> {
-  const retained = new Map<string, EnvironmentTheme>();
-  for (const themeId of themeIds) {
-    const id = environmentThemeIdOf(themeId);
-    if (id === null || retained.has(id)) continue;
-    const theme =
-      published.find((candidate) => candidate.id === id) ??
-      copies.find((candidate) => candidate.id === id);
-    if (theme) retained.set(id, theme);
-  }
-  return [...retained.values()];
-}
-
 export function normalizeMobileThemeMode(value: unknown): MobileThemeMode {
   return value === "light" || value === "dark" || value === "system" ? value : "system";
 }
 
-interface SavedThemePreferences {
+export function resolveMobileThemeIds(preferences: {
   readonly themeId?: unknown;
   readonly lightThemeId?: unknown;
   readonly darkThemeId?: unknown;
   readonly customThemes?: CustomThemes;
-}
-
-/** Preferences of a client that never stores an environment theme. */
-interface DeviceThemePreferences {
-  readonly lightThemeId: DeviceMobileThemeId;
-  readonly darkThemeId: DeviceMobileThemeId;
-  readonly customThemes?: CustomThemes;
-}
-
-type DeviceMobileThemeIds = Readonly<Record<MobileThemeAppearance, DeviceMobileThemeId>>;
-
-export function resolveMobileThemeIds(preferences: DeviceThemePreferences): DeviceMobileThemeIds;
-export function resolveMobileThemeIds(preferences: SavedThemePreferences): MobileThemeIds;
-export function resolveMobileThemeIds(preferences: SavedThemePreferences): MobileThemeIds {
+}): MobileThemeIds {
   const customThemes = preferences.customThemes ?? NO_CUSTOM_THEMES;
   return {
     light: availableMobileThemeId(
@@ -386,29 +187,17 @@ export function resolveMobileThemeIds(preferences: SavedThemePreferences): Mobil
   };
 }
 
-interface CustomThemesPatch {
-  readonly customThemes: CustomThemes;
-  readonly lightThemeId: MobileThemeId;
-  readonly darkThemeId: MobileThemeId;
-}
-
-/** Saves the added themes, uses `selected` where it has a palette, and leaves removed ones. */
+/**
+ * Saves the added themes, uses `selected` where it has a palette, and leaves removed ones.
+ * `available` also has the themes connected environments publish, which stay picked.
+ */
 export function customThemesPatch(
-  preferences: DeviceThemePreferences,
+  preferences: Parameters<typeof resolveMobileThemeIds>[0],
   customThemes: CustomThemes,
   selected?: ThemeDefinition,
-): Required<DeviceThemePreferences>;
-export function customThemesPatch(
-  preferences: SavedThemePreferences,
-  customThemes: CustomThemes,
-  selected?: ThemeDefinition,
-): CustomThemesPatch;
-export function customThemesPatch(
-  preferences: SavedThemePreferences,
-  customThemes: CustomThemes,
-  selected?: ThemeDefinition,
-): CustomThemesPatch {
-  const themeIds = resolveMobileThemeIds({ ...preferences, customThemes });
+  available: CustomThemes = customThemes,
+) {
+  const themeIds = resolveMobileThemeIds({ ...preferences, customThemes: available });
   const themeIdFor = (appearance: MobileThemeAppearance) =>
     selected && mobileThemeAppearances(selected).includes(appearance)
       ? customMobileThemeId(selected)
@@ -989,7 +778,7 @@ export function createMobileThemeVariables(
 }
 
 export function getMobileThemeColors(
-  themeId: Exclude<MobileThemeId, "material-you" | EnvironmentMobileThemeId>,
+  themeId: Exclude<MobileThemeId, "material-you">,
   appearance: MobileThemeAppearance,
   customThemes: CustomThemes = NO_CUSTOM_THEMES,
 ): ThemeColors {
@@ -1033,7 +822,7 @@ export function getCustomMobileThemeVariables(
 }
 
 export function getMobileThemeVariables(
-  themeId: Exclude<MobileThemeId, "material-you" | EnvironmentMobileThemeId>,
+  themeId: Exclude<MobileThemeId, "material-you">,
   appearance: MobileThemeAppearance,
   customThemes: CustomThemes = NO_CUSTOM_THEMES,
 ): MobileThemeVariables {
@@ -1079,40 +868,14 @@ export function getMobileThemeVariables(
   );
 }
 
-export function getEnvironmentThemeVariables(
-  theme: EnvironmentTheme,
-  appearance: MobileThemeAppearance,
-): MobileThemeVariables | null {
-  const colors = environmentThemeColors(theme, appearance);
-  return colors === null
-    ? null
-    : createMobileThemeVariables(colors, appearance, colors.muted, [
-        colors.messageAction,
-        colors.messageActionForeground,
-      ]);
-}
-
 export function getMobileThemePreviewColors(
   themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
   customThemes: CustomThemes = NO_CUSTOM_THEMES,
-  environmentThemes: ReadonlyArray<EnvironmentTheme> = [],
 ): ThemePreviewColors {
-  const environmentTheme = findEnvironmentTheme(themeId, environmentThemes);
-  const environmentColors = environmentTheme
-    ? environmentThemeColors(environmentTheme, appearance)
-    : null;
-  if (environmentColors === null && environmentThemeIdOf(themeId) !== null)
-    return STANDARD_THEME_PREVIEW_COLORS[appearance];
   if (themeId === DEFAULT_MOBILE_THEME_ID || themeId === "material-you")
     return STANDARD_THEME_PREVIEW_COLORS[appearance];
-  const colors =
-    environmentColors ??
-    getMobileThemeColors(
-      themeId as Exclude<MobileThemeId, "material-you" | EnvironmentMobileThemeId>,
-      appearance,
-      customThemes,
-    );
+  const colors = getMobileThemeColors(themeId, appearance, customThemes);
   return {
     canvas: themeColorToNativeColor(colors.canvas),
     accent: themeColorToNativeColor(colors.accent),
@@ -1206,6 +969,7 @@ export function applyMobileContrast(
   }
   return next as MobileThemeVariables;
 }
+
 /** The tile behind a row's icon. In tinted themes the fills are close to the card's own color. */
 export function iconTileColor(card: string, fill: string): string {
   return themeColorWithContrast(flattenThemeColor(fill, card), card, 1.3);

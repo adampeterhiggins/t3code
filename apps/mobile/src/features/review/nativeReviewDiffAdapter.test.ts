@@ -27,7 +27,7 @@ vi.mock("../../state/preferences", async () => ({
   ),
 }));
 vi.mock("../../state/server", async () => ({
-  publishedEnvironmentThemesAtom: (await import("effect/reactivity")).Atom.make([]),
+  environmentThemes: { publishedAtom: (await import("effect/reactivity")).Atom.make([]) },
 }));
 
 function makeComment(text: string): ReviewInlineComment {

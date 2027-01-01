@@ -1,10 +1,11 @@
-import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
+import { TERMINAL_ANSI_ROLES, type ThemeDefinition } from "@t3tools/shared/themePalettes";
 import {
+  findCustomMobileTheme,
   flattenThemeColor,
   getMobileThemeColors,
   getMobileThemeVariables,
   themeColorToNativeColor,
-  type DeviceMobileThemeId,
+  type MobileThemeId,
 } from "@t3tools/shared/mobileTheme";
 
 export type TerminalAppearanceScheme = "light" | "dark";
@@ -97,7 +98,7 @@ function getPierreTerminalTheme(scheme: TerminalAppearanceScheme): TerminalTheme
 }
 
 export function getMobileTerminalTheme(
-  themeId: DeviceMobileThemeId,
+  themeId: MobileThemeId,
   scheme: TerminalAppearanceScheme,
   customThemes?: ReadonlyArray<ThemeDefinition>,
 ): TerminalTheme {
@@ -121,6 +122,14 @@ export function getMobileTerminalTheme(
       background,
     ),
     cursorBackground: background,
+    // Built-in themes keep the palette above; an added theme brings its own.
+    ...(findCustomMobileTheme(themeId, customThemes ?? []) === undefined
+      ? {}
+      : {
+          palette: TERMINAL_ANSI_ROLES.map((role) =>
+            flattenThemeColor(themeColorToNativeColor(palette[role]), background),
+          ) as unknown as TerminalPalette,
+        }),
   };
 }
 
