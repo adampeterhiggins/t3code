@@ -659,7 +659,7 @@ describe("pullRequestListLines and derived caching", () => {
     expect(resolveThreadPullRequestBadge(updated)).toEqual({
       kind: "pull-request",
       others: 2,
-      state: "open",
+      state: null,
     });
   });
 });
