@@ -3,6 +3,12 @@ import { toServerClock } from "@t3tools/client-runtime/clock";
 import { issueChoiceLabels } from "@t3tools/client-runtime/issue-presentation";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import {
+  isOpenThreadCopyAction,
+  openedThreadCopy,
+  threadCopiesRowLabel,
+  type ThreadCopies,
+} from "@t3tools/client-runtime/state/thread-copies";
 import { canShareWithGuest } from "@t3tools/client-runtime/state/guest-share";
 import {
   formatWorkingDurationLabel,
@@ -72,10 +78,12 @@ import { Platform } from "nitro-ui-core";
 import { Text, View } from "nitro-ui-renderer";
 
 import { ThreadJumpHintBadge } from "../keyboard/ThreadJumpHintBadge.tsx";
+import { useAtomValue } from "@effect/atom-react";
 import { useSecondClock } from "../../lib/useSecondClock.ts";
 import { type MessageResolver, useMessages } from "../../i18n/messages.ts";
 import { selectSplitDetail, useSplitRole } from "../../navigation/splitView.ts";
 import type { DetailRoutes } from "../../routes.ts";
+import { threadCopiesAtom } from "../../state/threadCopies.ts";
 import { beginNewChat, updateNewChat } from "../../state/newChat.ts";
 import { threadHandoffEnvironment } from "../../state/peerLinks.ts";
 import { projectEnvironment } from "../../state/projects.ts";
@@ -750,6 +758,7 @@ type ThreadPrBadge = NonNullable<ReturnType<typeof threadPrBadge>>;
 /** What a listed card reads and does beyond drawing its thread. */
 interface ThreadCardLive {
   readonly hostPressure: ThreadHostPressureNote | null;
+  readonly copiesLabel: string | null;
   readonly onOpenPullRequest: (pr: ThreadPrBadge) => void;
   readonly onOpenIssues: (() => void) | undefined;
   readonly onAcknowledgeWoke: () => void;
@@ -898,6 +907,7 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
               },
         environmentLabel: context.environmentLabel,
         environmentMachine: context.machine,
+        copiesLabel: live?.copiesLabel ?? null,
         agents: provider,
         subagents: thread.runningSubagentCount ?? 0,
         timeLabel: props.timeLabel,
@@ -1166,7 +1176,7 @@ function defaultThreadCard(
               layout={FLEX_SHRINK_ONE_LAYOUT}
               style={fadeStyle}
             >
-              {context.environmentLabel}
+              {[context.environmentLabel, live.copiesLabel].filter(Boolean).join(" ")}
             </Text>
           </View>
         ) : (
@@ -1290,6 +1300,9 @@ function ThreadListRowView(props: ThreadRowData) {
   const splitRole = useSplitRole();
   const { item, context } = props;
   const { thread, variant } = item.item;
+  const copies = useAtomValue(
+    threadCopiesAtom({ environmentId: thread.environmentId, threadId: thread.id }),
+  );
   const snoozedRow = item.item.snoozed;
   const project = context.project;
   const canOperate = context.canOperate;
@@ -1463,6 +1476,18 @@ function ThreadListRowView(props: ThreadRowData) {
       if (group) joinThreadGroup(thread, group);
       return;
     }
+    const copyRef = openedThreadCopy(id, {
+      environmentId: thread.environmentId,
+      threadId: thread.id,
+    });
+    if (copyRef) {
+      selectSplitDetail<DetailRoutes, "Thread">(navigation, splitRole, "Thread", {
+        ...copyRef,
+        title: thread.title,
+        subtitle: project?.title ?? "",
+      });
+      return;
+    }
     const selection = resolveThreadListSnoozeMenuSelection({
       event: id,
       displayedPresets,
@@ -1529,9 +1554,12 @@ function ThreadListRowView(props: ThreadRowData) {
         config?.environment.capabilities.threadProjectFromScratch === true,
       canGroupThreads,
       threadGroups,
+      copies,
       resolve: m,
     });
-    return triageOnly ? filterMenu(menu, (id) => TRIAGE_ACTION_IDS.has(id)) : menu;
+    return triageOnly
+      ? filterMenu(menu, (id) => TRIAGE_ACTION_IDS.has(id) || isOpenThreadCopyAction(id))
+      : menu;
   };
 
   const customButtons = hasDefaultThreadSwipes(context.threadSwipes)
@@ -1641,6 +1669,7 @@ function ThreadListRowView(props: ThreadRowData) {
         };
   const live: ThreadCardLive = {
     hostPressure,
+    copiesLabel: threadCopiesRowLabel(copies),
     onOpenPullRequest: (pr) => {
       if (selectionMode) return;
       if (pr.opensList) {
@@ -2011,6 +2040,7 @@ function threadRowMenu(input: {
   readonly canTurnIntoProject: boolean;
   readonly canGroupThreads: boolean;
   readonly threadGroups: ReadonlyArray<ThreadGroup>;
+  readonly copies: ThreadCopies | null;
   readonly resolve: MessageResolver;
 }): MenuEntry[] {
   const { thread, context, resolve: m } = input;
@@ -2196,6 +2226,7 @@ function threadRowMenu(input: {
   const shared = {
     secondary: groupsUnderMore ? [...secondaryMeta, ...groupMenuItems] : secondaryMeta,
     handOff,
+    copies: input.copies,
     destructive: [DELETE],
   };
   const trailingWithArchive = [...copy, ...autoSettle, ARCHIVE];

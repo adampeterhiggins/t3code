@@ -1,5 +1,6 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 
+import { supersededThreadCopyKeys, type ThreadCopyOptions } from "./threadCopies.ts";
 import { threadRuntimeIsActive, type EnvironmentThreadShell } from "./models.ts";
 import { effectiveSnoozed, type ThreadSnoozeShell } from "./threadSettled.ts";
 import { hasUnseenCompletion } from "./threadStatus.ts";
@@ -89,11 +90,16 @@ export function buildAttentionInbox<TThread extends AttentionThread>(
   input: {
     readonly lastVisitedAtByKey: Readonly<Record<string, string>>;
     readonly now: string;
+    /** How the thread list picks between copies of one thread on several machines. */
+    readonly copies?: ThreadCopyOptions;
   },
 ): AttentionInboxEntry<TThread>[] {
   const entries = new Map<string, AttentionInboxEntry<TThread>>();
-  for (const thread of threads) {
-    if (thread.archivedAt !== null) continue;
+  const listed = threads.filter((thread) => thread.archivedAt === null);
+  // An older copy's unread result is part of the newer copy, which the list shows.
+  const superseded = supersededThreadCopyKeys(listed, input.copies);
+  for (const thread of listed) {
+    if (superseded.has(attentionThreadKey(thread.environmentId, thread.id))) continue;
     if (effectiveSnoozed(thread, { now: input.now })) continue;
     const key = attentionThreadKey(thread.environmentId, thread.id);
     const attention = resolveThreadAttention(thread, input.lastVisitedAtByKey[key]);

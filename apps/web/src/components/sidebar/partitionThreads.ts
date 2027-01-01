@@ -7,6 +7,7 @@ import {
   type createInboxReturnTracker,
   isThreadWorking,
 } from "@t3tools/client-runtime/state/thread-inbox";
+import { supersededThreadCopyKeys } from "@t3tools/client-runtime/state/thread-copies";
 import { createMemoizedSettledThreadSorter } from "@t3tools/client-runtime/state/thread-list";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -60,6 +61,11 @@ export function partitionSidebarThreads(input: {
   sortActiveBySend: boolean;
   clockKey: string;
   delegatedUnderParent?: ReadonlySet<string>;
+  /** The row of the open thread, when another environment holds a copy of it. */
+  openCopyKey?: string | null;
+  connectedEnvironmentIds?: ReadonlyArray<EnvironmentId>;
+  primaryEnvironmentId?: EnvironmentId | null;
+  tabsByRowKey?: ReadonlyMap<string, ReadonlyArray<EnvironmentThreadShell>>;
   inboxReturns: ReturnType<typeof createInboxReturnTracker>;
 }) {
   const {
@@ -81,9 +87,22 @@ export function partitionSidebarThreads(input: {
   // list under their group's row instead of as rows of their own.
   // Every project's threads are classified, so the filter menu can count the ones outside
   // the current scope; only scoped threads reach the shelves.
-  const visible = filterSidebarVisibleThreads(threads, null, delegatedUnderParent).filter(
+  const visible = filterSidebarVisibleThreads(threads, null, delegatedUnderParent, null).filter(
     (thread) => !tabThreadGroups.has(`${thread.environmentId}:${thread.id}`),
   );
+  const isInScope = (thread: EnvironmentThreadShell) =>
+    scopedProjectKeys === null ||
+    scopedProjectKeys.has(`${thread.environmentId}:${thread.projectId}`);
+  const copies = {
+    openThreadKey: input.openCopyKey,
+    connectedEnvironmentIds:
+      input.connectedEnvironmentIds && new Set(input.connectedEnvironmentIds),
+    primaryEnvironmentId: input.primaryEnvironmentId,
+    tabsByRowKey: input.tabsByRowKey,
+  };
+  // Picked among the rows in scope, so a machine the filter leaves out never hides another's copy.
+  const supersededCopies = supersededThreadCopyKeys(visible.filter(isInScope), copies);
+  const supersededThreads: EnvironmentThreadShell[] = [];
   const inboxObservation = inboxReturns.observe(workingShelfEnabled ? threads : null);
   const pinned: EnvironmentThreadShell[] = [];
   const active: EnvironmentThreadShell[] = [];
@@ -162,11 +181,11 @@ export function partitionSidebarThreads(input: {
       environmentId: thread.environmentId,
       projectId: thread.projectId,
       pages: alsoGroupedIn === null ? [page] : [page, sidebarGroupPage(alsoGroupedIn)],
+      thread,
     });
-    if (
-      scopedProjectKeys !== null &&
-      !scopedProjectKeys.has(`${thread.environmentId}:${thread.projectId}`)
-    ) {
+    if (!isInScope(thread)) continue;
+    if (supersededCopies.has(threadKey)) {
+      supersededThreads.push(thread);
       continue;
     }
     if (capabilities?.threadActiveReorder === true) activeReorderable.add(threadKey);
@@ -226,7 +245,10 @@ export function partitionSidebarThreads(input: {
     shownGroupThreads: shownGrouped,
     automationThreads: sortThreadsForSidebar(automations),
     settledThreads: sortSettledThreads(settled),
+    /** Copies another row stands for. Search still looks in them. */
+    supersededThreads,
     facetThreads,
+    copies,
     snoozeNow: preciseNow,
   };
 }

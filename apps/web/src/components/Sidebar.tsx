@@ -35,7 +35,7 @@ import {
 } from "./sidebar/partitionThreads";
 import { SidebarGroupHeader } from "./sidebar/SidebarGroupHeader";
 import { type ScopedProjectRef, type ScopedThreadRef } from "@t3tools/contracts/environment";
-import { type EnvironmentId, ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { type ContextMenuSource } from "@t3tools/contracts/ipc";
 import { CollapsibleSectionHeader } from "./ui/collapsible-section-header";
@@ -75,6 +75,7 @@ import {
   THREAD_LIST_SETTLED_INITIAL_COUNT,
   THREAD_LIST_SETTLED_PAGE_COUNT,
 } from "@t3tools/client-runtime/state/thread-list";
+import { openedThreadCopy } from "@t3tools/client-runtime/state/thread-copies";
 import { availableSelectedKeys } from "@t3tools/client-runtime/state/thread-selection";
 import { activeSortKeys, sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
 import { readNewThreadProjectRef } from "../lib/newThreadProject";
@@ -212,6 +213,7 @@ import {
 import { usePagePanelRef } from "../state/pagePanel";
 import { primaryServerKeybindingsAtom } from "../state/server";
 
+import { otherCopiesStayLines, readThreadCopies, useThreadCopies } from "../state/threadCopies";
 import { isLatestPendingTriage, threadEnvironment } from "../state/threads";
 import { useOlderSettledShelf, useOlderSettledShelfGrowth } from "../state/olderSettledShelf";
 import { useThreadSearch } from "../state/queries";
@@ -1061,6 +1063,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       .filter(([, config]) => !config.settings.automationsShowSettled)
       .map(([environmentId]) => environmentId),
   );
+  // Only an open thread with copies changes what is listed, so other navigation reuses the lists.
+  const openCopyKey =
+    useThreadCopies(
+      sidebarRouteThreadKey === null ? null : parseScopedThreadKey(sidebarRouteThreadKey),
+    ) === null
+      ? null
+      : sidebarRouteThreadKey;
   const {
     pinnedThreads,
     draggableThreadKeys,
@@ -1073,12 +1082,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     shownGroupThreads,
     automationThreads,
     settledThreads,
+    supersededThreads,
     facetThreads,
+    copies: copyOptions,
     snoozeNow,
   } = partitionSidebarThreads({
     renamingRow:
       renamingThreadKey === null ? null : { key: renamingThreadKey, section: renamingSection },
     delegatedUnderParent,
+    openCopyKey,
+    connectedEnvironmentIds,
+    primaryEnvironmentId,
+    tabsByRowKey,
     inboxReturns,
     threads,
     tabThreadGroups,
@@ -1137,6 +1152,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ...snoozedThreads,
       ...hiddenThreads,
       ...settledThreads,
+      ...supersededThreads,
     ],
     sidebarThreadKey,
     listedTabsByRowKey,
@@ -1255,6 +1271,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           : { environmentLabelOf: searchEnvironmentLabelOf }),
         // Keep the unvirtualized sidebar search list bounded when a query matches a large project name.
         titleLimit: 50,
+        copies: copyOptions,
       },
     );
   // Only rows listed for their messages show one, and open find on it.
@@ -1339,6 +1356,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projectScope,
     organisationScope,
     machineScope,
+    copies: copyOptions,
   });
   const machineFilter = {
     options: environments.map((environment) => ({
@@ -3290,6 +3308,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 },
               )}`,
               gt`This permanently clears conversation history for these threads.`,
+              ...otherCopiesStayLines(
+                selectedThreads.map((thread) => scopeThreadRef(thread.environmentId, thread.id)),
+                messages,
+              ),
             ].join("\n"),
             { variant: "destructive" },
           ),
@@ -3504,6 +3526,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       }
                     : null,
                   split: splitAction,
+                  copies: readThreadCopies(threadRef),
                   canRestartSession: true,
                   canShareWithGuest: appAtomRegistry.get(
                     canShareWithGuestAtom(threadRef.environmentId),
@@ -3599,6 +3622,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const projectPick = clicked.value ? resolveThreadProjectMenuPick(clicked.value) : undefined;
         if (projectPick !== undefined) {
           attemptMoveToProject(threadRef, ProjectId.make(projectPick));
+          return;
+        }
+        const copyRef = openedThreadCopy(clicked.value ?? "", threadRef);
+        if (copyRef) {
+          navigateToThread(copyRef);
           return;
         }
         if (openSidebarIntegrationLink(clicked.value, threadRef)) return;
@@ -3799,7 +3827,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           case "archive": {
             if (confirmThreadArchive) {
               const confirmed = await settlePromise(() =>
-                api.dialogs.confirm(gt`Archive thread "${{ title: thread.title }}"?`),
+                api.dialogs.confirm(
+                  [
+                    gt`Archive thread "${{ title: thread.title }}"?`,
+                    ...otherCopiesStayLines([threadRef], messages),
+                  ].join("\n"),
+                ),
               );
               if (confirmed._tag === "Failure" || !confirmed.value) return;
             }
@@ -3831,6 +3864,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   [
                     gt`Delete thread "${{ title: thread.title }}"?`,
                     gt`This permanently clears conversation history for this thread.`,
+                    ...otherCopiesStayLines([threadRef], messages),
                   ].join("\n"),
                   { variant: "destructive" },
                 ),

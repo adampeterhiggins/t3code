@@ -1,3 +1,4 @@
+import { groupSidebarTabThreads } from "@t3tools/client-runtime/thread-tabs";
 import {
   sidebarPageChanges,
   sidebarScopeChanges,
@@ -19,7 +20,6 @@ import {
   filterSidebarVisibleThreads,
   foldedSidebarTabThreads,
   formatWorkingDurationLabel,
-  groupSidebarTabThreads,
   isSidebarNestedLinkClick,
   isSidebarTabGroupOpen,
   setSidebarTabGroupOverride,

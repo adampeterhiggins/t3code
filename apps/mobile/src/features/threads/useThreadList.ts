@@ -187,6 +187,8 @@ export function useThreadList(input: {
   readonly settledLimit: number;
   readonly now: string;
   readonly pendingOrder: LayoutInput["pendingOrder"];
+  /** How to pick between copies of one thread on several machines. */
+  readonly copies?: LayoutInput["copies"];
   readonly shelfPreferencesLoaded: boolean;
   readonly toggledGroupKeys?: ReadonlySet<string>;
   readonly workingShelfEnabled: boolean;
@@ -221,6 +223,7 @@ export function useThreadList(input: {
         threads,
         section: "pinned",
         pendingOrder: input.pendingOrder,
+        copies: input.copies,
         now: layoutTime,
         hidingEnvironmentIds: input.hidingEnvironmentIds,
         groupEnvironmentIds: input.groupEnvironmentIds,
@@ -235,6 +238,7 @@ export function useThreadList(input: {
             threads,
             section: "active",
             pendingOrder: input.pendingOrder,
+            copies: input.copies,
             now: layoutTime,
             hidingEnvironmentIds: input.hidingEnvironmentIds,
             groupEnvironmentIds: input.groupEnvironmentIds,
@@ -247,6 +251,7 @@ export function useThreadList(input: {
     [
       threads,
       input.pendingOrder,
+      input.copies,
       layoutTime,
       input.hidingEnvironmentIds,
       input.groupEnvironmentIds,
@@ -318,6 +323,7 @@ export function useThreadList(input: {
     () =>
       buildThreadListItems({
         pendingOrder: input.pendingOrder,
+        copies: input.copies,
         threads: threads.filter((thread) => thread.archivedAt === null),
         environmentId: input.environmentId,
         projectRefs: input.projectRefs,
@@ -363,6 +369,7 @@ export function useThreadList(input: {
       }),
     [
       input.pendingOrder,
+      input.copies,
       threads,
       input.environmentId,
       input.projectRefs,

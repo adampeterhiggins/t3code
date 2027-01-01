@@ -193,6 +193,8 @@ export interface ThreadRowItemContent {
   readonly pr: ThreadRowPrDisplay | null;
   readonly environmentLabel: string | null;
   readonly environmentMachine: EnvironmentMachineKind | undefined;
+  /** The other machines that hold this thread, such as "+ MacBook Air". */
+  readonly copiesLabel?: string | null;
   readonly agents: {
     readonly instance: ThreadRowProviderInstance;
     readonly historyDrivers: ReadonlyArray<string>;
@@ -310,7 +312,7 @@ export function renderThreadRowToken(
       const iconName = content.environmentMachine
         ? MACHINE_SYMBOLS[content.environmentMachine]
         : "desktopcomputer";
-      if (token.form === "compact") {
+      if (token.form === "compact" && content.copiesLabel == null) {
         return <Icon name={iconName} size={13} color={tertiary} opacity={opacity} />;
       }
       return (
@@ -326,7 +328,9 @@ export function renderThreadRowToken(
             layout={FLEX_SHRINK_LAYOUT}
             style={dimStyle}
           >
-            {content.environmentLabel}
+            {[token.form === "compact" ? null : content.environmentLabel, content.copiesLabel]
+              .filter(Boolean)
+              .join(" ")}
           </Text>
         </View>
       );

@@ -62,6 +62,25 @@ export function hiddenTabThreadKeys<
 }
 
 /**
+ * The tabs listed under each tab group's sidebar row, in tab order. `hiddenTabThreads` maps a
+ * tab's thread key to the key of the row that stands for its group.
+ */
+export function groupSidebarTabThreads<T>(
+  threadByKey: ReadonlyMap<string, T>,
+  hiddenTabThreads: ReadonlyMap<string, string>,
+): ReadonlyMap<string, readonly T[]> {
+  const tabsByRowKey = new Map<string, T[]>();
+  for (const [threadKey, rowKey] of hiddenTabThreads) {
+    const thread = threadByKey.get(threadKey);
+    if (thread === undefined) continue;
+    const tabs = tabsByRowKey.get(rowKey);
+    if (tabs) tabs.push(thread);
+    else tabsByRowKey.set(rowKey, [thread]);
+  }
+  return tabsByRowKey;
+}
+
+/**
  * New shells must wait for their membership lookup before becoming standalone sidebar rows.
  * Previously classified rows stay visible while that lookup is in flight. A failed lookup
  * also classifies its captured shells, allowing ordinary threads on upstream servers through.

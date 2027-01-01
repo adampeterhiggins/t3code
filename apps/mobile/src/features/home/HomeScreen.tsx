@@ -1,4 +1,5 @@
 import type { ThreadGroups } from "@t3tools/contracts/settings";
+import type { ThreadCopyOptions } from "@t3tools/client-runtime/state/thread-copies";
 import {
   createListedThreadGroupsCache,
   createThreadGroupDestinationsCache,
@@ -153,6 +154,8 @@ import {
 } from "../threads/ThreadListSelectionBar";
 
 interface HomeScreenProps {
+  /** How to pick between copies of one thread on several machines. */
+  readonly copies: ThreadCopyOptions;
   /** Whether this list is the one on screen; see `useHomeRouteVisible`. */
   readonly visible: boolean;
   readonly selection: ThreadSelectionState;
@@ -666,6 +669,7 @@ export function HomeScreen(props: HomeScreenProps) {
     settledLimit: settledVisibleCount,
     now,
     pendingOrder,
+    copies: props.copies,
     shelfPreferencesLoaded,
     workingShelfEnabled,
     workingShelfExpanded,

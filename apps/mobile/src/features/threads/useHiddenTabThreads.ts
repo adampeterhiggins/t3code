@@ -1,4 +1,6 @@
+import { useAtomValue } from "@effect/atom-react";
 import {
+  groupSidebarTabThreads,
   hiddenSidebarTabThreadKeys,
   listThreadTabMemberships,
   subscribeThreadTabGroupNames,
@@ -11,6 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { AppState } from "react-native";
 import { runtime } from "../../lib/runtime";
+import { threadCopyOptionsAtom } from "../../state/thread-copies";
 import { readPreparedConnection } from "../../state/session";
 import { useWorkspaceState } from "../../state/workspace";
 
@@ -87,5 +90,20 @@ export function useHiddenTabThreads(threads: ReadonlyArray<EnvironmentThreadShel
     [threads, memberships, checkedThreadKeys, loadingEnvironmentIds],
   );
   const groupNames = useMemo(() => threadTabGroupNames(memberships), [memberships]);
-  return useMemo(() => ({ hiddenTabThreads: hidden, groupNames }), [hidden, groupNames]);
+  const copyOptions = useAtomValue(threadCopyOptionsAtom);
+  // A folded tab has no row of its own, so its work has to count as its group's row.
+  const copies = useMemo(
+    () => ({
+      ...copyOptions,
+      tabsByRowKey: groupSidebarTabThreads(
+        new Map(threads.map((thread) => [`${thread.environmentId}:${thread.id}`, thread])),
+        hidden,
+      ),
+    }),
+    [copyOptions, threads, hidden],
+  );
+  return useMemo(
+    () => ({ hiddenTabThreads: hidden, groupNames, copies }),
+    [hidden, groupNames, copies],
+  );
 }

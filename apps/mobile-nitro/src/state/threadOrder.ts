@@ -1,7 +1,9 @@
 import { createPendingThreadOrderHold } from "@t3tools/client-runtime/state/thread-order-hold";
+import { getThreadListOrderedSection } from "@t3tools/client-runtime/state/thread-list";
 import * as Atom from "effect/reactivity/Atom";
 
 import { appAtomRegistry } from "./registry.ts";
+import { threadCopyOptionsAtom } from "./threadCopies.ts";
 import { environmentServerConfigsAtom } from "./threadList.ts";
 import { steadyNavigationThreadShellsAtom } from "./threads.ts";
 
@@ -11,6 +13,11 @@ export const { pendingThreadOrderAtom, getPendingThreadOrder, beginPendingThread
     registry: appAtomRegistry,
     threadsAtom: steadyNavigationThreadShellsAtom,
     serverConfigsAtom: environmentServerConfigsAtom,
+    orderedSection: (input) =>
+      getThreadListOrderedSection({
+        ...input,
+        copies: appAtomRegistry.get(threadCopyOptionsAtom),
+      }),
     label: "nitro:pending-thread-order",
   });
 

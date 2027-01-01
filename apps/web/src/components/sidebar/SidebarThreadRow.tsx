@@ -3,7 +3,11 @@ import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { SidebarRenameInput } from "./SidebarRenameInput";
-import { SidebarSavedDraftsIndicator, SidebarSplitIndicator } from "./SidebarRowDecorations";
+import {
+  SidebarSavedDraftsIndicator,
+  SidebarSplitIndicator,
+  SidebarThreadCopies,
+} from "./SidebarRowDecorations";
 import {
   useSidebarRowTabs,
   SidebarDisclosure,
@@ -1631,9 +1635,18 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const topTokens = tokensFor("top").filter((token) => token !== slotTime);
   // The pin sits after a leading project icon, where it sat before the line could be arranged.
   // Fork-only badges have no line token, so a card ends whichever line it draws last with them.
+  const copiesBadge = (
+    <SidebarThreadCopies
+      threadRef={threadRef}
+      compact={variant !== "card"}
+      onOpen={onThreadActivate}
+      onChoose={(position) => onContextMenu(threadRef, position, "mouse")}
+    />
+  );
   const cardBadges =
     variant === "card" ? (
       <>
+        {copiesBadge}
         {tabCountBadge}
         {props.inSplit && !unifyTabs ? <SidebarSplitIndicator /> : null}
         {savedDraftsIndicator}
@@ -1794,6 +1807,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 {draftIndicator}
                 {title}
                 {multiline ? titleLineItems : null}
+                {copiesBadge}
                 {tabCountBadge}
                 {agentIndicator}
                 {pinIndicator}

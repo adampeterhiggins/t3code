@@ -139,6 +139,11 @@ vi.mock("../state/server", async (importOriginal) => {
     environmentServerConfigsAtom: Atom.make(new Map([["secondary", state.serverConfig]])),
   };
 });
+vi.mock("../state/threadCopies", () => ({
+  otherCopiesStayLines: () => [],
+  readThreadCopies: () => null,
+  useThreadCopies: () => null,
+}));
 vi.mock("../state/threads", () => ({
   threadEnvironment: Object.fromEntries(
     [

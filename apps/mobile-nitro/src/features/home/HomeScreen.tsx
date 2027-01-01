@@ -117,6 +117,7 @@ import {
   markLiveThreadShellSubmitted,
 } from "../../platform/startupTrace.ts";
 import type { DetailRoutes } from "../../routes.ts";
+import { threadCopyOptionsAtom } from "../../state/threadCopies.ts";
 import {
   beginNewChat,
   newChatDraftAtom,
@@ -685,6 +686,7 @@ function ChatsContent() {
   );
   const allPendingTasks = useAtomValueWhileVisible(pendingTasksAtom(activeDraftKey), focused);
   const pendingOrder = useAtomValue(pendingThreadOrderAtom);
+  const copies = useAtomValue(threadCopyOptionsAtom);
   const projects = useAtomValueWhileVisible(environmentProjects.projectsAtom, focused);
   const workspaceState = useAtomValue(workspaceStateAtom);
   const environments = useAtomValueWhileVisible(workspaceConnections.environmentsAtom, focused);
@@ -962,6 +964,7 @@ function ChatsContent() {
             threads,
             section,
             pendingOrder,
+            copies,
             now: layoutTime,
           }),
         }),
@@ -973,6 +976,7 @@ function ChatsContent() {
     pinReorderEnvironmentIds,
     activeReorderEnvironmentIds,
     pendingOrder,
+    copies,
     layoutTime,
   ]);
   const {
@@ -1021,6 +1025,7 @@ function ChatsContent() {
     () =>
       buildThreadListItems({
         pendingOrder,
+        copies,
         threads,
         environmentId: environmentFilter === "all" ? null : environmentFilter,
         projectRefs,
@@ -1046,6 +1051,7 @@ function ChatsContent() {
       }),
     [
       pendingOrder,
+      copies,
       threads,
       environmentFilter,
       projectRefs,

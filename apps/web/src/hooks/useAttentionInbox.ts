@@ -5,6 +5,7 @@ import {
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 
 import { useThreadShells } from "../state/entities";
+import { useConnectedEnvironmentIds, usePrimaryEnvironmentId } from "../state/environments";
 import { useUiStateStore } from "../uiStateStore";
 import { useNowMinute } from "./useNowMinute";
 
@@ -19,5 +20,11 @@ export function useAttentionInbox(): ReadonlyArray<WebAttentionInboxEntry> {
   const threads = useThreadShells();
   const lastVisitedAtByKey = useUiStateStore((state) => state.threadLastVisitedAtById);
   const now = useNowMinute();
-  return buildAttentionInbox(threads, { lastVisitedAtByKey, now });
+  const connectedEnvironmentIds = useConnectedEnvironmentIds();
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  return buildAttentionInbox(threads, {
+    lastVisitedAtByKey,
+    now,
+    copies: { connectedEnvironmentIds: new Set(connectedEnvironmentIds), primaryEnvironmentId },
+  });
 }

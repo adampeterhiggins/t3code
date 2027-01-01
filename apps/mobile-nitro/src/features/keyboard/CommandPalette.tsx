@@ -1,3 +1,4 @@
+import { listThreadsOnce } from "@t3tools/client-runtime/state/thread-copies";
 import { canShareWithGuest } from "@t3tools/client-runtime/state/guest-share";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
 import { threadCanChangeProject } from "@t3tools/client-runtime/state/peerLinks";
@@ -68,6 +69,7 @@ import {
   openNewChatWithDraft,
   openTabDetail,
 } from "../../navigation/rootNavigation.ts";
+import { threadCopyOptionsAtom } from "../../state/threadCopies.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { beginNewChat, newChatDraftAtom, selectNewChatProject } from "../../state/newChat.ts";
 import { readNewThreadProject } from "../../state/newThreadProject.ts";
@@ -313,6 +315,7 @@ function OpenCommandPaletteContent() {
   const presentations = useMemo(() => [...presentationById.values()], [presentationById]);
   const projects = useAtomValue(environmentProjects.projectsAtom);
   const threads = useAtomValue(paletteThreadShellsAtom);
+  const copyOptions = useAtomValue(threadCopyOptionsAtom);
   const draft = useAtomValue(newChatDraftAtom);
   const boringSidebarEnabled = useAtomValue(preferencesAtom, (prefs) => prefs.boringSidebarEnabled);
 
@@ -640,7 +643,15 @@ function OpenCommandPaletteContent() {
         };
       });
 
-    const threadItems: CommandPaletteItem[] = filterSearchableThreads(threads).map((thread) => {
+    const listed = listThreadsOnce(
+      threads,
+      {
+        ...copyOptions,
+        openThreadKey: activeThread && scopedKey(activeThread.environmentId, activeThread.id),
+      },
+      contentMatchByKey,
+    );
+    const threadItems: CommandPaletteItem[] = filterSearchableThreads(listed).map((thread) => {
       const project = projectByKey.get(scopedKey(thread.environmentId, thread.projectId));
       const environment =
         labelByEnvironmentId.get(thread.environmentId) ?? String(thread.environmentId);
@@ -679,6 +690,8 @@ function OpenCommandPaletteContent() {
     return [...actions, ...projectItems, ...threadItems];
   }, [
     activeThread,
+    contentMatchByKey,
+    copyOptions,
     activeThreadRef,
     boringSidebarEnabled,
     canMoveWorkspace,

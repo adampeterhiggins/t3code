@@ -11,6 +11,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-order";
 import { canSnooze, resolveCustomSnooze } from "@t3tools/client-runtime/state/thread-settled";
 import { pinOrderKeyBetween } from "@t3tools/client-runtime/state/thread-sort";
+import { otherCopiesStayLines } from "@t3tools/client-runtime/state/thread-copies";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import * as Cause from "effect/Cause";
@@ -18,6 +19,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, part, plural } from "gt-i18n";
 
 import { m } from "../../i18n/messages.ts";
+import { readThreadCopies, threadCopyOptionsAtom } from "../../state/threadCopies.ts";
 import { readPreferences } from "../../state/preferences.ts";
 import { projectEnvironment } from "../../state/projects.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
@@ -343,13 +345,22 @@ export function archiveThread(thread: Thread) {
   return executeAction("archive", liveThread(thread));
 }
 
+/** A delete ends one copy of a thread, so its confirmation says what other machines keep. */
+function withOtherCopiesNote(message: string, threads: ReadonlyArray<Thread>): string {
+  const refs = threads.map(({ environmentId, id }) => ({ environmentId, threadId: id }));
+  return [message, ...otherCopiesStayLines(refs, readThreadCopies, m)].join("\n\n");
+}
+
 export async function confirmDeleteThread(thread: Thread) {
   const live = liveThread(thread);
   if (!checkPermission(live, m(ACTION_FAILURE_TITLES.delete))) return false;
   const confirmed = await confirm({
     title: m(msg("Delete thread?")),
-    message: m(
-      msg`“${{ title: live.title }}” will be permanently deleted, including its terminal history.`,
+    message: withOtherCopiesNote(
+      m(
+        msg`“${{ title: live.title }}” will be permanently deleted, including its terminal history.`,
+      ),
+      [live],
     ),
     confirmText: m(msg({ context: "verb, confirms deleting a thread" })`Delete`),
     destructive: true,
@@ -812,6 +823,7 @@ export async function moveThread(input: Thread, direction: ThreadMoveDestination
     threads: appAtomRegistry.get(steadyNavigationThreadShellsAtom),
     section,
     now: nowIso,
+    copies: { ...appAtomRegistry.get(threadCopyOptionsAtom), openThreadKey: threadKey(thread) },
   });
   const assignments = createThreadMovePlanner({
     allThreads: shells,
@@ -1568,7 +1580,7 @@ export async function confirmDeleteThreads(
                 },
               )}`,
             ),
-      message:
+      message: withOtherCopiesNote(
         only !== null
           ? m(
               msg`“${{ title: only.title }}” will be permanently deleted, including its terminal history.`,
@@ -1582,6 +1594,8 @@ export async function confirmDeleteThreads(
                 },
               )}`,
             ),
+        targets,
+      ),
       confirmText: m(msg({ context: "verb, confirms deleting a thread" })`Delete`),
       destructive: true,
     });

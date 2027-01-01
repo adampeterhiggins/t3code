@@ -92,7 +92,7 @@ export function HomeRouteScreen() {
       visible,
     ),
   );
-  const { hiddenTabThreads, groupNames: tabGroupNames } = useHiddenTabThreads(threads);
+  const { hiddenTabThreads, groupNames: tabGroupNames, copies } = useHiddenTabThreads(threads);
   const visibleThreads = (() =>
     threads
       .filter((thread) => !hiddenTabThreads.has(`${thread.environmentId}:${thread.id}`))
@@ -206,6 +206,7 @@ export function HomeRouteScreen() {
     resolveHomeProjectFilterScope(projectScopes, projects, listOptions)?.key ?? null;
   const filterFacets = useThreadListFilterFacets({
     threads: visibleThreads,
+    copies,
     projects,
     projectGroupingMode: listOptions.projectGroupingMode,
     organisations,
@@ -289,6 +290,7 @@ export function HomeRouteScreen() {
         />
 
         <HomeScreen
+          copies={copies}
           bulkActions={threadListActions}
           onOpenThread={selectThreadRoute}
           onSelectionChange={setSelection}

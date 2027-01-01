@@ -5,11 +5,15 @@ import {
   type ThreadSnoozeShell,
 } from "@t3tools/client-runtime/state/thread-settled";
 import { ALL_SCOPE } from "./filterDefaults.logic";
+import {
+  copiedThreadFacets,
+  type CopiedThread,
+  type ThreadCopyOptions,
+} from "@t3tools/client-runtime/state/thread-copies";
 import type { SidebarThreadSummary } from "../../types";
 import type { SidebarThreadViews, ThreadGroups } from "@t3tools/contracts/settings";
 import { repositoryGroupingKeyOf, type RepositoryIdentity } from "@t3tools/contracts/environment";
 import type { Organisation, Organisations } from "@t3tools/contracts/settings";
-import { filterFacets } from "@t3tools/shared/filterFacets";
 import { msg } from "gt-react";
 import { m, type MessageResolver } from "../../i18n/messages";
 
@@ -256,6 +260,8 @@ export interface SidebarFacetThread {
   readonly environmentId: string;
   readonly projectId: string;
   readonly pages: readonly SidebarPage[];
+  /** What picking between copies of it reads. Left out, it counts as a thread of its own. */
+  readonly thread?: CopiedThread;
 }
 
 /** Facet counts apply the other filters; excluded picks stay offered so they can be removed. */
@@ -275,6 +281,8 @@ export function buildSidebarFilterFacets<
   readonly projectScope: SidebarScope;
   readonly organisationScope: SidebarScope;
   readonly machineScope: SidebarScope;
+  /** How the list picks between copies of one thread on several machines. */
+  readonly copies?: ThreadCopyOptions;
 }): {
   pageCounts: ReadonlyMap<SidebarPage, number>;
   projectCounts: ReadonlyMap<string, number>;
@@ -293,32 +301,39 @@ export function buildSidebarFilterFacets<
     }
   }
   const memberKey = (thread: SidebarFacetThread) => `${thread.environmentId}:${thread.projectId}`;
-  const facets = filterFacets(input.threads, {
-    machine: {
-      values: (thread) => [thread.environmentId],
-      selected: input.machineScope.picked,
-      matches: (thread) => passesScope(input.machineScope, thread.environmentId),
-    },
-    page: { values: (thread) => thread.pages, selected: input.pages },
-    project: {
-      values: (thread) => {
-        const key = projectKeyByMember.get(memberKey(thread));
-        return key === undefined ? [] : [key];
+  const facets = copiedThreadFacets(
+    input.threads,
+    {
+      machine: {
+        values: (thread) => [thread.environmentId],
+        selected: input.machineScope.picked,
+        matches: (thread) => passesScope(input.machineScope, thread.environmentId),
       },
-      selected: input.projectScope.picked,
-      matches: (thread) =>
-        passesScope(input.projectScope, projectKeyByMember.get(memberKey(thread))),
-    },
-    organisation: {
-      values: (thread) => {
-        const key = organisationByMember.get(memberKey(thread));
-        return key === undefined ? [] : [key];
+      page: { values: (thread) => thread.pages, selected: input.pages },
+      scopes: {
+        project: {
+          values: (thread) => {
+            const key = projectKeyByMember.get(memberKey(thread));
+            return key === undefined ? [] : [key];
+          },
+          selected: input.projectScope.picked,
+          matches: (thread) =>
+            passesScope(input.projectScope, projectKeyByMember.get(memberKey(thread))),
+        },
+        organisation: {
+          values: (thread) => {
+            const key = organisationByMember.get(memberKey(thread));
+            return key === undefined ? [] : [key];
+          },
+          selected: input.organisationScope.picked,
+          matches: (thread) =>
+            passesScope(input.organisationScope, organisationByMember.get(memberKey(thread))),
+        },
       },
-      selected: input.organisationScope.picked,
-      matches: (thread) =>
-        passesScope(input.organisationScope, organisationByMember.get(memberKey(thread))),
     },
-  });
+    ({ thread }) => thread,
+    input.copies,
+  );
   const counts = <Key extends string>(choices: ReadonlyArray<{ value: string; count: number }>) =>
     new Map(choices.map((choice) => [choice.value as Key, choice.count]));
 
