@@ -234,31 +234,17 @@ want to try it, and stop the process by that PID when done.
 Upstream's `release.yml` cannot run on the fork (Blacksmith runners, upstream's signing, npm, and
 Vercel credentials). Fork releases are built locally and published as GitHub releases on the fork.
 
-Version: take the upstream version in `apps/server/package.json` and append
-`-fork.<YYYYMMDD>.<n>`, for example `0.0.42-fork.20260929.1`. It sorts above the previous fork
-release and below upstream's next stable version. Avoid `-nightly.` and `-preview.` suffixes, which
-change the build's update channel and branding.
+Build from the merge commit on `main`. `make update-next` picks the version, builds, and offers the
+build to the developer's own machines. `make update-release` then publishes that same build on the
+fork, signed with a certificate that does not contain the developer's email address:
 
 ```bash
-VERSION=0.0.42-fork.$(date +%Y%m%d).1
-rm -rf release
-T3CODE_DESKTOP_UPDATE_REPOSITORY=adampeterhiggins/t3code node scripts/build-desktop-artifact.ts \
-  --platform mac --target dmg --arch arm64 --build-version "$VERSION"
+make update-next
+DRY_RUN=1 make update-release   # prepares release-mock/public without uploading
+make update-release
 ```
 
-`T3CODE_DESKTOP_UPDATE_REPOSITORY` makes the app look for updates on the fork's releases, not
-upstream's. The artifacts land in `release/` (gitignored, cleared above so no stale build gets
-attached). The build is unsigned unless Apple
-credentials are present; say so in the release notes. macOS in-app updates need a signed build, so
-either set `T3CODE_DESKTOP_IDENTITY=<keychain identity>` for a local certificate or tell users to
-install the DMG by hand.
-
-Publish from the merge commit on `main`, attaching every file in `release/` (the DMG, the `.zip`,
-`latest-mac.yml`, and blockmaps; the updater needs all of them):
-
-```bash
-gh release create "v$VERSION" -R adampeterhiggins/t3code --target "$(git rev-parse origin/main)" \
-  --title "v$VERSION" --generate-notes --latest release/*
-```
+Never upload the files in `release-mock/` itself: those are signed for the developer's own machines
+and contain their email address.
 
 Only publish a release when the developer asked for one; it is public. Report the release URL.
