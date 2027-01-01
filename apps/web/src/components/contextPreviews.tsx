@@ -364,6 +364,8 @@ export interface SubagentPreviewProps {
    * such as a workflow member whose thread doesn't exist yet.
    */
   fallback?: { agent: RuntimeSubagent; providerInstanceId: ProviderInstanceId } | undefined;
+  /** Leaves out the status and timer when they may be out of date. */
+  hideActivity?: boolean | undefined;
   /** Opens the agent, on a tool call when one is given; the owner's Subagents panel by default. */
   onOpen?: ((toolCallId?: TurnItemId) => void) | undefined;
 }
@@ -407,6 +409,7 @@ export function SubagentPreview(props: SubagentPreviewProps) {
         parentRef={ownerRef}
         entry={props.remote ? { ...entry, title: record.title } : entry}
         remote={props.remote}
+        hideActivity={props.hideActivity}
         provider={providers.get(entry.providerInstanceId)}
         workspaceRoot={owner?.thread.worktreePath ?? project?.workspaceRoot ?? null}
         onOpen={props.onOpen ?? (() => showAgentInPanel(ownerRef, entry.key))}

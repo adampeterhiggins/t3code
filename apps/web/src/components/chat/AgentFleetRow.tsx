@@ -127,6 +127,7 @@ export function AgentPreviewContent(props: {
   parentRef: ScopedThreadRef;
   entry: AgentFleetEntry;
   remote?: OrchestrationV2RemoteTaskChild | undefined;
+  hideActivity?: boolean | undefined;
   provider: ProviderInstanceEntry | undefined;
   workspaceRoot: string | null;
   onOpen: (toolCallId?: TurnItemId) => void;
@@ -215,7 +216,7 @@ export function AgentPreviewContent(props: {
     <div className="flex cursor-pointer flex-col" onClick={() => props.onOpen()}>
       <div className="flex flex-col gap-0.5 border-b border-border/60 px-3 pt-2.5 pb-2">
         <div className="flex min-w-0 items-baseline gap-2">
-          <StatusDot status={agent.status} />
+          {props.hideActivity ? null : <StatusDot status={agent.status} />}
           <span className="line-clamp-2 min-w-0 flex-1 break-words text-sm font-medium">
             {props.remote === undefined ? entry.title : (childThread?.title ?? entry.title)}
           </span>
@@ -223,12 +224,15 @@ export function AgentPreviewContent(props: {
         <div className="flex min-w-0 items-center gap-2 ps-3.5">
           {entry.handle ? <AgentHandle handle={entry.handle} copyable /> : null}
           <span className="ms-auto shrink-0 font-mono text-2xs text-muted-foreground">
-            <AgentElapsed agent={agent} />
+            {props.hideActivity ? null : <AgentElapsed agent={agent} />}
           </span>
         </div>
         <p className="flex min-w-0 items-center gap-1 ps-3.5 font-mono text-2xs whitespace-nowrap text-muted-foreground">
           <span className="shrink-0">
-            {[m(STATUS_VISUALS[agent.status].label), provider?.displayName]
+            {[
+              props.hideActivity ? null : m(STATUS_VISUALS[agent.status].label),
+              provider?.displayName,
+            ]
               .filter(Boolean)
               .join(" · ")}
             {" · "}
@@ -264,7 +268,7 @@ export function AgentPreviewContent(props: {
         })}
       </div>
       <div className="flex flex-col gap-2.5 px-2.5 py-2">
-        {live && agent.progress ? (
+        {live && agent.progress && !props.hideActivity ? (
           <PreviewSection title={gt({ context: "what the agent is doing right now" })`Now`}>
             <p className="px-0.5 text-xs text-muted-foreground">{agent.progress}</p>
           </PreviewSection>

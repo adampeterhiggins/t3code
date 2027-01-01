@@ -314,6 +314,7 @@ const make = Effect.gen(function* () {
         ? { status: "ok" }
         : { status: "partial", message: failureMessage }),
       ...(refreshing ? { refreshing: true } : {}),
+      accountHistory: { instanceIds: [], sinceMs: cache.sinceMs, untilMs: cache.untilMs },
     } satisfies ProviderUsageScan;
   });
 
@@ -329,6 +330,8 @@ const make = Effect.gen(function* () {
       // account, so every such account is a source. Instances sharing an account count once.
       const instanceSources: ProviderUsageScan[] = [];
       const accounts = new Set<string>();
+      const signIns: Array<{ instanceId: ProviderInstanceId; key: string | null; dir?: string }> =
+        [];
       yield* Effect.forEach(
         instances,
         (instance) =>
@@ -345,6 +348,11 @@ const make = Effect.gen(function* () {
                         cursorAccountKey(accessToken).pipe(
                           Effect.flatMap((key) =>
                             Effect.gen(function* () {
+                              const signIn: (typeof signIns)[number] = {
+                                instanceId: instance.instanceId,
+                                key,
+                              };
+                              signIns.push(signIn);
                               if (key !== null && accounts.has(key)) return null;
                               const credentialKey = `api-key:${Hex.encode(
                                 yield* digest.digest(
@@ -362,6 +370,7 @@ const make = Effect.gen(function* () {
                                 awaitRefresh,
                                 credentialKey,
                               );
+                              if (source !== null) signIn.dir = source.dir;
                               if (
                                 key !== null &&
                                 source !== null &&
@@ -477,7 +486,21 @@ const make = Effect.gen(function* () {
         const kept = byAccount.get(source.dir);
         if (kept === undefined || rank(source) > rank(kept)) byAccount.set(source.dir, source);
       }
-      return [...byAccount.values()];
+      return [...byAccount.values()].map((source) => {
+        if (source.accountHistory === undefined) return source;
+        const keys = new Set(
+          signIns.flatMap(({ dir, key }) => (dir === source.dir && key !== null ? [key] : [])),
+        );
+        return {
+          ...source,
+          accountHistory: {
+            ...source.accountHistory,
+            instanceIds: signIns
+              .filter(({ dir, key }) => dir === source.dir || (key !== null && keys.has(key)))
+              .map(({ instanceId }) => instanceId),
+          },
+        };
+      });
     },
   );
 

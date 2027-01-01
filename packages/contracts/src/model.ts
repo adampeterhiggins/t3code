@@ -7,6 +7,15 @@ import { ProviderDriverKind } from "./providerInstance.ts";
 export const ProviderOptionDescriptorType = Schema.Literals(["select", "boolean"]);
 export type ProviderOptionDescriptorType = typeof ProviderOptionDescriptorType.Type;
 
+export const ProviderOptionSelectionValue = Schema.Union([TrimmedNonEmptyString, Schema.Boolean]);
+export type ProviderOptionSelectionValue = typeof ProviderOptionSelectionValue.Type;
+
+export const ProviderOptionSelection = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  value: ProviderOptionSelectionValue,
+});
+export type ProviderOptionSelection = typeof ProviderOptionSelection.Type;
+
 /** A choice condition: the named option's current value is one of `values`. */
 export const ProviderOptionChoiceRequirement = Schema.Struct({
   id: TrimmedNonEmptyString,
@@ -21,6 +30,8 @@ export const ProviderOptionChoice = Schema.Struct({
   isDefault: Schema.optional(Schema.Boolean),
   /** Offer this choice only while every requirement holds. */
   requires: Schema.optional(Schema.Array(ProviderOptionChoiceRequirement)),
+  /** Values of the model's other options that cannot run with this choice. One side names the pair. */
+  conflictsWith: Schema.optional(Schema.Array(ProviderOptionSelection)),
 });
 export type ProviderOptionChoice = typeof ProviderOptionChoice.Type;
 
@@ -59,15 +70,6 @@ export const ProviderOptionDescriptor = Schema.Union([
   BooleanProviderOptionDescriptor,
 ]);
 export type ProviderOptionDescriptor = typeof ProviderOptionDescriptor.Type;
-
-export const ProviderOptionSelectionValue = Schema.Union([TrimmedNonEmptyString, Schema.Boolean]);
-export type ProviderOptionSelectionValue = typeof ProviderOptionSelectionValue.Type;
-
-export const ProviderOptionSelection = Schema.Struct({
-  id: TrimmedNonEmptyString,
-  value: ProviderOptionSelectionValue,
-});
-export type ProviderOptionSelection = typeof ProviderOptionSelection.Type;
 
 const LegacyProviderOptionSelectionsObject = Schema.Record(Schema.String, Schema.Unknown);
 
