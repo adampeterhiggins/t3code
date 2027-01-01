@@ -1,19 +1,24 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
   DesktopBuildRequirement,
   DesktopInstallLink,
+  AddSigningCertificatesResult,
   DesktopUpdateSetup,
+  PublicCertificatesResult,
 } from "@t3tools/contracts/desktopUpdateSetup";
 import type { PeerLinkRemoveResult } from "@t3tools/contracts/peerLink";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import { DESKTOP_INSTALL_SCRIPT } from "@t3tools/shared/desktopBuilds";
 import * as Effect from "effect/Effect";
-import type * as Atom from "effect/reactivity/Atom";
+import * as Option from "effect/Option";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { mSource, msg, type M } from "gt-i18n";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
+import type { EnvironmentPresentation } from "../connection/presentation.ts";
 import { createEnvironmentRpcCommand, createEnvironmentRpcQueryAtomFamily } from "./runtime.ts";
 
 const DAY_MS = 86_400_000;
@@ -30,8 +35,43 @@ export function createDesktopUpdateSetupEnvironmentAtoms<R, E>(
   });
   const refreshStatus = (registry: AtomRegistry.AtomRegistry, environmentId: EnvironmentId) =>
     Effect.sync(() => registry.refresh(status({ environmentId, input: {} })));
+  const publicCertificates = createEnvironmentRpcQueryAtomFamily(runtime, {
+    label: "environment-data:desktop-updates:public-certificates",
+    tag: WS_METHODS.desktopUpdatesPublicCertificates,
+    staleTimeMs: 10_000,
+  });
+  const ofEach = <A, E2>(
+    get: Atom.AtomContext,
+    environmentIds: string,
+    atomOf: (environmentId: EnvironmentId) => Atom.Atom<AsyncResult.AsyncResult<A, E2>>,
+  ) => {
+    const answers = environmentIds
+      .split(" ")
+      .filter((id) => id !== "")
+      .map((id) => {
+        const environmentId = EnvironmentId.make(id);
+        return { environmentId, answer: get(atomOf(environmentId)) };
+      });
+    return {
+      isPending: answers.some(({ answer }) => AsyncResult.isInitial(answer)),
+      known: answers.flatMap(({ environmentId, answer }) => {
+        const result = Option.getOrUndefined(AsyncResult.value(answer));
+        return result === undefined ? [] : [{ environmentId, result }];
+      }),
+    };
+  };
   return {
     status,
+    /** The setups known so far, keyed by environment ids with a space between. */
+    setupsOf: Atom.family((environmentIds: string) =>
+      Atom.make((get) =>
+        ofEach(get, environmentIds, (environmentId) =>
+          status({ environmentId, input: {} }),
+        ).known.flatMap(({ environmentId, result: { setup } }) =>
+          setup === null ? [] : [{ environmentId, setup }],
+        ),
+      ).pipe(Atom.withLabel(`environment-data:desktop-update-setups-of:${environmentIds}`)),
+    ),
     replaceApp: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:desktop-updates:replace-app",
       tag: WS_METHODS.desktopUpdatesReplaceApp,
@@ -44,6 +84,30 @@ export function createDesktopUpdateSetupEnvironmentAtoms<R, E>(
       label: "environment-data:desktop-updates:set-certificate-sharing",
       tag: WS_METHODS.desktopUpdatesSetCertificateSharing,
       onSuccess: ({ environmentId }, registry) => refreshStatus(registry, environmentId),
+    }),
+    addCertificates: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:desktop-updates:add-certificates",
+      tag: WS_METHODS.desktopUpdatesAddCertificates,
+      onSuccess: ({ environmentId }, registry) => refreshStatus(registry, environmentId),
+    }),
+    publicCertificates,
+    /** Several Macs' answers, keyed like `setupsOf`. Ones that fail are left out. */
+    publicCertificatesOf: Atom.family((environmentIds: string) =>
+      Atom.make((get) =>
+        ofEach(get, environmentIds, (environmentId) =>
+          publicCertificates({ environmentId, input: {} }),
+        ),
+      ).pipe(Atom.withLabel(`environment-data:public-certificates-of:${environmentIds}`)),
+    ),
+    setPublicCertificate: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:desktop-updates:set-public-certificate",
+      tag: WS_METHODS.desktopUpdatesSetPublicCertificate,
+      onSuccess: ({ environmentId }, registry) =>
+        refreshStatus(registry, environmentId).pipe(
+          Effect.andThen(
+            Effect.sync(() => registry.refresh(publicCertificates({ environmentId, input: {} }))),
+          ),
+        ),
     }),
   };
 }
@@ -174,6 +238,286 @@ export function fleetCertificateSharing<Mac extends MacCertificate>(macs: Readon
   };
 }
 
+/** Connected Macs whose desktop app can be set up for updates. */
+export const connectedUpdatingMacs = (
+  presentations: ReadonlyMap<EnvironmentId, EnvironmentPresentation>,
+) =>
+  [...presentations].flatMap(([environmentId, { connection, serverConfig, entry }]) =>
+    connection.phase === "connected" && macDesktopApp(serverConfig) === "can_set_up"
+      ? [{ environmentId, label: serverConfig?.environment.label ?? entry.target.label }]
+      : [],
+  );
+
+interface MacSetup {
+  readonly environmentId: EnvironmentId;
+  readonly label: string;
+  readonly setup: DesktopUpdateSetup;
+}
+
+/**
+ * Where the shared certificates stand across the Macs, in one line, and what gets the first Mac
+ * that lacks something further. Null while sharing is off or a Mac has yet to hear of it.
+ * `share`: that Mac has one the others were not given. `add`: it has yet to be added there.
+ */
+export function fleetCertificatesStanding<Mac extends MacSetup>(
+  macs: ReadonlyArray<Mac>,
+  resolve: M = mSource,
+): {
+  readonly text: string;
+  readonly step: { readonly kind: "share" | "add"; readonly mac: Mac } | null;
+} | null {
+  const sharing = macs.filter(({ setup }) => setup.certificate?.sharing === "on");
+  if (macs.length === 0 || sharing.length === 0) return null;
+  const standing = (...wanted: ReadonlyArray<DesktopUpdateSetup["publicCertificate"]>) =>
+    macs.filter(({ setup }) => wanted.includes(setup.publicCertificate));
+  const names = (some: ReadonlyArray<Mac>) => some.map(({ label }) => label).join(", ");
+  const withoutOwn = macs.filter(({ setup }) => setup.buildingNeeds.includes("certificate"));
+  if (withoutOwn.length > 0) {
+    return {
+      text: resolve(
+        msg`Not on ${{ machines: names(withoutOwn) }} yet. Macs linked with full access get it the next time they look for updates.`,
+      ),
+      step: null,
+    };
+  }
+  const undecided = standing("undecided");
+  if (undecided.length > 0) {
+    return {
+      text: resolve(
+        msg`These Macs have different certificates for public releases: ${{ machines: names(undecided) }}. Choose which one to use.`,
+      ),
+      step: null,
+    };
+  }
+  const notShared = standing("not_shared");
+  const ready = standing("ready");
+  if (ready.length === 0 && notShared[0] !== undefined) {
+    return {
+      text: resolve(
+        msg`The certificate for public releases is only on ${{ machines: names(notShared) }}.`,
+      ),
+      step: { kind: "share", mac: notShared[0] },
+    };
+  }
+  const notAdded = standing("not_added", "different");
+  if (notAdded[0] !== undefined) {
+    return {
+      text: resolve(
+        msg`The certificate for public releases still has to be added to ${{ machines: names(notAdded) }}.`,
+      ),
+      step: { kind: "add", mac: notAdded[0] },
+    };
+  }
+  const missing = standing("missing");
+  if (missing.length > 0) {
+    return {
+      text: resolve(
+        msg`The certificate for public releases is not on ${{ machines: names(missing) }}. Wake a Mac that has it.`,
+      ),
+      step: null,
+    };
+  }
+  const notRecoverable = [
+    ...new Set(sharing.flatMap(({ setup }) => setup.certificate?.notRecoverableFrom ?? [])),
+  ];
+  const both = ready.length > 0;
+  const text =
+    macs.length > 2
+      ? both
+        ? resolve(msg`Both certificates are on all ${{ count: macs.length }} Macs.`)
+        : resolve(msg`On all ${{ count: macs.length }} Macs.`)
+      : both
+        ? resolve(msg`Both certificates are on ${{ machine: names(macs) }}.`)
+        : resolve(msg`On ${{ machine: names(macs) }}.`);
+  return {
+    text:
+      notRecoverable.length === 0
+        ? text
+        : `${text} ${resolve(
+            msg`Your recovery code cannot bring them back from ${{ devices: notRecoverable.join(", ") }}, because no threads are backed up there.`,
+          )}`,
+    step: null,
+  };
+}
+
+/** A certificate public releases can be signed with, and the Mac that would see to it. */
+export interface PublicCertificateOption {
+  readonly key: string;
+  /** Null makes a new one. */
+  readonly fingerprint: string | null;
+  readonly madeAt: string | null;
+  readonly environmentId: EnvironmentId;
+  readonly machine: string;
+  /** Names of the Macs that have it. */
+  readonly macs: ReadonlyArray<string>;
+  readonly inUse: boolean;
+  readonly signedLatestRelease: boolean;
+  /** Whether people who installed a release would have to download the next one by hand. */
+  readonly leavesPeopleBehind: boolean;
+}
+
+/** Every Mac's answer as one list of choices. The first Mac that can do it is the one to ask. */
+export function publicCertificateOptions(
+  macs: ReadonlyArray<{
+    readonly environmentId: EnvironmentId;
+    readonly label: string;
+    readonly result: PublicCertificatesResult;
+  }>,
+): ReadonlyArray<PublicCertificateOption> {
+  const entries = macs.flatMap(({ environmentId, label, result }) =>
+    result.certificates.map((certificate) => ({ ...certificate, environmentId, label })),
+  );
+  const latestRelease = Math.max(-1, ...entries.map(({ releasedAt }) => releasedAt ?? -1));
+  // A Mac that has yet to hear of a change still has the old one in use.
+  const informed = macs.reduce<(typeof macs)[number] | undefined>(
+    (a, b) => (a === undefined || (b.result.chosenAt ?? -1) > (a.result.chosenAt ?? -1) ? b : a),
+    undefined,
+  );
+  const inUse = informed?.result.certificates.find((certificate) => certificate.inUse)?.fingerprint;
+  const published =
+    macs.some(({ result }) => result.published === "yes") ||
+    !macs.some(({ result }) => result.published === "no");
+  const existing = [...new Set(entries.map(({ fingerprint }) => fingerprint))].flatMap(
+    (fingerprint): ReadonlyArray<PublicCertificateOption> => {
+      const same = entries.filter((entry) => entry.fingerprint === fingerprint);
+      const at = same.find(({ onThisMac }) => onThisMac) ?? same.find(({ hasCopy }) => hasCopy);
+      if (at === undefined) return [];
+      const signedLatestRelease =
+        latestRelease >= 0 && same.some(({ releasedAt }) => releasedAt === latestRelease);
+      return [
+        {
+          key: fingerprint,
+          fingerprint,
+          madeAt: at.madeAt,
+          environmentId: at.environmentId,
+          machine: at.label,
+          macs: same.filter(({ onThisMac }) => onThisMac).map(({ label }) => label),
+          inUse: fingerprint === inUse,
+          signedLatestRelease,
+          leavesPeopleBehind: published && !signedLatestRelease && fingerprint !== inUse,
+        },
+      ];
+    },
+  );
+  return [
+    ...existing.sort(
+      (a, b) => Number(b.inUse) - Number(a.inUse) || (b.madeAt ?? "").localeCompare(a.madeAt ?? ""),
+    ),
+    ...macs.map(({ environmentId, label }) => ({
+      key: `new:${environmentId}`,
+      fingerprint: null,
+      madeAt: null,
+      environmentId,
+      machine: label,
+      macs: [],
+      inUse: false,
+      signedLatestRelease: false,
+      leavesPeopleBehind: published,
+    })),
+  ];
+}
+
+/** `madeOn` is the day it was made, as this client writes dates. */
+export const publicCertificateTitle = (
+  option: PublicCertificateOption,
+  madeOn: string,
+  resolve: M = mSource,
+) =>
+  option.fingerprint === null
+    ? resolve(msg`A new one, made on ${{ machine: option.machine }}`)
+    : resolve(msg`Made on ${{ date: madeOn }}`);
+
+export function publicCertificateDetail(
+  option: PublicCertificateOption,
+  resolve: M = mSource,
+): string | null {
+  if (option.fingerprint === null) return null;
+  return [
+    ...(option.inUse ? [resolve(msg("In use"))] : []),
+    ...(option.signedLatestRelease ? [resolve(msg("Signed the latest release"))] : []),
+    option.macs.length === 0
+      ? resolve(msg("No Mac has it, but a copy is kept"))
+      : resolve(msg`On ${{ machines: option.macs.join(", ") }}`),
+  ].join(" · ");
+}
+
+/** What changing to it means, before it is confirmed. */
+export const publicCertificateChangeText = (
+  option: PublicCertificateOption,
+  resolve: M = mSource,
+) =>
+  [
+    ...(option.leavesPeopleBehind
+      ? [
+          resolve(
+            msg(
+              "Anyone who installed T3 Code from GitHub cannot update to releases signed with this one. They have to download the app again, once.",
+            ),
+          ),
+        ]
+      : []),
+    resolve(
+      msg`macOS may ask for the login password on the screen of ${{ machine: option.machine }}. Nothing changes until that is done.`,
+    ),
+  ].join(" ");
+
+/** What came back after a recovery code was entered on a Mac. Null when there is nothing to say. */
+export function addedCertificatesText(
+  { certificates }: AddSigningCertificatesResult,
+  label: string,
+  resolve: M = mSource,
+): { readonly text: string; readonly complete: boolean } | null {
+  if (certificates === null) return null;
+  const { sharing, builds, releases, problem } = certificates;
+  if (!sharing) {
+    return {
+      text: resolve(msg("No signing certificates were stored there, so none came back.")),
+      complete: true,
+    };
+  }
+  if (builds !== "ready") {
+    return {
+      text: resolve(
+        msg`The certificate for your own builds could not be added to ${{ machine: label }}.`,
+      ),
+      complete: false,
+    };
+  }
+  switch (releases) {
+    case "ready":
+    case "not_shared":
+      return {
+        text: resolve(msg`Both signing certificates are on ${{ machine: label }} again.`),
+        complete: true,
+      };
+    case "none":
+      return {
+        text: resolve(
+          msg`The certificate for your own builds is on ${{ machine: label }} again. None for public releases was stored.`,
+        ),
+        complete: true,
+      };
+    default:
+      return {
+        text: [
+          resolve(
+            msg`The certificate for your own builds is on ${{ machine: label }} again, but not the one for public releases.`,
+          ),
+          ...(problem === null ? [] : [problem]),
+        ].join(" "),
+        complete: false,
+      };
+  }
+}
+
+/** Shown with a recovery code that opens more than the backups. */
+export const recoveryCodeOpensCertificatesText = (resolve: M = mSource) =>
+  resolve(
+    msg(
+      "It also unlocks your signing certificates. Anyone with this code and the storage device can sign apps as you, including public releases, so do not keep it on the device.",
+    ),
+  );
+
 /** What to confirm before replacing a Mac's app, since everything running on it stops. */
 export const replaceMacAppPrompt = (label: string, version: string, resolve: M = mSource) => ({
   title: resolve(msg`Install ${{ version }} on ${{ label }}?`),
@@ -238,11 +582,11 @@ export function certificateStaysNotice(
   switch (result.certificateStays) {
     case "here":
       return resolve(
-        msg`The signing certificate ${{ label }} shared stays on this Mac. To remove it, delete "Apple Development" in Keychain Access.`,
+        msg`The signing certificates ${{ label }} shared stay on this Mac. To remove them, delete "Apple Development" and "T3 Code Local Signing" in Keychain Access.`,
       );
     case "there":
       return resolve(
-        msg`${{ label }} keeps the signing certificate it was given. To remove it, delete "Apple Development" in Keychain Access there.`,
+        msg`${{ label }} keeps the signing certificates it was given. To remove them, delete "Apple Development" and "T3 Code Local Signing" in Keychain Access there.`,
       );
     default:
       return null;

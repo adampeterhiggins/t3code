@@ -48,6 +48,8 @@ export interface VaultKeys {
   readonly files: Buffer;
   /** Names files, so a listing says nothing about what they hold. */
   readonly names: Buffer;
+  /** Encrypts the user's signing certificates, which are no part of the backups. */
+  readonly certificates: Buffer;
   /** Kept with the vault to recognise the right code. It opens nothing. */
   readonly check: string;
 }
@@ -58,7 +60,12 @@ export function deriveVaultKeys(code: string, vaultId: string): VaultKeys {
     Buffer.from(
       NodeCrypto.hkdfSync("sha256", code.replaceAll("-", ""), vaultId, `t3 threads ${purpose}`, 32),
     );
-  return { files: derive("files"), names: derive("names"), check: derive("check").toString("hex") };
+  return {
+    files: derive("files"),
+    names: derive("names"),
+    certificates: derive("certificates"),
+    check: derive("check").toString("hex"),
+  };
 }
 
 export const objectName = (keys: VaultKeys, ...parts: ReadonlyArray<string | number>) =>

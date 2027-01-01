@@ -13,7 +13,10 @@ import {
   DESKTOP_INSTALL_SCRIPT,
   DESKTOP_UPDATE_FEED_ROUTE,
   DESKTOP_UPDATE_FEED_TOKEN_HEADER,
+  parseDesktopBuild,
   PEER_LINK_DESKTOP_BUILD_ROUTE,
+  releasedManifestUrl,
+  releaseUpdatesFrom,
 } from "@t3tools/shared/desktopBuilds";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -52,6 +55,7 @@ import * as MacSigning from "./MacSigning.ts";
 import * as SigningCertificate from "./SigningCertificate.ts";
 import * as StorageDevices from "../storageDevices/StorageDevices.ts";
 import { layerSshTo } from "../storageDevices/StorageDevices.testkit.ts";
+import { deriveVaultKeys } from "../threadBackups/recoveryCode.ts";
 import { addRecoveryCodes, readRecoveryCodes } from "../threadBackups/recoveryCodes.ts";
 
 const DESKTOP_SECRET = "desktop-secret";
@@ -82,11 +86,26 @@ const certificate = (fingerprint: string, team: string, year: number) => ({
   expiresAt: `${year}-10-21T00:00:00.000Z`,
 });
 
+const publicCertificate = (fingerprint: string, year: number, trusted = true) => ({
+  fingerprint: fingerprint.repeat(40),
+  madeAt: `${year}-01-01T00:00:00.000Z`,
+  trusted,
+});
+
+/** The certificates for public releases on a Mac, and whether someone types its password. */
+interface PublicKeychain {
+  readonly held: ReadonlyArray<MacSigning.PublicIdentity>;
+  readonly allowed: boolean;
+}
+
 /**
  * A Mac with the desktop app, whose keychain is a list. A build's contents name who signed it, and
  * an app takes the builds its own signer made.
  */
-const layerMac = (keychain: Ref.Ref<ReadonlyArray<MacSigning.SigningIdentity>>) =>
+const layerMac = (
+  keychain: Ref.Ref<ReadonlyArray<MacSigning.SigningIdentity>>,
+  publicKeychain: Ref.Ref<PublicKeychain>,
+) =>
   Layer.succeed(MacSigning.MacSigning, {
     app: Effect.succeed({
       path: "/Applications/T3 Code.app",
@@ -103,12 +122,41 @@ const layerMac = (keychain: Ref.Ref<ReadonlyArray<MacSigning.SigningIdentity>>) 
       }),
     identities: Ref.get(keychain),
     exportIdentity: (fingerprint) =>
-      Ref.get(keychain).pipe(
-        Effect.map((held) => ({
-          p12: JSON.stringify(held.find((identity) => identity.fingerprint === fingerprint)),
+      Effect.all([Ref.get(keychain), Ref.get(publicKeychain)]).pipe(
+        Effect.map(([own, { held }]) => ({
+          p12: JSON.stringify(
+            [...own, ...held].find((identity) => identity.fingerprint === fingerprint),
+          ),
           password: "one-time",
         })),
       ),
+    publicIdentities: Ref.get(publicKeychain).pipe(Effect.map(({ held }) => held)),
+    trustPublicIdentity: (fingerprint, file) =>
+      Effect.gen(function* () {
+        const { held, allowed } = yield* Ref.get(publicKeychain);
+        const known = held.find((identity) => identity.fingerprint === fingerprint);
+        if (known?.trusted === true) return;
+        if (!allowed) return yield* new MacSigning.MacSigningError({ message: "Cancelled." });
+        const added: MacSigning.PublicIdentity = known ?? JSON.parse(file!.p12);
+        yield* Ref.set(publicKeychain, {
+          allowed,
+          held: [
+            ...held.filter((identity) => identity.fingerprint !== fingerprint),
+            { ...added, trusted: true },
+          ],
+        });
+      }),
+    createPublicIdentity: Effect.gen(function* () {
+      const made = publicCertificate("E", 2030, false);
+      yield* Ref.update(publicKeychain, (state) => ({ ...state, held: [...state.held, made] }));
+      return { ...made, p12: JSON.stringify(made), password: "one-time" };
+    }),
+    discardPublicIdentity: (fingerprint) =>
+      Ref.update(publicKeychain, (state) => ({
+        ...state,
+        held: state.held.filter((identity) => identity.fingerprint !== fingerprint),
+      })),
+    trySigning: () => Effect.void,
     importIdentity: ({ p12 }) => Ref.update(keychain, (held) => [JSON.parse(p12), ...held]),
     hasDeveloperTools: Effect.succeed(true),
   });
@@ -149,19 +197,29 @@ const makeFleet = Effect.gen(function* () {
   const machine = Effect.fn("test.machine")(function* (id: string, label: string) {
     const linking = yield* Layer.build(layerLinkingEnvironment(descriptorOf(id, label)));
     const keychain = yield* Ref.make<ReadonlyArray<MacSigning.SigningIdentity>>([]);
+    const publicKeychain = yield* Ref.make<PublicKeychain>({ held: [], allowed: true });
     const built = yield* DesktopUpdateSetup.layer.pipe(
       Layer.provideMerge(DesktopBuilds.layer),
-      Layer.provideMerge(layerMachine(ssh, layerMac(keychain))),
+      Layer.provideMerge(layerMachine(ssh, layerMac(keychain, publicKeychain))),
       Layer.provide(ProjectStore.layer.pipe(Layer.provide(Sqlite.layerMemory))),
       Layer.provide(ProcessRunner.layer.pipe(Layer.provide(NodeServices.layer))),
       Layer.provide(Layer.succeedContext(linking)),
       Layer.provide(FetchHttpClient.layer),
       Layer.build,
     );
-    return { links: Context.get(linking, PeerLinks.PeerLinks), built, keychain };
+    return { links: Context.get(linking, PeerLinks.PeerLinks), built, keychain, publicKeychain };
   });
-  const { built: airServices, keychain: airKeychain } = yield* machine("environment-air", "Air");
-  const { built: mini, links, keychain } = yield* machine("environment-mini", "Mini");
+  const {
+    built: airServices,
+    keychain: airKeychain,
+    publicKeychain: airPublicKeychain,
+  } = yield* machine("environment-air", "Air");
+  const {
+    built: mini,
+    links,
+    keychain,
+    publicKeychain,
+  } = yield* machine("environment-mini", "Mini");
   const air = yield* servePeer(
     descriptorOf("environment-air", "Air", { desktopBuilds: true, desktopUpdateSetup: true }),
     noTools,
@@ -170,6 +228,9 @@ const makeFleet = Effect.gen(function* () {
   return {
     home,
     air,
+    machine,
+    publicKeychain,
+    airPublicKeychain,
     links,
     keychain,
     airKeychain,
@@ -443,11 +504,14 @@ describe("desktop builds across machines", () => {
       yield* fleet.builds.learnCertificate;
       expect(yield* held).toEqual([renewed, first]);
 
-      // A Mac that signs as another team keeps to its own.
-      const other = certificate("C", "OTHER", 2026);
+      // Another team's stays where it is, and the shared one is what builds are signed with.
+      const other = certificate("C", "OTHER", 2029);
       yield* Ref.set(fleet.keychain, [other]);
       yield* fleet.builds.learnCertificate;
-      expect(yield* held).toEqual([other]);
+      expect(yield* held).toEqual([renewed, other]);
+      expect((yield* fleet.certificate.list)?.builds).toBe(renewed.fingerprint);
+      yield* fleet.certificate.setSharing(true);
+      expect((yield* fleet.certificate.list)?.builds).toBe(renewed.fingerprint);
 
       yield* fleet.airCertificate.setSharing(false);
       yield* Ref.set(fleet.keychain, []);
@@ -493,13 +557,6 @@ describe("desktop builds across machines", () => {
       expect(yield* learned).toBe("on");
       yield* fleet.airCertificate.setSharing(false);
       expect(yield* learned).toBe("off");
-
-      // Another team's key is never replaced, nor shared because someone else's is.
-      const other = certificate("C", "OTHER", 2026);
-      yield* Ref.set(fleet.keychain, [other]);
-      yield* fleet.airCertificate.setSharing(true);
-      expect(yield* learned).toBe("off");
-      expect(yield* Ref.get(fleet.keychain)).toEqual([other]);
     }).pipe(Effect.provide(services)),
   );
 
@@ -544,6 +601,241 @@ describe("desktop builds across machines", () => {
 
       yield* fleet.airDevices.remove(device.id);
       expect(yield* fs.exists(file)).toBe(false);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("agrees on one certificate for public releases, and changes it only when asked", () =>
+    Effect.gen(function* () {
+      const fleet = yield* makeFleet;
+      const own = certificate("A", "TEAM", 2027);
+      const [old, other] = [publicCertificate("C", 2026), publicCertificate("D", 2026)];
+      yield* Ref.set(fleet.keychain, [own]);
+      yield* Ref.set(fleet.airKeychain, [own]);
+      yield* Ref.set(fleet.publicKeychain, { held: [old], allowed: true });
+      yield* Ref.set(fleet.airPublicKeychain, { held: [other], allowed: true });
+      yield* linkTo(fleet.links, fleet.air, "full-access");
+      const learn = fleet.builds.learnCertificate;
+      const releases = (mac: typeof fleet.certificate) =>
+        mac.list.pipe(Effect.map((list) => list?.releases));
+
+      // Two that differ settle nothing until something says which is right.
+      yield* fleet.airCertificate.setSharing(true);
+      yield* learn;
+      expect(yield* releases(fleet.certificate)).toBe("undecided");
+      expect(yield* fleet.certificate.publicStanding).toBe("undecided");
+      yield* fleet.certificate.recordReleased(old.fingerprint, 1_000);
+      expect(yield* releases(fleet.certificate)).toBe(old.fingerprint);
+      yield* fleet.certificate.setSharing(true);
+      expect(yield* fleet.certificate.publicStanding).toBe("ready");
+
+      // The linked Mac only answers, so it hears of this by asking in turn.
+      const tell = Effect.gen(function* () {
+        const held = yield* fleet.airCertificate.held;
+        yield* fleet.airCertificate.receive(
+          EnvironmentId.make("environment-mini"),
+          yield* fleet.certificate.giveTo({
+            environmentId: EnvironmentId.make("environment-air"),
+            label: "Air",
+            ...held,
+          }),
+        );
+      });
+      yield* tell;
+      expect(yield* releases(fleet.airCertificate)).toBe(old.fingerprint);
+      expect(yield* fleet.airCertificate.publicStanding).toBe("different");
+      expect((yield* Ref.get(fleet.airPublicKeychain)).held).toEqual([other]);
+
+      // Turned away, nothing changes and the one just made is gone again.
+      yield* Ref.update(fleet.publicKeychain, (state) => ({ ...state, allowed: false }));
+      expect((yield* fleet.certificate.setPublic(null).pipe(Effect.flip)).message).toBe(
+        "Cancelled.",
+      );
+      expect((yield* Ref.get(fleet.publicKeychain)).held).toEqual([old]);
+      expect(yield* releases(fleet.certificate)).toBe(old.fingerprint);
+
+      yield* Ref.update(fleet.publicKeychain, (state) => ({ ...state, allowed: true }));
+      const before = yield* fleet.airCertificate.giveTo({
+        environmentId: EnvironmentId.make("environment-mini"),
+        label: "Mini",
+        fingerprints: [],
+        publicFiles: [],
+      });
+      yield* fleet.certificate.setPublic(null);
+      const made = publicCertificate("E", 2030).fingerprint;
+      // A release with the old one, and what another Mac still says, change nothing any more.
+      yield* fleet.certificate.recordReleased(old.fingerprint, 2_000);
+      yield* fleet.certificate.receive(EnvironmentId.make("environment-air"), before);
+      yield* learn;
+      expect(yield* fleet.certificate.list).toMatchObject({ releases: made, releasesChosen: true });
+      yield* tell;
+      expect(yield* releases(fleet.airCertificate)).toBe(made);
+
+      // The one it replaced can be gone back to, from a Mac that only ever had a copy of it.
+      const { certificates: known } = yield* fleet.airCertificate.publicCertificates;
+      expect(known.find(({ fingerprint }) => fingerprint === old.fingerprint)).toMatchObject({
+        onThisMac: false,
+        hasCopy: true,
+        inUse: false,
+        releasedAt: 2_000,
+      });
+      yield* fleet.airCertificate.setPublic(old.fingerprint);
+      yield* learn;
+      expect(yield* releases(fleet.certificate)).toBe(old.fingerprint);
+      expect((yield* Ref.get(fleet.publicKeychain)).held).toHaveLength(2);
+
+      yield* fleet.certificate.setSharing(false);
+      expect((yield* fleet.certificate.setPublic(null).pipe(Effect.flip)).message).toContain(
+        "certificate sharing",
+      );
+    }).pipe(Effect.provide(services)),
+  );
+
+  it("stops a release people could not update to unless someone picked its certificate", () => {
+    const [old, made] = ["C".repeat(40), "E".repeat(40)];
+    const latest = Option.getOrNull(
+      parseDesktopBuild(
+        `version: 1.0.0\nfiles:\n  - url: a.zip\n    sha512: a\n    size: 1\npath: a.zip\nsha512: a\npublicCertificate: ${old}\n`,
+      ),
+    );
+    expect(latest).not.toBeNull();
+    expect(releaseUpdatesFrom(latest, old, false)).toBe("itself");
+    expect(releaseUpdatesFrom(latest, made, false)).toBe("refused");
+    expect(releaseUpdatesFrom(latest, made, true)).toBe("by_hand");
+    expect(releaseUpdatesFrom(null, made, false)).toBe("itself");
+    expect(releasedManifestUrl("git@github.com:someone/app.git\n")).toBe(
+      "https://github.com/someone/app/releases/latest/download/latest-mac.yml",
+    );
+    expect(releasedManifestUrl("https://example.com/someone/app")).toBeUndefined();
+  });
+
+  it.live("gives a new Mac every certificate for the recovery code once all others are lost", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const fleet = yield* makeFleet;
+      const own = certificate("A", "TEAM", 2027);
+      const released = publicCertificate("C", 2026);
+      yield* Ref.set(fleet.keychain, [own]);
+      yield* Ref.set(fleet.publicKeychain, { held: [released], allowed: true });
+      const device = yield* fleet.miniDevices.add({ ...nas, password: Redacted.make("hunter2") });
+      const folder = `${fleet.home}/${nas.folder}`;
+      const byLink = `${folder}/.t3code-secret-${device.id}`;
+      const byCode = `${folder}/thread-backups/signing-certificates`;
+      yield* fleet.certificate.setSharing(true);
+      yield* fleet.builds.learnCertificate;
+      expect((yield* fleet.certificate.summary)?.notRecoverableFrom).toEqual(["nas"]);
+      const full = (yield* fs.readFileString(byLink)).length;
+
+      // Backups start there, so the certificates move to where the code opens them.
+      const code = "000000-000000-000000-000000-000000-000000";
+      const { check } = deriveVaultKeys(code, "vault");
+      yield* fs.makeDirectory(`${folder}/thread-backups`);
+      yield* fs.writeFileString(
+        `${folder}/thread-backups/vault.json`,
+        `{"format":"t3-thread-backups","version":1,"vaultId":"vault","check":"${check}"}`,
+      );
+      yield* addRecoveryCodes({ vault: code }).pipe(fleet.secrets);
+      yield* fleet.certificate.setPublic(null);
+      yield* fleet.builds.learnCertificate;
+      expect((yield* fleet.certificate.summary)?.notRecoverableFrom).toEqual([]);
+      const sealed = yield* fs.readFileString(byCode);
+      expect(Buffer.from(sealed, "base64").toString("latin1")).not.toMatch(/TEAM|AAAA|one-time/);
+      expect(Number((yield* fs.stat(byCode)).mode) & 0o077).toBe(0);
+      expect((yield* fs.readFileString(byLink)).length).toBeLessThan(full);
+
+      // Nothing new to say, so nothing is written again.
+      yield* fleet.builds.learnCertificate;
+      expect(yield* fs.readFileString(byCode)).toBe(sealed);
+
+      const fresh = yield* fleet.machine("environment-new", "New");
+      const inFresh = Effect.provideContext(fresh.built);
+      const newCertificate = Context.get(fresh.built, SigningCertificate.SigningCertificate);
+      const restore = Context.get(
+        fresh.built,
+        DesktopUpdateSetup.DesktopUpdateSetup,
+      ).addCertificates;
+      yield* StorageDevices.StorageDevices.use((devices) =>
+        devices.add({ ...nas, password: Redacted.make("hunter2") }),
+      ).pipe(inFresh);
+      expect((yield* restore).certificates).toMatchObject({ sharing: false, builds: "none" });
+      yield* addRecoveryCodes({ vault: "000000-000000-000000-000000-000000-000001" }).pipe(inFresh);
+      expect((yield* restore).certificates).toMatchObject({ sharing: false, builds: "none" });
+      expect(yield* fs.readFileString(byCode)).toBe(sealed);
+      yield* ServerSecretStore.ServerSecretStore.use((secrets) =>
+        secrets.remove("thread-backup-codes"),
+      ).pipe(inFresh);
+      yield* addRecoveryCodes({ vault: code }).pipe(inFresh);
+
+      // The password is refused at first: the copy stays, and the next try adds it.
+      yield* Ref.set(fresh.publicKeychain, { held: [], allowed: false });
+      expect((yield* restore).certificates).toMatchObject({
+        sharing: true,
+        builds: "ready",
+        releases: "not_added",
+        problem: "Cancelled.",
+      });
+      yield* Ref.set(fresh.publicKeychain, { held: [], allowed: true });
+      expect((yield* restore).certificates).toEqual({
+        sharing: true,
+        builds: "ready",
+        releases: "ready",
+        problem: null,
+        unreachable: [],
+      });
+      expect(yield* Ref.get(fresh.keychain)).toEqual([own]);
+      expect((yield* newCertificate.publicCertificates).certificates).toMatchObject([
+        { fingerprint: released.fingerprint, hasCopy: true, inUse: false },
+        { fingerprint: "E".repeat(40), onThisMac: true, inUse: true },
+      ]);
+
+      // Off takes every certificate off the device, and a Mac yet to hear does not put them back.
+      yield* newCertificate.setSharing(false);
+      yield* newCertificate.syncDevices;
+      const emptied = (yield* fs.readFileString(byCode)).length;
+      expect(emptied).toBeLessThan(sealed.length);
+      yield* fleet.builds.learnCertificate;
+      expect((yield* fs.readFileString(byCode)).length).toBe(emptied);
+      expect((yield* fleet.certificate.summary)?.sharing).toBe("off");
+      yield* fleet.miniDevices.remove(device.id);
+      expect(yield* fs.exists(byCode)).toBe(false);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("keeps the public certificate when a Mac that knows nothing of it shares its own", () =>
+    Effect.gen(function* () {
+      const fleet = yield* makeFleet;
+      const own = certificate("A", "TEAM", 2027);
+      const released = publicCertificate("C", 2026);
+      yield* Ref.set(fleet.keychain, [own]);
+      yield* Ref.set(fleet.publicKeychain, { held: [released], allowed: true });
+      const device = yield* fleet.miniDevices.add({ ...nas, password: Redacted.make("hunter2") });
+      yield* fleet.certificate.setSharing(true);
+      yield* fleet.builds.learnCertificate;
+      const older = {
+        environmentId: EnvironmentId.make("environment-older"),
+        label: "Older",
+        fingerprints: [],
+        sharingChangedAt: -1,
+      };
+      const given = yield* fleet.certificate.giveTo(older);
+      expect(given.certificate?.fingerprint).toBe(own.fingerprint);
+      expect(given.publicCertificates).toBeUndefined();
+
+      // What such a Mac writes after deciding again holds only what it knows.
+      const known = (yield* fleet.miniDevices.all)[0]!;
+      const secrets = yield* fleet.miniDevices.readSecrets(known, {});
+      const { certificate: shared, sharing } = given;
+      const decision = { enabled: true, changedAt: sharing!.changedAt + 1 };
+      yield* fleet.miniDevices.writeSecret(
+        device,
+        secrets.byLink!,
+        JSON.stringify({ certificate: shared, sharing: decision }),
+      );
+      yield* fleet.builds.learnCertificate;
+      const rewritten = yield* fleet.miniDevices.readSecrets(known, {});
+      expect(JSON.parse(Option.getOrThrow(rewritten.byLink!.contents))).toMatchObject({
+        sharing: decision,
+        publicCertificates: [{ fingerprint: released.fingerprint, file: {} }],
+      });
     }).pipe(Effect.provide(services)),
   );
 

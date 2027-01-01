@@ -168,6 +168,8 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.desktopUpdatesReplaceApp]: AuthAccessWriteScope,
   [WS_METHODS.desktopUpdatesCreateInstallLink]: AuthAccessWriteScope,
   [WS_METHODS.desktopUpdatesSetCertificateSharing]: AuthAccessWriteScope,
+  [WS_METHODS.desktopUpdatesAddCertificates]: AuthAccessWriteScope,
+  [WS_METHODS.desktopUpdatesSetPublicCertificate]: AuthAccessWriteScope,
   // Moving a thread ends its work here and starts it on the linked environment.
   [WS_METHODS.threadHandoffStart]: AuthOrchestrationOperateScope,
   [WS_METHODS.threadHandoffCancel]: AuthOrchestrationOperateScope,

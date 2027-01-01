@@ -3,6 +3,8 @@ import {
   canReplaceMacApp,
   certificateExpiryNotice,
   certificateSharingText,
+  connectedUpdatingMacs,
+  fleetCertificatesStanding,
   macBuildingText,
   macInstallCommand,
   macInstallCommandHint,
@@ -17,6 +19,8 @@ import {
   isAtomCommandInterrupted,
   runAtomCommand,
 } from "@t3tools/client-runtime/state/runtime";
+import { AuthAccessWriteScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-i18n";
 import { useRoute } from "nitro-ui-navigation";
@@ -26,12 +30,14 @@ import { m as mNow, useMessages } from "../../i18n/messages.ts";
 import { useAppForeground, useIsFocused } from "../../lib/screenState.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import { desktopUpdateSetupEnvironment } from "../../state/desktopUpdateSetup.ts";
+import { environmentPresentations } from "../../state/environments.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
-import { serverEnvironment } from "../../state/server.ts";
+import { serverEnvironment, useEnvironmentsWithScope } from "../../state/server.ts";
 import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { alert, confirm, copyText } from "../../ui/uikit.ts";
 import { ActionRow, SettingsPage, TextBlock, ToggleRow } from "./controls.tsx";
 import { ProblemRow } from "./ProblemRow.tsx";
+import { PublicCertificateSection } from "./PublicCertificateSection.tsx";
 
 /** How one Mac's app takes part in updates from the user's own machines. */
 export function DesktopUpdatesScreen() {
@@ -57,6 +63,26 @@ export function DesktopUpdatesScreen() {
   const [replacing, setReplacing] = useState(false);
   const [making, setMaking] = useState(false);
   const [turning, setTurning] = useState<boolean | null>(null);
+  /** The Mac that macOS may be asking for a password on. */
+  const [asking, setAsking] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const macs = connectedUpdatingMacs(useAtomValue(environmentPresentations.presentationsAtom));
+  const setups = useAtomValue(
+    desktopUpdateSetupEnvironment.setupsOf(
+      macs.map((mac) => mac.environmentId as string).join(" "),
+    ),
+  );
+  const administered = useEnvironmentsWithScope(macs, AuthAccessWriteScope);
+  const known = macs.flatMap((mac) => {
+    const its = setups.find(({ environmentId: id }) => id === mac.environmentId)?.setup;
+    return its === undefined ? [] : [{ ...mac, setup: its }];
+  });
+  const standing = certificate?.sharing === "on" ? fleetCertificatesStanding(known, m) : null;
+  const step = standing?.step ?? null;
+  const choosable = known.filter(
+    (mac) => mac.setup.publicCertificate !== undefined && administered.has(mac.environmentId),
+  );
+  const busy = turning !== null || asking !== null;
   const focused = useIsFocused();
   const foreground = useAppForeground();
   const shown = focused && foreground;
@@ -105,6 +131,25 @@ export function DesktopUpdatesScreen() {
         mNow(msg("Could not change certificate sharing")),
         atomCommandFailureMessage(shared, mNow),
       );
+    }
+  };
+  const add = async (mac: { readonly environmentId: EnvironmentId; readonly label: string }) => {
+    setAsking(mac.label);
+    const added = await runAtomCommand(
+      appAtomRegistry,
+      desktopUpdateSetupEnvironment.addCertificates,
+      { environmentId: mac.environmentId, input: {} },
+      { reportFailure: false },
+    );
+    setAsking(null);
+    const problem =
+      added._tag === "Success"
+        ? (added.value.certificates?.problem ?? null)
+        : isAtomCommandInterrupted(added)
+          ? null
+          : atomCommandFailureMessage(added, mNow);
+    if (problem !== null) {
+      alert(mNow(msg("Could not finish with the certificates")), problem);
     }
   };
   const copyCommand = async () => {
@@ -185,7 +230,9 @@ export function DesktopUpdatesScreen() {
           footer={
             turning === true
               ? sharingCertificateText(label, m)
-              : certificateSharingText(certificate, m)
+              : asking !== null
+                ? sharingCertificateText(asking, m)
+                : (standing?.text ?? certificateSharingText(certificate, m))
           }
         >
           <ToggleRow
@@ -193,7 +240,7 @@ export function DesktopUpdatesScreen() {
             icon="key"
             title={m(msg("Share signing certificate with linked Macs"))}
             value={turning ?? certificate.sharing !== "off"}
-            disabled={!canShare || turning !== null}
+            disabled={!canShare || busy}
             onChange={(enabled) => void share(enabled)}
           />
           {certificate.sharing === "outdated" && canShare ? (
@@ -205,8 +252,35 @@ export function DesktopUpdatesScreen() {
               onPress={() => void share(true)}
             />
           ) : null}
+          {step !== null && administered.has(step.mac.environmentId) ? (
+            <ActionRow
+              key="add"
+              icon="plus"
+              title={
+                step.kind === "share"
+                  ? m(msg("Share the one for public releases too"))
+                  : m(msg`Add it to ${{ machine: step.mac.label }}`)
+              }
+              busy={asking !== null}
+              disabled={busy}
+              spinner
+              onPress={() => void add(step.mac)}
+            />
+          ) : null}
+          {choosable.length > 0 && !choosing ? (
+            <ActionRow
+              key="public"
+              icon="ellipsis"
+              title={m(msg("Public releases…"))}
+              disabled={busy}
+              onPress={() => setChoosing(true)}
+            />
+          ) : null}
         </GroupedSection>
       )}
+      {certificate !== null && choosing && choosable.length > 0 ? (
+        <PublicCertificateSection key="public-certificate" macs={choosable} />
+      ) : null}
       {setup !== null && canInstall ? (
         <GroupedSection
           key="install"

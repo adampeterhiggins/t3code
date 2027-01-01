@@ -121,8 +121,11 @@ export class DesktopBuilds extends Context.Service<
     >;
     /** Storage devices, after asking linked environments what they share. */
     readonly storageDevices: Effect.Effect<ReadonlyArray<StorageDeviceSummary>>;
-    /** Asks linked Macs and storage devices for a signing certificate, and whether to share it. */
-    readonly learnCertificate: Effect.Effect<void>;
+    /**
+     * Asks linked Macs and storage devices for signing certificates, and whether to share them.
+     * Answers with the names of those that could not be asked.
+     */
+    readonly learnCertificate: Effect.Effect<ReadonlyArray<string>>;
   }
 >()("t3/desktopBuilds/DesktopBuilds") {}
 
@@ -265,7 +268,7 @@ const make = Effect.gen(function* () {
 
   /** Only a Mac's desktop app takes part: a phone has no use for a key, and a server no keychain. */
   const learnCertificate = Effect.gen(function* () {
-    if ((yield* signing.app) === undefined) return;
+    if ((yield* signing.app) === undefined) return [];
     const { environmentId: here, label } = yield* environment.getDescriptor;
     const body: PeerLinkSigningCertificateRequest = {
       environmentId: here,
@@ -274,7 +277,7 @@ const make = Effect.gen(function* () {
     };
     const askLinks = Effect.forEach(
       yield* linkedEnvironments,
-      ({ environmentId }) =>
+      ({ environmentId, label: name }) =>
         request(
           environmentId,
           (url) =>
@@ -293,12 +296,14 @@ const make = Effect.gen(function* () {
           Effect.flatMap((answer) =>
             answer === undefined ? Effect.void : certificate.receive(environmentId, answer),
           ),
-          Effect.ignore,
+          Effect.as([]),
+          Effect.orElseSucceed(() => [name]),
         ),
-      { concurrency: 8, discard: true },
+      { concurrency: 8 },
     );
-    yield* Effect.all([askLinks, certificate.syncDevices], { concurrency: 2, discard: true });
-  }).pipe(Effect.ignore({ log: true }), Effect.withSpan("DesktopBuilds.learnCertificate"));
+    const unreachable = yield* Effect.all([askLinks, certificate.syncDevices], { concurrency: 2 });
+    return [...new Set(unreachable.flat(2))];
+  }).pipe(Effect.withSpan("DesktopBuilds.learnCertificate"));
 
   const gather = Effect.gen(function* () {
     // Not awaited: a device learned now is asked at the next check.

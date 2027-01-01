@@ -1,9 +1,10 @@
-// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- Standalone macOS release script uses Node subprocesses and terminal output.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console, effecttsgo/global-fetch -- Standalone macOS release script uses Node subprocesses and terminal output.
 /**
  * Publishes the last `make update-next` build as a GitHub release, without building again.
  *
  * It signs the copy that was set aside before signing (see sign-macos-local.ts) with the public
- * certificate and points its updates at GitHub. `--dry-run` stops before uploading.
+ * certificate all your Macs agreed on and points its updates at GitHub. `--dry-run` stops before
+ * uploading.
  */
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
@@ -11,12 +12,22 @@ import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 
+import {
+  type DesktopBuild,
+  parseDesktopBuild,
+  releasedManifestUrl,
+  releaseUpdatesFrom,
+} from "@t3tools/shared/desktopBuilds";
+import * as Option from "effect/Option";
+
 import signMacOS from "./sign-macos.ts";
 import { UNSIGNED_DIRECTORY, UNSIGNED_ENTITLEMENTS } from "./sign-macos-local.ts";
 
 const root = NodeURL.fileURLToPath(new URL("../", import.meta.url));
 const output = NodePath.join(root, "release-mock/public");
-const publicIdentity = process.env.PUBLIC_IDENTITY?.trim() || "T3 Code Local Signing";
+/** Set only by someone who picks one for this release, by name or fingerprint. */
+const pickedIdentity = process.env.PUBLIC_IDENTITY?.trim() ?? "";
+const DEFAULT_IDENTITY = "T3 Code Local Signing";
 
 function read(command: string, args: ReadonlyArray<string>): string {
   return NodeChildProcess.execFileSync(command, args, {
@@ -65,6 +76,45 @@ function privateAddresses(identities: string): ReadonlyArray<string> {
   return [...new Set(`${identities}\n${gitEmail}`.match(/[\w.%+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? [])];
 }
 
+function desktopBuilds(...args: ReadonlyArray<string>): string {
+  return read("node", ["apps/server/src/bin.ts", "desktop-builds", ...args]);
+}
+
+/** The certificate to sign with, and whether someone picked it over the one in use before. */
+function publicCertificate(): { readonly fingerprint: string; readonly picked: boolean } {
+  const [listed = "", chosen] =
+    pickedIdentity === "" ? desktopBuilds("certificate", "releases").split(" ") : [];
+  if (listed === "undecided") {
+    throw new Error(
+      "Your Macs have different certificates for public releases. Choose one in T3 Code first, under Settings > Environments > Updates on your Macs.",
+    );
+  }
+  const wanted = listed || pickedIdentity || DEFAULT_IDENTITY;
+  const fingerprint = read("security", ["find-identity", "-v", "-p", "codesigning"])
+    .split("\n")
+    .find((line) => line.includes(` ${wanted} `) || line.includes(`"${wanted}"`))
+    ?.match(/[0-9A-F]{40}/)?.[0];
+  if (fingerprint === undefined) {
+    throw new Error(
+      listed === ""
+        ? `No certificate "${wanted}" on this Mac. Run 'make update-cert'.`
+        : "The certificate your Macs use for public releases is not on this one. Run 'make update-cert' to add it.",
+    );
+  }
+  return { fingerprint, picked: pickedIdentity !== "" || chosen === "chosen" };
+}
+
+/** The latest release's manifest, or null when nothing was released. */
+async function latestRelease(url: string): Promise<DesktopBuild | null> {
+  const response = await fetch(url);
+  if (response.status === 404) return null;
+  const release = Option.getOrNull(parseDesktopBuild(await response.text()));
+  if (!response.ok || release === null) {
+    throw new Error("Could not read the latest release to check what it was signed with.");
+  }
+  return release;
+}
+
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const commit = releasedCommit();
@@ -73,12 +123,13 @@ async function main() {
   if (!appName) throw new Error("The unsigned build is missing. Run 'make update-next' again.");
 
   const identities = read("security", ["find-identity", "-v", "-p", "codesigning"]);
-  const identity = identities
-    .split("\n")
-    .find((line) => line.includes(`"${publicIdentity}"`))
-    ?.match(/[0-9A-F]{40}/)?.[0];
-  if (!identity) {
-    throw new Error(`No certificate "${publicIdentity}" on this Mac. Run 'make update-cert'.`);
+  const { fingerprint: identity, picked } = publicCertificate();
+  const latest = await latestRelease(releasedManifestUrl(`https://github.com/${owner}/${repo}`)!);
+  const updates = releaseUpdatesFrom(latest, identity, picked);
+  if (updates === "refused") {
+    throw new Error(
+      "The latest release was signed with another certificate, so nobody who has it could update to this one. If you mean to change it, choose the new one in T3 Code first, under Settings > Environments > Updates on your Macs.",
+    );
   }
 
   NodeFS.rmSync(output, { recursive: true, force: true });
@@ -105,7 +156,7 @@ async function main() {
     `provider: github\nowner: ${owner}\nrepo: ${repo}\nreleaseType: release\nchannel: latest\n${cacheDirectory}\n`,
   );
 
-  console.log(`--> Signing ${version} with "${publicIdentity}"`);
+  console.log(`--> Signing ${version} with the public certificate ${identity.slice(0, 8)}`);
   await signMacOS({
     app,
     identity,
@@ -148,10 +199,17 @@ files:
 path: ${zipName}
 sha512: ${sha512}
 releaseDate: '${NodeFS.statSync(zip).mtime.toISOString()}'
+publicCertificate: ${identity}
 `,
   );
 
+  // Installed copies refuse it, and cannot say why.
+  const byHand =
+    updates === "by_hand"
+      ? "**Download this version by hand.** It is signed with a new certificate, so T3 Code cannot update to it from an earlier version. Replace the app in your Applications folder once; later updates work as before.\n\n"
+      : "";
   if (dryRun) {
+    if (byHand !== "") console.log(`The release notes will start with:\n${byHand.trim()}`);
     console.log(`Ready in ${output}. Nothing was uploaded.`);
     return;
   }
@@ -168,11 +226,16 @@ releaseDate: '${NodeFS.statSync(zip).mtime.toISOString()}'
     tag,
     "--latest",
     "--notes",
-    `Built from ${commit}.\n\nThis macOS app is not notarized by Apple. The first time you open it, macOS blocks it: go to **System Settings → Privacy & Security** and choose **Open Anyway**.`,
+    `${byHand}Built from ${commit}.\n\nThis macOS app is not notarized by Apple. The first time you open it, macOS blocks it: go to **System Settings → Privacy & Security** and choose **Open Anyway**.`,
     zip,
     manifest,
   ]);
   console.log(`Released: ${url}`);
+  try {
+    desktopBuilds("released", identity);
+  } catch {
+    console.warn("Could not note this on your Macs. They find out from the release itself.");
+  }
 }
 
 try {

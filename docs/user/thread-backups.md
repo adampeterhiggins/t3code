@@ -17,6 +17,8 @@ You need an always-on device you can reach over SSH, such as a NAS. [Add it](./u
 
 T3 Code shows a recovery code the first time. **Keep it in your password manager.** Backups are encrypted, and if you lose every machine, the code is the only way to open them. It is the same for all your machines. Machines linked with full access get the device and the code from each other, so there you only turn backups on. To see the code again, select **Show…** next to **Recovery code**.
 
+While your Macs [share signing certificates](./updating.md#update-the-desktop-app-from-your-own-machines), the code unlocks those on the device too. Anyone with both could sign apps as you, including public releases, so do not keep the code on the device.
+
 The first backup starts right away and can take a while. Later ones run once a day and send only what changed. T3 Code has to be running, and a day that was missed is caught up when it next is. If there has been no good backup for three days, a warning appears at the bottom of the sidebar.
 
 - **Back up now** is in the same settings, in each thread's **Backup behavior** menu, and on mobile under **Settings → Thread backups**.
@@ -31,7 +33,7 @@ A backup holds the same things as [an export](./thread-migration.md#what-comes-a
 
 - **An earlier version**: choose **Backup behavior → Earlier versions…** in the thread's menu, then **Restore…**. Add it as a new thread, or replace the one that is here. The current version is backed up before it is replaced.
 - **A thread from any machine**: select **Browse…** next to **Threads on** your device, then **Restore**.
-- **Everything, on a new Mac**: add the storage device, select **Turn on…** under **Thread backups**, and enter your recovery code. Then select **Browse…** and **Restore all…**. It shows what will be added first. Clone your repositories before that to have threads land in them.
+- **Everything, on a new Mac**: add the storage device, select **Turn on…** under **Thread backups**, and enter your recovery code. Then select **Browse…** and **Restore all…**. It shows what will be added first. Clone your repositories before that to have threads land in them. If your Macs shared signing certificates, they come back when you enter the code, and T3 Code tells you which. macOS may ask for the login password.
 
 Restored threads keep their identity, so one that is also on another machine still shows once. Restoring never removes a thread. Threads you have carried on here are left alone and listed.
 

@@ -18,6 +18,8 @@ import { rawAsset } from "../rawAsset.ts";
 
 /** What Apple calls the free certificate the user's own builds are signed with. */
 const CERTIFICATE_NAME = "Apple Development";
+/** What `make update-cert` calls the self-signed one that public releases are signed with. */
+const PUBLIC_CERTIFICATE_NAME = "T3 Code Local Signing";
 /** macOS shows its own window for the keychain password, and someone has to walk over to it. */
 const EXPORT_TIMEOUT = Duration.minutes(3);
 
@@ -49,6 +51,14 @@ export interface SigningIdentity {
   readonly expiresAt: string;
 }
 
+/** One for public releases. It names nobody, so it has no team, and never signs the user's builds. */
+export interface PublicIdentity {
+  readonly fingerprint: string;
+  readonly madeAt: string;
+  /** Whether this Mac accepts what it signs. It cannot sign until then. */
+  readonly trusted: boolean;
+}
+
 /** An identity as it travels: a PKCS #12 file in base64, and its password. */
 export interface ExportedIdentity {
   readonly p12: string;
@@ -57,12 +67,14 @@ export interface ExportedIdentity {
 
 const sha256 = (text: string) => NodeCrypto.createHash("sha256").update(text).digest("hex");
 
-const readCertificate = (encoded: string | Uint8Array): SigningIdentity | undefined => {
+const readCertificate = (encoded: string | Uint8Array) => {
   try {
     const certificate = new NodeCrypto.X509Certificate(encoded);
     return {
+      name: /^CN=(.+)$/m.exec(certificate.subject)?.[1] ?? "",
       fingerprint: certificate.fingerprint.replaceAll(":", ""),
       team: /^OU=(.+)$/m.exec(certificate.subject)?.[1] ?? "",
+      madeAt: certificate.validFromDate.toISOString(),
       expiresAt: certificate.validToDate.toISOString(),
     };
   } catch {
@@ -85,6 +97,25 @@ export class MacSigning extends Context.Service<
       fingerprint: string,
     ) => Effect.Effect<ExportedIdentity, MacSigningError>;
     readonly importIdentity: (identity: ExportedIdentity) => Effect.Effect<void, MacSigningError>;
+    /** The certificates for public releases on this Mac, each once. */
+    readonly publicIdentities: Effect.Effect<ReadonlyArray<PublicIdentity>>;
+    /** Adds one unless it is there, then has macOS accept it, which asks for the login password. */
+    readonly trustPublicIdentity: (
+      fingerprint: string,
+      identity: ExportedIdentity | undefined,
+    ) => Effect.Effect<void, MacSigningError>;
+    /**
+     * Makes a certificate for public releases and adds it to this Mac, where macOS has yet to
+     * accept it.
+     */
+    readonly createPublicIdentity: Effect.Effect<
+      ExportedIdentity & Pick<PublicIdentity, "fingerprint" | "madeAt">,
+      MacSigningError
+    >;
+    /** Takes back one just made here that macOS was not allowed to accept. */
+    readonly discardPublicIdentity: (fingerprint: string) => Effect.Effect<void>;
+    /** Signs a small file with it, since a listed certificate can still have its key withheld. */
+    readonly trySigning: (fingerprint: string) => Effect.Effect<void, MacSigningError>;
     /** Whether Apple's developer tools are installed. */
     readonly hasDeveloperTools: Effect.Effect<boolean>;
   }
@@ -173,40 +204,63 @@ const make = Effect.gen(function* () {
     Effect.orElseSucceed(() => undefined),
   );
 
-  const identities = Effect.gen(function* () {
+  const readCertificates = (name: string) =>
+    ask("/usr/bin/security", ["find-certificate", "-a", "-c", name, "-p", keychain]).pipe(
+      Effect.map((found) =>
+        [
+          ...(found?.stdout ?? "").matchAll(
+            /-----BEGIN CERTIFICATE-----[^-]+-----END CERTIFICATE-----/g,
+          ),
+        ].flatMap(([pem]) => {
+          const certificate = readCertificate(pem);
+          return certificate === undefined ? [] : [{ ...certificate, pem }];
+        }),
+      ),
+    );
+
+  /** Certificates that have their key here, each once and the longest-lasting first. */
+  const findIdentities = Effect.fn("MacSigning.findIdentities")(function* (
+    search: string,
+    named: (name: string) => boolean,
+  ) {
     if (!onMac) return [];
-    const listed = yield* Effect.all(
+    const [identities, certificates] = yield* Effect.all(
       [
-        ask("/usr/bin/security", ["find-identity", "-v", "-p", "codesigning", keychain]),
-        ask("/usr/bin/security", [
-          "find-certificate",
-          "-a",
-          "-c",
-          CERTIFICATE_NAME,
-          "-p",
-          keychain,
-        ]),
+        ask("/usr/bin/security", ["find-identity", "-p", "codesigning", keychain]),
+        readCertificates(search),
       ],
       { concurrency: 2 },
     );
-    // The first list is of valid certificates with their keys, the second says what is in them.
-    const usable = new Set(
-      [...(listed[0]?.stdout ?? "").matchAll(/^\s*\d+\) ([0-9A-F]{40}) "(.+)"$/gm)].flatMap(
-        ([, fingerprint, name]) =>
-          name!.startsWith(`${CERTIFICATE_NAME}: `) ? [fingerprint!] : [],
-      ),
-    );
-    const found = new Map<string, SigningIdentity>();
-    for (const [pem] of (listed[1]?.stdout ?? "").matchAll(
-      /-----BEGIN CERTIFICATE-----[^-]+-----END CERTIFICATE-----/g,
-    )) {
-      const identity = readCertificate(pem);
-      if (identity !== undefined && usable.has(identity.fingerprint)) {
-        found.set(identity.fingerprint, identity);
+    // First every one with a key, then those macOS accepts. Neither says what is in them.
+    const [withKey = "", accepted = ""] = (identities?.stdout ?? "").split("Valid identities only");
+    const found = new Map<string, SigningIdentity & PublicIdentity>();
+    for (const { name, fingerprint, team, madeAt, expiresAt } of certificates) {
+      if (named(name) && withKey.includes(fingerprint)) {
+        const trusted = accepted.includes(fingerprint);
+        found.set(fingerprint, { fingerprint, team, madeAt, expiresAt, trusted });
       }
     }
     return [...found.values()].sort((a, b) => b.expiresAt.localeCompare(a.expiresAt));
-  }).pipe(Effect.withSpan("MacSigning.identities"));
+  });
+
+  const identities = findIdentities(CERTIFICATE_NAME, (name) =>
+    name.startsWith(`${CERTIFICATE_NAME}: `),
+  ).pipe(
+    Effect.map((found) =>
+      found.flatMap(({ fingerprint, team, expiresAt, trusted }) =>
+        trusted ? [{ fingerprint, team, expiresAt }] : [],
+      ),
+    ),
+  );
+
+  const publicIdentities = findIdentities(
+    PUBLIC_CERTIFICATE_NAME,
+    (name) => name === PUBLIC_CERTIFICATE_NAME,
+  ).pipe(
+    Effect.map((found) =>
+      found.map(({ fingerprint, madeAt, trusted }) => ({ fingerprint, madeAt, trusted })),
+    ),
+  );
 
   const exportIdentity: MacSigning["Service"]["exportIdentity"] = Effect.fn(
     "MacSigning.exportIdentity",
@@ -271,7 +325,161 @@ const make = Effect.gen(function* () {
     ),
   );
 
+  const trustPublicIdentity: MacSigning["Service"]["trustPublicIdentity"] = Effect.fn(
+    "MacSigning.trustPublicIdentity",
+  )(
+    function* (fingerprint, identity) {
+      const find = publicIdentities.pipe(
+        Effect.map((found) => found.find((held) => held.fingerprint === fingerprint)),
+      );
+      if ((yield* find) === undefined && identity !== undefined) yield* importIdentity(identity);
+      const held = yield* find;
+      if (held?.trusted === true) return;
+      const pem = (yield* readCertificates(PUBLIC_CERTIFICATE_NAME)).find(
+        (certificate) => certificate.fingerprint === fingerprint,
+      )?.pem;
+      if (held === undefined || pem === undefined) {
+        return yield* new MacSigningError({
+          message: "macOS did not accept the certificate for public releases.",
+        });
+      }
+      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-certificate-" });
+      const file = path.join(directory, "certificate.pem");
+      yield* fs.writeFileString(file, pem);
+      // Without this macOS does not list it for signing.
+      yield* runner.run({
+        command: "/usr/bin/security",
+        args: ["add-trusted-cert", "-r", "trustRoot", "-p", "codeSign", "-k", keychain, file],
+        timeout: EXPORT_TIMEOUT,
+      });
+      if ((yield* find)?.trusted !== true) {
+        return yield* new MacSigningError({
+          message: "The certificate for public releases needs the Mac's login password. Try again.",
+        });
+      }
+    },
+    Effect.scoped,
+    Effect.mapError((cause) =>
+      cause._tag === "MacSigningError"
+        ? cause
+        : new MacSigningError({
+            message: "Could not add the certificate for public releases.",
+            cause,
+          }),
+    ),
+  );
+
+  const createPublicIdentity: MacSigning["Service"]["createPublicIdentity"] = Effect.gen(
+    function* () {
+      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-certificate-" });
+      const file = (name: string) => path.join(directory, name);
+      const password = (yield* random.uuidV4()) + (yield* random.uuidV4());
+      const openssl = Effect.fnUntraced(function* (args: ReadonlyArray<string>, stdin?: string) {
+        // macOS's own. Another one on PATH may write files the keychain cannot read.
+        const result = yield* runner.run({
+          command: "/usr/bin/openssl",
+          args,
+          timeout: Duration.seconds(60),
+          ...(stdin === undefined ? {} : { stdin }),
+        });
+        if (Number(result.code) !== 0) {
+          return yield* new MacSigningError({ message: "Could not make a new certificate." });
+        }
+      });
+      // CA:true lets it anchor its own trust, without which macOS never lists it for signing.
+      yield* openssl([
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-days",
+        "3650",
+        "-keyout",
+        file("key.pem"),
+        "-out",
+        file("certificate.pem"),
+        "-subj",
+        `/CN=${PUBLIC_CERTIFICATE_NAME}`,
+        "-addext",
+        "extendedKeyUsage=critical,codeSigning",
+        "-addext",
+        "keyUsage=critical,digitalSignature,keyCertSign",
+        "-addext",
+        "basicConstraints=critical,CA:true",
+      ]);
+      yield* openssl(
+        [
+          "pkcs12",
+          "-export",
+          "-name",
+          PUBLIC_CERTIFICATE_NAME,
+          "-passout",
+          "stdin",
+          "-inkey",
+          file("key.pem"),
+          "-in",
+          file("certificate.pem"),
+          "-out",
+          file("certificate.p12"),
+        ],
+        `${password}\n`,
+      );
+      const made = readCertificate(yield* fs.readFile(file("certificate.pem")));
+      if (made === undefined) {
+        return yield* new MacSigningError({ message: "Could not make a new certificate." });
+      }
+      const p12 = Buffer.from(yield* fs.readFile(file("certificate.p12"))).toString("base64");
+      yield* importIdentity({ p12, password });
+      return { fingerprint: made.fingerprint, madeAt: made.madeAt, p12, password };
+    },
+  ).pipe(
+    Effect.scoped,
+    Effect.mapError((cause) =>
+      cause._tag === "MacSigningError"
+        ? cause
+        : new MacSigningError({ message: "Could not make a new certificate.", cause }),
+    ),
+    Effect.withSpan("MacSigning.createPublicIdentity"),
+  );
+
+  const discardPublicIdentity: MacSigning["Service"]["discardPublicIdentity"] = Effect.fn(
+    "MacSigning.discardPublicIdentity",
+  )(function* (fingerprint) {
+    yield* ask("/usr/bin/security", ["delete-identity", "-Z", fingerprint, keychain]);
+  });
+
+  const trySigning: MacSigning["Service"]["trySigning"] = Effect.fn("MacSigning.trySigning")(
+    function* (fingerprint) {
+      const directory = yield* fs.makeTempDirectoryScoped({ prefix: "t3-signing-" });
+      const file = path.join(directory, "signed");
+      yield* fs.writeFileString(file, "T3 Code");
+      const result = yield* runner.run({
+        command: "/usr/bin/codesign",
+        args: ["--sign", fingerprint, "--keychain", keychain, "--timestamp=none", file],
+        timeout: EXPORT_TIMEOUT,
+      });
+      if (Number(result.code) !== 0) {
+        return yield* new MacSigningError({
+          message:
+            "That Mac could not sign with the certificate. When macOS asks, choose Always Allow.",
+        });
+      }
+    },
+    Effect.scoped,
+    Effect.mapError((cause) =>
+      cause._tag === "MacSigningError"
+        ? cause
+        : new MacSigningError({ message: "That Mac could not sign with the certificate.", cause }),
+    ),
+  );
+
   return MacSigning.of({
+    publicIdentities,
+    trustPublicIdentity,
+    createPublicIdentity,
+    discardPublicIdentity,
+    trySigning,
     app: yield* Effect.cached(readApp),
     signerOfBuild,
     identities,

@@ -4,14 +4,18 @@ import * as NodeCrypto from "node:crypto";
 
 import {
   DesktopUpdateSetupError,
+  type AddSigningCertificatesResult,
   type DesktopBuildRequirement,
   type DesktopInstallLink,
   type DesktopUpdateSetup as Setup,
+  type PublicCertificatesResult,
 } from "@t3tools/contracts/desktopUpdateSetup";
 import {
   DESKTOP_INSTALL_ROUTE,
   desktopBuildFile,
   isNewerDesktopBuild,
+  parseDesktopBuild,
+  releasedManifestUrl,
   type DesktopBuild,
 } from "@t3tools/shared/desktopBuilds";
 import { compareSemverVersions } from "@t3tools/shared/semver";
@@ -28,6 +32,7 @@ import * as Path from "effect/Path";
 import * as Ref from "effect/Ref";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
+import * as HttpClient from "effect/http/HttpClient";
 
 import * as ServerConfig from "../config.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
@@ -41,6 +46,7 @@ import * as SigningCertificate from "./SigningCertificate.ts";
 
 /** How long the settings page waits for machines that may be asleep. */
 const STATUS_TIMEOUT = Duration.seconds(5);
+const RELEASE_TIMEOUT = Duration.seconds(8);
 const INSTALL_LINK_LIFETIME = Duration.hours(1);
 /** Only a T3 Code checkout that can release builds has it. */
 const SOURCE_MARKER = "scripts/release-desktop-build.ts";
@@ -66,6 +72,13 @@ export class DesktopUpdateSetup extends Context.Service<
     readonly status: Effect.Effect<Setup | null>;
     /** Replaces this Mac's app with the newest build. The app quits a moment after it succeeds. */
     readonly replaceApp: Effect.Effect<{ readonly version: string }, DesktopUpdateSetupError>;
+    /**
+     * Brings this Mac and the list of signing certificates up to date with each other, for when
+     * someone is at the Mac: macOS may ask for the login password.
+     */
+    readonly addCertificates: Effect.Effect<AddSigningCertificatesResult>;
+    /** What public releases can be signed with, after looking up what signed the latest one. */
+    readonly publicCertificates: Effect.Effect<PublicCertificatesResult>;
     readonly createInstallLink: Effect.Effect<DesktopInstallLink, DesktopUpdateSetupError>;
     /** The installer behind a link, or undefined when its token is wrong or too old. */
     readonly installer: (token: string) => Effect.Effect<string | undefined>;
@@ -83,6 +96,7 @@ const make = Effect.gen(function* () {
   const builds = yield* DesktopBuilds.DesktopBuilds;
   const signing = yield* MacSigning.MacSigning;
   const certificate = yield* SigningCertificate.SigningCertificate;
+  const httpClient = yield* HttpClient.HttpClient;
   const layerScope = yield* Scope.Scope;
   const installers = yield* Ref.make<
     ReadonlyMap<string, { readonly script: string; readonly expiresAt: number }>
@@ -90,30 +104,34 @@ const make = Effect.gen(function* () {
   const replacing = yield* Ref.make(false);
   const problemFile = store.filePath("set-up-problem.txt");
 
+  /** The projects here that are T3 Code itself. */
+  const checkouts = projects.list().pipe(
+    Effect.flatMap((rows) =>
+      Effect.filter(
+        rows.map(({ workspaceRoot }) => workspaceRoot),
+        (root) => fs.exists(path.join(root, SOURCE_MARKER)).pipe(Effect.orElseSucceed(() => false)),
+        { concurrency: 8 },
+      ),
+    ),
+    Effect.orElseSucceed(() => []),
+  );
+
   const buildingNeeds = Effect.gen(function* () {
-    const [identities, tools, source] = yield* Effect.all(
+    const [identities, list, tools, source] = yield* Effect.all(
       [
         signing.identities,
+        certificate.list,
         signing.hasDeveloperTools,
-        projects.list().pipe(
-          Effect.flatMap((rows) =>
-            Effect.forEach(
-              rows,
-              ({ workspaceRoot }) =>
-                fs
-                  .exists(path.join(workspaceRoot, SOURCE_MARKER))
-                  .pipe(Effect.orElseSucceed(() => false)),
-              { concurrency: 8 },
-            ),
-          ),
-          Effect.map((found) => found.includes(true)),
-          Effect.orElseSucceed(() => false),
-        ),
+        checkouts.pipe(Effect.map((found) => found.length > 0)),
       ],
       { concurrency: "unbounded" },
     );
+    const canSign =
+      list === null
+        ? identities.length > 0
+        : identities.some(({ fingerprint }) => fingerprint === list.builds);
     const needs: ReadonlyArray<DesktopBuildRequirement> = [
-      ...(identities.length > 0 ? [] : (["certificate"] as const)),
+      ...(canSign ? [] : (["certificate"] as const)),
       ...(tools ? [] : (["tools"] as const)),
       ...(source ? [] : (["source"] as const)),
     ];
@@ -136,11 +154,12 @@ const make = Effect.gen(function* () {
   const status = Effect.gen(function* () {
     const app = yield* signing.app;
     if (app === undefined) return null;
-    const [newest, needs, held, problem] = yield* Effect.all(
+    const [newest, needs, held, standing, problem] = yield* Effect.all(
       [
         newestKnown,
         buildingNeeds,
         certificate.summary,
+        certificate.publicStanding,
         fs.readFileString(problemFile).pipe(
           Effect.map((text) => text.trim() || null),
           Effect.orElseSucceed(() => null),
@@ -161,8 +180,56 @@ const make = Effect.gen(function* () {
       setUpProblem: problem,
       buildingNeeds: needs,
       certificate: held,
+      ...(standing === undefined ? {} : { publicCertificate: standing }),
     };
   }).pipe(Effect.withSpan("DesktopUpdateSetup.status"));
+
+  /** Notes which certificate signed the latest release, which its manifest says. */
+  const checkRelease = Effect.gen(function* () {
+    const [checkout] = yield* checkouts;
+    if (checkout === undefined) return "unknown" as const;
+    const remote = yield* runner.run({
+      command: "git",
+      args: ["-C", checkout, "remote", "get-url", "origin"],
+      timeout: RELEASE_TIMEOUT,
+    });
+    const url = releasedManifestUrl(remote.stdout);
+    if (url === undefined) return "unknown" as const;
+    const response = yield* httpClient.get(url);
+    if (response.status === 404) return "no" as const;
+    const release = Option.getOrUndefined(parseDesktopBuild(yield* response.text));
+    if (response.status !== 200 || release === undefined) return "unknown" as const;
+    const { publicCertificate: fingerprint, releaseDate = "" } = release.manifest;
+    const releasedAt = Date.parse(releaseDate);
+    if (fingerprint !== undefined && Number.isFinite(releasedAt)) {
+      yield* certificate.recordReleased(fingerprint, releasedAt);
+    }
+    return "yes" as const;
+  }).pipe(
+    Effect.timeout(RELEASE_TIMEOUT),
+    Effect.orElseSucceed(() => "unknown" as const),
+    Effect.withSpan("DesktopUpdateSetup.checkRelease"),
+  );
+
+  const addCertificates = Effect.gen(function* () {
+    if ((yield* signing.app) === undefined) return { certificates: null };
+    const unreachable = yield* builds.learnCertificate;
+    if ((yield* certificate.list)?.releases === "undecided") yield* checkRelease;
+    const added = yield* certificate.addHere;
+    // So a copy is on the storage devices before this Mac goes to sleep.
+    yield* certificate.syncDevices;
+    return { certificates: { ...added, unreachable } };
+  }).pipe(Effect.withSpan("DesktopUpdateSetup.addCertificates"));
+
+  const publicCertificates = Effect.gen(function* () {
+    if ((yield* signing.app) === undefined) {
+      return { certificates: [], chosenAt: null, published: "unknown" as const };
+    }
+    const checked = yield* checkRelease;
+    const known = yield* certificate.publicCertificates;
+    const released = known.certificates.some(({ releasedAt }) => releasedAt !== null);
+    return { ...known, published: released ? ("yes" as const) : checked };
+  }).pipe(Effect.withSpan("DesktopUpdateSetup.publicCertificates"));
 
   const newestBuild = Effect.gen(function* () {
     const { newest } = yield* builds.check;
@@ -293,7 +360,14 @@ const make = Effect.gen(function* () {
       : undefined;
   });
 
-  return DesktopUpdateSetup.of({ status, replaceApp, createInstallLink, installer });
+  return DesktopUpdateSetup.of({
+    status,
+    replaceApp,
+    addCertificates,
+    publicCertificates,
+    createInstallLink,
+    installer,
+  });
 });
 
 export const layer = Layer.effect(DesktopUpdateSetup, make);
