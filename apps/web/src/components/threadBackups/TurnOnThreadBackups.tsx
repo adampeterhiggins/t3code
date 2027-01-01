@@ -1,4 +1,8 @@
 import {
+  addedCertificatesText,
+  macDesktopApp,
+} from "@t3tools/client-runtime/state/desktopUpdateSetup";
+import {
   atomCommandFailureMessage,
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -12,6 +16,8 @@ import { T, useGT, useMessages, Var } from "gt-react";
 import { HardDriveIcon } from "lucide-react";
 import { useId, useState } from "react";
 
+import { desktopUpdateSetupEnvironment } from "~/state/desktopUpdateSetup";
+import { useEnvironment } from "~/state/environments";
 import { useEnvironmentQuery } from "~/state/query";
 import { storageDeviceEnvironment } from "~/state/storageDevices";
 import { threadBackupEnvironment } from "~/state/threadBackups";
@@ -28,6 +34,7 @@ import {
 import { Input } from "../ui/input";
 import { Radio, RadioGroup } from "../ui/radio-group";
 import { Spinner } from "../ui/spinner";
+import { stackedThreadToast, toastManager } from "../ui/toast";
 import { RecoveryCodeBody, RecoveryCodeHint } from "./RecoveryCode";
 import { runThreadBackupJob } from "./threadBackupActions";
 
@@ -64,13 +71,34 @@ export function TurnOnThreadBackups({
   const [picked, setPicked] = useState(deviceId);
   const [needsCode, setNeedsCode] = useState(false);
   const [code, setCode] = useState("");
-  const [newCode, setNewCode] = useState<string | null>(null);
+  const addCertificates = useAtomCommand(desktopUpdateSetupEnvironment.addCertificates, {
+    label: "add signing certificates",
+  });
+  const isMac = macDesktopApp(useEnvironment(environmentId)?.serverConfig) === "can_set_up";
+  const [newCode, setNewCode] = useState<{
+    readonly code: string;
+    readonly opensCertificates: boolean;
+  } | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const options = devices.data?.devices ?? [];
   const chosen = options.find(({ id }) => id === picked) ?? options[0];
 
-  if (newCode !== null) return <RecoveryCodeBody code={newCode} isNew />;
+  if (newCode !== null) return <RecoveryCodeBody {...newCode} isNew />;
+
+  const bringBackCertificates = async () => {
+    const result = await addCertificates({ environmentId, input: {} });
+    if (result._tag !== "Success") return;
+    const added = addedCertificatesText(result.value, machine, messages);
+    if (added === null) return;
+    toastManager.add(
+      stackedThreadToast({
+        type: added.complete ? "info" : "warning",
+        title: gt`Signing certificates`,
+        description: added.text,
+      }),
+    );
+  };
 
   const submit = async () => {
     if (chosen === undefined || pending) return;
@@ -86,8 +114,11 @@ export function TurnOnThreadBackups({
     setPending(false);
     if (result._tag === "Success") {
       void runThreadBackupJob("backup", environmentId, {});
-      if (result.value.newRecoveryCode === null) onClose();
-      else setNewCode(result.value.newRecoveryCode);
+      const { newRecoveryCode, opensCertificates } = result.value;
+      // The code just typed may be all that is left of the user's Macs.
+      if (needsCode && isMac) void bringBackCertificates();
+      if (newRecoveryCode === null) onClose();
+      else setNewCode({ code: newRecoveryCode, opensCertificates: opensCertificates === true });
       return;
     }
     if (isAtomCommandInterrupted(result)) return;
@@ -187,6 +218,14 @@ export function TurnOnThreadBackups({
             <p className="text-muted-foreground text-xs">
               <RecoveryCodeHint device={chosen.label} />
             </p>
+            {isMac ? (
+              <p className="text-muted-foreground text-xs">
+                <T>
+                  Your signing certificates come back too, if they are kept there. macOS may then
+                  ask for the login password on the screen of <Var>{machine}</Var>.
+                </T>
+              </p>
+            ) : null}
           </div>
         ) : null}
         {error === null ? null : (

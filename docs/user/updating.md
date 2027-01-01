@@ -46,7 +46,7 @@ If you build your own desktop app, your machines can update each other without a
 This works for builds made with `make update-next`. The regular releases are unchanged.
 
 1. Sign every build with the same certificate. The app refuses an update signed with another one.
-   Run `make update-cert` to set it up. It uses your Apple Development certificate, which is free
+   Run `make update-cert` to set it up, or to get the ones your other Macs share. It uses your Apple Development certificate, which is free
    from **Xcode → Settings → Accounts → Manage Certificates**.
 2. [Link your machines](./remote-access.md#link-another-environment). Each then offers its newest
    build to the others.
@@ -57,10 +57,11 @@ This works for builds made with `make update-next`. The regular releases are unc
    - For a Mac without your build, select **Install on another Mac**, then paste the command into
      Terminal there. It works for an hour. Link the Mac afterwards.
    - To build on your other Macs too, turn on **Share signing certificate with linked Macs**. One switch
-     covers all your Macs. Each one linked with full access gets the certificate at its next update
-     check and passes it on. macOS may ask for a password once. Anyone who has the certificate can
-     sign apps as you, so only do this if every Mac you link is yours. Turning it off, or unlinking a
-     Mac, does not remove copies already shared.
+     covers all your Macs. Each one linked with full access gets the certificate for your own builds, and
+     the one for public releases if you have one, and passes them on. The line below the switch says
+     which Macs have them and what is left to do. macOS may ask for the login password once for each.
+     Anyone who has the certificates can sign apps as you, so only do this if every Mac you link is
+     yours. Turning it off, or unlinking a Mac, does not remove copies already shared.
 4. To update while the other machines sleep, add an always-on device such as a NAS: **Settings →
    Environments → Storage devices → Add** on web and desktop, or **Settings → Environments**, a
    machine, then **Storage devices** on mobile. It needs SSH turned on and a user with a home folder. On a Synology NAS, that means
@@ -72,12 +73,28 @@ not save it. Machines linked with full access pick the device up from each other
 update check. Agents never run on a storage device. It can also hold
 [threads and their backups](./thread-backups.md).
 
-While certificate sharing is on, the device also keeps an encrypted copy of the certificate for Macs
-that are awake when the others are not. The device cannot read it.
+While certificate sharing is on, the device also keeps an encrypted copy of the certificates, for Macs
+that are awake when the others are not. The device cannot read it. If threads are backed up there, your
+recovery code opens it too, so a new Mac can [get them back](./thread-backups.md#get-threads-back) after
+you lose the others.
 
 To stop using one, select **Remove** on the machine where you added it. The builds on it stay. If it
 was off at the time, T3 Code tells you which lines to delete there so it no longer accepts your
 machines' keys.
+
+### Change the certificate for public releases
+
+If you publish your build on GitHub with `make update-release`, it is signed with a certificate of its
+own, which `make update-cert` makes the first time. To see which one or change it, turn on certificate sharing, then select **Public releases…** below
+it, on any device. Choose one that a Mac has, or make a new one on a Mac you pick. macOS may ask for the
+login password on that Mac. All your Macs then use it, and the old one is kept in case you switch back.
+
+People who installed a release signed with the old certificate cannot update to the next one. They have
+to download the app again, once. T3 Code warns you first, and the next release's notes say so.
+
+Changing it does not help if someone got hold of the old certificate's key. Copies of the app that are
+already installed keep accepting updates signed with it until they are installed again, so tell people
+to do that.
 
 ## Switch between Stable and Nightly
 

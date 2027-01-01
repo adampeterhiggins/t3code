@@ -1,3 +1,4 @@
+import { recoveryCodeOpensCertificatesText } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import { atomCommandFailureMessage } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
@@ -15,11 +16,14 @@ import { stackedThreadToast, toastManager } from "../ui/toast";
 export function RecoveryCodeBody({
   code,
   isNew,
+  opensCertificates,
 }: {
   readonly code: string;
   readonly isNew: boolean;
+  readonly opensCertificates: boolean;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const { copyToClipboard, isCopied } = useCopyToClipboard({
     target: {
       target: "recovery code",
@@ -45,6 +49,11 @@ export function RecoveryCodeBody({
             {isCopied ? gt`Copied` : gt`Copy`}
           </Button>
         </div>
+        {opensCertificates ? (
+          <p className="text-muted-foreground text-sm">
+            {recoveryCodeOpensCertificatesText(messages)}
+          </p>
+        ) : null}
       </DialogPanel>
       <DialogFooter>
         <DialogClose render={<Button />}>
@@ -67,14 +76,17 @@ export function ShowRecoveryCode({
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const [code, setCode] = useState<string | null>(null);
+  const [code, setCode] = useState<{
+    readonly recoveryCode: string;
+    readonly opensCertificates?: boolean;
+  } | null>(null);
   const read = useAtomCommand(threadBackupEnvironment.recoveryCode, {
     reportFailure: false,
     reportDefect: false,
   });
   const show = async () => {
     const result = await read({ environmentId, input: {} });
-    if (result._tag === "Success") return setCode(result.value.recoveryCode);
+    if (result._tag === "Success") return setCode(result.value);
     toastManager.add(
       stackedThreadToast({
         type: "error",
@@ -96,7 +108,13 @@ export function ShowRecoveryCode({
       </Button>
       <Dialog open={code !== null} onOpenChange={(open) => !open && setCode(null)}>
         <DialogPopup className="max-w-md">
-          {code === null ? null : <RecoveryCodeBody code={code} isNew={false} />}
+          {code === null ? null : (
+            <RecoveryCodeBody
+              code={code.recoveryCode}
+              isNew={false}
+              opensCertificates={code.opensCertificates === true}
+            />
+          )}
         </DialogPopup>
       </Dialog>
     </>

@@ -43,9 +43,12 @@ import {
   PeerLinkThreadReadError,
 } from "./peerLink.ts";
 import {
+  AddSigningCertificatesResult,
   DesktopInstallLink,
   DesktopUpdateSetupError,
   DesktopUpdateStatusResult,
+  PublicCertificatesResult,
+  SetPublicCertificateInput,
   SigningCertificateSharingInput,
 } from "./desktopUpdateSetup.ts";
 import {
@@ -794,6 +797,9 @@ export const WS_METHODS = {
   desktopUpdatesReplaceApp: "desktopUpdates.replaceApp",
   desktopUpdatesCreateInstallLink: "desktopUpdates.createInstallLink",
   desktopUpdatesSetCertificateSharing: "desktopUpdates.setCertificateSharing",
+  desktopUpdatesAddCertificates: "desktopUpdates.addCertificates",
+  desktopUpdatesPublicCertificates: "desktopUpdates.publicCertificates",
+  desktopUpdatesSetPublicCertificate: "desktopUpdates.setPublicCertificate",
   serverGetSettings: "server.getSettings",
   serverUpdateSettings: "server.updateSettings",
   serverSuggestWorktreeCleanupIgnoredNames: "server.suggestWorktreeCleanupIgnoredNames",
@@ -1368,6 +1374,29 @@ const WsDesktopUpdatesSetCertificateSharingRpc = Rpc.make(
   WS_METHODS.desktopUpdatesSetCertificateSharing,
   {
     payload: SigningCertificateSharingInput,
+    error: Schema.Union([DesktopUpdateSetupError, EnvironmentAuthorizationError]),
+  },
+);
+
+const WsDesktopUpdatesAddCertificatesRpc = Rpc.make(WS_METHODS.desktopUpdatesAddCertificates, {
+  payload: Schema.Struct({}),
+  success: AddSigningCertificatesResult,
+  error: Schema.Union([DesktopUpdateSetupError, EnvironmentAuthorizationError]),
+});
+
+const WsDesktopUpdatesPublicCertificatesRpc = Rpc.make(
+  WS_METHODS.desktopUpdatesPublicCertificates,
+  {
+    payload: Schema.Struct({}),
+    success: PublicCertificatesResult,
+    error: EnvironmentAuthorizationError,
+  },
+);
+
+const WsDesktopUpdatesSetPublicCertificateRpc = Rpc.make(
+  WS_METHODS.desktopUpdatesSetPublicCertificate,
+  {
+    payload: SetPublicCertificateInput,
     error: Schema.Union([DesktopUpdateSetupError, EnvironmentAuthorizationError]),
   },
 );
@@ -2317,7 +2346,11 @@ const WsThreadBackupsSetUpRpc = Rpc.make(WS_METHODS.threadBackupsSetUp, {
 
 const WsThreadBackupsRecoveryCodeRpc = Rpc.make(WS_METHODS.threadBackupsRecoveryCode, {
   payload: Schema.Struct({}),
-  success: Schema.Struct({ recoveryCode: Schema.String }),
+  success: Schema.Struct({
+    recoveryCode: Schema.String,
+    /** Whether the code opens the user's signing certificates too. */
+    opensCertificates: Schema.optionalKey(Schema.Boolean),
+  }),
   error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
 });
 
@@ -3303,6 +3336,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsDesktopUpdatesReplaceAppRpc,
   WsDesktopUpdatesCreateInstallLinkRpc,
   WsDesktopUpdatesSetCertificateSharingRpc,
+  WsDesktopUpdatesAddCertificatesRpc,
+  WsDesktopUpdatesPublicCertificatesRpc,
+  WsDesktopUpdatesSetPublicCertificateRpc,
   WsServerDiscoverSourceControlRpc,
   WsServerCheckSecretSourceRpc,
   WsServerSearchAcpRegistryRpc,

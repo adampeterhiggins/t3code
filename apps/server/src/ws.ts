@@ -4520,9 +4520,17 @@ const layerWsRpc = (
           [WS_METHODS.historyCancel]: () => historyTransfer.cancel,
           [WS_METHODS.historySubscribe]: () => historyTransfer.changes,
           [WS_METHODS.threadBackupsSubscribe]: () => threadBackups.changes,
-          [WS_METHODS.threadBackupsSetUp]: (input) => threadBackups.setUp(input),
+          [WS_METHODS.threadBackupsSetUp]: (input) =>
+            Effect.all([threadBackups.setUp(input), signingCertificate.list]).pipe(
+              Effect.map(([result, list]) => ({ ...result, opensCertificates: list !== null })),
+            ),
           [WS_METHODS.threadBackupsRecoveryCode]: () =>
-            threadBackups.recoveryCode.pipe(Effect.map((recoveryCode) => ({ recoveryCode }))),
+            Effect.all([threadBackups.recoveryCode, signingCertificate.list]).pipe(
+              Effect.map(([recoveryCode, list]) => ({
+                recoveryCode,
+                opensCertificates: list !== null,
+              })),
+            ),
           [WS_METHODS.threadBackupsStart]: (input) => threadBackups.start(input),
           [WS_METHODS.threadBackupsCancel]: () => threadBackups.cancel.pipe(Effect.as({})),
           [WS_METHODS.threadBackupsLibrary]: (input) => threadBackups.library(input),
@@ -4580,6 +4588,12 @@ const layerWsRpc = (
             desktopUpdateSetup.createInstallLink,
           [WS_METHODS.desktopUpdatesSetCertificateSharing]: ({ enabled }) =>
             signingCertificate.setSharing(enabled),
+          [WS_METHODS.desktopUpdatesAddCertificates]: (_input) =>
+            desktopUpdateSetup.addCertificates,
+          [WS_METHODS.desktopUpdatesPublicCertificates]: (_input) =>
+            desktopUpdateSetup.publicCertificates,
+          [WS_METHODS.desktopUpdatesSetPublicCertificate]: ({ fingerprint }) =>
+            signingCertificate.setPublic(fingerprint),
           [WS_METHODS.peerLinksAnswerRequest]: (input) =>
             Effect.annotateCurrentSpan({ "orchestration_v2.thread_id": input.threadId }).pipe(
               Effect.andThen(peerLinkRequests.answer(input)),

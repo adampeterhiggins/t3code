@@ -2051,15 +2051,17 @@ One build serves both your own machines and the public, signed differently for e
 
 - **Your machines** get the build signed with an Apple Development certificate, which is free. macOS
   then asks once for access to the app's saved encryption key. A self-signed app is asked about after
-  every update, and does not finish starting until someone answers. `make update-cert` checks for the
-  certificate. Linked Macs can [share it](#setting-up-macs-and-sharing-a-certificate), or
+  every update, and does not finish starting until someone answers. `make update-cert` gets the
+  certificates your Macs [share](#setting-up-macs-and-sharing-certificates), or sets up the first ones.
+  Without sharing,
   `make update-cert-export` and `make update-cert-import` copy it, the self-signed one below, and the
   Apple certificate it depends on. Without it, `make update-next` stops.
 - **The public** gets it from `make update-release`, which is only ever run by hand. An Apple
   Development certificate contains its owner's email address, so each build sets the app aside before
   signing it. This signs that copy with the self-signed certificate from `make update-cert`, points
   its updates at the fork's GitHub releases, and uploads it. It refuses a build whose commit is not on
-  `main`, or one that contains an email address of yours. `DRY_RUN=1` stops before the upload. The
+  `main`, one that contains an email address of yours, or one signed with another certificate than the
+  latest release, unless you [chose it](#the-certificate-for-public-releases). `DRY_RUN=1` stops before the upload. The
   copy stays on the Mac that built it, so release from there.
 
 macOS lets an app update only to one signed with the same certificate, so changing it means setting up
@@ -2100,7 +2102,7 @@ it again if a device was off. These downloads are always whole files.
 
 Update checks count as use of a link, so a link between two Macs that are both on does not expire.
 
-#### Setting up Macs and sharing a certificate
+#### Setting up Macs and sharing certificates
 
 **Settings → Environments → Updates on your Macs** shows, for each connected Mac, its version,
 whether it gets updates from your machines, and what it still needs to build them: a certificate,
@@ -2114,21 +2116,67 @@ machine's own page. From there:
 - **Install on another Mac** makes a Terminal command for a Mac with no T3 Code, or the regular one.
   It works for an hour and runs the installer only if it matches a hash in the command.
 - **Share signing certificate with linked Macs**, off by default, is one setting for all your Macs. It
-  gives the certificate and its private key to every Mac linked with full access, so they can build
-  too. Each Mac that has it passes it on to Macs linked to it, so it reaches them all even when they
-  are not all linked to each other. They fetch it when they look for updates, over the link; on a
-  plain `http://` address, that is only as private as the network. macOS may ask for a password once,
-  on the Mac that turns it on, and a renewed certificate has to be shared again. Turning it off on any
-  Mac reaches the others the same way, and stops new Macs getting it; those that have it keep it. A
-  Mac that already has a certificate from another team keeps its own. Unlinking does not take it
-  back, and says so. Each server keeps the copy it passes on in its secret store until sharing is off.
-- **Storage devices keep a copy too**, so a Mac can get the certificate, or hear that sharing changed,
-  when no other Mac is awake. The copy is encrypted with a key your Macs give each other over full-access
-  links and never write to the device, because a device that could read it could sign a build your
-  Macs would install. So a Mac has to have been linked to the one that added the device first. Turning
-  sharing off replaces the copy, and removing the device deletes it.
+  gives the certificate for your own builds, and the one for public releases if you have one, with their
+  private keys to every Mac linked with full access. Each Mac passes them on to Macs linked to it, so
+  they reach them all even when they are not all linked to each other. They travel when a Mac looks for
+  updates, over the link; on a plain `http://` address, that is only as private as the network. Turning
+  it off on any Mac reaches the others the same way, and stops new Macs getting them; those that have
+  them keep them. Unlinking does not take them back, and says so.
 
-None of this is offered to agents over MCP: it hands out a signing key or replaces the running app.
+One line under the switch says where things stand, such as "Both certificates are on all 3 Macs", or
+which Mac lacks one and what to do. macOS may ask for the login password once per certificate when a Mac
+first shares it, and once on each Mac that adds the one for public releases, because that one has to be
+trusted. T3 Code only does either when you ask, never while it looks for updates.
+
+There is no main Mac. Each keeps a list, in its secret store, of which certificate signs what, by
+fingerprint. The lists are merged, so Macs that hear things in a different order still agree.
+
+- **Your own builds** use the certificate that was shared. A renewed one from the same Apple team takes
+  over on its own once it is shared, and one from another team never does. Any other certificate a Mac has
+  stays in its keychain, unused.
+- **Public releases** use the one you chose last. Until you choose, it is the only one your Macs have, or
+  the one that signed the latest release. If that does not settle it, your Macs say they differ and
+  nothing is published until you choose.
+- `make update-cert` asks your other Macs first. It makes a certificate for public releases only when it
+  is known that there is none, and stops if a Mac or device it needs to ask does not answer.
+- `IDENTITY=` and `PUBLIC_IDENTITY=` still win over the list. Without sharing, everything works as before.
+
+**Storage devices keep a copy too**, so a Mac can get the certificates, or hear of a change, when no
+other Mac is awake. The device cannot read it: a device that could would be able to sign a build your
+Macs would install. There are two ways to open it:
+
+- **Linked Macs** have a key that they give each other over full-access links.
+- **Your [recovery code](#thread-locations-and-backups)** opens it when every Mac is gone, if threads are
+  backed up there. Add the device on a new Mac and enter the code. The certificates come back with the
+  threads, T3 Code says which, and macOS may ask for the login password. So while sharing is on, anyone
+  with both the code and the device can sign apps as you. T3 Code says so where it shows the code, and
+  says under the switch when a device has no copy the code can open. Turning on backups never turns on
+  sharing.
+
+Turning sharing off removes the certificates from the device, and so does removing the device. Macs that
+still run a version from before this keep working. They get only the certificate for your own builds, and
+cannot undo a choice made on a newer Mac.
+
+##### The certificate for public releases
+
+**Public releases…**, below the switch, shows which certificate signs releases on GitHub: when it was
+made, which Macs have it, and whether it signed the latest release. There you can use another one that a
+Mac has or make a new one on a Mac you pick, for all your Macs at once. It needs sharing to be on, since
+that is how the others hear of it.
+
+- People who installed a release signed with another certificate cannot update, and have to download the
+  app again once. T3 Code says so before you confirm, unless nothing was published or you pick the one
+  that signed the latest release. The next release's notes start with it too. Your own Macs are not
+  affected.
+- The certificate has to sign something on that Mac before anything changes. If you cancel the password
+  prompt, the old one stays in use.
+- Nothing else changes the choice: not an older Mac, a storage device, or a restore. The old certificate
+  is kept, so you can switch back.
+- **Replacing it does not fix a leaked key.** A self-signed certificate cannot be revoked, so a copy of
+  the app that is already installed keeps accepting updates signed with the old key until someone
+  installs the app again.
+
+None of this is offered to agents over MCP: it hands out signing keys or replaces the running app.
 
 Code: [`desktopBuilds/`](../apps/server/src/desktopBuilds/),
 [`DesktopUpdates.ts`](../apps/desktop/src/updates/DesktopUpdates.ts),

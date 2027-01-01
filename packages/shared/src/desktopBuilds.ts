@@ -52,6 +52,8 @@ export const DesktopBuildManifest = Schema.Struct({
   signingTeam: Schema.optionalKey(Schema.String),
   /** When the certificate it was signed with expires. */
   signingExpires: Schema.optionalKey(Schema.String),
+  /** SHA-1 of the self-signed certificate behind a public release. */
+  publicCertificate: Schema.optionalKey(Schema.String.check(Schema.isPattern(/^[0-9A-F]{40}$/))),
 });
 export type DesktopBuildManifest = typeof DesktopBuildManifest.Type;
 
@@ -61,11 +63,33 @@ export interface DesktopBuild {
   readonly text: string;
 }
 
+/** Where the latest public release of a checkout's repository says what it is. */
+export const releasedManifestUrl = (remote: string): string | undefined => {
+  const match = /github\.com[:/]([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(remote.trim());
+  return match === null
+    ? undefined
+    : `https://github.com/${match[1]}/${match[2]}/releases/latest/download/${DESKTOP_BUILD_MANIFEST}`;
+};
+
 const decodeManifest = Schema.decodeUnknownOption(fromYaml(DesktopBuildManifest));
 
 /** None when it is not a manifest this version can serve, including an empty or cut-off one. */
 export const parseDesktopBuild = (text: string): Option.Option<DesktopBuild> =>
   Option.map(decodeManifest(text), (manifest) => ({ manifest, text }));
+
+/**
+ * Whether people who have the latest public release can update to one signed with `fingerprint`.
+ * `by_hand`: they have to download it, which someone decided when they picked this certificate.
+ * `refused`: nobody did, so publishing it would leave them behind by mistake.
+ */
+export const releaseUpdatesFrom = (
+  latest: DesktopBuild | null,
+  fingerprint: string,
+  picked: boolean,
+): "itself" | "by_hand" | "refused" => {
+  if (latest === null || latest.manifest.publicCertificate === fingerprint) return "itself";
+  return picked ? "by_hand" : "refused";
+};
 
 /** The manifest's entry for `name`, or undefined when that build has no such file. */
 export const desktopBuildFile = (build: DesktopBuild, name: string) =>

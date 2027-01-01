@@ -236,7 +236,8 @@ Vercel credentials). Fork releases are built locally and published as GitHub rel
 
 Build from the merge commit on `main`. `make update-next` picks the version, builds, and offers the
 build to the developer's own machines. `make update-release` then publishes that same build on the
-fork, signed with a certificate that does not contain the developer's email address:
+fork, signed with a certificate that does not contain the developer's email address. It stops if that is
+not the certificate the latest release was signed with; report that rather than working around it:
 
 ```bash
 make update-next

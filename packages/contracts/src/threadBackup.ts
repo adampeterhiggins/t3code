@@ -91,6 +91,8 @@ export type ThreadBackupSetUpInput = typeof ThreadBackupSetUpInput.Type;
 export const ThreadBackupSetUpResult = Schema.Struct({
   /** Set when this started new backups: without it nobody can read them again. */
   newRecoveryCode: Schema.NullOr(Schema.String),
+  /** Whether the code opens the user's signing certificates too. */
+  opensCertificates: Schema.optionalKey(Schema.Boolean),
 });
 export type ThreadBackupSetUpResult = typeof ThreadBackupSetUpResult.Type;
 

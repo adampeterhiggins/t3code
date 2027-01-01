@@ -44,6 +44,9 @@ import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as ServerConfig from "../config.ts";
+import { Vault } from "../threadBackups/manifest.ts";
+import { deriveVaultKeys } from "../threadBackups/recoveryCode.ts";
+import type { RecoveryCodes } from "../threadBackups/recoveryCodes.ts";
 
 const KEY_FILE = "storage-devices-ed25519";
 /** Builds a device keeps, so an older one can still be installed by hand. */
@@ -54,6 +57,11 @@ const READ_TIMEOUT = Duration.seconds(12);
 const UPLOAD_TIMEOUT = Duration.minutes(30);
 /** Where thread backups are, under the device's folder. */
 export const THREAD_BACKUPS_FOLDER = "thread-backups";
+const VAULT_FILE = `${THREAD_BACKUPS_FOLDER}/vault.json`;
+/** Separates files printed one after another. None of them can contain it. */
+const SEPARATOR = "----";
+
+const decodeVault = Schema.decodeUnknownOption(Schema.fromJsonString(Vault));
 
 const OwnDevice = Schema.Struct({
   device: StorageDevice,
@@ -83,6 +91,22 @@ export interface KnownStorageDevice {
   readonly sharedBy: StorageDeviceSummary["sharedBy"];
   /** Missing until the machine it was added on has made one and shared it. */
   readonly sealingKey: string | undefined;
+}
+
+/**
+ * A sealed file on a device, by what opens it: a key only linked machines pass each other, or the
+ * recovery code of the thread backups there, which is enough on a machine that knows nothing else.
+ */
+export interface DeviceSecret {
+  readonly place: string;
+  readonly key: string;
+  /** None when nothing is there, or nothing this key opens. */
+  readonly contents: Option.Option<string>;
+}
+export interface DeviceSecrets {
+  readonly byLink: DeviceSecret | undefined;
+  /** Undefined without thread backups there, or without their code here. */
+  readonly byRecoveryCode: DeviceSecret | undefined;
 }
 
 /**
@@ -146,15 +170,18 @@ export class StorageDevices extends Context.Service<
     /** Makes the keys that `all` and `shareWith` then give, for devices added here. */
     readonly ensureSealingKeys: Effect.Effect<void>;
     /**
-     * A secret the user's machines leave for each other. The device holds only the sealed form, so
-     * nobody reads it there. None when it has none, or one this machine's key does not open.
+     * What the user's machines leave for each other. The device holds only the sealed form, so
+     * nobody reads it there.
      */
-    readonly readSecret: (
+    readonly readSecrets: (
       known: KnownStorageDevice,
-    ) => Effect.Effect<Option.Option<string>, StorageDeviceError>;
+      codes: RecoveryCodes,
+    ) => Effect.Effect<DeviceSecrets, StorageDeviceError>;
+    /** Succeeds once the device gives back what was written. */
     readonly writeSecret: (
-      known: KnownStorageDevice,
-      secret: string,
+      device: StorageDevice,
+      secret: DeviceSecret,
+      contents: string,
     ) => Effect.Effect<void, StorageDeviceError>;
   }
 >()("t3/storageDevices/StorageDevices") {}
@@ -168,6 +195,9 @@ const remotePath = (device: StorageDevice, name: string) =>
 
 /** Named by id: the same folder added on two machines has a key from each. */
 const secretPath = (device: StorageDevice) => remotePath(device, `.t3code-secret-${device.id}`);
+/** Named the same for every machine, so one that adds the device anew finds it. */
+const recoverablePath = (device: StorageDevice) =>
+  remotePath(device, `${THREAD_BACKUPS_FOLDER}/signing-certificates`);
 
 const CIPHER = "aes-256-gcm";
 const IV_BYTES = 12;
@@ -387,7 +417,7 @@ const make = Effect.gen(function* () {
 
   const summarize = ({ device, sharedBy }: Omit<KnownStorageDevice, "sealingKey">) => {
     const manifest = remotePath(device, DESKTOP_BUILD_MANIFEST);
-    const vault = remotePath(device, `${THREAD_BACKUPS_FOLDER}/vault.json`);
+    const vault = remotePath(device, VAULT_FILE);
     return run(
       device,
       `[ ! -e ${vault} ]; echo $?; if [ -e ${manifest} ]; then cat ${manifest}; fi`,
@@ -523,7 +553,7 @@ const make = Effect.gen(function* () {
         device.port === own.device.port &&
         device.username === own.device.username;
       // Another folder under the same login still needs the keys.
-      const forgetSecret = `rm -f ${secretPath(own.device)}`;
+      const forgetSecret = `rm -f ${secretPath(own.device)} ${recoverablePath(own.device)}`;
       if (state.own.some((other) => other !== own && sameLogin(other))) {
         yield* run(own.device, forgetSecret).pipe(Effect.ignore({ log: true }));
         return { removed: true, keysRemain: false };
@@ -548,28 +578,54 @@ const make = Effect.gen(function* () {
     ),
   })).pipe(Effect.ignore({ log: true }));
 
-  const readSecret: StorageDevices["Service"]["readSecret"] = Effect.fn(
-    "StorageDevices.readSecret",
-  )(function* ({ device, sealingKey }) {
-    if (sealingKey === undefined) return Option.none();
-    const file = secretPath(device);
-    const sealed = yield* run(device, `if [ -e ${file} ]; then cat ${file}; fi`);
-    return yield* Effect.try({ try: () => unseal(sealingKey, sealed), catch: storageFailed }).pipe(
-      Effect.option,
+  const readSecrets: StorageDevices["Service"]["readSecrets"] = Effect.fn(
+    "StorageDevices.readSecrets",
+  )(function* ({ device, sealingKey }, codes) {
+    const places = [remotePath(device, VAULT_FILE), recoverablePath(device), secretPath(device)];
+    const printed = yield* run(
+      device,
+      places
+        .map((file) => `if [ -e ${file} ]; then cat ${file} || exit 1; fi`)
+        .join(`; echo; echo ${SEPARATOR}; `),
     );
+    const [vaultText = "", recoverable = "", linked = ""] = printed
+      .split(`\n${SEPARATOR}\n`)
+      .map((text) => text.trim());
+    const secret = (place: string, key: string | undefined, sealed: string) =>
+      key === undefined
+        ? undefined
+        : { place, key, contents: Option.liftThrowable(() => unseal(key, sealed))() };
+    const vault = Option.getOrUndefined(decodeVault(vaultText));
+    const code = vault === undefined ? undefined : codes[vault.vaultId];
+    return {
+      byLink: secret(secretPath(device), sealingKey, linked),
+      byRecoveryCode: secret(
+        recoverablePath(device),
+        vault === undefined || code === undefined
+          ? undefined
+          : deriveVaultKeys(code, vault.vaultId).certificates.toString("base64"),
+        recoverable,
+      ),
+    };
   });
 
   const writeSecret: StorageDevices["Service"]["writeSecret"] = Effect.fn(
     "StorageDevices.writeSecret",
-  )(function* ({ device, sealingKey }, secret) {
-    if (sealingKey === undefined) return;
+  )(function* (device, { place, key }, contents) {
     // Two machines can write at once, so each has a file of its own until it is complete.
     const incoming = remotePath(device, `.incoming-${yield* random.uuidV4()}`);
-    yield* run(
+    const sealed = seal(key, contents);
+    const written = yield* run(
       device,
-      `umask 077; mkdir -p ${shellSingleQuote(device.folder)} && cat > ${incoming} && mv -f ${incoming} ${secretPath(device)}`,
-      { stdin: seal(sealingKey, secret) },
+      `umask 077; mkdir -p ${shellSingleQuote(device.folder)} && cat > ${incoming} && mv -f ${incoming} ${place} && cat ${place}`,
+      { stdin: sealed },
     );
+    if (written.trim() !== sealed) {
+      return yield* new StorageDeviceError({
+        reason: "unreachable",
+        message: `${device.label} did not keep what was saved there.`,
+      });
+    }
   });
 
   const shareWith: StorageDevices["Service"]["shareWith"] = Effect.fn("StorageDevices.shareWith")(
@@ -792,7 +848,7 @@ const make = Effect.gen(function* () {
     receive,
     saveBuild,
     ensureSealingKeys,
-    readSecret,
+    readSecrets,
     writeSecret,
   });
 });
