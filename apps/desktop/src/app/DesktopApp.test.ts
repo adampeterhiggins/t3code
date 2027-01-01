@@ -497,6 +497,9 @@ it.effect.each(["Turn off and open", "Quit"])(
 
 it.effect("waits for a starting background service that records itself after 11 seconds", () =>
   Effect.gen(function* () {
+    using _quickMessageProtocol = vi
+      .spyOn(DesktopQuickMessage, "registerQuickMessagePartitionProtocol")
+      .mockReturnValue(Effect.void);
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-desktop-service-" });

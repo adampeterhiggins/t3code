@@ -2005,6 +2005,15 @@ describe("delegated tasks with a workspace of their own", () => {
     const harness = delegationHarness();
     return Effect.gen(function* () {
       const threads = yield* ThreadManagement.ThreadManagementService;
+      const sql = yield* SqlClient.SqlClient;
+      yield* sql`INSERT INTO projection_projects ${sql.insert({
+        project_id: otherProjectId,
+        title: otherProject.title,
+        workspace_root: otherProject.workspaceRoot,
+        scripts_json: "[]",
+        created_at: otherProject.createdAt,
+        updated_at: otherProject.updatedAt,
+      })}`;
       const { result } = yield* delegate("cross-project", {
         type: "existing_worktree",
         worktreePath: "/other-repo-worktrees/feature",

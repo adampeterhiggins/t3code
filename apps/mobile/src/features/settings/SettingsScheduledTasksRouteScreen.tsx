@@ -1244,7 +1244,7 @@ function TaskForm({
                   setDraft((current) => {
                     const weekdays =
                       id === "every_day"
-                        ? SCHEDULE_DAYS.map((day) => day.index)
+                        ? [0, 1, 2, 3, 4, 5, 6]
                         : id === "weekdays"
                           ? [1, 2, 3, 4, 5]
                           : (() => {
