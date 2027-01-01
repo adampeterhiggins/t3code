@@ -2014,8 +2014,9 @@ One build serves both your own machines and the public, signed differently for e
 
 - **Your machines** get the build signed with an Apple Development certificate, which is free. macOS
   then asks once for access to the app's saved encryption key. A self-signed app is asked about after
-  every update, and does not finish starting until someone answers. Without the certificate,
-  `make update-next` stops and says how to copy it from another Mac.
+  every update, and does not finish starting until someone answers. `make update-cert` checks for the
+  certificate, and `make update-cert-export` and `make update-cert-import` copy it, the self-signed one
+  below, and the Apple certificate it depends on to another Mac. Without it, `make update-next` stops.
 - **The public** gets it from `make update-release`, which is only ever run by hand. An Apple
   Development certificate contains its owner's email address, so each build sets the app aside before
   signing it. This signs that copy with the self-signed certificate from `make update-cert`, points
@@ -2026,8 +2027,9 @@ One build serves both your own machines and the public, signed differently for e
 Changing to a different certificate needs one install by hand on each Mac, because the app refuses an
 update signed with another one. macOS may also ask again for permissions such as screen recording.
 
-Code: [`sign-macos-local.ts`](../scripts/sign-macos-local.ts) and
-[`release-desktop-build.ts`](../scripts/release-desktop-build.ts).
+Code: [`sign-macos-local.ts`](../scripts/sign-macos-local.ts),
+[`release-desktop-build.ts`](../scripts/release-desktop-build.ts), and
+[`export-signing-certificates.swift`](../scripts/export-signing-certificates.swift).
 
 These builds stop before compiling if any T3 Connect value from `.env.example` is missing, because
 the app would build but sign-in could not load. Each checkout needs its own gitignored `.env`, and
