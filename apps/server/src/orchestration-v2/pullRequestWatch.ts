@@ -1,6 +1,7 @@
 import { graphemePrefix } from "@t3tools/shared/graphemes";
 import type { DevinReviewStatus, DevinReviewStatusSnapshot } from "@t3tools/contracts/devinReview";
 import type {
+  OrchestrationV2ConversationMessage,
   OrchestrationV2Notification,
   OrchestrationV2ThreadProjection,
 } from "@t3tools/contracts/orchestrationV2";
@@ -61,6 +62,9 @@ const isFollowUp = (change: PullRequestWatchChange) =>
   change.kind === "conflicting" ||
   change.kind === "needs-rebase" ||
   change.kind === "changes-requested";
+
+const isFailureBatch = (changes: ReadonlyArray<PullRequestWatchChange>) =>
+  changes.every((change) => change.kind === "checks-failed" || change.kind === "checks-finished");
 
 export interface PullRequestWatchReport {
   readonly changes: ReadonlyArray<PullRequestWatchChange>;
@@ -298,6 +302,8 @@ export function evaluatePullRequestWatch(
   },
   remarks: ReadonlyArray<PullRequestComment> | null,
   now: number,
+  /** Fork: a failure notice for the watch's head is queued, so the agent has not read it yet. */
+  failureNoticeQueued = false,
 ): PullRequestWatchReport {
   const changes: Array<PullRequestWatchChange> = [];
   // A read without a head says nothing about pushes, so it keeps the last known one.
@@ -563,7 +569,9 @@ export function evaluatePullRequestWatch(
 
   const followUps = watch.followUps ?? 0;
   const asksForFix = changes.some(isFollowUp);
-  if (asksForFix && followUps >= PULL_REQUEST_WATCH_FOLLOW_UP_LIMIT) {
+  // More failures on that head replace the queued notice, so they are still the same follow-up.
+  const spends = asksForFix && !(failureNoticeQueued && !headMoved && isFailureBatch(changes));
+  if (spends && followUps >= PULL_REQUEST_WATCH_FOLLOW_UP_LIMIT) {
     return {
       changes: [],
       currentFailures: [],
@@ -612,7 +620,7 @@ export function evaluatePullRequestWatch(
       mergeQueueRemovalId,
       wakes,
       changesRequested,
-      followUps: followUps + (asksForFix ? 1 : 0),
+      followUps: followUps + (spends ? 1 : 0),
       ...(watch.paused === undefined ? {} : { paused: watch.paused }),
       // Only a read that cannot be trusted to show the checks leaves the baseline to the next one.
       ...(checksBaseline &&
@@ -626,7 +634,7 @@ export function evaluatePullRequestWatch(
       ...(devinReview !== undefined && { devinReview }),
     },
     exhausted: commentsOnly && wakes >= PULL_REQUEST_WATCH_WAKE_LIMIT,
-    followUp: asksForFix ? followUps + 1 : null,
+    followUp: asksForFix ? followUps + (spends ? 1 : 0) : null,
   };
 }
 
@@ -942,6 +950,29 @@ function watchText(number: number, url: string, lines: readonly string[], exhaus
   ].join("\n");
 }
 
+/** Fork: whether one of these queued messages is a failure notice for the watch's current head. */
+export function hasQueuedFailureNotice(
+  messages: Iterable<Pick<OrchestrationV2ConversationMessage, "notification">>,
+  link: Pick<ThreadPullRequestLink, "host" | "repository" | "number">,
+  watch: Pick<ThreadPullRequestWatch, "startedAt" | "headSha">,
+): boolean {
+  for (const { notification } of messages) {
+    const source = notification?.source;
+    if (
+      source?.kind === "monitor" &&
+      source.failureBatch === true &&
+      source.otherPullRequests === undefined &&
+      source.pullRequest !== undefined &&
+      source.pullRequest.watchStartedAt === watch.startedAt &&
+      source.pullRequest.headSha === watch.headSha &&
+      threadPullRequestKeysEqual(source.pullRequest, link)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function combineQueuedCheckNotice(
   projection: Pick<OrchestrationV2ThreadProjection, "thread" | "runs" | "messages">,
   wake: PullRequestWatchWake,
@@ -1005,9 +1036,7 @@ export function pullRequestWatchMessage(input: {
   const only = changes.length === 1 ? changes[0] : undefined;
   const approvals =
     only?.kind === "checks-awaiting-approval" ? approvalBatch(only.checks) : undefined;
-  const failureBatch = changes.every(
-    (change) => change.kind === "checks-failed" || change.kind === "checks-finished",
-  );
+  const failureBatch = isFailureBatch(changes);
   const lines = approvals
     ? approvalLines(approvals, context.commit)
     : only?.kind === "checks-failed"

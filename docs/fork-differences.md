@@ -1397,7 +1397,8 @@ The fork adds to it:
   cached status, and a change forces a pull request read even when GitHub's fingerprint has not
   moved. The first status read is recorded without a wake.
 - Wakes that ask for a fix spend a budget of 3 follow-ups, alongside upstream's limit on
-  comment-only wakes. When a fourth is needed the watch pauses instead.
+  comment-only wakes. When a fourth is needed the watch pauses instead. More failures on a commit
+  whose failure notice is still queued update that notice and spend nothing extra.
 - **Pause watching** and **Resume watching** sit beside **Stop watching**. A paused watch reads
   nothing; resuming restores the budget and reports what changed meanwhile.
 - Settled threads stay watched, and a wake brings the thread back; upstream ends a watch when its

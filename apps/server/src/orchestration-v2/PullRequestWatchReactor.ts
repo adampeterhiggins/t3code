@@ -59,6 +59,8 @@ import {
   combinePullRequestWatchWakes,
   evaluatePullRequestWatch,
   PULL_REQUEST_WATCH_NO_CHECKS_MS,
+  hasQueuedFailureNotice,
+  type PullRequestWatchReport,
   pullRequestWatchEndMessage,
   pullRequestWatchMessage,
 } from "./pullRequestWatch.ts";
@@ -769,6 +771,23 @@ export const makeWithSource = Effect.fn("PullRequestWatchReactor.makeWithSource"
     );
   };
 
+  /** Fork: whether the agent has yet to read a failure notice for this watch's head. */
+  const failureNoticeQueued = Effect.fn("PullRequestWatchReactor.failureNoticeQueued")(function* ({
+    thread,
+    link,
+    watch,
+  }: WatchTarget) {
+    const { runs } = yield* projections.getThreadRecords(thread.id, ["runs"], {
+      runStatuses: ["queued"],
+    });
+    if (runs.length === 0) return false;
+    const messages = yield* projections.getMessagesById(
+      thread.id,
+      runs.map((run) => run.userMessageId),
+    );
+    return hasQueuedFailureNotice(messages.values(), link, watch);
+  });
+
   const readGroup = Effect.fn("PullRequestWatchReactor.readGroup")(function* (
     group: WatchGroup,
     fingerprint: ProviderChangeRequestWatchFingerprint | null,
@@ -967,13 +986,21 @@ export const makeWithSource = Effect.fn("PullRequestWatchReactor.makeWithSource"
       status: fingerprint?.status ?? null,
       remarks: fingerprint?.remarks ?? null,
     });
-    yield* eachTarget({ ...group, targets }, (target) => {
-      const report = evaluatePullRequestWatch(
-        target.watch,
-        { ...detail, reviewDecision: target.link.snapshot?.reviewDecision ?? null, devinReview },
-        remarks,
-        now,
-      );
+    const evaluateTarget = Effect.fnUntraced(function* (target: WatchTarget) {
+      const evaluate = (failureNoticeQueued: boolean) =>
+        evaluatePullRequestWatch(
+          target.watch,
+          { ...detail, reviewDecision: target.link.snapshot?.reviewDecision ?? null, devinReview },
+          remarks,
+          now,
+          failureNoticeQueued,
+        );
+      const report = evaluate(false);
+      const spends = report.followUp !== null || report.next.paused === true;
+      if (!spends || (target.watch.followUps ?? 0) === 0) return report;
+      return (yield* failureNoticeQueued(target)) ? evaluate(true) : report;
+    });
+    const applyReport = (target: WatchTarget, report: PullRequestWatchReport) => {
       if (report.changes.length > 0) {
         const wake = {
           ...pullRequestWatchMessage({
@@ -1001,7 +1028,10 @@ export const makeWithSource = Effect.fn("PullRequestWatchReactor.makeWithSource"
         );
       }
       return watchesEqual(report.next, target.watch) ? Effect.void : record(target, report.next);
-    });
+    };
+    yield* eachTarget({ ...group, targets }, (target) =>
+      evaluateTarget(target).pipe(Effect.flatMap((report) => applyReport(target, report))),
+    );
   });
 
   const pollChecks = Effect.fn("PullRequestWatchReactor.pollChecks")(function* (group: WatchGroup) {

@@ -509,8 +509,9 @@ continues with every client closed, and it keeps watching a settled thread; a wa
 back. With [Devin Review](./devin-review.md) connected, the agent is also told when Devin finishes
 reviewing the pull request.
 
-Wakes that ask for a fix count toward 3 follow-ups; comment and passing-check updates do not. When a
-fourth would be needed, the watch pauses instead. Each problem is raised once: failing checks come
+Wakes that ask for a fix count toward 3 follow-ups; comment and passing-check updates do not. Checks
+that fail one after another while the agent is busy count once. When a fourth follow-up would be
+needed, the watch pauses instead. Each problem is raised once: failing checks come
 back after a new push, and requested changes or conflicts come back only after they have cleared.
 The row shows what the watch is waiting for and how many follow-ups it has used. **Pause watching**,
 **Resume watching** (which also restores the follow-up budget), and **Stop watching** are in the

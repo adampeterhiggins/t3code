@@ -1641,7 +1641,8 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
         url: `https://github.com/o/r/actions/runs/1/job/${attemptId}`,
       });
       const pendingJob = { ...approval("Deploy"), status: "pending" as const };
-      // Fork: each failing read spends one of the watch's three follow-ups.
+      checks = [failure("Lint", "1"), pendingJob];
+      yield* reactor.sweep;
       checks = [failure("Lint", "1"), failure("Test", "2"), pendingJob];
       yield* reactor.sweep;
       const red = yield* notices;
@@ -1671,15 +1672,6 @@ it.layer(layerTest)("PullRequestWatchReactor", (it) => {
       assert.notInclude(retried[3]!.text, "/job/3");
       assert.notInclude(retried[3]!.text, "/job/2");
 
-      // Fork: resuming restores the follow-ups spent above.
-      yield* orchestrator.dispatch({
-        type: "thread.pull-request.watch",
-        commandId: CommandId.make("approval-batches-resume"),
-        threadId,
-        ...key,
-        watching: true,
-        paused: false,
-      });
       headSha = "cccccccccc";
       checks = [failure("Deploy", "5")];
       yield* reactor.sweep;
