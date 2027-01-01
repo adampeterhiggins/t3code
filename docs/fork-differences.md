@@ -1999,18 +1999,37 @@ User guide: [composer.md](user/composer.md#message-drafts).
 ## Desktop mock-update loop
 
 A `Makefile` at the repository root drives a local auto-update test loop for the desktop app:
-create a trusted self-signed certificate once, build signed mock-feed payloads, serve the feed, and
-install the first build into `/Applications`. `T3CODE_DESKTOP_IDENTITY` makes
-`scripts/build-desktop-artifact.ts` sign with any keychain identity, because the updater refuses to
-install ad hoc–signed builds. Run `make` targets from the repository root, starting with
-`make update-cert`. `make update-next` takes the upstream version from
+build signed mock-feed payloads, serve the feed, and install the first build into `/Applications`.
+`T3CODE_DESKTOP_IDENTITY` makes `scripts/build-desktop-artifact.ts` sign with any keychain identity,
+because the updater refuses to install ad hoc–signed builds. Run `make` targets from the repository
+root. `make update-next` takes the upstream version from
 [`apps/server/package.json`](../apps/server/package.json) and builds
 `<version>-fork.<YYYYMMDD>.<n>`, using the local date. It increments `n` from the current feed
 for another build of the same base and date, and starts at 1 when either changes. An older
 `0.0.x` feed migrates to the new upstream base; a version that would downgrade the feed is refused.
 The install and status targets follow the desktop package's product name, with `APP_NAME` and
-`APP_PATH` overrides for another installation. These targets build and serve locally; publishing a
-GitHub release remains a separate step.
+`APP_PATH` overrides for another installation.
+
+One build serves both your own machines and the public, signed differently for each:
+
+- **Your machines** get the build signed with an Apple Development certificate, which is free. macOS
+  then asks once for access to the app's saved encryption key. A self-signed app is asked about after
+  every update, and does not finish starting until someone answers. `make update-cert` checks for the
+  certificate, and `make update-cert-export` and `make update-cert-import` copy it, the self-signed one
+  below, and the Apple certificate it depends on to another Mac. Without it, `make update-next` stops.
+- **The public** gets it from `make update-release`, which is only ever run by hand. An Apple
+  Development certificate contains its owner's email address, so each build sets the app aside before
+  signing it. This signs that copy with the self-signed certificate from `make update-cert`, points
+  its updates at the fork's GitHub releases, and uploads it. It refuses a build whose commit is not on
+  `main`, or one that contains an email address of yours. `DRY_RUN=1` stops before the upload. The
+  copy stays on the Mac that built it, so release from there.
+
+Changing to a different certificate needs one install by hand on each Mac, because the app refuses an
+update signed with another one. macOS may also ask again for permissions such as screen recording.
+
+Code: [`sign-macos-local.ts`](../scripts/sign-macos-local.ts),
+[`release-desktop-build.ts`](../scripts/release-desktop-build.ts), and
+[`export-signing-certificates.swift`](../scripts/export-signing-certificates.swift).
 
 These builds stop before compiling if any T3 Connect value from `.env.example` is missing, because
 the app would build but sign-in could not load. Each checkout needs its own gitignored `.env`, and

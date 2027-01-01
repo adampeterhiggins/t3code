@@ -46,6 +46,10 @@ If you build your own desktop app, your machines can update each other without a
 This works for builds made with `make update-next`. The regular releases are unchanged.
 
 1. Sign every build with the same certificate. The app refuses an update signed with another one.
+   Run `make update-cert` to set it up. It uses your Apple Development certificate, which is free
+   from **Xcode → Settings → Accounts → Manage Certificates**. To build on another Mac too, run
+   `make update-cert-export`, AirDrop the file it saves, and run `make update-cert-import` there. Then
+   delete the file from both: anyone with it and its password can sign apps as you.
 2. [Link your machines](./remote-access.md#link-another-environment). Each then offers its newest
    build to the others.
 3. To update while the other machines sleep, add an always-on device such as a NAS: **Settings →

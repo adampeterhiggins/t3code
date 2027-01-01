@@ -3178,7 +3178,10 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       ...(signed
         ? { sign: path.join(repoRoot, "scripts/sign-macos.ts") }
         : Option.isSome(macSignIdentity)
-          ? { identity: macSignIdentity.value }
+          ? {
+              identity: macSignIdentity.value,
+              sign: path.join(repoRoot, "scripts/sign-macos-local.ts"),
+            }
           : {}),
       ...(macPasskeySigning
         ? {

@@ -11,19 +11,25 @@ SHELL := /bin/zsh
 # The one hard requirement is signing: Squirrel.Mac refuses to install a bundle
 # whose signature seals no resources ("code has no resources but signature
 # indicates they must be present"), which rules out the default adhoc build
-# entirely. Any real identity works — including a self-signed cert — as long as
-# old and new builds share it, since the update's designated requirement is the
-# cert leaf hash, not the app version or binary hash. `make update-cert`
-# creates that cert once; builds pick it up via T3CODE_DESKTOP_IDENTITY (see
-# scripts/build-desktop-artifact.ts).
+# entirely. Old and new builds must also share the certificate. Builds for your
+# own Macs use an Apple Development certificate, which is free: macOS remembers
+# access to saved passwords by Apple team, but for a self-signed app by exact
+# build, so it would ask for the login password after every update. Builds pick
+# it up via T3CODE_DESKTOP_IDENTITY (see scripts/build-desktop-artifact.ts).
 
 UPSTREAM_VERSION := $(shell node -p 'require("./apps/server/package.json").version')
 APP_NAME ?= $(shell node -p 'require("./apps/desktop/package.json").productName')
 APP_PATH ?= /Applications/$(APP_NAME).app
 ARCH     ?= arm64
 PORT     ?= 3000
-# Name of the keychain identity used to sign mock-update builds.
-IDENTITY ?= T3 Code Local Signing
+# Signs builds for your own Macs, by hash because a renewed certificate keeps its
+# name. It contains your email address, so `make update-release` never uses it.
+IDENTITY ?= $(shell security find-identity -v -p codesigning | awk '/"Apple Development: /{print $$2; exit}')
+# Self-signed, for public releases.
+PUBLIC_IDENTITY ?= T3 Code Local Signing
+KEYCHAIN ?= $(HOME)/Library/Keychains/login.keychain-db
+# Carries both certificates from one Mac to another.
+CERT_FILE ?= $(HOME)/Downloads/t3code-signing.p12
 MOCK_DIR := release-mock
 MANIFEST := $(MOCK_DIR)/latest-mac.yml
 # Fingerprint of the source the last mock release was built from: HEAD plus
@@ -38,6 +44,8 @@ SOURCE_FINGERPRINT = { git rev-parse HEAD; git diff HEAD; git ls-files --others 
 SKIP_BUILD ?= 0
 # FORCE=1 lets update-next rebuild even when nothing changed since the last one.
 FORCE ?= 0
+# DRY_RUN=1 makes update-release prepare the public download without uploading it.
+DRY_RUN ?= 0
 # Builds kept in release-mock after each build (~150 MB each). Whatever a feed
 # manifest or the installed app points at is always kept on top of these.
 KEEP_RELEASES ?= 3
@@ -64,7 +72,7 @@ VP = $(if $(wildcard node_modules/.bin/vp),./node_modules/.bin/vp,vp)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help deps phone update-cert update-config update-install update-next update-prune update-publish update-pull update-push update-setup update-serve update-serve-stop update-status
+.PHONY: help deps phone update-cert update-cert-export update-cert-import update-config update-install update-next update-prune update-publish update-pull update-push update-release update-setup update-serve update-serve-stop update-status
 
 ##@ Local update loop
 
@@ -75,12 +83,14 @@ help: ## Show the available targets
 		/^[a-zA-Z0-9_.%-]+:.*##/ { printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@printf "\n\033[1mKnobs\033[0m\n"
 	@printf "  \033[36mSKIP_BUILD=1\033[0m           reuse compiled dist (~60s faster)\n"
-	@printf "  \033[36mIDENTITY=name\033[0m          keychain identity to sign with\n"
+	@printf "  \033[36mIDENTITY=name\033[0m          sign with this certificate, not your Apple one\n"
 	@printf "  \033[36mPORT=3000\033[0m              mock update server port (baked into builds)\n"
 	@printf "  \033[36mARCH=arm64|x64\033[0m         build architecture\n"
 	@printf "  \033[36mFORCE=1\033[0m                update-next even with no changes since the last build\n"
 	@printf "\n\033[1mFirst run\033[0m\n"
-	@printf "  make update-cert            one-time self-signed cert in your keychain\n"
+	@printf "  make update-cert            set up the signing certificates, or see what is missing\n"
+	@printf "  make update-cert-export     on a Mac that has them, to copy them to another\n"
+	@printf "  make update-cert-import     on the other Mac\n"
 	@printf "  make update-build-$(UPSTREAM_VERSION)-fork.$$(date +%Y%m%d).1    build the first version\n"
 	@printf "  make update-install-$(UPSTREAM_VERSION)-fork.$$(date +%Y%m%d).1  install it once by hand\n"
 	@printf "  make update-setup           install the feed and periodic sync on a paired Mac\n"
@@ -89,6 +99,8 @@ help: ## Show the available targets
 	@printf "  make update-next            build the next dated fork version\n"
 	@printf "  then click the rocket in the app\n"
 	@printf "  make update-install         or install it by hand if the app can't update itself\n\n"
+	@printf "\033[1mPublic release\033[0m\n"
+	@printf "  make update-release         publish the last build on GitHub (DRY_RUN=1 to only prepare it)\n\n"
 	@printf "  make phone                  rebuild and install the iPhone app (see apps/mobile/README.md)\n\n"
 
 phone: deps ## Build and install a self-contained Personal Team iPhone app
@@ -97,28 +109,58 @@ phone: deps ## Build and install a self-contained Personal Team iPhone app
 # CA:true + trustRoot are both required: find-identity -p codesigning runs a
 # policy eval that drops the cert unless it anchors code-signing trust, and
 # electron-builder falls back to adhoc when the identity isn't listed.
-update-cert: ## Create the self-signed code-signing cert (once)
-	@if security find-identity -v -p codesigning | grep -qF "$(IDENTITY)"; then \
-		printf "  ok    \"$(IDENTITY)\" already exists\n"; \
-		exit 0; \
-	fi
+update-cert: ## Check this Mac's signing certificates and create what it can
+	@if [ -z "$(IDENTITY)" ]; then \
+		echo "No Apple Development certificate on this Mac. All your Macs must share one."; \
+		echo "  If another of your Macs has it:  run 'make update-cert-export' there, then 'make update-cert-import' here."; \
+		echo "  If none has it:                  Xcode > Settings > Accounts > Manage Certificates > + > Apple Development."; \
+		echo "                                   It is free. Then run 'make update-cert' again."; \
+		exit 1; \
+	fi; \
+	printf "  ok    certificate for your own Macs\n"
 	@set -e; \
+	if security find-identity -v -p codesigning | grep -qF "$(PUBLIC_IDENTITY)"; then \
+		printf "  ok    certificate for public releases\n"; \
+		exit 0; \
+	fi; \
 	TMP="$$(mktemp -d)"; \
 	trap 'rm -rf "$$TMP"' EXIT; \
-	echo "--> Generating self-signed cert \"$(IDENTITY)\""; \
+	if security find-certificate -c "$(PUBLIC_IDENTITY)" -p "$(KEYCHAIN)" > "$$TMP/cert.pem" 2>/dev/null; then \
+		echo "--> Trusting \"$(PUBLIC_IDENTITY)\" on this Mac"; \
+		security add-trusted-cert -r trustRoot -p codeSign -k "$(KEYCHAIN)" "$$TMP/cert.pem"; \
+		exit 0; \
+	fi; \
+	echo "--> Generating self-signed cert \"$(PUBLIC_IDENTITY)\""; \
 	openssl req -x509 -newkey rsa:2048 -nodes \
 	  -keyout "$$TMP/key.pem" -out "$$TMP/cert.pem" -days 3650 \
-	  -subj "/CN=$(IDENTITY)" \
+	  -subj "/CN=$(PUBLIC_IDENTITY)" \
 	  -addext "extendedKeyUsage=critical,codeSigning" \
 	  -addext "keyUsage=critical,digitalSignature,keyCertSign" \
 	  -addext "basicConstraints=critical,CA:true" >/dev/null 2>&1; \
 	openssl pkcs12 -export -out "$$TMP/cert.p12" \
 	  -inkey "$$TMP/key.pem" -in "$$TMP/cert.pem" -password pass:t3code \
-	  -name "$(IDENTITY)" >/dev/null 2>&1; \
-	security import "$$TMP/cert.p12" -k login.keychain -P t3code -A; \
-	security add-trusted-cert -r trustRoot -p codeSign -k login.keychain "$$TMP/cert.pem"; \
-	security find-identity -v -p codesigning | grep -F "$(IDENTITY)" && \
+	  -name "$(PUBLIC_IDENTITY)" >/dev/null 2>&1; \
+	security import "$$TMP/cert.p12" -k "$(KEYCHAIN)" -P t3code -A; \
+	security add-trusted-cert -r trustRoot -p codeSign -k "$(KEYCHAIN)" "$$TMP/cert.pem"; \
+	security find-identity -v -p codesigning | grep -F "$(PUBLIC_IDENTITY)" && \
 	echo "--> Installed + trusted for code signing"
+
+update-cert-export: ## Save this Mac's signing certificates to a file for another Mac
+	@if [ -z "$(IDENTITY)" ]; then echo "No Apple Development certificate on this Mac — run 'make update-cert'."; exit 1; fi
+	@swift -suppress-warnings scripts/export-signing-certificates.swift "$(CERT_FILE)" "$(KEYCHAIN)" "$(IDENTITY)" "$(PUBLIC_IDENTITY)"
+	@echo "Saved $(CERT_FILE)."
+	@echo "AirDrop it to the other Mac, then run 'make update-cert-import' there. Delete the file from both Macs afterwards:"
+	@echo "anyone with it and its password can sign apps as you."
+
+# Without -P, macOS asks for the file's password in its own window.
+update-cert-import: ## Add the signing certificates another Mac exported
+	@if [ ! -f "$(CERT_FILE)" ]; then \
+		echo "No $(CERT_FILE) — run 'make update-cert-export' on the other Mac first, or pass CERT_FILE=path."; \
+		exit 1; \
+	fi
+	@security import "$(CERT_FILE)" -k "$(KEYCHAIN)" -T /usr/bin/codesign
+	@$(MAKE) --no-print-directory update-cert
+	@echo "Delete $(CERT_FILE) from both Macs now. If the first build asks to use the key, choose Always Allow."
 
 # pnpm copies the lockfile it installed into node_modules/.pnpm/lock.yaml, so a
 # byte comparison tells us whether `vp i` has anything to do. Comparing content
@@ -149,18 +191,21 @@ update-config: ## Check that builds will include the T3 Connect config
 	printf "  ok    T3 Connect config present\n"
 
 update-build-%: update-config deps ## Build version % into release-mock (signed, mock feed, zip)
-	@if ! security find-identity -v -p codesigning | grep -qF "$(IDENTITY)"; then \
-		echo "No identity \"$(IDENTITY)\" — run 'make update-cert' first."; \
-		echo "An adhoc build can check and download, but Squirrel refuses the install."; \
+	@if [ -z "$(IDENTITY)" ]; then \
+		echo "No Apple Development certificate on this Mac — run 'make update-cert' to set one up."; \
+		exit 1; \
+	elif ! security find-identity -v -p codesigning | grep -qF "$(IDENTITY)"; then \
+		echo "No certificate \"$(IDENTITY)\" on this Mac."; \
 		exit 1; \
 	fi
-	T3CODE_DESKTOP_IDENTITY="$(IDENTITY)" \
+	T3CODE_DESKTOP_IDENTITY="$(IDENTITY)" T3CODE_DESKTOP_KEEP_UNSIGNED=1 \
 	  $(VP) run dist:desktop:artifact \
 	  --platform mac --target zip --arch $(ARCH) \
 	  --linked-updates \
 	  $(if $(filter 1,$(SKIP_BUILD)),--skip-build,) \
 	  --build-version $*
 	@{ $(SOURCE_FINGERPRINT); git rev-parse HEAD; } > $(SOURCE_STAMP)
+	@cp $(SOURCE_STAMP) $(MOCK_DIR)/unsigned/
 	@echo "--> $(MANIFEST) now advertises $*"
 	@$(MAKE) --no-print-directory update-prune
 	@$(MAKE) --no-print-directory update-publish || \
@@ -168,6 +213,9 @@ update-build-%: update-config deps ## Build version % into release-mock (signed,
 
 update-publish: deps ## Offer the last build to linked machines and storage devices
 	@$(DESKTOP_BUILDS) publish $(MOCK_DIR)
+
+update-release: deps ## Publish this Mac's last build as a GitHub release
+	@PUBLIC_IDENTITY="$(PUBLIC_IDENTITY)" node scripts/release-desktop-build.ts $(if $(filter 1,$(DRY_RUN)),--dry-run)
 
 # The installed version's zip and blockmap stay so differential updates from it
 # still work; DMGs are left over from older builds and always go.
@@ -354,10 +402,10 @@ update-status: ## Show installed version, advertised version, cert + server stat
 	@ADV="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null)"; \
 	printf "  version     %s\n" "$${ADV:-no manifest}"
 	@printf "\033[1mEnvironment\033[0m\n"
-	@if security find-identity -v -p codesigning | grep -qF "$(IDENTITY)"; then \
-		printf "  ok    cert \"$(IDENTITY)\" trusted for code signing\n"; \
+	@if [ -n "$(IDENTITY)" ] && security find-identity -v -p codesigning | grep -qF "$(IDENTITY)"; then \
+		printf "  ok    certificate for your own Macs\n"; \
 	else \
-		printf "  MISS  no cert — run: make update-cert\n"; \
+		printf "  MISS  no Apple Development certificate, so this Mac cannot build updates — run: make update-cert\n"; \
 	fi
 	@if lsof -ti :$(PORT) -sTCP:LISTEN >/dev/null 2>&1; then \
 		printf "  ok    update server listening on :$(PORT)\n"; \

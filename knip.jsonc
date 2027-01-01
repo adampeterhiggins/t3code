@@ -51,6 +51,9 @@
         "scenarios/*.ts",
         "setup-worktree.ts",
         "sign-macos.ts",
+        // electron-builder loads this signer by path, and the Makefile runs the release.
+        "sign-macos-local.ts",
+        "release-desktop-build.ts",
         "prepare-server-compile-cache.cjs",
         "smoke-desktop-app.ts",
         "verify-windows-desktop-artifact.ts",
