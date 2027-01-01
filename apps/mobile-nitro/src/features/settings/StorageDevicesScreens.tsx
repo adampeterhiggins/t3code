@@ -13,6 +13,7 @@ import {
   storageDeviceRemovalNotice,
   storageDeviceStatusText,
 } from "@t3tools/client-runtime/state/storageDevices";
+import { STORAGE_DEVICE_SYMBOL } from "@t3tools/client-runtime/machine-symbols";
 import type { StorageDeviceSummary } from "@t3tools/contracts/storageDevice";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-i18n";
@@ -33,7 +34,7 @@ import { alert, confirm, dismissKeyboard, showAlert } from "../../ui/uikit.ts";
 import { FieldRow, SettingsPage } from "./controls.tsx";
 import { ProblemRow } from "./ProblemRow.tsx";
 
-/** The devices that keep copies of desktop updates for an environment and those linked to it. */
+/** The devices that keep threads and desktop updates for an environment and those linked to it. */
 export function StorageDevicesScreen() {
   const { environmentId } = useRoute().params as SettingsRoutes["StorageDevices"];
   const m = useMessages();
@@ -56,7 +57,9 @@ export function StorageDevicesScreen() {
   const remove = async (device: StorageDeviceSummary) => {
     const confirmed = await confirm({
       title: m(msg`Remove ${{ label: device.label }}?`),
-      message: m(msg("Your machines stop updating from it. The updates saved there stay.")),
+      message: m(
+        msg("Your machines stop using it for backups and updates. What is saved there stays."),
+      ),
       confirmText: m(msg("Remove")),
       destructive: true,
     });
@@ -106,7 +109,9 @@ export function StorageDevicesScreen() {
       <GroupedSection
         separated
         footer={m(
-          msg("They keep copies of desktop updates for your machines. Agents never run there."),
+          msg(
+            "Always-on places for thread backups, threads you move there, and desktop updates. Agents never run there.",
+          ),
         )}
       >
         {canAdd ? (
@@ -130,7 +135,7 @@ export function StorageDevicesScreen() {
         {(devices ?? []).map((device) => (
           <GroupedRow
             key={device.id}
-            icon="server.rack"
+            icon={STORAGE_DEVICE_SYMBOL}
             title={device.label}
             subtitle={storageDeviceStatusText(device, m)}
             subtitleLines={1}
@@ -207,7 +212,7 @@ export function StorageDeviceNewScreen() {
           problem={error ?? storageDeviceDraftProblem(draft, m) ?? undefined}
           footer={m(
             msg(
-              "It needs SSH turned on. New desktop updates are copied there, and your linked machines use it too.",
+              "It needs SSH turned on. It can keep thread backups and desktop updates, and your linked machines use it too.",
             ),
           )}
         >

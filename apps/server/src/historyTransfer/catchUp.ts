@@ -14,7 +14,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { quoteIdentifier, tableColumns, type ThreadIndexRow } from "./archiveDatabase.ts";
 import type { MapPath } from "./homePaths.ts";
 import { importedRow, isPayloadTable, keepFolders, UnreadableRow } from "./importedRows.ts";
-import { readFiling, type SourceSettings } from "./organizationSync.ts";
+import { readFiling, type SourceSettings, startedHereFiling } from "./organizationSync.ts";
 import { THREADS_TABLE } from "./tables.ts";
 
 type Sql = SqlClient.SqlClient;
@@ -78,8 +78,11 @@ const compareThread = Effect.fnUntraced(function* (source: Sql, here: Sql, threa
   const addedHere = [messages, runs].some((rows) =>
     [...rows.here.keys()].some((id) => !rows.source.has(id)),
   );
+  // Nothing was said or run here that the source does not have just as it is here.
+  const earlierState =
+    !hasLater(messages.here, messages.source) && !hasLater(runs.here, runs.source);
   if (hasLater(messages.source, messages.here) || hasLater(runs.source, runs.here)) {
-    return { newer: true, addedHere };
+    return { newer: true, addedHere, earlierState };
   }
   const items = {
     source: yield* readTimes(source, ITEMS, "turn_item_id", "updated_at", threadId),
@@ -88,7 +91,26 @@ const compareThread = Effect.fnUntraced(function* (source: Sql, here: Sql, threa
   // Each machine clears old steps by itself, so a step that is only missing here is not news.
   const last = latest(messages.here, runs.here, items.here);
   const newer = [...items.source].some(([id, time]) => time > (items.here.get(id) ?? last));
-  return { newer, addedHere };
+  return { newer, addedHere, earlierState };
+});
+
+/**
+ * Lets a thread that started here be brought up to date like an imported one. Only for one the
+ * source has an exact continuation of, such as a thread that went on where it was copied to.
+ */
+export const followSource = Effect.fn("HistoryImport.followSource")(function* (threadId: string) {
+  const sql = yield* SqlClient.SqlClient;
+  const now = DateTime.formatIso(yield* DateTime.now);
+  const [last] = yield* sql.unsafe<{ readonly at: string | null }>(
+    `SELECT MAX(at) AS at FROM (
+       SELECT MAX(updated_at) AS at FROM ${MESSAGES} WHERE thread_id = ?1
+       UNION ALL SELECT MAX(completed_at) FROM ${RUNS} WHERE thread_id = ?1)`,
+    [threadId],
+  );
+  yield* sql`
+    INSERT OR IGNORE INTO fork_history_imports (kind, id, state, filing_json, imported_at)
+    VALUES ('thread', ${threadId}, 'complete', ${startedHereFiling(last?.at ?? now)}, ${now})
+  `;
 });
 
 /**
@@ -147,10 +169,14 @@ export const planCatchUp = Effect.fn("HistoryImport.planCatchUp")(function* (
       readonly id: string;
       readonly importedAt: string | null;
       readonly knownUpdatedAt: string | null;
+      readonly elsewhere: number;
     }>(`
       SELECT thread_id AS id, imported.imported_at AS importedAt,
         CASE WHEN json_valid(imported.filing_json)
-          THEN json_extract(imported.filing_json, '$.updatedAt') END AS knownUpdatedAt
+          THEN json_extract(imported.filing_json, '$.updatedAt') END AS knownUpdatedAt,
+        json_valid(payload_json) AND (json_type(payload_json, '$.storedOn') IS 'object'
+          OR json_extract(payload_json, '$.handoff.state') IN ('pending', 'departing', 'departed'))
+          AS elsewhere
       FROM ${THREADS_TABLE} AS thread
       LEFT JOIN fork_history_imports AS imported
         ON imported.kind = 'thread' AND imported.state = 'complete' AND imported.id = thread_id
@@ -170,11 +196,13 @@ export const planCatchUp = Effect.fn("HistoryImport.planCatchUp")(function* (
     if (local === undefined || thread.deleted) continue;
     const sameTime = local.importedAt === null || local.knownUpdatedAt === sourceUpdatedAt.get(id);
     if (sameTime && sourceMarks.get(id) === hereMarks.get(id)) continue;
-    const { newer, addedHere } = yield* compareThread(source, sql, id);
+    const { newer, addedHere, earlierState } = yield* compareThread(source, sql, id);
     if (!newer) continue;
     const reason =
       local.importedAt === null
-        ? "not-imported"
+        ? !earlierState || local.elsewhere === 1
+          ? "not-imported"
+          : yield* changeHere(sql, id, DateTime.formatIso(yield* DateTime.now))
         : ((yield* readThreadHere(id))?.reason ?? (addedHere ? "changed-here" : null));
     if (reason === null) updates.push(thread);
     else kept.push({ thread, reason });
@@ -343,6 +371,9 @@ const KEPT_FIELDS = [
   "activeOrderKey",
   "activeOrderAt",
   "autoSettleDisabledAt",
+  "backup",
+  "storedOn",
+  "movedHereAt",
   "settleOnMerge",
   "hiddenAt",
   "groupName",
@@ -455,6 +486,6 @@ export const readThreadHere = Effect.fn("HistoryImport.readThreadHere")(function
     thread,
     reason:
       (yield* changeHere(sql, threadId, row.importedAt)) ??
-      (moved ? ("changed-here" as const) : null),
+      (moved || thread.storedOn != null ? ("changed-here" as const) : null),
   };
 });

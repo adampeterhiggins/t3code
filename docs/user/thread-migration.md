@@ -2,9 +2,9 @@
 
 ## Move threads to another machine
 
-Export your threads to a folder on the old machine, copy the folder across, and import it on the new one. Importing merges: the new machine keeps everything it has, so you can run it again or import from several machines.
+Export your threads to a folder on the old machine, copy the folder across, and import it on the new one. Importing merges: the new machine keeps everything it has, so you can run it again or import from several machines. With a NAS or another always-on device, [thread backups](./thread-backups.md) do this without copying a folder.
 
-In **Settings → Maintenance → Thread history** on web or desktop, choose **Export…** on the old machine and **Import…** on the new one. Before importing, T3 Code shows how many threads are new, how many will be brought up to date, and which project each one joins. Or use the command line:
+In **Settings → Maintenance → Thread history** on web or desktop, choose **Export…** on the old machine and **Import…** on the new one. Before importing, T3 Code shows how many threads are new, how many will be brought up to date, and which project each one joins. Once [thread backups](./thread-backups.md) are on, both can also use your storage device in place of a folder; those threads are saved encrypted. Or use the command line:
 
 ```sh
 # Old machine. T3 Code can keep running.

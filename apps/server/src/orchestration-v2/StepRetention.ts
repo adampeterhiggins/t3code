@@ -99,6 +99,54 @@ export const makeStepRetention = (sql: SqlClient.SqlClient) => {
         THEN COALESCE(json_extract(payload_json, '$.toolName'), '') LIKE '%preview_recording_stop'
         ELSE 1 END)`;
 
+  /** Deletes a thread's unread steps in short writes, for as long as it stays as it was read. */
+  const deleteThreadSteps = Effect.fnUntraced(function* (
+    thread: { readonly thread_id: string; readonly updated_at: string },
+    betweenPages: Effect.Effect<void>,
+  ) {
+    let deleted = 0;
+    for (;;) {
+      const removed = yield* sql.withTransaction(
+        Effect.gen(function* () {
+          const rows = yield* sql<{ readonly id: string; readonly node_id: string | null }>`
+            DELETE FROM orchestration_v2_projection_turn_items
+            WHERE rowid IN (
+              SELECT rowid FROM orchestration_v2_projection_turn_items
+                INDEXED BY orchestration_v2_projection_turn_items_thread_type_idx
+              WHERE thread_id = ${thread.thread_id} AND type IN ${stepTypes} AND ${unread}
+              LIMIT ${STEP_BATCH_SIZE}
+            )
+              -- The thread may have woken or been forked since it was read.
+              AND EXISTS (
+                SELECT 1 FROM orchestration_v2_projection_threads AS thread
+                WHERE thread.thread_id = ${thread.thread_id}
+                  AND thread.updated_at = ${thread.updated_at}
+                  AND NOT ${protectedThread} AND NOT ${working}
+              )
+            RETURNING turn_item_id AS id, node_id
+          `;
+          if (rows.length === 0) return 0;
+          yield* sql`
+            DELETE FROM orchestration_v2_turn_item_positions
+            WHERE thread_id = ${thread.thread_id}
+              AND turn_item_id IN ${sql.in(rows.map((row) => row.id))}
+          `;
+          yield* sql`
+            DELETE FROM orchestration_v2_projection_nodes
+            WHERE node_id IN ${sql.in(rows.flatMap((row) => row.node_id ?? []))}
+              AND kind IN ('tool_call', 'reasoning')
+          `;
+          return rows.length;
+        }),
+      );
+      deleted += removed;
+      yield* Effect.yieldNow;
+      yield* betweenPages;
+      if (removed < STEP_BATCH_SIZE) break;
+    }
+    return deleted;
+  });
+
   const deleteIdleSteps = Effect.fnUntraced(function* (
     now: DateTime.Utc,
     betweenPages: Effect.Effect<void>,
@@ -134,45 +182,7 @@ export const makeStepRetention = (sql: SqlClient.SqlClient) => {
       yield* betweenPages;
       for (const thread of threads) {
         if (thread.idle !== 1) continue;
-        for (;;) {
-          const removed = yield* sql.withTransaction(
-            Effect.gen(function* () {
-              const rows = yield* sql<{ readonly id: string; readonly node_id: string | null }>`
-                DELETE FROM orchestration_v2_projection_turn_items
-                WHERE rowid IN (
-                  SELECT rowid FROM orchestration_v2_projection_turn_items
-                    INDEXED BY orchestration_v2_projection_turn_items_thread_type_idx
-                  WHERE thread_id = ${thread.thread_id} AND type IN ${stepTypes} AND ${unread}
-                  LIMIT ${STEP_BATCH_SIZE}
-                )
-                  -- The thread may have woken or been forked since it was read.
-                  AND EXISTS (
-                    SELECT 1 FROM orchestration_v2_projection_threads AS thread
-                    WHERE thread.thread_id = ${thread.thread_id}
-                      AND thread.updated_at = ${thread.updated_at}
-                      AND NOT ${protectedThread} AND NOT ${working}
-                  )
-                RETURNING turn_item_id AS id, node_id
-              `;
-              if (rows.length === 0) return 0;
-              yield* sql`
-                DELETE FROM orchestration_v2_turn_item_positions
-                WHERE thread_id = ${thread.thread_id}
-                  AND turn_item_id IN ${sql.in(rows.map((row) => row.id))}
-              `;
-              yield* sql`
-                DELETE FROM orchestration_v2_projection_nodes
-                WHERE node_id IN ${sql.in(rows.flatMap((row) => row.node_id ?? []))}
-                  AND kind IN ('tool_call', 'reasoning')
-              `;
-              return rows.length;
-            }),
-          );
-          deleted += removed;
-          yield* Effect.yieldNow;
-          yield* betweenPages;
-          if (removed < STEP_BATCH_SIZE) break;
-        }
+        deleted += yield* deleteThreadSteps(thread, betweenPages);
       }
       const last = threads.at(-1);
       if (last === undefined || threads.length < THREAD_PAGE_SIZE) return deleted;
@@ -340,5 +350,5 @@ export const makeStepRetention = (sql: SqlClient.SqlClient) => {
     }
   });
 
-  return { deleteIdleSteps, expireCompactedOutput, deleteStepNodes };
+  return { deleteIdleSteps, deleteThreadSteps, expireCompactedOutput, deleteStepNodes };
 };

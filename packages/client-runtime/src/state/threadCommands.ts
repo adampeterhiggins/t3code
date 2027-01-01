@@ -73,6 +73,7 @@ import {
   reorderPinnedThread,
   reorderActiveThread,
   setThreadAutoSettle,
+  setThreadBackup,
   settleThread,
   snoozeThread,
   startSideChatTurn,
@@ -389,6 +390,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     unpin: threadCommand("unpin", unpinThread),
     reorderPin: threadCommand("reorder-pin", reorderPinnedThread),
     setAutoSettle: threadCommand("set-auto-settle", setThreadAutoSettle),
+    setBackup: threadCommand("set-backup", setThreadBackup),
     reorderActive: threadCommand("reorder-active", reorderActiveThread),
     visit: threadCommand("visit", visitThread),
     markUnread: threadCommand("mark-unread", markThreadUnread),
@@ -607,6 +609,7 @@ export function createThreadEnvironmentAtoms<R, E>(
       "snooze",
     ),
     setAutoSettle: optimistic.wrap(commands.setAutoSettle, ThreadShellUpdates.setAutoSettle),
+    setBackup: optimistic.wrap(commands.setBackup, ThreadShellUpdates.setBackup),
     setHidden: optimistic.wrap(commands.setHidden, (input) => (thread, now) => ({
       ...thread,
       hiddenAt: input.hidden ? (thread.hiddenAt ?? now) : null,

@@ -27,6 +27,7 @@ import {
   TrimmedNonEmptyString,
   TrimmedString,
 } from "./baseSchemas.ts";
+import { ThreadBackupSettings, ThreadBackupSettingsPatch } from "./threadBackup.ts";
 import { canonicalJsonDigest } from "./canonicalDigest.ts";
 import { UsageLimitSourceId } from "./usageLimitSourceId.ts";
 import { UsageModelFilter } from "./usage.ts";
@@ -2254,6 +2255,8 @@ export const ServerSettings = Schema.Struct({
   defaultThreadGroup: Schema.NullOr(TrimmedNonEmptyString).pipe(
     Schema.withDecodingDefault(Effect.succeed(null)),
   ),
+  /** Copies of this machine's threads on a storage device. */
+  threadBackups: ThreadBackupSettings.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   backgroundActivity: BackgroundActivitySettings,
 
   automaticGitFetchInterval: Schema.DurationFromMillis.pipe(
@@ -3066,6 +3069,7 @@ export const ServerSettingsPatch = Schema.Struct({
   threadGroups: Schema.optionalKey(ThreadGroups),
   /** Replaces the whole map, so a cleared organisation style stays cleared. */
   organisations: Schema.optionalKey(Organisations),
+  threadBackups: Schema.optionalKey(ThreadBackupSettingsPatch),
   defaultThreadGroup: Schema.optionalKey(Schema.NullOr(TrimmedNonEmptyString)),
   stopAtSubscriptionLimit: Schema.optionalKey(Schema.Boolean),
   autoResumeLimitedThreads: Schema.optionalKey(Schema.Boolean),

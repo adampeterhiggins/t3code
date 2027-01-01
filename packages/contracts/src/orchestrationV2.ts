@@ -212,6 +212,18 @@ export const OrchestrationV2WorkflowOrigin = Schema.Struct({
 });
 export type OrchestrationV2WorkflowOrigin = typeof OrchestrationV2WorkflowOrigin.Type;
 
+export const ThreadBackupBehavior = Schema.Literals(["on", "off"]);
+export type ThreadBackupBehavior = typeof ThreadBackupBehavior.Type;
+
+/** The storage device a thread was moved to. */
+export const ThreadStoredOn = Schema.Struct({
+  deviceId: TrimmedNonEmptyString,
+  label: Schema.String,
+  /** When it was moved there, as ISO text. */
+  at: Schema.String,
+});
+export type ThreadStoredOn = typeof ThreadStoredOn.Type;
+
 /** The git work a move sent with its import, so a retry confirms that import as sent. */
 const OrchestrationV2ThreadHandoffBundle = Schema.Struct({
   attachmentId: TrimmedNonEmptyString.check(Schema.isMaxLength(256)),
@@ -709,6 +721,15 @@ export const OrchestrationV2AppThread = Schema.Struct({
    * Fork-only; see docs/fork-differences.md.
    */
   scheduledTaskId: Schema.optional(Schema.NullOr(ScheduledTaskId)),
+  /** Whether the thread is backed up whatever the machine's settings say. Absent follows them. */
+  backup: Schema.optional(Schema.NullOr(ThreadBackupBehavior)),
+  /** Set while the thread lives on a storage device; its steps are there and not here. */
+  storedOn: Schema.optional(Schema.NullOr(ThreadStoredOn)),
+  /**
+   * When it last moved here from a storage device, as ISO text. Tells this copy from an equal one
+   * that was here before the thread moved there.
+   */
+  movedHereAt: Schema.optional(Schema.String),
   pinOrderKey: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   activeOrderKey: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   activeOrderAt: Schema.optional(Schema.NullOr(Schema.DateTimeUtc)),
@@ -3117,6 +3138,10 @@ export const OrchestrationV2ThreadShell = Schema.Struct({
   groupName: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   /** Servers omit it unless a scheduled task launched or runs in the thread. */
   scheduledTaskId: Schema.optional(Schema.NullOr(ScheduledTaskId)),
+  /** Servers omit these unless they are set. */
+  backup: Schema.optional(Schema.NullOr(ThreadBackupBehavior)),
+  storedOn: Schema.optional(Schema.NullOr(ThreadStoredOn)),
+  movedHereAt: Schema.optional(Schema.String),
   /** Slot in the user-arranged pinned order; omitted by pre-reorder servers. */
   pinOrderKey: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
   activeOrderKey: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
@@ -3230,6 +3255,9 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   hiddenAt: OrchestrationV2ThreadShell.fields.hiddenAt,
   groupName: OrchestrationV2ThreadShell.fields.groupName,
   scheduledTaskId: OrchestrationV2ThreadShell.fields.scheduledTaskId,
+  backup: OrchestrationV2ThreadShell.fields.backup,
+  storedOn: OrchestrationV2ThreadShell.fields.storedOn,
+  movedHereAt: OrchestrationV2ThreadShell.fields.movedHereAt,
   tags: OrchestrationV2ThreadShell.fields.tags,
   group: OrchestrationV2ThreadShell.fields.group,
   toolOverrides: OrchestrationV2ThreadShell.fields.toolOverrides,
@@ -4046,6 +4074,13 @@ export const OrchestrationV2Command = Schema.Union([
     commandId: CommandId,
     threadId: ThreadId,
     enabled: Schema.Boolean,
+  }),
+  Schema.Struct({
+    type: Schema.Literal("thread.backup.set"),
+    commandId: CommandId,
+    threadId: ThreadId,
+    /** Null follows the machine's settings. */
+    backup: Schema.NullOr(ThreadBackupBehavior),
   }),
   Schema.Struct({
     type: Schema.Literal("thread.hidden.set"),

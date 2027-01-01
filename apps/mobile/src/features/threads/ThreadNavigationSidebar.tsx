@@ -780,6 +780,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             triageOnly={rowPermissions.triageOnly}
             canShareWithGuest={rowPermissions.canShareWithGuest}
             canMoveThreads={rowPermissions.canMoveThreads}
+            canBackUpThreads={rowPermissions.canBackUpThreads}
             settlementSupported={snoozePresetsByEnvironmentId.has(thread.environmentId)}
             onSettleThread={settleThread}
             snoozeSupported={snoozePresetsByEnvironmentId.has(thread.environmentId)}

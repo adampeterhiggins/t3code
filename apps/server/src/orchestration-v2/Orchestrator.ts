@@ -464,10 +464,13 @@ export class OrchestratorThreadMovedError extends Schema.TaggedError<Orchestrato
     commandId: CommandId,
     threadId: ThreadId,
     label: Schema.String,
-    state: Schema.Literals(["departing", "departed"]),
+    state: Schema.Literals(["departing", "departed", "stored"]),
   },
 ) {
   override get message(): string {
+    if (this.state === "stored") {
+      return `This thread is on ${this.label}. Move it to this machine to carry on.`;
+    }
     return this.state === "departed"
       ? `This thread moved to ${this.label}. Continue it there.`
       : `This thread is moving to ${this.label}.`;
@@ -1018,6 +1021,7 @@ function commandThreadId(command: OrchestrationV2ServerCommand): ThreadId {
     case "thread.snooze":
     case "thread.unsnooze":
     case "thread.auto-settle.set":
+    case "thread.backup.set":
     case "thread.hidden.set":
     case "thread.group.set":
     case "thread.scheduled-task.set":
@@ -5819,6 +5823,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         thread.archivedAt !== null ||
         thread.handoff?.state === "departing" ||
         thread.handoff?.state === "departed" ||
+        thread.storedOn != null ||
         isProviderNativeSubagentThread(thread);
       // An idle thread dispatches immediately, bypassing queued-wake validation.
       const outdated = entries.map(
@@ -6103,6 +6108,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           | "thread.snooze"
           | "thread.unsnooze"
           | "thread.auto-settle.set"
+          | "thread.backup.set"
           | "thread.hidden.set"
           | "thread.group.set"
           | "thread.scheduled-task.set"
@@ -6605,7 +6611,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
     let workspaceChanged = false;
     if (command.type === "thread.workspace.move") {
-      yield* refuseMovedThread(command, thread.handoff);
+      yield* refuseMovedThread(command, thread);
       const reject = (cause: string) =>
         new OrchestratorDispatchError({
           commandId: command.commandId,
@@ -7104,6 +7110,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             updatedAt: unchanged ? thread.updatedAt : now,
           };
         }
+        case "thread.backup.set":
+          return command.backup === (thread.backup ?? null)
+            ? thread
+            : { ...thread, backup: command.backup };
         case "thread.hidden.set": {
           const unchanged = command.hidden === (thread.hiddenAt != null);
           return {
@@ -7729,6 +7739,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     ) {
       return;
     }
+    if (command.type === "thread.backup.set" && updatedThread === thread) return;
     if (
       command.type === "thread.pull-request-link.sync" ||
       command.type === "thread.pull-request-watch.sync"
@@ -7784,6 +7795,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             : ("thread.tags-updated" as const);
         // Older clients already decode this event type, and it carries the whole thread.
         case "thread.scheduled-task.set":
+        case "thread.backup.set":
           return "thread.metadata-updated" as const;
         case "thread.pin":
           return "thread.pinned" as const;
@@ -9855,8 +9867,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
   const refuseMovedThread = Effect.fnUntraced(function* (
     command: { readonly commandId: CommandId; readonly threadId: ThreadId },
-    handoff: OrchestrationV2ThreadProjection["thread"]["handoff"],
+    { handoff, storedOn }: Pick<OrchestrationV2AppThread, "handoff" | "storedOn">,
   ) {
+    if (storedOn != null) {
+      return yield* new OrchestratorThreadMovedError({
+        commandId: command.commandId,
+        threadId: command.threadId,
+        label: storedOn.label,
+        state: "stored",
+      });
+    }
     if (handoff?.state === "departing" || handoff?.state === "departed") {
       return yield* new OrchestratorThreadMovedError({
         commandId: command.commandId,
@@ -15371,7 +15391,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               : [],
           })
           .pipe(mapDispatchError(command));
-        yield* refuseMovedThread(command, thread.handoff);
+        yield* refuseMovedThread(command, thread);
         if (runs.length === 0) answerModel = command.modelSelection;
         const settings = yield* serverSettings.getSettings.pipe(Effect.orDie);
         if (
@@ -17052,15 +17072,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         turnItemRunId: command.runId,
       },
     );
-    const handoff = projection.thread.handoff;
-    if (handoff?.state === "departing" || handoff?.state === "departed") {
-      return yield* new OrchestratorThreadMovedError({
-        commandId: command.commandId,
-        threadId: command.threadId,
-        label: handoff.label,
-        state: handoff.state,
-      });
-    }
+    yield* refuseMovedThread(command, projection.thread);
     const state = preparedRunState(command, projection);
     const failureItem = projection.turnItems.find(
       (candidate): candidate is Extract<OrchestrationV2TurnItem, { readonly type: "error" }> =>
@@ -21433,6 +21445,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       case "thread.snooze":
       case "thread.unsnooze":
       case "thread.auto-settle.set":
+      case "thread.backup.set":
       case "thread.hidden.set":
       case "thread.group.set":
       case "thread.scheduled-task.set":
@@ -21527,7 +21540,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         }
         if (continuation !== undefined) {
           const thread = yield* refuseNativeSubagentMessage(command);
-          yield* refuseMovedThread(command, thread.handoff);
+          yield* refuseMovedThread(command, thread);
         }
         yield* dispatchThreadMutation(command, events, effects);
         if (continuation !== undefined) {
@@ -21560,7 +21573,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         break;
       case "message.dispatch": {
         const thread = yield* refuseNativeSubagentMessage(command);
-        yield* refuseMovedThread(command, thread.handoff);
+        yield* refuseMovedThread(command, thread);
         const guestSend =
           command.guestMessageId === undefined
             ? undefined

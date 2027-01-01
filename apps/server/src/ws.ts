@@ -162,7 +162,8 @@ import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts"
 import * as DesktopBuilds from "./desktopBuilds/DesktopBuilds.ts";
 import * as DesktopUpdateSetup from "./desktopBuilds/DesktopUpdateSetup.ts";
 import * as SigningCertificate from "./desktopBuilds/SigningCertificate.ts";
-import * as StorageDevices from "./desktopBuilds/StorageDevices.ts";
+import * as StorageDevices from "./storageDevices/StorageDevices.ts";
+import * as ThreadBackups from "./threadBackups/ThreadBackups.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
@@ -3790,6 +3791,7 @@ const layerWsRpc = (
 
         const conductorImporter = yield* ConductorImporter.ConductorImporter;
         const historyTransfer = yield* HistoryTransfer.HistoryTransfer;
+        const threadBackups = yield* ThreadBackups.ThreadBackups;
         const messageDrafts = yield* MessageDrafts.MessageDrafts;
         const contextRepositories = yield* ContextRepositories.ContextRepositories;
         const checkoutInspect = yield* CheckoutInspect.CheckoutInspect;
@@ -4517,6 +4519,24 @@ const layerWsRpc = (
           [WS_METHODS.historyStartImport]: (input) => historyTransfer.startImport(input),
           [WS_METHODS.historyCancel]: () => historyTransfer.cancel,
           [WS_METHODS.historySubscribe]: () => historyTransfer.changes,
+          [WS_METHODS.threadBackupsSubscribe]: () => threadBackups.changes,
+          [WS_METHODS.threadBackupsSetUp]: (input) => threadBackups.setUp(input),
+          [WS_METHODS.threadBackupsRecoveryCode]: () =>
+            threadBackups.recoveryCode.pipe(Effect.map((recoveryCode) => ({ recoveryCode }))),
+          [WS_METHODS.threadBackupsStart]: (input) => threadBackups.start(input),
+          [WS_METHODS.threadBackupsCancel]: () => threadBackups.cancel.pipe(Effect.as({})),
+          [WS_METHODS.threadBackupsLibrary]: (input) => threadBackups.library(input),
+          [WS_METHODS.threadBackupsThread]: ({ threadId, refresh }) =>
+            threadBackups.thread(threadId, refresh === true),
+          [WS_METHODS.threadBackupsPreviewRestore]: (input) => threadBackups.previewRestore(input),
+          [WS_METHODS.threadBackupsRestore]: (input) => threadBackups.restore(input),
+          [WS_METHODS.threadBackupsCatchUp]: () => threadBackups.catchUp,
+          [WS_METHODS.threadBackupsStoreThreads]: ({ threadIds }) =>
+            threadBackups.storeThreads(threadIds),
+          [WS_METHODS.threadBackupsBringBackThreads]: ({ threadIds }) =>
+            threadBackups.bringBackThreads(threadIds),
+          [WS_METHODS.threadBackupsDeleteMachine]: ({ environmentId }) =>
+            threadBackups.deleteMachine(environmentId).pipe(Effect.as({})),
           [WS_METHODS.worktreesList]: () => worktreeInventory.list,
           [WS_METHODS.worktreesSize]: (input) => worktreeInventory.size(input.path),
           [WS_METHODS.worktreesRemove]: (input) => worktreeInventory.remove(input),
@@ -4552,7 +4572,7 @@ const layerWsRpc = (
           [WS_METHODS.storageDevicesList]: (_input) =>
             desktopBuilds.storageDevices.pipe(Effect.map((devices) => ({ devices }))),
           [WS_METHODS.storageDevicesAdd]: (input) => storageDevices.add(input),
-          [WS_METHODS.storageDevicesRemove]: ({ id }) => storageDevices.remove(id),
+          [WS_METHODS.storageDevicesRemove]: ({ id }) => threadBackups.removeDevice(id),
           [WS_METHODS.desktopUpdatesStatus]: (_input) =>
             desktopUpdateSetup.status.pipe(Effect.map((setup) => ({ setup }))),
           [WS_METHODS.desktopUpdatesReplaceApp]: (_input) => desktopUpdateSetup.replaceApp,

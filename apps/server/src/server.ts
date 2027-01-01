@@ -279,7 +279,7 @@ import * as DesktopBuildsHttp from "./desktopBuilds/http.ts";
 import * as DesktopUpdateSetup from "./desktopBuilds/DesktopUpdateSetup.ts";
 import * as MacSigning from "./desktopBuilds/MacSigning.ts";
 import * as SigningCertificate from "./desktopBuilds/SigningCertificate.ts";
-import * as StorageDevices from "./desktopBuilds/StorageDevices.ts";
+import * as StorageDevices from "./storageDevices/StorageDevices.ts";
 import * as CloudLink from "./cloud/CloudLink.ts";
 import * as HostEnrollment from "./cloud/HostEnrollment.ts";
 import * as ConnectReachability from "./cloud/ConnectReachability.ts";
@@ -344,7 +344,9 @@ import * as ProjectHttp from "./project/http.ts";
 import * as ThreadTabsHttp from "./threadTabs/http.ts";
 import * as ThreadTabs from "./threadTabs/ThreadTabs.ts";
 import * as ConductorImporter from "./conductor/ConductorImporter.ts";
+import * as HistoryImporter from "./historyTransfer/HistoryImporter.ts";
 import * as HistoryTransfer from "./historyTransfer/HistoryTransfer.ts";
+import * as ThreadBackups from "./threadBackups/ThreadBackups.ts";
 import * as ThreadTabSidebarRowReactor from "./threadTabs/sidebarRow.ts";
 import * as ThreadTabSettlementReactor from "./threadTabs/settlement.ts";
 import * as NetService from "@t3tools/shared/Net";
@@ -1003,7 +1005,13 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   .pipe(
     // Imports Conductor workspaces as tab groups; tabs refresh the issue links below.
     Layer.provideMerge(
-      Layer.merge(ConductorImporter.layer, HistoryTransfer.layer).pipe(
+      Layer.merge(
+        ConductorImporter.layer,
+        ThreadBackups.layer.pipe(
+          Layer.provide(Layer.merge(StorageDevices.layer, HistoryImporter.layer)),
+          Layer.provideMerge(HistoryTransfer.layer),
+        ),
+      ).pipe(
         Layer.provide(
           Layer.mergeAll(
             ThreadTabs.layer,

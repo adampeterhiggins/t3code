@@ -7,6 +7,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { storedThreadNotice } from "@t3tools/client-runtime/state/thread-backups";
 import { msg } from "gt-i18n";
 import { useEffect, useRef, useState } from "react";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
@@ -22,6 +23,12 @@ import {
   useConnectLinkedEnvironment,
 } from "../../state/peerLinks.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
+import {
+  requestThreadBackupJob,
+  useCanBackUpThreads,
+  useStoredThreadMachines,
+} from "../../state/threadBackups.ts";
+import { environmentServerConfigsAtom } from "../../state/threadList.ts";
 import { Button } from "../../ui/Button.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { alert } from "../../ui/uikit.ts";
@@ -82,11 +89,77 @@ function AdoptMovedThread(props: {
   );
 }
 
+/** A thread that lives on a storage device, with the way to carry on with it. */
+function StoredThreadCard(props: {
+  readonly thread: EnvironmentThreadShell;
+  readonly storedOn: NonNullable<EnvironmentThreadShell["storedOn"]>;
+}) {
+  const { thread } = props;
+  const theme = useTheme();
+  const m = useMessages();
+  const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
+  const canMove = useCanBackUpThreads(thread.environmentId);
+  const machines = useStoredThreadMachines(thread);
+  const here = useAtomValue(
+    environmentServerConfigsAtom,
+    (configs) => configs.get(thread.environmentId)?.environment.label,
+  );
+  const [moving, setMoving] = useState(false);
+  const notice = storedThreadNotice(props.storedOn, here ?? m(msg("this machine")), m);
+  const moveHere = async () => {
+    setMoving(true);
+    const outcome = await requestThreadBackupJob("bring-back", thread.environmentId, {
+      threadIds: [thread.id],
+    });
+    setMoving(false);
+    if (outcome?.type === "error") alert(outcome.title, outcome.detail ?? "");
+  };
+  return (
+    <View
+      layout={{ gap: 8, padding: 12, borderWidth: 1 }}
+      style={{ background: theme.screen, borderColor: theme.borderSubtle, cornerRadius: 12 }}
+    >
+      <Text fontSize={14} fontWeight="bold" color={theme.foreground}>
+        {notice.title}
+      </Text>
+      <Text fontSize={14} color={theme.secondary}>
+        {notice.description}
+      </Text>
+      {canMove ? (
+        <View layout={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <Button
+            label={moving ? m(msg("Moving…")) : notice.action}
+            compact
+            disabled={moving}
+            onPress={() => void moveHere()}
+          />
+          {machines.length > 1 ? (
+            <Button
+              label={m(msg("Move elsewhere…"))}
+              compact
+              tone="text"
+              disabled={moving}
+              onPress={() =>
+                navigation.push("ThreadHandoff", {
+                  environmentId: thread.environmentId,
+                  threadId: thread.id,
+                })
+              }
+            />
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 /**
  * apps/mobile's ThreadHandoffCard: shows a thread's move to a linked machine (pending, departing,
  * departed, failed) or an adoption prompt for threads moved here over a limited link.
  */
 export function ThreadHandoffCard(props: { readonly thread: EnvironmentThreadShell }) {
+  const { storedOn } = props.thread;
+  if (storedOn != null) return <StoredThreadCard thread={props.thread} storedOn={storedOn} />;
   if (props.thread.handoff === null && !threadAwaitsAdoption(props.thread)) return null;
   return <ThreadHandoffCardContent thread={props.thread} />;
 }

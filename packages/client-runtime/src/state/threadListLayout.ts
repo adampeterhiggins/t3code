@@ -1753,7 +1753,9 @@ export function buildThreadListItems(input: {
           ? {}
           : {
               environmentLabelOf: (thread) =>
-                input.environmentLabelById?.get(thread.environmentId) ?? null,
+                thread.storedOn?.label ??
+                input.environmentLabelById?.get(thread.environmentId) ??
+                null,
             }),
         copies,
       },

@@ -1,6 +1,7 @@
 import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
-import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import type { ThreadBackupBehavior, ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import { threadBackupBehaviorOptions } from "@t3tools/client-runtime/state/thread-backups";
 import {
   openThreadCopyActions,
   threadCopyActionTitle,
@@ -11,6 +12,7 @@ import type { ThreadSubscriptionLimitGuard } from "@t3tools/client-runtime/state
 import { msg, mSource } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";
+import type { ThreadBackupActionId } from "./threadBackups/threadBackupActions";
 
 export type ThreadActionMenuId =
   | "name-tab-group"
@@ -32,6 +34,8 @@ export type ThreadActionMenuId =
   | "auto-settle"
   | "auto-settle:enabled"
   | "auto-settle:disabled"
+  | "backup"
+  | ThreadBackupActionId
   | "subscription-limit"
   | "subscription-limit:on"
   | "subscription-limit:off"
@@ -222,7 +226,9 @@ export interface ThreadActionMenuState {
   };
   /** Guest links need their own grant, so the caller checks it instead of `canOperate`. */
   readonly canShareWithGuest?: boolean;
-  /** The thread's machine offers links, this client may move threads, and no move is under way. */
+  /** Set where the thread's machine backs threads up and this client may ask it to. */
+  readonly backup?: { readonly behavior: ThreadBackupBehavior | null; readonly stored: boolean };
+  /** Another machine or a storage device can take the thread, and no move is under way. */
   readonly canContinueElsewhere?: boolean;
   readonly canMoveWorkspace?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
@@ -249,6 +255,9 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "open-in-split",
     "close-split",
     "export-transcript",
+    // Only a submenu; its children decide.
+    "backup",
+    "backup:versions",
     "share-guest",
     "copy",
     "copy-path",
@@ -620,7 +629,7 @@ export function buildThreadActionMenuItems(
       ? [
           {
             id: "continue-elsewhere" as const,
-            label: resolve(msg("Continue on another machine…")),
+            label: resolve(msg("Move to location…")),
             icon: "monitor-up",
             // A move waits for nothing: the server refuses one while a turn runs.
             disabled: state.isRunning,
@@ -668,6 +677,31 @@ export function buildThreadActionMenuItems(
                 label: resolve(msg({ context: "auto-settle never" })`Never`),
                 checked: !state.autoSettleEnabled,
               },
+            ],
+          },
+        ]
+      : []),
+    ...(state.backup
+      ? [
+          {
+            id: "backup" as const,
+            label: resolve(msg("Backup behavior")),
+            icon: "database-backup",
+            children: [
+              ...threadBackupBehaviorOptions(state.backup.behavior, resolve).map(
+                ({ value, label, checked }) => ({
+                  id: `backup:${value ?? "follow"}` as const,
+                  label,
+                  checked,
+                }),
+              ),
+              {
+                id: "backup:now" as const,
+                label: resolve(msg("Back up now")),
+                disabled: state.backup.stored,
+                separatorBefore: true,
+              },
+              { id: "backup:versions" as const, label: resolve(msg("Earlier versions…")) },
             ],
           },
         ]

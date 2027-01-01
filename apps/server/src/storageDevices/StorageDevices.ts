@@ -52,6 +52,8 @@ const KEPT_BUILDS = 3;
 const READ_TIMEOUT = Duration.seconds(12);
 /** A 250 MB build over a slow uplink. A dropped connection fails sooner. */
 const UPLOAD_TIMEOUT = Duration.minutes(30);
+/** Where thread backups are, under the device's folder. */
+export const THREAD_BACKUPS_FOLDER = "thread-backups";
 
 const OwnDevice = Schema.Struct({
   device: StorageDevice,
@@ -84,8 +86,8 @@ export interface KnownStorageDevice {
 }
 
 /**
- * Devices that keep copies of desktop builds, such as a NAS, reached over SSH with a key made for
- * this and nothing else. They live beside linked environments, not among them, so nothing that
+ * Devices that keep desktop builds and thread backups, such as a NAS, reached over SSH with a key
+ * made for this and nothing else. They live beside linked environments, not among them, so nothing that
  * picks where an agent works can offer one.
  */
 export class StorageDevices extends Context.Service<
@@ -117,6 +119,24 @@ export class StorageDevices extends Context.Service<
       device: StorageDevice,
       name: string,
     ) => Effect.Effect<Stream.Stream<Uint8Array, StorageDeviceError>, StorageDeviceError>;
+    /** Runs a short script there and answers with what it printed. Names go through `remotePath`. */
+    readonly run: (
+      device: StorageDevice,
+      script: string,
+      options?: RunSshCommandOptions,
+    ) => Effect.Effect<string, StorageDeviceError>;
+    /** Runs a script with a local file on its input. Succeeds only when the script does. */
+    readonly send: (
+      device: StorageDevice,
+      script: string,
+      file: string,
+    ) => Effect.Effect<void, StorageDeviceError>;
+    /** Runs a script and writes what it sends to a local file. */
+    readonly receive: (
+      device: StorageDevice,
+      script: string,
+      file: string,
+    ) => Effect.Effect<void, StorageDeviceError>;
     /** Copies a build there unless it already holds that one or a newer one. */
     readonly saveBuild: (
       device: StorageDevice,
@@ -137,7 +157,7 @@ export class StorageDevices extends Context.Service<
       secret: string,
     ) => Effect.Effect<void, StorageDeviceError>;
   }
->()("t3/desktopBuilds/StorageDevices") {}
+>()("t3/storageDevices/StorageDevices") {}
 
 const placeOf = (device: Omit<StorageDevice, "id" | "label">) =>
   JSON.stringify([device.host.toLowerCase(), device.port ?? 22, device.username, device.folder]);
@@ -365,14 +385,25 @@ const make = Effect.gen(function* () {
     return parseDesktopBuild(yield* run(device, `if [ -e ${manifest} ]; then cat ${manifest}; fi`));
   });
 
-  const summarize = ({ device, sharedBy }: Omit<KnownStorageDevice, "sealingKey">) =>
-    newestBuild(device).pipe(
-      Effect.map((build): StorageDeviceSummary => ({
+  const summarize = ({ device, sharedBy }: Omit<KnownStorageDevice, "sealingKey">) => {
+    const manifest = remotePath(device, DESKTOP_BUILD_MANIFEST);
+    const vault = remotePath(device, `${THREAD_BACKUPS_FOLDER}/vault.json`);
+    return run(
+      device,
+      `[ ! -e ${vault} ]; echo $?; if [ -e ${manifest} ]; then cat ${manifest}; fi`,
+    ).pipe(
+      Effect.map((text): StorageDeviceSummary => ({
         ...device,
         sharedBy,
         status: "reachable",
         message: null,
-        buildVersion: Option.getOrNull(Option.map(build, ({ manifest }) => manifest.version)),
+        buildVersion: Option.getOrNull(
+          Option.map(
+            parseDesktopBuild(text.slice(text.indexOf("\n") + 1)),
+            (build) => build.manifest.version,
+          ),
+        ),
+        hasThreadBackups: text.startsWith("1"),
       })),
       Effect.catch((error) =>
         Effect.succeed<StorageDeviceSummary>({
@@ -384,6 +415,7 @@ const make = Effect.gen(function* () {
         }),
       ),
     );
+  };
 
   const add: StorageDevices["Service"]["add"] = Effect.fn("StorageDevices.add")(function* ({
     password,
@@ -670,6 +702,40 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const timed =
+    (device: StorageDevice) =>
+    <A, E, R>(transfer: Effect.Effect<A, E, R>) =>
+      transfer.pipe(
+        Effect.timeoutOrElse({
+          duration: UPLOAD_TIMEOUT,
+          orElse: () => Effect.fail(transferFailed(device)("timed out")),
+        }),
+      );
+
+  const send: StorageDevices["Service"]["send"] = Effect.fn("StorageDevices.send")(
+    (device, script, file) =>
+      spawnTransfer(device, script, fs.stream(file)).pipe(
+        Effect.flatMap((handle) => succeeded(device, handle)),
+        Effect.scoped,
+        timed(device),
+      ),
+  );
+
+  const receive: StorageDevices["Service"]["receive"] = Effect.fn("StorageDevices.receive")(
+    (device, script, file) =>
+      spawnTransfer(device, script).pipe(
+        Effect.flatMap((handle) =>
+          handle.stdout.pipe(
+            Stream.run(fs.sink(file)),
+            Effect.mapError(transferFailed(device)),
+            Effect.andThen(succeeded(device, handle)),
+          ),
+        ),
+        Effect.scoped,
+        timed(device),
+      ),
+  );
+
   const saveBuild: StorageDevices["Service"]["saveBuild"] = Effect.fn("StorageDevices.saveBuild")(
     function* (device, build, filePath) {
       const held = Option.getOrUndefined(yield* newestBuild(device));
@@ -721,6 +787,9 @@ const make = Effect.gen(function* () {
     retainSharedBy,
     newestBuild,
     openFile,
+    run,
+    send,
+    receive,
     saveBuild,
     ensureSealingKeys,
     readSecret,

@@ -84,6 +84,7 @@ export interface SettingsSearchItem {
   readonly peerLinksOnly?: boolean;
   readonly macUpdatesOnly?: boolean;
   readonly storageDevicesOnly?: boolean;
+  readonly threadBackupsOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
   readonly deleteOldToolCallsOnly?: boolean;
   readonly phoneAlertHoldOnly?: boolean;
@@ -106,6 +107,7 @@ export interface SettingsSearchAvailability {
   readonly hasPeerLinkHost?: boolean;
   readonly hasMacUpdatesHost?: boolean;
   readonly hasStorageDeviceHost?: boolean;
+  readonly hasThreadBackupsEnvironment?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
   readonly hasDeleteOldToolCallsEnvironment?: boolean;
   readonly hasPhoneAlertHoldEnvironment?: boolean;
@@ -351,6 +353,18 @@ const SETTINGS_ROWS = [
       msg(
         "disk storage delete old browser artifacts screenshots captures rotated logs cleanup retention",
       ),
+    ],
+  },
+  {
+    id: "thread-backups",
+    title: msg("Thread backups"),
+    threadBackupsOnly: true,
+    to: "/settings/maintenance",
+    scope: "environment-defaults",
+    searchTerms: [
+      msg("back up threads automatically nas synology storage device copy encrypted"),
+      msg("restore deleted thread earlier versions history recovery code"),
+      msg("catch up from other machines sync threads between macs"),
     ],
   },
   {
@@ -2166,7 +2180,9 @@ const SETTINGS_ROWS = [
     title: msg("Storage devices"),
     to: "/settings/connections",
     targetId: "storage-devices",
-    searchTerms: [msg("nas synology ssh folder backup copies of desktop app updates builds")],
+    searchTerms: [
+      msg("nas synology ssh folder thread backups copies of desktop app updates builds"),
+    ],
   },
   {
     id: "remote-environments",
@@ -2617,6 +2633,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.peerLinksOnly || availability.hasPeerLinkHost === true) &&
       (!item.macUpdatesOnly || availability.hasMacUpdatesHost === true) &&
       (!item.storageDevicesOnly || availability.hasStorageDeviceHost === true) &&
+      (!item.threadBackupsOnly || availability.hasThreadBackupsEnvironment === true) &&
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&
       (!item.deleteOldToolCallsOnly || availability.hasDeleteOldToolCallsEnvironment === true) &&

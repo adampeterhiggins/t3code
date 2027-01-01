@@ -30,6 +30,7 @@ import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
+import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -37,7 +38,8 @@ import * as DesktopBuilds from "./DesktopBuilds.ts";
 import * as DesktopBuildStore from "./DesktopBuildStore.ts";
 import * as DesktopUpdateSetup from "./DesktopUpdateSetup.ts";
 import * as SigningCertificate from "./SigningCertificate.ts";
-import * as StorageDevices from "./StorageDevices.ts";
+import * as StorageDevices from "../storageDevices/StorageDevices.ts";
+import { readRecoveryCodes } from "../threadBackups/recoveryCodes.ts";
 
 // no-transform keeps the compression middleware off a file that is already a zip.
 const HEADERS = { "cache-control": "no-store, no-transform" };
@@ -105,6 +107,7 @@ const makeRoutes = Effect.gen(function* () {
   const devices = yield* StorageDevices.StorageDevices;
   const setup = yield* DesktopUpdateSetup.DesktopUpdateSetup;
   const certificate = yield* SigningCertificate.SigningCertificate;
+  const secrets = yield* ServerSecretStore.ServerSecretStore;
 
   /**
    * The desktop app's update feed. Only the app that started this server holds the token, so a
@@ -170,9 +173,13 @@ const makeRoutes = Effect.gen(function* () {
           Effect.option,
         );
         if (Option.isNone(body)) return refusal(400, "invalid_request");
-        const shared: PeerLinkStorageDevicesResponse = yield* devices.shareWith(
-          body.value.publicKey,
-        );
+        const shared: PeerLinkStorageDevicesResponse = {
+          ...(yield* devices.shareWith(body.value.publicKey)),
+          backupCodes: yield* readRecoveryCodes().pipe(
+            Effect.provideService(ServerSecretStore.ServerSecretStore, secrets),
+            Effect.orElseSucceed(() => ({})),
+          ),
+        };
         return HttpServerResponse.jsonUnsafe(shared, { headers: HEADERS });
       }),
     ),

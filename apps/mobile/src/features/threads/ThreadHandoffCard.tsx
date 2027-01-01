@@ -7,7 +7,8 @@ import {
 import { environmentTurnedOff } from "@t3tools/client-runtime/state/connections";
 import { threadAwaitsAdoption } from "@t3tools/client-runtime/state/peerLinks";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { useGT } from "gt-react-native";
+import { storedThreadNotice } from "@t3tools/client-runtime/state/thread-backups";
+import { useGT, useMessages } from "gt-react-native";
 import { useEffect, useEffectEvent, useState } from "react";
 import { View } from "react-native";
 
@@ -18,6 +19,12 @@ import { environmentCatalog } from "../../connection/catalog";
 import { cn } from "../../lib/cn";
 import { useEnvironments } from "../../state/environments";
 import { useConnectLinkedEnvironment } from "../../state/linkedThread";
+import { environmentServerConfigsAtom } from "../../state/server";
+import {
+  requestThreadBackupJob,
+  useCanBackUpThreads,
+  useStoredThreadMachines,
+} from "../../state/threadBackups";
 import { threadHandoffEnvironment, useCanMoveThreads } from "../../state/threadHandoff";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useOpenLinkedThread, useOpenLinkedThreadRead } from "./useOpenLinkedThread";
@@ -70,13 +77,81 @@ function AdoptMovedThread(props: {
   );
 }
 
+/** A thread that lives on a storage device, with the way to carry on with it. */
+function StoredThreadCard({
+  thread,
+  storedOn,
+}: {
+  readonly thread: EnvironmentThreadShell;
+  readonly storedOn: NonNullable<EnvironmentThreadShell["storedOn"]>;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const navigation = useNavigation();
+  const canMove = useCanBackUpThreads(thread.environmentId);
+  const machines = useStoredThreadMachines(thread);
+  const here = useAtomValue(
+    environmentServerConfigsAtom,
+    (configs) => configs.get(thread.environmentId)?.environment.label,
+  );
+  const [moving, setMoving] = useState(false);
+  const notice = storedThreadNotice(storedOn, here ?? gt`this machine`, m);
+  const moveHere = async () => {
+    setMoving(true);
+    const outcome = await requestThreadBackupJob("bring-back", thread.environmentId, {
+      threadIds: [thread.id],
+    });
+    setMoving(false);
+    if (outcome?.type === "error") Dialog.alert(outcome.title, outcome.detail);
+  };
+  return (
+    <View className="mx-3 mb-2 gap-2 rounded-xl border border-border-subtle bg-screen p-3">
+      <Text className="text-sm font-t3-bold text-foreground">{notice.title}</Text>
+      <Text className="text-sm text-foreground-secondary">{notice.description}</Text>
+      {canMove ? (
+        <View className="flex-row flex-wrap gap-2">
+          <Button
+            label={notice.action}
+            size="compact"
+            loading={moving}
+            onPress={() => void moveHere()}
+          />
+          {machines.length > 1 ? (
+            <Button
+              label={gt`Move elsewhere…`}
+              size="compact"
+              tone="text"
+              disabled={moving}
+              onPress={() =>
+                navigation.navigate("ThreadHandoff", {
+                  environmentId: thread.environmentId,
+                  threadId: thread.id,
+                })
+              }
+            />
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** A thread's location when it is not here, and a move that is under way. */
+export function ThreadHandoffCard({ thread }: { readonly thread: EnvironmentThreadShell }) {
+  return thread.storedOn == null ? (
+    <ThreadMoveCard thread={thread} />
+  ) : (
+    <StoredThreadCard thread={thread} storedOn={thread.storedOn} />
+  );
+}
+
 /**
  * A thread's move to a linked machine: asked for by its agent, waiting for its turn to end (with a way to keep it here),
  * under way, or failed (with a way to try again). A moved thread is followed to where it
  * continues, pairing with that machine first when needed, so it reads as one thread; the card
  * stays only when this device cannot reach the machine.
  */
-export function ThreadHandoffCard({ thread }: { readonly thread: EnvironmentThreadShell }) {
+function ThreadMoveCard({ thread }: { readonly thread: EnvironmentThreadShell }) {
   const gt = useGT();
   const navigation = useNavigation();
   const openThread = useOpenLinkedThread();

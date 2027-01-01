@@ -42,6 +42,7 @@ import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { projectEnvironment } from "../state/projects";
 import { otherCopiesStayLines } from "../state/threadCopies";
+import { storedCopiesGoLines } from "../state/threadBackups";
 import { threadEnvironment } from "../state/threads";
 import { vcsEnvironment } from "../state/vcs";
 import { useNewThreadHandler } from "./useHandleNewThread";
@@ -1411,6 +1412,7 @@ export function useThreadActions() {
               : m(msg`Delete thread "${{ title }}"?`),
             m(msg("This permanently clears conversation history for this thread.")),
             ...otherCopiesStayLines([target], m),
+            ...storedCopiesGoLines([target], m),
           ].join("\n"),
           { variant: "destructive" },
         ),

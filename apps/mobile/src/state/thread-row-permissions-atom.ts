@@ -7,6 +7,7 @@ import { launchFreshAtom } from "./launch-fresh";
 import { environmentServerConfigsAtom, serverEnvironment } from "./server";
 import { environmentSession } from "./session";
 import { createThreadRowPermissionsAtom } from "./thread-row-permissions";
+import { canBackUpThreadsAtom } from "./threadBackups";
 import { threadHandoffEnvironment } from "./threadHandoff";
 
 const enabledEnvironmentIdsAtom = Atom.make((get) =>
@@ -22,5 +23,6 @@ export const threadRowPermissionsAtom = groupUpdates(
     sessionStateAtom: environmentSession.sessionStateAtom,
     guestSharePermissionAtom: serverEnvironment.createGuestShare.permissionAtom,
     moveThreadPermissionAtom: threadHandoffEnvironment.start.permissionAtom,
+    canBackUpThreadsAtom,
   }),
 );

@@ -198,6 +198,22 @@ import {
   HistoryTransferStatus,
 } from "./historyTransfer.ts";
 import {
+  ThreadBackupDeleteMachineInput,
+  ThreadBackupDetail,
+  ThreadBackupError,
+  ThreadBackupJob,
+  ThreadBackupLibrary,
+  ThreadBackupLibraryInput,
+  ThreadBackupMoveInput,
+  ThreadBackupPreviewInput,
+  ThreadBackupRestoreInput,
+  ThreadBackupSetUpInput,
+  ThreadBackupSetUpResult,
+  ThreadBackupStartInput,
+  ThreadBackupStatus,
+  ThreadBackupThreadInput,
+} from "./threadBackup.ts";
+import {
   AssetAccessError,
   AssetCreateUrlInput,
   AssetCreateUrlResult,
@@ -640,6 +656,19 @@ export const WS_METHODS = {
   historyStartImport: "history.startImport",
   historyCancel: "history.cancel",
   historySubscribe: "history.subscribe",
+  threadBackupsSubscribe: "threadBackups.subscribe",
+  threadBackupsSetUp: "threadBackups.setUp",
+  threadBackupsRecoveryCode: "threadBackups.recoveryCode",
+  threadBackupsStart: "threadBackups.start",
+  threadBackupsCancel: "threadBackups.cancel",
+  threadBackupsLibrary: "threadBackups.library",
+  threadBackupsThread: "threadBackups.thread",
+  threadBackupsPreviewRestore: "threadBackups.previewRestore",
+  threadBackupsRestore: "threadBackups.restore",
+  threadBackupsCatchUp: "threadBackups.catchUp",
+  threadBackupsStoreThreads: "threadBackups.storeThreads",
+  threadBackupsBringBackThreads: "threadBackups.bringBackThreads",
+  threadBackupsDeleteMachine: "threadBackups.deleteMachine",
   assetsCreateUrl: "assets.createUrl",
   assetsPersistChatAttachments: "assets.persistChatAttachments",
   attachmentsCreateUploadUrl: "attachments.createUploadUrl",
@@ -2273,6 +2302,85 @@ const WsHistorySubscribeRpc = Rpc.make(WS_METHODS.historySubscribe, {
   stream: true,
 });
 
+const WsThreadBackupsSubscribeRpc = Rpc.make(WS_METHODS.threadBackupsSubscribe, {
+  payload: Schema.Struct({}),
+  success: ThreadBackupStatus,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
+const WsThreadBackupsSetUpRpc = Rpc.make(WS_METHODS.threadBackupsSetUp, {
+  payload: ThreadBackupSetUpInput,
+  success: ThreadBackupSetUpResult,
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsRecoveryCodeRpc = Rpc.make(WS_METHODS.threadBackupsRecoveryCode, {
+  payload: Schema.Struct({}),
+  success: Schema.Struct({ recoveryCode: Schema.String }),
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsStartRpc = Rpc.make(WS_METHODS.threadBackupsStart, {
+  payload: ThreadBackupStartInput,
+  success: ThreadBackupJob,
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsCancelRpc = Rpc.make(WS_METHODS.threadBackupsCancel, {
+  payload: Schema.Struct({}),
+  success: Schema.Struct({}),
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsLibraryRpc = Rpc.make(WS_METHODS.threadBackupsLibrary, {
+  payload: ThreadBackupLibraryInput,
+  success: ThreadBackupLibrary,
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsThreadRpc = Rpc.make(WS_METHODS.threadBackupsThread, {
+  payload: ThreadBackupThreadInput,
+  success: ThreadBackupDetail,
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsPreviewRestoreRpc = Rpc.make(WS_METHODS.threadBackupsPreviewRestore, {
+  payload: ThreadBackupPreviewInput,
+  success: HistoryImportPreview,
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsRestoreRpc = Rpc.make(WS_METHODS.threadBackupsRestore, {
+  payload: ThreadBackupRestoreInput,
+  success: HistoryTransferJob,
+  error: Schema.Union([ThreadBackupError, HistoryTransferError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsCatchUpRpc = Rpc.make(WS_METHODS.threadBackupsCatchUp, {
+  payload: Schema.Struct({}),
+  success: HistoryTransferJob,
+  error: Schema.Union([ThreadBackupError, HistoryTransferError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsStoreThreadsRpc = Rpc.make(WS_METHODS.threadBackupsStoreThreads, {
+  payload: ThreadBackupMoveInput,
+  success: ThreadBackupJob,
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsBringBackThreadsRpc = Rpc.make(WS_METHODS.threadBackupsBringBackThreads, {
+  payload: ThreadBackupMoveInput,
+  success: ThreadBackupJob,
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
+const WsThreadBackupsDeleteMachineRpc = Rpc.make(WS_METHODS.threadBackupsDeleteMachine, {
+  payload: ThreadBackupDeleteMachineInput,
+  success: Schema.Struct({}),
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
 const WsAgentSessionsListRpc = Rpc.make(WS_METHODS.agentSessionsList, {
   payload: AgentSessionListInput,
   success: AgentSessionListResult,
@@ -3341,6 +3449,19 @@ export const WsRpcGroup = RpcGroup.make(
   WsHistoryStartImportRpc,
   WsHistoryCancelRpc,
   WsHistorySubscribeRpc,
+  WsThreadBackupsSubscribeRpc,
+  WsThreadBackupsSetUpRpc,
+  WsThreadBackupsRecoveryCodeRpc,
+  WsThreadBackupsStartRpc,
+  WsThreadBackupsCancelRpc,
+  WsThreadBackupsLibraryRpc,
+  WsThreadBackupsThreadRpc,
+  WsThreadBackupsPreviewRestoreRpc,
+  WsThreadBackupsRestoreRpc,
+  WsThreadBackupsCatchUpRpc,
+  WsThreadBackupsStoreThreadsRpc,
+  WsThreadBackupsBringBackThreadsRpc,
+  WsThreadBackupsDeleteMachineRpc,
   WsAssetsCreateUrlRpc,
   WsAssetsPersistChatAttachmentsRpc,
   WsAttachmentsCreateUploadUrlRpc,

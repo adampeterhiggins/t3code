@@ -654,7 +654,9 @@ function OpenCommandPaletteContent() {
     const threadItems: CommandPaletteItem[] = filterSearchableThreads(listed).map((thread) => {
       const project = projectByKey.get(scopedKey(thread.environmentId, thread.projectId));
       const environment =
-        labelByEnvironmentId.get(thread.environmentId) ?? String(thread.environmentId);
+        thread.storedOn?.label ??
+        labelByEnvironmentId.get(thread.environmentId) ??
+        String(thread.environmentId);
       return {
         key: scopedKey(thread.environmentId, thread.id),
         kind: "thread",

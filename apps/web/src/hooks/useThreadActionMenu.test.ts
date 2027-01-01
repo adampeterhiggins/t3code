@@ -113,7 +113,14 @@ vi.mock("../state/threadWorkspace", () => ({
 }));
 vi.mock("../state/threadHandoff", () => ({
   openThreadHandoffDialog: () => {},
-  readCanMoveThreads: () => false,
+  readCanMoveThreadLocation: () => false,
+}));
+vi.mock("../state/threadBackups", () => ({
+  readCanBackUpThreads: () => false,
+  storedCopiesGoLines: () => [],
+}));
+vi.mock("../components/threadBackups/threadBackupActions", () => ({
+  runThreadBackupAction: () => false,
 }));
 vi.mock("../state/environments", () => ({ usePrimaryEnvironmentId: () => "primary" }));
 vi.mock("../state/threadCopies", () => ({

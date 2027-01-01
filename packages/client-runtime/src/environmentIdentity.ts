@@ -6,6 +6,8 @@ import {
 import { sliceCodeUnits, trimToCodeUnits } from "@t3tools/shared/String";
 import { mSource, msg, type M, type Msg } from "gt-i18n";
 
+import type { ThreadLocationKind } from "./machineSymbols.ts";
+
 export const ENVIRONMENT_MACHINE_KIND_LABELS: Record<EnvironmentMachineKind, string | Msg> = {
   server: msg({ context: "machine type" })`Server`,
   cloud: msg("Cloud VM"),
@@ -14,6 +16,11 @@ export const ENVIRONMENT_MACHINE_KIND_LABELS: Record<EnvironmentMachineKind, str
   laptop: msg("Laptop"),
   "mac-mini": msg("Mini PC"),
   "mac-studio": msg("Workstation"),
+};
+
+export const THREAD_LOCATION_KIND_LABELS: Record<ThreadLocationKind, string | Msg> = {
+  ...ENVIRONMENT_MACHINE_KIND_LABELS,
+  storage: msg("Storage device"),
 };
 
 interface EnvironmentIdentityAccess {

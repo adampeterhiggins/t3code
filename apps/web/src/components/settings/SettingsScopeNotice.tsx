@@ -30,6 +30,8 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 interface ScopeChoice {
   label: string;
   secondary?: string;
+  /** Stands in for `secondary`. */
+  detail?: ReactNode;
   icon: ReactNode;
   search: SettingsScopeSearch;
   action?: ReactNode;
@@ -41,6 +43,7 @@ export function SettingsScopeNotice({
   targetId,
   eligibleEnvironmentIds,
   renderProjectAction,
+  renderEnvironmentDetail,
   inline = false,
 }: {
   /** A line above the choices; leave it out when the page already says what to pick. */
@@ -52,6 +55,8 @@ export function SettingsScopeNotice({
   eligibleEnvironmentIds?: readonly EnvironmentId[];
   /** A project row's own control, shown on hover, on focus and always on touch. Phones leave it out. */
   renderProjectAction?: (group: SidebarProjectSnapshot) => ReactNode;
+  /** How a machine stands in what is being chosen, in place of its address. */
+  renderEnvironmentDetail?: (environmentId: EnvironmentId) => ReactNode;
 }) {
   const gt = useGT();
   const { selectScope, search, groups } = useSettingsScope();
@@ -121,7 +126,9 @@ export function SettingsScopeNotice({
                 const { primary, secondary } = settingsScopeEnvironmentLabels(entry, environments);
                 return {
                   label: primary,
-                  secondary: secondary || settingsScopeEnvironmentAddress(entry),
+                  ...(renderEnvironmentDetail === undefined
+                    ? { secondary: secondary || settingsScopeEnvironmentAddress(entry) }
+                    : { detail: renderEnvironmentDetail(entry.environmentId) }),
                   icon: environmentIcon(entry),
                   search: { machine: entry.environmentId },
                 };
@@ -169,7 +176,11 @@ export function SettingsScopeNotice({
             >
               {choice.label}
             </span>
-            {choice.secondary ? (
+            {choice.detail ? (
+              <span className="min-w-16 flex-1 truncate text-xs text-muted-foreground tabular-nums">
+                {choice.detail}
+              </span>
+            ) : choice.secondary ? (
               <SharedTooltipTrigger
                 render={
                   <span
@@ -199,7 +210,7 @@ export function SettingsScopeNotice({
     });
   };
   const notice = (
-    <div className="space-y-3">
+    <div className={cn("space-y-3", inline && children && "pt-3")}>
       {children ? (
         <p role="status" className="px-3 text-sm text-muted-foreground sm:px-4">
           {children}

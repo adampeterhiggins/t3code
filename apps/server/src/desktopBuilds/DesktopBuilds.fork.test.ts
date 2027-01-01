@@ -29,8 +29,6 @@ import * as Toolkit from "effect/ai/Toolkit";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
-import * as ChildProcess from "effect/process/ChildProcess";
-import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as ServerConfig from "../config.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
@@ -52,7 +50,9 @@ import * as DesktopUpdateSetup from "./DesktopUpdateSetup.ts";
 import * as DesktopBuildsHttp from "./http.ts";
 import * as MacSigning from "./MacSigning.ts";
 import * as SigningCertificate from "./SigningCertificate.ts";
-import * as StorageDevices from "./StorageDevices.ts";
+import * as StorageDevices from "../storageDevices/StorageDevices.ts";
+import { layerSshTo } from "../storageDevices/StorageDevices.testkit.ts";
+import { addRecoveryCodes, readRecoveryCodes } from "../threadBackups/recoveryCodes.ts";
 
 const DESKTOP_SECRET = "desktop-secret";
 const NoTools = Toolkit.make();
@@ -75,44 +75,6 @@ const writeBuild = Effect.fn("test.writeBuild")(function* (version: string, cont
   );
   return { directory, zip };
 });
-
-/**
- * A storage device whose login shell is a real one, in a home folder of its own. Only the network
- * and sshd are stood in for: a key is let in when `authorized_keys` there names it.
- */
-const layerSshTo = (home: string, password: string) =>
-  Layer.effect(
-    ChildProcessSpawner.ChildProcessSpawner,
-    Effect.gen(function* () {
-      const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-      const fs = yield* FileSystem.FileSystem;
-      const denied = "echo 'adam@nas: Permission denied (publickey,password).' >&2; exit 255";
-      return ChildProcessSpawner.make((command) =>
-        Effect.gen(function* () {
-          if (command._tag !== "StandardCommand" || command.command !== "ssh") {
-            return yield* spawner.spawn(command);
-          }
-          const { args } = command;
-          const key = args[args.indexOf("-i") + 1]!;
-          const admitted = args.includes("PubkeyAuthentication=no")
-            ? command.options.env?.T3_SSH_AUTH_SECRET === password
-            : (yield* fs
-                .readFileString(`${home}/.ssh/authorized_keys`)
-                .pipe(Effect.orElseSucceed(() => ""))).includes(
-                (yield* fs.readFileString(`${key}.pub`)).split(" ")[1]!,
-              );
-          return yield* spawner.spawn(
-            ChildProcess.make("sh", ["-c", admitted ? args.at(-1)! : denied], {
-              ...command.options,
-              cwd: home,
-              env: { HOME: home },
-              extendEnv: true,
-            }),
-          );
-        }),
-      );
-    }),
-  ).pipe(Layer.provide(NodeServices.layer));
 
 const certificate = (fingerprint: string, team: string, year: number) => ({
   fingerprint: fingerprint.repeat(40),
@@ -213,6 +175,8 @@ const makeFleet = Effect.gen(function* () {
     airKeychain,
     airCertificate: Context.get(airServices, SigningCertificate.SigningCertificate),
     certificate: Context.get(mini, SigningCertificate.SigningCertificate),
+    airSecrets: Effect.provideContext(airServices),
+    secrets: Effect.provideContext(mini),
     airSetup: Context.get(airServices, DesktopUpdateSetup.DesktopUpdateSetup),
     setup: Context.get(mini, DesktopUpdateSetup.DesktopUpdateSetup),
     airStore: Context.get(airServices, DesktopBuildStore.DesktopBuildStore),
@@ -326,13 +290,16 @@ describe("desktop builds across machines", () => {
         "already_there",
       );
 
-      // A lower link would be handed a login its agents do not have.
+      // A lower link would be handed a login its agents do not have, or what opens the backups there.
+      yield* addRecoveryCodes({ vault: "the code" }).pipe(fleet.airSecrets);
       yield* linkTo(fleet.links, fleet.air, "auto");
       expect(yield* fleet.builds.storageDevices).toEqual([]);
+      expect(yield* readRecoveryCodes().pipe(fleet.secrets)).toEqual({});
       yield* linkTo(fleet.links, fleet.air, "full-access");
       expect(yield* fleet.builds.storageDevices).toMatchObject([
         { label: "nas", sharedBy: { label: "Air" }, status: "reachable", buildVersion: "2.0.0" },
       ]);
+      expect(yield* readRecoveryCodes().pipe(fleet.secrets)).toEqual({ vault: "the code" });
 
       yield* fs.remove(fleet.airStore.filePath(DESKTOP_BUILD_MANIFEST));
       expect((yield* fleet.builds.check).offered?.manifest.version).toBe("2.0.0");

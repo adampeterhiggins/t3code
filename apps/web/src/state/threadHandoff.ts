@@ -1,5 +1,7 @@
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { createThreadHandoffEnvironmentAtoms } from "@t3tools/client-runtime/state/peerLinks";
+import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { threadCanMoveLocation } from "@t3tools/client-runtime/state/thread-backups";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -7,6 +9,7 @@ import { createThreadDialog } from "../components/chat/threadOverlayRetention";
 import { connectionAtomRuntime } from "../connection/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { environmentPresentations } from "./presentation";
+import { readCanBackUpThreads } from "./threadBackups";
 
 export const threadHandoffEnvironment = createThreadHandoffEnvironmentAtoms(connectionAtomRuntime);
 
@@ -20,9 +23,18 @@ export const canMoveThreadsAtom = Atom.family((environmentId: EnvironmentId) =>
   ).pipe(Atom.withLabel(`thread-handoff:available:${environmentId}`)),
 );
 
-export function readCanMoveThreads(environmentId: EnvironmentId): boolean {
+function readCanMoveThreads(environmentId: EnvironmentId): boolean {
   return appAtomRegistry.get(canMoveThreadsAtom(environmentId));
 }
+
+/** Whether a thread's menu offers another location: a linked machine, or a storage device. */
+export const readCanMoveThreadLocation = (
+  thread: Pick<EnvironmentThreadShell, "environmentId" | "handoff" | "storedOn">,
+): boolean =>
+  threadCanMoveLocation(thread, {
+    moveThreads: readCanMoveThreads(thread.environmentId),
+    backUp: readCanBackUpThreads(thread.environmentId),
+  });
 
 export const threadHandoffDialog = createThreadDialog("thread-handoff:dialog-thread");
 export const openThreadHandoffDialog = threadHandoffDialog.open;

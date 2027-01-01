@@ -171,10 +171,17 @@ import {
 import { scopedProjectKey } from "@t3tools/client-runtime/environment";
 import { threadGroupPinnable } from "@t3tools/client-runtime/state/thread-groups";
 import { threadCanArchive } from "../home/threadArchive";
+import { threadCanChangeProject } from "@t3tools/client-runtime/state/peerLinks";
 import {
-  threadCanChangeProject,
-  threadCanStartHandoff,
-} from "@t3tools/client-runtime/state/peerLinks";
+  threadBackupBehaviorOptions,
+  threadCanMoveLocation,
+  threadLocation,
+} from "@t3tools/client-runtime/state/thread-backups";
+import {
+  STORAGE_DEVICE_SYMBOL,
+  type ThreadLocationKind,
+} from "@t3tools/client-runtime/machine-symbols";
+import { runThreadBackupAction } from "./threadBackupActions";
 import {
   threadListRowAccessibilityLabel,
   threadListShowMoreAccessibilityLabel,
@@ -1615,6 +1622,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly triageOnly: boolean;
   readonly canShareWithGuest: boolean;
   readonly canMoveThreads: boolean;
+  readonly canBackUpThreads: boolean;
   /** The thread's machine has Thread groups on and this connection may change its threads. */
   readonly canGroupThreads?: boolean;
   /** The listed groups by name, for Add to group. */
@@ -1818,7 +1826,14 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const handleDelete = useCallback(() => onDeleteThread(thread), [onDeleteThread, thread]);
   const handleRename = useCallback(() => onRenameThread(thread), [onRenameThread, thread]);
   const { canOperateThread, triageOnly, canShareWithGuest } = props;
-  const canContinueElsewhere = props.canMoveThreads && threadCanStartHandoff(thread.handoff);
+  const location = threadLocation(thread, {
+    label: props.environmentLabel,
+    kind: props.environmentMachine,
+  });
+  const canContinueElsewhere = threadCanMoveLocation(thread, {
+    moveThreads: props.canMoveThreads,
+    backUp: props.canBackUpThreads,
+  });
   const canMoveWorkspace =
     useCanMoveThreadWorkspace(thread.environmentId) &&
     threadCanChangeProject(thread) &&
@@ -1997,6 +2012,33 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           ]
         : [],
     [gt, props.autoSettleOptOutSupported, thread.autoSettleDisabledAt],
+  );
+  const backupMenuItems = useMemo<MenuAction[]>(
+    () =>
+      props.canBackUpThreads
+        ? [
+            {
+              id: "backup",
+              title: gt`Backup behavior`,
+              image: STORAGE_DEVICE_SYMBOL,
+              subactions: [
+                ...threadBackupBehaviorOptions(thread.backup, m).map(
+                  ({ value, label, checked }): MenuAction => ({
+                    id: `backup:${value ?? "follow"}`,
+                    title: label,
+                    state: checked ? "on" : "off",
+                  }),
+                ),
+                {
+                  id: "backup:now",
+                  title: gt`Back up now`,
+                  attributes: { disabled: thread.storedOn != null },
+                },
+              ],
+            } satisfies MenuAction,
+          ]
+        : [],
+    [gt, m, props.canBackUpThreads, thread.backup, thread.storedOn],
   );
   const canTurnIntoProject = canTurnThreadIntoProject(thread);
   const groupMenuItems = useMemo<MenuAction[]>(() => {
@@ -2209,7 +2251,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         ? [
             {
               id: "continue-elsewhere",
-              title: gt`Continue on another machine`,
+              title: gt`Move to location`,
               image: "arrow.up.right",
               // The server refuses a move while a turn runs.
               attributes: { disabled: !threadCanArchive(thread.runtime) },
@@ -2235,7 +2277,12 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       handOff: handOffActions,
       copies,
     };
-    const trailingWithArchive = [...copyActions, ...autoSettleMenuItems, archiveAction];
+    const trailingWithArchive = [
+      ...copyActions,
+      ...autoSettleMenuItems,
+      ...backupMenuItems,
+      archiveAction,
+    ];
     if (hiddenRow) {
       return layoutThreadListRowMenuActions(
         {
@@ -2276,7 +2323,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           ...shared,
           direct: [archiveAction, ...pinMenuItems, ...quickTail],
           organize: [...organizeBase, ...reorderMenuItems],
-          trailing: copyActions,
+          trailing: [...copyActions, ...backupMenuItems],
           destructive: [localized(LEGACY_MENU_ACTIONS[1]!)],
         },
         m,
@@ -2325,6 +2372,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     );
   }, [
     autoSettleMenuItems,
+    backupMenuItems,
     copies,
     canMoveWorkspace,
     canShareWithGuest,
@@ -2383,6 +2431,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       if (nativeEvent.event === "unpin") handleUnpin();
       if (nativeEvent.event === "auto-settle:enabled") handleSetAutoSettle(true);
       if (nativeEvent.event === "auto-settle:disabled") handleSetAutoSettle(false);
+      if (nativeEvent.event.startsWith("backup:"))
+        void runThreadBackupAction(nativeEvent.event, thread);
       if (nativeEvent.event === "subscription-limit:on")
         onSetThreadSubscriptionLimitGuard(thread, true);
       if (nativeEvent.event === "subscription-limit:off") {
@@ -2653,8 +2703,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       !props.preview && !selectionMode && prBadgeLabel
         ? { label: prBadgeLabel, onPress: handleOpenPullRequests }
         : null,
-    environmentLabel: props.environmentLabel,
-    environmentMachine: props.environmentMachine,
+    environmentLabel: location.label,
+    environmentMachine: location.kind,
     copiesLabel: threadCopiesRowLabel(copies),
     agents: providerInstance
       ? {
@@ -3228,7 +3278,7 @@ export interface ThreadRowItemContent {
   /** Makes the pull request badge a button; the settings preview leaves it inert. */
   readonly pullRequestAction?: { readonly label: string; readonly onPress: () => void } | null;
   readonly environmentLabel: string | null;
-  readonly environmentMachine?: EnvironmentMachineKind | undefined;
+  readonly environmentMachine?: ThreadLocationKind | undefined;
   /** The other machines that hold this thread, such as "+ MacBook Air". */
   readonly copiesLabel?: string | null;
   readonly agents: {

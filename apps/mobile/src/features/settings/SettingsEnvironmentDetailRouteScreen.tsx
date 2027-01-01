@@ -22,6 +22,8 @@ import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { firstSentence } from "@t3tools/client-runtime/provider-page-text";
 import { macDesktopApp } from "@t3tools/client-runtime/state/desktopUpdateSetup";
 import { offersStorageDevices } from "@t3tools/client-runtime/state/storageDevices";
+import { offersThreadBackups } from "@t3tools/client-runtime/state/thread-backups";
+import { STORAGE_DEVICE_SYMBOL } from "@t3tools/client-runtime/machine-symbols";
 import { AuthAccessReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
@@ -176,6 +178,7 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
   const canReadLinks = useEnvironmentScope(environmentId, AuthAccessReadScope);
   const offersLinks = canReadLinks && offersLinkedEnvironments(serverConfig);
   const offersDevices = canReadLinks && offersStorageDevices(serverConfig);
+  const offersBackups = canReadLinks && offersThreadBackups(serverConfig);
   const offersUpdates = canReadLinks && macDesktopApp(serverConfig) === "can_set_up";
   const { offer } = update;
   const pressOffer = () => {
@@ -335,7 +338,12 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
         {connected && serverConfig?.environment.capabilities.worktreeInventory === true && (
           <WorktreeInventorySection environmentId={environmentId} />
         )}
-        {connected && (offersLinks || offersDevices || offersUpdates || update.version !== null) ? (
+        {connected &&
+        (offersLinks ||
+          offersDevices ||
+          offersBackups ||
+          offersUpdates ||
+          update.version !== null) ? (
           <SettingsSection separated>
             {offersLinks ? (
               <LinkedEnvironmentsRow
@@ -349,6 +357,14 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
                 label={gt`Storage devices`}
                 oneLine
                 onPress={() => navigation.navigate("SettingsStorageDevices", { environmentId })}
+              />
+            ) : null}
+            {offersBackups ? (
+              <ListRow
+                icon={STORAGE_DEVICE_SYMBOL}
+                label={gt`Thread backups`}
+                oneLine
+                onPress={() => navigation.navigate("SettingsThreadBackups", { environmentId })}
               />
             ) : null}
             {offersUpdates ? (

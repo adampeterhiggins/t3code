@@ -403,6 +403,9 @@ export function importedThread(
       "guestShare",
       "titleRegeneration",
       "rollbackRequestId",
+      // It lives here from now on.
+      "storedOn",
+      "movedHereAt",
       ...(handoff === "pending" || handoff === "departing" ? ["handoff"] : []),
     ),
     projectId: input.projectId,

@@ -23,6 +23,7 @@ import { CommandPalette } from "../components/CommandPaletteHost";
 import { CustomSnoozeDialogHost, UseInAnotherAppDialogHost } from "../components/LazyRootDialogs";
 import { AddProjectToMachineDialogHost } from "../components/AddProjectToMachineDialog";
 import { ThreadHandoffDialogHost } from "../components/chat/ThreadHandoffDialog";
+import { ThreadVersionsDialogHost } from "../components/threadBackups/ThreadVersionsDialog";
 import { ThreadTabGroupNameDialogHost } from "../components/ThreadTabGroupNameDialog";
 import { ThreadGroupDialogHost as NamedThreadGroupDialogHost } from "../components/NamedThreadGroupDialog";
 import { ThreadGroupDialogHost } from "../components/ThreadGroupDialog";
@@ -286,6 +287,7 @@ function RootRouteBranch() {
       <ThreadGroupDialogHost />
       <GuestShareDialogHost />
       <ThreadHandoffDialogHost />
+      <ThreadVersionsDialogHost />
       <ThreadWorkspaceDialogHost />
       <ProjectCloneToastCoordinator />
       <ConnectDeviceApprovalCoordinator />

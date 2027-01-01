@@ -7,6 +7,7 @@ import type {
   ReorderActiveThreadInput,
   ReorderPinnedThreadInput,
   SetThreadAutoSettleInput,
+  SetThreadBackupInput,
   SetRelatedThreadGroupInput,
   SnoozeThreadInput,
   UnsettleThreadInput,
@@ -95,6 +96,10 @@ export const setAutoSettle =
     ...thread,
     autoSettleDisabledAt: input.enabled ? null : (thread.autoSettleDisabledAt ?? now),
   });
+
+export const setBackup =
+  (input: Pick<SetThreadBackupInput, "backup">): ThreadShellUpdate =>
+  (thread) => ({ ...thread, backup: input.backup });
 
 export const pin =
   (input: Pick<PinThreadInput, "orderKey">): ThreadShellUpdate =>

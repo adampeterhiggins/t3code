@@ -1,0 +1,515 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { describe, expect, it } from "@effect/vitest";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Redacted from "effect/Redacted";
+import * as Stream from "effect/Stream";
+import * as SqlClient from "effect/sql/SqlClient";
+
+import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
+import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
+import {
+  carryOn,
+  machine as historyMachine,
+  seedProject,
+  seedThread,
+} from "../historyTransfer/HistoryMachine.testkit.ts";
+import * as HistoryTransfer from "../historyTransfer/HistoryTransfer.ts";
+import * as EventSink from "../orchestration-v2/EventSink.ts";
+import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
+import { descriptorOf } from "../peer/PeerLinks.testkit.ts";
+import * as ServerSettings from "../serverSettings.ts";
+import * as StorageDevices from "../storageDevices/StorageDevices.ts";
+import { layerSshTo } from "../storageDevices/StorageDevices.testkit.ts";
+import { makeBackupStore } from "./BackupStore.ts";
+import * as ThreadBackups from "./ThreadBackups.ts";
+
+const nas = {
+  label: "nas",
+  host: "nas.local",
+  port: null,
+  username: "someone",
+  folder: "it's shared",
+  password: Redacted.make("hunter2"),
+};
+const LATER = "2026-03-02T11:00:00.000Z";
+const LATEST = "2026-03-03T11:00:00.000Z";
+
+/** Machines that share one storage device, each with real threads in a real database. */
+const makeFleet = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-backups-" });
+  const home = `${root}/nas`;
+  yield* fs.makeDirectory(home);
+
+  const machine = Effect.fn("test.machine")(function* (name: string) {
+    const descriptor = descriptorOf(`environment-${name}`, name);
+    const context = yield* Layer.build(
+      ThreadBackups.layer.pipe(
+        Layer.provideMerge(HistoryTransfer.layer),
+        Layer.provideMerge(
+          Layer.mergeAll(
+            StorageDevices.layer.pipe(Layer.provide(layerSshTo(home, "hunter2"))),
+            ServerSecretStore.layer,
+            Layer.succeed(ServerEnvironment.ServerEnvironment, {
+              getEnvironmentId: Effect.succeed(descriptor.environmentId),
+              getDescriptor: Effect.succeed(descriptor),
+            } as never),
+          ),
+        ),
+        Layer.provideMerge(historyMachine(`${root}/${name}`)),
+        Layer.fresh,
+      ),
+    );
+    const run = Effect.provide(context);
+    const backups = Context.get(context, ThreadBackups.ThreadBackups);
+    const transfers = Context.get(context, HistoryTransfer.HistoryTransfer);
+    const device = yield* Context.get(context, StorageDevices.StorageDevices).add(nas);
+
+    /** The job that was started last, once it is over. */
+    const done = <S extends { readonly job: { readonly status: string } | null }>(
+      changes: Stream.Stream<S>,
+    ) =>
+      changes.pipe(
+        Stream.filter(({ job }) => job !== null && job.status !== "running"),
+        Stream.runHead,
+        Effect.map((found) => Option.getOrThrow(found).job as NonNullable<S["job"]>),
+      );
+    const jobDone = done(backups.changes);
+    const importDone = done(transfers.changes);
+    return {
+      environmentId: descriptor.environmentId,
+      device,
+      backups,
+      run,
+      jobDone,
+      backUp: (input: Parameters<typeof backups.start>[0] = {}) =>
+        backups.start(input).pipe(Effect.andThen(jobDone)),
+      restore: (input: Parameters<typeof backups.restore>[0]) =>
+        backups.restore(input).pipe(Effect.andThen(importDone)),
+      importDone,
+      thread: (id: string) =>
+        Context.get(context, ProjectionStore.ProjectionStoreV2)
+          .getThreadProjection(ThreadId.make(id))
+          .pipe(Effect.map(({ thread }) => thread)),
+      count: (table: string, id: string) =>
+        Context.get(context, SqlClient.SqlClient)
+          .unsafe<{ readonly n: number }>(
+            `SELECT COUNT(*) AS n FROM ${table} WHERE thread_id = ?`,
+            [id],
+          )
+          .pipe(Effect.map((rows) => rows[0]!.n)),
+      edit: (id: string, field: string, value: string) =>
+        Context.get(context, SqlClient.SqlClient).unsafe(
+          `UPDATE orchestration_v2_projection_threads SET payload_json = json_set(payload_json, ?, ?) WHERE thread_id = ?`,
+          [`$.${field}`, value, id],
+        ),
+      threadIds: Context.get(context, SqlClient.SqlClient)
+        .unsafe<{ readonly id: string }>(
+          `SELECT thread_id AS id FROM orchestration_v2_projection_threads WHERE deleted_at IS NULL ORDER BY thread_id`,
+        )
+        .pipe(Effect.map((rows) => rows.map(({ id }) => id))),
+    };
+  });
+  const stored = (name: string) =>
+    `${home}/it's shared/thread-backups/machines/environment-${name}`;
+  return { root, home, machine, stored };
+});
+
+const MESSAGES = "orchestration_v2_projection_messages";
+const ITEMS = "orchestration_v2_projection_turn_items";
+const services = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
+
+/** One machine with two threads backed up, and the code that opens them. */
+const backedUp = Effect.gen(function* () {
+  const fleet = yield* makeFleet;
+  const old = yield* fleet.machine("old");
+  yield* old.run(
+    Effect.gen(function* () {
+      yield* seedProject("widgets", `${fleet.root}/widgets`);
+      yield* seedThread("one");
+      yield* seedThread("two");
+    }),
+  );
+  const { newRecoveryCode } = yield* old.backups.setUp({ deviceId: old.device.id });
+  expect(yield* old.backUp()).toMatchObject({ status: "completed", threadsDone: 2, error: null });
+  return { ...fleet, old, code: newRecoveryCode! };
+});
+
+describe("thread backups", () => {
+  it.live("restores everything on a new machine with only the device and the code", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { old, code, home, machine } = yield* backedUp;
+      expect(yield* old.backups.recoveryCode).toBe(code);
+      const files = yield* fs.readDirectory(home, { recursive: true });
+      for (const name of files) expect(name).not.toMatch(/one|two|widgets/);
+
+      const fresh = yield* machine("fresh");
+      const asked = yield* fresh.backups.setUp({ deviceId: fresh.device.id }).pipe(Effect.flip);
+      expect(asked.reason).toBe("needs-code");
+      const other = code.startsWith("A") ? code.replace("A", "B") : `A${code.slice(1)}`;
+      const wrong = yield* fresh.backups
+        .setUp({ deviceId: fresh.device.id, recoveryCode: Redacted.make(other) })
+        .pipe(Effect.flip);
+      expect(wrong.reason).toBe("wrong-code");
+      expect((yield* fresh.backups.status).state).toBe("off");
+
+      const typed = Redacted.make(code.toLowerCase().replaceAll("-", " "));
+      expect(
+        yield* fresh.backups.setUp({ deviceId: fresh.device.id, recoveryCode: typed }),
+      ).toEqual({ newRecoveryCode: null });
+      const library = yield* fresh.backups.library({});
+      expect(library.machines).toMatchObject([{ label: "old", threads: 2, own: false }]);
+      expect(library.threads.map(({ here }) => here)).toEqual(["absent", "absent"]);
+      const from = { environmentId: library.machines[0]!.environmentId };
+      expect(yield* fresh.backups.previewRestore(from)).toMatchObject({
+        source: "nas",
+        newThreads: 2,
+        existingThreads: 0,
+        projects: [{ title: "widgets", match: "create", newThreads: 2 }],
+      });
+      expect(yield* fresh.restore({ ...from, mode: "merge" })).toMatchObject({
+        status: "completed",
+        threadsDone: 2,
+        attachmentsCopied: 2,
+        failedThreadCount: 0,
+      });
+      expect(yield* fresh.threadIds).toEqual(["one", "two"]);
+      expect(yield* fresh.count(ITEMS, "one")).toBe(1);
+      expect((yield* fresh.backups.library({})).threads.map(({ here }) => here)).toEqual([
+        "same",
+        "same",
+      ]);
+      // Asked again, there is nothing left to do.
+      expect(yield* fresh.restore({ ...from, mode: "merge" })).toMatchObject({
+        threadsTotal: 0,
+        existingThreads: 2,
+      });
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("keeps one copy for two machines, and catches the other up on what one did", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { old, code, machine, stored } = yield* backedUp;
+      const other = yield* machine("other");
+      yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
+      yield* other.restore({ mode: "merge" });
+      yield* other.backUp();
+      // The same threads, so nothing of them was sent again.
+      expect(yield* fs.exists(`${stored("other")}/manifest`)).toBe(true);
+      expect(yield* fs.exists(`${stored("other")}/objects`)).toBe(false);
+
+      yield* other.run(carryOn("one", LATER));
+      yield* old.run(carryOn("two", LATER, "here"));
+      yield* other.run(carryOn("two", LATEST));
+      yield* Effect.all([other.backUp(), old.backUp()], { concurrency: 2 });
+      yield* old.backUp();
+      expect((yield* old.backups.status).behindThreads).toBe(2);
+      yield* old.backups.catchUp;
+      expect(yield* old.importDone).toMatchObject({
+        status: "completed",
+        caughtUpThreads: 1,
+        behindThreadCount: 1,
+        behindThreads: [{ threadId: "two" }],
+      });
+      expect(yield* old.count(MESSAGES, "one")).toBe(2);
+      expect(yield* old.count(MESSAGES, "two")).toBe(2);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("moves a thread to the device and back with everything it had", () =>
+    Effect.gen(function* () {
+      const { old } = yield* backedUp;
+      const one = ThreadId.make("one");
+      yield* old.backups.storeThreads([one]);
+      expect(yield* old.jobDone).toMatchObject({ kind: "store", status: "completed" });
+      expect((yield* old.thread("one")).storedOn).toMatchObject({ label: "nas" });
+      expect(yield* old.count(ITEMS, "one")).toBe(0);
+      expect(yield* old.count(MESSAGES, "one")).toBe(1);
+      const kept = yield* old.backups.removeDevice(old.device.id).pipe(Effect.flip);
+      expect(kept).toMatchObject({ reason: "in_use" });
+      // A later backup leaves it alone, however few versions are kept.
+      yield* old.run(
+        Effect.flatMap(ServerSettings.ServerSettingsService, (settings) =>
+          settings.updateSettings({ threadBackups: { keepVersions: 1 } }),
+        ),
+      );
+      yield* old.backUp();
+      const { threads } = yield* old.backups.library({});
+      expect(threads.find(({ threadId }) => threadId === "one")).toMatchObject({
+        stored: true,
+        here: "stored",
+      });
+
+      yield* old.backups.bringBackThreads([one]);
+      expect(yield* old.jobDone).toMatchObject({ kind: "bring-back", status: "completed" });
+      expect((yield* old.thread("one")).storedOn ?? null).toBeNull();
+      expect(yield* old.count(ITEMS, "one")).toBe(1);
+      yield* old.backUp();
+      expect((yield* old.backups.status).storedThreads).toBe(0);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("lets another machine take a stored thread over", () =>
+    Effect.gen(function* () {
+      const { old, code, machine } = yield* backedUp;
+      const one = ThreadId.make("one");
+      yield* old.backups.storeThreads([one]);
+      yield* old.jobDone;
+      const other = yield* machine("other");
+      yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
+      yield* other.backups.bringBackThreads([one]);
+      expect(yield* other.jobDone).toMatchObject({ status: "completed" });
+      expect((yield* other.thread("one")).storedOn ?? null).toBeNull();
+
+      yield* old.backups.bringBackThreads([one]);
+      expect((yield* old.jobDone).error).toContain("continued on other");
+      const left = yield* old.thread("one");
+      expect(left.storedOn ?? null).toBeNull();
+      expect(left.handoff).toMatchObject({ state: "departed", label: "other", threadId: "one" });
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("keeps a thread on the device while another machine has an equal copy", () =>
+    Effect.gen(function* () {
+      const { old, code, machine } = yield* backedUp;
+      const one = ThreadId.make("one");
+      const other = yield* machine("other");
+      yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
+      yield* other.restore({ mode: "merge" });
+      yield* other.backUp();
+      yield* other.backups.bringBackThreads([one]);
+      expect((yield* other.jobDone).error).toContain("already on this machine");
+
+      yield* old.backups.storeThreads([one]);
+      yield* old.jobDone;
+      yield* other.backUp();
+      yield* old.backUp();
+      expect((yield* old.thread("one")).storedOn).toMatchObject({ label: "nas" });
+
+      // Moving it there takes the copy it has for the thread, also one that was archived.
+      yield* other.edit("one", "archivedAt", LATER);
+      yield* other.backups.bringBackThreads([one]);
+      expect(yield* other.jobDone).toMatchObject({ status: "completed" });
+      const moved = yield* other.thread("one");
+      expect(moved.archivedAt).toBeNull();
+      expect(moved.movedHereAt! > (yield* old.thread("one")).storedOn!.at).toBe(true);
+      yield* old.backUp();
+      expect((yield* old.thread("one")).handoff).toMatchObject({
+        state: "departed",
+        label: "other",
+      });
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("does not take a thread that was carried on here, is not stored, or lost files", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { old, code, machine, stored } = yield* backedUp;
+      const one = ThreadId.make("one");
+      const other = yield* machine("other");
+      yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
+      yield* other.backups.bringBackThreads([one]);
+      expect((yield* other.jobDone).error).toContain("does not live on nas");
+      expect(yield* other.threadIds).toEqual([]);
+
+      yield* other.restore({ threadIds: [one], mode: "merge" });
+      yield* other.run(carryOn("one", LATER));
+      yield* fs.copy(stored("old"), `${stored("old")}.before`);
+      yield* old.backups.storeThreads([one]);
+      yield* old.jobDone;
+      yield* other.backups.bringBackThreads([one]);
+      expect((yield* other.jobDone).error).toContain("also carried on here");
+      expect((yield* other.thread("one")).movedHereAt ?? null).toBeNull();
+
+      // The device was put back to the day before.
+      yield* fs.rename(stored("old"), `${stored("old")}.after`);
+      yield* fs.rename(`${stored("old")}.before`, stored("old"));
+      yield* old.backups.bringBackThreads([one]);
+      expect((yield* old.jobDone).error).toContain("no longer has everything");
+      expect((yield* old.thread("one")).storedOn).toMatchObject({ label: "nas" });
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("keeps what another machine relies on, and deletes only what it looked at", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { old, code, machine, stored } = yield* backedUp;
+      const one = ThreadId.make("one");
+      const other = yield* machine("other");
+      yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
+      yield* other.restore({ mode: "merge" });
+      yield* other.backUp();
+      yield* old.run(
+        Effect.flatMap(ServerSettings.ServerSettingsService, (settings) =>
+          settings.updateSettings({ threadBackups: { keepVersions: 1 } }),
+        ),
+      );
+      yield* old.run(carryOn("one", LATER));
+      yield* old.backUp();
+      // The newest one, and the one that is also the other machine's.
+      const { versions } = yield* old.backups.thread(one, true);
+      expect(versions.map(({ messages }) => messages)).toEqual([2, 1]);
+      expect(yield* other.backUp()).toMatchObject({ threadsDone: 0 });
+
+      const store = yield* makeBackupStore(old.device, other.environmentId).pipe(old.run);
+      const looked = yield* store.machineChecksum(old.environmentId);
+      yield* old.run(carryOn("two", LATER));
+      yield* old.backUp();
+      expect(yield* store.deleteMachine(old.environmentId, looked)).toBe(false);
+      expect(yield* old.restore({ threadIds: [one], mode: "copy" })).toMatchObject({
+        threadsDone: 1,
+      });
+      yield* other.backups.deleteMachine(old.environmentId);
+      expect(yield* fs.exists(stored("old"))).toBe(false);
+      // With that gone, the other machine saves its own.
+      expect(yield* other.backUp()).toMatchObject({ threadsDone: 2 });
+
+      yield* fs.truncate(`${stored("other")}/manifest`, 20);
+      const unread = yield* old.backups.deleteMachine(other.environmentId).pipe(Effect.flip);
+      expect(unread.detail).toContain("nothing was deleted");
+      expect(yield* fs.exists(`${stored("other")}/objects`)).toBe(true);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("puts an older version back, or beside the thread, without losing what is here", () =>
+    Effect.gen(function* () {
+      const { old } = yield* backedUp;
+      const one = ThreadId.make("one");
+      const { versions: before } = yield* old.backups.thread(one, false);
+      yield* old.run(carryOn("one", LATER));
+      expect((yield* old.backups.thread(one, false)).changedSince).toBe(true);
+
+      const version = { threadIds: [one], versionId: before[0]!.id };
+      expect(yield* old.restore({ ...version, mode: "copy" })).toMatchObject({ threadsDone: 1 });
+      const copy = (yield* old.threadIds).find((id) => id.startsWith("one-"))!;
+      expect(yield* old.count(MESSAGES, copy)).toBe(1);
+      const { title } = yield* old.thread("one");
+      expect((yield* old.thread(copy)).title).toBe(`${title} (restored)`);
+      expect(yield* old.count(MESSAGES, "one")).toBe(2);
+
+      expect(yield* old.restore({ ...version, mode: "replace" })).toMatchObject({
+        status: "completed",
+        threadsDone: 1,
+      });
+      expect(yield* old.count(MESSAGES, "one")).toBe(1);
+      const { versions } = yield* old.backups.thread(one, true);
+      expect(versions.map(({ messages }) => messages)).toEqual([2, 1]);
+      yield* old.restore({ threadIds: [one], versionId: versions[0]!.id, mode: "replace" });
+      expect(yield* old.count(MESSAGES, "one")).toBe(2);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("leaves a running thread and a newer T3 Code's backups alone", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { home, old } = yield* backedUp;
+      const one = ThreadId.make("one");
+      const { versions } = yield* old.backups.thread(one, true);
+      yield* old.run(carryOn("one", LATER, "later", true));
+      expect(yield* old.backups.storeThreads([one]).pipe(Effect.flip)).toMatchObject({
+        reason: "running",
+      });
+      yield* old
+        .restore({ threadIds: [one], versionId: versions[0]!.id, mode: "replace" })
+        .pipe(Effect.catch(() => Effect.void));
+      expect(yield* old.count(MESSAGES, "one")).toBe(2);
+
+      const vault = `${home}/it's shared/thread-backups/vault.json`;
+      yield* fs.writeFileString(
+        vault,
+        (yield* fs.readFileString(vault)).replace('"version":1', '"version":2'),
+      );
+      expect((yield* old.backUp()).error).toContain("newer T3 Code");
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("keeps the last good backup when one is cut off, and repairs damage it finds", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { old, stored } = yield* backedUp;
+      const objects = `${stored("old")}/objects`;
+      const manifest = yield* fs.readFile(`${stored("old")}/manifest`);
+      yield* old.run(carryOn("one", LATER));
+      // The disk stops taking files halfway.
+      yield* fs.chmod(objects, 0o500);
+      expect(yield* old.backUp()).toMatchObject({ status: "failed" });
+      expect((yield* old.backups.status).error).not.toBeNull();
+      yield* fs.chmod(objects, 0o700);
+      expect(yield* fs.readFile(`${stored("old")}/manifest`)).toEqual(manifest);
+
+      expect(yield* old.backUp()).toMatchObject({ status: "completed", threadsDone: 1 });
+      expect((yield* old.backups.status).error).toBeNull();
+      for (const name of yield* fs.readDirectory(objects)) {
+        yield* fs.truncate(`${objects}/${name}`, 20);
+      }
+      expect(yield* old.backUp()).toMatchObject({ status: "completed", threadsDone: 2 });
+      const { versions } = yield* old.backups.thread(ThreadId.make("one"), true);
+      expect(versions).toMatchObject([{ messages: 2 }]);
+      expect(
+        yield* old.restore({
+          threadIds: [ThreadId.make("one")],
+          versionId: versions[0]!.id,
+          mode: "copy",
+        }),
+      ).toMatchObject({ status: "completed", threadsDone: 1 });
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live(
+    "follows each thread's own choice, and keeps a deleted thread's backups for a while",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const { old, stored } = yield* backedUp;
+        const write = (id: string, change: Record<string, unknown>) =>
+          old.run(
+            Effect.gen(function* () {
+              const sink = yield* EventSink.EventSinkV2;
+              const thread = yield* old.thread(id);
+              yield* sink.write({
+                events: [
+                  {
+                    id: `change:${id}:${Object.keys(change)[0]}` as never,
+                    type: "thread.metadata-updated",
+                    threadId: thread.id,
+                    providerInstanceId: thread.providerInstanceId,
+                    occurredAt: DateTime.makeUnsafe(LATEST),
+                    payload: { ...thread, ...change, updatedAt: DateTime.makeUnsafe(LATEST) },
+                  },
+                ],
+              });
+            }),
+          );
+        yield* old.run(carryOn("one", LATER));
+        yield* write("one", { backup: "off" });
+        expect(yield* old.backUp()).toMatchObject({ threadsDone: 0 });
+        // Asked for by name, it is saved all the same.
+        expect(yield* old.backUp({ threadIds: [ThreadId.make("one")] })).toMatchObject({
+          threadsDone: 1,
+        });
+
+        const size = (yield* fs.readDirectory(`${stored("old")}/objects`)).length;
+        const now = yield* DateTime.now;
+        yield* write("two", { deletedAt: DateTime.subtract(now, { days: 29 }) });
+        yield* old.backUp();
+        expect((yield* old.backups.thread(ThreadId.make("two"), true)).versions).toHaveLength(1);
+        yield* old.run(
+          Effect.flatMap(ServerSettings.ServerSettingsService, (settings) =>
+            settings.updateSettings({ threadBackups: { keepDeletedDays: 28 } }),
+          ),
+        );
+        yield* old.backUp();
+        expect((yield* old.backups.thread(ThreadId.make("two"), true)).versions).toHaveLength(0);
+        expect((yield* fs.readDirectory(`${stored("old")}/objects`)).length).toBeLessThan(size);
+      }).pipe(Effect.provide(services)),
+  );
+});

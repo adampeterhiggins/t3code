@@ -179,7 +179,9 @@ function useThreadActionItems(input: {
       ...(projectEnvironmentLocationById.size > 1
         ? {
             environmentLabelOf: (thread: (typeof threads)[number]) =>
-              projectEnvironmentLocationById.get(thread.environmentId)?.label ?? null,
+              thread.storedOn?.label ??
+              projectEnvironmentLocationById.get(thread.environmentId)?.label ??
+              null,
           }
         : {}),
       ...(activeThread ? { activeThread } : {}),
@@ -206,6 +208,7 @@ function useThreadActionItems(input: {
             projectIconFallbacks={projectIconFallbacksByKey.get(projectKey) ?? []}
             projectTitle={projectTitle ?? null}
             environmentLabel={
+              thread.storedOn?.label ??
               projectEnvironmentLocationById.get(thread.environmentId)?.label ??
               gt({ context: "machine location" })`Remote`
             }

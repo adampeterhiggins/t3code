@@ -75,6 +75,7 @@ import {
   THREAD_LIST_SETTLED_INITIAL_COUNT,
   THREAD_LIST_SETTLED_PAGE_COUNT,
 } from "@t3tools/client-runtime/state/thread-list";
+import { threadLocation } from "@t3tools/client-runtime/state/thread-backups";
 import { openedThreadCopy } from "@t3tools/client-runtime/state/thread-copies";
 import { availableSelectedKeys } from "@t3tools/client-runtime/state/thread-selection";
 import { activeSortKeys, sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
@@ -226,9 +227,10 @@ import {
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
-import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
-import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
+import { openThreadHandoffDialog, readCanMoveThreadLocation } from "../state/threadHandoff";
+import { readCanBackUpThreads, storedCopiesGoLines } from "../state/threadBackups";
+import { runThreadBackupAction } from "./threadBackups/threadBackupActions";
 import {
   buildThreadRouteParams,
   resolveActiveThreadRouteRef,
@@ -1200,7 +1202,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   };
   const searchEnvironmentLabelOf =
     environmentLabelById.size > 1
-      ? (thread: EnvironmentThreadShell) => environmentLabelById.get(thread.environmentId) ?? null
+      ? (thread: EnvironmentThreadShell) =>
+          thread.storedOn?.label ?? environmentLabelById.get(thread.environmentId) ?? null
       : undefined;
   const threadByMatchKey =
     threadSearch.matches.length === 0
@@ -3312,6 +3315,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 selectedThreads.map((thread) => scopeThreadRef(thread.environmentId, thread.id)),
                 messages,
               ),
+              ...storedCopiesGoLines(
+                selectedThreads.map((thread) => scopeThreadRef(thread.environmentId, thread.id)),
+                messages,
+              ),
             ].join("\n"),
             { variant: "destructive" },
           ),
@@ -3531,9 +3538,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   canShareWithGuest: appAtomRegistry.get(
                     canShareWithGuestAtom(threadRef.environmentId),
                   ),
-                  canContinueElsewhere:
-                    threadCanStartHandoff(thread.handoff) &&
-                    readCanMoveThreads(threadRef.environmentId),
+                  canContinueElsewhere: readCanMoveThreadLocation(thread),
+                  ...(readCanBackUpThreads(threadRef.environmentId)
+                    ? {
+                        backup: {
+                          behavior: thread.backup ?? null,
+                          stored: thread.storedOn != null,
+                        },
+                      }
+                    : {}),
                   canMoveWorkspace:
                     serverConfigs.get(thread.environmentId)?.environment.capabilities
                       .threadProjectMove !== true &&
@@ -3630,6 +3643,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           return;
         }
         if (openSidebarIntegrationLink(clicked.value, threadRef)) return;
+        if (runThreadBackupAction(clicked.value, threadRef)) return;
         const joined = joinableGroups([thread])?.find((g) => clicked.value === `group:${g.id}`);
         if (joined) {
           void setThreadGroups([{ thread, group: joined }]);
@@ -3865,6 +3879,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     gt`Delete thread "${{ title: thread.title }}"?`,
                     gt`This permanently clears conversation history for this thread.`,
                     ...otherCopiesStayLines([threadRef], messages),
+                    ...storedCopiesGoLines([threadRef], messages),
                   ].join("\n"),
                   { variant: "destructive" },
                 ),
@@ -4419,6 +4434,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       const isCard = rowVariant === "card";
                       const displayThread = displayTabsByRowKey.get(threadKey) ?? thread;
                       const displayThreadKey = sidebarThreadKey(displayThread);
+                      const location = threadLocation(thread, {
+                        label: environmentLabelById.get(thread.environmentId) ?? null,
+                        kind: environmentMachineById.get(thread.environmentId) ?? "server",
+                      });
                       return (
                         <MemoSortableThreadRow
                           key={threadKey}
@@ -4499,10 +4518,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           inSplit={isSplitRowKey(threadKey)}
                           readOpensPullRequestsInRightPanel={readOpensPullRequestsInRightPanel}
                           jumpLabel={showJumpHints ? (jumpLabelByKey.get(threadKey) ?? null) : null}
-                          environmentLabel={environmentLabelById.get(thread.environmentId) ?? null}
-                          environmentMachine={
-                            environmentMachineById.get(thread.environmentId) ?? "server"
-                          }
+                          environmentLabel={location.label}
+                          environmentMachine={location.kind}
                           project={
                             projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null
                           }

@@ -14,6 +14,7 @@ import {
 } from "@t3tools/client-runtime/state/storageDevices";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { StorageDeviceSummary } from "@t3tools/contracts/storageDevice";
+import { useNavigate } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import { getMessages, T, useGT, useMessages } from "gt-react";
 import { type ReactNode, useId, useRef, useState } from "react";
@@ -22,6 +23,7 @@ import { requestConfirmDialog } from "~/confirmDialog";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { useEnvironmentQuery } from "~/state/query";
 import { storageDeviceEnvironment, useStorageDeviceHosts } from "~/state/storageDevices";
+import { readCanBackUpThreads, readOffersThreadBackups } from "~/state/threadBackups";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { textDirection } from "../../textDirection";
 import { ConnectionStatusDot } from "../ConnectionStatusDot";
@@ -46,7 +48,7 @@ import { SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
 /**
- * Devices that keep copies of desktop updates. Linked machines share theirs, so one machine's
+ * Devices that keep thread backups, threads and desktop updates. Linked machines share theirs, so one machine's
  * list is usually the whole fleet's, and a picker reaches the others.
  */
 export function StorageDevicesSettings() {
@@ -128,7 +130,7 @@ function StorageDevicesSection({
   return (
     <SettingsSection
       {...searchableSetting("storage-devices")}
-      description={gt`They keep copies of desktop updates for your machines. Agents never run there.`}
+      description={gt`Always-on places for thread backups, threads you move there, and desktop updates. Agents never run there.`}
       headerAction={
         <div className="flex items-center gap-2">
           {hostPicker}
@@ -143,7 +145,7 @@ function StorageDevicesSection({
       ) : devices.data.devices.length === 0 ? (
         <SettingsRow
           title={gt`No storage devices`}
-          description={gt`Add a NAS or another always-on machine you can reach over SSH, and your machines can update from it while the others sleep.`}
+          description={gt`Add a NAS or another always-on machine you can reach over SSH. Your machines can back up threads to it, move threads there, and update from it while the others sleep.`}
         />
       ) : (
         devices.data.devices.map((device) => (
@@ -171,7 +173,7 @@ function StorageDeviceRow({
   const status = storageDeviceStatusText(device, m);
   const remove = async () => {
     const confirmed = await (requestConfirmDialog(
-      gt`Remove ${{ label: device.label }}? Your machines stop updating from it. The updates saved there stay.`,
+      gt`Remove ${{ label: device.label }}? Your machines stop using it for backups and updates. What is saved there stays.`,
       { variant: "destructive" },
     ) ?? Promise.resolve(false));
     if (!confirmed) return;
@@ -244,6 +246,7 @@ function AddStorageDevice({ environmentId }: { readonly environmentId: Environme
   const [busy, setBusy] = useState(false);
   // Enter then a click can both run before a re-render; this guard is synchronous.
   const inFlight = useRef(false);
+  const navigate = useNavigate();
   const add = useAtomCommand(storageDeviceEnvironment.add, {
     label: "add storage device",
     // The failure cause holds the request, and with it the password; keep it out of the console.
@@ -273,7 +276,29 @@ function AddStorageDevice({ environmentId }: { readonly environmentId: Environme
     inFlight.current = false;
     setBusy(false);
     if (result._tag === "Success") {
-      toastManager.add({ type: "success", title: gt`Added ${{ label: result.value.label }}` });
+      // Most people add one to keep their threads safe, and that is switched on elsewhere.
+      const offersBackups =
+        readOffersThreadBackups(environmentId) && !readCanBackUpThreads(environmentId);
+      const toast = toastManager.add({
+        type: "success",
+        title: gt`Added ${{ label: result.value.label }}`,
+        ...(offersBackups
+          ? {
+              description: gt`You can back up this machine's threads there.`,
+              actionProps: {
+                children: gt`Set up backups`,
+                onClick: () => {
+                  toastManager.close(toast);
+                  void navigate({
+                    to: "/settings/maintenance",
+                    search: { machine: environmentId },
+                    hash: "thread-backups",
+                  });
+                },
+              },
+            }
+          : {}),
+      });
       setOpen(false);
       setDraft(EMPTY_STORAGE_DEVICE_DRAFT);
       setPassword("");
@@ -298,8 +323,8 @@ function AddStorageDevice({ environmentId }: { readonly environmentId: Environme
           </DialogTitle>
           <DialogDescription>
             <T>
-              It needs SSH turned on. New desktop updates are copied there, and your linked machines
-              use it too.
+              It needs SSH turned on. It can keep thread backups and desktop updates, and your
+              linked machines use it too.
             </T>
           </DialogDescription>
         </DialogHeader>

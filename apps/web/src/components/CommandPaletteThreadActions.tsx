@@ -6,6 +6,7 @@ import {
   CircleCheckIcon,
   ClockIcon,
   CopyIcon,
+  DatabaseBackupIcon,
   FolderIcon,
   FolderPlusIcon,
   GitBranchIcon,
@@ -42,6 +43,7 @@ const ICONS: Record<string, LucideIcon> = {
   "circle-check": CircleCheckIcon,
   clock: ClockIcon,
   copy: CopyIcon,
+  "database-backup": DatabaseBackupIcon,
   folder: FolderIcon,
   "folder-plus": FolderPlusIcon,
   "git-branch": GitBranchIcon,
@@ -67,6 +69,14 @@ const SKIPPED: ReadonlySet<ThreadActionMenuId> = new Set([
 ]);
 
 const SEARCH_TERMS: Partial<Record<ThreadActionMenuId, ReadonlyArray<string>>> = {
+  backup: ["back up", "versions", "nas", "restore"],
+  "continue-elsewhere": [
+    "continue on another machine",
+    "hand off",
+    "nas",
+    "store",
+    "storage device",
+  ],
   popout: ["popout", "pop out", "detach", "window", "new window", "main window"],
 };
 

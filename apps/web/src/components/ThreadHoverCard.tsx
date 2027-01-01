@@ -33,6 +33,7 @@ import { useEnvironmentQuery } from "~/state/query";
 import { useThreadRunningTerminalIds } from "~/state/terminalSessions";
 import { vcsEnvironment } from "~/state/vcs";
 import { resolveLocalCheckoutBranchMismatch } from "./BranchToolbar.logic";
+import { threadLocation } from "@t3tools/client-runtime/state/thread-backups";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { PreviewCornerAction } from "./chat/PreviewCornerAction";
 import { ProviderInstanceIcon } from "./chat/ProviderInstanceIcon";
@@ -202,10 +203,12 @@ function LiveThreadPreview(props: ThreadPreviewProps & { shell: EnvironmentThrea
   const { shell: thread, read, onOpenThread } = props;
   const threadRef = scopeThreadRef(thread.environmentId, thread.id);
   const project = useProject(scopeProjectRef(thread.environmentId, thread.projectId));
-  const environmentLabel =
-    useEnvironmentIdentities().find((env) => env.environmentId === thread.environmentId)?.label ??
-    null;
-  const environmentMachine = useEnvironmentMachines().get(thread.environmentId) ?? "server";
+  const location = threadLocation(thread, {
+    label:
+      useEnvironmentIdentities().find((env) => env.environmentId === thread.environmentId)?.label ??
+      null,
+    kind: useEnvironmentMachines().get(thread.environmentId) ?? "server",
+  });
   const providerEntries =
     useAtomValue(providerEntriesByEnvironmentAtom).get(thread.environmentId) ??
     EMPTY_PROVIDER_ENTRIES;
@@ -277,16 +280,16 @@ function LiveThreadPreview(props: ThreadPreviewProps & { shell: EnvironmentThrea
           {project.title}
         </PreviewLine>
       ) : null}
-      {environmentLabel ? (
+      {location.label ? (
         <PreviewLine
           icon={
             <EnvironmentMachineIcon
-              kind={environmentMachine}
+              kind={location.kind}
               className="size-3 shrink-0 stroke-muted-foreground"
             />
           }
         >
-          {environmentLabel}
+          {location.label}
         </PreviewLine>
       ) : null}
       {checkout.branch ? (

@@ -286,7 +286,14 @@ type LimitRecoveryRow = ProjectionLimitRecoveryCandidate & { readonly latestRunM
 
 export type ProjectionThreadPullRequests = Pick<
   OrchestrationV2AppThread,
-  "id" | "projectId" | "lineage" | "settledOverride" | "settledAt" | "pullRequests" | "handoff"
+  | "id"
+  | "projectId"
+  | "lineage"
+  | "settledOverride"
+  | "settledAt"
+  | "pullRequests"
+  | "handoff"
+  | "storedOn"
 >;
 
 export type ProjectionSettlementCandidate = Pick<
@@ -2246,6 +2253,7 @@ const decodeSubagentThreadIds = Schema.decodeUnknownEffect(
 const SweepThread = OrchestrationV2AppThreadJsonSchema.mapFields((fields) => ({
   ...PullRequestThread.fields,
   handoff: fields.handoff,
+  storedOn: fields.storedOn,
   activeProviderThreadId: fields.activeProviderThreadId,
   delegatedFrom: fields.delegatedFrom,
   guestShare: fields.guestShare,
@@ -2985,6 +2993,11 @@ export function threadShellFromProjection(
     ...(projection.thread.scheduledTaskId == null
       ? {}
       : { scheduledTaskId: projection.thread.scheduledTaskId }),
+    ...(projection.thread.backup == null ? {} : { backup: projection.thread.backup }),
+    ...(projection.thread.storedOn == null ? {} : { storedOn: projection.thread.storedOn }),
+    ...(projection.thread.movedHereAt === undefined
+      ? {}
+      : { movedHereAt: projection.thread.movedHereAt }),
     pinOrderKey: projection.thread.pinOrderKey ?? null,
     ...(projection.thread.group ? { group: projection.thread.group } : {}),
     ...(projection.thread.tags?.length ? { tags: projection.thread.tags } : {}),
@@ -3282,6 +3295,11 @@ function shellFromState(input: {
     ...(input.state.thread.scheduledTaskId == null
       ? {}
       : { scheduledTaskId: input.state.thread.scheduledTaskId }),
+    ...(input.state.thread.backup == null ? {} : { backup: input.state.thread.backup }),
+    ...(input.state.thread.storedOn == null ? {} : { storedOn: input.state.thread.storedOn }),
+    ...(input.state.thread.movedHereAt === undefined
+      ? {}
+      : { movedHereAt: input.state.thread.movedHereAt }),
     pinOrderKey: input.state.thread.pinOrderKey ?? null,
     ...(input.state.thread.group ? { group: input.state.thread.group } : {}),
     ...(input.state.thread.tags?.length ? { tags: input.state.thread.tags } : {}),
@@ -14833,6 +14851,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                   settledOverride: thread.settledOverride,
                   settledAt: thread.settledAt,
                   ...(thread.handoff === undefined ? {} : { handoff: thread.handoff }),
+                  ...(thread.storedOn == null ? {} : { storedOn: thread.storedOn }),
                   pullRequests: thread.pullRequests ?? [],
                 })),
                 Effect.tap((thread) =>

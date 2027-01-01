@@ -19,6 +19,7 @@ import { T } from "gt-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { OpenInPicker } from "./OpenInPicker";
+import { ThreadBackupRow, ThreadStorageLocationRow } from "./ThreadDetailsLocation";
 import { ThreadDetailsMachineLoad } from "./ThreadDetailsMachineLoad";
 import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
@@ -44,9 +45,10 @@ import { ThreadDetailsBlocks } from "./ThreadDetailsBlocks";
 import { useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import { useClientSettings } from "../../hooks/useSettings";
-import { useProject } from "../../state/entities";
+import { useProject, useQuietThreadShell } from "../../state/entities";
 import { serverEnvironment } from "../../state/server";
 import { filesystemEnvironment } from "../../state/filesystem";
+import { canBackUpThreadsAtom } from "../../state/threadBackups";
 import { useEnvironmentQuery } from "../../state/query";
 import { ThreadDetailsThreadIssueRows } from "./ThreadDetailsIssueRows";
 import { ThreadDetailsThreadPrRows } from "./ThreadDetailsPrRows";
@@ -127,6 +129,9 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
     props.activeProjectScripts && visible.scripts ? props.gitCwd : null,
   );
   const activeThreadRef = { environmentId: props.environmentId, threadId: props.threadId };
+  const storedOn = useQuietThreadShell(activeThreadRef)?.storedOn ?? null;
+  const keepsBackups =
+    useAtomValue(canBackUpThreadsAtom(props.environmentId)) && props.isServerThread;
   const project = useProject(scopeProjectRef(props.environmentId, props.projectId));
   const scratchWorkspaceRoot = useAtomValue(scratchWorkspaceRootAtomFamily(props.environmentId));
   const tracksFolders = (project?.trackedFolders?.length ?? 0) > 0;
@@ -214,6 +219,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         // Section flags follow the rows that will render, so no empty section steals the divider rule.
         const show = {
           environment: visible.environment,
+          backup: visible.backup && keepsBackups && storedOn === null && density !== "essential",
           workspace: visible.workspace,
           openIn: visible.openIn && props.showOpenInPicker,
           scripts: visible.scripts && props.activeProjectScripts !== undefined,
@@ -240,13 +246,21 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           showGitControls: props.offersWorkspaceModes,
         } satisfies ComponentProps<typeof BranchToolbar>;
         const blocks: Record<ThreadDetailsBlockId, ReactNode> = {
-          environment: show.environment ? (
-            <BranchToolbar
-              {...runContextProps}
-              panelSection="machine"
-              badgeWorkspaceMode={!show.workspace}
-            />
-          ) : null,
+          environment:
+            !show.environment && !show.backup ? null : (
+              <>
+                {!show.environment ? null : storedOn !== null ? (
+                  <ThreadStorageLocationRow threadRef={activeThreadRef} storedOn={storedOn} />
+                ) : (
+                  <BranchToolbar
+                    {...runContextProps}
+                    panelSection="machine"
+                    badgeWorkspaceMode={!show.workspace}
+                  />
+                )}
+                {show.backup ? <ThreadBackupRow threadRef={activeThreadRef} /> : null}
+              </>
+            ),
           workspace: show.workspace ? (
             <BranchToolbar
               {...runContextProps}

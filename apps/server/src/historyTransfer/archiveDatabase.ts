@@ -25,7 +25,7 @@ const PROGRESS_INTERVAL = 25;
 const CACHE_KIB = 128 * 1024;
 
 /** A webhook's token and secret are credentials, and an awaited outcome belongs to a live task. */
-const TASK_COLUMNS_LEFT_OUT = [
+export const TASK_COLUMNS_LEFT_OUT = [
   "webhook_token",
   "webhook_secret",
   "last_run_webhook_delivery_id",
@@ -200,6 +200,86 @@ export const tableColumns = Effect.fnUntraced(function* (
   return rows.filter((row) => row.hidden === 0).map((row) => row.name);
 });
 
+/** Bounds how much of a thread is in memory, and how long one write holds up the server's own. */
+const CHUNK_BYTES = 1024 * 1024;
+const CHUNK_ROWS = 500;
+
+interface OwnedRows {
+  readonly name: string;
+  /** The column that says which thread a row belongs to. */
+  readonly thread: string;
+  readonly columns: ReadonlyArray<string>;
+}
+
+/** The rows of one thread in order, as groups of row ids small enough to read at once. */
+export const readRowChunks = Effect.fnUntraced(function* (
+  sql: SqlClient.SqlClient,
+  table: OwnedRows,
+  threadId: string,
+) {
+  const size = table.columns
+    .map((column) => `COALESCE(octet_length(${quoteIdentifier(column)}), 0)`)
+    .join(" + ");
+  const rows = yield* sql.unsafe<{ readonly id: number; readonly bytes: number }>(
+    `SELECT rowid AS id, ${size} AS bytes FROM ${table.name} WHERE ${table.thread} = ? ORDER BY rowid`,
+    [threadId],
+  );
+  const chunks: Array<ReadonlyArray<number>> = [];
+  for (let start = 0; start < rows.length;) {
+    let end = start;
+    for (
+      let bytes = 0;
+      end < rows.length && end - start < CHUNK_ROWS && (end === start || bytes < CHUNK_BYTES);
+      end++
+    ) {
+      bytes += rows[end]!.bytes;
+    }
+    chunks.push(rows.slice(start, end).map((row) => row.id));
+    start = end;
+  }
+  return chunks;
+});
+
+export const readRows = (
+  sql: SqlClient.SqlClient,
+  table: Pick<OwnedRows, "name" | "columns">,
+  rowIds: ReadonlyArray<number>,
+) =>
+  sql.unsafe<Record<string, unknown>>(
+    `SELECT ${table.columns.map(quoteIdentifier).join(", ")} FROM ${table.name}
+     WHERE rowid IN (SELECT value FROM json_each(?)) ORDER BY rowid`,
+    [`[${rowIds.join(",")}]`],
+  );
+
+/**
+ * Drops what only slows a bulk copy down: triggers rebuild what an import rebuilds anyway, and
+ * indexes cost more than the rows. Later migrations need both back.
+ */
+export const dropDerivedSchema = Effect.fnUntraced(function* (sql: SqlClient.SqlClient) {
+  const dropped = yield* sql<{
+    readonly type: string;
+    readonly name: string;
+    readonly sql: string;
+  }>`
+    SELECT type, name, sql FROM sqlite_master
+    WHERE type IN ('trigger', 'index') AND sql IS NOT NULL
+    ORDER BY type
+  `;
+  for (const object of dropped) {
+    yield* sql.unsafe(`DROP ${object.type} ${quoteIdentifier(object.name)}`);
+  }
+  return dropped;
+});
+
+/** What an import looks threads up by. A migration that rebuilds a table drops its indexes. */
+export const indexArchiveThreads = (sql: SqlClient.SqlClient) =>
+  Effect.forEach(
+    THREAD_TABLES,
+    ({ name, thread }) =>
+      sql.unsafe(`CREATE INDEX IF NOT EXISTS history_${name} ON ${name} (${thread})`),
+    { discard: true },
+  );
+
 /**
  * Writes the chosen threads of `source` to a new database at `destination`, then brings that
  * copy up to this build's schema. `source` stays open for writing by its server: it is read in
@@ -227,20 +307,7 @@ export const buildArchiveDatabase = Effect.fn("HistoryArchive.build")(function* 
     yield* runMigrations({ toMigrationInclusive: schemaVersion });
     yield* ensureForkSchema();
     const migrates = schemaVersion < BUILD_MIGRATION_HEAD;
-    // Triggers rebuild what an import rebuilds anyway, and indexes cost more than the rows. Only
-    // later migrations need both back.
-    const dropped = yield* sql<{
-      readonly type: string;
-      readonly name: string;
-      readonly sql: string;
-    }>`
-      SELECT type, name, sql FROM sqlite_master
-      WHERE type IN ('trigger', 'index') AND sql IS NOT NULL
-      ORDER BY type
-    `;
-    for (const object of dropped) {
-      yield* sql.unsafe(`DROP ${object.type} ${quoteIdentifier(object.name)}`);
-    }
+    const dropped = yield* dropDerivedSchema(sql);
     yield* sql.unsafe("ATTACH DATABASE ? AS src", [source]);
     const copyStatement = Effect.fnUntraced(function* (
       table: string,
@@ -284,13 +351,7 @@ export const buildArchiveDatabase = Effect.fn("HistoryArchive.build")(function* 
     }
     yield* input.onProgress?.(done.size, first.length) ?? Effect.void;
 
-    const indexThreads = Effect.forEach(
-      THREAD_TABLES,
-      ({ name, thread }) =>
-        sql.unsafe(`CREATE INDEX IF NOT EXISTS history_${name} ON ${name} (${thread})`),
-      { discard: true },
-    );
-    yield* indexThreads;
+    yield* indexArchiveThreads(sql);
 
     // One last read sees everything at a single moment: threads that changed since their copy, new
     // ones, and the small tables that change without an event.
@@ -342,8 +403,7 @@ export const buildArchiveDatabase = Effect.fn("HistoryArchive.build")(function* 
     if (migrates) {
       for (const object of dropped) yield* sql.unsafe(object.sql);
       yield* runMigrations();
-      // A migration that rebuilds a table drops its indexes.
-      yield* indexThreads;
+      yield* indexArchiveThreads(sql);
     }
     const [counts] = yield* sql.unsafe<{
       readonly threads: number;

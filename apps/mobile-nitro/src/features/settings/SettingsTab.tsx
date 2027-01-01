@@ -38,6 +38,7 @@ import { EnvironmentsScreen } from "./EnvironmentsScreen.tsx";
 import { LabsScreen } from "./LabsScreen.tsx";
 import { LinkedEnvironmentsScreen } from "./LinkedEnvironmentsScreen.tsx";
 import { LinkEnvironmentScreen } from "./LinkEnvironmentScreen.tsx";
+import { ThreadBackupsScreen } from "./ThreadBackupsScreen.tsx";
 import { DesktopUpdatesScreen } from "./DesktopUpdatesScreen.tsx";
 import { StorageDeviceNewScreen, StorageDevicesScreen } from "./StorageDevicesScreens.tsx";
 import { PullRequestRoutingScreen } from "./PullRequestRoutingScreen.tsx";
@@ -117,6 +118,7 @@ function standardSettings<P extends object>(Component: ComponentType<P>): Compon
 
 const StandardEnvironmentDiagnosisScreen = standardSettings(EnvironmentDiagnosisScreen);
 const StandardLinkedEnvironmentsScreen = standardSettings(LinkedEnvironmentsScreen);
+const StandardThreadBackupsScreen = standardSettings(ThreadBackupsScreen);
 const StandardDesktopUpdatesScreen = standardSettings(DesktopUpdatesScreen);
 const StandardStorageDevicesScreen = standardSettings(StorageDevicesScreen);
 const StandardPullRequestRoutingScreen = standardSettings(PullRequestRoutingScreen);
@@ -189,6 +191,11 @@ export function SettingsTab() {
         name="LinkedEnvironments"
         component={StandardLinkedEnvironmentsScreen}
         options={{ title: m(msg("Linked environments")) }}
+      />
+      <SettingsStack.Screen
+        name="ThreadBackups"
+        component={StandardThreadBackupsScreen}
+        options={{ title: m(msg("Thread backups")) }}
       />
       <SettingsStack.Screen
         name="DesktopUpdates"

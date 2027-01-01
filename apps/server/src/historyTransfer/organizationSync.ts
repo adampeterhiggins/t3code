@@ -243,6 +243,9 @@ export const importedFiling = (thread: OrchestrationV2AppThread, source: FilingS
     ...sourceFiling(thread, source),
   });
 
+/** For a thread that was not imported: everything up to `sourceAt` is known here already. */
+export const startedHereFiling = (sourceAt: string) => encodeFiling({ sourceAt });
+
 interface FilingSource {
   readonly updatedAt: string;
   readonly sourceAt: string;

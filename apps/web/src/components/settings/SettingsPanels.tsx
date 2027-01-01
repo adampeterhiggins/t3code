@@ -163,6 +163,7 @@ import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
 import { HistoryTransferSettings } from "./HistoryTransferSettings";
+import { ThreadBackupSettings } from "./ThreadBackupSettings";
 import { StorageCleanupSections } from "./StorageSettings";
 import { UpdateTrackSwitchDialog } from "./UpdateTrackSwitchDialog";
 import { environmentIdsKey } from "~/state/environmentAtomList";
@@ -3327,6 +3328,7 @@ export function MaintenanceSettingsPanel() {
       </SettingsSection>
 
       <StorageCleanupSections />
+      <ThreadBackupSettings />
       <HistoryTransferSettings />
 
       <SettingsSection {...subsection("diagnostics-section")}>

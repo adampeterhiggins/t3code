@@ -16,7 +16,7 @@ import {
 import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { type ContextMenuSource } from "@t3tools/contracts/ipc";
-import { type EnvironmentMachineKind, type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useThreadShell } from "../../state/entities";
 import { ContextPreviewHover, type ContextPreviewPlacement } from "../contextPreviewRegistry";
 import { useAtomValue } from "@effect/atom-react";
@@ -103,6 +103,7 @@ import { parseTimestampDate } from "../../timestampFormat";
 import { resolveSidebarTopStatus, SidebarTopStatusIcon } from "./SidebarTopStatus";
 import { type SidebarThreadSummary } from "../../types";
 import { type EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import type { ThreadLocationKind } from "@t3tools/client-runtime/machine-symbols";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { AlarmClockFilledIcon } from "../Icons";
 import {
@@ -608,7 +609,7 @@ type SidebarThreadRowProps = SidebarRowTabProps & {
   readOpensPullRequestsInRightPanel: () => boolean;
   jumpLabel: string | null;
   environmentLabel: string | null;
-  environmentMachine: EnvironmentMachineKind;
+  environmentMachine: ThreadLocationKind;
   project: EnvironmentProject | null;
   /** Projects whose icons the row tries, in order, when its own checkout has none. */
   projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;

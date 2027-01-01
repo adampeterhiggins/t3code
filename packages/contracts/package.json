@@ -101,6 +101,7 @@
     "./sourceControl": "./src/sourceControl.ts",
     "./speech": "./src/speech.ts",
     "./storageDevice": "./src/storageDevice.ts",
+    "./threadBackup": "./src/threadBackup.ts",
     "./t3ProjectFile": "./src/t3ProjectFile.ts",
     "./terminal": "./src/terminal.ts",
     "./threadLinkWatch": "./src/threadLinkWatch.ts",

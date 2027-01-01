@@ -87,8 +87,14 @@ export interface TargetProject {
   readonly repositoryKey: string | null;
 }
 
-export interface ProjectMatch {
-  readonly source: SourceProject;
+/** What tells a project apart, wherever it is described. */
+export type ProjectIdentity = Pick<
+  SourceProject,
+  "id" | "workspaceRoot" | "realRoot" | "repositoryKey"
+>;
+
+export interface ProjectMatch<S extends ProjectIdentity = SourceProject> {
+  readonly source: S;
   readonly match: HistoryImportProjectPlan["match"];
   /** Null when the project has to be created. */
   readonly target: TargetProject | null;
@@ -100,10 +106,10 @@ const folderName = (path: string) =>
     .findLast((segment) => segment !== "");
 
 /** Where a source project's threads go: the same project, its repository, its folder, or a new one. */
-export function matchProject(
-  source: SourceProject,
+export function matchProject<S extends ProjectIdentity>(
+  source: S,
   targets: ReadonlyArray<TargetProject>,
-): ProjectMatch {
+): ProjectMatch<S> {
   const roots = new Set(
     [source.workspaceRoot, ...(source.realRoot === null ? [] : [source.realRoot])].map(
       normalizeProjectPathForComparison,

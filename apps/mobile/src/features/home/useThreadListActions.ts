@@ -4,6 +4,7 @@ import type { ThreadMoveDestination } from "../threads/threadOrder";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { withSubscriptionLimitOption } from "@t3tools/client-runtime/state/subscription-limit-guard";
 import { getThreadListOrderedSection } from "../threads/threadList";
+import { deletedStoredThreadLines } from "@t3tools/client-runtime/state/thread-backups";
 import { otherCopiesStayLines } from "@t3tools/client-runtime/state/thread-copies";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { showThreadUndoNotice } from "./thread-undo-notice";
@@ -290,7 +291,11 @@ function withOtherCopiesNote(
   m: M,
 ): string {
   const refs = threads.map(({ environmentId, id }) => ({ environmentId, threadId: id }));
-  return [message, ...otherCopiesStayLines(refs, readThreadCopies, m)].join("\n\n");
+  return [
+    message,
+    ...otherCopiesStayLines(refs, readThreadCopies, m),
+    ...deletedStoredThreadLines(threads, appAtomRegistry.get(environmentServerConfigsAtom), m),
+  ].join("\n\n");
 }
 
 // Hookless use* functions skip compilation, leaving their returned handlers unstable.

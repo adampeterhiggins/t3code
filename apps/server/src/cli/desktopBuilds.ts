@@ -12,7 +12,7 @@ import * as GlobalFlag from "effect/cli/GlobalFlag";
 import * as ServerConfig from "../config.ts";
 import * as DesktopBuildStore from "../desktopBuilds/DesktopBuildStore.ts";
 import * as MacSigning from "../desktopBuilds/MacSigning.ts";
-import * as StorageDevices from "../desktopBuilds/StorageDevices.ts";
+import * as StorageDevices from "../storageDevices/StorageDevices.ts";
 import { expandHomePath } from "../os-jank.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import { authLocationFlags, type CliAuthLocationFlags, resolveCliAuthConfig } from "./config.ts";

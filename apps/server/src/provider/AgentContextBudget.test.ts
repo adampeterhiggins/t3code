@@ -126,6 +126,7 @@ import * as ProviderInstallationGate from "./ProviderInstallationGate.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
 import * as ProviderRegistry from "./ProviderRegistry.ts";
 import { HistoryTransfer } from "../historyTransfer/HistoryTransfer.ts";
+import { ThreadBackups } from "../threadBackups/ThreadBackups.ts";
 import { DevinReviews } from "../devinReview/DevinReviews.ts";
 
 const layerOfflineHttpClient = Layer.succeed(
@@ -351,6 +352,7 @@ const layerAdvertisedTools = McpHttpServer.layerTools.pipe(
       Layer.mock(GitHubIssueThreadLinks)({}),
       Layer.mock(DiscordThreadLinks)({}),
       Layer.mock(HistoryTransfer)({}),
+      Layer.mock(ThreadBackups)({}),
     ),
   ),
 );

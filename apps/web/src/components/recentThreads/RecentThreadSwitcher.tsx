@@ -6,6 +6,7 @@ import {
 } from "@t3tools/client-runtime/environment";
 import { threadKey } from "@t3tools/client-runtime/state/entities";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { threadLocation } from "@t3tools/client-runtime/state/thread-backups";
 import { threadSearchRecency } from "@t3tools/client-runtime/state/thread-search";
 import { threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
 import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
@@ -416,7 +417,10 @@ function RecentThreadRow(props: {
   const title = thread?.title ?? (draftText || gt`Unsent draft`);
   const projectKey = `${target.environmentId}:${target.projectId}`;
   const project = props.projectLookups.projectByKey.get(projectKey) ?? null;
-  const environmentLabel = props.environmentLabelById.get(target.environmentId) ?? null;
+  const { label: environmentLabel, kind: machine } = threadLocation(thread ?? {}, {
+    label: props.environmentLabelById.get(target.environmentId) ?? null,
+    kind: props.environmentMachineById.get(target.environmentId) ?? "server",
+  });
   const threadStatus =
     thread &&
     resolveSidebarThreadStatus(
@@ -490,7 +494,7 @@ function RecentThreadRow(props: {
               {project ? <span className="shrink-0 text-muted-foreground/70">·</span> : null}
               <EnvironmentMachineIcon
                 aria-hidden
-                kind={props.environmentMachineById.get(target.environmentId) ?? "server"}
+                kind={machine}
                 className="size-3.5 shrink-0 text-icon-muted"
               />
               <span className="min-w-0 flex-1 truncate" dir={textDirection(environmentLabel)}>

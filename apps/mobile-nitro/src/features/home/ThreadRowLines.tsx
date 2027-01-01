@@ -1,4 +1,4 @@
-import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
+import { LOCATION_SYMBOLS, type ThreadLocationKind } from "@t3tools/client-runtime/machine-symbols";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { ThreadRowProviderInstance } from "@t3tools/client-runtime/state/thread-provider-instance";
 import {
@@ -7,7 +7,6 @@ import {
   type SidebarRowToken,
 } from "@t3tools/client-runtime/thread-row-layout";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import {
   findSearchTokenRanges,
   splitSearchText,
@@ -192,7 +191,7 @@ export interface ThreadRowItemContent {
   readonly issueAction?: (() => void) | undefined;
   readonly pr: ThreadRowPrDisplay | null;
   readonly environmentLabel: string | null;
-  readonly environmentMachine: EnvironmentMachineKind | undefined;
+  readonly environmentMachine: ThreadLocationKind | undefined;
   /** The other machines that hold this thread, such as "+ MacBook Air". */
   readonly copiesLabel?: string | null;
   readonly agents: {
@@ -310,7 +309,7 @@ export function renderThreadRowToken(
     case "environment": {
       if (content.environmentLabel === null) return null;
       const iconName = content.environmentMachine
-        ? MACHINE_SYMBOLS[content.environmentMachine]
+        ? LOCATION_SYMBOLS[content.environmentMachine]
         : "desktopcomputer";
       if (token.form === "compact" && content.copiesLabel == null) {
         return <Icon name={iconName} size={13} color={tertiary} opacity={opacity} />;

@@ -15,6 +15,16 @@ export const MACHINE_SYMBOLS = {
   "mac-studio": "macstudio",
 } as const satisfies Record<EnvironmentMachineKind, string>;
 
+/** A place a thread can live: a machine, or a storage device. */
+export type ThreadLocationKind = EnvironmentMachineKind | "storage";
+
+export const STORAGE_DEVICE_SYMBOL = "internaldrive";
+
+export const LOCATION_SYMBOLS = {
+  ...MACHINE_SYMBOLS,
+  storage: STORAGE_DEVICE_SYMBOL,
+} as const satisfies Record<ThreadLocationKind, string>;
+
 /** The symbol of an environment, for a menu that lists several. */
 export const environmentSymbol = (
   presentations: ReadonlyMap<EnvironmentId, Pick<EnvironmentPresentation, "serverConfig">>,
