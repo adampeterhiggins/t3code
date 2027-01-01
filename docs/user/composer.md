@@ -386,7 +386,7 @@ remove it.
 
 If you stop the agent, the server restarts, or you use **Edit from here** on a turn that hit a usage limit, queued messages pause in order.
 
-If a restart interrupts `/compact` and [**Continue threads after restarts**](./updating.md#continue-threads-after-restarts) is on, T3 Code retries the compaction. Once it succeeds, messages that were waiting for it send in order. Messages you had already paused stay paused.
+If a restart interrupts `/compact` and [**Continue threads after restarts**](./updating.md#before-you-update) is on, T3 Code retries the compaction. Once it succeeds, messages that were waiting for it send in order. Messages you had already paused stay paused.
 
 Press **Resume** in an empty composer to continue. For stopped runs and usage limits,
 this uses the provider's native continuation without sending a new prompt. If the provider
@@ -454,7 +454,7 @@ Claude instances can also compact idle threads for you. See
 - `/fork` opens a new thread with the conversation through the last completed agent reply.
 - `/compact` reduces context usage when supported by the provider.
 - `/clear` starts a fresh provider session in the same thread (earlier messages and diffs stay visible above a **New session** divider).
-- After adding or changing skills, plugins, or MCP servers, run **Restart agent session** from the command palette so your next message picks up the new config.
+- Codex picks up [MCP server changes](./tools.md#mcp-servers) from **Settings → Tools** on your next message once background work finishes. If a change to skills, plugins, or MCP servers hasn't taken effect, run **Restart agent session** from the command palette.
 - Turn on **Settings → Appearance → Thread details → Context window** to view reported context usage. For automatic idle compaction on Claude, see [compact long conversations](./providers-claude.md#compact-long-conversations).
 
 ## Goals
@@ -619,6 +619,10 @@ files show the copy that was attached to the message.
 
 Type `@` and part of a project name to insert its folder path. Projects on the thread's machine appear with their full paths, even outside the current workspace. This references the project folder without changing the thread's workspace; the agent's file access permissions still apply.
 
+## Files in question answers
+
+When answering an agent's **question**, choose **Attach files**, paste an image or tap the mobile attachment button. Only custom answers support files. The 100-file limit covers the entire set of answers. The agent gets saved paths.
+
 ## Attached files
 
 Select a file chip in your draft or a sent message to preview it. Code and JSON use syntax
@@ -691,3 +695,13 @@ Custom applications are also available from the workspace **Open in** picker and
 menus. The workspace **Open** button uses your most recent pick on each device; choose an
 application under **Workspace Open button** to always use it instead. Mobile keeps its native file
 viewer.
+
+## Switch providers
+
+When switching providers or resuming a fork without native history, repeat essential constraints and reattach files. The new session gets selected history, prioritizing the original request and recent turns. It can retrieve older messages. Attachments and reasoning traces don't transfer. Set `T3CODE_CONTEXT_HANDOFF_TOKEN_CAP` on the server to change the initial allowance (default 16,000 tokens, range 1,024–64,000).
+
+## Activity log
+
+Expand a step to inspect commands and output or **Open diff**. Under **Settings → Chat → Tool calls in chat** (**Appearance** on mobile), hide successful calls or select **Zen** to hide intermediate messages too. Approvals, questions and errors remain visible.
+
+On web and desktop, **Settings → Chat → Screen reader announcements** reads progress. **Screen reader window title** exposes thread and project names on shared screens.

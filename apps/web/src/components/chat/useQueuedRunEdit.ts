@@ -8,7 +8,6 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
 import {
-  makeQueuedRunEditStore,
   makeQueuedRunsAtom,
   queuedRunEditBlockedReason,
   withoutRemovedScreenshots,
@@ -71,6 +70,7 @@ import {
   threadEnvironment,
 } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { useSendQueuedRun } from "./useSendQueuedRun";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import type { ChatComposerHandle } from "./ChatComposer";
 import { composerDraftContentChanged } from "./composerSend.logic";
@@ -83,34 +83,13 @@ import {
   isQueuedFileAttachment,
   prepareQueuedEditAttachments,
   recoverQueuedMessageEdit,
-  type HydratedQueuedEditContext,
+  queuedRunEdits,
+  type EditingQueuedRun,
 } from "./queuedMessageEdit";
 import type { EditQueuedRunRequest } from "./QueuedRunsControl";
 import { type MessageDraftContent } from "./useMessageDraftActions";
 import { uploadComposerAttachments } from "./composerAttachmentUploads";
 import type { QueuedMessageStashMove } from "./useComposerStash";
-
-interface EditingQueuedRun {
-  readonly threadId: ThreadId;
-  readonly runId: RunId;
-  readonly messageId: MessageId;
-  readonly originalText: string;
-  readonly originalModelSelection?: ModelSelection;
-  readonly followsThreadSelection: boolean;
-  readonly originalAttachments: ReadonlyArray<ChatAttachment>;
-  readonly existingAttachments: ReadonlyArray<ChatAttachment>;
-  readonly context?: OrchestrationMessageContext | undefined;
-  readonly originalReplyContextId?: ResponseContextRecord["contextId"] | undefined;
-  readonly originalContextRecords: ReadonlyArray<ComposerContextRecord>;
-  readonly originalPreviewAnnotations: HydratedQueuedEditContext["originalPreviewAnnotations"];
-  readonly lossyAnnotationIds: HydratedQueuedEditContext["lossyAnnotationIds"];
-}
-
-// Keyed by the route thread, so an edit survives navigating away and back.
-const queuedRunEdits = makeQueuedRunEditStore<EditingQueuedRun>({
-  registry: appAtomRegistry,
-  label: "web-queued-run-edits",
-});
 
 interface QueuedRunEditContent {
   readonly modelSelection: ModelSelection;
@@ -283,8 +262,8 @@ export function useQueuedRunEdit(input: {
     composerRef,
   } = input;
   const editQueuedRunCommand = useEditQueuedRunCommand();
+  const sendQueuedRun = useSendQueuedRun();
   const cancelQueuedRun = useAtomCommand(threadEnvironment.cancelQueuedRun);
-  const promoteQueuedRun = useAtomCommand(threadEnvironment.promoteQueuedRun);
   const editKey = scopedThreadKey(routeThreadRef);
   const storedEdit = useAtomValue(queuedRunEdits.atom)[editKey] ?? null;
   const editing = activeThreadId === null ? null : storedEdit;
@@ -374,7 +353,8 @@ export function useQueuedRunEdit(input: {
       (queuedRunEdits.get(editKey) !== null || !composerDraftHasUserContent(savedDraft))
     )
       return;
-    if (editing !== null && editing.runId !== request.runId) clearEditDraft(editing.runId);
+    // Only Save or Cancel ends an edit; opening another would drop what was typed.
+    if (editing !== null && editing.runId !== request.runId) return;
     const sentText = stripAttachmentOnlyBootstrapPrompt(request.text);
     const message = serverProjection?.messages.find((message) => message.id === request.messageId);
     const context = message?.context;
@@ -628,14 +608,7 @@ export function useQueuedRunEdit(input: {
     ) {
       return;
     }
-    await promoteQueuedRun({
-      environmentId,
-      input: {
-        threadId: edited.threadId,
-        queuedRunId: edited.runId,
-        targetRunId: workflow.activeRun.id,
-      },
-    });
+    await sendQueuedRun(environmentId, edited.threadId, edited.runId, workflow.activeRun);
   };
 
   const saveEdit = async (

@@ -1,9 +1,25 @@
 import { scriptNumber } from "@t3tools/shared/scriptNumber";
 import { GITHUB_ALERT_MARKER } from "@t3tools/shared/markdownGithubAlerts";
 import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
+import { composerModelMentionsToPlainText } from "@t3tools/client-runtime/composer-model-mentions";
 import type { Nodes } from "hast";
 import { renderCodexDirectivesForCopy } from "~/markdown/markdownText";
 import { isEscapedAlertQuote, isMarkdownHardBreak, markdownTree } from "~/markdown/wordsHast";
+
+export type KnowsModel = (instanceId: string, model: string) => boolean;
+
+interface ModelChips {
+  /** Read on the first mention, so a text without one never asks for the catalog. */
+  readonly catalog: () => KnowsModel;
+  knowsModel?: KnowsModel;
+  /** The last block of a cut text. Text past the cut can still lengthen its last word, or make it a heading, code or a link. */
+  readonly unfinished: Nodes | undefined;
+  /** A `[` came earlier in this block of a cut text. A definition past the cut can make what follows it a link's label. */
+  bracketed?: boolean;
+}
+
+// The elements whose text ChatMarkdown turns into chips, outside code and links.
+const CHIP_PARENTS = new Set(["p", "li", "th", "td"]);
 
 // Elements whose children run together; every other element is separated by a space.
 // A tight list item holds its text bare, without the paragraph a loose one wraps it in.
@@ -84,11 +100,15 @@ function isInlineImage(node: Nodes | undefined): boolean {
 }
 
 // Labels of neighbouring badge images get a space; an empty image neither adds nor breaks one.
-function inlineChildrenText(children: ReadonlyArray<Nodes>): string {
+function inlineChildrenText(
+  children: ReadonlyArray<Nodes>,
+  chips: ModelChips | undefined,
+  chipped: boolean,
+): string {
   let text = "";
   let afterLabeledImage = false;
   for (const child of children) {
-    const value = markdownNodeText(child);
+    const value = markdownNodeText(child, chips, chipped);
     if (child.type === "element" && BLOCK_CHILDREN.has(child.tagName)) {
       text += ` ${value} `;
       afterLabeledImage = false;
@@ -102,8 +122,22 @@ function inlineChildrenText(children: ReadonlyArray<Nodes>): string {
   return text;
 }
 
-function markdownNodeText(node: Nodes): string {
-  if (node.type === "text") return node.value;
+// `chipped` text is where the message shows a known model as a chip; it reads as the model's slug.
+export function markdownNodeText(node: Nodes, chips?: ModelChips, chipped = false): string {
+  if (node.type === "text") {
+    if (!chips || !chipped) return node.value;
+    const { value } = node;
+    const cut = chips.unfinished !== undefined;
+    const bracketed = chips.bracketed;
+    if (cut) chips.bracketed ||= value.includes("[");
+    return composerModelMentionsToPlainText(value, (_source, { instanceId, model, start }) =>
+      !bracketed &&
+      !(cut && value.lastIndexOf("[", start) !== -1) &&
+      (chips.knowsModel ??= chips.catalog())(instanceId, model)
+        ? model
+        : undefined,
+    );
+  }
   if (node.type === "element" && node.tagName === "br") return " ";
   if (node.type === "element" && node.tagName === "img") return String(node.properties.alt ?? "");
   if (node.type === "element" && node.tagName === "input" && node.properties.type === "checkbox") {
@@ -133,10 +167,16 @@ function markdownNodeText(node: Nodes): string {
       opening.value = opening.value.slice(alert[0].length);
     }
   }
+  const inside = node === chips?.unfinished ? undefined : chips;
+  const chipsText =
+    node.type === "element" &&
+    (CHIP_PARENTS.has(node.tagName) ||
+      (chipped && node.tagName !== "code" && node.tagName !== "a"));
+  if (inside && node.type === "element" && CHIP_PARENTS.has(node.tagName)) inside.bracketed = false;
   const text =
     node.type === "element" && INLINE_PARENTS.has(node.tagName)
-      ? inlineChildrenText(node.children)
-      : node.children.map(markdownNodeText).join(" ");
+      ? inlineChildrenText(node.children, inside, chipsText)
+      : node.children.map((child) => markdownNodeText(child, inside, chipsText)).join(" ");
   // Like copied text: 10<sup>6</sup> is not 106.
   if (node.type === "element" && node.children.every((child) => child.type === "text")) {
     const scripted = scriptNumber(node.tagName, text);

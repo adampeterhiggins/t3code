@@ -1015,7 +1015,7 @@ existing links are left alone.
 - `owner/repo#123` links to GitHub, and in the user's own messages `#123` links when the thread's
   project is a GitHub repository ([`githubIssueReferences.ts`](../packages/shared/src/githubIssueReferences.ts)).
   In a fork, that is the repository `gh repo set-default` chose (see
-  [A fork's repository follows gh's default](#a-forks-repository-follows-ghs-default)).
+  [Remote delegation follows gh's default repository](#remote-delegation-follows-ghs-default-repository)).
   An agent's `#123` stays text, since a thread can work in several repositories and the number
   alone does not say which. The runtime instructions every provider gets tell agents to write the
   full URL or `owner/repo#123` instead
@@ -1309,7 +1309,7 @@ by state, and the Linear tab uses the Linear attach picker's filter bar, whose v
 - A branch is worked on where it is already checked out. Any other branch becomes the base of a new
   worktree.
 - A GitHub or Linear issue is attached as a context chip and linked to the new thread (see
-  [GitHub issues](#github-issues) and [Linear integration](#linear-integration)).
+  [GitHub issues](#github-issue-attachments-and-tab-group-links) and [Linear integration](#linear-integration)).
 - A scheduled task in the project runs as **Run now** does, with its saved project, model,
   workspace, and runtime, and the thread it ran in opens. The run-now result carries that
   `threadId`. Tasks are ordered most recently run (or edited) first, webhook tasks last and
@@ -1706,8 +1706,8 @@ is in it. Typing the closing `)` makes the link, and pasting or restoring a draf
 name stays a file chip, and a link's URL never becomes an object chip. The agent receives the
 Markdown as typed. Mobile's composer is plain text.
 
-Code: `parseInlineMarkdownPieces` in [`composer-rich-text.ts`](../apps/web/src/composer-rich-text.ts)
-and `ComposerLinkExtension` in [`composer-rich-text-doc.ts`](../apps/web/src/composer-rich-text-doc.ts).
+Code: `parseInlineMarkdownPieces` in [`richText.ts`](../packages/client-runtime/src/composerEditor/richText.ts)
+and `ComposerLinkExtension` in [`richTextDoc.ts`](../packages/client-runtime/src/composerEditor/richTextDoc.ts).
 User guide: [composer.md](./user/composer.md#formatting).
 
 ## Links in messages preview like chips
@@ -1948,7 +1948,7 @@ Code: `CitationCommentPromptInput` in
 [ChatComposer.tsx](../apps/web/src/components/chat/ChatComposer.tsx),
 `prepareTextMessage` in [forkComposerContexts.ts](../apps/web/src/components/chat/forkComposerContexts.ts),
 `collectInlineContextIds` in
-[composerContextReferences.ts](../apps/web/src/lib/composerContextReferences.ts), and
+[inlineContextReferences.ts](../packages/client-runtime/src/composerEditor/inlineContextReferences.ts), and
 `projectUserMessageForProvider` in
 [assistantCitations.ts](../packages/shared/src/assistantCitations.ts).
 
@@ -2632,9 +2632,9 @@ and metrics.
 
 Code: `TERMINAL_ANSI_ROLES` in [themePalettes.ts](../packages/shared/src/themePalettes.ts),
 `applyPalette` and `setDefaultCursorStyle` in
-[core.ts](../apps/web/src/terminal/ghostty/core.ts), `measureGhosttyCell` in
-[renderer.ts](../apps/web/src/terminal/ghostty/renderer.ts), and the ANSI mapping in
-[vscodeThemeImport.ts](../apps/web/src/vscodeThemeImport.ts). User guide:
+[core.ts](../packages/terminal-ghostty/src/core.ts), `measureGhosttyCell` in
+[renderer.ts](../packages/terminal-ghostty/src/renderer.ts), and the ANSI mapping in
+[vscodeThemeImport.ts](../packages/shared/src/vscodeThemeImport.ts). User guide:
 [Appearance](./user/appearance.md#custom-themes).
 
 ## Terminals activate Python environments

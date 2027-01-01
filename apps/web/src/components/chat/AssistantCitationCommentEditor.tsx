@@ -375,6 +375,9 @@ export function AssistantCitationCommentEditor({
         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Escape") {
           event.preventDefault();
+          if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+            return;
+          }
           if (confirmingDiscard) keepEditing();
           else if (speech.state.phase !== "idle") speech.cancel();
           else cancel();
@@ -404,6 +407,7 @@ export function AssistantCitationCommentEditor({
         onEnter: (event) => {
           if (confirmingDiscard) return true;
           if (event.isComposing || event.keyCode === 229 || event.altKey) return false;
+          if (event.repeat) return true;
           // Enter does what the button shows; the modifier does the other choice.
           const alternate = event.metaKey || event.ctrlKey;
           runChoice(alternate ? (enterChoice === "send" ? "save" : "send") : enterChoice);

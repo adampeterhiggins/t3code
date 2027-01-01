@@ -1,3 +1,4 @@
+import type { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { canonicalRepositoryPath } from "@t3tools/shared/git";
 import type { PromptLinkRepository, PromptLinkSourceControl } from "@t3tools/shared/promptLinks";
 import * as AzureDevOps from "@t3tools/source-control-azure-devops/shared/definition";
@@ -62,7 +63,7 @@ function gitHostUrlOf(repositoryUrl: string): string {
 }
 
 /** The repository URL a change request, commit or page URL is in; else the value itself. */
-function repositoryUrlOf(value: string): string {
+function repositoryUrlOf(value: string, kind?: SourceControlProviderKind): string {
   const changeRequest = builtInSourceControlDefinitions.parseChangeRequestUrl(value);
   if (changeRequest !== null) return gitHostUrlOf(changeRequest.link.repositoryUrl);
   const commit = builtInSourceControlDefinitions.parseCommitUrl(value);
@@ -73,7 +74,7 @@ function repositoryUrlOf(value: string): string {
       `${url.origin}/${url.pathname.split("/").filter(Boolean).slice(0, depth).join("/")}`,
     );
   }
-  return builtInSourceControlDefinitions.repositoryUrlFromPage(value) ?? value;
+  return builtInSourceControlDefinitions.repositoryUrlFromPage(value, kind) ?? value;
 }
 
 // Only the host knows how deep its repository paths go, so a path is a repository when the host
@@ -92,20 +93,32 @@ function isRepositoryRoot(kind: string, host: string, path: string, webUrl: stri
   );
 }
 
-function readRepository(value: string): PromptLinkRepository | null {
+interface PromptLinkHosts {
+  /** The provider on a host whose name does not tell it, for a caller that knows the projects. */
+  readonly vouchedKind?: ((value: string) => SourceControlProviderKind | undefined) | undefined;
+  /** Also read a host nothing vouches for, for a caller that cannot see the projects yet. */
+  readonly anyHost?: boolean | undefined;
+}
+
+function readRepository(
+  value: string,
+  { vouchedKind, anyHost }: PromptLinkHosts,
+): PromptLinkRepository | null {
+  const vouched = vouchedKind?.(value);
   // An issue's page reduces to its repository on some hosts; a link naming one is a mistake.
-  if (builtInSourceControlDefinitions.parseIssueUrl(value) !== null) return null;
+  if (builtInSourceControlDefinitions.parseIssueUrl(value, vouched) !== null) return null;
   let url: URL;
   try {
-    url = new URL(repositoryUrlOf(value));
+    url = new URL(repositoryUrlOf(value, vouched));
   } catch {
     return null;
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return null;
   if (url.hostname.toLowerCase() === "www.github.com") url.hostname = "github.com";
   // A link may only clone from a host T3 Code knows.
-  const kind = builtInSourceControlDefinitions.recognizeRemote(url.href)?.kind ?? "unknown";
-  if (kind === "unknown") return null;
+  const recognized = builtInSourceControlDefinitions.recognizeRemote(url.href)?.kind ?? "unknown";
+  const kind = recognized === "unknown" ? (vouched ?? "unknown") : recognized;
+  if (kind === "unknown" && !anyHost) return null;
   const written = url.pathname.replace(/\/+$/u, "").replace(/^\/+/u, "");
   // Most hosts drop a trailing `.git`; one whose repository keys keep it (Azure) names it literally.
   const keepsGitSuffix = /\.git$/iu.test(
@@ -117,7 +130,9 @@ function readRepository(value: string): PromptLinkRepository | null {
   const host = url.hostname.toLowerCase();
   // A link may say http, but the clone it offers always goes over https.
   const webUrl = `https://${url.host}/${path}`;
-  return isRepositoryRoot(kind, host, path, webUrl) ? { host, path, url: webUrl } : null;
+  return kind === "unknown" || isRepositoryRoot(kind, host, path, webUrl)
+    ? { host, path, url: webUrl }
+    : null;
 }
 
 function withCloneUrl(repository: PromptLinkRepository): PromptLinkRepository {
@@ -128,16 +143,18 @@ function withCloneUrl(repository: PromptLinkRepository): PromptLinkRepository {
 }
 
 /** Reads a link's repository and pull request URLs with every built-in source control host. */
-export const promptLinkSourceControl: PromptLinkSourceControl = {
+export const createPromptLinkSourceControl = (
+  hosts: PromptLinkHosts = {},
+): PromptLinkSourceControl => ({
   repository: (value) => {
-    const repository = readRepository(value);
+    const repository = readRepository(value, hosts);
     return repository && withCloneUrl(repository);
   },
   pullRequest: (value) => {
     const parsed = builtInSourceControlDefinitions.parseChangeRequestUrl(value);
     if (parsed === null) return null;
     const { definition, link } = parsed;
-    const repository = readRepository(value);
+    const repository = readRepository(value, hosts);
     if (repository === null) return null;
     const url = definition.changeRequestUrl({
       host: link.host,
@@ -147,4 +164,4 @@ export const promptLinkSourceControl: PromptLinkSourceControl = {
     });
     return { repository: withCloneUrl(repository), number: link.number, url: url ?? value };
   },
-};
+});

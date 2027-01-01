@@ -5,11 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { createPortal } from "react-dom";
 
 import { captureAssistantTextSelection } from "~/lib/assistantTextSelection";
-import {
-  observeSelectionActions,
-  resolveSelectionActionPosition,
-  type SelectionActionPoint,
-} from "~/lib/selectionActions";
+import { observeSelectionActions, resolveSelectionToolbarPosition } from "~/lib/selectionActions";
 import { serializeSelectedMarkdownQuote } from "@t3tools/shared/markdownClipboard";
 import { Button } from "../ui/button";
 
@@ -75,7 +71,7 @@ export function PullRequestQuoteToolbar({
     source: HTMLElement;
     range: Range;
     text: string;
-    position: SelectionActionPoint;
+    placement: Omit<Parameters<typeof resolveSelectionToolbarPosition>[0], "size" | "viewport">;
   } | null>(null);
   const toolbarRef = useRef<HTMLButtonElement>(null);
   const actionsRef = useRef<ReturnType<typeof observeSelectionActions> | null>(null);
@@ -84,16 +80,20 @@ export function PullRequestQuoteToolbar({
   useLayoutEffect(() => {
     const toolbar = toolbarRef.current;
     if (!toolbar || !selection) return;
-    const rect = toolbar.getBoundingClientRect();
-    toolbar.style.left = `${Math.max(8, Math.min(selection.position.x, window.innerWidth - rect.width - 8))}px`;
-    toolbar.style.top = `${Math.max(8, Math.min(selection.position.y, window.innerHeight - rect.height - 8))}px`;
+    const position = resolveSelectionToolbarPosition({
+      ...selection.placement,
+      size: { width: toolbar.offsetWidth, height: toolbar.offsetHeight },
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+    });
+    toolbar.style.left = `${position.x}px`;
+    toolbar.style.top = `${position.y}px`;
   }, [selection]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- document selection listeners on the viewport
   useEffect(() => {
     if (!viewport?.ownerDocument) return;
     const clear = () => setSelection(null);
-    const update = (pointer: SelectionActionPoint | null) => {
+    const update = (releaseX: number | null, touchClearance: number) => {
       const captured = captureAssistantTextSelection(
         viewport,
         window.getSelection(),
@@ -109,26 +109,17 @@ export function PullRequestQuoteToolbar({
         clear();
         return;
       }
-      const rects = captured.range.getClientRects();
-      const pointerOnText =
-        pointer !== null &&
-        Array.from(rects).some(
-          (line) =>
-            pointer.x >= line.left - 8 &&
-            pointer.x <= line.right + 8 &&
-            pointer.y >= line.top - 8 &&
-            pointer.y <= line.bottom + 8,
-        );
       setSelection({
         source: captured.source,
         range: captured.range,
         text: captured.selector.text,
-        position: resolveSelectionActionPosition({
+        placement: {
           bounds: viewportRect,
-          selectionRect: rects.item(rects.length - 1) ?? rect,
-          pointer: pointerOnText ? pointer : null,
-          viewport: { width: window.innerWidth, height: window.innerHeight },
-        }),
+          selection: { top: rect.top, bottom: rect.bottom },
+          anchorLeft: rect.left,
+          releaseX,
+          touchClearance,
+        },
       });
     };
     const actions = observeSelectionActions({
@@ -175,7 +166,7 @@ export function PullRequestQuoteToolbar({
       disabled={tooLong}
       aria-label={tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`}
       className="fixed z-50 max-w-[calc(100vw-1rem)]"
-      style={{ left: selection.position.x, top: selection.position.y }}
+      style={{ left: 0, top: 0 }}
       onPointerDown={(event) => event.preventDefault()}
       onClick={cite}
       onKeyDown={(event) => {

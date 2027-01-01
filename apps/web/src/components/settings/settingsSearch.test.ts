@@ -1,4 +1,4 @@
-import { getThreadAutoSettlementSearchAvailability, movedSettingsPath } from "./settingsSearch";
+import { getThreadAutoSettlementSearchAvailability } from "./settingsSearch";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 import { mSource, type Msg } from "gt-react";
@@ -7,6 +7,7 @@ import {
   filterAvailableSettingsSearchItems,
   getSettingsSearchTargetScope,
   isSettingsSearchScopeAvailable,
+  movedSettingsPath,
   searchSettings,
   settingsNavGroups,
   SETTINGS_NAV_LABELS,
@@ -288,7 +289,16 @@ describe("searchSettings", () => {
       )
       .map((item) => item.id);
 
-    expect(blockedInAllScope).toEqual(["worktree-fast-checkout"]);
+    expect(blockedInAllScope).toEqual([]);
+  });
+
+  it("follows settings that left Labs", () => {
+    expect(movedSettingsPath("/settings/labs", "boring-sidebar")).toBe("/settings/general");
+    expect(movedSettingsPath("/settings/labs", "worktree-fast-checkout")).toBe(
+      "/settings/worktrees",
+    );
+    expect(movedSettingsPath("/settings/labs", "")).toBeNull();
+    expect(movedSettingsPath("/settings/labs", "guest-links")).toBeNull();
   });
 
   it("opens commit and pull request writing targets from project and checkout scopes", () => {

@@ -67,7 +67,7 @@ export function composerCommandKeyHandler(input: {
   readonly promptRef: ChatComposerProps["promptRef"];
   readonly composerEditorRef: RefObject<ComposerPromptEditorHandle | null>;
   readonly composerMenuItemsRef: RefObject<ComposerCommandItem[]>;
-  readonly activeComposerMenuItemRef: RefObject<ComposerCommandItem | null>;
+  readonly readActiveComposerMenuItemId: () => string | null;
   readonly setComposerDraftPrompt: (
     target: ChatComposerProps["composerDraftTarget"],
     prompt: string,
@@ -82,7 +82,7 @@ export function composerCommandKeyHandler(input: {
   ) => void;
   readonly setComposerCursor: Dispatch<SetStateAction<number>>;
   readonly setComposerTrigger: (trigger: ComposerTrigger | null) => void;
-  readonly setComposerHighlightedItemId: Dispatch<SetStateAction<string | null>>;
+  readonly clearComposerHighlight: () => void;
   readonly dismissComposerTrigger: (trigger: ComposerTrigger | null) => void;
   readonly nudgeComposerMenuHighlight: (key: "ArrowDown" | "ArrowUp") => void;
   readonly onSelectComposerItem: (item: ComposerCommandItem, options?: { link: boolean }) => void;
@@ -126,13 +126,13 @@ export function composerCommandKeyHandler(input: {
     promptRef,
     composerEditorRef,
     composerMenuItemsRef,
-    activeComposerMenuItemRef,
+    readActiveComposerMenuItemId,
     setComposerDraftPrompt,
     setComposerDraftThreadContexts,
     setComposerDraftEnvironmentContexts,
     setComposerCursor,
     setComposerTrigger,
-    setComposerHighlightedItemId,
+    clearComposerHighlight,
     dismissComposerTrigger,
     toggleInteractionMode,
     nudgeComposerMenuHighlight,
@@ -160,7 +160,7 @@ export function composerCommandKeyHandler(input: {
     setComposerDraftEnvironmentContexts(composerDraftTarget, mentions.environmentContexts);
     setComposerCursor(collapseExpandedComposerCursor(nextPrompt, nextPrompt.length));
     setComposerTrigger(null);
-    setComposerHighlightedItemId(null);
+    clearComposerHighlight();
   };
 
   const navigatePromptHistory = (
@@ -290,7 +290,7 @@ export function composerCommandKeyHandler(input: {
         trigger,
         submissionIntent,
         items: composerMenuItemsRef.current,
-        activeItem: activeComposerMenuItemRef.current,
+        activeItemId: readActiveComposerMenuItemId(),
         dismiss: (dismissed) => {
           dismissComposerTrigger(dismissed);
           setReferenceSelection(null);
@@ -363,7 +363,7 @@ export function handleComposerMenuKey(
     readonly trigger: ComposerTrigger | null;
     readonly submissionIntent: ComposerSubmissionIntent | null;
     readonly items: ReadonlyArray<ComposerCommandItem>;
-    readonly activeItem: ComposerCommandItem | null;
+    readonly activeItemId: string | null;
     readonly dismiss: (trigger: ComposerTrigger | null) => void;
     readonly nudge: (key: "ArrowDown" | "ArrowUp") => void;
     readonly commitReferenceSelection: () => boolean;
@@ -382,7 +382,7 @@ export function handleComposerMenuKey(
       (menu.submissionIntent !== "foreground" || event.metaKey || event.ctrlKey))
   )
     return false;
-  const selectedItem = menu.activeItem ?? menu.items[0];
+  const selectedItem = menu.items.find((item) => item.id === menu.activeItemId) ?? menu.items[0];
   if (
     (key === "ArrowDown" || key === "ArrowUp") &&
     menu.items.length > 0 &&

@@ -23,7 +23,7 @@ import {
 } from "~/speech/useTextFieldSpeech";
 import { markdownProseDirection } from "~/textDirection";
 
-import { isCommentSubmitShortcut } from "./commentSubmitShortcut";
+import { isCommentCancelShortcut, isCommentSubmitShortcut } from "./commentSubmitShortcut";
 
 /**
  * Hands the comment to the agent instead of the review: sent now, left in its composer, or kept
@@ -120,6 +120,7 @@ export function DiffCommentAnnotation({
     "send",
     AgentActionChoiceSchema,
   );
+  const initializedTextarea = useRef<HTMLTextAreaElement | null>(null);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- focuses the draft textarea on the next animation frame after mount
   useLayoutEffect(() => {
@@ -191,6 +192,7 @@ export function DiffCommentAnnotation({
         }
         event.preventDefault();
         event.stopPropagation();
+        if (!isCommentCancelShortcut(event)) return;
         if (speech && speech.state.phase !== "idle") speech.cancel();
         else onCancel();
       }}
@@ -208,6 +210,8 @@ export function DiffCommentAnnotation({
           aria-label={gt`Comment on lines ${{ rangeLabel: reviewCommentRangeText(rangeLabel, messages) }}`}
           onValueChange={onTextChange ?? setLocalDraftText}
           onFocus={(event) => {
+            if (initializedTextarea.current === event.currentTarget) return;
+            initializedTextarea.current = event.currentTarget;
             const end = event.currentTarget.value.length;
             event.currentTarget.setSelectionRange(end, end);
           }}
@@ -217,15 +221,16 @@ export function DiffCommentAnnotation({
               event.stopPropagation();
               return;
             }
-            if (!isCommentSubmitShortcut(event, trimmedText, pending, speech?.blocksSubmission))
-              return;
+            if (!isCommentSubmitShortcut(event, { allowShift: agentAction !== undefined })) return;
             // Shift picks the agent where both are offered; the agent is all there is without a review.
-            if (agentAction && (event.shiftKey || !onComment)) {
+            const action =
+              agentAction && (event.shiftKey || !onComment)
+                ? agentAction[AGENT_ACTION_HANDLERS[agentChoice]]
+                : onComment;
+            if (action) {
               event.preventDefault();
-              submit(speech, agentAction[AGENT_ACTION_HANDLERS[agentChoice]]);
-            } else if (onComment) {
-              event.preventDefault();
-              submit(speech, onComment);
+              event.stopPropagation();
+              if (!event.repeat) submit(speech, action);
             }
           }}
         />

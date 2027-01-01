@@ -1,4 +1,3 @@
-import { composerDraftsAtom } from "./use-composer-drafts";
 import { useComposerAttachmentActions } from "./use-composer-attachment-actions";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Effect from "effect/Effect";
@@ -12,10 +11,6 @@ import {
   runStopRequested,
   threadSteersDuringCompaction,
 } from "@t3tools/client-runtime/state/thread-workflows";
-import {
-  pendingHandoffCoveredByModelChange,
-  resolvePendingHandoff,
-} from "@t3tools/client-runtime/handoff";
 import {
   announcedRun,
   isDetailBehindShell,
@@ -59,9 +54,7 @@ import {
   type ThreadStructureVisibleTurnItem,
 } from "@t3tools/client-runtime/state/models";
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
-import { pendingModelChangeProjection } from "@t3tools/shared/modelChangeMarker";
 import { runningDelegatedTasks } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
-import * as DateTime from "effect/DateTime";
 import type { UpgradedLegacyContext } from "@t3tools/shared/composerContextLegacy";
 import { restoreAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
 import { trimMessageText } from "@t3tools/shared/model";
@@ -305,7 +298,6 @@ export function useThreadComposerState(input: {
   } = useThreadSelection();
   const resolve = useMessages();
   const selectedThreadProjection = useQuietThreadStructure(selectedThreadDetailRef);
-  const composerDrafts = useAtomValue(composerDraftsAtom);
   const acknowledgedMessages = useAtomValue(acknowledgedThreadMessagesAtom);
   const queuedMessagesByThreadKey = useThreadOutboxMessages();
   const dispatchingQueuedMessageIds = useAtomValue(dispatchingQueuedMessageIdsAtom);
@@ -374,9 +366,6 @@ export function useThreadComposerState(input: {
     });
   }, [hasAcknowledgedForThread, selectedThreadKey, selectedThreadSequence, selectedThreadMessages]);
   const nowMinuteMs = useNowMinuteMs();
-  const pendingModelChangeNow = DateTime.makeUnsafe(
-    Math.max(nowMinuteMs, selectedThreadShell ? Date.parse(selectedThreadShell.updatedAt) : 0),
-  );
 
   const preferencesResult = useAtomValue(mobilePreferencesAtom);
   const preferredFollowUpBehavior = AsyncResult.isSuccess(preferencesResult)
@@ -423,34 +412,6 @@ export function useThreadComposerState(input: {
     : null;
   const modelSelection = selectedDraft.modelSelection ?? threadModelSelection;
   const providers = serverConfig?.providers;
-  const handoffProviders = providers ?? [];
-  const resolvedPendingHandoff = resolvePendingHandoff(
-    selectedThreadProjection?.projection,
-    isModelSelectionUnavailable(serverConfig, modelSelection, selectedThread?.projectId ?? null)
-      ? null
-      : modelSelection,
-    handoffProviders,
-    selectedDraft.freshContext === true,
-  );
-  const handoffModelChange =
-    resolvedPendingHandoff === null || selectedThreadShell === null
-      ? null
-      : pendingModelChangeProjection({
-          threadId: selectedThreadShell.id,
-          draft: selectedThreadKey
-            ? (composerDrafts[selectedThreadKey]?.modelSelection ?? null)
-            : null,
-          runs: selectedThreadProjection?.projection.runs ?? [],
-          providers: handoffProviders,
-          now: pendingModelChangeNow,
-        });
-  // The model-change divider already says this handoff is pending.
-  const pendingHandoff =
-    resolvedPendingHandoff !== null &&
-    handoffModelChange?.item.type === "model_change" &&
-    pendingHandoffCoveredByModelChange(resolvedPendingHandoff, handoffModelChange.item)
-      ? null
-      : resolvedPendingHandoff;
   const runtimeMode = threadDraftSettings.runtimeMode ?? selectedThread?.runtimeMode ?? null;
   const selectedProvider = selectedEnvironmentRuntime?.serverConfig?.providers.find(
     (provider) => provider.instanceId === modelSelection?.instanceId,
@@ -607,11 +568,11 @@ export function useThreadComposerState(input: {
     queuedRunEdit !== null ||
     selectedDraft.freshContext === true
       ? null
-      : (offeredPromptSuggestion(
+      : offeredPromptSuggestion(
           promptSuggestionQuery.data,
           latestRun,
           selectedThreadProjection?.projection.runs ?? [],
-        )?.text ?? null);
+        );
   const compactTokens =
     threadDraftSettings.freshContext === true
       ? null
@@ -1264,7 +1225,6 @@ export function useThreadComposerState(input: {
     cancelQueuedRunEdit,
     onRemoveQueuedEditAttachment,
     modelSelection,
-    pendingHandoff,
     canSwitchThreadProvider,
     runtimeMode,
     interactionMode,

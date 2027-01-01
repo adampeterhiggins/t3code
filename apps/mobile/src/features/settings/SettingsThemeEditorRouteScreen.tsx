@@ -33,7 +33,8 @@ import {
   themeEditingEnvironmentIdsAtom,
 } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { PreviewOrb, PreviewPane } from "./appearance/sections/ThemeAppearanceSection";
+import { ThemePreviewPane } from "./appearance/components/ThemePreviewPane";
+import { PreviewOrb } from "./appearance/sections/ThemeAppearanceSection";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
 import { leaveSettingsPage } from "./settings-navigation";
@@ -248,7 +249,7 @@ export function SettingsThemeEditorRouteScreen({
                 <ScopedVariables variables={draftVariables}>
                   <View className="h-36 w-20 rounded-[18px] border-[1.5px] border-border bg-drawer p-[3px]">
                     <View className="flex-1 overflow-hidden rounded-[13px]">
-                      <PreviewPane />
+                      <ThemePreviewPane />
                     </View>
                   </View>
                 </ScopedVariables>

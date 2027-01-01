@@ -455,7 +455,9 @@ function LinkPullRequestPicker({
           footerTrailing={
             <span className="flex items-center gap-3">
               {applyError !== null ? (
-                <span className="max-w-60 truncate text-destructive text-xs">{applyError}</span>
+                <span role="alert" className="max-w-60 truncate text-destructive text-xs">
+                  {applyError}
+                </span>
               ) : null}
               <KbdGroup>
                 <Kbd>{isMacPlatform(navigator.platform) ? "⌘" : "Ctrl"}</Kbd>

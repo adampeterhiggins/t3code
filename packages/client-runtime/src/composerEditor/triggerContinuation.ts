@@ -23,6 +23,16 @@ function clampCursor(text: string, cursor: number): number {
   return Math.max(0, Math.min(text.length, Math.floor(cursor)));
 }
 
+export function isInlineComposerCommand(command: string): boolean {
+  return (
+    command === "model" ||
+    command === "plan" ||
+    command === "default" ||
+    command === "secret" ||
+    command === "wrapped"
+  );
+}
+
 export function sameComposerTrigger(
   left: ComposerTrigger | null,
   right: ComposerTrigger | null,

@@ -54,7 +54,7 @@ A thread link with a prompt, such as `https://app.t3.codes/<environment>/<thread
 puts the prompt in that thread's composer. If you already typed a draft there, T3 Code asks
 before it replaces it.
 
-`repo` and `pr` URLs work on any source control host T3 Code supports, such as GitLab or Bitbucket Cloud. Links to other hosts are refused, and a repository off GitHub is always shown with its host.
+`repo` and `pr` URLs work on any source control host T3 Code supports, such as GitLab or Bitbucket Cloud. A self-hosted server at an address like `git.example.com` works once you have a project from it and that project's machine is [signed in to the server](./source-control.md). Links to other hosts are refused, and a repository off GitHub is always shown with its host.
 
 T3 Code strips invisible characters (such as zero-width and hidden tag characters) and warns you if a prompt contained them.
 

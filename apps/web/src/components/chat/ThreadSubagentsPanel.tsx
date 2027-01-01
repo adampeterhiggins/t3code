@@ -70,7 +70,6 @@ import {
   useQuietThreadProjection,
   useQuietThreadShell,
   useReopenedRemoteTasks,
-  useServerConfigs,
 } from "~/state/entities";
 import {
   useEnvironmentConnected,
@@ -80,7 +79,7 @@ import { useLinkedThreadOpener } from "~/state/linkedThreadView";
 import { orchestrationEnvironment } from "~/state/orchestration";
 import { useEnvironmentQuery } from "~/state/query";
 import { useEnvironmentScope } from "~/state/session";
-import { threadEnvironment, threadFamilies } from "~/state/threads";
+import { environmentThreadShells, threadEnvironment, threadFamilies } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { buildThreadRouteParams } from "~/threadRoutes";
 
@@ -996,8 +995,6 @@ interface ThreadSubagentsPanelProps {
 }
 
 export function ThreadSubagentsPanel(props: ThreadSubagentsPanelProps) {
-  const configs = useServerConfigs();
-  if (configs.get(props.threadRef.environmentId) === undefined) return null;
   return (
     <SubagentDrillDetail
       key={`${props.threadRef.environmentId}:${props.threadRef.threadId}`}
@@ -1060,7 +1057,7 @@ function EnabledThreadSubagentsPanel({
     shells: descendantShells,
     reopenedRemoteTaskIds: reopenedRemoteTasks,
     isThreadHidden: (targetId) => hiddenKeys.has(threadKey({ environmentId, threadId: targetId })),
-    childShellsComplete: familyReadState === "settled",
+    excludedChildIds: useAtomValue(environmentThreadShells.excludedSubagentIdsAtom(threadRef)),
     resolve: m,
   });
 
@@ -1115,6 +1112,7 @@ function EnabledThreadSubagentsPanel({
     }
   };
 
+  if (hiddenKeys.has(threadKey(threadRef))) return null;
   if (overview.rows.length === 0) {
     const loadingEmpty =
       familyReadState === "pending" ||
