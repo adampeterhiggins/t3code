@@ -271,11 +271,9 @@ it("derives thread management messages from structural error attributes", () => 
 
   const notSteerable = new ThreadManagementService.ThreadManagementNoSteerableRunError({
     threadId,
-    mode: "restart",
   });
   expect(notSteerable).toMatchObject({
     threadId,
-    mode: "restart",
   });
   expect(notSteerable.message).toBe(
     `Thread ${threadId} has no running turn that can be restarted.`,

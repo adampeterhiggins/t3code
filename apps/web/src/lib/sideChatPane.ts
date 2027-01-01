@@ -15,7 +15,7 @@ import { readThreadShell } from "../state/entities";
 import { getClientSettings } from "../hooks/useSettings";
 import { linkedThreadRouteParams } from "../linkedThreadSurface";
 import { isElementOfAnyWindow, useOwnerWindow } from "./ownerWindow";
-import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
+import { openPanelInPlace, rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
 import type { MouseEvent } from "react";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { isThreadPoppedOut } from "../threadPopoutStore";
@@ -54,7 +54,8 @@ export function resolveThreadOpenRoute(
   if (isThreadPoppedOut(parentRef) || (fromPopout && isThreadPoppedOut(threadRef))) {
     return threadRef;
   }
-  useRightPanelStore.getState().openThread(parentRef, threadRef.threadId);
+  // The caller goes to the parent itself.
+  openPanelInPlace(() => useRightPanelStore.getState().openThread(parentRef, threadRef.threadId));
   return parentRef;
 }
 

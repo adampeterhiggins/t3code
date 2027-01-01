@@ -14,7 +14,7 @@ import {
   type ProviderInstanceEntry,
 } from "../../providerInstances";
 import { formatProviderDriverKindLabel } from "../../providerModels";
-import { providerModelKey } from "../../modelOrdering";
+import { providerModelKey } from "@t3tools/client-runtime/model-ordering";
 
 export function providerBrandLabel(driverKind: ProviderDriverKind): string {
   return PROVIDER_DISPLAY_NAMES[driverKind] ?? formatProviderDriverKindLabel(driverKind);

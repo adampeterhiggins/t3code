@@ -3,7 +3,7 @@ import { type ServerProviderModel } from "@t3tools/contracts/server";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { AppModelOption } from "~/modelSelection";
-import { providerModelKey } from "~/modelOrdering";
+import { providerModelKey } from "@t3tools/client-runtime/model-ordering";
 import type { ProviderInstanceEntry } from "~/providerInstances";
 
 import { deriveComposerModelItems } from "./composerModelItems";

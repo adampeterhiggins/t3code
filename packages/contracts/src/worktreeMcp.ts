@@ -31,12 +31,6 @@ export const WorktreeMcpHandoffInput = Schema.Struct({
         "Run the project's configured setup script in the worktree after handoff. Defaults to true for a new worktree and false for an existing one.",
     }),
   ),
-  continuationPrompt: Schema.optional(
-    TrimmedNonEmptyString.check(Schema.isMaxLength(120_000)).annotate({
-      description:
-        "Instructions for the next turn. Omit to continue the current task in the worktree.",
-    }),
-  ),
 });
 export type WorktreeMcpHandoffInput = typeof WorktreeMcpHandoffInput.Type;
 

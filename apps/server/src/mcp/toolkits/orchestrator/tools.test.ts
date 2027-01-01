@@ -84,7 +84,7 @@ describe("orchestrator MCP tool guidance", () => {
     assert.equal(update.scheduledTaskId, "task-1");
     assert.isFalse(update.enabled);
     assert.include(ScheduleTaskTool.description ?? "", "object `schedule`");
-    assert.include(ScheduleTaskTool.description ?? "", "next run time");
+    assert.include(ScheduleTaskTool.description ?? "", "next run");
   });
 
   it("publishes thread metadata actions from an object-root schema", () => {

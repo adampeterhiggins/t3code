@@ -7,7 +7,7 @@ it can also start threads, message them, and wait for their results.
 
 ## Create a token
 
-1. Open **Settings → Connections** and find **Agent access**.
+1. Open **Settings → Sharing & access** and find **Agent access**. If you have several environments, select the primary one.
 2. Click **Create token**, give it a label, and choose its access and when it expires. **Read
    history** can't change anything. **Read and drive threads** can also start and message threads.
 3. Copy the token, or the ready-made `claude mcp add` command. T3 Code shows the token only once.

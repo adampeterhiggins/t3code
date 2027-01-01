@@ -13,6 +13,7 @@ import { toastManager } from "../components/ui/toast";
 import { toggleUsageFooter } from "../components/usage/UsageFooter";
 import { getThemeSnapshot, setAppearanceMode } from "../hooks/useTheme";
 import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
+import { readPagePanelRef } from "../state/pagePanel";
 import { type CommandHandler, type CommandScopeOptions, registerCommands } from "./dispatcher";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { resolveThreadRouteTarget } from "../threadRoutes";
@@ -138,7 +139,9 @@ export function installCommandPaletteCommands(
                 threadRef,
               ).terminalOpen
             : false,
-          rightPanelOpen: isRightPanelOpen(threadRef),
+          rightPanelOpen: isRightPanelOpen(
+            threadRef ?? readPagePanelRef(router.state.location.pathname),
+          ),
           previewOpen: threadRef
             ? selectActiveRightPanel(useRightPanelStore.getState().byThreadKey, threadRef) ===
               "preview"

@@ -723,6 +723,7 @@ it.layer(
               "cursor",
               "devin",
               "fx",
+              "githubCopilot",
               "grok",
               "kiro",
               "muse",

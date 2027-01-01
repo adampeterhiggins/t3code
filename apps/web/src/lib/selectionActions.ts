@@ -26,19 +26,6 @@ export function resolveSelectionActionPosition(options: {
   };
 }
 
-type SelectionRect = { left: number; top: number; right: number; bottom: number };
-
-export function isSelectionRectVisible(rect: SelectionRect, clips: readonly SelectionRect[]) {
-  let { left, top, right, bottom } = rect;
-  for (const clip of clips) {
-    left = Math.max(left, clip.left);
-    top = Math.max(top, clip.top);
-    right = Math.min(right, clip.right);
-    bottom = Math.min(bottom, clip.bottom);
-  }
-  return right > left && bottom > top;
-}
-
 const SELECTION_TOOLBAR_GAP = 6;
 const SELECTION_TOOLBAR_MARGIN = 8;
 // Where the cursor lands inside the toolbar: on its first action, past the border and padding.
@@ -97,6 +84,45 @@ export function resolveSelectionToolbarPosition(
     // A selection that fills the viewport leaves room on neither side, so the toolbar pins to its top.
     y: above >= minTop ? above : below <= maxTop ? below : minTop,
   };
+}
+
+type SelectionRect = { left: number; top: number; right: number; bottom: number };
+
+/** The boxes that clip `element`'s content, from itself up to but excluding `until`. */
+export function selectionClipRects(element: Element | null, until: Element | null = null) {
+  const clips: SelectionRect[] = [];
+  for (let current = element; current && current !== until; current = current.parentElement) {
+    const style = (current.ownerDocument.defaultView ?? window).getComputedStyle(current);
+    const clipX = style.overflowX !== "visible";
+    const clipY = style.overflowY !== "visible";
+    if (!clipX && !clipY) continue;
+    const bounds = current.getBoundingClientRect();
+    const left = bounds.left + current.clientLeft;
+    const top = bounds.top + current.clientTop;
+    clips.push({
+      left: clipX ? left : -Infinity,
+      right: clipX ? left + current.clientWidth : Infinity,
+      top: clipY ? top : -Infinity,
+      bottom: clipY ? top + current.clientHeight : Infinity,
+    });
+  }
+  return clips;
+}
+
+export function isSelectionRectVisible(rect: SelectionRect, clips: readonly SelectionRect[]) {
+  const { left, top, right, bottom } = intersectSelectionRects(rect, clips);
+  return right > left && bottom > top;
+}
+
+export function intersectSelectionRects(rect: SelectionRect, clips: readonly SelectionRect[]) {
+  let { left, top, right, bottom } = rect;
+  for (const clip of clips) {
+    left = Math.max(left, clip.left);
+    top = Math.max(top, clip.top);
+    right = Math.min(right, clip.right);
+    bottom = Math.min(bottom, clip.bottom);
+  }
+  return { left, top, right, bottom };
 }
 
 /**

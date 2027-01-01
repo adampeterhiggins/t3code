@@ -435,7 +435,6 @@
   "apps/web/src/components/settings/AcpSessionManagementSection.browser.test.tsx",
   "apps/web/src/components/settings/AddEnvironmentDialog.browser.test.tsx",
   "apps/web/src/components/settings/AddProviderInstanceDialog.environment.browser.test.tsx",
-  "apps/web/src/components/settings/AddProviderInstanceWizardSteps.test.tsx",
   "apps/web/src/components/settings/AuthorizedClientsSettings.browser.test.tsx",
   "apps/web/src/components/settings/CaptureShortcutConfig.browser.test.tsx",
   "apps/web/src/components/settings/CloudVoiceConfiguration.browser.test.tsx",

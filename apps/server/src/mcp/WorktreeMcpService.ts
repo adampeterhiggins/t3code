@@ -168,11 +168,18 @@ const make = Effect.gen(function* () {
   const resolveNewWorktreeBase = Effect.fn("WorktreeMcpService.resolveNewWorktreeBase")(function* (
     input: WorktreeMcpHandoffInput,
     projectCwd: string,
-    projectBranch: string | null,
+
     projectId: ProjectId,
     projectIsRepository: boolean,
+    standalone: boolean,
   ) {
-    const baseRef = input.baseRef ?? (projectIsRepository ? projectBranch : "HEAD");
+    const baseRef =
+      input.baseRef ??
+      (projectIsRepository
+        ? yield* gitWorkflow
+            .currentBranch(projectCwd)
+            .pipe(asOperationFailed("Unable to read the current branch"))
+        : "HEAD");
     if (baseRef === null) {
       return yield* failure(
         "invalid_request",
@@ -180,6 +187,10 @@ const make = Effect.gen(function* () {
       );
     }
     const startFromOrigin = input.startFromOrigin ?? (yield* readDefaultStartFromOrigin(projectId));
+    const preparedCheckout =
+      startFromOrigin && standalone
+        ? yield* gitWorkflow.prepareWorktreeCheckout(projectCwd, baseRef)
+        : undefined;
     const resolvedRemoteBase =
       startFromOrigin && projectIsRepository
         ? yield* gitWorkflow
@@ -187,8 +198,15 @@ const make = Effect.gen(function* () {
             .pipe(asOperationFailed(`Unable to fetch the remote base of '${baseRef}'`))
         : null;
     return resolvedRemoteBase === null
-      ? { baseRef, startRef: baseRef, startFromOrigin, projectStartedFromOrigin: false }
+      ? {
+          preparedCheckout,
+          baseRef,
+          startRef: baseRef,
+          startFromOrigin,
+          projectStartedFromOrigin: false,
+        }
       : {
+          preparedCheckout,
           baseRef: `refs/remotes/${resolvedRemoteBase.remoteRefName}`,
           startRef: resolvedRemoteBase.commitSha,
           startFromOrigin,
@@ -242,10 +260,13 @@ const make = Effect.gen(function* () {
       Effect.mapError((error) => failure("invalid_request", error.detail)),
     );
     const projectIsRepository = taskPlan === null || taskPlan.projectIsRepository;
-    const localStatus = yield* gitWorkflow
-      .localStatus({ cwd: projectCwd })
-      .pipe(asOperationFailed("Unable to read git status"));
-    if (projectIsRepository && !localStatus.isRepo) {
+    // Not the full status, which scans the whole checkout.
+    if (
+      projectIsRepository &&
+      (yield* gitWorkflow
+        .repositoryRoot(projectCwd)
+        .pipe(asOperationFailed("Unable to read the project's repository"))) === null
+    ) {
       return yield* failure(
         "invalid_request",
         `Project workspace '${projectCwd}' is not a git repository.`,
@@ -308,9 +329,10 @@ const make = Effect.gen(function* () {
             base: yield* resolveNewWorktreeBase(
               input,
               projectCwd,
-              localStatus.refName,
+
               project.id,
               projectIsRepository,
+              taskPlan === null,
             ).pipe(withRepositoryHooksNow),
           }
         : { created: false as const, path: existingWorktreePath };
@@ -336,13 +358,16 @@ const make = Effect.gen(function* () {
                 > =>
                   taskPlan === null
                     ? gitWorkflow
-                        .createWorktree({
-                          cwd: projectCwd,
-                          refName: target.base.startRef,
-                          newRefName: input.branch,
-                          baseRefName: target.base.baseRef,
-                          path: null,
-                        })
+                        .createWorktree(
+                          {
+                            cwd: projectCwd,
+                            refName: target.base.startRef,
+                            newRefName: input.branch,
+                            baseRefName: target.base.baseRef,
+                            path: null,
+                          },
+                          { preparedCheckout: target.base.preparedCheckout },
+                        )
                         .pipe(
                           Effect.map(({ worktree }) => ({
                             ...worktree,
@@ -452,16 +477,9 @@ const make = Effect.gen(function* () {
               worktreePath,
               expectedWorktreePath: previousWorktreePath,
               // Binding detaches the session and ends the caller; a later send could lose the race.
-              ...(input.continuationPrompt !== undefined
-                ? {
-                    continuation: {
-                      messageId: ids.continuationMessageId,
-                      text: input.continuationPrompt,
-                    },
-                  }
-                : resumeRunId === null
-                  ? {}
-                  : { continuation: { messageId: ids.continuationMessageId, resumeRunId } }),
+              ...(resumeRunId === null
+                ? {}
+                : { continuation: { messageId: ids.continuationMessageId, resumeRunId } }),
             })
             .pipe(
               Effect.catchCause((cause) => {
@@ -566,7 +584,7 @@ const make = Effect.gen(function* () {
         return result;
       }),
     );
-  });
+  }, Effect.scoped);
 
   const handoff: WorktreeMcpService["Service"]["handoff"] = Effect.fn("WorktreeMcpService.handoff")(
     function* (callerScope, input, activeRunId) {

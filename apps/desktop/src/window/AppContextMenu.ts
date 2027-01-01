@@ -1,3 +1,4 @@
+import { writeClipboardPng } from "../electron/ElectronClipboard.ts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
@@ -70,7 +71,12 @@ export function installAppContextMenu(
         click: () => {
           void runtime.runPromise(
             Effect.tryPromise({
-              try: () => copyContextMenuImage(contents, params),
+              try: () =>
+                copyContextMenuImage(contents, params, async (png) => {
+                  await runtime.runPromise(
+                    writeClipboardPng(png).pipe(Effect.catch(() => runtime.reportCopyImageFailure)),
+                  );
+                }),
               catch: (cause) => ({ _tag: "CopyContextMenuImageError" as const, cause }),
             }).pipe(Effect.catch(() => runtime.reportCopyImageFailure)),
           );

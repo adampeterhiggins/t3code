@@ -14,7 +14,7 @@ import {
   shouldShowProviderAccountPicker,
   uniqueProviderRailEntries,
 } from "./providerAccountSelection";
-import { providerModelKey } from "../../modelOrdering";
+import { providerModelKey } from "@t3tools/client-runtime/model-ordering";
 
 function entry(
   instanceId: string,
