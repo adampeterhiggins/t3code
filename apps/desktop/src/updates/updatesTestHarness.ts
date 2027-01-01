@@ -49,6 +49,8 @@ export interface UpdatesHarnessOptions {
   /** dpkg's file list for the t3code package. /opt links to /srv/opt, where the app runs. */
   readonly dpkgFileList?: string;
   readonly extractedAppImage?: boolean;
+  /** The feed baked into the build. */
+  readonly appUpdateYml?: string;
   readonly installRecord?: string | undefined;
   readonly policy?: DesktopUpdatePolicy.UpdatePolicy;
   readonly appVersion?: string;
@@ -277,6 +279,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
   const deletedFiles = new Set<string>();
   const packageFiles: Record<string, string | undefined> = {
     "/missing/resources/package-type": options.packageType,
+    "/missing/resources/app-update.yml": options.appUpdateYml,
     "/var/lib/dpkg/info/t3code.list": options.dpkgFileList,
   };
   let previousInstallRecord = options.installRecord;

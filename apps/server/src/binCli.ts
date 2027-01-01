@@ -22,6 +22,7 @@ import type { browserCommand } from "./cli/browser.ts";
 import type { claudeHistoryCommand } from "./cli/claudeHistory.ts";
 import type { mcpCommand } from "./cli/connect.ts";
 import type { doctorCommand } from "./cli/doctor.ts";
+import type { desktopBuildsCommand } from "./cli/desktopBuilds.ts";
 import type { environmentCommand } from "./cli/environment.ts";
 import type { draftCommand } from "./cli/draft.ts";
 import type { scheduleCommand } from "./cli/schedule.ts";
@@ -136,6 +137,7 @@ type LoadedCliSubcommand =
   | typeof pairCommand
   | typeof authCommand
   | typeof environmentCommand
+  | typeof desktopBuildsCommand
   | typeof mcpCommand
   | typeof browserCommand
   | typeof projectCommand
@@ -230,6 +232,11 @@ function makeSubcommandEntries(
       description:
         "Name this environment, or link other T3 Code environments so agents here can work there.",
       load: () => import("./cli/environment.ts").then((m) => m.environmentCommand),
+    },
+    {
+      name: "desktop-builds",
+      description: "Share desktop builds made on this machine with your other machines.",
+      load: () => import("./cli/desktopBuilds.ts").then((m) => m.desktopBuildsCommand),
     },
     {
       name: "mcp",

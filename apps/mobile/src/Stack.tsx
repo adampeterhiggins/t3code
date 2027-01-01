@@ -141,6 +141,10 @@ import {
 import { SettingsDiffsRouteScreen } from "./features/settings/SettingsDiffsRouteScreen";
 import { SettingsFollowUpRouteScreen } from "./features/settings/SettingsFollowUpRouteScreen";
 import { SettingsLinkEnvironmentRouteScreen } from "./features/settings/SettingsLinkEnvironmentRouteScreen";
+import {
+  SettingsStorageDeviceNewRouteScreen,
+  SettingsStorageDevicesRouteScreen,
+} from "./features/settings/SettingsStorageDevicesRouteScreens";
 import { SettingsLanguageRouteScreen } from "./features/settings/SettingsLanguageRouteScreen";
 import {
   SettingsEnvironmentMaintenanceRouteScreen,
@@ -217,6 +221,8 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
   SettingsPairingLink: msg("New pairing link"),
   SettingsLinkEnvironment: msg("Link an environment"),
   SettingsLinkedEnvironments: msg("Linked environments"),
+  SettingsStorageDevices: msg("Storage devices"),
+  SettingsStorageDeviceNew: msg("Add a storage device"),
   SettingsEnvironmentRoute: msg({ context: "a way to reach a machine" })`Route`,
   SettingsEnvironmentDiagnosis: msg("What went wrong"),
   SettingsPullRequestRouting: msg("Pull request routing"),
@@ -345,6 +351,14 @@ const SETTINGS_SCREENS = {
   }),
   SettingsLinkedEnvironments: createNativeStackScreen({
     screen: SettingsLinkedEnvironmentsRouteScreen,
+    options: settingsPage(),
+  }),
+  SettingsStorageDevices: createNativeStackScreen({
+    screen: SettingsStorageDevicesRouteScreen,
+    options: settingsPage(),
+  }),
+  SettingsStorageDeviceNew: createNativeStackScreen({
+    screen: SettingsStorageDeviceNewRouteScreen,
     options: settingsPage(),
   }),
   SettingsEnvironmentRoute: createNativeStackScreen({

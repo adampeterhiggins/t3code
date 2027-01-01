@@ -38,6 +38,7 @@ import { EnvironmentsScreen } from "./EnvironmentsScreen.tsx";
 import { LabsScreen } from "./LabsScreen.tsx";
 import { LinkedEnvironmentsScreen } from "./LinkedEnvironmentsScreen.tsx";
 import { LinkEnvironmentScreen } from "./LinkEnvironmentScreen.tsx";
+import { StorageDeviceNewScreen, StorageDevicesScreen } from "./StorageDevicesScreens.tsx";
 import { PullRequestRoutingScreen } from "./PullRequestRoutingScreen.tsx";
 import { ThemeEditorScreen } from "./ThemeEditorScreen.tsx";
 import {
@@ -115,6 +116,7 @@ function standardSettings<P extends object>(Component: ComponentType<P>): Compon
 
 const StandardEnvironmentDiagnosisScreen = standardSettings(EnvironmentDiagnosisScreen);
 const StandardLinkedEnvironmentsScreen = standardSettings(LinkedEnvironmentsScreen);
+const StandardStorageDevicesScreen = standardSettings(StorageDevicesScreen);
 const StandardPullRequestRoutingScreen = standardSettings(PullRequestRoutingScreen);
 const StandardNotificationsScreen = standardSettings(NotificationsScreen);
 const StandardGeneralScreen = standardSettings(GeneralScreen);
@@ -185,6 +187,16 @@ export function SettingsTab() {
         name="LinkedEnvironments"
         component={StandardLinkedEnvironmentsScreen}
         options={{ title: m(msg("Linked environments")) }}
+      />
+      <SettingsStack.Screen
+        name="StorageDevices"
+        component={StandardStorageDevicesScreen}
+        options={{ title: m(msg("Storage devices")) }}
+      />
+      <SettingsStack.Screen
+        name="StorageDeviceNew"
+        component={StorageDeviceNewScreen}
+        options={{ title: m(msg("Add a storage device")) }}
       />
       <SettingsStack.Screen
         name="PullRequestRouting"

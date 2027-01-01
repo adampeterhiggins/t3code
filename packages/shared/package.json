@@ -83,6 +83,7 @@
     "./relaySigning": "./src/relaySigning.ts",
     "./dpop": "./src/dpop.ts",
     "./desktopBootstrapToken": "./src/desktopBootstrapToken.ts",
+    "./desktopBuilds": "./src/desktopBuilds.ts",
     "./desktopReadinessProof": "./src/desktopReadinessProof.ts",
     "./dpopCommon": "./src/dpopCommon.ts",
     "./telemetryId": "./src/telemetryId.ts",

@@ -53,6 +53,8 @@ PEER_SSH_CMD = ssh -i $(PEER_KEY) -o IdentitiesOnly=yes -o BatchMode=yes -o Conn
 PEER_MOCK = $(PEER_DIR)/$(MOCK_DIR)
 # Fails only when the other Mac cannot be read; no manifest there reads as empty.
 PEER_MANIFEST = $(PEER_SSH_CMD) $(PEER_SSH) 'ls $(PEER_DIR) >/dev/null && if [ -e $(PEER_MOCK)/latest-mac.yml ]; then cat $(PEER_MOCK)/latest-mac.yml; fi'
+# Offers builds to linked machines and storage devices, and finds the newest among them.
+DESKTOP_BUILDS = node apps/server/src/bin.ts desktop-builds
 REQUIRE_PEER = if [ -z "$(PEER_SSH)" ] || [ -z "$(PEER_DIR)" ]; then echo "No other Mac configured: set PEER_SSH and PEER_DIR in ~/.config/t3code/update-peer.mk"; exit 1; fi
 # The repo's pinned vite-plus, not whatever `vp` is on PATH: an older global
 # install can't parse newer task configs and fails to load the task graph.
@@ -62,7 +64,7 @@ VP = $(if $(wildcard node_modules/.bin/vp),./node_modules/.bin/vp,vp)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help deps phone update-cert update-config update-install update-next update-prune update-pull update-push update-setup update-serve update-serve-stop update-status
+.PHONY: help deps phone update-cert update-config update-install update-next update-prune update-publish update-pull update-push update-setup update-serve update-serve-stop update-status
 
 ##@ Local update loop
 
@@ -155,12 +157,17 @@ update-build-%: update-config deps ## Build version % into release-mock (signed,
 	T3CODE_DESKTOP_IDENTITY="$(IDENTITY)" \
 	  $(VP) run dist:desktop:artifact \
 	  --platform mac --target zip --arch $(ARCH) \
-	  --mock-updates --mock-update-server-port $(PORT) \
+	  --linked-updates \
 	  $(if $(filter 1,$(SKIP_BUILD)),--skip-build,) \
 	  --build-version $*
 	@{ $(SOURCE_FINGERPRINT); git rev-parse HEAD; } > $(SOURCE_STAMP)
 	@echo "--> $(MANIFEST) now advertises $*"
 	@$(MAKE) --no-print-directory update-prune
+	@$(MAKE) --no-print-directory update-publish || \
+		echo "!!  $* is built but not offered to your other machines. Run 'make update-publish' to try again."
+
+update-publish: deps ## Offer the last build to linked machines and storage devices
+	@$(DESKTOP_BUILDS) publish $(MOCK_DIR)
 
 # The installed version's zip and blockmap stay so differential updates from it
 # still work; DMGs are left over from older builds and always go.
@@ -180,16 +187,25 @@ update-next: ## Build the next upstream-based dated fork version
 		$(MAKE) --no-print-directory update-pull || \
 			echo "!!  Could not check the other Mac. If it has a newer build, this version number may be reused."; \
 	fi; \
-	CUR="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null)"; \
+	CUR="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null || true)"; \
+	BUILT="$$(sed -n 1p $(SOURCE_STAMP) 2>/dev/null || true)"; \
+	RELEASED="$$(sed -n 2p $(SOURCE_STAMP) 2>/dev/null || true)"; \
+	FLEET="$$($(DESKTOP_BUILDS) latest)" || \
+		echo "!!  Could not check your other machines. If one has a newer build, this version number may be reused."; \
+	THEIRS="$$(printf '%s\n' "$$FLEET" | awk '/^version:/{print $$2; exit}')"; \
+	if [ -n "$$THEIRS" ] && [ "$$THEIRS" != "$$CUR" ] && [ "$$(printf '%s\n' "$$CUR" "$$THEIRS" | sort -V | tail -n 1)" = "$$THEIRS" ]; then \
+		CUR="$$THEIRS"; \
+		BUILT="$$(printf '%s\n' "$$FLEET" | sed -n 's/^sourceFingerprint: "\(.*\)"$$/\1/p')"; \
+		RELEASED="$$(printf '%s\n' "$$FLEET" | sed -n 's/^sourceCommit: "\(.*\)"$$/\1/p')"; \
+	fi; \
 	if [ -z "$$CUR" ]; then \
 		echo "No $(MANIFEST) — run 'make update-build-X.Y.Z' to seed it first."; \
 		exit 1; \
 	fi; \
-	if [ "$(FORCE)" != 1 ] && [ "$$($(SOURCE_FINGERPRINT))" = "$$(sed -n 1p $(SOURCE_STAMP) 2>/dev/null)" ]; then \
+	if [ "$(FORCE)" != 1 ] && [ "$$($(SOURCE_FINGERPRINT))" = "$$BUILT" ]; then \
 		echo "No changes since $$CUR was built — nothing to release. FORCE=1 to rebuild anyway."; \
 		exit 1; \
 	fi; \
-	RELEASED="$$(sed -n 2p $(SOURCE_STAMP) 2>/dev/null || true)"; \
 	if [ -n "$$RELEASED" ] && [ "$(FORCE)" != 1 ]; then \
 		git cat-file -e "$$RELEASED^{commit}" 2>/dev/null || git fetch -q origin || true; \
 		MISSING="$$(git rev-list --count "HEAD..$$RELEASED" 2>/dev/null || echo unknown)"; \

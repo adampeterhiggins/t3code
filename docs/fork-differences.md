@@ -1990,24 +1990,49 @@ The install and status targets follow the desktop package's product name, with `
 `APP_PATH` overrides for another installation. These targets build and serve locally; publishing a
 GitHub release remains a separate step.
 
-With a second Mac set in `~/.config/t3code/update-peer.mk` (`PEER_SSH` and `PEER_DIR`),
-`make update-next` first copies over a newer build from that Mac, then sends the new build to it, so
-either Mac can build and each serves its own app. If the other Mac is unreachable the build still
-finishes; `make update-push` and `make update-pull` copy it later. Both Macs must sign with the same
-certificate. `make update-next` refuses a checkout that lacks commits the latest release was built
-with, which would offer older code as a newer version; `FORCE=1` overrides it.
-
 These builds stop before compiling if any T3 Connect value from `.env.example` is missing, because
 the app would build but sign-in could not load. Each checkout needs its own gitignored `.env`, and
 `FORCE=1` does not override this. Ordinary source builds can still leave T3 Connect off.
 
-Run `make update-setup` on each paired Mac from its permanent checkout after installing dependencies
-and confirming `make update-pull` can connect without prompting. Stop any manually started feed
-with `make update-serve-stop` first. Setup installs two per-user LaunchAgents in
-`~/Library/LaunchAgents`. One serves the feed, and the other pulls at login and every 15 minutes
-so missed pushes recover when both Macs are reachable. Check `~/Library/Logs/t3-update-pull.log`
-for connection failures. Rerun setup after moving the checkout or changing Node installations.
-Keep SSH keys, signing identities and peer settings local to each Mac.
+### Updates from linked Macs and storage devices
+
+A build made here looks for updates on your own machines instead of at one address. Each check, the
+app asks its own server, which asks every [linked environment](user/remote-access.md#link-another-environment)
+and every storage device for the newest build it holds, and offers the newest of all. The download
+comes through the same link or device. A machine that is asleep is skipped after 12 seconds, so the
+check still finishes. Linking a new Mac is all it takes to add it, but every Mac must sign its builds
+with the same certificate, and the app on it must be a build made this way.
+
+A **storage device**, such as a NAS, is listed under **Settings → Environments → Storage devices**,
+apart from linked environments, so nothing that picks where an agent works can offer one. Its one
+use is holding copies of desktop builds. Add it once, and linked machines with full access to each
+other share it. Each machine signs in over SSH with a key made only for this; the password is used
+once and not kept. Three things to know:
+
+- The key gives a restricted login, with no terminal or port forwarding, but it can still run
+  commands there as that user. Use a login that owns little else if that matters.
+- The device's host key is trusted the first time and a different one is refused after that.
+- Sharing lets each linked machine's own key in. Removing the device takes all of those keys out.
+
+`make update-next` compares with the newest build on this machine, its storage devices, and what its
+server last saw on linked machines, so two Macs do not reuse a version number. After a build,
+`make update-publish` offers it and copies it to each storage device, which keeps the last three. Run
+it again if a device was off. These downloads are always whole files.
+
+Update checks count as use of a link, so a link between two Macs that are both on does not expire.
+
+Code: [`desktopBuilds/`](../apps/server/src/desktopBuilds/),
+[`DesktopUpdates.ts`](../apps/desktop/src/updates/DesktopUpdates.ts),
+[`StorageDevicesSettings.tsx`](../apps/web/src/components/settings/StorageDevicesSettings.tsx) and its
+mobile counterparts. User guide:
+[updating.md](user/updating.md#update-the-desktop-app-from-your-own-machines).
+
+Builds from before this read only `http://localhost:3000`, so the older loop stays until every Mac
+has moved on. With a second Mac set in `~/.config/t3code/update-peer.mk` (`PEER_SSH` and
+`PEER_DIR`), `make update-next` copies builds both ways, and `make update-setup` installs two
+LaunchAgents that serve that feed and pull every 15 minutes. `make update-next` refuses a checkout
+that lacks commits the latest release was built with, which would offer older code as a newer
+version; `FORCE=1` overrides it.
 
 ## Personal iPhone updates
 

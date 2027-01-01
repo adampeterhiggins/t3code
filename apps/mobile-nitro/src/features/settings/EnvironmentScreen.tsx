@@ -27,6 +27,7 @@ import { connectionRouteKind } from "@t3tools/client-runtime/connection";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { firstSentence } from "@t3tools/client-runtime/provider-page-text";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { offersStorageDevices } from "@t3tools/client-runtime/state/storageDevices";
 import { AuthAccessReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -429,13 +430,15 @@ function RouteRow({ routeId }: { readonly routeId: string }) {
 }
 
 function AboutBlock() {
+  const m = useMessages();
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const { presentation, access, update } = useEnvironmentPage();
   const { environmentId } = presentation.entry.target;
   const canReadLinks = useEnvironmentScope(environmentId, AuthAccessReadScope);
   const offersLinks = canReadLinks && offersLinkedEnvironments(presentation.serverConfig);
+  const offersDevices = canReadLinks && offersStorageDevices(presentation.serverConfig);
   const { version, note } = update.view;
-  if (!access.connected || (!offersLinks && version === null)) return null;
+  if (!access.connected || (!offersLinks && !offersDevices && version === null)) return null;
   return (
     <OptionalBlock>
       <GroupedSection separated>
@@ -443,6 +446,14 @@ function AboutBlock() {
           <LinkedEnvironmentsRow
             environmentId={environmentId}
             onOpen={() => navigation.push("LinkedEnvironments", { environmentId })}
+          />
+        ) : null}
+        {offersDevices ? (
+          <GroupedRow
+            icon="server.rack"
+            title={m(msg("Storage devices"))}
+            chevron
+            onPress={() => navigation.push("StorageDevices", { environmentId })}
           />
         ) : null}
         {version === null ? null : (

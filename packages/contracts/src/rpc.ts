@@ -43,6 +43,13 @@ import {
   PeerLinkThreadReadError,
 } from "./peerLink.ts";
 import {
+  StorageDeviceAddInput,
+  StorageDeviceError,
+  StorageDeviceRemoveInput,
+  StorageDeviceRemoveResult,
+  StorageDeviceSummary,
+} from "./storageDevice.ts";
+import {
   ChatGptReconnectProfileInput,
   ChatGptReconnectProfile,
   ChatGptImportProfileInput,
@@ -745,6 +752,9 @@ export const WS_METHODS = {
   peerLinksThreadItem: "peerLinks.threadItem",
   peerLinksPairClient: "peerLinks.pairClient",
   peerLinksPairLink: "peerLinks.pairLink",
+  storageDevicesList: "storageDevices.list",
+  storageDevicesAdd: "storageDevices.add",
+  storageDevicesRemove: "storageDevices.remove",
   serverGetSettings: "server.getSettings",
   serverUpdateSettings: "server.updateSettings",
   serverSuggestWorktreeCleanupIgnoredNames: "server.suggestWorktreeCleanupIgnoredNames",
@@ -1277,6 +1287,24 @@ const WsPeerLinksPairLinkRpc = Rpc.make(WS_METHODS.peerLinksPairLink, {
   payload: PeerLinkLinkPairingInput,
   success: PeerLinkClientPairingResult,
   error: Schema.Union([PeerLinkError, EnvironmentAuthorizationError]),
+});
+
+const WsStorageDevicesListRpc = Rpc.make(WS_METHODS.storageDevicesList, {
+  payload: Schema.Struct({}),
+  success: Schema.Struct({ devices: Schema.Array(StorageDeviceSummary) }),
+  error: Schema.Union([StorageDeviceError, EnvironmentAuthorizationError]),
+});
+
+const WsStorageDevicesAddRpc = Rpc.make(WS_METHODS.storageDevicesAdd, {
+  payload: StorageDeviceAddInput,
+  success: StorageDeviceSummary,
+  error: Schema.Union([StorageDeviceError, EnvironmentAuthorizationError]),
+});
+
+const WsStorageDevicesRemoveRpc = Rpc.make(WS_METHODS.storageDevicesRemove, {
+  payload: StorageDeviceRemoveInput,
+  success: StorageDeviceRemoveResult,
+  error: Schema.Union([StorageDeviceError, EnvironmentAuthorizationError]),
 });
 
 const WsPeerLinksAnswerRequestRpc = Rpc.make(WS_METHODS.peerLinksAnswerRequest, {
@@ -3124,6 +3152,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsPeerLinksThreadItemRpc,
   WsPeerLinksPairClientRpc,
   WsPeerLinksPairLinkRpc,
+  WsStorageDevicesListRpc,
+  WsStorageDevicesAddRpc,
+  WsStorageDevicesRemoveRpc,
   WsServerDiscoverSourceControlRpc,
   WsServerCheckSecretSourceRpc,
   WsServerSearchAcpRegistryRpc,

@@ -1,0 +1,622 @@
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import {
+  StorageDevice,
+  StorageDeviceError,
+  type StorageDeviceAddInput,
+  type StorageDeviceRemoveResult,
+  type StorageDeviceSummary,
+} from "@t3tools/contracts/storageDevice";
+import { isSshAuthFailure } from "@t3tools/ssh/auth";
+import {
+  baseSshArgs,
+  resolveSshCommand,
+  runSshCommand,
+  shellSingleQuote,
+  type RunSshCommandOptions,
+} from "@t3tools/ssh/command";
+import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
+import {
+  DESKTOP_BUILD_MANIFEST,
+  isNewerDesktopBuild,
+  parseDesktopBuild,
+  type DesktopBuild,
+} from "@t3tools/shared/desktopBuilds";
+import * as Context from "effect/Context";
+import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as Duration from "effect/Duration";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Path from "effect/Path";
+import type * as PlatformError from "effect/PlatformError";
+import * as Redacted from "effect/Redacted";
+import * as Schema from "effect/Schema";
+import type * as Scope from "effect/Scope";
+import * as Semaphore from "effect/Semaphore";
+import * as Stream from "effect/Stream";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
+
+import * as ServerConfig from "../config.ts";
+
+const KEY_FILE = "storage-devices-ed25519";
+/** Builds a device keeps, so an older one can still be installed by hand. */
+const KEPT_BUILDS = 3;
+/** One slow device must not hold up an update check. */
+const READ_TIMEOUT = Duration.seconds(12);
+/** A 250 MB build over a slow uplink. A dropped connection fails sooner. */
+const UPLOAD_TIMEOUT = Duration.minutes(30);
+
+const OwnDevice = Schema.Struct({
+  device: StorageDevice,
+  /** Linked machines' public keys this machine has let in there. */
+  sharedKeys: Schema.Array(Schema.String),
+});
+const SharedDevices = Schema.Struct({
+  environmentId: EnvironmentId,
+  label: Schema.String,
+  devices: Schema.Array(StorageDevice),
+});
+const State = Schema.Struct({
+  own: Schema.Array(OwnDevice),
+  shared: Schema.Array(SharedDevices),
+});
+type State = typeof State.Type;
+const StateJson = Schema.fromJsonString(State);
+const decodeState = Schema.decodeUnknownEffect(StateJson);
+const encodeState = Schema.encodeEffect(StateJson);
+const EMPTY: State = { own: [], shared: [] };
+
+/** A device with where it came from, as the list shows it. */
+export interface KnownStorageDevice {
+  readonly device: StorageDevice;
+  readonly sharedBy: StorageDeviceSummary["sharedBy"];
+}
+
+/**
+ * Devices that keep copies of desktop builds, such as a NAS, reached over SSH with a key made for
+ * this and nothing else. They live beside linked environments, not among them, so nothing that
+ * picks where an agent works can offer one.
+ */
+export class StorageDevices extends Context.Service<
+  StorageDevices,
+  {
+    /** Added here, then shared by linked environments, each place once. */
+    readonly all: Effect.Effect<ReadonlyArray<KnownStorageDevice>>;
+    readonly list: Effect.Effect<ReadonlyArray<StorageDeviceSummary>>;
+    readonly add: (
+      input: StorageDeviceAddInput,
+    ) => Effect.Effect<StorageDeviceSummary, StorageDeviceError>;
+    readonly remove: (id: string) => Effect.Effect<StorageDeviceRemoveResult, StorageDeviceError>;
+    readonly publicKey: Effect.Effect<string, StorageDeviceError>;
+    /** Lets a linked environment's key in to the devices added here, and names those it can use. */
+    readonly shareWith: (publicKey: string) => Effect.Effect<ReadonlyArray<StorageDevice>>;
+    /** Replaces what one linked environment shares. */
+    readonly keepShared: (from: {
+      readonly environmentId: EnvironmentId;
+      readonly label: string;
+      readonly devices: ReadonlyArray<StorageDevice>;
+    }) => Effect.Effect<void>;
+    /** Forgets devices shared by environments no longer linked. */
+    readonly retainSharedBy: (environmentIds: ReadonlyArray<EnvironmentId>) => Effect.Effect<void>;
+    readonly newestBuild: (
+      device: StorageDevice,
+    ) => Effect.Effect<Option.Option<DesktopBuild>, StorageDeviceError>;
+    /** The file's bytes. Fails before the first byte when the device does not hold it. */
+    readonly openFile: (
+      device: StorageDevice,
+      name: string,
+    ) => Effect.Effect<Stream.Stream<Uint8Array, StorageDeviceError>, StorageDeviceError>;
+    /** Copies a build there unless it already holds that one or a newer one. */
+    readonly saveBuild: (
+      device: StorageDevice,
+      build: DesktopBuild,
+      filePath: (name: string) => string,
+    ) => Effect.Effect<"saved" | "already_there" | "newer_there", StorageDeviceError>;
+  }
+>()("t3/desktopBuilds/StorageDevices") {}
+
+const placeOf = (device: Omit<StorageDevice, "id" | "label">) =>
+  JSON.stringify([device.host.toLowerCase(), device.port ?? 22, device.username, device.folder]);
+
+/** Within quotes, so a folder's spaces and quotes stay part of its name. */
+const remotePath = (device: StorageDevice, name: string) =>
+  shellSingleQuote(`${device.folder.replace(/\/+$/, "")}/${name}`);
+
+const ssh = (script: string) => `sh -c ${shellSingleQuote(script)}`;
+
+const authorizeScript = (publicKey: string) => {
+  const blob = publicKey.split(" ")[1]!;
+  const file = '"$HOME/.ssh/authorized_keys"';
+  return [
+    "umask 077",
+    'mkdir -p "$HOME/.ssh"',
+    `touch ${file}`,
+    // sshd ignores the file when others can write to it.
+    `chmod go-w "$HOME/.ssh" ${file}`,
+    // Another tool may have left the last line unfinished.
+    `if [ -s ${file} ] && [ -n "$(tail -c 1 ${file})" ]; then echo >> ${file}; fi`,
+    `{ grep -qF ${shellSingleQuote(blob)} ${file} || printf '%s\\n' ${shellSingleQuote(`restrict ${publicKey} t3code-updates`)} >> ${file}; }`,
+  ].join(" && ");
+};
+
+const revokeScript = (publicKeys: ReadonlyArray<string>) => {
+  const file = '"$HOME/.ssh/authorized_keys"';
+  const patterns = publicKeys.map((key) => `-e ${shellSingleQuote(key.split(" ")[1]!)}`).join(" ");
+  // grep exits 1 when it drops every line. Written in place to keep the file's owner and mode.
+  return `umask 077; kept=$(grep -vF ${patterns} ${file}); [ $? -le 1 ] || exit 1; if [ -n "$kept" ]; then printf '%s\\n' "$kept" > ${file}; else : > ${file}; fi`;
+};
+
+const make = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const config = yield* ServerConfig.ServerConfig;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const random = yield* SecureRandom.SecureRandom;
+  const context = yield* Effect.context<
+    ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path
+  >();
+  const stateFile = path.join(config.stateDir, "storage-devices.json");
+  const keyPath = path.join(config.secretsDir, KEY_FILE);
+  const writeLock = yield* Semaphore.make(1);
+  const keyLock = yield* Semaphore.make(1);
+
+  const storageFailed = (cause: unknown) =>
+    new StorageDeviceError({
+      reason: "storage",
+      message: "This machine could not read or save its storage devices.",
+      cause,
+    });
+
+  // Read each time: the CLI reads the same file, and it is small.
+  const read: Effect.Effect<State, StorageDeviceError> = fs.exists(stateFile).pipe(
+    Effect.flatMap((exists) =>
+      exists
+        ? fs.readFileString(stateFile).pipe(Effect.flatMap(decodeState))
+        : Effect.succeed(EMPTY),
+    ),
+    Effect.mapError(storageFailed),
+  );
+  const update = (change: (state: State) => State) =>
+    writeLock.withPermits(1)(
+      Effect.gen(function* () {
+        const before = yield* read;
+        const contents = yield* encodeState(change(before)).pipe(Effect.mapError(storageFailed));
+        if (contents === (yield* encodeState(before).pipe(Effect.mapError(storageFailed)))) return;
+        yield* writeFileStringAtomically({ filePath: stateFile, contents: `${contents}\n` }).pipe(
+          Effect.provide(context),
+          Effect.mapError(storageFailed),
+        );
+      }),
+    );
+
+  const publicKey: StorageDevices["Service"]["publicKey"] = keyLock
+    .withPermits(1)(
+      Effect.gen(function* () {
+        if (!(yield* fs.exists(keyPath))) {
+          yield* fs.makeDirectory(config.secretsDir, { recursive: true });
+          const code = yield* spawner.exitCode(
+            ChildProcess.make(
+              "ssh-keygen",
+              ["-q", "-t", "ed25519", "-N", "", "-C", "t3code-updates", "-f", keyPath],
+              { stdin: "ignore", stdout: "ignore", stderr: "ignore" },
+            ),
+          );
+          if (Number(code) !== 0) {
+            return yield* new StorageDeviceError({
+              reason: "storage",
+              message: "Could not make an SSH key. Check that ssh-keygen is installed.",
+            });
+          }
+        }
+        const [type, blob] = (yield* fs.readFileString(`${keyPath}.pub`)).trim().split(/\s+/);
+        return `${type} ${blob}`;
+      }),
+    )
+    .pipe(
+      Effect.catchTags({ PlatformError: (cause) => Effect.fail(storageFailed(cause)) }),
+      Effect.withSpan("StorageDevices.publicKey"),
+    );
+
+  /**
+   * Nothing from the user's own ssh setup applies: not its aliases, and not its agent, which
+   * would offer keys that have nothing to do with this or ask for a fingerprint each hour.
+   */
+  const isolatedArgs = [
+    "-F",
+    "none",
+    "-o",
+    `UserKnownHostsFile="${path.join(config.stateDir, "storage-devices-known-hosts")}"`,
+    // Trusts a device's host key the first time and refuses a different one after that.
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+    "-o",
+    "IdentityAgent=none",
+  ];
+  const keyArgs = [
+    ...isolatedArgs,
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "PreferredAuthentications=publickey",
+    "-i",
+    keyPath,
+  ];
+  const targetOf = (device: StorageDevice) => ({
+    alias: device.host,
+    hostname: device.host,
+    username: device.username,
+    port: device.port,
+  });
+
+  const run = (device: StorageDevice, script: string, options: RunSshCommandOptions = {}) =>
+    runSshCommand(targetOf(device), {
+      preHostArgs: keyArgs,
+      batchMode: "yes",
+      timeoutMs: Duration.toMillis(READ_TIMEOUT),
+      ...options,
+      remoteCommandArgs: [ssh(script)],
+    }).pipe(
+      Effect.provide(context),
+      Effect.map((result) => result.stdout),
+      Effect.mapError((cause) =>
+        isSshAuthFailure(cause)
+          ? new StorageDeviceError({
+              reason: "key_rejected",
+              message: `${device.label} no longer accepts this machine's key. Remove it and add it again.`,
+              cause,
+            })
+          : cause.message.includes("REMOTE HOST IDENTIFICATION HAS CHANGED")
+            ? new StorageDeviceError({
+                reason: "unreachable",
+                message: `${device.label} answered with a different host key than before.`,
+                cause,
+              })
+            : new StorageDeviceError({
+                reason: "unreachable",
+                message: `${device.label} did not answer, or its folder could not be read.`,
+                cause,
+              }),
+      ),
+    );
+
+  const all = read.pipe(
+    Effect.map((state) => {
+      const known = new Map<string, KnownStorageDevice>();
+      for (const { device } of state.own) known.set(placeOf(device), { device, sharedBy: null });
+      for (const { environmentId, label, devices } of state.shared) {
+        for (const device of devices) {
+          const place = placeOf(device);
+          if (!known.has(place)) known.set(place, { device, sharedBy: { environmentId, label } });
+        }
+      }
+      return [...known.values()];
+    }),
+    Effect.catch((error) =>
+      Effect.logWarning(error.message, { cause: error.cause }).pipe(Effect.as([])),
+    ),
+  );
+
+  const newestBuild: StorageDevices["Service"]["newestBuild"] = Effect.fn(
+    "StorageDevices.newestBuild",
+  )(function* (device) {
+    const manifest = remotePath(device, DESKTOP_BUILD_MANIFEST);
+    return parseDesktopBuild(yield* run(device, `if [ -e ${manifest} ]; then cat ${manifest}; fi`));
+  });
+
+  const summarize = ({ device, sharedBy }: KnownStorageDevice) =>
+    newestBuild(device).pipe(
+      Effect.map((build): StorageDeviceSummary => ({
+        ...device,
+        sharedBy,
+        status: "reachable",
+        message: null,
+        buildVersion: Option.getOrNull(Option.map(build, ({ manifest }) => manifest.version)),
+      })),
+      Effect.catch((error) =>
+        Effect.succeed<StorageDeviceSummary>({
+          ...device,
+          sharedBy,
+          status: "unreachable",
+          message: error.message,
+          buildVersion: null,
+        }),
+      ),
+    );
+
+  const add: StorageDevices["Service"]["add"] = Effect.fn("StorageDevices.add")(function* ({
+    password,
+    ...fields
+  }) {
+    const device: StorageDevice = { ...fields, id: yield* random.uuidV4() };
+    const place = placeOf(device);
+    if ((yield* read).own.some((own) => placeOf(own.device) === place)) {
+      return yield* new StorageDeviceError({
+        reason: "already_added",
+        message: `That folder on ${device.host} is already added.`,
+      });
+    }
+    const key = yield* publicKey;
+    // It may already let this key in: added before, or shared by a linked machine.
+    const admitted = yield* run(device, "true").pipe(
+      Effect.as(true),
+      Effect.catchIf(
+        (error) => error.reason === "key_rejected",
+        () => Effect.succeed(false),
+      ),
+      Effect.mapError(
+        (error) =>
+          new StorageDeviceError({
+            reason: "unreachable",
+            message: `Could not reach ${device.host} over SSH. Check its address and that SSH is turned on there.`,
+            cause: error.cause,
+          }),
+      ),
+    );
+    if (!admitted) {
+      if (password === undefined || Redacted.value(password).length === 0) {
+        return yield* new StorageDeviceError({
+          reason: "password_required",
+          message: `Enter the password for ${device.username} on ${device.host}. It is used once and not saved.`,
+        });
+      }
+      yield* runSshCommand(targetOf(device), {
+        preHostArgs: [
+          ...isolatedArgs,
+          "-o",
+          "PubkeyAuthentication=no",
+          "-o",
+          "PreferredAuthentications=password,keyboard-interactive",
+          "-o",
+          "NumberOfPasswordPrompts=1",
+        ],
+        authSecret: Redacted.value(password),
+        interactiveAuth: true,
+        timeoutMs: 30_000,
+        remoteCommandArgs: [ssh(authorizeScript(key))],
+      }).pipe(
+        Effect.provide(context),
+        Effect.mapError((cause) =>
+          isSshAuthFailure(cause)
+            ? new StorageDeviceError({
+                reason: "password_rejected",
+                message: `${device.host} did not accept that username and password.`,
+                cause,
+              })
+            : new StorageDeviceError({
+                reason: "key_rejected",
+                message: `Signed in to ${device.host}, but could not save a key there, because ${device.username} has no home folder it can write to. On a Synology NAS, turn on the user home service in Control Panel → User & Group → Advanced.`,
+                cause,
+              }),
+        ),
+      );
+      yield* run(device, "true").pipe(
+        Effect.mapError(
+          (error) =>
+            new StorageDeviceError({
+              reason: "key_rejected",
+              message: `${device.host} saved this machine's key but does not accept it. Its home folder may be writable by others, which SSH refuses.`,
+              cause: error.cause,
+            }),
+        ),
+      );
+    }
+    const folder = shellSingleQuote(device.folder);
+    yield* run(device, `mkdir -p ${folder} && [ -w ${folder} ]`).pipe(
+      Effect.mapError(
+        (error) =>
+          new StorageDeviceError({
+            reason: "folder",
+            message: `${device.username} cannot write to ${device.folder} on ${device.host}.`,
+            cause: error.cause,
+          }),
+      ),
+    );
+    yield* update((state) => ({ ...state, own: [...state.own, { device, sharedKeys: [] }] }));
+    return yield* summarize({ device, sharedBy: null });
+  });
+
+  const remove: StorageDevices["Service"]["remove"] = Effect.fn("StorageDevices.remove")(
+    function* (id) {
+      const state = yield* read;
+      const own = state.own.find(({ device }) => device.id === id);
+      if (own === undefined) return { removed: false, keysRemain: false };
+      yield* update((current) => ({
+        ...current,
+        own: current.own.filter(({ device }) => device.id !== id),
+      }));
+      const sameLogin = ({ device }: typeof own) =>
+        device.host === own.device.host &&
+        device.port === own.device.port &&
+        device.username === own.device.username;
+      // Another folder under the same login still needs the keys.
+      if (state.own.some((other) => other !== own && sameLogin(other))) {
+        return { removed: true, keysRemain: false };
+      }
+      const keysRemain = yield* publicKey.pipe(
+        Effect.flatMap((key) => run(own.device, revokeScript([key, ...own.sharedKeys]))),
+        Effect.as(false),
+        Effect.orElseSucceed(() => true),
+      );
+      return { removed: true, keysRemain };
+    },
+  );
+
+  const shareWith: StorageDevices["Service"]["shareWith"] = Effect.fn("StorageDevices.shareWith")(
+    function* (key) {
+      const { own } = yield* read.pipe(Effect.orElseSucceed(() => EMPTY));
+      const admitted = yield* Effect.forEach(
+        own,
+        ({ device, sharedKeys }) =>
+          sharedKeys.includes(key)
+            ? Effect.succeedSome(device)
+            : run(device, authorizeScript(key)).pipe(
+                Effect.andThen(
+                  update((state) => ({
+                    ...state,
+                    own: state.own.map((entry) =>
+                      entry.device.id === device.id && !entry.sharedKeys.includes(key)
+                        ? { ...entry, sharedKeys: [...entry.sharedKeys, key] }
+                        : entry,
+                    ),
+                  })),
+                ),
+                Effect.as(device),
+                // Asked again at the linked machine's next check.
+                Effect.option,
+              ),
+        { concurrency: 4 },
+      );
+      return admitted.flatMap(Option.toArray);
+    },
+  );
+
+  const keepShared: StorageDevices["Service"]["keepShared"] = ({ environmentId, label, devices }) =>
+    update((state) => {
+      const entry = { environmentId, label, devices };
+      const held = state.shared.some((shared) => shared.environmentId === environmentId);
+      if (devices.length === 0) {
+        return {
+          ...state,
+          shared: state.shared.filter((shared) => shared.environmentId !== environmentId),
+        };
+      }
+      return {
+        ...state,
+        shared: held
+          ? state.shared.map((shared) => (shared.environmentId === environmentId ? entry : shared))
+          : [...state.shared, entry],
+      };
+    }).pipe(Effect.ignore({ log: true }));
+
+  const retainSharedBy: StorageDevices["Service"]["retainSharedBy"] = (environmentIds) =>
+    update((state) => ({
+      ...state,
+      shared: state.shared.filter(({ environmentId }) => environmentIds.includes(environmentId)),
+    })).pipe(Effect.ignore({ log: true }));
+
+  const transferFailed = (device: StorageDevice) => (cause: unknown) =>
+    new StorageDeviceError({
+      reason: "unreachable",
+      message: `The connection to ${device.label} ended before the file was complete.`,
+      cause,
+    });
+
+  /** Runs `script` with the file's bytes on one of its pipes, which `runSshCommand` reads as text. */
+  const spawnTransfer = Effect.fn("StorageDevices.spawnTransfer")(function* (
+    device: StorageDevice,
+    script: string,
+    input?: Stream.Stream<Uint8Array, PlatformError.PlatformError>,
+  ): Effect.fn.Return<ChildProcessSpawner.ChildProcessHandle, StorageDeviceError, Scope.Scope> {
+    const command = yield* resolveSshCommand;
+    return yield* spawner
+      .spawn(
+        ChildProcess.make(
+          command,
+          [
+            ...baseSshArgs(targetOf(device), { batchMode: "yes" }),
+            "-o",
+            "ServerAliveInterval=15",
+            "-o",
+            "ServerAliveCountMax=3",
+            ...keyArgs,
+            "--",
+            `${device.username}@${device.host}`,
+            ssh(script),
+          ],
+          {
+            forceKillAfter: "1 second",
+            stderr: "ignore",
+            ...(input === undefined
+              ? { stdin: "ignore" as const }
+              : {
+                  stdout: "ignore" as const,
+                  stdin: { stream: input, endOnDone: true },
+                }),
+          },
+        ),
+      )
+      .pipe(Effect.mapError(transferFailed(device)));
+  });
+  const succeeded = (device: StorageDevice, handle: ChildProcessSpawner.ChildProcessHandle) =>
+    handle.exitCode.pipe(
+      Effect.mapError(transferFailed(device)),
+      Effect.flatMap((code) =>
+        Number(code) === 0 ? Effect.void : Effect.fail(transferFailed(device)(`exit ${code}`)),
+      ),
+    );
+
+  const openFile: StorageDevices["Service"]["openFile"] = Effect.fn("StorageDevices.openFile")(
+    function* (device, name) {
+      const file = remotePath(device, name);
+      yield* run(device, `[ -r ${file} ]`);
+      return Stream.unwrap(
+        spawnTransfer(device, `cat ${file}`).pipe(
+          Effect.map((handle) =>
+            handle.stdout.pipe(
+              Stream.mapError(transferFailed(device)),
+              Stream.concat(Stream.fromEffectDrain(succeeded(device, handle))),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  const saveBuild: StorageDevices["Service"]["saveBuild"] = Effect.fn("StorageDevices.saveBuild")(
+    function* (device, build, filePath) {
+      const held = Option.getOrUndefined(yield* newestBuild(device));
+      if (held !== undefined && !isNewerDesktopBuild(build, held)) {
+        return held.manifest.sha512 === build.manifest.sha512 ? "already_there" : "newer_there";
+      }
+      const folder = shellSingleQuote(device.folder);
+      for (const { url, size } of build.manifest.files) {
+        const incoming = remotePath(device, `.incoming-${url}`);
+        // A dropped connection ends cat as the file's end would, so the size decides.
+        yield* spawnTransfer(
+          device,
+          `mkdir -p ${folder} && cat > ${incoming} && [ "$(wc -c < ${incoming})" -eq ${size} ] && mv -f ${incoming} ${remotePath(device, url)}`,
+          fs.stream(filePath(url)),
+        ).pipe(
+          Effect.flatMap((handle) => succeeded(device, handle)),
+          Effect.scoped,
+          Effect.timeout(UPLOAD_TIMEOUT),
+          Effect.catchTags({ TimeoutError: (cause) => Effect.fail(transferFailed(device)(cause)) }),
+        );
+      }
+      // The manifest goes last, so it never names a file that has not finished copying.
+      const incoming = remotePath(device, `.incoming-${DESKTOP_BUILD_MANIFEST}`);
+      yield* run(
+        device,
+        `cat > ${incoming} && mv -f ${incoming} ${remotePath(device, DESKTOP_BUILD_MANIFEST)}`,
+        { stdin: build.text },
+      );
+      // Only names builds use, as the folder may hold the user's own files too.
+      yield* run(
+        device,
+        `cd ${folder} && ls -t T3-Code-*.zip | tail -n +${KEPT_BUILDS + 1} | while IFS= read -r old; do rm -f -- "$old"; done`,
+      ).pipe(Effect.ignore({ log: true }));
+      return "saved";
+    },
+  );
+
+  return StorageDevices.of({
+    all,
+    list: all.pipe(
+      Effect.flatMap((known) => Effect.forEach(known, summarize, { concurrency: 8 })),
+      Effect.withSpan("StorageDevices.list"),
+    ),
+    add,
+    remove,
+    publicKey,
+    shareWith,
+    keepShared,
+    retainSharedBy,
+    newestBuild,
+    openFile,
+    saveBuild,
+  });
+});
+
+export const layer = Layer.effect(StorageDevices, make);

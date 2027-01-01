@@ -273,6 +273,10 @@ import * as EnvironmentAuthPolicy from "./auth/EnvironmentAuthPolicy.ts";
 import * as CloudHttp from "./cloud/http.ts";
 import * as GuestHttp from "./guest/http.ts";
 import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
+import * as DesktopBuilds from "./desktopBuilds/DesktopBuilds.ts";
+import * as DesktopBuildStore from "./desktopBuilds/DesktopBuildStore.ts";
+import * as DesktopBuildsHttp from "./desktopBuilds/http.ts";
+import * as StorageDevices from "./desktopBuilds/StorageDevices.ts";
 import * as CloudLink from "./cloud/CloudLink.ts";
 import * as HostEnrollment from "./cloud/HostEnrollment.ts";
 import * as ConnectReachability from "./cloud/ConnectReachability.ts";
@@ -1236,6 +1240,7 @@ const layerMakeRoutes = Layer.mergeAll(
     SlackAuth.layerCallbackRoute,
     GuestHttp.layer,
     LinkThreadHttp.layer,
+    DesktopBuildsHttp.layer,
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
@@ -1313,10 +1318,14 @@ const layerMakeRoutes = Layer.mergeAll(
   Layer.provide(PreviewBrowser.layer),
   // Links to other environments, shared by clients (WebSocket) and agents (/mcp).
   Layer.provide(
-    Layer.mergeAll(PeerForwarding.layer, PeerThreadRelay.layer, PeerClientPairing.layer).pipe(
-      Layer.provideMerge(PeerMcpClient.layer),
-      Layer.provideMerge(PeerLinks.layer),
-    ),
+    Layer.mergeAll(
+      PeerForwarding.layer,
+      PeerThreadRelay.layer,
+      PeerClientPairing.layer,
+      DesktopBuilds.layer.pipe(
+        Layer.provideMerge(Layer.merge(DesktopBuildStore.layer, StorageDevices.layer)),
+      ),
+    ).pipe(Layer.provideMerge(PeerMcpClient.layer), Layer.provideMerge(PeerLinks.layer)),
   ),
   // Grouped because `.pipe` is only typed up to 20 steps.
   Layer.provide(
