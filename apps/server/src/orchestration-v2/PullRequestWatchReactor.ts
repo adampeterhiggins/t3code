@@ -990,10 +990,14 @@ export const makeWithSource = Effect.fn("PullRequestWatchReactor.makeWithSource"
       const evaluate = (failureNoticeQueued: boolean) =>
         evaluatePullRequestWatch(
           target.watch,
-          { ...detail, reviewDecision: target.link.snapshot?.reviewDecision ?? null, devinReview },
+          {
+            ...detail,
+            reviewDecision: target.link.snapshot?.reviewDecision ?? null,
+            devinReview,
+            failureNoticeQueued,
+          },
           remarks,
           now,
-          failureNoticeQueued,
         );
       const report = evaluate(false);
       const spends = report.followUp !== null || report.next.paused === true;

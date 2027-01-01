@@ -299,11 +299,11 @@ export function evaluatePullRequestWatch(
     readonly reviewDecision?: PullRequestReviewDecision | null | undefined;
     /** Fork: Devin Review's status, or null when it was not read. */
     readonly devinReview?: DevinReviewStatusSnapshot | null | undefined;
+    /** Fork: a failure notice for the watch's head is queued, so the agent has not read it yet. */
+    readonly failureNoticeQueued?: boolean;
   },
   remarks: ReadonlyArray<PullRequestComment> | null,
   now: number,
-  /** Fork: a failure notice for the watch's head is queued, so the agent has not read it yet. */
-  failureNoticeQueued = false,
 ): PullRequestWatchReport {
   const changes: Array<PullRequestWatchChange> = [];
   // A read without a head says nothing about pushes, so it keeps the last known one.
@@ -570,7 +570,8 @@ export function evaluatePullRequestWatch(
   const followUps = watch.followUps ?? 0;
   const asksForFix = changes.some(isFollowUp);
   // More failures on that head replace the queued notice, so they are still the same follow-up.
-  const spends = asksForFix && !(failureNoticeQueued && !headMoved && isFailureBatch(changes));
+  const spends =
+    asksForFix && !(detail.failureNoticeQueued && !headMoved && isFailureBatch(changes));
   if (spends && followUps >= PULL_REQUEST_WATCH_FOLLOW_UP_LIMIT) {
     return {
       changes: [],
