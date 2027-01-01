@@ -203,7 +203,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     searching ? searchThreadShellsAtom : steadyNavigationThreadShellsAtom,
     tabActive,
   );
-  const { hiddenTabThreads, groupNames: tabGroupNames } = useHiddenTabThreads(allThreads);
+  const { hiddenTabThreads, groupNames: tabGroupNames, copies } = useHiddenTabThreads(allThreads);
   const threads = (() =>
     allThreads
       .filter((thread) => !hiddenTabThreads.has(`${thread.environmentId}:${thread.id}`))
@@ -405,6 +405,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   } = useThreadListPages(threads);
   const filterFacets = useThreadListFilterFacets({
     threads,
+    copies,
     projects,
     projectGroupingMode: options.projectGroupingMode,
     organisations,
@@ -481,6 +482,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     settledLimit: settledVisibleCount,
     now,
     pendingOrder,
+    copies,
     shelfPreferencesLoaded,
     workingShelfEnabled,
     workingShelfExpanded,

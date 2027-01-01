@@ -1,5 +1,6 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { findForMessageMatch, openThreadFindOnQuery } from "./chat/threadFindStore";
+import { supersededThreadCopyKeys } from "@t3tools/client-runtime/state/thread-copies";
 import {
   leadFor,
   nextShownOrder,
@@ -27,7 +28,11 @@ import {
   type ProviderInstanceEntry,
 } from "../providerInstances";
 import { readThreadShell, usePaletteThreadShells } from "../state/entities";
-import { useEnvironments } from "../state/environments";
+import {
+  useConnectedEnvironmentIds,
+  useEnvironments,
+  usePrimaryEnvironmentId,
+} from "../state/environments";
 import { environmentPresentations } from "../state/presentation";
 import { primaryEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { useThreadSearch } from "../state/queries";
@@ -160,7 +165,15 @@ function useThreadActionItems(input: {
     providerEntryByEnvironmentAndInstanceIdAtom,
   );
   const { projectByKey, projectIconFallbacksByKey } = useProjectLookups();
-  return buildThreadActionItems(
+  const connectedEnvironmentIds = useConnectedEnvironmentIds();
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const superseded = supersededThreadCopyKeys(threads, {
+    openThreadKey: activeThread && `${activeThread.environmentId}:${activeThread.id}`,
+    connectedEnvironmentIds: new Set(connectedEnvironmentIds),
+    primaryEnvironmentId,
+  });
+  const supersededValues = new Set([...superseded].map((key) => `thread:${key}`));
+  const items = buildThreadActionItems(
     {
       threads,
       ...(projectEnvironmentLocationById.size > 1
@@ -214,6 +227,7 @@ function useThreadActionItems(input: {
     },
     messages,
   );
+  return { items, supersededValues };
 }
 
 /**
@@ -267,9 +281,19 @@ export function useCommandPaletteThreadItems(input: {
       params: buildThreadRouteParams(scopeThreadRef(thread.environmentId, thread.id)),
     });
   });
-  const threadItems = useThreadActionItems({ activeThread, runThread });
+  const { items, supersededValues } = useThreadActionItems({ activeThread, runThread });
+  const threadItems =
+    supersededValues.size === 0 ? items : items.filter((item) => !supersededValues.has(item.value));
 
-  const itemByValue = new Map(threadItems.map((item) => [item.value, item]));
+  const itemByValue = new Map(items.map((item) => [item.value, item]));
+  // A message only an older copy holds opens that copy; one in both is listed once.
+  const matchedThreadIds = new Set(
+    messageSearch.matches.flatMap((match) =>
+      supersededValues.has(`thread:${match.environmentId}:${match.threadId}`)
+        ? []
+        : [match.threadId],
+    ),
+  );
   const itemForMatch = (match: EnvironmentThreadSearchMatch) =>
     itemByValue.get(`thread:${match.environmentId}:${match.threadId}`);
   const rankedMessageItems = rankMessageMatches(
@@ -280,7 +304,8 @@ export function useCommandPaletteThreadItems(input: {
     { withoutTitleMatches: true },
   ).flatMap((match) => {
     const item = itemForMatch(match);
-    if (!item) return [];
+    if (!item || (supersededValues.has(item.value) && matchedThreadIds.has(match.threadId)))
+      return [];
     // The snippet replaces the project line, so a message row is as tall as a title row.
     const { description: _description, ...rest } = item;
     return [

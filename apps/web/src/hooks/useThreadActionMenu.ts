@@ -52,10 +52,12 @@ import { copyThreadReference } from "../lib/copyThreadReference";
 import { popOutThread } from "../threadPopoutActions";
 import { closeThreadPopout, isThreadPoppedOut, threadPopoutsSupported } from "../threadPopoutStore";
 import { buildThreadRouteParams } from "../threadRoutes";
+import { openedThreadCopy } from "@t3tools/client-runtime/state/thread-copies";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
 import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
+import { otherCopiesStayLines, readThreadCopies } from "../state/threadCopies";
 import { threadEnvironment } from "../state/threads";
 import { threadTriagePermitted, useOrchestrationCommand } from "../state/use-orchestration-command";
 import { readEnvironmentScope } from "../state/session";
@@ -238,6 +240,7 @@ export function useThreadActionMenu(input: {
         ...(groups ? { grouped: !!thread.group, groups } : {}),
         branch: thread.branch ?? null,
         projectFilter: null,
+        copies: readThreadCopies(threadRef),
         // Closing tabs belongs to the tab crumb; this menu acts on the group's root thread.
         tabs: tabsSupported ? { canClose: false } : null,
         canLinkGitHubIssue: isGitHubProject(
@@ -337,6 +340,14 @@ export function useThreadActionMenu(input: {
         // Read again: a group can be renamed or removed while the menu is open.
         const group = joinableGroups([thread])?.find((g) => g.id === action.slice("group:".length));
         if (group) void setThreadGroups([{ thread, group }]);
+        return;
+      }
+      const copyRef = openedThreadCopy(action, threadRef);
+      if (copyRef) {
+        void router.navigate({
+          to: "/$environmentId/$threadId",
+          params: buildThreadRouteParams(copyRef),
+        });
         return;
       }
       const reportFailure = async (
@@ -544,7 +555,12 @@ export function useThreadActionMenu(input: {
         case "archive": {
           if (confirmThreadArchive) {
             const confirmed = await settlePromise(() =>
-              api.dialogs.confirm(m(msg`Archive thread "${{ title: thread.title }}"?`)),
+              api.dialogs.confirm(
+                [
+                  m(msg`Archive thread "${{ title: thread.title }}"?`),
+                  ...otherCopiesStayLines([threadRef], m),
+                ].join("\n"),
+              ),
             );
             if (confirmed._tag === "Failure" || !confirmed.value) return;
           }
@@ -572,6 +588,7 @@ export function useThreadActionMenu(input: {
                 [
                   m(msg`Delete thread "${{ title: thread.title }}"?`),
                   m(msg("This permanently clears conversation history for this thread.")),
+                  ...otherCopiesStayLines([threadRef], m),
                 ].join("\n"),
                 { variant: "destructive" },
               ),

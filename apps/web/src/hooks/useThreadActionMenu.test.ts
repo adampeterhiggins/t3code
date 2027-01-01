@@ -116,6 +116,11 @@ vi.mock("../state/threadHandoff", () => ({
   readCanMoveThreads: () => false,
 }));
 vi.mock("../state/environments", () => ({ usePrimaryEnvironmentId: () => "primary" }));
+vi.mock("../state/threadCopies", () => ({
+  otherCopiesStayLines: () => [],
+  readThreadCopies: () => null,
+  useThreadCopies: () => null,
+}));
 vi.mock("../state/threads", () => ({ threadEnvironment: { updateMetadata: "metadata" } }));
 vi.mock("../state/use-orchestration-command", () => ({
   threadTriagePermitted: (environmentId: string) => state.granted.has(environmentId),

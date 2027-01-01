@@ -85,6 +85,10 @@ vi.mock("../../state/session", () => ({
 vi.mock("../../state/presentation", () => ({
   connectedEnvironmentIdsAtom: "connected-environments",
 }));
+vi.mock("../../state/thread-copies", () => ({
+  readThreadCopies: () => null,
+  threadCopyOptionsAtom: "thread-copy-options",
+}));
 vi.mock("../../state/server", () => ({
   environmentServerConfigsAtom: "server-configs",
 }));

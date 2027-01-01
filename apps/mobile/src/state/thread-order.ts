@@ -6,6 +6,7 @@ import { getThreadListOrderedSection } from "../features/threads/threadList";
 import { appAtomRegistry } from "./atom-registry";
 import { threadListEnvironmentsAtom } from "./presentation";
 import { environmentServerConfigsAtom } from "./server";
+import { threadCopyOptionsAtom } from "./thread-copies";
 import { steadyNavigationThreadShellsAtom } from "./threads";
 import { queuedThreadKeysAtom } from "./use-thread-outbox";
 
@@ -27,6 +28,7 @@ export const { pendingThreadOrderAtom, getPendingThreadOrder, beginPendingThread
         groupsShownInThreads,
         groupsHidingSettled,
         automationsHidingSettledEnvironmentIds,
+        copies: appAtomRegistry.get(threadCopyOptionsAtom),
       });
     },
     label: "mobile:pending-thread-order",

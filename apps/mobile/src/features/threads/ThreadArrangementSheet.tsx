@@ -1,10 +1,12 @@
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
 import { SheetHeader } from "../../components/ui/SheetHeader";
+import { threadCopyOptionsAtom } from "../../state/thread-copies";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import { adjacentGroupMembers } from "@t3tools/client-runtime/state/thread-groups";
+import { listThreadsOnce } from "@t3tools/client-runtime/state/thread-copies";
 import { threadArrangementPreviewTops } from "@t3tools/client-runtime/state/thread-order";
 import {
   getThreadListOrderedSection,
@@ -197,7 +199,12 @@ function ThreadArrangementSheet(props: { onClose: () => void }) {
     baseFontSize: appearance.baseFontSize,
     fontScale,
   });
-  const threads = useAtomValue(steadyNavigationThreadShellsAtom);
+  const allThreads = useAtomValue(steadyNavigationThreadShellsAtom);
+  const copyOptions = useAtomValue(threadCopyOptionsAtom);
+  const threads = useMemo(
+    () => listThreadsOnce(allThreads, copyOptions),
+    [allThreads, copyOptions],
+  );
   const configs = useAtomValue(environmentServerConfigsAtom);
   const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
   const { groupsShownInThreads, groupsHidingSettled, automationsHidingSettledEnvironmentIds } =

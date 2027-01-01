@@ -23,6 +23,11 @@ import {
   type ThreadSearchShell,
   type EnvironmentThreadSearchMatch,
 } from "./threadSearch.ts";
+import {
+  supersededThreadCopyKeys,
+  type CopiedThread,
+  type ThreadCopyOptions,
+} from "./threadCopies.ts";
 import { adjacentGroupMembers, placePinnedGroups } from "./threadGroups.ts";
 import { effectiveSnoozed } from "./threadSettled.ts";
 import { isShownUnderParent, movedThreadCopyKeys } from "./threadShell.ts";
@@ -41,16 +46,19 @@ export type ThreadListSection = "pinned" | "active" | "working" | "snoozed" | "s
 export type VisibleThreadListThread = Pick<
   EnvironmentThreadShell,
   "archivedAt" | "environmentId" | "id" | "lineage"
-> & {
-  readonly projectId: string;
-  readonly handoff?: EnvironmentThreadShell["handoff"];
-  readonly movedFrom?: EnvironmentThreadShell["movedFrom"];
-};
+> &
+  CopiedThread & {
+    readonly projectId: string;
+    readonly handoff?: EnvironmentThreadShell["handoff"];
+    readonly movedFrom?: EnvironmentThreadShell["movedFrom"];
+  };
 
 export interface FilterVisibleThreadListOptions {
   readonly environmentId?: EnvironmentId | null | undefined;
   readonly scopedProjectKeys?: ReadonlySet<string> | null | undefined;
   readonly delegatedUnderParent?: ReadonlySet<string> | undefined;
+  /** How to pick between copies of one thread. Null lists every copy, for search to match. */
+  readonly copies?: ThreadCopyOptions | null | undefined;
 }
 
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
@@ -140,8 +148,8 @@ export type ThreadListSectionSorters<T extends PartitionableThread> = ReturnType
 /**
  * Visible threads for a thread list: unarchived, not shown under a listed parent
  * (subagents, side chats, or delegated tasks in `delegatedUnderParent`), within
- * the optional environment/project scope, and without departed handoff copies
- * whose continuation is also listed.
+ * the optional environment/project scope, without departed handoff copies whose
+ * continuation is also listed, and once per thread that several environments hold.
  */
 export function filterVisibleThreadListThreads<T extends VisibleThreadListThread>(
   threads: readonly T[],
@@ -164,12 +172,20 @@ export function filterVisibleThreadListThreads<T extends VisibleThreadListThread
   );
   // Only a continuation the list shows hides its source; otherwise both would vanish.
   const movedCopies = movedThreadCopyKeys(listed);
-  if (movedCopies.size === 0) return listed;
-  return listed.filter(
-    (thread) =>
-      !movedCopies.has(
-        threadEntityKey({ environmentId: thread.environmentId, threadId: thread.id }),
-      ),
+  const continued =
+    movedCopies.size === 0
+      ? listed
+      : listed.filter(
+          (thread) =>
+            !movedCopies.has(
+              threadEntityKey({ environmentId: thread.environmentId, threadId: thread.id }),
+            ),
+        );
+  if (options.copies === null) return continued;
+  const superseded = supersededThreadCopyKeys(continued, options.copies);
+  if (superseded.size === 0) return continued;
+  return continued.filter(
+    (thread) => !superseded.has(scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))),
   );
 }
 
@@ -228,6 +244,7 @@ export interface PartitionThreadListInput<T extends PartitionableThread> {
   readonly environmentId?: EnvironmentId | null | undefined;
   readonly scopedProjectKeys?: ReadonlySet<string> | null | undefined;
   readonly delegatedUnderParent?: ReadonlySet<string> | undefined;
+  readonly copies?: FilterVisibleThreadListOptions["copies"];
   /** Settled threads with queued offline outbox messages stay out of Settled. */
   readonly queuedThreadKeys?: ReadonlySet<string> | undefined;
   readonly workingShelfEnabled?: boolean | undefined;
@@ -268,6 +285,7 @@ export function partitionThreadList<T extends PartitionableThread>(
     environmentId: input.environmentId,
     scopedProjectKeys: input.scopedProjectKeys,
     delegatedUnderParent: input.delegatedUnderParent,
+    copies: input.copies,
   });
   const workingShelfEnabled = input.workingShelfEnabled === true;
   const checkWorking = input.isWorking ?? isThreadWorking;
@@ -484,6 +502,8 @@ export interface ThreadListSearchOptions<T> {
   readonly environmentLabelOf?: (thread: T) => string | null | undefined;
   readonly titleLimit?: number;
   readonly groupNamesOf?: (thread: T) => readonly string[] | undefined;
+  /** How to pick between matching copies of one thread. */
+  readonly copies?: ThreadCopyOptions | undefined;
 }
 
 /**
@@ -523,12 +543,6 @@ export function searchThreadList<
       { ...options, picks: false },
     );
   });
-  // Apply any title cap before excluding title matches from contentMatches so overflow message hits stay reachable.
-  const titleMatches =
-    searchOptions?.titleLimit === undefined
-      ? rankedTitles
-      : rankedTitles.slice(0, searchOptions.titleLimit);
-  const listed = new Set(titleMatches.map(({ item }) => item));
   // In the order the server ranked their messages, as the palette lists them.
   const threadByKey = new Map(
     threads.map((thread) => [
@@ -536,9 +550,33 @@ export function searchThreadList<
       thread,
     ]),
   );
+  // Picked among the matches, so a message that only an older copy holds still finds that copy.
+  const supersededCopies = supersededThreadCopyKeys(
+    [
+      ...new Set([
+        ...rankedTitles.map(({ item }) => item),
+        ...[...messageMatches.keys()].flatMap((key) => threadByKey.get(key) ?? []),
+      ]),
+    ],
+    searchOptions?.copies,
+  );
+  const isSuperseded = (thread: T) =>
+    supersededCopies.size > 0 &&
+    supersededCopies.has(scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)));
+  const shownTitles =
+    supersededCopies.size === 0
+      ? rankedTitles
+      : rankedTitles.filter(({ item }) => !isSuperseded(item));
+  // Apply any title cap before excluding title matches from contentMatches so overflow message hits stay reachable.
+  const titleMatches =
+    searchOptions?.titleLimit === undefined
+      ? shownTitles
+      : shownTitles.slice(0, searchOptions.titleLimit);
+  const listed = new Set(titleMatches.map(({ item }) => item));
   let lead: T | undefined;
   const contentMatches = [...messageMatches].flatMap(([key, { leads }]) => {
     const thread = threadByKey.get(key);
+    if (thread !== undefined && isSuperseded(thread)) return [];
     if (leads) lead = thread;
     return thread && !listed.has(thread) ? [thread] : [];
   });

@@ -1,4 +1,5 @@
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
+import { listThreadsOnce } from "@t3tools/client-runtime/state/thread-copies";
 import { useAtomValue } from "@effect/atom-react";
 import { uuidv4 } from "../../lib/uuid";
 import { useNavigation } from "@react-navigation/native";
@@ -48,6 +49,7 @@ import { deriveBottomControlInsets } from "../../lib/reserved-regions";
 import { scopedProjectKey, scopedThreadKey } from "../../lib/scopedEntities";
 import { useNativeLayoutMetrics } from "../../native/native-layout-metrics";
 import { T3KeyboardCommands } from "../../native/T3KeyboardCommands";
+import { threadCopyOptionsAtom } from "../../state/thread-copies";
 import {
   readThreadShell,
   usePaletteThreadShells,
@@ -258,6 +260,7 @@ export function CommandPalette(props: {
   const projects = useProjects();
   const sidebarOrderedProjects = useProjectsInSidebarOrder(projects);
   const threads = usePaletteThreadShells();
+  const copyOptions = useAtomValue(threadCopyOptionsAtom);
   const activeThreadRef = parseActiveThreadPath(props.pathname);
   const activeThread = useQuietThreadShell(activeThreadRef);
   const visitThread = useAtomCommand(threadEnvironment.visit, { reportFailure: false });
@@ -566,7 +569,15 @@ export function CommandPalette(props: {
             }),
         };
       });
-    const threadItems: CommandPaletteItem[] = filterSearchableThreads(threads).map((thread) => {
+    const listed = listThreadsOnce(
+      threads,
+      {
+        ...copyOptions,
+        openThreadKey: activeThread && scopedThreadKey(activeThread.environmentId, activeThread.id),
+      },
+      contentMatchByKey,
+    );
+    const threadItems: CommandPaletteItem[] = filterSearchableThreads(listed).map((thread) => {
       const project = projectByKey.get(scopedProjectKey(thread.environmentId, thread.projectId));
       const environment =
         savedConnectionsById[thread.environmentId]?.environmentLabel ?? thread.environmentId;
@@ -606,6 +617,8 @@ export function CommandPalette(props: {
   }, [
     selectTab,
     activeThread,
+    contentMatchByKey,
+    copyOptions,
     activeThreadRef,
     boringSidebarEnabled,
     savePreferences,

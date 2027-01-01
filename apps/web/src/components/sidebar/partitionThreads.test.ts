@@ -73,16 +73,20 @@ it("classifies groups and Automations while keeping unscoped threads in filter c
   expect(result.hiddenThreads).toEqual([hidden]);
   expect(result.shownGroupThreads).toEqual([{ thread: automation, page: "automations" }]);
   expect(result.facetThreads).toHaveLength(5);
-  expect(result.facetThreads).toContainEqual({
-    environmentId,
-    projectId: outside.projectId,
-    pages: ["threads"],
-  });
-  expect(result.facetThreads).toContainEqual({
-    environmentId,
-    projectId,
-    pages: ["automations", "group:Work"],
-  });
+  expect(result.facetThreads).toContainEqual(
+    expect.objectContaining({
+      environmentId,
+      projectId: outside.projectId,
+      pages: ["threads"],
+    }),
+  );
+  expect(result.facetThreads).toContainEqual(
+    expect.objectContaining({
+      environmentId,
+      projectId,
+      pages: ["automations", "group:Work"],
+    }),
+  );
 });
 
 it("keeps settled threads of a group, or of Automations, that hides them on Settled", () => {
@@ -167,9 +171,11 @@ it("keeps settled threads of a group, or of Automations, that hides them on Sett
           facet.pages,
       ),
   ).toEqual([["group:Quiet"], ["group:Quiet"]]);
-  expect(result.facetThreads).toContainEqual({
-    environmentId,
-    projectId,
-    pages: ["threads", "group:Work"],
-  });
+  expect(result.facetThreads).toContainEqual(
+    expect.objectContaining({
+      environmentId,
+      projectId,
+      pages: ["threads", "group:Work"],
+    }),
+  );
 });

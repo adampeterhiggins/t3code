@@ -25,6 +25,10 @@ vi.mock("./server", async () => {
     environmentServerConfigsAtom: Atom.make(new Map()).pipe(Atom.keepAlive),
   };
 });
+vi.mock("./thread-copies", async () => {
+  const { Atom } = await import("effect/reactivity");
+  return { threadCopyOptionsAtom: Atom.make({}).pipe(Atom.keepAlive) };
+});
 vi.mock("./presentation", async () => {
   const { Atom } = await import("effect/reactivity");
   return {

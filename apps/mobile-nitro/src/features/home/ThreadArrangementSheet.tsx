@@ -1,5 +1,6 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useAtomValue } from "@effect/atom-react";
+import { listThreadsOnce } from "@t3tools/client-runtime/state/thread-copies";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   sortInboxThreadsByReturn,
@@ -37,6 +38,7 @@ import {
 import type { ScrollViewContent as ScrollViewContentRef } from "nitro-ui-renderer/hybrids";
 
 import { useMessages } from "../../i18n/messages.ts";
+import { threadCopyOptionsAtom } from "../../state/threadCopies.ts";
 import { preferencesAtom } from "../../state/preferences.ts";
 import {
   environmentServerConfigsAtom,
@@ -213,7 +215,12 @@ export function ThreadArrangementSheet() {
   const navigation = useNavigation();
   const insets = useSafeArea("top", "left", "right");
   const bottomInset = useBottomInset();
-  const threads = useAtomValue(steadyNavigationThreadShellsAtom);
+  const allThreads = useAtomValue(steadyNavigationThreadShellsAtom);
+  const copyOptions = useAtomValue(threadCopyOptionsAtom);
+  const threads = useMemo(
+    () => listThreadsOnce(allThreads, copyOptions),
+    [allThreads, copyOptions],
+  );
   // Moves plan from the server's rows, so the sheet lists them as they come.
   useLiveThreadRows();
   const holdingEnvironmentIds = useAtomValue(steadyShellsHoldingEnvironmentIdsAtom);

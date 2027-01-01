@@ -1520,6 +1520,24 @@ Code: [`historyTransfer/`](../apps/server/src/historyTransfer),
 [`HistoryTransferSettings.tsx`](../apps/web/src/components/settings/HistoryTransferSettings.tsx).
 User guide: [thread-migration.md](./user/thread-migration.md#move-threads-to-another-machine).
 
+## Copied threads show once
+
+Moving thread history leaves the same thread id on two machines, and upstream lists both. Here the
+web, desktop and mobile lists, search, the command palette, unread and filter counts show one row,
+for the copy with the newest activity. A running copy, one waiting on you, or the open one takes the
+row first, so work is never behind the other copy; when only a switched-off machine's copy claims the
+row that way, the newest copy is listed beside it. Counts in the **Machines** filter still count every
+copy, and a filter that leaves out the chosen copy's machine shows the other one. The row names the
+other machine and opens its copy, and settle, archive and delete name the machine they act on. It is
+display only: nothing is written to either copy, and the shown copy's own pin, group, settled,
+snoozed and hidden state applies. Notifications still come from each machine.
+
+The client can only match threads it has loaded, so an older settled copy that is still unloaded is
+not labelled.
+
+Code: [`threadCopies.ts`](../packages/client-runtime/src/state/threadCopies.ts). User guide:
+[thread-sidebar.md](./user/thread-sidebar.md#threads-copied-to-another-machine).
+
 ## Import a CLI conversation
 
 Upstream imports recent Claude Code, Codex, Pi, and ACP native history in bulk from the Welcome page. The

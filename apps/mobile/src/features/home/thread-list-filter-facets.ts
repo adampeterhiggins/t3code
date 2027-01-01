@@ -2,10 +2,13 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
+import {
+  copiedThreadFacets,
+  type ThreadCopyOptions,
+} from "@t3tools/client-runtime/state/thread-copies";
 import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
 import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { SidebarProjectGroupingMode } from "@t3tools/contracts/settings";
-import { filterFacets } from "@t3tools/shared/filterFacets";
 
 import { scopedProjectKey } from "../../lib/scopedEntities";
 import {
@@ -46,6 +49,8 @@ export function buildThreadListFilterFacets(input: {
   readonly pages: ReadonlyArray<ThreadListPage>;
   readonly searchQuery: string;
   readonly matchedThreadKeys?: ReadonlySet<string>;
+  /** How the list picks between copies of one thread on several machines. */
+  readonly copies?: ThreadCopyOptions;
   /** How threads sort into Show pages; see threadListPages. */
   readonly classification: Parameters<typeof threadListPages>[1];
 }): ThreadListFilterFacets {
@@ -84,25 +89,32 @@ export function buildThreadListFilterFacets(input: {
       isListedThreadLineage(thread.lineage) &&
       threadListMatchesSearch(thread, query, input.matchedThreadKeys),
   );
-  const facets = filterFacets(threads, {
-    environment: {
-      values: (thread) => [thread.environmentId],
-      selected: input.environmentId === null ? [] : [input.environmentId],
+  const facets = copiedThreadFacets(
+    threads,
+    {
+      machine: {
+        values: (thread) => [thread.environmentId],
+        selected: input.environmentId === null ? [] : [input.environmentId],
+      },
+      scopes: {
+        project: {
+          values: (thread) => only(scopeKeyByRef.get(refOf(thread))),
+          selected: pickedScope === null ? [] : [pickedScope.key],
+          matches: (thread) => pickedScope === null || pickedRefs.has(refOf(thread)),
+        },
+        organisation: {
+          values: (thread) => only(organisationByRef.get(refOf(thread))),
+          selected: input.organisationKeys,
+        },
+      },
+      page: {
+        values: (thread) => threadListPages(thread, input.classification),
+        selected: input.pages,
+      },
     },
-    project: {
-      values: (thread) => only(scopeKeyByRef.get(refOf(thread))),
-      selected: pickedScope === null ? [] : [pickedScope.key],
-      matches: (thread) => pickedScope === null || pickedRefs.has(refOf(thread)),
-    },
-    organisation: {
-      values: (thread) => only(organisationByRef.get(refOf(thread))),
-      selected: input.organisationKeys,
-    },
-    page: {
-      values: (thread) => threadListPages(thread, input.classification),
-      selected: input.pages,
-    },
-  });
+    (thread) => thread,
+    input.copies,
+  );
   const counts = (choices: ReadonlyArray<{ value: string; count: number }>) =>
     new Map(choices.map((choice) => [choice.value, choice.count]));
   const projectCounts = counts(facets.project);
@@ -136,7 +148,7 @@ export function buildThreadListFilterFacets(input: {
     .filter((option) => pickedOrganisations.has(option.key) || offeredOrganisations.has(option.key))
     .map((option) => ({ ...option, count: organisationCounts.get(option.key) ?? 0 }));
   return {
-    environmentCounts: counts(facets.environment),
+    environmentCounts: counts(facets.machine),
     projects,
     organisations,
     pageCounts: counts(facets.page) as ReadonlyMap<ThreadListPage, number>,

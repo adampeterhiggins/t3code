@@ -24,7 +24,8 @@ export interface FacetChoice {
   readonly count: number;
 }
 
-function passes<Item>(dimension: FilterDimension<Item>, item: Item): boolean {
+/** Whether the applied choices of one dimension let an item through. */
+export function passesDimension<Item>(dimension: FilterDimension<Item>, item: Item): boolean {
   if (dimension.matches) return dimension.matches(item);
   if (dimension.selected.length === 0) return true;
   return dimension.values(item).some((value) => dimension.selected.includes(value));
@@ -36,7 +37,7 @@ export function applyFilterDimensions<Item, Key extends string>(
   dimensions: Record<Key, FilterDimension<Item>>,
 ): Item[] {
   const all = Object.values<FilterDimension<Item>>(dimensions);
-  return items.filter((item) => all.every((dimension) => passes(dimension, item)));
+  return items.filter((item) => all.every((dimension) => passesDimension(dimension, item)));
 }
 
 /**
@@ -54,7 +55,8 @@ export function filterFacets<Item, Key extends string>(
     const dimension = dimensions[key];
     const counts = new Map<string, number>();
     for (const item of items) {
-      if (!keys.every((other) => other === key || passes(dimensions[other], item))) continue;
+      if (!keys.every((other) => other === key || passesDimension(dimensions[other], item)))
+        continue;
       for (const value of new Set(dimension.values(item))) {
         counts.set(value, (counts.get(value) ?? 0) + 1);
       }

@@ -4,6 +4,7 @@ import type { ThreadMoveDestination } from "../threads/threadOrder";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { withSubscriptionLimitOption } from "@t3tools/client-runtime/state/subscription-limit-guard";
 import { getThreadListOrderedSection } from "../threads/threadList";
+import { otherCopiesStayLines } from "@t3tools/client-runtime/state/thread-copies";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { showThreadUndoNotice } from "./thread-undo-notice";
 import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
@@ -23,6 +24,7 @@ import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentServerConfigsAtom } from "../../state/server";
 import { startupListSettingsAtom } from "../../state/startup-shells";
 import { connectedEnvironmentIdsAtom } from "../../state/presentation";
+import { readThreadCopies, threadCopyOptionsAtom } from "../../state/thread-copies";
 import { readEnvironmentScope, readEnvironmentScopeDenied } from "../../state/session";
 import { environmentProjects } from "../../state/projects";
 import { clearComposerDraft } from "../../state/use-composer-drafts";
@@ -281,6 +283,16 @@ function useThreadActionExecutor(
   return executeAction;
 }
 
+/** A delete ends one copy of a thread, so its confirmation says what other machines keep. */
+function withOtherCopiesNote(
+  message: string,
+  threads: ReadonlyArray<EnvironmentThreadShell>,
+  m: M,
+): string {
+  const refs = threads.map(({ environmentId, id }) => ({ environmentId, threadId: id }));
+  return [message, ...otherCopiesStayLines(refs, readThreadCopies, m)].join("\n\n");
+}
+
 // Hookless use* functions skip compilation, leaving their returned handlers unstable.
 function confirmThreadDeletion(
   m: M,
@@ -294,7 +306,7 @@ function confirmThreadDeletion(
   );
   Dialog.confirm({
     title,
-    message,
+    message: withOtherCopiesNote(message, [thread], m),
     confirmText: m(msg({ context: "verb, confirms deleting a thread" })`Delete`),
     destructive: true,
     onConfirm: () => {
@@ -1121,6 +1133,10 @@ export function useThreadListActions(): {
       section,
       now: new Date().toISOString(),
       queuedThreadKeys: appAtomRegistry.get(queuedThreadKeysAtom),
+      copies: {
+        ...appAtomRegistry.get(threadCopyOptionsAtom),
+        openThreadKey: scopedThreadKey(thread.environmentId, thread.id),
+      },
     });
     const assignments = createThreadMovePlanner({
       allThreads: shells,
@@ -1888,7 +1904,7 @@ export function useThreadListActions(): {
                 },
               )}`,
             ),
-      message:
+      message: withOtherCopiesNote(
         only !== null
           ? m(
               msg`“${{ title: only.title }}” will be permanently deleted, including its terminal history.`,
@@ -1902,6 +1918,9 @@ export function useThreadListActions(): {
                 },
               )}`,
             ),
+        targets,
+        m,
+      ),
       confirmText: m(msg({ context: "verb, confirms deleting a thread" })`Delete`),
       destructive: true,
       onCancel: () => {

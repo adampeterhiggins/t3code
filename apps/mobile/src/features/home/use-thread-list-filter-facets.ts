@@ -40,6 +40,7 @@ export function useThreadListFilterFacets(input: FacetInput) {
   const queuedThreadKeys = useQueuedThreadKeys();
   const {
     threads,
+    copies,
     projects,
     projectGroupingMode,
     organisations,
@@ -73,9 +74,11 @@ export function useThreadListFilterFacets(input: FacetInput) {
             listEnvironments.automationsHidingSettledEnvironmentIds,
           queuedThreadKeys,
         },
+        ...(copies === undefined ? {} : { copies }),
       }),
     [
       now,
+      copies,
       environmentId,
       listEnvironments,
       matchedThreadKeys,

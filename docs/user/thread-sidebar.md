@@ -12,6 +12,18 @@ On web and desktop, click the filter button beside Search to choose which thread
 
 The app remembers your choices on this device. [Pin and reorder threads](#pin-and-reorder-threads) covers **Show**, pills, and saving a default.
 
+## Threads copied to another machine
+
+When you [move threads to another machine](thread-migration.md#move-threads-to-another-machine) and connect both, each copied thread shows once. The row opens the copy with the newest activity. A copy that is working, or waiting for your answer or approval, takes the row instead, and while you have a copy open its row stands for the thread.
+
+A label such as **+ MacBook Air** names the other machine. On web and desktop, click it to open that copy; in compact rows it is an icon. On mobile, touch and hold the thread and choose **Open copy on MacBook Air**. The same choice is in the row's menu everywhere.
+
+- **Actions act on the copy in the row.** The menu names its machine, as in **Archive on MacBook Pro**. Archiving or deleting that copy leaves the other one, which then takes the row. Settling, snoozing, or hiding it puts the thread away until the other copy has newer activity.
+- **Machines filter.** If you leave out the machine whose copy the row shows, the row shows the other copy.
+- **A machine that is switched off.** Its copy keeps the row if it is the newest. If it was working or waiting when the machine went away, both copies are listed so newer work stays in reach.
+
+The two copies stay separate: a message you send in one does not reach the other.
+
 ## Start a thread
 
 On web and desktop, drag the sidebar's right edge to resize it. Continue left past its minimum

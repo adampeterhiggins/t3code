@@ -1,6 +1,10 @@
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { type ScopedThreadRef } from "@t3tools/contracts/environment";
-import { setThreadTabGroupName, threadTabGroupTarget } from "@t3tools/client-runtime/thread-tabs";
+import {
+  groupSidebarTabThreads,
+  setThreadTabGroupName,
+  threadTabGroupTarget,
+} from "@t3tools/client-runtime/thread-tabs";
 import { requestThreadTabGroupName } from "../ThreadTabGroupNameDialog";
 import { readEnvironmentScope, readPreparedConnection } from "../../state/session";
 import { runtime } from "../../lib/runtime";
@@ -29,7 +33,6 @@ import { useLocalStorage } from "../../hooks/useLocalStorage";
 
 import {
   foldedSidebarTabThreads,
-  groupSidebarTabThreads,
   isSidebarTabGroupOpen,
   setSidebarTabGroupOverride,
   type SidebarTabGroupOverrides,

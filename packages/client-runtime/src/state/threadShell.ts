@@ -1516,7 +1516,31 @@ export function createEnvironmentThreadShellAtoms(input: {
     }).pipe(Atom.setIdleTTL(0));
   });
 
+  // Other environments listing the same thread, which lists collapse into one row.
+  const threadCopyEnvironmentIdsAtomFamily = Atom.family((key: string) => {
+    const ref = parseThreadKey(key);
+    return Atom.make((get): ReadonlyArray<EnvironmentId> => {
+      const copies: EnvironmentId[] = [];
+      for (const environmentId of enabledEnvironmentIds(get(input.catalogValueAtom))) {
+        if (environmentId === ref.environmentId) continue;
+        const copy = get(environmentThreadIndexAtom(environmentId)).get(ref.threadId);
+        if (
+          copy?.archivedAt === null &&
+          !get(hiddenThreadKeysAtom).has(threadKey({ environmentId, threadId: ref.threadId }))
+        ) {
+          copies.push(environmentId);
+        }
+      }
+      return copies;
+    }).pipe(
+      Atom.withEquality(arrayElementsEqual<EnvironmentId>),
+      Atom.withLabel(`environment-thread-copies:${key}`),
+    );
+  });
+
   return {
+    threadCopyEnvironmentIdsAtom: (ref: ScopedThreadRef) =>
+      threadCopyEnvironmentIdsAtomFamily(threadKey(ref)),
     excludedSubagentIdsAtom: (ref: ScopedThreadRef) => excludedSubagentIds(threadKey(ref)),
     environmentThreadsAtom,
     environmentThreadIndexAtom,

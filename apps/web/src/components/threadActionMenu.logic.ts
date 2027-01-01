@@ -1,6 +1,11 @@
 import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import {
+  openThreadCopyActions,
+  threadCopyActionTitle,
+  type ThreadCopies,
+} from "@t3tools/client-runtime/state/thread-copies";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import type { ThreadSubscriptionLimitGuard } from "@t3tools/client-runtime/state/subscription-limit-guard";
 import { msg, mSource } from "gt-react";
@@ -13,6 +18,7 @@ export type ThreadActionMenuId =
   | "close-tab"
   | "open-in-split"
   | "close-split"
+  | `open-copy:${string}`
   | "find"
   | "popout"
   | "new-thread-on-branch"
@@ -160,6 +166,11 @@ export interface ThreadActionMenuState {
    */
   readonly split?: "open" | "close" | null;
   /**
+   * Set when other machines hold a copy of this thread: what this copy's machine is called, and
+   * the other copies to open. Actions that end a copy then say which one they act on.
+   */
+  readonly copies?: ThreadCopies | null;
+  /**
    * Offers restarting the thread's agent session. Off for the chat header, whose menu acts on a
    * tab group's root thread rather than the open tab.
    */
@@ -225,6 +236,7 @@ export interface ThreadActionMenuState {
  * Hand off are only submenus; their children decide.
  */
 export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean {
+  if (action.startsWith("open-copy:")) return false;
   return ![
     "find",
     "filter-by-project",
@@ -416,6 +428,7 @@ export function buildThreadActionMenuItems(
   state: ThreadActionMenuState,
   resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
+  const copyTitle = (action: string) => threadCopyActionTitle(action, state.copies, resolve);
   const menuItems: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> = [
     // The way back leads a popped-out thread's menu.
     ...(state.canPopout && state.isPoppedOut
@@ -447,6 +460,11 @@ export function buildThreadActionMenuItems(
             },
           ]
         : []),
+    ...openThreadCopyActions(state.copies, resolve).map(({ id, title }) => ({
+      id,
+      label: title,
+      icon: "copy",
+    })),
     ...(state.canFind
       ? [{ id: "find" as const, label: resolve(msg("Find in thread")), icon: "text-search" }]
       : []),
@@ -480,10 +498,14 @@ export function buildThreadActionMenuItems(
           state.isSettled
             ? {
                 id: "unsettle" as const,
-                label: resolve(msg("Un-settle thread")),
+                label: copyTitle("unsettle") ?? resolve(msg("Un-settle thread")),
                 icon: "circle-check",
               }
-            : { id: "settle" as const, label: resolve(msg("Settle thread")), icon: "circle-check" },
+            : {
+                id: "settle" as const,
+                label: copyTitle("settle") ?? resolve(msg("Settle thread")),
+                icon: "circle-check",
+              },
         ]
       : []),
     ...(state.supports.snooze
@@ -769,14 +791,14 @@ export function buildThreadActionMenuItems(
       : []),
     {
       id: "archive",
-      label: resolve(msg("Archive thread")),
+      label: copyTitle("archive") ?? resolve(msg("Archive thread")),
       icon: "archive",
       disabled: state.isRunning,
       separatorBefore: !state.tabs?.canClose,
     },
     {
       id: "delete",
-      label: resolve(msg({ context: "verb, delete the thread" })`Delete`),
+      label: copyTitle("delete") ?? resolve(msg({ context: "verb, delete the thread" })`Delete`),
       destructive: true,
       icon: "trash",
     },

@@ -29,6 +29,13 @@ import { mSource, msg, type M } from "gt-i18n";
 
 import { formatCompactRelativeElapsed, relativeTimeElapsedMs } from "../relativeTime.ts";
 import { resolveThreadProviderStack, type EnvironmentThreadShell } from "./models.ts";
+import {
+  openThreadCopyActions,
+  supersededThreadCopyKeys,
+  threadCopyActionTitle,
+  type ThreadCopies,
+  type ThreadCopyOptions,
+} from "./threadCopies.ts";
 import { createInboxReturnTracker } from "./threadInbox.ts";
 import { canMarkThreadUnread } from "./threadSelection.ts";
 import { threadLimitRecoveryOwnsSnooze } from "./threadExecution.ts";
@@ -93,7 +100,7 @@ export type ThreadListMenuGroup<A> =
       id: string;
       title: string;
       image: string;
-      subactions: ThreadListMenuGroup<A>[];
+      subactions?: ThreadListMenuGroup<A>[];
     };
 
 export const threadListInboxReturns = createInboxReturnTracker();
@@ -323,9 +330,18 @@ export function layoutThreadListRowMenuActions<A extends ThreadListMenuAction>(
     readonly handOff?: readonly A[];
     readonly trailing?: readonly A[];
     readonly destructive?: readonly A[];
+    /** Set for a thread other machines hold too: offers their copies and says which one this is. */
+    readonly copies?: ThreadCopies | null;
   },
   resolve: M = mSource,
 ): ThreadListMenuGroup<A>[] {
+  const named = (actions: readonly A[] = []) =>
+    input.copies == null
+      ? actions
+      : actions.map((action) => ({
+          ...action,
+          title: threadCopyActionTitle(action.id, input.copies, resolve) ?? action.title,
+        }));
   const moreSubactions: ThreadListMenuGroup<A>[] = [
     ...(input.secondary ?? []),
     ...submenuOrSingle(
@@ -348,10 +364,14 @@ export function layoutThreadListRowMenuActions<A extends ThreadListMenuAction>(
       },
       input.handOff ?? [],
     ),
-    ...(input.trailing ?? []),
+    ...named(input.trailing),
   ];
   return [
-    ...input.direct,
+    ...named(input.direct),
+    ...openThreadCopyActions(input.copies, resolve).map((action) => ({
+      ...action,
+      image: "doc.on.doc",
+    })),
     ...submenuOrSingle(
       {
         id: "more",
@@ -360,7 +380,7 @@ export function layoutThreadListRowMenuActions<A extends ThreadListMenuAction>(
       },
       moreSubactions,
     ),
-    ...(input.destructive ?? []),
+    ...named(input.destructive),
   ];
 }
 
@@ -458,10 +478,12 @@ export function getThreadListOrderedSection(input: {
   readonly groupsHidingSettled?: ReadonlySet<string>;
   readonly automationsHidingSettledEnvironmentIds?: ReadonlySet<EnvironmentId>;
   readonly queuedThreadKeys?: ReadonlySet<string>;
+  readonly copies?: ThreadCopyOptions;
 }): EnvironmentThreadShell[] {
   const queuedThreadKeys = input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined;
   const visible = filterVisibleThreadListThreads(input.threads, {
     delegatedUnderParent: input.delegatedUnderParent,
+    copies: input.copies,
   });
   const pinned: EnvironmentThreadShell[] = [];
   const active: EnvironmentThreadShell[] = [];
@@ -1580,6 +1602,7 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
 }
 
 const NO_CONTENT_ONLY_KEYS: ReadonlySet<string> = new Set();
+const NO_SUPERSEDED_COPIES: ReadonlySet<string> = new Set();
 const sortSettledThreadsReusingLast = createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
 
 export function buildThreadListItems(input: {
@@ -1619,6 +1642,8 @@ export function buildThreadListItems(input: {
   readonly snoozedShelfExpanded?: boolean;
   readonly settledShelfExpanded?: boolean;
   readonly selectedThreadKey?: string | null;
+  /** How to pick between copies of one thread; `selectedThreadKey` is the open one. */
+  readonly copies?: Omit<ThreadCopyOptions, "openThreadKey">;
   readonly queuedThreadKeys?: ReadonlySet<string>;
   /** Whether the shelf may list a settled row yet; older settled rows load in pages. */
   readonly isListedSettled?: (thread: EnvironmentThreadShell) => boolean;
@@ -1653,11 +1678,23 @@ export function buildThreadListItems(input: {
       input.pages === undefined ? "threads" : threadListPages(thread, input).find(showPage);
     if (page !== undefined) pageByThread.set(thread, page);
   }
-  const visible = filterVisibleThreadListThreads([...pageByThread.keys()], {
+  const copies = { ...input.copies, openThreadKey: input.selectedThreadKey };
+  const scope = {
     environmentId: input.environmentId,
     scopedProjectKeys,
     delegatedUnderParent: input.delegatedUnderParent,
-  });
+    copies: null,
+  };
+  // Picked across every page, or settling the newest copy would bring an older one back to
+  // Threads. Searching picks among the copies that matched instead.
+  const supersededCopies = searchActive
+    ? NO_SUPERSEDED_COPIES
+    : supersededThreadCopyKeys(filterVisibleThreadListThreads(input.threads, scope), copies);
+  const onPages = filterVisibleThreadListThreads([...pageByThread.keys()], scope);
+  const visible =
+    supersededCopies.size === 0
+      ? onPages
+      : onPages.filter((thread) => !supersededCopies.has(`${thread.environmentId}:${thread.id}`));
   const shelfThreads: EnvironmentThreadShell[] = [];
   const hidden: EnvironmentThreadShell[] = [];
   const automations: EnvironmentThreadShell[] = [];
@@ -1686,6 +1723,7 @@ export function buildThreadListItems(input: {
   const partition = partitionThreadList({
     threads: shelfThreads,
     now,
+    copies: null,
     queuedThreadKeys: input.queuedThreadKeys,
     workingShelfEnabled,
     sortActiveBySend: projectFolders !== null,
@@ -1717,6 +1755,7 @@ export function buildThreadListItems(input: {
               environmentLabelOf: (thread) =>
                 input.environmentLabelById?.get(thread.environmentId) ?? null,
             }),
+        copies,
       },
     );
     const contentOnlyThreadKeys = new Set(

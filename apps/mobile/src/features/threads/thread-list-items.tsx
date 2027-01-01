@@ -1,4 +1,9 @@
 import {
+  isOpenThreadCopyAction,
+  openedThreadCopy,
+  threadCopiesRowLabel,
+} from "@t3tools/client-runtime/state/thread-copies";
+import {
   threadGroupRowLayout,
   type ThreadGroupDestination,
   type ThreadGroupRow,
@@ -21,6 +26,7 @@ import {
 import { RowPressable } from "../../components/ui/RowPressable";
 import { ThreadJumpHintBadge } from "../keyboard/ThreadJumpHintBadge";
 import { CustomSnoozeSheet } from "./CustomSnoozeSheet";
+import { threadCopiesAtom } from "../../state/thread-copies";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { threadArrangementOpenAtom } from "../../state/thread-order";
 import { staleThreadRowEnvironmentIdsAtom, threadEnvironment } from "../../state/threads";
@@ -42,7 +48,7 @@ import {
 } from "@t3tools/client-runtime/state/models";
 import { threadMoveTargets } from "@t3tools/client-runtime/state/projects";
 import { resolveThreadSubscriptionLimitGuard } from "@t3tools/client-runtime/state/subscription-limit-guard";
-import { useProjects, useServerConfigs } from "../../state/entities";
+import { readThreadShell, useProjects, useServerConfigs } from "../../state/entities";
 
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { ThreadIssueLink } from "@t3tools/contracts/issue";
@@ -1690,6 +1696,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         showBadge: providerInstance.showBadge,
       })
     : null;
+  const copies = useAtomValue(
+    threadCopiesAtom(
+      props.preview ? null : { environmentId: thread.environmentId, threadId: thread.id },
+    ),
+  );
   const livePr = useThreadPr(props.preview ? null : thread);
   const pr = props.preview ? presentThreadLinkedPullRequests(thread.pullRequests, m) : livePr;
   const prBadgeLabel = pr ? resolveThreadPrBadgeAction(pr, m).accessibilityLabel : null;
@@ -2222,6 +2233,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         ...hideMenuItems,
       ],
       handOff: handOffActions,
+      copies,
     };
     const trailingWithArchive = [...copyActions, ...autoSettleMenuItems, archiveAction];
     if (hiddenRow) {
@@ -2313,6 +2325,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     );
   }, [
     autoSettleMenuItems,
+    copies,
     canMoveWorkspace,
     canShareWithGuest,
     canContinueElsewhere,
@@ -2345,6 +2358,15 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     ) => {
       if (nativeEvent.event === "select") {
         onStartMultiSelect?.(thread);
+        return;
+      }
+      const copyRef = openedThreadCopy(nativeEvent.event, {
+        environmentId: thread.environmentId,
+        threadId: thread.id,
+      });
+      if (copyRef) {
+        const copy = readThreadShell(copyRef);
+        if (copy) onSelectThread(copy);
         return;
       }
       if (nativeEvent.event === "new-thread-on-branch") onNewThreadOnBranch(thread);
@@ -2455,6 +2477,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       gt,
       m,
       onNewThreadOnBranch,
+      onSelectThread,
       onStartMultiSelect,
       thread,
       navigation,
@@ -2632,6 +2655,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         : null,
     environmentLabel: props.environmentLabel,
     environmentMachine: props.environmentMachine,
+    copiesLabel: threadCopiesRowLabel(copies),
     agents: providerInstance
       ? {
           instance: providerInstance,
@@ -3102,7 +3126,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         accessibilityLabel={rowAccessibilityLabel}
         actions={
           triageOnly
-            ? menuActions.filter((action) => TRIAGE_MENU_ACTION_IDS.has(action.id ?? ""))
+            ? menuActions.filter(
+                ({ id = "" }) => TRIAGE_MENU_ACTION_IDS.has(id) || isOpenThreadCopyAction(id),
+              )
             : menuActions
         }
         onPressAction={handleMenuAction}
@@ -3203,6 +3229,8 @@ export interface ThreadRowItemContent {
   readonly pullRequestAction?: { readonly label: string; readonly onPress: () => void } | null;
   readonly environmentLabel: string | null;
   readonly environmentMachine?: EnvironmentMachineKind | undefined;
+  /** The other machines that hold this thread, such as "+ MacBook Air". */
+  readonly copiesLabel?: string | null;
   readonly agents: {
     readonly instance: ThreadRowProviderInstance;
     readonly iconUrl: string | null | undefined;
@@ -3298,9 +3326,18 @@ export function threadRowItemNode(
             />
           ) : null}
           {/* Icon only needs an icon: a machine of unknown kind shows its name instead. */}
-          {token.form === "compact" && content.environmentMachine ? null : (
+          {token.form === "compact" &&
+          content.environmentMachine &&
+          content.copiesLabel == null ? null : (
             <Text className={cn("shrink text-xs", tone.text)} numberOfLines={1}>
-              {content.environmentLabel}
+              {[
+                token.form === "compact" && content.environmentMachine
+                  ? null
+                  : content.environmentLabel,
+                content.copiesLabel,
+              ]
+                .filter(Boolean)
+                .join(" ")}
             </Text>
           )}
         </View>
