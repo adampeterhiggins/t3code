@@ -36,7 +36,7 @@ export function deriveComposerModelItems(input: {
   for (const entry of input.entries) {
     if (!isProviderInstancePickerVisible(entry)) continue;
     const options = (input.modelOptionsByInstance.get(entry.instanceId) ?? []).filter(
-      (option) => !option.isUnavailable,
+      (option) => !option.isUnavailable && !option.isHidden,
     );
     if (options.length === 0) continue;
     instances.push(entry);

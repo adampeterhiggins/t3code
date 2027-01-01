@@ -165,15 +165,11 @@ CLI login, and one account counts once. Code:
 account scan in [`CursorUsageAccounts.ts`](../packages/provider-cursor/src/server/CursorUsageAccounts.ts). User guide:
 [usage.md](./user/usage.md).
 
-Like upstream, Cursor turns record their token usage and context fill. The fork additionally records reported
-usage while a run is working, updating totals at each model turn's end, and replaces those partial
-totals with the finished run's cumulative usage. Interrupted or failed runs retain the partial
-counts already reported. The fork maps it onto the
-turn's `turnTokenUsage` (cache reads and writes counted inside input, as for Claude), which feeds
-turn analytics and the live usage of delegated tasks run on Cursor
-([`turnTokenUsage.ts`](../packages/provider-cursor/src/server/turnTokenUsage.ts)). It is a sum
-over the run's model calls; upstream's checkpoint context meter reports context occupancy separately.
-The usage page keeps reading Cursor's account history, so nothing is counted twice.
+Cursor turns record their token usage and context fill as upstream does. The fork also reports the
+counts while a run is working, updating the turn's totals as each model call ends, so turn analytics
+and delegated tasks run on Cursor show live usage. Interrupted or failed runs keep the counts
+already reported, marked partial. Code: the `turn-ended` case in
+[`adapter.ts`](../packages/provider-cursor/src/server/adapter.ts).
 
 Native Grok turns also record the CLI's prompt-wide input, output, cache, and reasoning usage,
 feeding turn analytics and app-owned delegated task totals. Counts cover the prompt's model calls,
@@ -2178,15 +2174,15 @@ Code: `checkOutPullRequest` and `checkNewWorktree` in
 
 Upstream's `delegate_task` supports `isolation: "worktree"` to give a child a checkout based on the
 parent's local commit, or on each repository's default branch in a non-Git project that tracks
-multiple repositories. The fork also supports an optional `workspaceStrategy` to choose
-`t3_thread_launch`'s `worktree` (from
+multiple repositories, and `target.projectId` to run the child in another project. The fork also
+supports an optional `workspaceStrategy` to choose `t3_thread_launch`'s `worktree` (from
 `baseRef`, optional `branch` and `startFromOrigin`) and `existing_worktree` shapes; there is no
-`root` option, and omitting it still shares the caller's checkout. `existing_worktree` accepts a
+`root` option, and it cannot be combined with `isolation`. `existing_worktree` accepts a
 git worktree of any T3 project, so one thread can fan work out across repositories; the child is
 filed under the project that owns the worktree and prepared with that project's setup, and a path no
-project owns is refused. A new `worktree` can also name another T3 project with `projectId`, so a
-thread outside that repository (such as a Scratch thread) can still give a child a fresh worktree
-there; `baseRef` must resolve in that project. The child stays the caller's
+project owns is refused. A new `worktree` can also name another T3 project with its own `projectId`;
+`baseRef` must resolve in that project, and a `target.projectId` that names a different project from
+the workspace is refused. The child stays the caller's
 subagent (Lineage, the Subagents panel, completion delivery, and usage are unchanged),
 but its first run waits in preparing while the server prepares the workspace the way a launch does:
 worktree creation, the branch named before setup, Files to copy and the setup script, and setup

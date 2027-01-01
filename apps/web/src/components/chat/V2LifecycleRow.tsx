@@ -50,6 +50,7 @@ import {
 } from "@t3tools/shared/modelChangeMarker";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
+  isOrchestrationV2WorkActive,
   type OrchestrationV2ModelSwitch,
   type OrchestrationV2Notification,
   type OrchestrationV2ThreadReference,
@@ -591,8 +592,9 @@ function SubagentTimelineLink(props: {
   const panel = threadId !== null || remoteOpener?.mode === "linked";
   const liveStatus = agent?.status ?? props.status;
   const status = props.event ? props.event.status : liveStatus;
-  const requests = use(TimelineRowCtx)?.subagentRequests;
-  const request = !props.event && threadId ? requests?.get(threadId) : undefined;
+  const timeline = use(TimelineRowCtx);
+  const hideActivity = timeline?.stale && !props.event && isOrchestrationV2WorkActive(liveStatus);
+  const request = !props.event && threadId ? timeline?.subagentRequests?.get(threadId) : undefined;
   const attention = request === "approval" ? gt`Needs approval` : request ? gt`Needs input` : null;
   const statusLabel = props.event?.label ?? attention ?? m(subagentStatusVisual(liveStatus).label);
   const result = (agent?.result ?? props.result)?.trim();
@@ -679,7 +681,7 @@ function SubagentTimelineLink(props: {
 
   const row = {
     "data-v2-item-type": "subagent",
-    "aria-description": statusLabel,
+    "aria-description": hideActivity ? undefined : statusLabel,
     onContextMenu: (event: React.MouseEvent<HTMLElement>) =>
       openAgentMenu(event, {
         ...(threadId === null
@@ -735,7 +737,7 @@ function SubagentTimelineLink(props: {
         ) : null}
       </span>
     ),
-    trailing: (
+    trailing: hideActivity ? null : (
       <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
         {props.event ? (
           <>
@@ -767,6 +769,7 @@ function SubagentTimelineLink(props: {
           accessibleLabel={gt`Agent, ${{ title: props.title }}`}
           preview={{
             remote,
+            hideActivity,
             record: {
               environmentId: props.parentRef.environmentId,
               ownerThreadId: props.parentRef.threadId,

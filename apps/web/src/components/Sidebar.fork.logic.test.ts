@@ -1377,6 +1377,7 @@ describe("resolveWorkingStartedAt", () => {
       resolveWorkingStartedAt({
         latestRun: makeLatestRun({ completedAt: null }),
         runtime,
+        goal: null,
       }),
     ).toBe("2026-03-09T10:00:00.000Z");
   });
@@ -1386,6 +1387,7 @@ describe("resolveWorkingStartedAt", () => {
       resolveWorkingStartedAt({
         latestRun: makeLatestRun({ startedAt: null, completedAt: null }),
         runtime,
+        goal: null,
       }),
     ).toBe("2026-03-09T10:00:00.000Z");
   });
@@ -1395,12 +1397,13 @@ describe("resolveWorkingStartedAt", () => {
       resolveWorkingStartedAt({
         latestRun: makeLatestRun({ startedAt: "not-a-date", completedAt: null }),
         runtime,
+        goal: null,
       }),
     ).toBe("2026-03-09T10:00:00.000Z");
   });
 
   it("returns null with neither a running run nor a runtime", () => {
-    expect(resolveWorkingStartedAt({ latestRun: null, runtime: null })).toBeNull();
+    expect(resolveWorkingStartedAt({ latestRun: null, runtime: null, goal: null })).toBeNull();
   });
 });
 

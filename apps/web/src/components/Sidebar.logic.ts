@@ -1793,7 +1793,7 @@ export function pullRequestMatchesSearchQuery(
     current work started (request time until adoption). Background wakes do
     not reset it. Malformed timestamps fall through to the next candidate. */
 export function resolveWorkingStartedAt(
-  thread: Pick<SidebarThreadSummary, "latestRun" | "runtime">,
+  thread: Pick<SidebarThreadSummary, "goal" | "latestRun" | "runtime">,
 ): string | null {
   return resolveThreadWorkingStartedAt(thread);
 }

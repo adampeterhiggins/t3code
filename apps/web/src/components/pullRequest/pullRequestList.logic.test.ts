@@ -32,6 +32,7 @@ import {
   applyPullRequestOverrides,
   settlePullRequestOverrides,
   isPullRequestSearchShortcut,
+  withDiffStat,
 } from "./pullRequestList.logic";
 import { pullRequestSurfaceId } from "~/rightPanelStore";
 import { pullRequestGroups } from "./pullRequestListGroups.logic";
@@ -163,6 +164,32 @@ describe("pull request filter facets", () => {
     const result = facets({}, [...rows, ...rows]);
     expect(result.loaded).toBe(4);
     expect(labelCounts(result)).toEqual({ bug: 2, docs: 1 });
+  });
+});
+
+describe("rows with separately loaded line counts", () => {
+  it("keeps a measured row until its own counts change", () => {
+    const row = entry({ number: 1, additions: 0, deletions: 0 });
+    const count = (number: number, additions: number, deletions: number) => ({
+      environmentId: ENV_1,
+      projectId: "project-1",
+      host: "github.com",
+      repository: "pingdotgg/t3code",
+      number,
+      additions,
+      deletions,
+    });
+    const first = mergePullRequestDiffStats(new Map(), [count(1, 5, 2)]);
+    const measured = withDiffStat(row, first);
+    expect(measured).toEqual({ ...row, additions: 5, deletions: 2 });
+
+    const unrelated = mergePullRequestDiffStats(first, [count(1, 5, 2), count(2, 1, 1)]);
+    expect(withDiffStat(row, unrelated)).toBe(measured);
+
+    const moreDeletions = mergePullRequestDiffStats(unrelated, [count(1, 5, 3)]);
+    expect(withDiffStat(row, moreDeletions)).toEqual({ ...row, additions: 5, deletions: 3 });
+    const moreAdditions = mergePullRequestDiffStats(moreDeletions, [count(1, 6, 3)]);
+    expect(withDiffStat(row, moreAdditions)).toEqual({ ...row, additions: 6, deletions: 3 });
   });
 });
 

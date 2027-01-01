@@ -77,6 +77,7 @@ import * as CursorAgentSdk from "./CursorAgentSdk.ts";
 import * as CursorSdk from "./CursorSdk.ts";
 import * as CursorKeychain from "./CursorKeychain.ts";
 import * as CursorUsageAccounts from "./CursorUsageAccounts.ts";
+import { withInstanceEnvironment } from "./workerEnvironment.ts";
 
 const decodeCursorSettings = Schema.decodeSync(CursorSettings);
 const isSdkRunnerError = Schema.is(CursorAgentSdk.CursorAgentSdkRunnerError);
@@ -146,7 +147,10 @@ export const CursorDriver: ProviderDriver<
     const path = yield* Path.Path;
     const httpClient = yield* HttpClient.HttpClient;
     const keychain = yield* CursorKeychain.CursorKeychain;
-    const sdkRunner = yield* CursorAgentSdk.CursorAgentSdkRunner;
+    const sdkRunner = yield* withInstanceEnvironment(
+      yield* CursorAgentSdk.CursorAgentSdkRunner,
+      environment,
+    );
     const homePath = yield* resolveInstanceHomePath({
       homePath: config.homePath,
       stateDir: host.paths.stateDir,
@@ -458,6 +462,8 @@ export const CursorDriver: ProviderDriver<
                         ),
                       ),
                     (session) => session.close.pipe(Effect.ignore),
+                    // Copying a long conversation takes seconds. Stopping the turn stops the copy.
+                    { interruptible: input.forkFrom !== undefined },
                   ),
                 ),
                 auth.withAccess,
@@ -619,6 +625,7 @@ export const CursorDriver: ProviderDriver<
             ]).pipe(Effect.map(([machineSnapshot, skills]) => ({ ...machineSnapshot, skills }))),
       orchestrationAdapter,
       textGeneration,
+      investigatesCheckout: true,
     } satisfies ProviderInstance;
   }),
 };
