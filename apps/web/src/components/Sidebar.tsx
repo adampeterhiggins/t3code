@@ -935,7 +935,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const selectionScope = {
     clearSelection,
     savedMachines,
-    projectScopeKeys,
+    // Any project update rebuilds this list, so compare its contents.
+    projectScope: projectScopeKeys.join("\n"),
     scopedOrganisationKeys,
     storedExcludedProjectKeys,
     storedExcludedOrganisationKeys,

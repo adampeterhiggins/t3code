@@ -798,7 +798,9 @@ describe("sidebar thread menu", () => {
     const thread = threadShell(activeProject.id, 0);
     const threadRef = { environmentId: activeProject.environmentId, threadId: thread.id };
     const show = vi.fn().mockResolvedValue(null);
-    vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
+    using _api = vi
+      .mocked(readLocalApi)
+      .mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
     vi.mocked(useProjects).mockReturnValue([activeProject]);
     vi.mocked(useQuietThreadShells).mockReturnValue([thread]);
     vi.mocked(readThreadShell).mockReturnValue(thread);
@@ -862,7 +864,9 @@ describe("sidebar thread menu on a phone", () => {
     vi.mocked(readThreadShell).mockReturnValue(thread);
     const show = vi.fn().mockResolvedValue("new-thread-on-branch");
     const startThread = vi.fn().mockResolvedValue(null);
-    vi.mocked(readLocalApi).mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
+    using _api = vi
+      .mocked(readLocalApi)
+      .mockReturnValue({ contextMenu: { show } } as unknown as LocalApi);
     vi.mocked(useProjects).mockReturnValue([activeProject]);
     vi.mocked(useQuietThreadShells).mockReturnValue([thread]);
     vi.mocked(useThreadRouteTarget).mockReturnValue({ kind: "server", threadRef });
@@ -1985,12 +1989,16 @@ describe("sidebar thread group collapse", () => {
     stack.defer(() => selection.clearSelection());
     const modifier = isMacPlatform(navigator.platform) ? "Meta" : "Control";
     for (const id of ["active-1", "snoozed-1"]) {
-      await userEvent.click(screen.getByText(id, { exact: true }), { modifiers: [modifier] });
+      await userEvent.click(screen.getByText(id, { exact: true }).last(), {
+        modifiers: [modifier],
+      });
     }
     expect(useThreadSelectionStore.getState().selectedThreadKeys.size).toBe(2);
     await userEvent.click(heading("snoozed"));
     await expect.element(heading("snoozed")).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(screen.getByText("active-1", { exact: true }), { button: "right" });
+    await userEvent.click(screen.getByText("active-1", { exact: true }).last(), {
+      button: "right",
+    });
     await expect.element(page.getByText("Delete (1)", { exact: true })).toBeVisible();
     await userEvent.keyboard("{Escape}");
   });
