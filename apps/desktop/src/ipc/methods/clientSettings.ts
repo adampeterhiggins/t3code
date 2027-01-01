@@ -8,6 +8,7 @@ import * as DesktopClientSettings from "../../settings/DesktopClientSettings.ts"
 import * as DesktopQuickMessage from "../../quickMessage/DesktopQuickMessage.ts";
 import { sendToQuickMessagePanel } from "../../quickMessage/sendToQuickMessagePanel.ts";
 import * as DesktopSnapShot from "../../snapShot/DesktopSnapShot.ts";
+import * as DesktopTray from "../../window/DesktopTray.ts";
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
 import { ensureMainSender } from "../mainAuthority.ts";
@@ -31,10 +32,12 @@ export const setClientSettings = DesktopIpc.makeIpcMethod({
     yield* ensureMainSender(event, "set-client-settings");
     const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
     const snapShot = yield* DesktopSnapShot.DesktopSnapShot;
+    const tray = yield* DesktopTray.DesktopTray;
     yield* clientSettings.set(settings);
     yield* sendToQuickMessagePanel(IpcChannels.CLIENT_SETTINGS_EVENT_CHANNEL, settings);
     yield* snapShot.configure(settings);
     yield* (yield* DesktopQuickMessage.DesktopQuickMessage).configure(settings);
+    yield* tray.configure(settings.keepRunningInTray);
     yield* applyLanguage(settings.language);
   }),
 });

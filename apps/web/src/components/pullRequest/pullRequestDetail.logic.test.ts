@@ -773,7 +773,8 @@ describe("asking about a change rather than working on it", () => {
     );
   });
 
-  it("hands over the selected lines, the remark and the pull request as one chip", () => {
+  it("hands over the selected lines, the whole remark and the pull request as one chip", () => {
+    const request = `what is this for? ${"x".repeat(1_000)}`;
     const comment = {
       id: "pull-request-selection:page.tsx:12:18",
       sectionId: "pull-request:42",
@@ -782,13 +783,13 @@ describe("asking about a change rather than working on it", () => {
       startIndex: 11,
       endIndex: 17,
       rangeLabel: "L12-L18",
-      text: "what is this for?",
+      text: request,
       diff: "+const answer = 42;",
     };
     const handoff = buildAddSelectionToAgentHandoff({
       ...base,
       comment,
-      request: "what is this for?",
+      request,
     });
     // The remark is the question, so the prompt stays the reader's.
     expect(handoff.prompt).toBe("");
@@ -796,7 +797,7 @@ describe("asking about a change rather than working on it", () => {
     const chip = handoff.reviewComments[0]!;
     expect(chip).toMatchObject({
       filePath: "apps/web/src/page.tsx",
-      text: "what is this for?",
+      text: request,
       diff: "+const answer = 42;",
       pullRequest: { number: 42, url: base.url },
     });

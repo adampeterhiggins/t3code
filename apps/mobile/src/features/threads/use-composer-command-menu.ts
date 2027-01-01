@@ -189,6 +189,7 @@ export function buildComposerSlashCommandItems(
       ServerProvider,
       "driver" | "slashCommands" | "showInteractionModeToggle"
     > | null;
+    readonly offersWrapped?: boolean;
   },
   resolve: MessageResolver = mSource,
 ): ComposerCommandItem[] {
@@ -221,6 +222,16 @@ export function buildComposerSlashCommandItems(
   const items: ComposerCommandItem[] = builtIn.filter(
     (item) => item.command.includes(query) && (item.command === "model" || allowInteractionMode),
   );
+
+  if (input.offersWrapped && "wrapped".includes(query)) {
+    items.push({
+      id: "cmd:wrapped",
+      type: "slash-command",
+      command: "wrapped",
+      label: "/wrapped",
+      description: resolve(msg("Open your T3 Code Wrapped 2026")),
+    });
+  }
 
   if (input.offersSecret && "secret".includes(query)) {
     items.push({
@@ -402,6 +413,7 @@ export function useComposerCommandMenu({
   onUpdateInteractionMode,
   onUsageLimits,
   onOpenModelPicker,
+  onOpenWrapped,
   modelOptions,
   modelProviders,
   onFreshSession,
@@ -439,6 +451,8 @@ export function useComposerCommandMenu({
   readonly onUsageLimits?: () => void;
   /** `/model` opens this picker instead of inserting text. */
   readonly onOpenModelPicker: () => void;
+  /** `/wrapped` opens the Wrapped story instead of inserting text. */
+  readonly onOpenWrapped?: () => void;
   readonly modelOptions?: ReadonlyArray<ModelOption>;
   readonly modelProviders?: ReadonlyArray<ServerProvider>;
   /** Arms a fresh session for the next message; absent where `/clear` is unavailable. */
@@ -697,6 +711,7 @@ export function useComposerCommandMenu({
           offersSideChat,
           allowInteractionMode: onUpdateInteractionMode !== undefined,
           offersSecret: onAddSecret !== undefined,
+          offersWrapped: onOpenWrapped !== undefined,
           selectedProviderStatus: selectedProviderStatus
             ? {
                 ...selectedProviderStatus,
@@ -1099,6 +1114,11 @@ export function useComposerCommandMenu({
     if (item.type === "slash-command" && item.command === "model") {
       clearTrigger();
       onOpenModelPicker();
+      return;
+    }
+    if (item.type === "slash-command" && item.command === "wrapped" && onOpenWrapped) {
+      clearTrigger();
+      onOpenWrapped();
       return;
     }
     if (item.type === "slash-command" && item.command === "secret" && onAddSecret) {

@@ -295,6 +295,7 @@ function makeLaunchFixture(options: HarnessOptions = {}) {
         thread: null,
       }).pipe(Layer.provide(layerGit), Layer.orDie),
     Layer.succeed(ManagedProjectFolders.ManagedProjectFolders, {
+      relocateScratchProject: Effect.void,
       scratchRoot: Effect.succeedNone,
       settledScratchRoot: Effect.succeedNone,
       ensureScratchProject: Effect.die("unused"),

@@ -554,6 +554,8 @@ it.effect.each(["existing-worktree", "pull-request", "foreign-worktree"] as cons
             }),
             Layer.mock(GitVcsDriver.GitVcsDriver)({
               listWorktreePaths: () => Effect.succeed(["/repo", "/repo-wt"]),
+              findWorktreePath: (_, candidate) =>
+                Effect.succeed(candidate === "/repo-wt" ? candidate : null),
             }),
             FileSystem.layerNoop({
               realPath: (path) => Effect.succeed(path),

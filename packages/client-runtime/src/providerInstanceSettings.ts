@@ -30,6 +30,9 @@ import {
   type ManagedPolicySummary,
 } from "@t3tools/contracts/managedPolicy";
 import { type ServerConfig, type ServerProvider } from "@t3tools/contracts/server";
+
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+
 import type { ProviderSignInKey } from "@t3tools/provider-core/client";
 import { mSource, msg, type M } from "gt-i18n";
 
@@ -483,6 +486,24 @@ export function resolveTextGenerationProvider(
       provider.availability !== "unavailable",
   );
   return usable.find((provider) => provider.instanceId === instanceId) ?? usable[0];
+}
+
+/**
+ * The model a "use a separate model" switch starts from: the first of `candidates`, which come in
+ * order of preference, that every target has, else the first the shown target has.
+ */
+export function chooseSeparateModel<Target>(input: {
+  readonly candidates: readonly [ModelSelection, ...ModelSelection[]];
+  readonly shownTarget: Target;
+  readonly targetsLacking: (selection: ModelSelection) => readonly Target[];
+}): ModelSelection {
+  const { candidates, shownTarget, targetsLacking } = input;
+  const usable = candidates.filter((selection) => selection.model !== "");
+  return (
+    usable.find((selection) => targetsLacking(selection).length === 0) ??
+    usable.find((selection) => !targetsLacking(selection).includes(shownTarget)) ??
+    candidates[0]
+  );
 }
 
 type ProviderInstanceUpsert = Extract<ProviderInstanceMutation, { readonly operation: "upsert" }>;

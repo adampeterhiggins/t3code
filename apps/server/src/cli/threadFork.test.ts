@@ -13,7 +13,10 @@ const startStrategy = (input: {
   readonly pr: Option.Option<string>;
   readonly worktree: Option.Option<string>;
   readonly branch: Option.Option<string>;
-}) => launchWorkspaceStrategy(input).pipe(orPullRequest(input.pr, ThreadUsageError));
+}) =>
+  launchWorkspaceStrategy({ ...input, local: false }).pipe(
+    orPullRequest(input.pr, ThreadUsageError),
+  );
 
 it.effect("start --pr starts from the pull request and refuses --worktree alongside it", () =>
   Effect.gen(function* () {

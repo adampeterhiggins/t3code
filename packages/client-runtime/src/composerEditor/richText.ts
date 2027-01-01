@@ -12,6 +12,9 @@ export function linkHref(mark: RichTextMark): string | null {
   return mark.startsWith("link:") ? mark.slice("link:".length) : null;
 }
 
+/** A line the composer draws as a divider. */
+export const RULE_LINE = /^([-*_])(?:[ \t]*\1){2,}[ \t]*\r?$/;
+
 interface RichTextSpan {
   text: string;
   marks: RichTextMark[];
