@@ -272,6 +272,8 @@ update-push: ## Copy this Mac's build to the other Mac
 
 # The app holds its single-instance lock on the running process, so the new
 # bundle must be swapped in while it is not running; osascript quits cleanly.
+# pgrep takes a regex, so the brackets in "(Beta)" are escaped. Without -a it
+# skips its own ancestors, which include the app when make runs in its terminal.
 update-install-%: ## Install version % from release-mock into /Applications
 	@set -e; \
 	ZIP="$(MOCK_DIR)/T3-Code-$*-$(ARCH).zip"; \
@@ -279,9 +281,15 @@ update-install-%: ## Install version % from release-mock into /Applications
 		echo "No $$ZIP — run 'make update-build-$*' first."; \
 		exit 1; \
 	fi; \
-	if pgrep -f "$(APP_PATH)/Contents/MacOS" >/dev/null 2>&1; then \
+	RUNNING="^$$(printf '%s' '$(APP_PATH)/Contents/MacOS/' | sed 's/[][(){}.*+?^$$|\\]/\\&/g')"; \
+	if pgrep -af "$$RUNNING" >/dev/null; then \
 		echo "Quitting the running app…"; \
-		osascript -e 'quit app "$(APP_NAME)"' >/dev/null 2>&1 || true; sleep 2; \
+		osascript -e 'quit app "$(APP_NAME)"' >/dev/null 2>&1 || true; \
+		for i in {1..30}; do pgrep -af "$$RUNNING" >/dev/null || break; sleep 1; done; \
+		if pgrep -af "$$RUNNING" >/dev/null; then \
+			echo "$(APP_NAME) is still open, so nothing was replaced. Quit it, then run this again."; \
+			exit 1; \
+		fi; \
 	fi; \
 	TMP="$$(mktemp -d)"; \
 	trap 'rm -rf "$$TMP"' EXIT; \
