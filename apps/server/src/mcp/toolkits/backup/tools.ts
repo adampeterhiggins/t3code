@@ -93,7 +93,7 @@ const BackupRestoreTool = Tool.make("t3_backup_restore", {
 const BackupDeleteTool = Tool.make("t3_backup_delete", {
   ...shared,
   description:
-    "Delete everything one machine has backed up. Cannot be undone. Only when the user asks for exactly this, never to clean up. Tell them what `dryRun: true` returns first. T3 Code then asks them to confirm. Refused while it is the only copy of a thread.",
+    "Delete everything one machine has backed up. Cannot be undone. Only when the user asks for exactly this, never to clean up. Tell them what `dryRun: true` returns first, above all which threads are in `onlyCopies`: those are lost for good. T3 Code then asks them to confirm.",
   parameters: ThreadBackupDeleteInput,
   success: ThreadBackupDeleteResult,
 }).annotate(Tool.Destructive, true);

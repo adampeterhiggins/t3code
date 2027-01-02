@@ -1552,7 +1552,8 @@ What a change here has to keep:
 
 - **What loses data or trusts a new host is the user's to confirm.** An agent's call waits for T3 Code's
   own approval card in its thread ([`UserConfirmations.ts`](../apps/server/src/mcp/UserConfirmations.ts)),
-  and a linked machine acts only on exactly what was approved.
+  and a linked machine acts only on exactly what was approved. Before backups are deleted, it names
+  threads that have no other copy in sight.
 - **Agents pass recovery codes and device passwords only as a `secretRef`**
   ([`userSecrets.ts`](../apps/server/src/mcp/userSecrets.ts)). The machine where it was typed reads it
   and sends it over the link itself. No tool returns a code, and one is never saved to a file for

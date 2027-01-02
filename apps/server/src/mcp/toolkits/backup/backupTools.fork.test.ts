@@ -623,49 +623,102 @@ describe.concurrent("backup tools", () => {
     }).pipe(Effect.scoped, Effect.provide(services)),
   );
 
-  it.live("deletes one machine's backups only when the user says so, and never the only copy", () =>
-    Effect.gen(function* () {
-      const fs = yield* FileSystem.FileSystem;
-      const fleet = yield* backedUp;
-      const { old, stored } = fleet;
-      const other = yield* join(fleet, "other");
-      const target = { machineId: old.descriptor.environmentId };
-      const only = yield* other.call("t3_backup_delete", { ...target, dryRun: true });
-      expect(only).toMatchObject({ confirmation: null, preview: { onlyCopyCount: 2 } });
-      expect(
-        yield* messageOf(other.call("t3_backup_delete", { ...target, dryRun: false })),
-      ).toContain("have no other copy");
+  it.live(
+    "deletes one machine's backups only when the user says so, and warns about the only copy",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const fleet = yield* backedUp;
+        const { old, stored } = fleet;
+        const other = yield* join(fleet, "other");
+        const target = { machineId: old.descriptor.environmentId };
+        const addAgent = (id: string) =>
+          old.run(
+            Effect.andThen(
+              seedThread(id),
+              Effect.flatMap(
+                SqlClient.SqlClient,
+                (sql) =>
+                  sql`UPDATE orchestration_v2_projection_threads
+                    SET payload_json = json_set(payload_json, '$.lineage.parentThreadId', 'one',
+                      '$.lineage.relationshipToParent', 'subagent')
+                    WHERE thread_id = ${id}`,
+              ),
+            ),
+          );
+        yield* addAgent("agent");
+        yield* old.backUp;
+        const only = yield* other.call("t3_backup_delete", { ...target, dryRun: true });
+        expect(only.preview).toMatchObject({ refusal: null, onlyCopyCount: 2 });
+        yield* Ref.set(other.answer, false);
+        yield* other.asked;
+        expect(
+          yield* messageOf(other.call("t3_backup_delete", { ...target, dryRun: false })),
+        ).toContain("did not confirm");
+        expect(yield* other.asked).toEqual([
+          expect.stringContaining("no other copy was found of 2 threads"),
+        ]);
+        expect(yield* fs.exists(`${stored("old")}/manifest`)).toBe(true);
 
-      yield* other.call("t3_backup_restore", { dryRun: false });
-      yield* other.settle;
-      yield* other.backUp;
-      const { preview, confirmation } = yield* other.call("t3_backup_delete", {
-        ...target,
-        dryRun: true,
-      });
-      expect(preview).toMatchObject({ refusal: null, threads: 2, versions: 2 });
-      expect(
-        yield* messageOf(
-          other.call("t3_backup_delete", { ...target, dryRun: false, approved: confirmation!.id }),
-        ),
-      ).toContain("set by T3 Code itself");
-      yield* Ref.set(other.answer, false);
-      expect(
-        yield* messageOf(other.call("t3_backup_delete", { ...target, dryRun: false })),
-      ).toContain("did not confirm");
-      expect(yield* fs.exists(`${stored("old")}/manifest`)).toBe(true);
+        yield* other.call("t3_backup_restore", { dryRun: false });
+        yield* other.settle;
+        yield* other.backUp;
+        const { preview, confirmation } = yield* other.call("t3_backup_delete", {
+          ...target,
+          dryRun: true,
+        });
+        expect(preview).toMatchObject({ refusal: null, threads: 2, versions: 3, onlyCopyCount: 0 });
+        expect(confirmation!.question).not.toContain("no other copy was found");
+        expect(
+          yield* messageOf(
+            other.call("t3_backup_delete", {
+              ...target,
+              dryRun: false,
+              approved: confirmation!.id,
+            }),
+          ),
+        ).toContain("set by T3 Code itself");
+        yield* Ref.set(other.answer, false);
+        expect(
+          yield* messageOf(other.call("t3_backup_delete", { ...target, dryRun: false })),
+        ).toContain("did not confirm");
+        expect(yield* fs.exists(`${stored("old")}/manifest`)).toBe(true);
 
-      yield* Ref.set(other.answer, true);
-      yield* other.asked;
-      expect(yield* other.call("t3_backup_delete", { ...target, dryRun: false })).toMatchObject({
-        deleted: true,
-      });
-      expect(yield* other.asked).toEqual([
-        expect.stringContaining("Delete all backups of old from nas?"),
-      ]);
-      expect(yield* fs.exists(stored("old"))).toBe(false);
-      expect(yield* fs.exists(`${stored("other")}/manifest`)).toBe(true);
-    }).pipe(Effect.scoped, Effect.provide(services)),
+        // Its thread has another copy, so only the agent's own thread is lost.
+        yield* addAgent("newer-agent");
+        yield* old.backUp;
+        yield* Ref.set(other.answer, true);
+        yield* other.asked;
+        expect(yield* other.call("t3_backup_delete", { ...target, dryRun: false })).toMatchObject({
+          deleted: true,
+          preview: { onlyCopies: [{ threadId: "newer-agent" }], onlyCopyCount: 1 },
+        });
+        expect(yield* other.asked).toEqual([
+          expect.stringContaining("Delete all backups of old from nas?"),
+        ]);
+        expect(yield* fs.exists(stored("old"))).toBe(false);
+        expect(yield* fs.exists(`${stored("other")}/manifest`)).toBe(true);
+
+        yield* other.backUp;
+        const fresh = yield* join(fleet, "fresh");
+        const last = { machineId: other.descriptor.environmentId, dryRun: false };
+        // One that lives on the device is not a backup, so nobody can delete it this way.
+        yield* other.backups.storeThreads([ThreadId.make("one")]);
+        yield* other.settle;
+        expect(yield* messageOf(fresh.call("t3_backup_delete", last))).toContain("on no machine");
+        yield* other.backups.bringBackThreads([ThreadId.make("one")]);
+        yield* other.settle;
+        expect(yield* fresh.asked).toEqual([]);
+
+        expect(yield* fresh.call("t3_backup_delete", last)).toMatchObject({
+          deleted: true,
+          preview: { onlyCopyCount: 2 },
+        });
+        expect(yield* fresh.asked).toEqual([
+          expect.stringContaining("no other copy was found of 2 threads"),
+        ]);
+        expect(yield* fs.exists(stored("other"))).toBe(false);
+      }).pipe(Effect.scoped, Effect.provide(services)),
   );
 
   it.live("never lets an agent have or send a recovery code or a password", () =>
