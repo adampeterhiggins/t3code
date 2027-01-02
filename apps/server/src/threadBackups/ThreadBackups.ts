@@ -11,6 +11,7 @@ import {
 import {
   type OrchestrationV2AppThread,
   OrchestrationV2AppThreadJson,
+  type ThreadBackupBehavior,
 } from "@t3tools/contracts/orchestrationV2";
 import {
   type StorageDevice,
@@ -37,6 +38,7 @@ import {
 } from "@t3tools/contracts/threadBackup";
 import {
   THREAD_BACKUP_LISTED_THREADS,
+  type ThreadBackupBehaviorHere,
   type ThreadBackupBehind,
   type ThreadBackupDeletePreview,
   type ThreadBackupExactPreview,
@@ -113,6 +115,7 @@ import {
 import { addRecoveryCodes, readRecoveryCodes } from "./recoveryCodes.ts";
 import {
   backupChoice,
+  backupDecider,
   type Candidate,
   candidates,
   compareWithHere,
@@ -292,6 +295,11 @@ export class ThreadBackups extends Context.Service<
       threadId: ThreadId,
       refresh: boolean,
     ) => Effect.Effect<ThreadBackupDetail, ThreadBackupError>;
+    /** Whether a thread here is backed up, or would be with `own` as its own choice. */
+    readonly behavior: (
+      threadId: ThreadId,
+      own?: ThreadBackupBehavior | null,
+    ) => Effect.Effect<ThreadBackupBehaviorHere, ThreadBackupError>;
     readonly previewRestore: (
       input: ThreadBackupPreviewInput,
     ) => Effect.Effect<HistoryImportPreview, ThreadBackupError>;
@@ -1431,6 +1439,30 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const behavior: ThreadBackups["Service"]["behavior"] = Effect.fn("ThreadBackups.behavior")(
+    function* (threadId, own) {
+      const { deviceId, automatic } = yield* settings;
+      const rows = yield* rowsHere;
+      const found = rows.get(threadId);
+      if (found === undefined || found.deleted) {
+        return yield* failure("selection", `There is no thread ${threadId} here.`);
+      }
+      const row = own === undefined ? found : { ...found, backup: own };
+      const decider = backupDecider(rows, row);
+      return {
+        threadId,
+        behavior: row.backup ?? "follow",
+        applies: decider.backup ?? "follow",
+        decidedBy: decider === row ? null : ThreadId.make(decider.threadId),
+        daily:
+          deviceId !== null &&
+          row.storedOn === null &&
+          row.handoff !== "departed" &&
+          (decider.backup === "on" || (decider.backup === null && automatic)),
+      };
+    },
+  );
+
   const previewRestore: ThreadBackups["Service"]["previewRestore"] = Effect.fn(
     "ThreadBackups.previewRestore",
   )(
@@ -2201,6 +2233,7 @@ const make = Effect.gen(function* () {
     settings,
     library,
     thread,
+    behavior,
     previewRestore,
     previewExact,
     restore,

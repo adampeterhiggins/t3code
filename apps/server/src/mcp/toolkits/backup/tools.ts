@@ -21,6 +21,7 @@ import {
 import * as Schema from "effect/Schema";
 import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
+import * as SecureRandom from "effect/crypto/SecureRandom";
 
 import * as HistoryTransfer from "../../../historyTransfer/HistoryTransfer.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
@@ -37,6 +38,7 @@ const shared = {
     ThreadBackups.ThreadBackups,
     HistoryTransfer.HistoryTransfer,
     SecretRequests.SecretRequests,
+    SecureRandom.SecureRandom,
   ],
 };
 
@@ -51,7 +53,7 @@ const BackupStartTool = Tool.make("t3_backup_start", {
 const BackupStatusTool = Tool.make("t3_backup_status", {
   ...shared,
   description:
-    "Read the backup settings, when threads were last backed up, where to, and the running or last backup, move (`status.job`), restore or catch-up (`transfer`). `threadId` adds that thread's saved versions. `wait: true` answers once nothing runs, or after 30 seconds. `cancel: true` stops what is running; what is finished stays.",
+    "Read the backup settings, when threads were last backed up, where to, and the running or last backup, move (`status.job`), restore or catch-up (`transfer`). `threadId` adds that thread's saved versions and backup behavior. `wait: true` answers once nothing runs, or after 30 seconds. `cancel: true` stops what is running; what is finished stays.",
   parameters: ThreadBackupStatusInput,
   success: ThreadBackupOverview,
 }).annotate(Tool.Destructive, false);
@@ -67,7 +69,7 @@ const BackupCatchUpTool = Tool.make("t3_backup_catch_up", {
 const BackupSettingsTool = Tool.make("t3_backup_settings_update", {
   ...shared,
   description:
-    "Change how a machine backs up its threads, only as the user asked. `deviceId` from `t3_storage_devices_read` turns backups on or switches device; null turns them off. Backups another machine started there need their recovery code: call `request_secret` and pass its `secretRef` as `recoveryCodeRef`, never the code. T3 Code asks the user itself before anything is lost. Tell them every entry of `effects`.",
+    "Change how a machine backs up its threads, only as the user asked. `deviceId` from `t3_storage_devices_read` turns backups on or switches device; null turns them off. Backups another machine started there need their recovery code: call `request_secret` and pass its `secretRef` as `recoveryCodeRef`, never the code. `thread` changes only that thread: `off` leaves it out, `on` backs it up daily even when `automatic` is off. T3 Code asks the user itself before anything is lost. Tell them every entry of `effects`.",
   parameters: ThreadBackupSettingsInput,
   success: ThreadBackupSettingsResult,
 }).annotate(Tool.Destructive, true);
