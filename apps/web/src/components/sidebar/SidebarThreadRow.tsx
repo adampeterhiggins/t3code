@@ -3,11 +3,8 @@ import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { SidebarRenameInput } from "./SidebarRenameInput";
-import {
-  SidebarSavedDraftsIndicator,
-  SidebarSplitIndicator,
-  SidebarThreadCopies,
-} from "./SidebarRowDecorations";
+import { SidebarSavedDraftsIndicator, SidebarSplitIndicator } from "./SidebarRowDecorations";
+import { SidebarThreadLocations } from "./SidebarThreadLocations";
 import {
   useSidebarRowTabs,
   SidebarDisclosure,
@@ -1311,6 +1308,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
     />
   ) : null;
+  // The row's own hover card would cover the badge's list, so it stays shut while that is open.
+  const [locationsOpen, setLocationsOpen] = useState(false);
+  const locationsBadge = (
+    <SidebarThreadLocations
+      threadRef={threadRef}
+      besideName
+      onOpen={onThreadActivate}
+      onPreviewOpenChange={setLocationsOpen}
+    />
+  );
   const compactEnvironment =
     props.environmentLabel === null ? null : (
       <SharedTooltipTrigger
@@ -1457,7 +1464,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "environment":
         if (props.environmentLabel === null) return null;
         return token.form === "compact" ? (
-          compactEnvironment
+          <span className="inline-flex shrink-0 items-center gap-1">
+            {compactEnvironment}
+            {locationsBadge}
+          </span>
         ) : (
           <span
             className={cn(
@@ -1469,6 +1479,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             <span className="min-w-0 truncate" dir={textDirection(props.environmentLabel)}>
               {props.environmentLabel}
             </span>
+            {locationsBadge}
           </span>
         );
       case "branch":
@@ -1636,18 +1647,26 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const topTokens = tokensFor("top").filter((token) => token !== slotTime);
   // The pin sits after a leading project icon, where it sat before the line could be arranged.
   // Fork-only badges have no line token, so a card ends whichever line it draws last with them.
-  const copiesBadge = (
-    <SidebarThreadCopies
+  // A row that doesn't draw its location still says there are more.
+  const drawsLocation =
+    props.environmentLabel !== null &&
+    variant !== "slim" &&
+    variant !== "folder" &&
+    (["top", "middle", "bottom"] as const).some((line) =>
+      tokensFor(line).some((token) => token.id === "environment"),
+    );
+  const trailingLocationsBadge = drawsLocation ? null : (
+    <SidebarThreadLocations
       threadRef={threadRef}
-      compact={variant !== "card"}
+      besideName={false}
       onOpen={onThreadActivate}
-      onChoose={(position) => onContextMenu(threadRef, position, "mouse")}
+      onPreviewOpenChange={setLocationsOpen}
     />
   );
   const cardBadges =
     variant === "card" ? (
       <>
-        {copiesBadge}
+        {trailingLocationsBadge}
         {tabCountBadge}
         {props.inSplit && !unifyTabs ? <SidebarSplitIndicator /> : null}
         {savedDraftsIndicator}
@@ -1745,7 +1764,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           }}
           placement={SIDEBAR_THREAD_PREVIEW_PLACEMENT}
           disabled={
-            tabPreviewOpen || sortable?.isDragging || isRenaming || snoozeMenuOpen || props.preview
+            tabPreviewOpen ||
+            locationsOpen ||
+            sortable?.isDragging ||
+            isRenaming ||
+            snoozeMenuOpen ||
+            props.preview
           }
           trigger={
             <div
@@ -1808,7 +1832,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 {draftIndicator}
                 {title}
                 {multiline ? titleLineItems : null}
-                {copiesBadge}
+                {trailingLocationsBadge}
                 {tabCountBadge}
                 {agentIndicator}
                 {pinIndicator}
@@ -2035,7 +2059,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         }}
         placement={SIDEBAR_THREAD_PREVIEW_PLACEMENT}
         disabled={
-          snoozeMenuOpen || tabPreviewOpen || sortable?.isDragging || isRenaming || props.preview
+          snoozeMenuOpen ||
+          tabPreviewOpen ||
+          locationsOpen ||
+          sortable?.isDragging ||
+          isRenaming ||
+          props.preview
         }
         trigger={
           <div
