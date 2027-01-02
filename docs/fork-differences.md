@@ -1693,7 +1693,7 @@ or changed files it throws away. The server refuses a name that is not one folde
 not a git repository, one that resolves outside the context folder through a symlink, and any
 removal while a turn in that checkout is running or waiting on the user. A turn that starts during a
 removal, or a removal that meets a clone in progress, waits for the other to finish. Removal needs the source control write grant and
-is on web and desktop only; it is not an MCP tool, since thread agents cannot delete.
+is on web and desktop only; it is not an MCP tool.
 
 Code: `apps/server/src/contextRepositories/ContextRepositories.ts`,
 `packages/contracts/src/contextRepositories.ts`, `RepositoryContextRecord` in
@@ -2298,6 +2298,13 @@ acting as a client caller labelled with the token's name, plus `t3_approval_resp
 answering a thread's approvals (upstream's `t3_pending_request_respond` answers questions but
 refuses approvals) and `t3_thread_delete`, which sends the app's own `thread.delete` command. It acts as the user, in any permission mode, and
 threads it starts with `t3_thread_launch` record the token's label.
+
+Upstream's thread agents cannot delete threads. Here `/mcp` has its own `t3_thread_delete` for them,
+on their machine and on ones linked with full access. The user confirms each one on T3 Code's card in
+the agent's thread, where the question says what is lost and whether a copy is left, as far as the
+storage device shows. A linked machine deletes only what was confirmed, and refuses once the thread,
+its children or its copies changed. Nothing blocks deleting the only copy: it is the user's to decide.
+
 Both authenticate with an environment bearer token, never a cookie: `/mcp/query` needs
 `orchestration:read`, `/mcp/operate` also `orchestration:operate`.
 

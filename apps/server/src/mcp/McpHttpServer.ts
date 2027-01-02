@@ -102,6 +102,8 @@ import { BackupToolkit } from "./toolkits/backup/tools.ts";
 import * as BackupHandlers from "./toolkits/backup/handlers.ts";
 import { StorageDeviceToolkit } from "./toolkits/storageDevice/tools.ts";
 import * as StorageDeviceHandlers from "./toolkits/storageDevice/handlers.ts";
+import * as ThreadDeleteHandlers from "./toolkits/threadDelete/handlers.ts";
+import { ConfirmedThreadDeleteToolkit } from "./toolkits/threadDelete/tools.ts";
 import { MachineUpdateToolkit } from "./toolkits/machineUpdate/tools.ts";
 import * as MachineUpdateHandlers from "./toolkits/machineUpdate/handlers.ts";
 import { HistoryToolkit } from "./toolkits/history/tools.ts";
@@ -1819,6 +1821,10 @@ const layerStorageDeviceToolkit = servedToolkitRegistration(
   StorageDeviceToolkit,
   StorageDeviceHandlers.layer,
 );
+const layerThreadDeleteToolkit = servedToolkitRegistration(
+  ConfirmedThreadDeleteToolkit,
+  ThreadDeleteHandlers.layerConfirmed,
+);
 const layerMachineUpdateToolkit = servedToolkitRegistration(
   MachineUpdateToolkit,
   MachineUpdateHandlers.layer,
@@ -1960,6 +1966,7 @@ export const layerTools = Layer.mergeAll(
   layerHistoryToolkit,
   layerBackupToolkit,
   layerStorageDeviceToolkit,
+  layerThreadDeleteToolkit,
   layerMachineUpdateToolkit,
   layerHomeWidgetToolkit,
   layerPreviewControlsRegistration,

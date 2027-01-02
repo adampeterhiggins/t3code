@@ -273,6 +273,17 @@ export interface ThreadBackupSettingsPlan {
  * Keeps copies of this machine's threads on a storage device, and moves threads there and back. The
  * device holds each thread once: a machine does not send what another has already saved.
  */
+/** What is left of a thread once it is deleted on this machine, as far as the device shows. */
+export interface ThreadCopies {
+  /** Null while backups are off, when nothing could be looked at. */
+  readonly device: string | null;
+  /** The newest version this machine keeps there, and whether it has the thread's latest messages. */
+  readonly backup: { readonly savedAt: string; readonly isComplete: boolean } | null;
+  readonly keepDeletedDays: number;
+  /** Other machines that had the thread at their last backup. */
+  readonly machines: ReadonlyArray<string>;
+}
+
 export class ThreadBackups extends Context.Service<
   ThreadBackups,
   {
@@ -300,6 +311,8 @@ export class ThreadBackups extends Context.Service<
       threadId: ThreadId,
       own?: ThreadBackupBehavior | null,
     ) => Effect.Effect<ThreadBackupBehaviorHere, ThreadBackupError>;
+    /** Reads the device for what is left of a thread once it is deleted here. */
+    readonly copies: (threadId: ThreadId) => Effect.Effect<ThreadCopies, ThreadBackupError>;
     readonly previewRestore: (
       input: ThreadBackupPreviewInput,
     ) => Effect.Effect<HistoryImportPreview, ThreadBackupError>;
@@ -1439,6 +1452,41 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const copies: ThreadBackups["Service"]["copies"] = Effect.fn("ThreadBackups.copies")(function* (
+    threadId,
+  ) {
+    const { deviceId, keepDeletedDays } = yield* settings;
+    const row = (yield* rowsHere).get(threadId);
+    // A thread that lives on a device is there, whichever one backups go to now.
+    const lookedAt = row?.storedOn ?? deviceId;
+    if (lookedAt === null) return { device: null, backup: null, keepDeletedDays, machines: [] };
+    const { device, store, keys } = yield* connect(lookedAt);
+    const { manifests } = yield* store.readManifests(keys, yield* scopedWorkDir);
+    const newest = manifests.get(environmentId)?.threads[threadId]?.versions.at(-1);
+    const marks = yield* readMarks(sql, threadId).pipe(
+      NodeSqliteClient.readOnly,
+      Effect.mapError(toBackupError("This machine's threads could not be read.")),
+    );
+    return {
+      device: device.label,
+      backup:
+        newest === undefined
+          ? null
+          : {
+              savedAt: newest.savedAt,
+              isComplete:
+                row?.storedOn != null || newest.mark === (marks.get(threadId) ?? EMPTY_MARK).mark,
+            },
+      keepDeletedDays,
+      machines: [...manifests.values()].flatMap((manifest) => {
+        const entry = manifest.threads[threadId];
+        return manifest.environmentId !== environmentId && entry !== undefined && isLive(entry)
+          ? [manifest.label]
+          : [];
+      }),
+    };
+  }, Effect.scoped);
+
   const behavior: ThreadBackups["Service"]["behavior"] = Effect.fn("ThreadBackups.behavior")(
     function* (threadId, own) {
       const { deviceId, automatic } = yield* settings;
@@ -2234,6 +2282,7 @@ const make = Effect.gen(function* () {
     library,
     thread,
     behavior,
+    copies,
     previewRestore,
     previewExact,
     restore,

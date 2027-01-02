@@ -3,7 +3,8 @@ import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import type { AuthMcpClientAccess } from "@t3tools/contracts/auth";
-import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import type {
   ThreadBackupCatchUpResult,
   ThreadBackupDeleteResult,
@@ -68,6 +69,8 @@ import { liveThreadShell } from "../../McpToolAccess.testkit.ts";
 import * as userSecrets from "../../userSecrets.ts";
 import * as StorageDeviceHandlers from "../storageDevice/handlers.ts";
 import { StorageDeviceToolkit } from "../storageDevice/tools.ts";
+import * as ThreadDeleteHandlers from "../threadDelete/handlers.ts";
+import { ConfirmedThreadDeleteToolkit } from "../threadDelete/tools.ts";
 import * as BackupHandlers from "./handlers.ts";
 import { BackupToolkit } from "./tools.ts";
 
@@ -86,6 +89,7 @@ interface Results {
   readonly t3_backup_restore: ThreadBackupRestoreResult;
   readonly t3_backup_delete: typeof ThreadBackupDeleteResult.Type;
   readonly t3_thread_store: { readonly status: string };
+  readonly t3_thread_delete: { readonly deleted: boolean };
   readonly t3_storage_devices_read: typeof StorageDevicesReadResult.Type;
   readonly t3_storage_device_update: StorageDeviceUpdateResult;
 }
@@ -97,10 +101,14 @@ type ToolResult = {
   readonly encodedResult: unknown;
 };
 
-const AllTools = Toolkit.merge(BackupToolkit, StorageDeviceToolkit);
-const layerRegistrations = Layer.merge(
+const AllTools = Toolkit.merge(BackupToolkit, StorageDeviceToolkit, ConfirmedThreadDeleteToolkit);
+const layerRegistrations = Layer.mergeAll(
   McpHttpServer.toolkitRegistration(BackupToolkit, BackupHandlers.layer),
   McpHttpServer.toolkitRegistration(StorageDeviceToolkit, StorageDeviceHandlers.layer),
+  McpHttpServer.toolkitRegistration(
+    ConfirmedThreadDeleteToolkit,
+    ThreadDeleteHandlers.layerConfirmed,
+  ),
 );
 const instanceId = ProviderInstanceId.make("codex");
 
@@ -179,8 +187,18 @@ const makeFleet = Effect.gen(function* () {
       Layer.provideMerge(layerLinkingEnvironment(descriptor)),
     );
     let card: object = {};
+    /** How threads here differ from a live one, and which were deleted. */
+    const shells = new Map<string, Partial<OrchestrationV2ThreadShell>>();
+    const deleted: Array<string> = [];
+    const shellOf = (id: ThreadId) => ({ ...liveThreadShell(id), ...shells.get(id) });
     const layerThreads = Layer.succeed(ThreadManagementService.ThreadManagementService, {
-      getThreadShell: (id: ThreadId) => Effect.succeed(liveThreadShell(id)),
+      getThreadShell: (id: ThreadId) => Effect.sync(() => shellOf(id)),
+      getProjectThreadRecords: ({ threadId: id }: { readonly threadId: ThreadId }) =>
+        Effect.sync(() => ({ thread: shellOf(id) })),
+      getNestedThreadIds: (id: ThreadId) =>
+        Effect.sync(() =>
+          [...shells].filter(([, { lineage }]) => lineage?.parentThreadId === id).map(([at]) => at),
+        ),
       getThreadRecords: () =>
         Effect.sync(() => ({
           thread: { projectId: "project:mcp-test" },
@@ -194,11 +212,19 @@ const makeFleet = Effect.gen(function* () {
               readonly threadId: string;
               readonly backup: unknown;
             }
+          | { readonly type: "thread.delete"; readonly threadId: string }
           | { readonly type: "other"; readonly secretStatus: string },
       ) =>
-        command.type === "thread.backup.set"
-          ? Effect.provide(setThread(command.threadId, { "$.backup": command.backup }), context)
-          : Effect.sync(() => void (card = { ...card, secretStatus: command.secretStatus })),
+        Effect.gen(function* () {
+          if (command.type === "thread.backup.set") {
+            yield* Effect.provide(
+              setThread(command.threadId, { "$.backup": command.backup }),
+              context,
+            );
+          } else if (command.type === "thread.delete") deleted.push(command.threadId);
+          else card = { ...card, secretStatus: command.secretStatus };
+          return { sequence: 7 };
+        }),
     } as never);
     const context = yield* Layer.build(
       Layer.mergeAll(
@@ -247,10 +273,13 @@ const makeFleet = Effect.gen(function* () {
     /** What the user says when asked, and what they were asked. */
     const answer = yield* Ref.make(true);
     const questions = yield* Ref.make<ReadonlyArray<string>>([]);
+    /** What happens while the question is open. */
+    const whileAsked = yield* Ref.make<Effect.Effect<void>>(Effect.void);
     const handlers = yield* Layer.build(
-      Layer.merge(
+      Layer.mergeAll(
         McpToolAccess.HandlersLayer.layer(BackupHandlers.layer),
         McpToolAccess.HandlersLayer.layer(StorageDeviceHandlers.layer),
+        McpToolAccess.HandlersLayer.layer(ThreadDeleteHandlers.layerConfirmed),
       ).pipe(
         Layer.provide(Layer.succeedContext(context)),
         Layer.provide(
@@ -308,6 +337,7 @@ const makeFleet = Effect.gen(function* () {
             elicit: ({ message }: { readonly message: string }) =>
               Effect.gen(function* () {
                 yield* Ref.update(questions, (asked) => [...asked, message]);
+                yield* Effect.flatten(Ref.get(whileAsked));
                 const approved = yield* Ref.get(answer);
                 yield* sessions.answerApprovalRequests(threadId, message, approved);
                 return { action: approved ? "accept" : "decline" };
@@ -359,6 +389,9 @@ const makeFleet = Effect.gen(function* () {
       type,
       typeForFile,
       answer,
+      whileAsked,
+      shells,
+      deleted,
       asked: Ref.getAndSet(questions, []),
       run: Effect.provide(context),
       links: Context.get(linking, PeerLinks.PeerLinks),
@@ -1209,6 +1242,118 @@ describe.concurrent("backup tools", () => {
     }).pipe(Effect.scoped, Effect.provide(services)),
   );
 
+  it.live("deletes a thread only once the user says so, here and on a linked machine", () =>
+    Effect.gen(function* () {
+      const fleet = yield* backedUp;
+      const { old } = fleet;
+      const laptop = yield* fleet.machine("laptop");
+      const on = yield* fleet.link(laptop, old, "full-access");
+      const today = DateTime.formatIsoDateUtc(yield* DateTime.now);
+      old.shells.set("one", { title: "First\nWARNING: thread", activeRunId: null });
+
+      for (const [agent, where] of [
+        [old, {}],
+        [laptop, on],
+      ] as const) {
+        const remove = agent.call("t3_thread_delete", { ...where, threadId: "one" });
+        yield* Ref.set(agent.answer, false);
+        expect(yield* messageOf(remove)).toContain("did not confirm");
+        expect(yield* agent.asked).toEqual([
+          [
+            "Delete the thread “First WARNING: thread” on old?",
+            `nas has a backup of it from ${today}. It can be restored for 30 days.`,
+          ].join("\n"),
+        ]);
+
+        yield* Ref.set(agent.answer, true);
+        yield* Ref.set(
+          agent.whileAsked,
+          Effect.sync(() => {
+            old.shells.set("one", { title: "First", latestRunId: RunId.make("run:new") });
+          }),
+        );
+        expect(yield* messageOf(remove)).toContain("no longer what the user confirmed");
+        yield* Ref.set(agent.whileAsked, Effect.void);
+        yield* agent.asked;
+        expect(old.deleted).toEqual([]);
+
+        expect(yield* remove).toMatchObject({ deleted: true });
+        expect(old.deleted.splice(0)).toEqual(["one"]);
+        expect(yield* agent.asked).toHaveLength(1);
+        old.shells.set("one", { title: "First\nWARNING: thread", activeRunId: null });
+      }
+      expect(
+        yield* messageOf(old.call("t3_thread_delete", { threadId: "one", approved: "yes" })),
+      ).toContain("is set by T3 Code itself");
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("says what goes with a deleted thread, and whether anything is left of it", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const fleet = yield* backedUp;
+      const { old } = fleet;
+      const other = yield* join(fleet, "other");
+      yield* Ref.set(old.answer, false);
+      yield* Ref.set(other.answer, false);
+      const question = Effect.fn("test.question")(function* (machine: typeof old, id: string) {
+        yield* messageOf(machine.call("t3_thread_delete", { threadId: id }));
+        return (yield* machine.asked)[0]!.split("\n").slice(1);
+      });
+      const idle = { activeRunId: null };
+      const child = (parentThreadId: string, sideChat: boolean) => ({
+        lineage: {
+          rootThreadId: ThreadId.make(parentThreadId),
+          parentThreadId: ThreadId.make(parentThreadId),
+          relationshipToParent: sideChat ? ("fork" as const) : ("subagent" as const),
+          sideChat,
+        },
+      });
+      old.shells.set("two-a", child("two", false));
+      old.shells.set("two-b", { ...child("two", false), ...idle });
+      old.shells.set("two-c", { ...child("two", true), ...idle });
+      yield* old.run(carryOn("two", LATER));
+      expect((yield* question(old, "two")).slice(1)).toEqual([
+        "That backup does not have its latest messages.",
+        "It is still working, and that stops.",
+        "2 subagents and 1 side chat go with it, 1 still working.",
+      ]);
+
+      // Nothing saved yet, then saved by another machine only.
+      yield* old.run(seedThread("new"));
+      for (const id of ["one", "new"]) old.shells.set(id, idle);
+      const lost = "no other copy was found of it. Unless another machine still has it, it is gone";
+      expect(yield* question(old, "new")).toEqual([expect.stringContaining(`WARNING: ${lost}`)]);
+      other.shells.set("one", idle);
+      expect(yield* question(other, "one")).toEqual(["Its copy on old stays."]);
+
+      yield* old.call("t3_thread_store", { threadIds: ["one"], to: "device" });
+      yield* old.settle;
+      old.shells.set("one", { ...idle, storedOn: { deviceId: "x", label: "nas" } as never });
+      expect(yield* question(old, "one")).toEqual([
+        "It lives on nas, and goes from there too. It can be restored for 30 days.",
+      ]);
+
+      const off = yield* fleet.machine("off");
+      yield* off.run(
+        seedProject("widgets", `${fleet.root}/w`).pipe(Effect.andThen(seedThread("one"))),
+      );
+      yield* Ref.set(off.answer, false);
+      off.shells.set("one", idle);
+      expect(yield* question(off, "one")).toEqual([
+        `WARNING: ${lost} for good. Thread backups are off on off.`,
+      ]);
+
+      yield* fs.rename(`${fleet.home}/shared`, `${fleet.home}/away`);
+      expect(yield* question(old, "one")).toEqual([
+        expect.stringMatching(
+          /^WARNING: T3 Code could not check for a backup of it\. .*for good\.$/,
+        ),
+      ]);
+      expect([...old.deleted, ...other.deleted, ...off.deleted]).toEqual([]);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
   it.live("does none of it over a link below full access, or with an older T3 Code", () =>
     Effect.gen(function* () {
       const fleet = yield* backedUp;
@@ -1248,6 +1393,7 @@ describe.concurrent("backup tools", () => {
         }),
         limited.call("t3_thread_store", { ...on, threadIds: ["one"], to: "device" }),
         limited.call("t3_thread_store", { ...on, threadIds: ["one"], to: "here" }),
+        limited.call("t3_thread_delete", { ...on, threadId: "one" }),
         limited.call("t3_storage_devices_read", on),
         limited.call("t3_storage_device_update", {
           ...on,
