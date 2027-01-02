@@ -56,7 +56,7 @@ const BackupStartTool = Tool.make("t3_backup_start", {
 const BackupStatusTool = Tool.make("t3_backup_status", {
   ...shared,
   description:
-    "Read the backup settings, when threads were last backed up, where to, and the running or last backup, move (`status.job`), restore or catch-up (`transfer`). `threadId` adds that thread's saved versions and backup behavior. `wait: true` answers once nothing runs, or after 30 seconds. `cancel: true` stops what is running; what is finished stays.",
+    "Read the backup settings, when threads were last backed up, where to, and the running or last backup, move (`status.job`), restore or catch-up (`transfer`). Its `progress` says the step, the amount done, `secondsSinceMoved` and the `state`: `moving`, however slowly; `quiet`, connected but nothing moved for a minute; or `reconnecting`, which carries on by itself until `givesUpAt`. Only a `failed` status is a failure. Use this instead of looking at processes, connections or files. `threadId` adds that thread's saved versions and backup behavior. `wait: true` answers once nothing runs, or after 30 seconds. `cancel: true` stops what is running; what is finished stays.",
   parameters: ThreadBackupStatusInput,
   success: ThreadBackupOverview,
 }).annotate(Tool.Destructive, false);

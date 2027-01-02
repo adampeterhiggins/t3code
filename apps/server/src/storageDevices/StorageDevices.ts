@@ -26,6 +26,7 @@ import {
   parseDesktopBuild,
   type DesktopBuild,
 } from "@t3tools/shared/desktopBuilds";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Duration from "effect/Duration";
@@ -57,6 +58,15 @@ const KEPT_BUILDS = 3;
 const READ_TIMEOUT = Duration.seconds(12);
 /** A 250 MB build over a slow uplink. A dropped connection fails sooner. */
 const UPLOAD_TIMEOUT = Duration.minutes(30);
+/** A slow transfer takes as long as it takes. One where nothing moves for this long is cut off. */
+const RECEIVE_IDLE_MS = Duration.toMillis(Duration.minutes(2));
+/** Longer, as the end of a file can still be on its way long after the last of it was read. */
+const SEND_IDLE_MS = Duration.toMillis(Duration.minutes(10));
+/** What ssh exits with when the connection is what failed. */
+const SSH_FAILED = 255;
+const CONNECTION_LOST = "The connection to the storage device was lost.";
+/** What a script exits with when its input ended early, as it does when the connection drops. */
+export const INPUT_CUT_OFF = 74;
 /** Where thread backups are, under the device's folder. */
 export const THREAD_BACKUPS_FOLDER = "thread-backups";
 const VAULT_FILE = `${THREAD_BACKUPS_FOLDER}/vault.json`;
@@ -86,6 +96,52 @@ const StateJson = Schema.fromJsonString(State);
 const decodeState = Schema.decodeUnknownEffect(StateJson);
 const encodeState = Schema.encodeEffect(StateJson);
 const EMPTY: State = { own: [], shared: [] };
+
+/**
+ * Whether ssh says it lost the connection. It can still exit with 0: the device reports that the
+ * command finished as soon as it has, before the last of its output has crossed.
+ */
+const lostConnection = (said: string) =>
+  /^(Connection to .* closed by remote host|Read from remote host |Timeout, server |client_loop: )/m.test(
+    said,
+  );
+
+/** Why a command on the device failed, by what ssh exited with and said. */
+const deviceFailure = (failed: {
+  readonly exitCode: number | null;
+  readonly said: string;
+  /** What to say when the connection is what failed. */
+  readonly lost: string;
+  readonly cause: unknown;
+}) => {
+  const { cause, exitCode, said } = failed;
+  const fail = (reason: StorageDeviceError["reason"], message: string) =>
+    new StorageDeviceError({ reason, message, cause });
+  if (exitCode !== null && exitCode !== SSH_FAILED && exitCode !== INPUT_CUT_OFF) {
+    return fail(
+      "folder",
+      /no space left|quota exceeded|disk full/i.test(said)
+        ? "The storage device is full."
+        : "The storage device answered, but its folder could not be used. Its disk may be missing, or the login may not be allowed to write there.",
+    );
+  }
+  if (isSshAuthFailure(said)) {
+    return fail(
+      "key_rejected",
+      "The storage device no longer accepts this machine's key. Remove it and add it again.",
+    );
+  }
+  return said.includes("REMOTE HOST IDENTIFICATION HAS CHANGED")
+    ? fail("host_key", "The storage device answered with a different host key than before.")
+    : fail("unreachable", failed.lost);
+};
+
+export interface TransferOptions {
+  /** How much of the local file an earlier attempt already received. */
+  readonly from?: number;
+  /** Called with the size of every piece that goes by. */
+  readonly onBytes?: (bytes: number) => void;
+}
 
 /** A device with where it came from, as the list shows it. */
 export interface KnownStorageDevice {
@@ -187,17 +243,26 @@ export class StorageDevices extends Context.Service<
       script: string,
       options?: RunSshCommandOptions,
     ) => Effect.Effect<string, StorageDeviceError>;
-    /** Runs a script with a local file on its input. Succeeds only when the script does. */
+    /**
+     * Runs a script with a local file on its input. Succeeds only when the script does. Fails as
+     * `unreachable` when the connection dropped, and it may be worth carrying on.
+     */
     readonly send: (
       device: StorageDevice,
       script: string,
       file: string,
+      options?: {
+        readonly from?: number;
+        /** Each line the script prints meanwhile. What was sent can still be on its way for long. */
+        readonly onPrinted?: (line: string) => void;
+      },
     ) => Effect.Effect<void, StorageDeviceError>;
-    /** Runs a script and writes what it sends to a local file. */
+    /** Runs a script and writes what it sends to a local file. Fails as `send` does. */
     readonly receive: (
       device: StorageDevice,
       script: string,
       file: string,
+      options?: TransferOptions,
     ) => Effect.Effect<void, StorageDeviceError>;
     /** Copies a build there unless it already holds that one or a newer one. */
     readonly saveBuild: (
@@ -389,6 +454,13 @@ const make = Effect.gen(function* () {
     "-i",
     keyPath,
   ];
+  const transferFailed = (cause: unknown) =>
+    new StorageDeviceError({
+      reason: "unreachable",
+      message: CONNECTION_LOST,
+      cause,
+    });
+
   const targetOf = (device: StorageDevice) => ({
     alias: device.host,
     hostname: device.host,
@@ -405,26 +477,16 @@ const make = Effect.gen(function* () {
       remoteCommandArgs: [ssh(script)],
     }).pipe(
       Effect.provide(context),
-      Effect.map((result) => result.stdout),
       Effect.mapError((cause) =>
-        isSshAuthFailure(cause)
-          ? new StorageDeviceError({
-              reason: "key_rejected",
-              message:
-                "The storage device no longer accepts this machine's key. Remove it and add it again.",
-              cause,
-            })
-          : cause.message.includes("REMOTE HOST IDENTIFICATION HAS CHANGED")
-            ? new StorageDeviceError({
-                reason: "unreachable",
-                message: "The storage device answered with a different host key than before.",
-                cause,
-              })
-            : new StorageDeviceError({
-                reason: "unreachable",
-                message: "The storage device did not answer, or its folder could not be read.",
-                cause,
-              }),
+        deviceFailure({
+          exitCode: cause._tag === "SshCommandError" ? cause.exitCode : null,
+          said: cause.message,
+          lost: "The storage device did not answer. It may be off, or not reachable from this machine's network.",
+          cause,
+        }),
+      ),
+      Effect.flatMap(({ stderr, stdout }) =>
+        lostConnection(stderr) ? Effect.fail(transferFailed(stderr)) : Effect.succeed(stdout),
       ),
     );
 
@@ -875,20 +937,13 @@ const make = Effect.gen(function* () {
       shared: state.shared.filter(({ environmentId }) => environmentIds.includes(environmentId)),
     })).pipe(Effect.ignore({ log: true }));
 
-  const transferFailed = (cause: unknown) =>
-    new StorageDeviceError({
-      reason: "unreachable",
-      message: "The connection to the storage device ended before the file was complete.",
-      cause,
-    });
-
   /** Runs `script` with the file's bytes on one of its pipes, which `runSshCommand` reads as text. */
   const spawnTransfer = Effect.fn("StorageDevices.spawnTransfer")(function* (
     device: StorageDevice,
     script: string,
     input?: Stream.Stream<Uint8Array, PlatformError.PlatformError>,
     /** Piped, it has to be read, or a script with a lot to say waits for that. */
-    stderr: "ignore" | "pipe" = "ignore",
+    output: Partial<Record<"stdout" | "stderr", "ignore" | "pipe">> = {},
   ): Effect.fn.Return<ChildProcessSpawner.ChildProcessHandle, StorageDeviceError, Scope.Scope> {
     const command = yield* resolveSshCommand;
     return yield* spawner
@@ -908,11 +963,11 @@ const make = Effect.gen(function* () {
           ],
           {
             forceKillAfter: "1 second",
-            stderr,
+            stderr: output.stderr ?? "ignore",
             ...(input === undefined
               ? { stdin: "ignore" as const }
               : {
-                  stdout: "ignore" as const,
+                  stdout: output.stdout ?? "ignore",
                   stdin: { stream: input, endOnDone: true },
                 }),
           },
@@ -945,35 +1000,109 @@ const make = Effect.gen(function* () {
     },
   );
 
-  const timed = <A, E, R>(transfer: Effect.Effect<A, E, R>) =>
-    transfer.pipe(
-      Effect.timeoutOrElse({
-        duration: UPLOAD_TIMEOUT,
-        orElse: () => Effect.fail(transferFailed("timed out")),
-      }),
+  /** Runs `meanwhile`, waits for the script, and says why it failed if it did. */
+  const finished = Effect.fnUntraced(function* (
+    handle: ChildProcessSpawner.ChildProcessHandle,
+    meanwhile: Effect.Effect<void, StorageDeviceError> = Effect.void,
+  ) {
+    const [said] = yield* Effect.all(
+      [
+        handle.stderr.pipe(
+          Stream.decodeText(),
+          Stream.runFold(
+            () => "",
+            (before, text) => `${before}${text}`.slice(-2000),
+          ),
+          Effect.orElseSucceed(() => ""),
+        ),
+        meanwhile,
+      ],
+      { concurrency: "unbounded" },
     );
+    const exitCode = Number(yield* handle.exitCode.pipe(Effect.mapError(transferFailed)));
+    if (exitCode === 0) return said;
+    return yield* deviceFailure({
+      exitCode,
+      said,
+      lost: CONNECTION_LOST,
+      cause: `exit ${exitCode}: ${said}`,
+    });
+  });
+
+  /** Cuts a transfer off once nothing has moved for a while, however long it takes in all. */
+  const whileMoving = Effect.fnUntraced(function* <A, R>(
+    idleMs: number,
+    transfer: (onBytes: (bytes: number) => void) => Effect.Effect<A, StorageDeviceError, R>,
+  ) {
+    const clock = yield* Clock.clockWith(Effect.succeed);
+    let movedAt = clock.currentTimeMillisUnsafe();
+    const isIdle = Effect.sync(() => clock.currentTimeMillisUnsafe() - movedAt > idleMs);
+    const idle = Effect.sleep("5 seconds").pipe(
+      Effect.andThen(isIdle),
+      Effect.repeat({ until: (over: boolean) => over }),
+      Effect.andThen(Effect.fail(transferFailed("nothing moved"))),
+    );
+    return yield* Effect.raceFirst(
+      transfer(() => {
+        movedAt = clock.currentTimeMillisUnsafe();
+      }),
+      idle,
+    );
+  });
 
   const send: StorageDevices["Service"]["send"] = Effect.fn("StorageDevices.send")(
-    (device, script, file) =>
-      spawnTransfer(device, script, fs.stream(file)).pipe(
-        Effect.flatMap((handle) => succeeded(handle)),
-        Effect.scoped,
-        timed,
+    (device, script, file, { from = 0, onPrinted } = {}) =>
+      whileMoving(SEND_IDLE_MS, (moved) =>
+        spawnTransfer(
+          device,
+          script,
+          fs
+            .stream(file, { offset: from })
+            .pipe(Stream.tap((part) => Effect.sync(() => moved(part.length)))),
+          { stderr: "pipe", stdout: onPrinted === undefined ? "ignore" : "pipe" },
+        ).pipe(
+          Effect.flatMap((handle) =>
+            finished(
+              handle,
+              onPrinted === undefined
+                ? Effect.void
+                : handle.stdout.pipe(
+                    Stream.decodeText(),
+                    Stream.splitLines,
+                    Stream.runForEach((line) => Effect.sync(() => onPrinted(line))),
+                    Effect.mapError(transferFailed),
+                  ),
+            ),
+          ),
+          Effect.scoped,
+        ),
       ),
   );
 
   const receive: StorageDevices["Service"]["receive"] = Effect.fn("StorageDevices.receive")(
-    (device, script, file) =>
-      spawnTransfer(device, script).pipe(
-        Effect.flatMap((handle) =>
-          handle.stdout.pipe(
-            Stream.run(fs.sink(file)),
-            Effect.mapError(transferFailed),
-            Effect.andThen(succeeded(handle)),
+    (device, script, file, options) =>
+      whileMoving(RECEIVE_IDLE_MS, (moved) =>
+        spawnTransfer(device, script, undefined, { stderr: "pipe" }).pipe(
+          Effect.flatMap((handle) =>
+            finished(
+              handle,
+              handle.stdout.pipe(
+                Stream.tap((part) =>
+                  Effect.sync(() => {
+                    moved(part.length);
+                    options?.onBytes?.(part.length);
+                  }),
+                ),
+                Stream.run(fs.sink(file, { flag: (options?.from ?? 0) > 0 ? "a" : "w" })),
+                Effect.mapError(transferFailed),
+              ),
+            ),
           ),
+          Effect.flatMap((said) =>
+            lostConnection(said) ? Effect.fail(transferFailed(said)) : Effect.void,
+          ),
+          Effect.scoped,
         ),
-        Effect.scoped,
-        timed,
       ),
   );
 
@@ -1016,7 +1145,7 @@ const make = Effect.gen(function* () {
 
   const files = yield* StorageFiles.make({
     run,
-    transfer: (device, script, input) => spawnTransfer(device, script, input, "pipe"),
+    transfer: (device, script, input) => spawnTransfer(device, script, input, { stderr: "pipe" }),
     ownFolders: (device) =>
       Effect.map(all, (known) => [
         device.folder,

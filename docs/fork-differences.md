@@ -1549,6 +1549,11 @@ What a change here has to keep:
   one, and each machine writes only its own folder. Nothing outside `thread-backups/` is touched.
 - **A thread's rows leave this machine only once its saved copy has been read back.**
 - **The latest move wins** when two machines hold equal copies: `storedOn.at` and `movedHereAt`.
+- **A slow or dropping connection is normal.** A backup, move, restore or catch-up has no time limit
+  while anything moves. When the connection drops it carries on from the last byte that arrived, and
+  fails only after 15 minutes without any
+  ([`transferMonitor.ts`](../apps/server/src/threadBackups/transferMonitor.ts)). Nothing about a thread
+  changes before everything of it has arrived, so a failure leaves it as it was.
 
 - **What loses data or trusts a new host is the user's to confirm.** An agent's call waits for T3 Code's
   own approval card in its thread ([`UserConfirmations.ts`](../apps/server/src/mcp/UserConfirmations.ts)),
@@ -1560,10 +1565,14 @@ What a change here has to keep:
   and sends it over the link itself. No tool returns a code, and one is never saved to a file for
   an agent's commands, even when the agent asked for a file.
 
+Settings on every client, `t3 backup status` and `t3_backup_status` show how far a running job is: the
+step, how much of it is done and how fast, and whether it is moving, quiet for a minute, or waiting for
+the connection to come back. A machine on an older version shows only how many threads are done.
+
 Agents and the command line (`t3 backup`, `t3 storage-devices`) can do what Settings does with backups
 and storage devices, set a thread's **Backup behavior**, and move threads to the device and back,
 here and on machines linked with full access. Showing the recovery code stays in Settings. On
-mobile you can back up, see the status, set a thread's behavior, and move threads;
+mobile you can back up, catch up, see the status, set a thread's behavior, and move threads;
 turning backups on, the recovery code, and restoring need web or desktop.
 
 **Agents know storage devices by name and work with the files there.** `t3_environment_links` stays

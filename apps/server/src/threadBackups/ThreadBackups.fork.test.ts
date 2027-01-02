@@ -5,6 +5,7 @@ import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -27,9 +28,10 @@ import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import { descriptorOf } from "../peer/PeerLinks.testkit.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as StorageDevices from "../storageDevices/StorageDevices.ts";
-import { layerSshTo } from "../storageDevices/StorageDevices.testkit.ts";
+import { layerSshTo, makeNetwork } from "../storageDevices/StorageDevices.testkit.ts";
 import { makeBackupStore } from "./BackupStore.ts";
 import * as ThreadBackups from "./ThreadBackups.ts";
+import { JobPatience } from "./transferMonitor.ts";
 
 const nas = {
   label: "nas",
@@ -48,6 +50,7 @@ const makeFleet = Effect.gen(function* () {
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-backups-" });
   const home = `${root}/nas`;
   yield* fs.makeDirectory(home);
+  const network = makeNetwork();
 
   const machine = Effect.fn("test.machine")(function* (name: string) {
     const descriptor = descriptorOf(`environment-${name}`, name);
@@ -56,7 +59,7 @@ const makeFleet = Effect.gen(function* () {
         Layer.provideMerge(HistoryTransfer.layer),
         Layer.provideMerge(
           Layer.mergeAll(
-            StorageDevices.layer.pipe(Layer.provide(layerSshTo(home, "hunter2"))),
+            StorageDevices.layer.pipe(Layer.provide(layerSshTo(home, "hunter2", network))),
             ServerSecretStore.layer,
             Layer.succeed(ServerEnvironment.ServerEnvironment, {
               getEnvironmentId: Effect.succeed(descriptor.environmentId),
@@ -97,6 +100,12 @@ const makeFleet = Effect.gen(function* () {
       restore: (input: Parameters<typeof backups.restore>[0]) =>
         backups.restore(input).pipe(Effect.andThen(importDone)),
       importDone,
+      /** The restore that was started last, each time it had something to say. */
+      importJobs: transfers.changes.pipe(
+        Stream.map(({ job }) => job),
+        Stream.filter((job) => job !== null),
+        Stream.takeUntil(({ status }) => status !== "running"),
+      ),
       thread: (id: string) =>
         Context.get(context, ProjectionStore.ProjectionStoreV2)
           .getThreadProjection(ThreadId.make(id))
@@ -122,7 +131,7 @@ const makeFleet = Effect.gen(function* () {
   });
   const stored = (name: string) =>
     `${home}/it's shared/thread-backups/machines/environment-${name}`;
-  return { root, home, machine, stored };
+  return { root, home, machine, stored, network };
 });
 
 const MESSAGES = "orchestration_v2_projection_messages";
@@ -645,4 +654,142 @@ describe("thread backups", () => {
         expect((yield* fs.readDirectory(`${stored("old")}/objects`)).length).toBeLessThan(size);
       }).pipe(Effect.provide(services)),
   );
+
+  describe("over a slow connection that drops", () => {
+    const SIZE = 2_000_000;
+    const ONE = [ThreadId.make("one")];
+    const isConnectionLost = "The connection to the storage device was lost";
+
+    /** Another machine with both threads, and "one" went on with something large on the old one. */
+    const behind = Effect.gen(function* () {
+      const fleet = yield* backedUp;
+      const other = yield* fleet.machine("other");
+      yield* other.backups.setUp({
+        deviceId: other.device.id,
+        recoveryCode: Redacted.make(fleet.code),
+      });
+      yield* other.restore({ mode: "merge" });
+      yield* fleet.old.run(carryOn("one", LATER, "later", false, SIZE));
+      return { ...fleet, other };
+    });
+
+    it.live("sends a backup on from where it dropped, and keeps the last one meanwhile", () =>
+      Effect.gen(function* () {
+        const { old, network } = yield* behind;
+        network.carried = 0;
+        network.bytesPerSecond = 700_000;
+        network.drops = [700_000, 700_000];
+        yield* old.backups.start({});
+        const jobs = yield* old.backups.changes.pipe(
+          Stream.map(({ job }) => job!),
+          Stream.takeUntil(({ status }) => status !== "running"),
+          Stream.runCollect,
+        );
+        expect(jobs.at(-1)).toMatchObject({
+          status: "completed",
+          threadsDone: 1,
+          error: null,
+          progress: { state: "moving", reconnect: null },
+        });
+        const sent = jobs.flatMap(({ progress }) =>
+          progress?.step === "uploading" ? [progress.bytesDone] : [],
+        );
+        expect(sent.some((bytes) => bytes > SIZE * 0.2 && bytes < SIZE * 0.9)).toBe(true);
+        expect(sent).toEqual(sent.toSorted((a, b) => a - b));
+        expect(network.drops).toEqual([]);
+        expect(network.carried).toBeLessThan(SIZE * 1.3);
+        const { versions } = yield* old.backups.thread(ThreadId.make("one"), true);
+        expect(versions[0]).toMatchObject({ messages: 2 });
+      }).pipe(Effect.provide(services)),
+    );
+
+    it.live("fetches a catch-up on from where it dropped, and says so", () =>
+      Effect.gen(function* () {
+        const { old, other, network } = yield* behind;
+        yield* old.backUp();
+        network.carried = 0;
+        network.bytesPerSecond = 700_000;
+        network.drops = [700_000, 700_000];
+        // ssh can report such a cut as a success, which must not pass for the whole file.
+        network.isSuccessFirst = true;
+        yield* other.backups.catchUp;
+        const jobs = yield* Stream.runCollect(other.importJobs);
+        expect(jobs.at(-1)).toMatchObject({
+          status: "completed",
+          purpose: "catch-up",
+          caughtUpThreads: 1,
+        });
+        expect(network.drops).toEqual([]);
+        expect(network.carried).toBeLessThan(SIZE * 1.3);
+        expect(yield* other.count(MESSAGES, "one")).toBe(2);
+        const progress = jobs.flatMap((job) => job.progress ?? []);
+        const downloading = progress.filter(({ step }) => step === "downloading");
+        expect(downloading.some(({ state }) => state === "moving")).toBe(true);
+        expect(downloading.find(({ state }) => state === "reconnecting")).toMatchObject({
+          bytesTotal: expect.any(Number),
+          reconnect: { attempts: 1, reason: expect.stringContaining(isConnectionLost) },
+        });
+        const done = downloading.map(({ bytesDone }) => bytesDone);
+        expect(done).toEqual(done.toSorted((a, b) => a - b));
+      }).pipe(Effect.provide(services)),
+    );
+
+    it.live("leaves the thread as it was when the connection does not come back", () =>
+      Effect.gen(function* () {
+        const { old, other, network } = yield* behind;
+        yield* old.backUp();
+        network.bytesPerSecond = 700_000;
+        for (const restore of [
+          other.backups.catchUp,
+          other.backups.restore({ threadIds: ONE, mode: "replace" }),
+        ]) {
+          network.isDown = false;
+          yield* restore.pipe(Effect.provideService(JobPatience, Duration.seconds(2)));
+          const failed = yield* other.importJobs.pipe(
+            Stream.tap(({ progress }) =>
+              Effect.sync(() => {
+                if (progress?.step === "downloading" && progress.bytesDone > 500_000) {
+                  network.isDown = true;
+                }
+              }),
+            ),
+            Stream.runLast,
+            Effect.map(Option.getOrThrow),
+          );
+          expect(failed).toMatchObject({ status: "failed", updatedThreads: 0 });
+          expect(failed.error).toContain("No thread here was changed.");
+          expect(yield* other.count(MESSAGES, "one")).toBe(1);
+        }
+        network.isDown = false;
+        yield* other.backups.catchUp;
+        expect(yield* other.importDone).toMatchObject({ status: "completed", caughtUpThreads: 1 });
+      }).pipe(Effect.provide(services)),
+    );
+
+    it.live("moves a thread there and back through drops with everything it had", () =>
+      Effect.gen(function* () {
+        const { old, network } = yield* behind;
+        network.drops = [700_000];
+        yield* old.backups.storeThreads(ONE);
+        expect(yield* old.jobDone).toMatchObject({ status: "completed", error: null });
+        expect(network.drops).toEqual([]);
+        network.drops = [700_000];
+        yield* old.backups.bringBackThreads(ONE);
+        expect(yield* old.jobDone).toMatchObject({ status: "completed", error: null });
+        expect(yield* old.count(ITEMS, "one")).toBe(2);
+      }).pipe(Effect.provide(services)),
+    );
+
+    it.live("says soon that the device is away, and what stays as it was", () =>
+      Effect.gen(function* () {
+        const { old, network } = yield* backedUp;
+        network.isDown = true;
+        const startedAt = yield* Clock.currentTimeMillis;
+        const failed = yield* old.backUp();
+        expect(failed.status).toBe("failed");
+        expect(failed.error).toContain("What was saved before is still there.");
+        expect((yield* Clock.currentTimeMillis) - startedAt).toBeLessThan(10_000);
+      }).pipe(Effect.provide(services)),
+    );
+  });
 });

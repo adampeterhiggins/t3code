@@ -1,4 +1,8 @@
 import {
+  historyTransferSummary,
+  historyTransferTitle,
+} from "@t3tools/client-runtime/state/history-transfer";
+import {
   type AtomCommandResult,
   atomCommandFailureMessage,
   isAtomCommandInterrupted,
@@ -20,6 +24,8 @@ import { useState } from "react";
 
 import { requestConfirmDialog } from "../../confirmDialog";
 import type { EnvironmentPresentation } from "../../state/environments";
+import { historyCancel, historyTransferStatus } from "../../state/historyTransfer";
+import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { threadBackupEnvironment, useThreadBackupStatus } from "../../state/threadBackups";
@@ -99,6 +105,10 @@ function BackupRows({ environment }: { readonly environment: EnvironmentPresenta
   const update = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
   const cancel = useAtomCommand(threadBackupEnvironment.cancel);
   const catchUp = useAtomCommand(threadBackupEnvironment.catchUp, { reportFailure: false });
+  const transfer = useEnvironmentQuery(
+    canMaintain ? historyTransferStatus({ environmentId, input: {} }) : null,
+  ).data?.job;
+  const stopTransfer = useAtomCommand(historyCancel);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   if (settings === undefined || status === null) {
     return <SettingsRow title={gt`Loading backups…`} role="status" />;
@@ -281,30 +291,44 @@ function BackupRows({ environment }: { readonly environment: EnvironmentPresenta
             title={gt`Catch up from other machines`}
             description={gt`Adds what other machines did to threads that are on this one too, after each backup. Threads carried on in both places are left alone.`}
             status={
-              status.behindThreads > 0
-                ? gt`${plural(
-                    { count: status.behindThreads },
-                    {
-                      one: part`${{ count: status.behindThreads }} thread went on elsewhere.`,
-                      other: part`${{ count: status.behindThreads }} threads went on elsewhere.`,
-                    },
-                  )}`
-                : undefined
+              transfer?.purpose === "catch-up" && transfer.status !== "completed" ? (
+                <span className="tabular-nums">
+                  {`${historyTransferTitle(transfer, messages)} · ${historyTransferSummary(transfer, messages)}`}
+                </span>
+              ) : status.behindThreads > 0 ? (
+                gt`${plural(
+                  { count: status.behindThreads },
+                  {
+                    one: part`${{ count: status.behindThreads }} thread went on elsewhere.`,
+                    other: part`${{ count: status.behindThreads }} threads went on elsewhere.`,
+                  },
+                )}`
+              ) : undefined
             }
             control={
               <div className="flex items-center gap-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!canMaintain || running}
-                  onClick={() =>
-                    void catchUp({ environmentId, input: {} }).then((result) =>
-                      report(result, gt`Could not catch up`),
-                    )
-                  }
-                >
-                  <T>Catch up now</T>
-                </Button>
+                {transfer?.purpose === "catch-up" && transfer.status === "running" ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void stopTransfer({ environmentId, input: {} })}
+                  >
+                    <T>Stop</T>
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!canMaintain || running || transfer?.status === "running"}
+                    onClick={() =>
+                      void catchUp({ environmentId, input: {} }).then((result) =>
+                        report(result, gt`Could not catch up`),
+                      )
+                    }
+                  >
+                    <T>Catch up now</T>
+                  </Button>
+                )}
                 <Switch
                   checked={settings.catchUp}
                   disabled={!canWrite}

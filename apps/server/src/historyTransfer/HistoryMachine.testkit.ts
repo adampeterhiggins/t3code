@@ -210,12 +210,25 @@ export const seedThread = Effect.fnUntraced(function* (
   yield* fileSystem.writeFileString(path.join(config.attachmentsDir, `${attachment}.png`), "png!");
 });
 
+/** Bytes that do not compress. */
+const noise = (length: number) => {
+  let seed = 1;
+  return Uint8Array.from({ length }, () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return seed & 255;
+  });
+};
+
 /** Another finished exchange in a seeded thread, with everything a run leaves behind. */
 export const carryOn = Effect.fnUntraced(function* (
   name: string,
   time: string,
   suffix = "later",
   running = false,
+  /** How large its attachment is. It does not compress. */
+  attachmentBytes?: number,
 ) {
   const sink = yield* EventSink.EventSinkV2;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
@@ -283,7 +296,10 @@ export const carryOn = Effect.fnUntraced(function* (
       } as never,
     ],
   });
-  yield* fileSystem.writeFileString(path.join(config.attachmentsDir, `${attachment}.png`), "png!");
+  yield* fileSystem.writeFile(
+    path.join(config.attachmentsDir, `${attachment}.png`),
+    attachmentBytes === undefined ? Buffer.from("png!") : noise(attachmentBytes),
+  );
 });
 
 export const seedProject = Effect.fnUntraced(function* (id: string, workspaceRoot: string) {

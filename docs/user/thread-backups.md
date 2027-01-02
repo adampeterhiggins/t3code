@@ -45,6 +45,16 @@ Restored threads keep their identity, so one that is also on another machine sti
 
 **Catch up now** adds what other machines did to threads that are on this one too. Turn on **Catch up from other machines** to do it after each backup; it is off to begin with. A thread carried on in both places is left alone and listed. After that it no longer counts as behind, until either copy changes.
 
+## On a slow or patchy connection
+
+A backup, move, restore or catch-up can take as long as it needs. Settings show what it is doing and how much is done, on desktop, web and mobile:
+
+- **Downloading… · 8 MB of 21 MB · 250 KB/s**: it is moving, however slowly.
+- **Nothing has moved for a while**: still connected, but nothing came through for a minute.
+- **Connection lost. Trying again…**: it carries on from where it was once the device can be reached. You do not have to do anything.
+
+It fails only after 15 minutes without anything coming through, or within a few seconds if the device cannot be reached at the start. A thread changes only after everything for it has arrived, so nothing is left half done. Start it again when you have a connection; a backup then sends only what is missing.
+
 ## Turn backups off, or remove the device
 
 Turning backups off, or removing the storage device, leaves what is saved there. Threads that live on the device open again once backups are back on, and T3 Code asks you to move them back before it removes the device. To delete one machine's backups, choose the machine under **Browse…**, then **Delete…**. If no other copy of some threads can be found, it lists them before you confirm. It checks the machine you are on and the other backups, so another of your machines may still have them. To keep them, restore them first.
@@ -56,7 +66,7 @@ Backups are in `thread-backups` in the folder you chose for the device. T3 Code 
 ```sh
 t3 storage-devices add nas.local --user me   # asks for the password if the login needs one
 t3 backup setup nas                      # start here, or --recovery-code - to use what is there
-t3 backup status
+t3 backup status                         # also how far a running backup, move, restore or catch-up is
 t3 backup now
 t3 backup settings --keep-versions 20    # without options, shows the settings
 t3 backup settings --thread <thread-id>  # its backup behavior. Add --behavior on, off or follow to set it
