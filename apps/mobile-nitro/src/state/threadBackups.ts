@@ -1,5 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
+  createHistoryTransferEnvironmentAtoms,
+  currentRestore,
+} from "@t3tools/client-runtime/state/history-transfer";
+import {
   createCanBackUpThreadsAtom,
   createThreadBackupEnvironmentAtoms,
   runThreadBackupJob,
@@ -8,6 +12,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-backups";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { HistoryTransferStatus } from "@t3tools/contracts/historyTransfer";
 import type {
   ThreadBackupJob,
   ThreadBackupStartInput,
@@ -22,6 +27,8 @@ import { appAtomRegistry } from "./registry.ts";
 import { connectedEnvironmentIdsAtom, environmentServerConfigsAtom } from "./threadList.ts";
 
 export const threadBackupEnvironment = createThreadBackupEnvironmentAtoms(connectionAtomRuntime);
+export const historyTransferEnvironment =
+  createHistoryTransferEnvironmentAtoms(connectionAtomRuntime);
 
 export const canBackUpThreadsAtom = createCanBackUpThreadsAtom({
   configsAtom: environmentServerConfigsAtom,
@@ -29,6 +36,7 @@ export const canBackUpThreadsAtom = createCanBackUpThreadsAtom({
 });
 
 const NO_STATUS = Atom.make(AsyncResult.initial<ThreadBackupStatus>());
+const NO_TRANSFER = Atom.make(AsyncResult.initial<HistoryTransferStatus>());
 
 export const useCanBackUpThreads = (environmentId: EnvironmentId): boolean =>
   useAtomValue(canBackUpThreadsAtom(environmentId));
@@ -40,6 +48,15 @@ export const useThreadBackupStatus = (environmentId: EnvironmentId | null) =>
       ? NO_STATUS
       : threadBackupEnvironment.status({ environmentId, input: {} }),
   );
+
+/** The running or last restore or catch-up, where this client may start one. */
+export function useCurrentRestore(environmentId: EnvironmentId) {
+  const allowed = useAtomValue(threadBackupEnvironment.catchUp.permissionAtom(environmentId));
+  const status = useAtomValue(
+    allowed ? historyTransferEnvironment.status({ environmentId, input: {} }) : NO_TRANSFER,
+  );
+  return currentRestore(AsyncResult.getOrElse(status, () => null));
+}
 
 /** Where a thread on a storage device can go on. */
 export function useStoredThreadMachines(

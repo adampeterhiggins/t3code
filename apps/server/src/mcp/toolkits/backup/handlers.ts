@@ -6,6 +6,8 @@ import type {
   ThreadBackupSettingsResult,
 } from "@t3tools/contracts/threadBackupTools";
 import type { HistoryTransferError } from "@t3tools/contracts/historyTransfer";
+import type { TransferProgress } from "@t3tools/contracts/transferProgress";
+import * as Clock from "effect/Clock";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
@@ -45,11 +47,31 @@ const settingsNow = Effect.flatMap(ThreadBackups.ThreadBackups, (backups) =>
   backups.settings.pipe(Effect.mapError(refused)),
 );
 
+/** Counted by the machine that runs the job, whose clock the time is from. */
+const withAge = <Job extends { readonly status: string; readonly progress?: TransferProgress }>(
+  job: Job | null,
+  nowMs: number,
+): Job | null =>
+  job?.progress === undefined || job.status !== "running"
+    ? job
+    : {
+        ...job,
+        progress: {
+          ...job.progress,
+          secondsSinceMoved: Math.max(
+            0,
+            Math.round((nowMs - Date.parse(job.progress.lastMovedAt)) / 1000),
+          ),
+        },
+      };
+
 /** What runs for backups now: a backup or a move, and a restore or a catch-up. */
 const readRunning = Effect.gen(function* () {
   const backups = yield* ThreadBackups.ThreadBackups;
-  const status = yield* backups.status;
-  const transfer = yield* backups.transfer;
+  const now = yield* Clock.currentTimeMillis;
+  const current = yield* backups.status;
+  const status = { ...current, job: withAge(current.job, now) };
+  const transfer = withAge(yield* backups.transfer, now);
   return {
     status,
     transfer,

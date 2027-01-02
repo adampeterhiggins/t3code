@@ -21,6 +21,7 @@ import {
 } from "./manifest.ts";
 import type { VaultKeys } from "./recoveryCode.ts";
 import { readSealedFile, SealedFileError, sealFile } from "./sealedFile.ts";
+import { CurrentMonitor, throughDrops } from "./transferMonitor.ts";
 
 /** One command line on the device must not grow past what its shell takes. */
 const NAMES_PER_COMMAND = 200;
@@ -77,12 +78,18 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
   const remote = (...names: ReadonlyArray<string>) =>
     `"$T"/${shellSingleQuote([StorageDevices.THREAD_BACKUPS_FOLDER, ...names].join("/"))}`;
   const own = (...names: ReadonlyArray<string>) => remote("machines", environmentId, ...names);
+  const runOnce = (script: string, options?: Parameters<typeof devices.run>[2]) =>
+    devices.run(device, inFolder(script), options);
+  /** For scripts that can run twice, as the connection can drop after one ran. */
   const run = (script: string, options?: Parameters<typeof devices.run>[2]) =>
-    devices.run(device, inFolder(script), options).pipe(Effect.mapError(deviceFailed));
-  const send = (script: string, file: string) =>
-    devices.send(device, inFolder(script), file).pipe(Effect.mapError(deviceFailed));
-  const receive = (script: string, file: string) =>
-    devices.receive(device, inFolder(script), file).pipe(Effect.mapError(deviceFailed));
+    throughDrops(() => runOnce(script, options)).pipe(Effect.mapError(deviceFailed));
+  const sizeOf = (file: string) =>
+    Effect.promise(() =>
+      NodeFSP.stat(file).then(
+        ({ size }) => size,
+        () => 0,
+      ),
+    );
   const local = <A>(attempt: () => Promise<A>) =>
     Effect.tryPromise({
       try: attempt,
@@ -93,6 +100,78 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
           cause,
         }),
     });
+
+  /**
+   * Fetches what `script` writes into `file`. With `isSteady` it writes the same each time, so a
+   * dropped connection carries on from the last byte that arrived.
+   */
+  const download = Effect.fn("BackupStore.download")(function* (
+    script: string,
+    file: string,
+    isSteady: boolean,
+  ) {
+    const monitor = yield* CurrentMonitor;
+    yield* throughDrops((earlier) =>
+      Effect.gen(function* () {
+        const from = earlier === 0 || !isSteady ? 0 : yield* sizeOf(file);
+        yield* devices.receive(
+          device,
+          inFolder(from === 0 ? script : `${script} | tail -c +${from + 1}`),
+          file,
+          { from, onBytes: (bytes) => monitor.move(isSteady ? bytes : 0) },
+        );
+      }),
+    );
+  }, Effect.mapError(deviceFailed));
+
+  /**
+   * Sends `file` to `incoming` there, and runs `then` once all of it arrived. A dropped connection
+   * carries on from what the device has. `then` can run twice.
+   */
+  const upload = Effect.fn("BackupStore.upload")(function* (
+    file: string,
+    incoming: string,
+    then: string,
+  ) {
+    const monitor = yield* CurrentMonitor;
+    const size = yield* sizeOf(file);
+    let arrived = 0;
+    const arrive = (held: number) => {
+      if (held === arrived) return;
+      monitor.move(held - arrived);
+      arrived = held;
+    };
+    // What ssh took is not there yet, and may not be for minutes, so the device says what it has.
+    // It stops with the connection, as it can no longer print.
+    const report = `( while sleep 1 >/dev/null 2>&1 && wc -c < ${incoming}; do :; done ) & reporter=$!`;
+    yield* throughDrops((earlier) =>
+      Effect.gen(function* () {
+        let from = 0;
+        if (earlier > 0) {
+          const held = yield* runOnce(`if [ -e ${incoming} ]; then wc -c < ${incoming}; fi`);
+          // Longer than the file, something of a connection that was given up on came after all.
+          from = Number(held) > size ? 0 : Number(held);
+          arrive(from);
+        }
+        yield* devices.send(
+          device,
+          inFolder(
+            [
+              `mkdir -p ${own()} || exit 1`,
+              ...(from === 0 ? [`: > ${incoming} || exit 1`] : []),
+              report,
+              `cat >> ${incoming}; saved=$?; kill $reporter 2>/dev/null; [ $saved -eq 0 ] || exit 1`,
+              `[ "$(wc -c < ${incoming})" -eq ${size} ] || exit ${StorageDevices.INPUT_CUT_OFF}`,
+              then,
+            ].join("\n"),
+          ),
+          file,
+          { from, onPrinted: (held) => arrive(Number(held)) },
+        );
+        arrive(size);
+      }),
+    );
+  }, Effect.mapError(deviceFailed));
 
   const readVault = Effect.gen(function* () {
     const file = remote("vault.json");
@@ -134,10 +213,12 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
     const folder = path.join(workDir, "manifests");
     yield* local(() => NodeFSP.mkdir(folder, { recursive: true }));
     const archive = path.join(workDir, "manifests.tar");
-    yield* receive(
+    yield* download(
       // An empty list would make tar fail, and the folder is missing before the first backup.
       `cd ${remote("machines")} 2>/dev/null || exit 0; set -- */manifest; [ -e "$1" ] || exit 0; tar -cf - "$@"`,
       archive,
+      // Other machines write theirs at any time.
+      false,
     );
     const manifests = new Map<EnvironmentId, MachineManifest>();
     const { size } = yield* local(() => NodeFSP.stat(archive));
@@ -215,10 +296,12 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
       Tar.create({ file: archive, cwd: folder, portable: true }, ["sizes", ...files.keys()]),
     );
     const incoming = own(`.incoming-${batch}`);
-    yield* send(
-      // A dropped connection ends tar as the archive's end would, so the sizes decide.
-      `mkdir -p ${own("objects")} ${incoming} && cd ${incoming} && tar -xf - && while read -r size name; do [ "$(wc -c < "$name")" -eq "$size" ] || exit 1; done < sizes && rm sizes && mv -f * ${own("objects")}/ && cd / && rmdir ${incoming}`,
+    const arrived = own(`.incoming-${batch}.tar`);
+    yield* upload(
       archive,
+      arrived,
+      // An archive that was cut off can look whole, so the sizes decide.
+      `mkdir -p ${own("objects")} ${incoming} && cd ${incoming} && tar -xf ${arrived} && while read -r size name; do [ "$(wc -c < "$name")" -eq "$size" ] || exit 1; done < sizes && rm sizes && mv -f * ${own("objects")}/ && cd / && rmdir ${incoming} && rm -f ${arrived}`,
     );
     yield* local(() => NodeFSP.rm(archive));
   });
@@ -248,15 +331,12 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
         })(),
       );
     });
-    const { size } = yield* local(() => NodeFSP.stat(file));
     const incoming = own(`.incoming-manifest-${yield* random.uuidV4().pipe(Effect.orDie)}`);
     const current = own("manifest");
-    yield* send(
-      `mkdir -p ${own()} && cat > ${incoming} && [ "$(wc -c < ${incoming})" -eq ${size} ]`,
-      file,
-    );
+    yield* upload(file, incoming, "true");
     const answer = yield* run(
-      `held=; if [ -e ${current} ]; then held=$(cksum < ${current}); fi; if [ "$held" = ${shellSingleQuote(previousChecksum)} ]; then mv -f ${incoming} ${current} && cksum < ${current}; else rm -f ${incoming}; echo changed; fi`,
+      // Gone already, it is in place: the connection dropped before the answer to an earlier try.
+      `if [ ! -e ${incoming} ]; then cksum < ${current}; exit; fi; held=; if [ -e ${current} ]; then held=$(cksum < ${current}); fi; if [ "$held" = ${shellSingleQuote(previousChecksum)} ]; then mv -f ${incoming} ${current} && cksum < ${current}; else echo changed; fi`,
     );
     if (answer.trim() === "changed") {
       return yield* new ThreadBackupError({
@@ -289,9 +369,10 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
     for (let at = 0; at < names.length; at += NAMES_PER_COMMAND) {
       const wanted = new Set(names.slice(at, at + NAMES_PER_COMMAND));
       const archive = path.join(folder, "incoming.tar");
-      yield* receive(
+      yield* download(
         `cd ${remote("machines", from, "objects")} && tar -cf - ${[...wanted].filter((name) => OBJECT_NAME.test(name)).join(" ")}`,
         archive,
+        true,
       );
       yield* unpack(archive, folder, (name) => wanted.has(name));
       yield* local(() => NodeFSP.rm(archive));
@@ -318,10 +399,11 @@ export const makeBackupStore = Effect.fn("BackupStore.make")(function* (
     if (!MACHINE_NAME.test(machine)) return true;
     const folder = remote("machines", machine);
     const aside = remote("machines", `.removing-${machine}`);
-    const answer = yield* run(
+    // Not twice: after a drop partway, nothing there would look like nothing to delete.
+    const answer = yield* runOnce(
       `[ -e ${folder} ] || exit 0; rm -rf ${aside} && mv ${folder} ${aside} || exit 1; held=; if [ -e ${aside}/manifest ]; then held=$(cksum < ${aside}/manifest); fi; if [ "$held" = ${shellSingleQuote(checksum)} ]; then rm -rf ${aside}; else mv ${aside} ${folder} && echo changed; fi`,
       { timeoutMs: 120_000 },
-    );
+    ).pipe(Effect.mapError(deviceFailed));
     return answer.trim() !== "changed";
   });
 

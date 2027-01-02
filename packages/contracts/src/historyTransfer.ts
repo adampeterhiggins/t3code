@@ -3,6 +3,7 @@ import * as Schema from "effect/Schema";
 
 import { IsoDateTime, NonNegativeInt, ProjectId, ThreadId } from "./baseSchemas.ts";
 import { ThreadGroups } from "./settings.ts";
+import { TransferProgress } from "./transferProgress.ts";
 
 /** Bumped when an older T3 Code could not read a newer archive even with the same schema. */
 export const HISTORY_ARCHIVE_FORMAT_VERSION = 1;
@@ -139,6 +140,8 @@ export type HistoryTransferFailedThread = typeof HistoryTransferFailedThread.Typ
 export const HistoryTransferJob = Schema.Struct({
   id: Schema.String,
   kind: Schema.Literals(["export", "import"]),
+  /** What an import from a storage device is for. */
+  purpose: Schema.optionalKey(Schema.Literals(["restore", "catch-up"])),
   path: Schema.String,
   status: Schema.Literals(["running", "completed", "failed", "cancelled"]),
   phase: Schema.Literals(["preparing", "threads", "attachments", "finishing"]),
@@ -158,6 +161,8 @@ export const HistoryTransferJob = Schema.Struct({
   /** The first threads left out, each with why; `failedThreadCount` counts them all. */
   failedThreads: Schema.Array(HistoryTransferFailedThread),
   failedThreadCount: NonNegativeInt,
+  /** As it last was. Only for an import from a storage device. */
+  progress: Schema.optionalKey(TransferProgress),
   error: Schema.NullOr(Schema.String),
   startedAt: IsoDateTime,
   finishedAt: Schema.NullOr(IsoDateTime),

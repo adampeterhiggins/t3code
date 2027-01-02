@@ -1,5 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
+  historyTransferSummary,
+  historyTransferTitle,
+} from "@t3tools/client-runtime/state/history-transfer";
+import {
   type AtomCommandResult,
   atomCommandFailureMessage,
   isAtomCommandInterrupted,
@@ -23,8 +27,10 @@ import type { SettingsRoutes } from "../../routes.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { serverEnvironment } from "../../state/server.ts";
 import {
+  historyTransferEnvironment,
   requestThreadBackupJob,
   threadBackupEnvironment,
+  useCurrentRestore,
   useThreadBackupStatus,
 } from "../../state/threadBackups.ts";
 import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
@@ -49,6 +55,7 @@ export function ThreadBackupsScreen() {
   const status = AsyncResult.getOrElse(result, () => null);
   const canStart = useAtomValue(threadBackupEnvironment.start.permissionAtom(environmentId));
   const canWrite = useAtomValue(serverEnvironment.updateSettings.permissionAtom(environmentId));
+  const restore = useCurrentRestore(environmentId);
   const [starting, setStarting] = useState(false);
   const [catchingUp, setCatchingUp] = useState(false);
 
@@ -199,7 +206,27 @@ export function ThreadBackupsScreen() {
             disabled={!canWrite}
             onChange={(next) => save({ catchUp: next })}
           />
-          {canStart ? (
+          {restore === null ? null : (
+            <TextBlock
+              key="restore"
+              title={historyTransferTitle(restore, m)}
+              lines={[historyTransferSummary(restore, m)]}
+              {...(restore.status === "failed" ? { tone: "danger" as const } : {})}
+            />
+          )}
+          {restore?.status === "running" ? (
+            <ActionRow
+              key="stop"
+              icon="stop.fill"
+              title={m(msg("Stop"))}
+              onPress={() =>
+                void runAtomCommand(appAtomRegistry, historyTransferEnvironment.cancel, {
+                  environmentId,
+                  input: {},
+                })
+              }
+            />
+          ) : canStart ? (
             <ActionRow
               key="now"
               icon="arrow.down.circle"

@@ -48,8 +48,11 @@ export class HistoryTransfer extends Context.Service<
     /** Runs an import that gets its folders by itself, such as from a storage device. */
     readonly startImportWork: (
       path: string,
+      purpose: NonNullable<HistoryTransferJob["purpose"]>,
       work: (
-        onProgress: (progress: HistoryImporter.HistoryImportProgress) => Effect.Effect<void>,
+        onProgress: (
+          progress: HistoryImporter.HistoryImportProgress & Pick<HistoryTransferJob, "progress">,
+        ) => Effect.Effect<void>,
       ) => Effect.Effect<void, HistoryTransferError>,
     ) => Effect.Effect<HistoryTransferJob, HistoryTransferError>;
     /** Stops the running transfer and waits until nothing half-written is left. */
@@ -78,6 +81,7 @@ const make = Effect.gen(function* () {
     kind: HistoryTransferJob["kind"],
     path: string,
     work: Effect.Effect<Partial<HistoryTransferJob>, HistoryTransferError>,
+    purpose?: HistoryTransferJob["purpose"],
   ) {
     const { job: previous } = yield* SubscriptionRef.get(current);
     if (previous?.status === "running") {
@@ -89,6 +93,7 @@ const make = Effect.gen(function* () {
     const job: HistoryTransferJob = {
       id: yield* random.uuidV4().pipe(Effect.orDie),
       kind,
+      ...(purpose === undefined ? {} : { purpose }),
       path,
       status: "running",
       phase: "preparing",
@@ -174,7 +179,7 @@ const make = Effect.gen(function* () {
 
   const startImportWork: HistoryTransfer["Service"]["startImportWork"] = Effect.fn(
     "HistoryTransfer.startImportWork",
-  )((path, work) => start("import", path, Effect.as(work(update), {})));
+  )((path, purpose, work) => start("import", path, Effect.as(work(update), {}), purpose));
 
   return HistoryTransfer.of({
     preview: importer.preview,

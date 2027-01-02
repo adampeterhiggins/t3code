@@ -103,6 +103,7 @@
     "./speech": "./src/speech.ts",
     "./storageDevice": "./src/storageDevice.ts",
     "./threadBackup": "./src/threadBackup.ts",
+    "./transferProgress": "./src/transferProgress.ts",
     "./threadBackupTools": "./src/threadBackupTools.ts",
     "./t3ProjectFile": "./src/t3ProjectFile.ts",
     "./terminal": "./src/terminal.ts",

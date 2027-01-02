@@ -1,4 +1,8 @@
 import {
+  historyTransferSummary,
+  historyTransferTitle,
+} from "@t3tools/client-runtime/state/history-transfer";
+import {
   type AtomCommandResult,
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -13,7 +17,6 @@ import {
 import { msg, part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useState } from "react";
 
-import type { MessageResolver } from "../../i18n/messages";
 import { isWindowsPlatform } from "../../lib/utils";
 import { readLocalApi } from "../../localApi";
 import { useProjects } from "../../state/entities";
@@ -159,54 +162,6 @@ function HistoryTransferRows({ environment }: { readonly environment: Environmen
   );
 }
 
-function jobTitle(job: HistoryTransferJob, resolve: MessageResolver) {
-  const exporting = job.kind === "export";
-  switch (job.status) {
-    case "running":
-      return resolve(exporting ? msg("Exporting threads") : msg("Importing threads"));
-    case "completed":
-      return resolve(exporting ? msg("Export finished") : msg("Import finished"));
-    case "cancelled":
-      return resolve(exporting ? msg("Export stopped") : msg("Import stopped"));
-    case "failed":
-      return resolve(exporting ? msg("Export failed") : msg("Import failed"));
-  }
-}
-
-function jobSummary(job: HistoryTransferJob, resolve: MessageResolver): string {
-  if (job.status === "failed") return job.error ?? resolve(msg("An error occurred."));
-  if (job.status === "cancelled") {
-    return resolve(
-      job.kind === "export"
-        ? msg("The unfinished folder was removed.")
-        : msg("The threads added so far stay. Import again to add the rest."),
-    );
-  }
-  if (job.status === "running") {
-    switch (job.phase) {
-      case "preparing":
-        return resolve(msg("Reading the history…"));
-      case "threads":
-        return resolve(
-          msg`${{ done: job.threadsDone + job.failedThreadCount }} of ${{ total: job.threadsTotal }} threads`,
-        );
-      case "attachments":
-        return resolve(msg("Copying attachments…"));
-      case "finishing":
-        return resolve(msg("Finishing…"));
-    }
-  }
-  const count = job.threadsDone - job.caughtUpThreads;
-  if (job.kind === "export") {
-    return resolve(
-      msg`${plural({ count }, { one: part`${{ count }} thread saved.`, other: part`${{ count }} threads saved.` })}`,
-    );
-  }
-  return resolve(
-    msg`${plural({ count }, { one: part`${{ count }} thread added.`, other: part`${{ count }} threads added.` })} ${{ existing: job.existingThreads }} were already here.`,
-  );
-}
-
 const BEHIND_REASONS = {
   "changed-here": msg("carried on here too"),
   running: msg("running here"),
@@ -259,10 +214,11 @@ function TransferRow({
   const caughtUp = job.caughtUpThreads;
   return (
     <SettingsRow
-      title={jobTitle(job, messages)}
+      title={historyTransferTitle(job, messages)}
       description={
         <span className="wrap-anywhere tabular-nums">
-          {jobSummary(job, messages)} <span className="select-text font-mono">{job.path}</span>
+          {historyTransferSummary(job, messages)}{" "}
+          <span className="select-text font-mono">{job.path}</span>
         </span>
       }
       status={

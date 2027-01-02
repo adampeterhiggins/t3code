@@ -198,6 +198,7 @@
     "./state/git": "./src/state/git.ts",
     "./state/command-output": "./src/state/commandOutput.ts",
     "./state/guest-share": "./src/state/guestShare.ts",
+    "./state/history-transfer": "./src/state/historyTransfer.ts",
     "./state/item-support": "./src/state/itemSupport.ts",
     "./state/models": "./src/state/models.ts",
     "./state/new-thread-project": "./src/state/newThreadProject.ts",

@@ -17,6 +17,8 @@ import {
   StorageDevicesReadResult,
 } from "@t3tools/contracts/threadBackupTools";
 import type { HistoryTransferJob } from "@t3tools/contracts/historyTransfer";
+import type { TransferProgress, TransferStep } from "@t3tools/contracts/transferProgress";
+import * as Clock from "effect/Clock";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -110,9 +112,55 @@ const follow = Effect.fn("cli.backup.follow")(
     ),
 );
 
+const STEPS: Record<TransferStep, string> = {
+  preparing: "Looking at what is saved",
+  "saving-here": "Backing up what is here first",
+  uploading: "Sending",
+  downloading: "Downloading",
+  importing: "Adding threads to the history",
+  checking: "Checking what was saved",
+  finishing: "Finishing",
+};
+
+const formatProgress = (progress: TransferProgress) => {
+  const { step, bytesDone, bytesTotal, bytesPerSecond, state, reconnect } = progress;
+  const moved =
+    bytesTotal !== null
+      ? `: ${formatBytes(bytesDone)} of ${formatBytes(bytesTotal)}`
+      : bytesDone > 0
+        ? `: ${formatBytes(bytesDone)}`
+        : "";
+  const line = `${STEPS[step]}${moved}`;
+  switch (state) {
+    case "moving":
+      return bytesPerSecond === 0 ? line : `${line}, ${formatBytes(bytesPerSecond)}/s`;
+    case "quiet":
+      return `${line}. Connected, but nothing has moved for ${count(Math.floor((progress.secondsSinceMoved ?? 60) / 60), "minute")}.`;
+    case "reconnecting":
+      return `${line}. The connection dropped. Trying again until ${formatLocalMinute(reconnect?.givesUpAt ?? progress.lastMovedAt)}, and carrying on from here.`;
+  }
+};
+
+const SAY_EVERY_MS = 10_000;
+/** Says what a job does each time that changes, and now and then how far it is. */
+const showProgress = () => {
+  let said = "";
+  let saidAt = 0;
+  return Effect.fnUntraced(function* (progress: TransferProgress) {
+    const now = yield* Clock.currentTimeMillis;
+    const kind = `${progress.step} ${progress.state}`;
+    if (kind === said && now - saidAt < SAY_EVERY_MS) return;
+    said = kind;
+    saidAt = now;
+    yield* Console.error(formatProgress(progress));
+  });
+};
+
 const showBackup = () => {
+  const show = showProgress();
   let shown = 0;
   return (job: ThreadBackupJob) => {
+    if (job.progress !== undefined) return show(job.progress);
     if (job.threadsDone < shown + 100) return Effect.void;
     shown = job.threadsDone;
     return Console.error(
@@ -128,20 +176,51 @@ const followTransfer = Effect.fn("cli.backup.followTransfer")(function* (
   tools: MachineTools,
   started: HistoryTransferJob,
 ) {
-  const progress = makeProgress();
+  const show = showProgress();
+  const showThreads = makeProgress();
   const job = yield* follow(
     tools,
     started,
     ({ transfer }) => transfer,
     (current) =>
-      progress(
-        current.phase,
-        current.threadsDone + current.failedThreadCount,
-        current.threadsTotal,
-      ),
+      current.progress === undefined
+        ? showThreads(
+            current.phase,
+            current.threadsDone + current.failedThreadCount,
+            current.threadsTotal,
+          )
+        : show(current.progress),
   );
   return job.status === "completed" ? job : yield* stopped(job.error);
 });
+
+const JOBS: Record<ThreadBackupJob["kind"], string> = {
+  backup: "A backup",
+  store: "A move to the storage device",
+  "bring-back": "A move off the storage device",
+};
+
+const formatRunning = ({ status, transfer }: ThreadBackupOverview) => {
+  const { job } = status;
+  return [
+    ...(job?.status === "running"
+      ? [
+          `${JOBS[job.kind]} is running, ${job.threadsDone} of ${count(job.threadsTotal, "thread")} done.`,
+          ...(job.progress === undefined ? [] : [formatProgress(job.progress)]),
+        ]
+      : []),
+    ...(transfer?.status === "running"
+      ? [
+          `${transfer.purpose === "catch-up" ? "A catch-up" : "A restore"} is running, ${transfer.threadsDone} of ${count(transfer.threadsTotal, "thread")} done.`,
+          ...(transfer.progress === undefined ? [] : [formatProgress(transfer.progress)]),
+        ]
+      : transfer?.status === "failed"
+        ? [
+            `The last ${transfer.purpose === "catch-up" ? "catch-up" : "restore"} failed: ${transfer.error ?? "the server log says why."}`,
+          ]
+        : []),
+  ];
+};
 
 const formatStatus = (status: ThreadBackupStatus) => {
   if (status.device === null) {
@@ -162,24 +241,26 @@ const formatStatus = (status: ThreadBackupStatus) => {
       ? []
       : [`${count(status.behindThreads, "thread")} here went further on another machine.`]),
     ...(status.error === null ? [] : [`The last attempt failed: ${status.error}`]),
-    ...(status.job?.status === "running"
-      ? [`Running now: ${status.job.threadsDone}/${status.job.threadsTotal} threads.`]
-      : []),
   ];
 };
 
 const commonFlags = { ...liveLocationFlags, machine: machineFlag, json: jsonFlag };
 
 const statusCommand = Command.make("status", commonFlags).pipe(
-  Command.withDescription("Say when threads were last backed up, and what went wrong."),
+  Command.withDescription(
+    "Say when threads were last backed up, what went wrong, and how far a running backup, move, restore or catch-up is.",
+  ),
   Command.withHandler((flags) =>
     withMachineTools(
       flags,
       CLIENT,
       Effect.fn("cli.backup.status")(function* (tools) {
-        const { status } = yield* readOverview(tools);
-        if (flags.json) return yield* printJson(status);
-        for (const line of formatStatus(status)) yield* Console.log(line);
+        const overview = yield* readOverview(tools);
+        const { status, transfer = null } = overview;
+        if (flags.json) return yield* printJson({ ...status, transfer });
+        for (const line of [...formatStatus(status), ...formatRunning(overview)]) {
+          yield* Console.log(line);
+        }
       }),
     ),
   ),

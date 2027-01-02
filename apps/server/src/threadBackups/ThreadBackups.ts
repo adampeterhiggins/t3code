@@ -140,6 +140,7 @@ import {
   readMarks,
   type ThreadMark,
 } from "./threadFiles.ts";
+import { asStep, CurrentMonitor, watched } from "./transferMonitor.ts";
 
 /** What a restore unpacks at once. */
 const RESTORE_BATCH_BYTES = 128 * 1024 * 1024;
@@ -231,6 +232,14 @@ const toBackupError = (detail: string) => (cause: unknown) =>
 const errorText = (cause: unknown) =>
   toBackupError("The backup stopped because of a problem. The server log says why.")(cause).detail;
 
+/** What a job that lost the device leaves behind, and what to do about it. */
+const LEFT_BY_JOB: Record<ThreadBackupJob["kind"], string> = {
+  backup: "What was saved before is still there. The next backup sends only what is missing.",
+  store: "The threads are still on this machine. Move them again once the device can be reached.",
+  "bring-back":
+    "The threads are still on the storage device. Move them again once it can be reached.",
+};
+
 const toTransferError = (cause: unknown) =>
   isHistoryTransferError(cause)
     ? cause
@@ -238,7 +247,7 @@ const toTransferError = (cause: unknown) =>
         reason: "failed",
         detail: isThreadBackupError(cause)
           ? cause.detail
-          : "The restore stopped. Threads already restored are kept.",
+          : "It stopped because of a problem. The server log says why.",
         cause,
       });
 
@@ -666,24 +675,33 @@ const make = Effect.gen(function* () {
       finishedAt: null,
     };
     yield* SubscriptionRef.set(job, started);
-    const fiber = yield* deviceLock.withPermit(work).pipe(
-      Effect.onExit((exit) =>
-        Effect.gen(function* () {
-          const finishedAt = DateTime.formatIso(yield* DateTime.now);
-          if (Exit.isSuccess(exit)) return yield* updateJob({ status: "completed", finishedAt });
-          if (Cause.hasInterrupts(exit.cause)) {
-            return yield* updateJob({ status: "cancelled", finishedAt });
-          }
-          const error = toBackupError("It stopped because of a problem. The server log says why.")(
-            Cause.squash(exit.cause),
-          );
-          yield* Effect.logWarning("thread backup work failed", { kind, cause: exit.cause });
-          yield* updateJob({ status: "failed", error: error.detail, finishedAt });
-        }),
-      ),
-      Effect.ignoreCause,
-      Effect.forkIn(layerScope),
-    );
+    const fiber = yield* deviceLock
+      .withPermit(
+        watched({ publish: (progress) => updateJob({ progress }), isContacted: false }, work),
+      )
+      .pipe(
+        Effect.mapError((error) =>
+          error.reason === "device"
+            ? failure("device", `${error.detail} ${LEFT_BY_JOB[kind]}`, error)
+            : error,
+        ),
+        Effect.onExit((exit) =>
+          Effect.gen(function* () {
+            const finishedAt = DateTime.formatIso(yield* DateTime.now);
+            if (Exit.isSuccess(exit)) return yield* updateJob({ status: "completed", finishedAt });
+            if (Cause.hasInterrupts(exit.cause)) {
+              return yield* updateJob({ status: "cancelled", finishedAt });
+            }
+            const error = toBackupError(
+              "It stopped because of a problem. The server log says why.",
+            )(Cause.squash(exit.cause));
+            yield* Effect.logWarning("thread backup work failed", { kind, cause: exit.cause });
+            yield* updateJob({ status: "failed", error: error.detail, finishedAt });
+          }),
+        ),
+        Effect.ignoreCause,
+        Effect.forkIn(layerScope),
+      );
     yield* Ref.set(running, fiber);
     return started;
   }, starting.withPermit);
@@ -713,6 +731,32 @@ const make = Effect.gen(function* () {
     ),
   );
 
+  const attachmentsHere = fs.readDirectory(config.attachmentsDir).pipe(
+    Effect.orElseSucceed((): Array<string> => []),
+    Effect.map((names) => new Set(names)),
+  );
+  const attachmentsToFetch = (
+    chosen: ReadonlyArray<Pick<Candidate, "version">>,
+    here: ReadonlySet<string>,
+  ) =>
+    [...new Set(chosen.flatMap(({ version }) => version.attachments))].filter(
+      (name) => !here.has(name) && path.basename(name) === name,
+    );
+  /** What is fetched for these, with its sizes. */
+  const filesToFetch = (
+    from: MachineManifest,
+    chosen: ReadonlyArray<Pick<Candidate, "version">>,
+    attachments: ReadonlyArray<string>,
+  ) =>
+    new Map(
+      [
+        ...chosen.flatMap(({ version }) => [version.head, version.content]),
+        ...attachments.flatMap((name) => from.attachments[name] ?? []),
+      ].map(({ name, bytes }) => [name, bytes]),
+    );
+  const bytesOf = (files: ReadonlyMap<string, number>) =>
+    [...files.values()].reduce((total, bytes) => total + bytes, 0);
+
   /** Fetches threads from one machine's folder and writes them as a folder an import reads. */
   const fetchArchive = Effect.fn("ThreadBackups.fetchArchive")(
     function* (
@@ -720,7 +764,12 @@ const make = Effect.gen(function* () {
       from: MachineManifest,
       chosen: ReadonlyArray<Pick<Candidate, "threadId" | "version">>,
       workDir: string,
-      options: { readonly tasks: boolean; readonly attachments: boolean },
+      options: {
+        readonly tasks: boolean;
+        readonly attachments: boolean;
+        /** Where this part is in all that gets downloaded. */
+        readonly part?: { readonly done: number; readonly total: number };
+      },
     ) {
       const newer = chosen.find(({ version }) => version.schemaVersion > BUILD_MIGRATION_HEAD);
       if (newer !== undefined) {
@@ -735,21 +784,13 @@ const make = Effect.gen(function* () {
         await NodeFSP.mkdir(path.join(archive, ARCHIVE_ATTACHMENTS), { recursive: true });
         await NodeFSP.mkdir(sealed);
       });
-      const here = new Set(
-        options.attachments
-          ? yield* fs.readDirectory(config.attachmentsDir).pipe(Effect.orElseSucceed(() => []))
-          : [],
-      );
       const attachments = options.attachments
-        ? [...new Set(chosen.flatMap(({ version }) => version.attachments))].filter(
-            (name) => !here.has(name) && path.basename(name) === name,
-          )
+        ? attachmentsToFetch(chosen, yield* attachmentsHere)
         : [];
-      const names = [
-        ...chosen.flatMap(({ version }) => [version.head.name, version.content.name]),
-        ...attachments.flatMap((name) => from.attachments[name]?.name ?? []),
-      ];
-      yield* store.getObjects(from.environmentId, [...new Set(names)], sealed);
+      const files = filesToFetch(from, chosen, attachments);
+      const monitor = yield* CurrentMonitor;
+      yield* monitor.step("downloading", options.part ?? { done: 0, total: bytesOf(files) });
+      yield* store.getObjects(from.environmentId, [...files.keys()], sealed);
       yield* Effect.forEach(
         attachments,
         (name) => {
@@ -839,6 +880,13 @@ const make = Effect.gen(function* () {
     ) as never;
     const failed: Array<HistoryTransferJob["failedThreads"][number]> = [];
     const kept: Array<HistoryTransferJob["behindThreads"][number]> = [];
+    const here = yield* attachmentsHere;
+    const sizes = batches.map((batch) =>
+      bytesOf(filesToFetch(batch[0]!.from, batch, attachmentsToFetch(batch, here))),
+    );
+    const total = sizes.reduce((sum, bytes) => sum + bytes, 0);
+    let done = 0;
+    const monitor = yield* CurrentMonitor;
     for (const [index, batch] of batches.entries()) {
       const { from } = batch[0]!;
       const isLast = batches.slice(index + 1).every((later) => later[0]!.from !== from);
@@ -847,7 +895,10 @@ const make = Effect.gen(function* () {
         const archive = yield* fetchArchive(connection, from, batch, yield* scopedWorkDir, {
           tasks: options.tasks === true && isLast,
           attachments: true,
+          part: { done, total },
         });
+        done += sizes[index]!;
+        yield* monitor.step("importing");
         const copied = batch.filter(({ threadId }) => options.copies?.has(threadId));
         if (copied.length > 0) {
           yield* copyAsNewThreads(
@@ -860,6 +911,7 @@ const make = Effect.gen(function* () {
           { source: archive, ...mapHomeFrom(from) },
           (progress) => {
             latest = { ...latest, ...progress };
+            monitor.move(0);
             return onProgress({
               ...Object.fromEntries(COUNTED.map((key) => [key, sums[key] + (latest[key] ?? 0)])),
               failedThreads: [...failed, ...(latest.failedThreads ?? [])].slice(0, LISTED_THREADS),
@@ -873,6 +925,7 @@ const make = Effect.gen(function* () {
       failed.push(...(latest.failedThreads ?? []));
       kept.push(...(latest.behindThreads ?? []));
     }
+    yield* monitor.step("finishing");
     yield* onProgress({ phase: "finishing" });
     const failedIds = new Set<string>(failed.map(({ threadId }) => threadId));
     return {
@@ -1594,15 +1647,42 @@ const make = Effect.gen(function* () {
   const lastTransfer = yield* Ref.make<string | null>(null);
   const startRestore = <E>(
     { device }: Connection,
+    purpose: NonNullable<HistoryTransferJob["purpose"]>,
     work: (
       onProgress: (progress: HistoryImporter.HistoryImportProgress) => Effect.Effect<void>,
     ) => Effect.Effect<unknown, E>,
   ) =>
     transfers
-      .startImportWork(device.label, (onProgress) =>
-        deviceLock
-          .withPermit(work(onProgress))
-          .pipe(Effect.asVoid, Effect.mapError(toTransferError)),
+      .startImportWork(device.label, purpose, (onProgress) =>
+        Effect.suspend(() => {
+          let changed = 0;
+          return deviceLock
+            .withPermit(
+              watched(
+                { publish: (progress) => onProgress({ progress }), isContacted: true },
+                work((progress) => {
+                  changed = progress.threadsDone ?? changed;
+                  return onProgress(progress);
+                }),
+              ),
+            )
+            .pipe(
+              Effect.asVoid,
+              Effect.mapError((cause) => {
+                const { reason, detail } = toTransferError(cause);
+                // Each thread changes all at once, after everything of it arrived.
+                const left =
+                  changed === 0
+                    ? "No thread here was changed."
+                    : `${changed} ${changed === 1 ? "thread" : "threads"} here had been added or updated by then, and ${changed === 1 ? "stays" : "stay"}.`;
+                return new HistoryTransferError({
+                  reason,
+                  detail: `${detail} ${left} Run it again once that is solved.`,
+                  cause,
+                });
+              }),
+            );
+        }),
       )
       .pipe(Effect.tap(({ id }) => Ref.set(lastTransfer, id)));
 
@@ -1732,7 +1812,7 @@ const make = Effect.gen(function* () {
           tasks: input.threadIds === undefined && input.projectIds === undefined,
           replace: deletedHere(plan),
         };
-        return yield* startRestore(connection, (onProgress) =>
+        return yield* startRestore(connection, "restore", (onProgress) =>
           importCandidates(connection, plan, options, onProgress).pipe(
             Effect.andThen(({ tried }) => noteBehind(manifests, tried)),
           ),
@@ -1741,21 +1821,24 @@ const make = Effect.gen(function* () {
 
       const exact = yield* planExact(input, manifests, here);
       if (exact.mode === "copy") {
-        return yield* startRestore(connection, (onProgress) =>
+        return yield* startRestore(connection, "restore", (onProgress) =>
           importCandidates(connection, exact.plan, { copies: exact.family }, onProgress),
         );
       }
       const { only, plan, row } = exact;
-      return yield* startRestore(connection, (onProgress) =>
+      return yield* startRestore(connection, "restore", (onProgress) =>
         Effect.gen(function* () {
           // What is here now has to be safe before it goes, and no older version makes room for it.
           // Anything it gains after that is not, and keeps it from being replaced.
           const safe =
             row?.deleted === false
-              ? (yield* save(connection, {
-                  wanted: ({ threadId }) => threadId === only,
-                  prune: false,
-                })).get(environmentId)?.threads[only]?.updatedAt
+              ? (yield* asStep(
+                  "saving-here",
+                  save(connection, {
+                    wanted: ({ threadId }) => threadId === only,
+                    prune: false,
+                  }),
+                )).get(environmentId)?.threads[only]?.updatedAt
               : null;
           const replace = new Map([[only as string, safe ?? null]]);
           const { failed } = yield* importCandidates(connection, plan, { replace }, onProgress);
@@ -1790,7 +1873,7 @@ const make = Effect.gen(function* () {
     const connection = yield* connect();
     const manifests = yield* look(connection);
     const plan = planCatchUp(manifests, yield* threadsHere(manifests));
-    return yield* startRestore(connection, (onProgress) =>
+    return yield* startRestore(connection, "catch-up", (onProgress) =>
       importCandidates(connection, plan, {}, onProgress).pipe(
         Effect.andThen(({ tried }) => noteBehind(manifests, tried)),
       ),
@@ -1842,10 +1925,13 @@ const make = Effect.gen(function* () {
           const entry = manifest.threads[threadId]!;
           return { threadId, entry, version: entry.versions.at(-1)! };
         });
-        yield* fetchArchive(connection, manifest, saved, yield* scopedWorkDir, {
-          tasks: false,
-          attachments: false,
-        });
+        yield* asStep(
+          "checking",
+          fetchArchive(connection, manifest, saved, yield* scopedWorkDir, {
+            tasks: false,
+            attachments: false,
+          }),
+        );
         const now = yield* DateTime.now;
         // When its backup was written, so an older state of the device can be told from it.
         const storedOn = { deviceId: device.id, label: device.label, at: manifest.writtenAt };
@@ -2051,8 +2137,11 @@ const make = Effect.gen(function* () {
         const left = new Set(stored.map((id) => rows.get(id)!.storedOn!));
         // The device in use goes last, since what was read last is what settings show.
         for (const deviceId of [...[...left].filter((id) => id !== current), undefined]) {
-          yield* Effect.flatMap(connect(deviceId), (connection) =>
-            save(connection, { wanted: ({ threadId }) => moved.has(threadId), prune: false }),
+          yield* asStep(
+            "finishing",
+            Effect.flatMap(connect(deviceId), (connection) =>
+              save(connection, { wanted: ({ threadId }) => moved.has(threadId), prune: false }),
+            ),
           ).pipe(Effect.ignore({ log: true }));
         }
         yield* updateJob({ threadsDone: threadIds.length });

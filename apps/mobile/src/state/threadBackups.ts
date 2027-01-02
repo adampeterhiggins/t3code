@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+import { createHistoryTransferEnvironmentAtoms } from "@t3tools/client-runtime/state/history-transfer";
 import {
   createCanBackUpThreadsAtom,
   createThreadBackupEnvironmentAtoms,
@@ -19,6 +20,8 @@ import { useEnvironmentQuery } from "./query";
 import { environmentServerConfigsAtom } from "./server";
 
 export const threadBackupEnvironment = createThreadBackupEnvironmentAtoms(connectionAtomRuntime);
+export const historyTransferEnvironment =
+  createHistoryTransferEnvironmentAtoms(connectionAtomRuntime);
 
 export const canBackUpThreadsAtom = createCanBackUpThreadsAtom({
   configsAtom: environmentServerConfigsAtom,

@@ -43,6 +43,7 @@ import {
   readThreadShapes,
   type ThreadMark,
 } from "./threadFiles.ts";
+import { CurrentMonitor } from "./transferMonitor.ts";
 
 /** Sent together, so a backup of thousands of threads is not thousands of connections. */
 const BATCH_BYTES = 32 * 1024 * 1024;
@@ -205,6 +206,8 @@ export const saveThreads = Effect.fn("ThreadBackups.saveThreads")(function* (inp
   const { label } = yield* (yield* ServerEnvironment.ServerEnvironment).getDescriptor;
   const repositories = yield* RepositoryIdentityResolver.RepositoryIdentityResolver;
 
+  const monitor = yield* CurrentMonitor;
+  yield* monitor.step("preparing");
   const before = yield* store.readManifests(keys, workDir);
   const objects = yield* store.listObjects;
   const now = DateTime.formatIso(yield* DateTime.now);
@@ -274,6 +277,7 @@ export const saveThreads = Effect.fn("ThreadBackups.saveThreads")(function* (inp
       (input.storing?.has(row.threadId) === true || (input.wanted(row, rows) && !isSaved(row))),
   );
   yield* onProgress({ phase: "threads", threadsTotal: changed.length });
+  yield* monitor.step("uploading");
   const marks =
     changed.length >= SCAN_MARKS_FROM ? yield* readMarks(reader) : new Map<string, ThreadMark>();
 
@@ -455,12 +459,14 @@ export const saveThreads = Effect.fn("ThreadBackups.saveThreads")(function* (inp
       });
     }
     threadsDone += 1;
+    monitor.move(0);
     if (batch.isFull()) yield* flush;
     yield* onProgress({ threadsDone });
   }
   yield* flush;
 
   yield* onProgress({ phase: "finishing" });
+  yield* monitor.step("finishing");
   const { keepVersions, keepDeletedDays } = settings.threadBackups;
   const deletedSince = DateTime.formatIso(
     DateTime.subtract(yield* DateTime.now, { days: keepDeletedDays }),

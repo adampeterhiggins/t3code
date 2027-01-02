@@ -9,6 +9,7 @@ import {
   ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
+import { TransferProgress } from "./transferProgress.ts";
 
 const withDefault = <S extends Schema.Top>(schema: S, value: S["Type"] & S["Encoded"]) =>
   schema.pipe(Schema.withDecodingDefault(Effect.succeed(value)));
@@ -53,6 +54,8 @@ export const ThreadBackupJob = Schema.Struct({
   threadsTotal: NonNegativeInt,
   /** Sent to the device so far. */
   bytesSent: NonNegativeInt,
+  /** As it last was. Left out by servers from before they told. */
+  progress: Schema.optionalKey(TransferProgress),
   error: Schema.NullOr(Schema.String),
   startedAt: IsoDateTime,
   finishedAt: Schema.NullOr(IsoDateTime),

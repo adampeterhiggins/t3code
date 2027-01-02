@@ -1,6 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { StaticScreenProps } from "@react-navigation/native";
 import {
+  currentRestore,
+  historyTransferSummary,
+  historyTransferTitle,
+} from "@t3tools/client-runtime/state/history-transfer";
+import {
   type AtomCommandResult,
   atomCommandFailureMessage,
   isAtomCommandInterrupted,
@@ -23,8 +28,10 @@ import { ListActionRow } from "../../components/ui/ListActionRow";
 import { ListRowLayout } from "../../components/ui/ListRowLayout";
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import { useEnvironmentServerConfig } from "../../state/entities";
+import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import {
+  historyTransferEnvironment,
   requestThreadBackupJob,
   threadBackupEnvironment,
   useThreadBackupStatus,
@@ -86,6 +93,13 @@ function Backups({
   const update = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
   const cancel = useAtomCommand(threadBackupEnvironment.cancel);
   const catchUp = useAtomCommand(threadBackupEnvironment.catchUp, { reportFailure: false });
+  const canRestore = useAtomValue(threadBackupEnvironment.catchUp.permissionAtom(environmentId));
+  const stopRestore = useAtomCommand(historyTransferEnvironment.cancel);
+  const restore = currentRestore(
+    useEnvironmentQuery(
+      canRestore ? historyTransferEnvironment.status({ environmentId, input: {} }) : null,
+    ).data,
+  );
   const [starting, setStarting] = useState(false);
   const [catchingUp, setCatchingUp] = useState(false);
   const summary = threadBackupSummary(status, m);
@@ -202,7 +216,21 @@ function Backups({
               disabled={!canWrite}
               onValueChange={(next) => save({ catchUp: next })}
             />
-            {canStart ? (
+            {restore === null ? null : (
+              <ListRowLayout
+                label={historyTransferTitle(restore, m)}
+                {...(restore.status === "failed"
+                  ? { problem: historyTransferSummary(restore, m) }
+                  : { description: historyTransferSummary(restore, m) })}
+              />
+            )}
+            {restore?.status === "running" ? (
+              <ListActionRow
+                icon="stop.fill"
+                label={gt`Stop`}
+                onPress={() => void stopRestore({ environmentId, input: {} })}
+              />
+            ) : canStart ? (
               <ListActionRow
                 icon="arrow.down.circle"
                 label={gt`Catch up now`}

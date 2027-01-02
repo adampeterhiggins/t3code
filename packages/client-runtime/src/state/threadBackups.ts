@@ -22,6 +22,7 @@ import { mSource, msg, part, plural, select, type M } from "gt-i18n";
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import { type ElapsedUnit, formatRelativeTimeSentence } from "../relativeTime.ts";
 import type { EnvironmentThreadShell } from "./models.ts";
+import { transferProgressText } from "./historyTransfer.ts";
 import { threadCanStartHandoff, threadHandoffClosesComposer } from "./peerLinks.ts";
 import {
   atomCommandFailureMessage,
@@ -181,12 +182,27 @@ const threadCount = (count: number, resolve: M) =>
 
 /** What a running job has done so far. */
 function threadBackupJobText(job: ThreadBackupJob, resolve: M = mSource): string {
+  const { progress } = job;
+  if (
+    progress !== undefined &&
+    (progress.state !== "moving" ||
+      !["preparing", "uploading", "finishing"].includes(progress.step))
+  ) {
+    return transferProgressText(progress, resolve);
+  }
   if (job.phase === "preparing") return resolve(msg("Looking for what changed…"));
   if (job.phase === "finishing") return resolve(msg("Finishing…"));
-  const progress = resolve(
+  const threads = resolve(
     msg`${{ done: job.threadsDone }} of ${{ total: job.threadsTotal }} threads`,
   );
-  return job.bytesSent === 0 ? progress : `${progress} · ${formatBytes(job.bytesSent)}`;
+  const speed = progress?.bytesPerSecond ?? 0;
+  return [
+    threads,
+    job.bytesSent === 0 ? null : formatBytes(job.bytesSent),
+    speed === 0 ? null : resolve(msg`${{ size: formatBytes(speed) }}/s`),
+  ]
+    .filter((text) => text !== null)
+    .join(" · ");
 }
 
 /** What a running job is called. */
