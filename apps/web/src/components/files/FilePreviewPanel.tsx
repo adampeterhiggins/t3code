@@ -1,4 +1,5 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { workspaceAssetResource } from "@t3tools/client-runtime/workspace-asset-resource";
 import { type FileTabMode, useRightPanelStore } from "~/rightPanelStore";
 import {
   DownloadIcon,
@@ -178,7 +179,6 @@ import {
   RENDER_MARKDOWN_STORAGE_KEY,
   resolveFilePreviewPath,
   shouldShowFileExplorer,
-  workspaceAssetResource,
 } from "./filePreviewMode";
 import { setMarkdownTaskChecked } from "@t3tools/shared/markdownTaskEdits";
 import {
@@ -258,10 +258,9 @@ function WorkspaceImagePreview(props: {
   const reference = mediaFileReference(props.absolutePath, props.workspaceRoot);
   const media = workspaceAssetResource({
     kind: "media-file",
-    threadRef: props.threadRef,
-    draft: props.draft,
+    threadId: props.draft ? null : props.threadRef.threadId,
     workspaceRoot: props.workspaceRoot,
-    absolutePath: props.absolutePath,
+    path: props.absolutePath,
   });
   // A missing workspace image must not fall back to the same path on the client.
   const resource =
@@ -389,10 +388,9 @@ export function WorkspaceBrowserPreview(props: {
   const pdf = isPdfPreviewFile(props.absolutePath);
   const resource = workspaceAssetResource({
     kind: pdf ? "media-file" : "workspace-file",
-    threadRef: props.threadRef,
-    draft: props.draft,
+    threadId: props.draft ? null : props.threadRef.threadId,
     workspaceRoot: props.workspaceRoot,
-    absolutePath: props.absolutePath,
+    path: props.absolutePath,
   });
   const assetRevision = withRefreshRevision(props.workspaceMutationId, props.refreshRevision ?? 0);
   // Each workspace mutation or manual refresh re-mints the URL: a file outside the workspace is
@@ -544,10 +542,9 @@ function WorkspaceVideoPreview(props: {
 }) {
   const resource = workspaceAssetResource({
     kind: "media-file",
-    threadRef: props.threadRef,
-    draft: props.draft,
+    threadId: props.draft ? null : props.threadRef.threadId,
     workspaceRoot: props.workspaceRoot,
-    absolutePath: props.absolutePath,
+    path: props.absolutePath,
   });
   // Each workspace mutation re-mints the URL, so an edited file loads its new bytes.
   const openAssetUrl = useOpenAssetUrlState(
@@ -607,10 +604,9 @@ function WorkspaceAudioPreview(props: {
   const gt = useGT();
   const resource = workspaceAssetResource({
     kind: "media-file",
-    threadRef: props.threadRef,
-    draft: props.draft,
+    threadId: props.draft ? null : props.threadRef.threadId,
     workspaceRoot: props.workspaceRoot,
-    absolutePath: props.absolutePath,
+    path: props.absolutePath,
   });
   const openAssetUrl = useOpenAssetUrlState(
     props.environmentId,
