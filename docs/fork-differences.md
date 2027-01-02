@@ -2298,15 +2298,14 @@ acting as a client caller labelled with the token's name, plus `t3_approval_resp
 answering a thread's approvals (upstream's `t3_pending_request_respond` answers questions but
 refuses approvals) and `t3_thread_delete`, which sends the app's own `thread.delete` command. It acts as the user, in any permission mode, and
 threads it starts with `t3_thread_launch` record the token's label.
+Both authenticate with an environment bearer token, never a cookie: `/mcp/query` needs
+`orchestration:read`, `/mcp/operate` also `orchestration:operate`.
 
 Upstream's thread agents cannot delete threads. Here `/mcp` has its own `t3_thread_delete` for them,
 on their machine and on ones linked with full access. The user confirms each one on T3 Code's card in
 the agent's thread, where the question says what is lost and whether a copy is left, as far as the
 storage device shows. A linked machine deletes only what was confirmed, and refuses once the thread,
 its children or its copies changed. Nothing blocks deleting the only copy: it is the user's to decide.
-
-Both authenticate with an environment bearer token, never a cookie: `/mcp/query` needs
-`orchestration:read`, `/mcp/operate` also `orchestration:operate`.
 
 Tokens come from **Settings → Sharing & access → Agent access** (`POST /api/auth/agent-access-tokens`,
 `access: "read" | "operate"`) or `t3 auth session issue --read-only` / `--operate`. Each token is a

@@ -72,7 +72,7 @@ const copyLines = Effect.fn("threadDelete.copyLines")(function* (
       const lines = [];
       if (backup === null && others.length === 0) {
         lines.push(
-          `WARNING: no other copy was found of it. ${lost}${device === null ? ` Thread backups are off on ${machine}.` : ""}`,
+          `WARNING: no other copy of it was found. ${lost}${device === null ? ` Thread backups are off on ${machine}.` : ""}`,
         );
       }
       if (backup !== null) {
@@ -86,7 +86,7 @@ const copyLines = Effect.fn("threadDelete.copyLines")(function* (
     }),
     Effect.catch(({ detail }) =>
       Effect.succeed([
-        `WARNING: T3 Code could not check for a backup of it. ${detail} ${moved.length > 0 ? `Its copy on ${listed(moved)} stays.` : lost}`,
+        `WARNING: T3 Code could not check for a backup of it. ${detail} ${moved.length > 0 ? `Its copy on ${listed(moved)} stays.` : "Unless there is one, or another machine still has the thread, it is gone for good."}`,
       ]),
     ),
   );

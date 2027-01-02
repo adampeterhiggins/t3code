@@ -1322,7 +1322,7 @@ describe.concurrent("backup tools", () => {
       // Nothing saved yet, then saved by another machine only.
       yield* old.run(seedThread("new"));
       for (const id of ["one", "new"]) old.shells.set(id, idle);
-      const lost = "no other copy was found of it. Unless another machine still has it, it is gone";
+      const lost = "no other copy of it was found. Unless another machine still has it, it is gone";
       expect(yield* question(old, "new")).toEqual([expect.stringContaining(`WARNING: ${lost}`)]);
       other.shells.set("one", idle);
       expect(yield* question(other, "one")).toEqual(["Its copy on old stays."]);
