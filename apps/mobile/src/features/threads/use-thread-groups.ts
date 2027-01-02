@@ -38,10 +38,11 @@ export function useThreadGroups() {
     [environments, groups, updateSettings],
   );
 
-  /** Whether Automations lists its settled threads; off on any environment counts as off. */
-  const automationsShowSettled = [...serverConfigs.values()].every(
-    (config) => config.settings.automationsShowSettled,
+  /** Whether Automations lists its settled threads; null while the environments disagree. */
+  const settledChoices = new Set(
+    [...serverConfigs.values()].map((config) => config.settings.automationsShowSettled),
   );
+  const automationsShowSettled = settledChoices.size > 1 ? null : !settledChoices.has(false);
   const setAutomationsShowSettled = useCallback(
     (value: boolean) => {
       for (const environment of environments) {

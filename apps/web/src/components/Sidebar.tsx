@@ -1542,9 +1542,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const handleNewThreadRef = useRef(newThreadContext.handleNewThread);
 
   const settledThreadKeys = new Set(
-    settledThreads.map((thread) =>
-      scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
-    ),
+    [
+      ...settledThreads,
+      // Groups and Automations can list their settled threads among the others.
+      ...[...groupedThreads, ...automationThreads].filter(
+        (thread) => thread.settledOverride === "settled",
+      ),
+    ].map(sidebarThreadKey),
   );
   const settledThreadKeysRef = useRef(settledThreadKeys);
 
@@ -2391,6 +2395,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         return (
           thread !== undefined &&
           readThreadSection(key) === originSection &&
+          // A section can list settled threads among the others, which the sweep passes over.
+          (action === "unsnooze" ||
+            (action === "unsettle") === (thread.settledOverride === "settled")) &&
           serverConfigs.has(thread.environmentId)
         );
       };
@@ -4643,7 +4650,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               ? "unhide"
                               : section === "snoozed"
                                 ? "unsnooze"
-                                : section === "settled"
+                                : section === "settled" || settledThreadKeys.has(threadKey)
                                   ? "unsettle"
                                   : "settle"
                           }

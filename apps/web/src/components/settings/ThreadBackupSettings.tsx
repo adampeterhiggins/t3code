@@ -279,14 +279,14 @@ function BackupRows({ environment }: { readonly environment: EnvironmentPresenta
           />
           <SettingsRow
             title={gt`Catch up from other machines`}
-            description={gt`Adds what other machines did to threads that are on this one too, after each backup. Threads carried on in both places are left alone.`}
+            description={gt`Adds what other machines did to threads that are on this one too, after each backup. Settling and un-settling carry over too. Threads carried on in both places are left alone.`}
             status={
               status.behindThreads > 0
                 ? gt`${plural(
                     { count: status.behindThreads },
                     {
-                      one: part`${{ count: status.behindThreads }} thread went on elsewhere.`,
-                      other: part`${{ count: status.behindThreads }} threads went on elsewhere.`,
+                      one: part`${{ count: status.behindThreads }} thread changed elsewhere.`,
+                      other: part`${{ count: status.behindThreads }} threads changed elsewhere.`,
                     },
                   )}`
                 : undefined

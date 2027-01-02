@@ -907,7 +907,7 @@ change catch up on their next run. Threads a task's runs started keep the id aft
 deleted, and a fork does not inherit it. The web sidebar and mobile thread list show these threads
 under a built-in **Automations** page, picked by default, which ranks below Hidden and user groups
 and above snooze, settlement, and pins. Automations rows have their own thread view and cannot be
-dragged. The shared server setting `automationsShowSettled` (default on) set to false sends that
+dragged. A settled one is dimmed and offers Un-settle, as in a user group. The shared server setting `automationsShowSettled` (default on) set to false sends that
 environment's settled automation threads to Settled instead; web and desktop set it from
 Automations' menu under **Settings → General → Thread groups**, mobile beside its groups' settled
 switches.
@@ -1497,9 +1497,11 @@ Code: [`threadTranscript.ts`](../apps/web/src/lib/threadTranscript.ts),
 tool activity, plans, attachments, tabs, groups and drafts keep their ids. Import also reads a copy
 of a `userdata` folder. A thread imported before gets what the source added since, in one transaction,
 unless it was carried on or is running here, or was never imported; those are listed with the reason
-(`catchUp.ts`). Threads already present also take the source's newer sidebar group and settled state,
-and thread groups their settings, unless those were changed here since the last import; `--overwrite`
-replaces them anyway (`organizationSync.ts`). Projects are matched by repository and then by folder, and scheduled tasks arrive switched off. `--map-home OLD=NEW` moves project,
+(`catchUp.ts`). Threads already present also take the source's newer sidebar group, and thread groups
+their settings, unless those were changed here since the last import. Of two copies settled or
+un-settled apart, the latest choice wins, by the time the thread keeps for it
+([`settlement.ts`](../apps/server/src/historyTransfer/settlement.ts)), unless the thread was carried on
+here. `--overwrite` replaces them anyway (`organizationSync.ts`). Projects are matched by repository and then by folder, and scheduled tasks arrive switched off. `--map-home OLD=NEW` moves project,
 worktree and checkpoint folders to another home folder and leaves chat text alone. Sign-ins,
 secrets, other settings, live provider sessions, Home Screen widgets and checkpoint snapshots stay
 behind.
@@ -1538,7 +1540,8 @@ stays, and threads that live there can still be moved back. A thread's **Backup 
 settings, or is always or never on. One recovery code opens the backups of all your machines;
 full-access links pass it on with the device, and a new Mac needs only the device and the code. Each
 thread is listed once, whichever machine saved it. Restore and catch-up go through history import, so
-its rules on threads carried on here apply.
+its rules on threads carried on here apply. Catch-up also settles and un-settles copies that are
+otherwise equal, by the same latest choice: each machine's manifest says when it last did either.
 
 What a change here has to keep:
 
@@ -1548,6 +1551,9 @@ What a change here has to keep:
 - **A manifest is written last and replaced whole**, so a backup that is cut off leaves the previous
   one, and each machine writes only its own folder. Nothing outside `thread-backups/` is touched.
 - **A thread's rows leave this machine only once its saved copy has been read back.**
+- **Another machine's settle is written as `thread.metadata-updated`**, never `thread.settled`, which
+  would run the settle script again. A manifest without `settlement`, from an older T3 Code, changes
+  nothing.
 - **The latest move wins** when two machines hold equal copies: `storedOn.at` and `movedHereAt`.
 
 - **What loses data or trusts a new host is the user's to confirm.** An agent's call waits for T3 Code's
@@ -1629,7 +1635,7 @@ row that way, the newest copy is listed beside it. Counts in the **Machines** fi
 copy, and a filter that leaves out the chosen copy's machine shows the other one. On web and desktop a
 `+` on the row's location icon lists every location on hover and opens the copy you pick; mobile names
 the other machine there. Settle, archive and delete name the machine they act on. It is display only:
-nothing is written to either copy, and the shown copy's own pin, group, settled, snoozed and hidden
+nothing is written to either copy by it, and the shown copy's own pin, group, settled, snoozed and hidden
 state applies. Notifications still come from each machine.
 
 The client can only match threads it has loaded, so an older settled copy that is still unloaded is

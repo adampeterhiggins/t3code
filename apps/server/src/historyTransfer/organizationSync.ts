@@ -15,6 +15,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 
+import { replacesSettlement, settlementFields, settlementOf } from "./settlement.ts";
 import { THREADS_TABLE } from "./tables.ts";
 
 const SourceSettings = Schema.Struct({
@@ -36,7 +37,6 @@ export type SourceSettings = typeof SourceSettings.Type;
  */
 const ImportedFiling = Schema.Struct({
   groupName: Schema.optionalKey(Schema.NullOr(Schema.String)),
-  settled: Schema.optionalKey(Schema.Boolean),
   updatedAt: Schema.optionalKey(Schema.String),
   /** The home folders it was imported with, for a later import that does not name them. */
   home: Schema.optionalKey(HistoryImportHome),
@@ -68,8 +68,10 @@ interface FiledRow {
   readonly settled: number;
   readonly settledAt: string | null;
   readonly unsettledAt: string | null;
-  readonly settledOverride: string | null;
+  readonly settledOverride: "settled" | "active" | null;
   readonly updatedAt: string;
+  /** It lives on a storage device or another machine, which is what settled it. */
+  readonly elsewhere: number;
 }
 
 const filedColumns = `
@@ -79,7 +81,10 @@ const filedColumns = `
   json_extract(payload_json, '$.settledOverride') AS settledOverride,
   json_extract(payload_json, '$.settledAt') AS settledAt,
   json_extract(payload_json, '$.unsettledAt') AS unsettledAt,
-  updated_at AS updatedAt`;
+  updated_at AS updatedAt,
+  json_type(payload_json, '$.storedOn') IS 'object'
+    OR json_extract(payload_json, '$.handoff.state') IN ('pending', 'departing', 'departed')
+    AS elsewhere`;
 
 export interface FilingUpdate {
   readonly source: FiledRow;
@@ -89,10 +94,14 @@ export interface FilingUpdate {
   readonly settled: boolean;
 }
 
-/** Which threads that are already here should take their group or settled state from `source`. */
+/**
+ * Which threads that are already here should take their group or settled state from `source`.
+ * `separate` are those carried on here by themselves, which keep their settled state.
+ */
 export const planFilingUpdates = Effect.fn("HistoryImport.planFilingUpdates")(function* (
   source: SqlClient.SqlClient,
   threadIds: ReadonlySet<string>,
+  separate: ReadonlySet<string>,
   overwrite: boolean,
 ) {
   const sql = yield* SqlClient.SqlClient;
@@ -101,13 +110,10 @@ export const planFilingUpdates = Effect.fn("HistoryImport.planFilingUpdates")(fu
       FiledRow & {
         readonly importedAt: string | null;
         readonly filing: string | null;
-        readonly lastRunAt: string | null;
         readonly working: number;
       }
     >(`
       SELECT ${filedColumns}, imported.imported_at AS importedAt, imported.filing_json AS filing,
-        (SELECT MAX(requested_at) FROM orchestration_v2_projection_runs AS run
-         WHERE run.thread_id = thread.thread_id) AS lastRunAt,
         EXISTS (SELECT 1 FROM orchestration_v2_projection_runs AS run
          WHERE run.thread_id = thread.thread_id
            AND run.status IN ('preparing', 'queued', 'starting', 'running', 'waiting')) AS working
@@ -137,17 +143,14 @@ export const planFilingUpdates = Effect.fn("HistoryImport.planFilingUpdates")(fu
       groupDiffers &&
       (overwrite ||
         (follows && local.groupName === (known.groupName === undefined ? null : known.groupName)));
-    const workedOnHere =
-      local.lastRunAt !== null && local.importedAt !== null && local.lastRunAt > local.importedAt;
     const settled =
       settledDiffers &&
       local.working === 0 &&
       (overwrite ||
-        (follows &&
-          !workedOnHere &&
-          (known.settled === undefined
-            ? local.settled === 0 && local.unsettledAt === null
-            : (local.settled === 1) === known.settled)));
+        (!separate.has(row.id) &&
+          row.elsewhere !== 1 &&
+          local.elsewhere !== 1 &&
+          replacesSettlement(settlementOf(row), local)));
     if (group || settled) updates.push({ source: row, here: local, known, group, settled });
     if (group !== groupDiffers || settled !== settledDiffers) kept += 1;
   }
@@ -179,39 +182,23 @@ export const applyFilingUpdate = Effect.fn("HistoryImport.applyFilingUpdate")(fu
       ) {
         return false;
       }
-      const settledAt = DateTime.make(source.settledAt ?? source.updatedAt);
+      const settledAt =
+        source.settled === 1 ? (source.settledAt ?? source.updatedAt) : source.unsettledAt;
       const payload: OrchestrationV2AppThread = {
         ...thread,
         ...(group ? { groupName: source.groupName } : {}),
-        ...(!settled
-          ? {}
-          : source.settled === 1
-            ? {
-                settledOverride: "settled",
-                settledAt: Option.getOrElse(settledAt, () => now),
-                unsettledAt: null,
-                pinnedAt: null,
-                pinOrderKey: null,
-                activeOrderKey: null,
-                activeOrderAt: null,
-                snoozedUntil: null,
-                snoozedAt: null,
-              }
-            : {
-                settledOverride: source.settledOverride === "active" ? "active" : null,
-                settledAt: null,
-                unsettledAt:
-                  source.unsettledAt === null
-                    ? null
-                    : Option.getOrNull(DateTime.make(source.unsettledAt)),
-              }),
+        ...(settled
+          ? settlementFields(
+              source.settledOverride,
+              settledAt === null ? null : Option.getOrElse(DateTime.make(settledAt), () => now),
+            )
+          : {}),
         // Filing, not activity here, so the thread keeps its place in recency order.
         updatedAt: DateTime.max(
           thread.updatedAt,
           Option.getOrElse(DateTime.make(source.updatedAt), () => thread.updatedAt),
         ),
       };
-      // Not `thread.settled`: that queues the settle script, which the source already ran.
       yield* write({
         id: eventId,
         type: "thread.metadata-updated",
@@ -223,7 +210,6 @@ export const applyFilingUpdate = Effect.fn("HistoryImport.applyFilingUpdate")(fu
       const filing: ImportedFiling = {
         ...known,
         ...(group ? { groupName: source.groupName } : {}),
-        ...(settled ? { settled: source.settled === 1 } : {}),
         updatedAt: source.updatedAt,
       };
       yield* sql`
@@ -239,7 +225,6 @@ export const applyFilingUpdate = Effect.fn("HistoryImport.applyFilingUpdate")(fu
 export const importedFiling = (thread: OrchestrationV2AppThread, source: FilingSource) =>
   encodeFiling({
     groupName: thread.groupName ?? null,
-    settled: thread.settledOverride === "settled",
     ...sourceFiling(thread, source),
   });
 

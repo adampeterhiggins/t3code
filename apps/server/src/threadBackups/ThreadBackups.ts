@@ -84,6 +84,7 @@ import * as HistoryTransfer from "../historyTransfer/HistoryTransfer.ts";
 import { requireFreeSpace } from "../historyTransfer/historySource.ts";
 import { makeMapPath } from "../historyTransfer/homePaths.ts";
 import { matchProject, type TargetProject } from "../historyTransfer/projectMatching.ts";
+import { settlementFields } from "../historyTransfer/settlement.ts";
 import { THREADS_TABLE } from "../historyTransfer/tables.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import { makeStepRetention } from "../orchestration-v2/StepRetention.ts";
@@ -124,6 +125,7 @@ import {
   indexRow,
   isChild,
   planCatchUp,
+  planSettlements,
   planRestore,
   restoreBatches,
   type RestorePlan,
@@ -990,6 +992,29 @@ const make = Effect.gen(function* () {
     return gone;
   });
 
+  /** Settles and un-settles the equal copies here as another machine did since; see `planSettlements`. */
+  const followSettlements = Effect.fn("ThreadBackups.followSettlements")(function* (
+    manifests: Manifests,
+  ) {
+    const here = yield* threadsHere(manifests);
+    let followed = 0;
+    for (const { threadId, settlement } of planSettlements(manifests, here, environmentId)) {
+      const row = yield* readThreadRow(threadId);
+      const at = Option.getOrUndefined(DateTime.make(settlement.at));
+      // Anything done to it here since was the later choice.
+      if (row === null || at === undefined) continue;
+      if (row.updatedAt !== here.rows.get(threadId)?.updatedAt) continue;
+      const written = yield* writeThread(row, {
+        ...row.thread,
+        ...settlementFields(settlement.override, at),
+        // Later than before, so the next backup saves it, but not activity here.
+        updatedAt: DateTime.max(DateTime.add(row.thread.updatedAt, { milliseconds: 1 }), at),
+      });
+      if (written) followed += 1;
+    }
+    return followed;
+  });
+
   /** Why an import would leave each of these as it is, or null. */
   const leftAlone = Effect.fn("ThreadBackups.leftAlone")(
     function* (behind: ReadonlyArray<Candidate>, here: ThreadsHere, known?: State["leftAlone"]) {
@@ -1033,7 +1058,9 @@ const make = Effect.gen(function* () {
     );
     const found = yield* leftAlone(behind, here, known);
     yield* updateState({
-      behindThreads: found.filter(({ reason }) => reason === null).length,
+      behindThreads:
+        found.filter(({ reason }) => reason === null).length +
+        planSettlements(manifests, here, environmentId).length,
       leftAlone: known,
     });
   });
@@ -1770,14 +1797,18 @@ const make = Effect.gen(function* () {
     const manifests = yield* look(yield* connect());
     const here = yield* threadsHere(manifests);
     const working = yield* workingThreads;
-    const found = (yield* leftAlone(planCatchUp(manifests, here).behind, here)).map(
-      ({ candidate: { threadId, from, entry }, reason }) => ({
-        threadId: ThreadId.make(threadId),
-        title: entry.title,
-        machineLabel: from.label,
-        leftAlone: working.has(threadId) ? ("running" as const) : reason,
-      }),
-    );
+    const found = [
+      ...(yield* leftAlone(planCatchUp(manifests, here).behind, here)),
+      ...planSettlements(manifests, here, environmentId).map((candidate) => ({
+        candidate,
+        reason: null,
+      })),
+    ].map(({ candidate: { threadId, from, entry }, reason }) => ({
+      threadId: ThreadId.make(threadId),
+      title: entry.title,
+      machineLabel: from.label,
+      leftAlone: working.has(threadId) ? ("running" as const) : reason,
+    }));
     const updated = found.filter((thread) => thread.leftAlone === null).length;
     return {
       threads: found.slice(0, LISTED_THREADS),
@@ -1791,9 +1822,16 @@ const make = Effect.gen(function* () {
     const manifests = yield* look(connection);
     const plan = planCatchUp(manifests, yield* threadsHere(manifests));
     return yield* startRestore(connection, (onProgress) =>
-      importCandidates(connection, plan, {}, onProgress).pipe(
-        Effect.andThen(({ tried }) => noteBehind(manifests, tried)),
-      ),
+      Effect.gen(function* () {
+        let updatedThreads = 0;
+        const { tried } = yield* importCandidates(connection, plan, {}, (progress) => {
+          updatedThreads = progress.updatedThreads ?? updatedThreads;
+          return onProgress(progress);
+        });
+        const followed = yield* followSettlements(manifests);
+        yield* onProgress({ updatedThreads: updatedThreads + followed });
+        yield* noteBehind(manifests, tried);
+      }),
     );
   }).pipe(Effect.withSpan("ThreadBackups.catchUp"));
 

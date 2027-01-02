@@ -45,6 +45,8 @@ Restored threads keep their identity, so one that is also on another machine sti
 
 **Catch up now** adds what other machines did to threads that are on this one too. Turn on **Catch up from other machines** to do it after each backup; it is off to begin with. A thread carried on in both places is left alone and listed. After that it no longer counts as behind, until either copy changes.
 
+Settling and un-settling carry over too: a thread that is otherwise the same on both machines takes whichever you did last. The settle script runs only where you settled it. The change goes along with each machine's backup, so it can take a day or two to arrive. Back up on the first machine, then back up and catch up on the other, to have it sooner. Both need a version of T3 Code that does this.
+
 ## Turn backups off, or remove the device
 
 Turning backups off, or removing the storage device, leaves what is saved there. Threads that live on the device open again once backups are back on, and T3 Code asks you to move them back before it removes the device. To delete one machine's backups, choose the machine under **Browse…**, then **Delete…**. If no other copy of some threads can be found, it lists them before you confirm. It checks the machine you are on and the other backups, so another of your machines may still have them. To keep them, restore them first.

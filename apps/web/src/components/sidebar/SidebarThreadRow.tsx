@@ -1376,9 +1376,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       fallbackProjects={projectIconFallbacks}
       className={cn(
         "size-4 shrink-0",
-        variant === "outline" &&
-          variantAction === "unsettle" &&
-          `transition-opacity ${DIMMED_PROJECT_ICON_CLASS_NAME}`,
+        variantAction === "unsettle" && `transition-opacity ${DIMMED_PROJECT_ICON_CLASS_NAME}`,
       )}
     />
   ) : null;

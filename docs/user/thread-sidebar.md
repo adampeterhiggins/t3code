@@ -18,7 +18,7 @@ When you [move threads to another machine](thread-migration.md#move-threads-to-a
 
 On web and desktop, a **+** on the location's icon means the thread is in other places too. Hover the icon, or click it, to see every location and when the thread was last active there, and choose one to open that copy. Rows that don't show the location have a devices icon instead. On mobile, a label such as **+ MacBook Air** names the other machine: touch and hold the thread and choose **Open copy on MacBook Air**. The same choice is in the row's menu everywhere.
 
-- **Actions act on the copy in the row.** The menu names its machine, as in **Archive on MacBook Pro**. Archiving or deleting that copy leaves the other one, which then takes the row. Settling, snoozing, or hiding it puts the thread away until the other copy has newer activity.
+- **Actions act on the copy in the row.** The menu names its machine, as in **Archive on MacBook Pro**. Archiving or deleting that copy leaves the other one, which then takes the row. Settling, snoozing, or hiding it puts the thread away until the other copy has newer activity. With [thread backups](./thread-backups.md#keep-machines-in-step) the other copy can follow what you settle or un-settle.
 - **Machines filter.** If you leave out the machine whose copy the row shows, the row shows the other copy.
 - **A machine that is switched off.** Its copy keeps the row if it is the newest. If it was working or waiting when the machine went away, both copies are listed so newer work stays in reach.
 
@@ -851,7 +851,7 @@ on your servers, so they appear on your other devices.
 
 Threads that scheduled tasks start, and threads a task posts into, are listed under
 **Automations** instead of your live threads, settled or not by default, so a task's runs stay together. It
-appears below your live threads by default; untick **Automations** under **Show** to leave it out.
+appears below your live threads by default. Settled ones are dimmed and offer **Un-settle**. Untick **Automations** under **Show** to leave it out.
 Hiding a thread or moving it into one of your groups takes it out of Automations. To list settled
 automation threads under Settled instead, choose **Move to Settled** under Automations in
 **Settings → General → Thread groups** on web and desktop, or turn off **Automations** under **Show

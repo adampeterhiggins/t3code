@@ -33,11 +33,11 @@ These threads keep the messages they have:
 
 The check before importing counts these and lists the first 50 with the reason. Each thread is updated completely or not at all, also when you stop the import.
 
-Threads also take the old machine's newer sidebar group and settled status, and thread groups take their newer icon, colour, and list settings. How a thread is filed here stays yours: its pin, tags, snooze, archive, and a title you gave it.
+Threads also take the old machine's newer sidebar group, and thread groups take their newer icon, colour, and list settings. A thread settled or un-settled on both machines keeps whichever you did last. Settling this way does not run the project's settle script again. How a thread is filed here stays yours: its pin, tags, snooze, archive, and a title you gave it.
 
 The model, permissions, and workspace you chose here also stay. A new fork of a thread that went on differently here is left out and listed, because it would show the wrong messages.
 
-A group or settled status you changed on the new machine since the last import stays as it is, and so does the settled status of a thread you have carried on there. To replace those changes too, tick **Overwrite changes made here** after checking the folder, or add `--overwrite` to the command. It never adds messages to a thread you carried on here, and leaves the settled status of a thread that is running.
+A group you changed on the new machine since the last import stays as it is, and so does the settled status of a thread you have carried on there. To replace those changes too, tick **Overwrite changes made here** after checking the folder, or add `--overwrite` to the command. It never adds messages to a thread you carried on here, and leaves the settled status of a thread that is running.
 
 ### Import from a backup
 

@@ -467,6 +467,7 @@ const make = Effect.gen(function* () {
     function* (
       open: Pick<OpenSource, "source" | "sql">,
       existing: ReadonlyArray<ThreadIndexRow>,
+      { separate }: Pick<CatchUpPlan, "separate">,
       overwrite: boolean,
     ) {
       const { manifest, threadGroups } = open.source;
@@ -482,6 +483,7 @@ const make = Effect.gen(function* () {
         threads: yield* planFilingUpdates(
           open.sql,
           new Set(existing.map((thread) => thread.threadId)),
+          separate,
           overwrite,
         ),
       };
@@ -491,8 +493,8 @@ const make = Effect.gen(function* () {
 
   /** Files the threads already here as the source has them, and brings its group settings. */
   const updateOrganization = Effect.fn("HistoryImporter.updateOrganization")(
-    function* (...[open, existing, overwrite]: Parameters<typeof planOrganization>) {
-      const { origin, here, groups, threads } = yield* planOrganization(open, existing, overwrite);
+    function* (...[open, ...rest]: Parameters<typeof planOrganization>) {
+      const { origin, here, groups, threads } = yield* planOrganization(open, ...rest);
       const changed = Object.keys(groups.changed);
       if (changed.length > 0) {
         yield* serverSettings.updateSettings({ threadGroups: { ...here, ...groups.changed } });
@@ -538,8 +540,13 @@ const make = Effect.gen(function* () {
       const used = projectIdsOf([...fresh, ...existing]);
       const matches = yield* matchProjects(open, used, mapPath);
       const tasks = yield* readTasks(open.sql, used);
-      const organization = yield* planOrganization(open, existing, input.overwrite === true);
       const catchUp = yield* planUpdates(open, existing);
+      const organization = yield* planOrganization(
+        open,
+        existing,
+        catchUp,
+        input.overwrite === true,
+      );
       const inProject = (threads: ReadonlyArray<ThreadIndexRow>, id: string) =>
         threads.filter((thread) => thread.projectId === id).length;
       return {
@@ -1218,7 +1225,9 @@ const make = Effect.gen(function* () {
         existingThreads: existing.length,
         ...behind(kept),
       });
-      yield* onProgress(yield* updateOrganization(open, existing, input.overwrite === true));
+      yield* onProgress(
+        yield* updateOrganization(open, existing, catchUp, input.overwrite === true),
+      );
 
       const files = yield* listAttachmentFiles(open.source.attachmentsDir);
       const databaseSize = Number((yield* fileSystem.stat(open.databasePath)).size);
