@@ -20,6 +20,7 @@ import { CLOUD_ENDPOINT_RUNTIME_CONFIG, CLOUD_LINK_REVOKED } from "../cloud/conf
 import { hasCloudPublicConfig } from "../cloud/publicConfig.ts";
 import { compareExactServiceVersions } from "../cloud/serviceProtocol.ts";
 import * as ServerConfig from "../config.ts";
+import { restartQuestion, routesOffQuestion } from "../peer/cutOffQuestions.ts";
 import * as ManagedLimits from "../policy/managedLimits.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
@@ -315,6 +316,14 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
       return yield* ManagedLimits.refuseRemoteClients(policy);
     }
   }
+  const routesOff = [
+    ...(current.connect && !routes.connect ? (["T3 Connect"] as const) : []),
+    ...(current.lan && !routes.lan ? (["access over your network"] as const) : []),
+  ];
+  if (routesOff.length > 0) {
+    const { confirmCutOff, refuseAgentCutOff } = yield* CliService.loadCutOff;
+    yield* (flags.yes ? refuseAgentCutOff : confirmCutOff)(flags, routesOffQuestion(routesOff));
+  }
   const disconnect = connectHooks.disconnectCloud({
     baseDir: flags.baseDir,
     clearAuthorization: false,
@@ -342,6 +351,9 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
     (needsRestart(current, routes) || stopped);
   // An older or broken service is reinstalled, which restarts it too.
   const update = before.service.installed && !before.service.current && !newer && !stopped;
+  if ((restart || update) && !stopped) {
+    yield* (yield* CliService.loadCutOff).refuseAgentCutOff(flags, restartQuestion);
+  }
   if ((restart || update) && interactive && !stopped) {
     const confirmed = yield* Prompt.run(
       Prompt.Confirm({

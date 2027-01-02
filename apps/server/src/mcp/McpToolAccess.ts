@@ -583,7 +583,7 @@ const routed = Effect.fn("McpToolAccess.routed")(function* <Tools extends Record
         const { call } = forwarding.value;
         let added = {};
         if (prepared !== undefined) {
-          added = yield* prepared(params, (asked) =>
+          added = yield* prepared({ ...params, environmentId: target }, (asked) =>
             call(scope, tool, target, { ...own(asked), environmentId }),
           );
           // The caller's modes may have changed while the user was asked.

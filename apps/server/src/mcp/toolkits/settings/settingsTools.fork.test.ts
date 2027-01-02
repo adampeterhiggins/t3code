@@ -1,23 +1,16 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import { AuthAccessWriteScope, AuthStandardClientScopes } from "@t3tools/contracts/auth";
-import { ThreadId } from "@t3tools/contracts/baseSchemas";
-import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
 import type {
   SettingsReadResult,
   SettingsSyncToolResult,
   SettingsUpdateToolResult,
 } from "@t3tools/contracts/settingsSync";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
-import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
-import * as Stream from "effect/Stream";
-import * as McpSchema from "effect/ai/McpSchema";
 
 import * as EnvironmentAuth from "../../../auth/EnvironmentAuth.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
@@ -26,25 +19,21 @@ import * as ServerSettings from "../../../serverSettings.ts";
 import * as ClientUpdates from "../../../settingsSync/clientUpdates.ts";
 import * as SettingsSync from "../../../settingsSync/SettingsSync.ts";
 import { id, makeFleet, type Name } from "../../../settingsSync/SettingsSync.testkit.ts";
-import * as McpClientInput from "../../McpClientInput.ts";
-import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { liveThreadShell } from "../../McpToolAccess.testkit.ts";
 import * as UserConfirmations from "../../UserConfirmations.ts";
+import { type Failure, makeAgentWithUser } from "../../UserConfirmations.testkit.ts";
 import * as SettingsHandlers from "./handlers.ts";
 import { SettingsToolkit } from "./tools.ts";
 
-interface Results {
+type Results = {
   readonly t3_settings_read: typeof SettingsReadResult.Type;
   readonly t3_settings_update: typeof SettingsUpdateToolResult.Type;
   readonly t3_settings_sync: typeof SettingsSyncToolResult.Type;
-}
-type Failure = { readonly message: string };
+};
 type Fleet = Effect.Success<ReturnType<typeof makeFleet>>;
 
 const encodeText = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
-const instanceId = ProviderInstanceId.make("codex");
-const threadId = ThreadId.make("thread");
 
 /** The tools of one machine, as an agent there calls them, with a user who answers. */
 const makeAgent = Effect.fn("test.makeAgent")(function* (
@@ -52,13 +41,6 @@ const makeAgent = Effect.fn("test.makeAgent")(function* (
   name: Name,
   settings: ServerSettings.ServerSettingsService["Service"] = fleet.settingsService(name),
 ) {
-  const sessions = Context.get(
-    yield* Layer.build(McpProviderSessions.layer),
-    McpProviderSessions.McpProviderSessions,
-  );
-  yield* sessions.showsApprovalRequests(instanceId);
-  const answers = { approve: true, whileAsked: Effect.void as Effect.Effect<void> };
-  const asked: Array<string> = [];
   const services = Layer.mergeAll(
     Layer.succeed(ServerSettings.ServerSettingsService, settings),
     Layer.succeed(SettingsSync.SettingsSync, fleet.sync(name)),
@@ -75,58 +57,14 @@ const makeAgent = Effect.fn("test.makeAgent")(function* (
       ),
     ),
   );
-  const call = <Tool extends keyof Results>(
-    tool: Tool,
-    args: Readonly<Record<string, unknown>> = {},
-    client?: { readonly linked: boolean },
-  ): Effect.Effect<Results[Tool], Failure> =>
-    (
-      toolkit.handle as unknown as (
-        tool: string,
-        args: unknown,
-      ) => Effect.Effect<
-        Stream.Stream<{ readonly isFailure: boolean; readonly result: unknown }, Failure>,
-        Failure
-      >
-    )(tool, args).pipe(
-      Effect.flatMap(Stream.runLast),
-      Effect.map(Option.getOrThrow),
-      Effect.flatMap(({ isFailure, result }) =>
-        isFailure ? Effect.fail(result as Failure) : Effect.succeed(result),
-      ),
-      Effect.provideContext(context),
-      Effect.provideService(McpInvocationContext.McpInvocationContext, {
-        environmentId: id(name),
-        capabilities: new Set(["orchestration"] as const),
-        issuedAt: 0,
-        requestNamespace: name,
-        thread: client
-          ? undefined
-          : { threadId, providerSessionId: "session", providerInstanceId: instanceId },
-        client: client && { ...client, access: "full-access" },
-      } as never),
-      Effect.provideService(McpClientInput.McpClientInput, {
-        request: Ref.makeUnsafe(undefined),
-        sessions,
-      } as never),
-      Effect.provideService(McpSchema.McpRequestContext, {
-        clientId: 1,
-        protocolVersion: "2025-06-18",
-        clientCapabilities: { elicitation: { form: {} } },
-      } as never),
-      Effect.provideService(McpSchema.McpServerClient, {
-        getClient: Effect.succeed({
-          elicit: ({ message }: { readonly message: string }) =>
-            Effect.gen(function* () {
-              asked.push(message);
-              yield* answers.whileAsked;
-              yield* sessions.answerApprovalRequests(threadId, message, answers.approve);
-              return { action: answers.approve ? "accept" : "decline" };
-            }),
-        }),
-      } as never),
-    ) as never;
-  return { call, asked, answers, context };
+  return {
+    context,
+    ...(yield* makeAgentWithUser<Results, Layer.Success<typeof services>>(
+      id(name),
+      toolkit,
+      context,
+    )),
+  };
 });
 
 const refusalOf = <A>(effect: Effect.Effect<A, Failure>) =>

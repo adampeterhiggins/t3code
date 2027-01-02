@@ -26,6 +26,8 @@ import {
   resolveLauncherPath,
 } from "../cloud/pinnedRuntime.ts";
 import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
+import { stopQuestion } from "../peer/cutOffQuestions.ts";
+import { refuseAgentCutOff } from "./cutOff.ts";
 import * as CliService from "./service.ts";
 import { awaitDetachedSpawn } from "../process/windowsVerbatimSpawn.ts";
 import { windowsSystem32Path } from "@t3tools/shared/windowsSystem";
@@ -243,6 +245,7 @@ export const uninstallCommand = Command.make("uninstall", {
     Effect.gen(function* () {
       const logLevel = yield* GlobalFlag.LogLevel;
       const config = yield* resolveCliAuthConfig(flags, logLevel, { prepareDirectories: false });
+      if (flags.yes) yield* refuseAgentCutOff(flags, stopQuestion);
       return yield* runUninstall({ baseDir: config.baseDir, assumeYes: flags.yes }).pipe(
         Effect.provide(CliService.layer(config)),
         // Without a cause, the message is the whole story: print it, not a stack.
