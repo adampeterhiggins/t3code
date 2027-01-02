@@ -27,6 +27,7 @@ import { resolveServerSelfUpdateCapability } from "../cloud/selfUpdate.ts";
 import { resolveServiceLauncherMode } from "../cloud/serviceLauncherClient.ts";
 import * as ServerConfig from "../config.ts";
 import { databaseMigrationHead } from "../persistence/databaseMigrationHead.ts";
+import { BUILD_MIGRATION_HEAD } from "../persistence/Migrations.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { isSpeechPlatformSupported } from "../speech/platform.ts";
@@ -349,6 +350,7 @@ export const make = Effect.gen(function* () {
       desktopBuilds: true,
       desktopUpdateSetup: true,
       threadImport: true,
+      wholeThreadMove: BUILD_MIGRATION_HEAD,
       scratchHandoffGzip: true,
       runScopedThreadWait: true,
       delegationClaims: true,

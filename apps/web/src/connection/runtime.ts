@@ -7,6 +7,7 @@ import {
   BoundedThreadSnapshotLoader,
   ThreadHistoryController,
 } from "@t3tools/client-runtime/state/threads";
+import { provideAtomRuntime } from "@t3tools/client-runtime/state/runtime";
 import { PullRequestDiffLoader } from "@t3tools/client-runtime/state/pull-requests";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -17,6 +18,7 @@ import { isLocalEnvironmentDisabled } from "../localEnvironment";
 
 import * as Runtime from "../lib/runtime";
 import * as BackgroundActivityReporter from "../lib/backgroundActivityReporter";
+import { appAtomRegistry } from "../rpc/atomRegistry";
 import * as ConnectionPlatform from "./platform";
 
 /** Only the local machine's environment feeds theme palettes; skip remote theme streams unless local is off and host lookup runs asynchronously. */
@@ -96,3 +98,9 @@ export const connectionAtomRuntime: Atom.AtomRuntime<
   Layer.Success<ConnectionLayerSource>,
   Layer.Error<ConnectionLayerSource>
 > = Atom.runtime(layerForPage);
+
+/** Runs a request to an environment. A paired device's key is held here, not in `lib/runtime`. */
+export const runConnected = <A, E>(
+  effect: Effect.Effect<A, E, Layer.Success<ConnectionLayerSource>>,
+): Promise<A> =>
+  Effect.runPromise(effect.pipe(provideAtomRuntime(appAtomRegistry, connectionAtomRuntime)));

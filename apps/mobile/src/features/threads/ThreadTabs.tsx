@@ -32,7 +32,7 @@ import { Menu } from "../../components/ui/Menu";
 import { useGitHubIssuePicker } from "../../components/GitHubIssuePickerSheet";
 import { useLinearIssuePicker } from "../../components/LinearIssuePickerSheet";
 import { buildModelOptions, groupByProvider, type ModelOption } from "../../lib/modelOptions";
-import { runtime } from "../../lib/runtime";
+import { runConnected } from "../../connection/runtime";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { uuidv4 } from "../../lib/uuid";
 import { useEnvironmentServerConfig } from "../../state/entities";
@@ -166,7 +166,7 @@ export function ThreadTabs({
   useEffect(() => {
     if (Option.isNone(prepared)) return;
     let active = true;
-    void runtime.runPromise(listThreadTabs(prepared.value, threadId)).then(
+    void runConnected(listThreadTabs(prepared.value, threadId)).then(
       (next) => {
         if (active) setGroup(next);
       },
@@ -191,7 +191,7 @@ export function ThreadTabs({
   const create = async () => {
     await runBusyTabAction(setBusy, gt`Could not create tab`, async () => {
       const next = ThreadId.make(uuidv4());
-      await runtime.runPromise(
+      await runConnected(
         createThreadTab(prepared.value, threadId, {
           threadId: next,
           creationSource: "mobile",
@@ -206,7 +206,7 @@ export function ThreadTabs({
       const next = ThreadId.make(uuidv4());
       // A native fork carries the conversation itself; with no finished response to fork
       // from, the new tab starts with a summary of this one.
-      await runtime.runPromise(
+      await runConnected(
         forkPoint
           ? forkThreadTabFromRun(prepared.value, threadId, {
               threadId: next,
@@ -223,7 +223,7 @@ export function ThreadTabs({
       );
       const handoff = forkPoint
         ? { text: "" }
-        : await runtime.runPromise(
+        : await runConnected(
             prepareThreadTabHandoff(prepared.value, next, { sourceThreadIds: [threadId] }),
           );
       const summary = handoff.text.slice(0, COMPOSER_CONTEXT_THREAD_TAB_SUMMARY_MAX_CHARS);
@@ -261,7 +261,7 @@ export function ThreadTabs({
   const continueFrom = async (sourceThreadId: ThreadId, sourceTitle: string) => {
     await runBusyTabAction(setBusy, gt`Could not continue that chat`, async () => {
       const next = ThreadId.make(uuidv4());
-      await runtime.runPromise(
+      await runConnected(
         forkThreadTabFromRun(prepared.value, threadId, {
           threadId: next,
           sourceThreadId,
@@ -331,7 +331,7 @@ export function ThreadTabs({
         onConfirm: (value) => {
           void runBusyTabAction(setBusy, gt`Could not name thread group`, async () => {
             setGroup(
-              await runtime.runPromise(
+              await runConnected(
                 setThreadTabGroupName(prepared.value, threadId, value.trim() || null),
               ),
             );

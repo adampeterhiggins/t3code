@@ -6,7 +6,7 @@ Every thread has a location: the machine it lives on, or a storage device such a
 
 Choose **Move to location…** from the thread's menu or the command palette, or select its location in the details panel. On mobile, it is in the thread's long-press menu. Then pick where it should go:
 
-- **Another machine**: the thread carries on there with its code. See [Continue a thread on another machine](./remote-access.md#continue-a-thread-on-another-machine).
+- **Another machine**: the thread carries on there with its code and its full history. See [Continue a thread on another machine](./remote-access.md#continue-a-thread-on-another-machine).
 - **A storage device**: frees the space the thread takes on this machine. It settles, and you can still read its messages here. What its agent did in between, such as commands and edits, goes with it. Its code stays where it is.
 
 Agents cannot run on a storage device. To carry on with a thread there, select **Move to** in the notice above the composer, or use **Move to location…** to choose another of your machines. A thread has to be idle to move.
@@ -39,7 +39,7 @@ Each machine backs up to one device at a time. To switch, add the other device, 
 - **A thread from any machine**: select **Browse…** next to **Saved threads**, then **Restore**.
 - **Everything, on a new Mac**: add the storage device, select **Turn on…** under **Thread backups**, and enter your recovery code. Then select **Browse…** and **Restore all…**. It shows what will be added first. Clone your repositories before that to have threads land in them. If your Macs shared signing certificates, they come back when you enter the code, and T3 Code tells you which. macOS may ask for the login password.
 
-Restored threads keep their identity, so one that is also on another machine still shows once. Restoring never removes a thread. Threads you have carried on here are left alone and listed.
+Restored threads keep their identity, so one that is also on another machine still shows once. A thread that [moved between your machines](./remote-access.md#what-moves-with-a-thread) has one list of earlier versions. Restoring never removes a thread. Threads you have carried on here are left alone and listed.
 
 ## Keep machines in step
 

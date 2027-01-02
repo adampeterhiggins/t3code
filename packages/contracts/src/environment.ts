@@ -283,6 +283,11 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   delegationClaims: Schema.optionalKey(Schema.Boolean),
   /** Accepts `t3_thread_import`, for threads handed off here from a linked environment. */
   threadImport: Schema.optionalKey(Schema.Boolean),
+  /**
+   * Takes a moved thread under its own id with its whole history, written by a database at this
+   * version or an earlier one.
+   */
+  wholeThreadMove: Schema.optionalKey(Schema.Int),
   /** Accepts a gzip-compressed tar for a No project thread move. */
   scratchHandoffGzip: Schema.optionalKey(Schema.Boolean),
   /** Mints pairing codes that approve one agent sign-in at a set level (`AUTO-…`). */

@@ -9,7 +9,7 @@ import type { ThreadTabMembership } from "@t3tools/contracts/threadTabs";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { useEffect, useState } from "react";
 
-import { runtime } from "../../lib/runtime";
+import { runConnected } from "../../connection/runtime";
 import { useEnvironments } from "../../state/environments";
 import { readPreparedConnection } from "../../state/session";
 
@@ -52,7 +52,7 @@ export function useHiddenTabThreads(threads: ReadonlyArray<EnvironmentThreadShel
         let rows: ReadonlyArray<ThreadTabMembership> | null = null;
         if (prepared) {
           try {
-            rows = await runtime.runPromise(listThreadTabMemberships(prepared));
+            rows = await runConnected(listThreadTabMemberships(prepared));
           } catch {
             // Upstream servers do not serve tabs; their ordinary threads still need to appear.
           }

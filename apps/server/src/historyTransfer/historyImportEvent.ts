@@ -11,6 +11,10 @@ export const historyImportEventId = (threadId: ThreadId) =>
 export const historyFilingEventId = (threadId: string, unique: string) =>
   EventId.make(`${EVENT_PREFIX}${threadId}:filed:${unique}`);
 
+/** The id of the event that adds a thread to the machine it moved to. */
+export const historyMoveEventId = (threadId: ThreadId, handoffId: string) =>
+  EventId.make(`${EVENT_PREFIX}${threadId}:moved:${handoffId}`);
+
 const CAUGHT_UP = ":caught-up:";
 
 /** The id of the event that shows what an import added to a thread already here. */

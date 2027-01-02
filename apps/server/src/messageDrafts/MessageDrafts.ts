@@ -100,6 +100,8 @@ export class MessageDrafts extends Context.Service<
       input: MessageDraftSendInput,
       sender: MessageDraftSender,
     ) => Effect.Effect<MessageDraftSendResult, MessageDraftError>;
+    /** Reads the drafts again, after something else wrote them. */
+    readonly refresh: Effect.Effect<void>;
   }
 >()("t3/messageDrafts/MessageDrafts") {}
 
@@ -312,6 +314,7 @@ const make = Effect.gen(function* () {
     take,
     delete: deleteDraft,
     send,
+    refresh,
   });
 });
 
