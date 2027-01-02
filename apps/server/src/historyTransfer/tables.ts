@@ -32,7 +32,6 @@ export const THREAD_TABLES: ReadonlyArray<ThreadTable> = [
   threadTable("orchestration_v2_projection_provider_turns"),
   threadTable("orchestration_v2_projection_messages"),
   threadTable("orchestration_v2_projection_turn_items"),
-  threadTable("orchestration_v2_turn_item_positions"),
   threadTable("orchestration_v2_projection_runtime_requests"),
   threadTable("orchestration_v2_projection_plans"),
   threadTable("orchestration_v2_projection_context_handoffs"),

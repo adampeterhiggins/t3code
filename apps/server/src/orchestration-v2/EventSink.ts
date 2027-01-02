@@ -525,7 +525,10 @@ const layerBase: Layer.Layer<
         Effect.andThen(
           Effect.sync(() => {
             for (const { event } of events) {
-              if (event.type === "thread.created") rememberLineage(event.payload);
+              if (event.type === "thread.created") {
+                rememberLineage(event.payload);
+                turnItemPositions.imported(event.threadId);
+              }
               if (event.type === "run.created" || event.type === "run.updated") {
                 const run = event.payload;
                 if (run.status === "running") {

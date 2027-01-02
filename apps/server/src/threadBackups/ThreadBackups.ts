@@ -161,11 +161,7 @@ const WORKING = "('preparing', 'queued', 'starting', 'running', 'waiting')";
 const RUNS = "orchestration_v2_projection_runs";
 
 /** The tables a thread's cleared steps are put back into. Nothing else left with them. */
-const STEP_TABLES = [
-  "orchestration_v2_projection_nodes",
-  "orchestration_v2_projection_turn_items",
-  "orchestration_v2_turn_item_positions",
-];
+const STEP_TABLES = ["orchestration_v2_projection_nodes", "orchestration_v2_projection_turn_items"];
 
 /** What each part of a restore counts, added up over all of them. */
 const COUNTED = [

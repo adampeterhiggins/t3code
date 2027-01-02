@@ -41,6 +41,8 @@ export interface TurnItemPositionStoreV2Shape {
     input: Parameters<TurnItemPositionStoreV2Shape["allocate"]>[0],
   ) => Effect.Effect<() => number, TurnItemPositionStoreError>;
   readonly persisted: (item: OrchestrationV2TurnItem) => void;
+  /** An import wrote this thread's items itself. The next position is read from them again. */
+  readonly imported: (threadId: ThreadId) => void;
   readonly normalize: (
     item: OrchestrationV2TurnItem,
     runOrdinal?: number,
@@ -174,6 +176,9 @@ export const layer: Layer.Layer<TurnItemPositionStoreV2, never, SqlClient.SqlCli
           .get(item.threadId)
           ?.get(Math.floor(item.ordinal / 1_000_000) * 1_000_000);
         if (range) range.high = Math.max(range.high, item.ordinal);
+      },
+      imported: (threadId) => {
+        ranges.delete(threadId);
       },
       // Per-event normalization shares the enclosing orchestration span.
       normalize: Effect.fnUntraced(function* (item, runOrdinal, moveToEnd = false) {
