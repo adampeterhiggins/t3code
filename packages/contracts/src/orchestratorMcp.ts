@@ -1037,6 +1037,16 @@ export const OrchestratorMcpImportedMessage = Schema.Struct({
 export type OrchestratorMcpImportedMessage = typeof OrchestratorMcpImportedMessage.Type;
 
 export const MAX_HANDOFF_SUBAGENT_BRANCHES = 500;
+export const MAX_HANDOFF_HISTORY_UPLOADS = 64;
+/** As many as two hex digits number. */
+const MAX_HANDOFF_TABS = 256;
+
+const OrchestratorMcpHandoffBundle = Schema.Struct({
+  attachmentId: TrimmedNonEmptyString.check(Schema.isMaxLength(256)),
+  branch: Schema.NullOr(GitRefName),
+  tip: TrimmedNonEmptyString.check(Schema.isMaxLength(64)),
+  snapshot: TrimmedNonEmptyString.check(Schema.isMaxLength(64)),
+});
 
 export const OrchestratorMcpThreadImportInput = Schema.Struct({
   group: Schema.optional(ThreadGroup),
@@ -1071,14 +1081,7 @@ export const OrchestratorMcpThreadImportInput = Schema.Struct({
    * bundle of its branch and working tree. It lands in a new worktree here,
    * which the thread then works in; worktreePath must then be omitted.
    */
-  bundle: Schema.optional(
-    Schema.Struct({
-      attachmentId: TrimmedNonEmptyString.check(Schema.isMaxLength(256)),
-      branch: Schema.NullOr(GitRefName),
-      tip: TrimmedNonEmptyString.check(Schema.isMaxLength(64)),
-      snapshot: TrimmedNonEmptyString.check(Schema.isMaxLength(64)),
-    }),
-  ),
+  bundle: Schema.optional(OrchestratorMcpHandoffBundle),
   // Older receivers reject unknown top-level arguments, but silently discard nested fields.
   subagentBranches: Schema.optional(
     Schema.Array(
@@ -1093,11 +1096,43 @@ export const OrchestratorMcpThreadImportInput = Schema.Struct({
   messageContext: Schema.optional(Schema.Boolean),
   /** Sent as the thread's first message here, so its agent picks up where it left off. */
   continuationPrompt: Schema.optional(OrchestratorMcpPrompt),
+  /**
+   * The thread moves under its own id, with its whole history instead of `messages`: the parts of
+   * one archive, as pending uploads in order. None asks only whether this handoff landed already.
+   */
+  history: Schema.optional(
+    Schema.Struct({
+      uploads: Schema.Array(TrimmedNonEmptyString.check(Schema.isMaxLength(256))).check(
+        Schema.isMaxLength(MAX_HANDOFF_HISTORY_UPLOADS),
+      ),
+      /** Side chats and subagents deleted there, so copies of them here are no surprise. */
+      deletedChildren: Schema.optional(Schema.Array(ThreadId).check(Schema.isMaxLength(10_000))),
+      /** The thread's other tabs, which the archive holds as well. */
+      tabs: Schema.optional(Schema.Array(ThreadId).check(Schema.isMaxLength(MAX_HANDOFF_TABS))),
+      /** The git work of tabs that have a checkout of their own. Each lands in its own worktree. */
+      tabCheckouts: Schema.optional(
+        Schema.Array(
+          Schema.Struct({
+            threadIds: Schema.Array(ThreadId).check(Schema.isMaxLength(MAX_HANDOFF_TABS)),
+            bundle: OrchestratorMcpHandoffBundle,
+          }),
+        ).check(Schema.isMaxLength(MAX_HANDOFF_TABS)),
+      ),
+    }),
+  ),
 });
 export type OrchestratorMcpThreadImportInput = typeof OrchestratorMcpThreadImportInput.Type;
 
 /** The message that starts a moved thread's first turn where it landed. */
 export const threadMoveMessageId = (threadId: ThreadId) => MessageId.make(`${threadId}:continue`);
+
+/** What a tab's own checkout is packed and applied under, distinct per move and per checkout. */
+export const tabCheckoutHandoffId = (handoffId: string, index: number) =>
+  `${index.toString(16).padStart(2, "0")}${handoffId}`;
+
+/** The same message where a thread keeps its id, and so can move more than once. */
+export const wholeThreadMoveMessageId = (handoffId: string) =>
+  MessageId.make(`thread:import:${handoffId}:continue`);
 
 /**
  * Whether a user message is the one a move started the thread with. It names the thread it

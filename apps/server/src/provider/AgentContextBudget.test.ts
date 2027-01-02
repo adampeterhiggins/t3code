@@ -128,6 +128,9 @@ import * as ProviderRegistry from "./ProviderRegistry.ts";
 import { HistoryTransfer } from "../historyTransfer/HistoryTransfer.ts";
 import { MachineUpdates } from "../desktopUpdate/MachineUpdates.ts";
 import { ThreadBackups } from "../threadBackups/ThreadBackups.ts";
+import { StorageDevices } from "../storageDevices/StorageDevices.ts";
+import { DesktopBuilds } from "../desktopBuilds/DesktopBuilds.ts";
+import { SigningCertificate } from "../desktopBuilds/SigningCertificate.ts";
 import { DevinReviews } from "../devinReview/DevinReviews.ts";
 
 const layerOfflineHttpClient = Layer.succeed(
@@ -354,6 +357,9 @@ const layerAdvertisedTools = McpHttpServer.layerTools.pipe(
       Layer.mock(DiscordThreadLinks)({}),
       Layer.mock(HistoryTransfer)({}),
       Layer.mock(ThreadBackups)({}),
+      Layer.mock(StorageDevices)({}),
+      Layer.mock(DesktopBuilds)({}),
+      Layer.mock(SigningCertificate)({}),
       Layer.mock(MachineUpdates)({}),
     ),
   ),

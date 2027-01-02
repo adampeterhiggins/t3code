@@ -106,8 +106,9 @@ const ThreadOrganizeTool = Tool.make("t3_thread_organize", {
 
 const ThreadMoveTool = Tool.make("t3_thread_move", {
   description:
-    "Move an existing thread to a registered project in this environment, preserving its conversation. It lands in the destination project's main checkout unless workspaceStrategy names one of that project's worktrees or a pull request to check out. Omit threadId for this thread. Requires full-access/default. Old files and checkouts stay on disk; repository-specific PR links are cleared. Archived threads, subagents, sibling chat tabs, bound scheduled tasks, pending requests, queued messages and active delegated work cannot move. Moving this thread detaches its provider session and ends the current turn, so call this last; continuationPrompt resumes work in the destination. To continue on a new branch, call t3_worktree_handoff from there. clientRequestId makes retries idempotent.",
+    "Move an existing thread to another registered project on its machine, preserving its conversation. It lands in the destination project's main checkout unless workspaceStrategy names one of that project's worktrees or a pull request to check out. Omit threadId for this thread. Requires full-access/default. Old files and checkouts stay on disk; repository-specific PR links are cleared. Archived threads, subagents, sibling chat tabs, bound scheduled tasks, pending requests, queued messages and active delegated work cannot move. Moving this thread detaches its provider session and ends the current turn, so call this last; continuationPrompt resumes work in the destination. To continue on a new branch, call t3_worktree_handoff from there. clientRequestId makes retries idempotent.",
   parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
     threadId: Schema.optional(ThreadId),
     projectId: ProjectId,
     workspaceStrategy: Schema.optional(
@@ -380,6 +381,7 @@ const ThreadTabGroupNameTool = Tool.make("t3_thread_group_name", {
   description:
     "Set the chat-tab group's independent name. Omit threadId for this thread; name=null restores the active-tab title. Individual tab titles are preserved.",
   parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
     threadId: Schema.optional(ThreadId),
     ...SetThreadTabGroupNameInput.fields,
   }),
@@ -390,7 +392,10 @@ const ThreadTabsTool = Tool.make("t3_thread_tabs", {
   ...commandTool,
   description:
     "List the chat tabs in a thread's tab group, in order, with each tab's threadId, title and model. Omit threadId for this thread. A thread without tabs is a group of one.",
-  parameters: Schema.Struct({ threadId: Schema.optional(ThreadId) }),
+  parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
+    threadId: Schema.optional(ThreadId),
+  }),
   success: ThreadTabGroup,
 })
   .annotate(Tool.Readonly, true)

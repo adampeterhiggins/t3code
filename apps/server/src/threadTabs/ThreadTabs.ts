@@ -108,6 +108,8 @@ export class ThreadTabs extends Context.Service<
       threadId: ThreadId,
       input: OpenThreadTabInput,
     ) => Effect.Effect<OpenedThreadTab, ThreadTabsError>;
+    /** Re-reads every kind of link after groups changed in the database. */
+    readonly refreshLinks: Effect.Effect<void>;
     /** Summaries of other chats for `threadId`, which may still be a draft. */
     readonly handoff: (
       threadId: ThreadId,
@@ -244,6 +246,22 @@ export const make = Effect.gen(function* () {
             FROM fork_thread_tabs WHERE thread_id = ${source.id}
           `;
           const groupId = existing[0]?.groupId ?? source.id;
+          // A move takes the tabs it found, so a new one would stay behind on its own.
+          const moving = yield* sql<{ readonly label: string }>`
+            SELECT json_extract(payload_json, '$.handoff.label') AS label
+            FROM orchestration_v2_projection_threads
+            WHERE json_extract(payload_json, '$.handoff.state') = 'departing'
+              AND (thread_id = ${source.id} OR thread_id IN (
+                SELECT thread_id FROM fork_thread_tabs WHERE group_id = ${groupId}
+              ))
+            LIMIT 1
+          `;
+          if (moving[0] !== undefined) {
+            return yield* new ThreadTabsError({
+              reason: "invalid_request",
+              detail: `This thread is moving to ${moving[0].label}. Open the tab there.`,
+            });
+          }
           yield* sql`
             INSERT OR IGNORE INTO fork_thread_tabs (thread_id, group_id, position, created_at)
             VALUES (${source.id}, ${groupId}, 0, ${DateTime.formatIso(source.createdAt)})
@@ -258,7 +276,13 @@ export const make = Effect.gen(function* () {
           `;
         }),
       )
-      .pipe(Effect.mapError(internal("Could not save tab membership.")));
+      .pipe(
+        Effect.mapError((cause) =>
+          cause._tag === "ThreadTabsError"
+            ? cause
+            : internal("Could not save tab membership.")(cause),
+        ),
+      );
     // The group's links, if any, now cover the new tab too.
     yield* refreshLinks;
 
@@ -573,7 +597,17 @@ export const make = Effect.gen(function* () {
     ORDER BY tabs.group_id, tabs.position, tabs.created_at
   `.pipe(Effect.mapError(internal("Could not read tab memberships.")));
 
-  return ThreadTabs.of({ memberships, group, setName, create, adopt, fork, open, handoff });
+  return ThreadTabs.of({
+    memberships,
+    group,
+    setName,
+    create,
+    adopt,
+    fork,
+    open,
+    refreshLinks,
+    handoff,
+  });
 });
 
 export const layer = Layer.effect(ThreadTabs, make);

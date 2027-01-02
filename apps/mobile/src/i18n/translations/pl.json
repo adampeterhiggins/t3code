@@ -723,6 +723,7 @@
   "146a671f11d4b6ad": ["Unieważnić ", ["name"], " w środowiskach (", ["count"], ")?"],
   "146f0153eea600a0": "Nazwa projektu",
   "1470e01d43d77e50": "Automatycznie",
+  "147a7975128119f6": [["count", "plural", { "few": ["Zmieniono urządzenie magazynujące ", ["count"], " razy"], "many": ["Zmieniono urządzenie magazynujące ", ["count"], " razy"], "one": ["Zmieniono urządzenie magazynujące ", ["count"], " raz"], "other": ["Zmieniono urządzenie magazynujące ", ["count"], " raza"] }]],
   "14818869352bed1b": "Transkrypcja głosowa nie mogła przygotować tego języka.",
   "14860e8cd952d1ca": "Przenieś w lewo",
   "148bd28258dc8545": "Użyj klienta zarejestrowanego na serwerze, dla serwerów takich jak Google, które nie pozwalają T3 Code zarejestrować własnego.",
@@ -790,6 +791,7 @@
   "15cf3d003cde7ed7": [{ "i": 1, "v": "v" }, " wymaga podania powodu."],
   "15cff37c4f70a6d9": ["Favicon projektu ", ["projectTitle"]],
   "15dd6ee655517763": "Nie udało się wznowić mowy.",
+  "15e00d6c7be4ee86": [["count", "plural", { "few": ["Usunięto kopie zapasowe wątków ", ["count"], " razy"], "many": ["Usunięto kopie zapasowe wątków ", ["count"], " razy"], "one": ["Usunięto kopie zapasowe wątków ", ["count"], " raz"], "other": ["Usunięto kopie zapasowe wątków ", ["count"], " raza"] }]],
   "15f3744fd066db33": "Ustawienia środowiska nie zostały jeszcze wczytane.",
   "15fbf832826c8bb5": ["Przełącz na ", ["mode"]],
   "1606ea78606fccb5": "Nigdy",
@@ -1931,6 +1933,13 @@
   "328b1e587f408f21": [["count", "plural", { "few": ["Zażądano anulowania ", ["count"], " zadań"], "many": ["Zażądano anulowania ", ["count"], " zadań"], "one": ["Zażądano anulowania ", ["count"], " zadania"], "other": ["Zażądano anulowania ", ["count"], " zadań"] }]],
   "32906eedaf3f26c6": ["Stop ", ["name"]],
   "3292c86f2bfbc6af": [["count", "plural", { "one": ["Read ", ["count"], " link"], "other": ["Read ", ["count"], " links"] }]],
+  "3294d38c499596a0": [
+    [
+      "count",
+      "plural",
+      { "few": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " razy"], "many": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " razy"], "one": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " raz"], "other": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " raza"] }
+    ]
+  ],
   "32a5200d4ae4d47d": "Sobota",
   "32aa10fee0fdcaeb": [["product"], " dla iOS, zbudowany na NitroUI. Współdzieli ", ["package"], " z innymi klientami."],
   "32b9a8aee18479fd": "Wysyłanie…",
@@ -2132,6 +2141,9 @@
   "3790963245580be2": [["organization"], " zarządza aktualizacjami T3 Code. Instalować można tylko stabilne wydania."],
   "37c2334897cd002b": ["Faza ", ["number"]],
   "37c363ef09a08a15": ["usunął etykietę ", ["label"]],
+  "37ce6b56d187edd5": [
+    ["count", "plural", { "few": ["Przywrócono wątki z kopii zapasowej ", ["count"], " razy"], "many": ["Przywrócono wątki z kopii zapasowej ", ["count"], " razy"], "one": ["Przywrócono wątki z kopii zapasowej ", ["count"], " raz"], "other": ["Przywrócono wątki z kopii zapasowej ", ["count"], " raza"] }]
+  ],
   "37cf0f199f9afac1": "Przestań obserwować",
   "37d79d55b3ade9b6": "Wpisz kod odzyskiwania, aby zacząć tworzyć kopie zapasowe tego komputera.",
   "37db37a785bc7fb1": "Czytaj i działaj",
@@ -2977,6 +2989,18 @@
   "4b115c9985529af1": "wysokość wiersza",
   "4b158536bcdefb51": "Relay odrzucił token sesji chmury.",
   "4b1880f63f27359b": "no upstream",
+  "4b1a59f16cfac7b6": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " razy"],
+        "many": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " razy"],
+        "one": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " raz"],
+        "other": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " raza"]
+      }
+    ]
+  ],
   "4b1d10bc052bf149": "Wczytywanie wątków...",
   "4b2a03ff6edb3323": "Komentarz",
   "4b2bd36b3e5f58d9": "Wyczyść wszystkie dane z pamięci podręcznej",
@@ -3710,6 +3734,18 @@
   "5da8957fc626070a": ["dołączone w ", ["module"]],
   "5db0520e5047df6e": "nazywanie gałęzi",
   "5db99c0d6e154509": "Połączenia na tym urządzeniu są zarządzane w Ustawieniach.",
+  "5dbd796bacd70966": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "many": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "one": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " raz"],
+        "other": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " raza"]
+      }
+    ]
+  ],
   "5dc2d9563f9ec4c4": "Tylko bez lokalnych zmian",
   "5dc6cba26d903a84": "Oczekująca",
   "5dcbe777fa8e5518": "Dostawcy chmury",
@@ -4928,6 +4964,18 @@
   "7bb000aae0493951": "Replaced the content",
   "7bb15878b4ca3ccb": "Ultra szybki",
   "7bbe0419bcc804fa": "Nie udało się zmienić nazwy wątku",
+  "7bc90e7b3abae1e7": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " razy"],
+        "many": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " razy"],
+        "one": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " raz"],
+        "other": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " raza"]
+      }
+    ]
+  ],
   "7bd4bc60d5154717": "Wczytywanie zmian",
   "7be755d463d8e89c": "Kolory diffów",
   "7bfe6d72241ff293": "Filtry",
@@ -7013,6 +7061,9 @@
   "adb036f0d403a9a7": ["Wyłącz ", ["label"], " dla wybranych środowisk"],
   "adc1435d48c7bf60": "Wyrenderuj stronę HTML",
   "adc6158b841d1e4a": "Przeczytaj przewodnik przeglądu",
+  "adcbd21e38315663": [
+    ["count", "plural", { "few": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " razy"], "many": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " razy"], "one": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " raz"], "other": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " raza"] }]
+  ],
   "adcd37a924a1963c": "Rozpocznij oprowadzanie",
   "add4a3178c7d4459": "When the agent is only waiting on its subagents, your message reaches it right away.",
   "add9fe899cdbb545": "Połącz się z tym środowiskiem, aby zmienić jego nazwę.",
@@ -8051,6 +8102,13 @@
     ]
   ],
   "c8bdf26aca4d8003": [["term", "select", { "cr": "Załącz zgłoszenie zmiany po adresie URL lub numerze", "mr": "Załącz merge request po adresie URL lub numerze", "other": "Załącz pull request po adresie URL lub numerze" }]],
+  "c8c0788caaa4520f": [
+    [
+      "count",
+      "plural",
+      { "few": ["Zaktualizowano wątki z innych komputerów ", ["count"], " razy"], "many": ["Zaktualizowano wątki z innych komputerów ", ["count"], " razy"], "one": ["Zaktualizowano wątki z innych komputerów ", ["count"], " raz"], "other": ["Zaktualizowano wątki z innych komputerów ", ["count"], " raza"] }
+    ]
+  ],
   "c8cee29b8b9d6c45": "The thread could not be updated.",
   "c8d38b96d239fd04": [["count", "plural", { "few": ["Otworzono ", ["count"], " pull requesty"], "many": ["Otworzono ", ["count"], " pull requestów"], "one": ["Otworzono ", ["count"], " pull request"], "other": ["Otworzono ", ["count"], " pull requestów"] }]],
   "c8d546b7a4352f76": "Commit i push",
@@ -10089,6 +10147,18 @@
         "many": ["Próbowano zażądać ", ["count"], " uruchomień zaplanowanych zadań"],
         "one": ["Próbowano zażądać ", ["count"], " uruchomienia zaplanowanego zadania"],
         "other": ["Próbowano zażądać ", ["count"], " uruchomień zaplanowanych zadań"]
+      }
+    ]
+  ],
+  "f909161dcfbe56d4": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "many": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "one": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " raz"],
+        "other": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " raza"]
       }
     ]
   ],

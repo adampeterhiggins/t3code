@@ -521,6 +521,22 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
         assert.equal(failureCode(result), "capability_denied", name);
       }
 
+      // Chat tabs are for links with full access only, also for a thread the link started.
+      for (const scope of [laptop, trusted]) {
+        for (const [name, args] of [
+          ["t3_thread_tabs", {}],
+          ["t3_thread_group_name", { name: "Renamed" }],
+        ] as const) {
+          const refusal = failureOf(yield* call(scope, name, { ...args, threadId: ownLaunch }));
+          // Past the link check, this server has no chat tabs to answer with.
+          assert.equal(
+            refusal?.message.includes("Chat-tab groups are unavailable"),
+            scope === trusted,
+            name,
+          );
+        }
+      }
+
       // Nor scheduled tasks, which belong to no thread.
       assert.equal(
         failureCode(yield* call(laptop, "delete_scheduled_task", { scheduledTaskId: "any" })),

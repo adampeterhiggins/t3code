@@ -1869,6 +1869,121 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "backup-catch-up": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Caught up threads from other machines ${{ count }} time`,
+                other: part`Caught up threads from other machines ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to catch up threads from other machines ${{ count }} time`,
+                other: part`Tried to catch up threads from other machines ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "backup-settings": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Changed thread backup settings ${{ count }} time`,
+                other: part`Changed thread backup settings ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to change thread backup settings ${{ count }} time`,
+                other: part`Tried to change thread backup settings ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "backup-restore": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Restored threads from a backup ${{ count }} time`,
+                other: part`Restored threads from a backup ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to restore threads from a backup ${{ count }} time`,
+                other: part`Tried to restore threads from a backup ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "backup-delete": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Deleted thread backups ${{ count }} time`,
+                other: part`Deleted thread backups ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to delete thread backups ${{ count }} time`,
+                other: part`Tried to delete thread backups ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "storage-device-update": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Updated a storage device ${{ count }} time`,
+                other: part`Updated a storage device ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to update a storage device ${{ count }} time`,
+                other: part`Tried to update a storage device ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "thread-store": {
       const count = selected.length;
       label = done

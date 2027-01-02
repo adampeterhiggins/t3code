@@ -58,7 +58,7 @@ import {
   formatInlineContextReference,
 } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { m } from "../../i18n/messages";
-import { runtime } from "../../lib/runtime";
+import { runConnected } from "../../connection/runtime";
 import { newThreadId } from "../../lib/utils";
 import {
   useThreadShell,
@@ -126,7 +126,7 @@ export function useThreadTabGroup(environmentId: EnvironmentId, threadId: Thread
   useEffect(() => {
     if (threadId === null || Option.isNone(prepared)) return;
     let active = true;
-    void runtime.runPromise(listThreadTabs(prepared.value, threadId)).then(
+    void runConnected(listThreadTabs(prepared.value, threadId)).then(
       (next) => {
         if (!active) return;
         lastLoadedThreadTabGroup = next;
@@ -241,7 +241,7 @@ export function useThreadTabActions() {
     }
     try {
       const threadRef = scopeThreadRef(source.environmentId, newThreadId());
-      await runtime.runPromise(
+      await runConnected(
         createThreadTab(prepared, source.threadId, {
           threadId: threadRef.threadId,
           modelSelection,
@@ -466,7 +466,7 @@ export function ThreadTabMenu({
               const name = await requestThreadTabGroupName(group.name ?? null);
               if (name === undefined || Option.isNone(prepared)) return;
               try {
-                await runtime.runPromise(setThreadTabGroupName(prepared.value, threadId, name));
+                await runConnected(setThreadTabGroupName(prepared.value, threadId, name));
               } catch {
                 toastManager.add({ type: "error", title: m(msg("Could not name thread group")) });
               }
@@ -584,7 +584,7 @@ async function fetchThreadTabSummary(
     afterMessageId?: MessageId;
   },
 ): Promise<string> {
-  const handoff = await runtime.runPromise(
+  const handoff = await runConnected(
     prepareThreadTabHandoff(connection, input.threadId, {
       sourceThreadIds: [input.sourceThreadId],
       ...(input.beforeMessageId ? { beforeMessageId: input.beforeMessageId } : {}),
@@ -685,7 +685,7 @@ export async function forkThreadTab(
   },
 ): Promise<ScopedThreadRef> {
   const threadId = newThreadId();
-  await runtime.runPromise(
+  await runConnected(
     createThreadTab(connection, input.sourceThreadId, {
       threadId,
       modelSelection: input.modelSelection,
@@ -735,7 +735,7 @@ export async function forkResponseIntoTab(
   },
 ): Promise<ScopedThreadRef> {
   const threadId = newThreadId();
-  await runtime.runPromise(
+  await runConnected(
     forkThreadTabFromRun(connection, input.tabThreadId, {
       threadId,
       sourceThreadId: input.sourceThreadId,

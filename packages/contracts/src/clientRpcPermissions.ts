@@ -51,6 +51,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.threadBackupsCatchUp]: AuthEnvironmentMaintainScope,
   [WS_METHODS.threadBackupsStoreThreads]: AuthOrchestrationOperateScope,
   [WS_METHODS.threadBackupsBringBackThreads]: AuthOrchestrationOperateScope,
+  [WS_METHODS.threadBackupsPreviewDelete]: AuthEnvironmentMaintainScope,
   [WS_METHODS.threadBackupsDeleteMachine]: AuthEnvironmentMaintainScope,
   [WS_METHODS.serverCheckOtlpEndpoint]: AuthSettingsWriteScope,
   [WS_METHODS.serverSetTelemetryTier]: AuthSettingsWriteScope,

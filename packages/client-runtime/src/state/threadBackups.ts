@@ -69,6 +69,7 @@ export function createThreadBackupEnvironmentAtoms<R, E>(
     catchUp: command("catch-up", WS_METHODS.threadBackupsCatchUp),
     store: command("store", WS_METHODS.threadBackupsStoreThreads),
     bringBack: command("bring-back", WS_METHODS.threadBackupsBringBackThreads),
+    previewDelete: command("preview-delete", WS_METHODS.threadBackupsPreviewDelete),
     deleteMachine: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:thread-backups:delete-machine",
       tag: WS_METHODS.threadBackupsDeleteMachine,

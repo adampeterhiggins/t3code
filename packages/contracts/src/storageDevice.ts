@@ -69,6 +69,7 @@ export class StorageDeviceError extends Schema.TaggedError<StorageDeviceError>()
       "password_required",
       "password_rejected",
       "key_rejected",
+      "host_key",
       "folder",
       "in_use",
       "storage",

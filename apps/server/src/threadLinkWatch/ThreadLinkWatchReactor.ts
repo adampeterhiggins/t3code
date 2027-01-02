@@ -108,6 +108,8 @@ export const make = Effect.gen(function* () {
     if (shell === null || shell.deletedAt !== null) return yield* ended(watch, "deleted");
     if (shell.archivedAt !== null) return yield* ended(watch, "archived");
     if (shell.lineage.relationshipToParent === "subagent") return yield* ended(watch, "subagent");
+    if (shell.handoff?.state === "departed") return yield* ended(watch, "moved");
+    if (shell.handoff?.state === "departing") return;
     // What changed while the thread runs reaches it as one wake once it finishes.
     if (shell.activeRunId !== null) return;
 

@@ -160,6 +160,10 @@ const withTabs = <A, E>(
 ) =>
   Effect.gen(function* () {
     yield* ensureThreadTabsSchema();
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`
+      CREATE TABLE orchestration_v2_projection_threads (thread_id TEXT PRIMARY KEY, payload_json TEXT)
+    `;
     const tabs = yield* ThreadTabs.ThreadTabs;
     return yield* body(tabs);
   }).pipe(
@@ -479,6 +483,30 @@ it.effect("an agent forks a tab onto another model without sending anything", ()
         opened.group.tabs.find((tab) => tab.threadId === "fork")?.modelSelection,
         claude,
       );
+    }),
+  );
+});
+
+it.effect("no tab opens in a thread while another of its tabs is moving away", () => {
+  const harness = makeHarness({ shells: [makeShell("source")] });
+  const open = (tabs: ThreadTabs.ThreadTabs["Service"], threadId: string) =>
+    tabs.create(ThreadId.make("source"), {
+      threadId: ThreadId.make(threadId),
+      modelSelection: { instanceId: codex, model: "gpt-5.4" },
+    });
+  return withTabs(harness, (tabs) =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* open(tabs, "tab");
+      yield* sql`
+        INSERT INTO orchestration_v2_projection_threads (thread_id, payload_json) VALUES
+          ('source', '{}'), ('tab', '{"handoff":{"state":"departing","label":"Laptop"}}')
+      `;
+      const refused = yield* Effect.flip(open(tabs, "late"));
+      assert.strictEqual(refused.reason, "invalid_request");
+      assert.strictEqual(refused.detail, "This thread is moving to Laptop. Open the tab there.");
+      assert.strictEqual((yield* tabs.memberships).length, 2);
+      assert.strictEqual(harness.dispatched.length, 1);
     }),
   );
 });

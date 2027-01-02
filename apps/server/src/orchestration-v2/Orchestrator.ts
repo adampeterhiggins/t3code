@@ -261,6 +261,7 @@ import {
   releasedGuestAttachmentIds,
   withoutGuestAttribution,
   decideGuestShareCommand,
+  GUEST_FAILURE,
   type GuestShareCommand,
 } from "./GuestShareDecider.ts";
 import * as EffectOutbox from "./EffectOutbox.ts";
@@ -356,6 +357,7 @@ import {
 import { hasReleasableDelegationClaim } from "./remoteDelegatedTask.ts";
 import { canShareGroup, newGroupFor } from "./threadGroups.ts";
 import { planThreadDeletion } from "./ThreadDeletion.ts";
+import { parentMovedWhole } from "./movedWithParent.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ServerSettings from "../serverSettings.ts";
 import {
@@ -819,6 +821,10 @@ export interface OrchestratorV2Shape {
   ) => Effect.Effect<boolean, OrchestratorProjectionError>;
   /** The undeleted side chats and subagents that follow a thread to another project, parents first. */
   readonly getThreadIdsMovingWith: (
+    threadId: ThreadId,
+  ) => Effect.Effect<ReadonlyArray<ThreadId>, OrchestratorProjectionError>;
+  /** What deleting a thread takes along, which for a captain includes the threads it runs. */
+  readonly getNestedThreadIds: (
     threadId: ThreadId,
   ) => Effect.Effect<ReadonlyArray<ThreadId>, OrchestratorProjectionError>;
   readonly hasUnreadSteer: (
@@ -6164,6 +6170,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         cause: `Thread ${command.threadId} cannot be woken by a link watch.`,
       });
     }
+    yield* refuseMovedThread(command, thread);
     yield* dispatchMessage(
       {
         type: "message.dispatch",
@@ -6217,8 +6224,17 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       );
     const thread = projection.thread;
     const now = yield* DateTime.now;
-    const decided =
-      thread.deletedAt !== null
+    // A side chat left with its thread, where nobody here could answer the guest.
+    const left =
+      command.type === "thread.guest-message.submit" &&
+      (yield* parentMovedWhole(projectionStore, thread.lineage).pipe(
+        Effect.mapError(
+          (cause) => new OrchestratorProjectionError({ threadId: command.threadId, cause }),
+        ),
+      )) !== null;
+    const decided = left
+      ? Result.fail(GUEST_FAILURE.inactive)
+      : thread.deletedAt !== null
         ? Result.fail(`Thread ${command.threadId} is deleted.`)
         : decideGuestShareCommand({
             thread,
@@ -10232,7 +10248,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
   const refuseMovedThread = Effect.fnUntraced(function* (
     command: { readonly commandId: CommandId; readonly threadId: ThreadId },
-    { handoff, storedOn }: Pick<OrchestrationV2AppThread, "handoff" | "storedOn">,
+    {
+      handoff,
+      storedOn,
+      lineage,
+    }: Pick<OrchestrationV2AppThread, "handoff" | "storedOn" | "lineage">,
   ) {
     if (storedOn != null) {
       return yield* new OrchestratorThreadMovedError({
@@ -10248,6 +10268,18 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         threadId: command.threadId,
         label: handoff.label,
         state: handoff.state,
+      });
+    }
+    const movedParent = yield* parentMovedWhole(projectionStore, lineage).pipe(
+      Effect.mapError(
+        (cause) => new OrchestratorProjectionError({ threadId: command.threadId, cause }),
+      ),
+    );
+    if (movedParent !== null) {
+      return yield* new OrchestratorThreadMovedError({
+        commandId: command.commandId,
+        threadId: command.threadId,
+        ...movedParent,
       });
     }
   });
@@ -16470,6 +16502,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ) {
         return;
       }
+      yield* refuseMovedThread(command, projection.thread);
       yield* dispatchMessage(
         {
           type: "message.dispatch",
@@ -20627,6 +20660,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           cause: `Thread ${command.threadId} is archived.`,
         });
       }
+      yield* refuseMovedThread(command, projection.thread);
       const providerThread = projection.providerThreads.find(
         (candidate) => candidate.id === projection.thread.activeProviderThreadId,
       );
@@ -23164,6 +23198,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             cause: "This thread is no longer stopped on that usage limit.",
           });
         }
+        yield* refuseMovedThread(command, projection.thread);
         if (isProviderNativeSubagentThread(projection.thread)) {
           return yield* new OrchestratorSubagentThreadReadOnlyError({
             commandId: command.commandId,
@@ -25548,6 +25583,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     getWorkspaceMoveBlocker,
     hasUnsettledCheckpointCapture,
     getThreadIdsMovingWith: threadIdsMovingWith,
+    getNestedThreadIds: liveFamilyIds,
     hasUnreadSteer: Effect.fn("Orchestrator.hasUnreadSteer")(
       function* (threadId: ThreadId, messageId: MessageId) {
         // Some providers only report buffering once delivery starts.

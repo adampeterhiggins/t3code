@@ -259,6 +259,13 @@ export const OrchestrationV2ThreadHandoff = Schema.Union([
     confirmingImport: Schema.optionalKey(Schema.Literal(true)),
     sentBundle: Schema.optionalKey(OrchestrationV2ThreadHandoffBundle),
     sentScratch: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(256))),
+    /**
+     * Set when the thread keeps its id there and brings its whole history, subagents and side
+     * chats: when it began to leave, as ISO text.
+     */
+    wholeThread: Schema.optionalKey(Schema.String),
+    /** The tab of the same thread that this one goes along with, which runs the move. */
+    movedWith: Schema.optionalKey(ThreadId),
   }),
   Schema.Struct({
     state: Schema.Literal("departed"),
@@ -266,6 +273,8 @@ export const OrchestrationV2ThreadHandoff = Schema.Union([
     environmentId: EnvironmentId,
     label: Schema.String,
     threadId: ThreadId,
+    /** As in `departing`. */
+    wholeThread: Schema.optionalKey(Schema.String),
   }),
   Schema.Struct({
     state: Schema.Literal("failed"),
@@ -757,8 +766,8 @@ export const OrchestrationV2AppThread = Schema.Struct({
   /** Set while the thread lives on a storage device; its steps are there and not here. */
   storedOn: Schema.optional(Schema.NullOr(ThreadStoredOn)),
   /**
-   * When it last moved here from a storage device, as ISO text. Tells this copy from an equal one
-   * that was here before the thread moved there.
+   * When it last moved here from another machine or a storage device, as ISO text. Tells this copy
+   * from an equal one that was here before the thread moved there.
    */
   movedHereAt: Schema.optional(Schema.String),
   pinOrderKey: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),

@@ -42,6 +42,11 @@ export const readCanBackUpThreads = (environmentId: EnvironmentId) =>
 export const readOffersThreadBackups = (environmentId: EnvironmentId) =>
   offersThreadBackups(appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId));
 
+/** Whether a machine can say what deleting backups would lose. Older ones cannot. */
+export const readOffersBackupDeletePreview = (environmentId: EnvironmentId) =>
+  appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.environment.capabilities
+    .threadBackupDeletePreview === true;
+
 /** A thread's saved versions. */
 export const threadVersionsDialog = createThreadDialog("thread-backups:versions-dialog");
 

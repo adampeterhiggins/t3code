@@ -39,7 +39,7 @@ import {
 } from "./liveRpc.ts";
 
 /** A history of many gigabytes takes longer than an ordinary command. */
-export const IMPORT_SESSION_TTL = Duration.hours(24);
+const IMPORT_SESSION_TTL = Duration.hours(24);
 const PROGRESS_STEP = 100;
 
 export const count = (value: number, noun: string) => `${value} ${noun}${value === 1 ? "" : "s"}`;
@@ -62,7 +62,7 @@ const PHASES = {
 } as const;
 
 /** Progress goes to stderr, so `--json` output stays one document. */
-const makeProgress = () => {
+export const makeProgress = () => {
   let shown = "";
   return (phase: HistoryTransferJob["phase"], done: number, total: number) => {
     const reached = phase === "threads" && done < total ? done - (done % PROGRESS_STEP) : done;
@@ -178,7 +178,7 @@ const KEPT_REASONS: Record<HistoryImportKeptReason, string> = {
 };
 
 /** Threads the source has more of that stay as they are. */
-const formatBehind = ({
+export const formatBehind = ({
   behindThreadCount,
   behindThreads,
 }: Pick<HistoryImportPreview, "behindThreadCount" | "behindThreads">) =>
@@ -244,7 +244,7 @@ const parseMapHome = (value: string) => {
 };
 
 /** Shows how an import gets on until it is over. Ctrl-C stops the import too. */
-export const followImport = Effect.fn("cli.history.followImport")(function* (
+const followImport = Effect.fn("cli.history.followImport")(function* (
   client: LiveRpcClient,
   started: HistoryTransferJob,
 ) {

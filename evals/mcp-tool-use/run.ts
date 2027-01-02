@@ -113,9 +113,11 @@ import {
 import { BackupToolkit } from "../../apps/server/src/mcp/toolkits/backup/tools.ts";
 import { MachineUpdateToolkit } from "../../apps/server/src/mcp/toolkits/machineUpdate/tools.ts";
 import { HistoryToolkit } from "../../apps/server/src/mcp/toolkits/history/tools.ts";
+import { StorageDeviceToolkit } from "../../apps/server/src/mcp/toolkits/storageDevice/tools.ts";
 import { ThemeToolkit } from "../../apps/server/src/mcp/toolkits/theme/tools.ts";
 import { HomeWidgetToolkit } from "../../apps/server/src/mcp/toolkits/homeWidgets/tools.ts";
 import { ThreadToolkit } from "../../apps/server/src/mcp/toolkits/thread/tools.ts";
+import { ConfirmedThreadDeleteToolkit } from "../../apps/server/src/mcp/toolkits/threadDelete/tools.ts";
 import { WorktreeToolkit } from "../../apps/server/src/mcp/toolkits/worktree/tools.ts";
 import {
   CLAUDE_PROVIDER,
@@ -617,6 +619,8 @@ const t3SourceTools: ReadonlyArray<Tool.Any> = [
   ThemeToolkit,
   HistoryToolkit,
   BackupToolkit,
+  StorageDeviceToolkit,
+  ConfirmedThreadDeleteToolkit,
   MachineUpdateToolkit,
   HomeWidgetToolkit,
   FeedbackToolkit,

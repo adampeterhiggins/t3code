@@ -29,6 +29,7 @@ import {
 } from "../linkedThread.ts";
 import { request, subscribe } from "../rpc/client.ts";
 import { type EnvironmentCatalogState, environmentTurnedOff } from "./connections.ts";
+import { threadKey } from "./entities.ts";
 import { type EnvironmentThreadShell, threadRuntimeIsActive } from "./models.ts";
 import {
   createEnvironmentRpcCommand,
@@ -251,6 +252,25 @@ export const threadAwaitsAdoption = (thread: {
   isMovedThreadId(thread.id) && thread.linkOrigin != null && linkOriginIsFenced(thread.linkOrigin);
 
 /**
+ * Whether following a thread's moves leads back to the thread itself. A thread that came back can look
+ * moved away on every machine while one is offline, and its draft would chase it forever.
+ */
+function comesBack(
+  ref: ScopedThreadRef,
+  handoffOf: (ref: ScopedThreadRef) => ThreadHandoff | null | undefined,
+): boolean {
+  const seen = new Set<string>();
+  for (let at = ref; !seen.has(threadKey(at));) {
+    seen.add(threadKey(at));
+    const handoff = handoffOf(at);
+    if (handoff?.state !== "departed") return false;
+    at = scopeThreadRef(handoff.environmentId, handoff.threadId);
+    if (threadKey(at) === threadKey(ref)) return true;
+  }
+  return false;
+}
+
+/**
  * Takes unsent drafts along when their thread moves to another machine. The thread continues
  * under a new key there and the copy left behind redirects to it, so a draft that stayed could
  * not be reached. A machine the user switched off is not followed, so its draft stays too.
@@ -281,7 +301,9 @@ export function subscribeMovedThreadDrafts(input: {
       ) {
         continue;
       }
-      moves.push([ref, scopeThreadRef(handoff.environmentId, handoff.threadId)]);
+      const to = scopeThreadRef(handoff.environmentId, handoff.threadId);
+      if (comesBack(ref, (at) => get(input.threadShellAtom(at))?.handoff)) continue;
+      moves.push([ref, to]);
     }
     return moves;
   });

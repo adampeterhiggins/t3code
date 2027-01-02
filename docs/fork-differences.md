@@ -651,8 +651,8 @@ editable. Names are stored by the [ThreadTabs service](../apps/server/src/thread
     being hidden. Their rows show a not-allowed cursor and a tooltip, and only the fork button
     opens them, so a stray click never forks (`matchesModelPickerLock` in `ModelPickerContent.tsx`).
   - The account picker forks the same way when the chosen account cannot take over the tab.
-- **Agents.** Over MCP, `t3_thread_tabs` lists a thread's group and `t3_thread_tab_open` opens a
-  tab in it: empty, or a native fork of a tab's latest (or chosen) response, on any model, with an
+- **Agents.** Over MCP, `t3_thread_tabs` lists a thread's group, here or on a machine linked with
+  full access, and `t3_thread_tab_open` opens a tab in one here: empty, or a native fork of a tab's latest (or chosen) response, on any model, with an
   optional first message. One service call, `ThreadTabs.open`, does what **New tab** or a
   model-picker fork does, then sends the message. The tab inherits its group's modes, so its group
   (and fork source) must sit within the caller's, and it records `startedBy` like a launched thread
@@ -1511,7 +1511,7 @@ Mobile does not offer it, because it cannot reach the folders on the server's di
 
 Every table that holds thread data must be classified in
 [`tables.ts`](../apps/server/src/historyTransfer/tables.ts), and a test fails when an upstream sync
-adds one that is not. Upstream can only hand a single thread's text to another machine.
+adds one that is not. A single thread can also [move with its history](#a-thread-that-moves-to-another-machine-stays-the-same-thread).
 
 A result you read or settled after it came in does not notify, so catching threads up is quiet
 ([`ThreadNotificationCoordinator.logic.ts`](../apps/web/src/components/ThreadNotificationCoordinator.logic.ts)).
@@ -1550,14 +1550,67 @@ What a change here has to keep:
 - **A thread's rows leave this machine only once its saved copy has been read back.**
 - **The latest move wins** when two machines hold equal copies: `storedOn.at` and `movedHereAt`.
 
-Agents have `t3_backup_start`, `t3_backup_status` and `t3_thread_store`, and the command line has
-`t3 backup`. On mobile you can back up, see the status, set a thread's behavior, and move threads;
+- **What loses data or trusts a new host is the user's to confirm.** An agent's call waits for T3 Code's
+  own approval card in its thread ([`UserConfirmations.ts`](../apps/server/src/mcp/UserConfirmations.ts)),
+  and a linked machine acts only on exactly what was approved.
+- **Deleting backups warns about the only copy.** The approval card and Settings name threads that have
+  no other copy in sight, and leave it to the user. What goes is exactly what was shown.
+- **Agents pass recovery codes and device passwords only as a `secretRef`**
+  ([`userSecrets.ts`](../apps/server/src/mcp/userSecrets.ts)). The machine where it was typed reads it
+  and sends it over the link itself. No tool returns a code, and one is never saved to a file for
+  an agent's commands, even when the agent asked for a file.
+
+Agents and the command line (`t3 backup`, `t3 storage-devices`) can do what Settings does with backups
+and storage devices, set a thread's **Backup behavior**, and move threads to the device and back,
+here and on machines linked with full access. Showing the recovery code stays in Settings. On
+mobile you can back up, see the status, set a thread's behavior, and move threads;
 turning backups on, the recovery code, and restoring need web or desktop.
 
 Code: [`threadBackups/`](../apps/server/src/threadBackups),
 [`storageDevices/`](../apps/server/src/storageDevices), and
 [`threadBackups.ts`](../packages/client-runtime/src/state/threadBackups.ts). User guide:
 [thread-backups.md](./user/thread-backups.md).
+
+## A thread that moves to another machine stays the same thread
+
+Upstream continues a moved thread as a new one (`thread:import:…`) that starts with its messages, within
+a size limit. Here it keeps its id and arrives with its full history, subagents and side chats. All its
+[chat tabs](#chat-tabs) come with it, and moving it back reopens the original. A copy that is already there is brought up to date; one that was
+carried on separately stops the move before anything changes on either side.
+
+This needs a full-access link and the `wholeThreadMove` capability, which says the newest database
+version the other machine reads. Anything else gets upstream's move, unchanged. So does a captain, because
+the threads it runs count as its subagents and would be taken along, and a thread that a captain on another
+machine took over, because that captain only knows this copy. Lists then also leave
+out an older copy of the moved thread, which upstream would show beside it.
+
+What a change here has to keep:
+
+- **A limited link never names a thread to write to.** It gets upstream's move: the trimmed messages,
+  a new id and a fenced thread ([`WholeThreadLanding.ts`](../apps/server/src/peer/handoff/WholeThreadLanding.ts)).
+- **Everything lands in one transaction, or nothing does**, with a row that names the move. A repeated
+  call finds that row, so a lost reply never lands a thread twice.
+- **`thread_not_found` means it did not land.** Only then does the thread go on where it was. After any
+  other failure it stays closed there until it knows, so there are never two live copies.
+- **The thread moves as a whole or not at all.** Every tab lands in the same transaction. The tab the
+  user started from runs the move: it departs first and ends last, and the others name it in
+  `handoff.movedWith`, so a restart always finds the one to finish with. No tab opens while it moves.
+- **Nothing starts on the machine the thread left.** That includes what runs without a user: link
+  watches, usage-limit resumes and rewinds all go through `refuseMovedThread` in
+  [`Orchestrator.ts`](../apps/server/src/orchestration-v2/Orchestrator.ts).
+- **Only the moved thread reopens the one that left**, straight back or by way of other machines. An
+  imported copy elsewhere would reopen a thread that is live on another machine. `movedHereAt` tells
+  them apart: a move sets it, and imports and forks drop it.
+- **Each upload of the history asks again whether the link has full access.**
+- **The packed history holds the thread, not the machine**: no scheduled tasks, project scripts, guest
+  links, drafts of the threads it was forked from, or other threads the export had to bring.
+- **A side chat or subagent of a thread that moved takes no messages here**
+  ([`movedWithParent.ts`](../apps/server/src/orchestration-v2/movedWithParent.ts)).
+
+Code: [`WholeThreadMove.ts`](../apps/server/src/peer/handoff/WholeThreadMove.ts) sends,
+`WholeThreadLanding.ts` receives, and [`landMove.ts`](../apps/server/src/historyTransfer/landMove.ts)
+decides what happens to a copy that is there. User guide:
+[remote-access.md](./user/remote-access.md#what-moves-with-a-thread).
 
 ## Copied threads show once
 
@@ -1681,7 +1734,7 @@ or changed files it throws away. The server refuses a name that is not one folde
 not a git repository, one that resolves outside the context folder through a symlink, and any
 removal while a turn in that checkout is running or waiting on the user. A turn that starts during a
 removal, or a removal that meets a clone in progress, waits for the other to finish. Removal needs the source control write grant and
-is on web and desktop only; it is not an MCP tool, since thread agents cannot delete.
+is on web and desktop only; it is not an MCP tool.
 
 Code: `apps/server/src/contextRepositories/ContextRepositories.ts`,
 `packages/contracts/src/contextRepositories.ts`, `RepositoryContextRecord` in
@@ -2016,7 +2069,7 @@ Code: `CitationCommentPromptInput` in
 A message can be saved in a thread as a draft and sent later. Drafts are stored by the server per
 thread and streamed to every client, so they follow the user across web, desktop, and mobile;
 agents reach them through `t3_draft_list`, `t3_draft_create`, `t3_draft_send`, and
-`t3_draft_delete`. Saving claims the draft's uploads into the thread so the pending-upload sweep
+`t3_draft_delete`, here and on machines linked with full access. Saving claims the draft's uploads into the thread so the pending-upload sweep
 does not delete them. Opening a draft takes it off the server atomically, so two devices cannot
 both open it.
 
@@ -2090,7 +2143,7 @@ offered one that macOS will install. If a newer build is signed differently, the
 A **storage device**, such as a NAS, is listed under **Settings → Environments → Storage devices**,
 apart from linked environments, so nothing that picks where an agent works can offer one. It holds
 copies of desktop builds, and [threads and their backups](#thread-locations-and-backups). Add it once, and linked machines with full access to each
-other share it. Each machine signs in over SSH with a key made only for this; the password is used
+other share it. A folder that is already there through a linked machine is not added a second time. Each machine signs in over SSH with a key made only for this; the password is used
 once and not kept. Three things to know:
 
 - The key gives a restricted login, with no terminal or port forwarding, but it can still run
@@ -2289,6 +2342,12 @@ threads it starts with `t3_thread_launch` record the token's label.
 Both authenticate with an environment bearer token, never a cookie: `/mcp/query` needs
 `orchestration:read`, `/mcp/operate` also `orchestration:operate`.
 
+Upstream's thread agents cannot delete threads. Here `/mcp` has its own `t3_thread_delete` for them,
+on their machine and on ones linked with full access. The user confirms each one on T3 Code's card in
+the agent's thread, where the question says what is lost and whether a copy is left, as far as the
+storage device shows. A linked machine deletes only what was confirmed, and refuses once the thread,
+its children or its copies changed. Nothing blocks deleting the only copy: it is the user's to decide.
+
 Tokens come from **Settings → Sharing & access → Agent access** (`POST /api/auth/agent-access-tokens`,
 `access: "read" | "operate"`) or `t3 auth session issue --read-only` / `--operate`. Each token is a
 normal client session, so revoking it works like revoking any client. Web and desktop only.
@@ -2437,7 +2496,8 @@ thread in one of the destination's worktrees, or on a pull request's branch: the
 checked out first, as when starting from it, so a checkout that fails moves nothing, and a new
 worktree gets the project's setup script.
 
-Agents need full-access/default permissions to move a thread. Clients offer the menu only on
+Agents need full-access/default permissions to move a thread, and a full-access link to move one between
+projects on a linked machine. Clients offer the menu only on
 servers with the `threadProjectMove` capability, and disable it while the thread runs, since a move
 ends the running turn. Threads with sibling chat tabs, bound schedules, pending requests, queued
 messages, or active delegated work must resolve those first; archived threads and subagents cannot

@@ -1248,6 +1248,7 @@
   "146a671f11d4b6ad": ["Unieważnić ", ["name"], " w środowiskach (", ["count"], ")?"],
   "146f0153eea600a0": "Nazwa projektu",
   "1471c1a627424816": "Przekroczono limit czasu",
+  "147a7975128119f6": [["count", "plural", { "few": ["Zmieniono urządzenie magazynujące ", ["count"], " razy"], "many": ["Zmieniono urządzenie magazynujące ", ["count"], " razy"], "one": ["Zmieniono urządzenie magazynujące ", ["count"], " raz"], "other": ["Zmieniono urządzenie magazynujące ", ["count"], " raza"] }]],
   "1482213d4e81a5b6": ["Aktualizacja ", ["provider"], " nie powiodła się"],
   "1486685f8451aff4": "Stan hosta",
   "14894d77ae250a91": ["Remove ", ["owner"]],
@@ -1347,6 +1348,7 @@
   "15d6b137becbec62": "Niedostępne",
   "15d953ca7b8f98ab": [["count", "plural", { "one": [["count"], " earlier step"], "other": [["count"], " earlier steps"] }]],
   "15dd6ee655517763": "Nie udało się wznowić mowy.",
+  "15e00d6c7be4ee86": [["count", "plural", { "few": ["Usunięto kopie zapasowe wątków ", ["count"], " razy"], "many": ["Usunięto kopie zapasowe wątków ", ["count"], " razy"], "one": ["Usunięto kopie zapasowe wątków ", ["count"], " raz"], "other": ["Usunięto kopie zapasowe wątków ", ["count"], " raza"] }]],
   "15eb78d09462585e": "Przewodnik po różnicach i wskazówki, co czytać uważnie.",
   "15ee8bc75c1646fe": "Najpierw wybierz pull request",
   "15ff0de995d2f414": "Brak własnych cen lub mapowań. Dodaj wiersz, aby je ustawić.",
@@ -1428,6 +1430,7 @@
   "173fd40dfa216f55": "Wątek: Następna tura",
   "173fdc5b4643db9d": "Nie zainstalowano na tym komputerze.",
   "17465962a6b31078": "Brak pasujących zarchiwizowanych wątków",
+  "174a64a91301c965": "Wątki, których nie ma na żadnym z Twoich komputerów, przepadną na zawsze.",
   "1751980789931c79": "Pokaż wyodrębniony tekst",
   "1751d18a38fa7550": "Nie udało się połączyć z tym urządzeniem",
   "175aaf4cb698a3eb": ["Wybierz folder na ", { "i": 1, "v": "v" }, ": wyeksportowany przez T3 Code albo kopię folderu userdata z innego komputera. Folder jest tylko odczytywany."],
@@ -3205,6 +3208,13 @@
   "328b1e587f408f21": [["count", "plural", { "few": ["Zażądano anulowania ", ["count"], " zadań"], "many": ["Zażądano anulowania ", ["count"], " zadań"], "one": ["Zażądano anulowania ", ["count"], " zadania"], "other": ["Zażądano anulowania ", ["count"], " zadań"] }]],
   "32906eedaf3f26c6": ["Zatrzymaj ", ["name"]],
   "3292c86f2bfbc6af": [["count", "plural", { "one": ["Read ", ["count"], " link"], "other": ["Read ", ["count"], " links"] }]],
+  "3294d38c499596a0": [
+    [
+      "count",
+      "plural",
+      { "few": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " razy"], "many": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " razy"], "one": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " raz"], "other": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " raza"] }
+    ]
+  ],
   "329513aa4f6f5551": "Ten obraz dysku używa formatu kompresji, którego nie można wyświetlić w podglądzie. Obsługiwane są obrazy zlib i ADC.",
   "329d38419390cf5b": "Open in T3 Code",
   "32a5200d4ae4d47d": "Sobota",
@@ -3543,6 +3553,9 @@
   "37c5c772522019f5": ["Utworzono wątek · ", { "i": 1, "v": "v" }],
   "37c66042ce1906da": "Zeskanuj telefonem, aby pobrać aplikację.",
   "37c66d57c4c2cc2d": ["Aktualizacja ", ["version"], " pobrana. Kliknij, aby ponownie uruchomić i zainstalować."],
+  "37ce6b56d187edd5": [
+    ["count", "plural", { "few": ["Przywrócono wątki z kopii zapasowej ", ["count"], " razy"], "many": ["Przywrócono wątki z kopii zapasowej ", ["count"], " razy"], "one": ["Przywrócono wątki z kopii zapasowej ", ["count"], " raz"], "other": ["Przywrócono wątki z kopii zapasowej ", ["count"], " raza"] }]
+  ],
   "37d79d55b3ade9b6": "Wpisz kod odzyskiwania, aby zacząć tworzyć kopie zapasowe tego komputera.",
   "37db37a785bc7fb1": "Odczyt i działanie",
   "37dee2b03e62bf76": "Token dostępu HTTP",
@@ -4379,6 +4392,7 @@
     ]
   ],
   "42c2b330d1501e1d": "Załącznik jest niedostępny.",
+  "42c88b81ce2600bf": [["count", "plural", { "one": ["Nie znaleziono innej kopii ", ["count"], " wątku"], "few": ["Nie znaleziono innych kopii ", ["count"], " wątków"], "many": ["Nie znaleziono innych kopii ", ["count"], " wątków"], "other": ["Nie znaleziono innych kopii ", ["count"], " wątku"] }]],
   "42ca532c7d78db39": "Nie można zmienić rozmiaru viewportu przeglądarki",
   "42cac808cfbe9914": "Reconnect Linear",
   "42d7784a59c6d9ed": "Nie udało się zamknąć przerwanego wklejania",
@@ -4828,7 +4842,6 @@
   "4998b32b94fbd13b": "Synchronizowanie wiadomości...",
   "499d4cb718be8538": "Osiągnięto limit użycia",
   "499f5e0160bec5ab": "Current branch",
-  "49a1b9071efa9814": ["Usunąć kopie zapasowe komputera ", ["machine"], "? Wątki, których nie ma na żadnym z Twoich komputerów, przepadną na zawsze."],
   "49a5161667c8524f": "Send",
   "49a7a4ee4cebf518": "Mapowania modeli nie mogą tworzyć cyklu.",
   "49ab62abc64e7594": "Domyślna gałąź",
@@ -4942,6 +4955,18 @@
   "4b158536bcdefb51": "Relay odrzuciło token sesji chmury.",
   "4b1741f3c194a123": "Usuwaj niezmienione worktree",
   "4b1880f63f27359b": "no upstream",
+  "4b1a59f16cfac7b6": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " razy"],
+        "many": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " razy"],
+        "one": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " raz"],
+        "other": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " raza"]
+      }
+    ]
+  ],
   "4b1d10bc052bf149": "Wczytywanie wątków...",
   "4b1fb2c97c7b61f8": ["From", " ", { "c": { "i": 2, "v": "v" }, "i": 1, "t": "span" }],
   "4b20f4873b1cf837": "Żaden z Twoich komputerów nie może teraz rozpocząć wątku bez projektu.",
@@ -5865,6 +5890,7 @@
   "5902846c59211876": "Włącz tego dostawcę, aby używać go w nowych wątkach.",
   "59045f37c3c67266": "Wkrótce",
   "5906e2d9c2a37c35": ["'", ["name"], "' przekracza limit załącznika ", ["size"], "."],
+  "590878e98dcb3bc2": "Sprawdzanie, czy są wątki bez innej kopii…",
   "59090cf40cf9148a": ["Przesyłanie odrzucone (", ["status"], ")"],
   "5912d817be03247a": "Plik zmienił się na dysku podczas edycji. Zapisanie nadpisze tę zmianę.",
   "5913b58cf86d9b58": "Użyj innego konta",
@@ -6155,6 +6181,18 @@
   "5da082b32876f6ff": "Przeciągnij w przeglądarce podglądu",
   "5dab637fd6b25da1": "beta zasobnik systemowy tło zamknij okno minimalizuj ukryj serwer agenci zdalny",
   "5dbd0ec36daececc": "Przełącz szczegóły wątku",
+  "5dbd796bacd70966": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "many": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "one": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " raz"],
+        "other": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " raza"]
+      }
+    ]
+  ],
   "5dbdd54325665f31": "Repo",
   "5dc5abdf5fa1c466": "Refresh review",
   "5dc7320dc334362a": "Apple Speech nie obsługuje tego języka.",
@@ -8276,6 +8314,18 @@
   "7bb03b6223c421ed": "Tło ostrzeżenia",
   "7bb1f03cc97c271a": "Nie udało się dodać projektu",
   "7bc4713b617218c1": "serwer",
+  "7bc90e7b3abae1e7": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " razy"],
+        "many": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " razy"],
+        "one": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " raz"],
+        "other": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " raza"]
+      }
+    ]
+  ],
   "7bd8c69e96c39d0f": "Clipboard API jest niedostępne podczas kopiowania linku pull requesta.",
   "7be755d463d8e89c": "Kolory diffów",
   "7be9f090a725b262": "Latest",
@@ -8827,6 +8877,7 @@
   "844264c88b653a7f": ["Change linked GitHub issue (#", ["number"], ")"],
   "8443338f33afbcf0": ["Wyczyścić pliki cookies i cache profilu „", { "i": 1, "v": "v" }, "”?"],
   "84435bd5cb8cfac0": "Edytuj działanie",
+  "844475bc787dcfd8": "Nie udało się sprawdzić, czy są wątki bez innej kopii",
   "844d0b58acce190d": "Dodawanie…",
   "844e7289a3f27db4": "Nie udało się zapisać pliku",
   "845177f66a2eebea": "Automatycznie",
@@ -9182,6 +9233,7 @@
   "89b07083f1587c13": "Zaktualizowano obszar roboczy wątku",
   "89b08e6096e07603": "Jedyny komentarz jest ukryty przez filtr.",
   "89b47ad6c14843e3": "Serwery",
+  "89ceda9067c70cf5": ["Usunąć kopie zapasowe komputera ", ["machine"], "?"],
   "89cf7662830d1b65": "Percent left",
   "89d42b4f72b4fa15": "To połączenie nie może zmieniać tego projektu.",
   "89d6e86f80c8fc6b": "Tło paska narzędzi",
@@ -11163,6 +11215,7 @@
   "a781423e2493c002": "Powiąż środowisko z jego lokalnych Ustawień, aby było dostępne przez T3 Connect.",
   "a78b9776c0784943": "Agent",
   "a78c8455ab1af621": "Nie udało się przesłać decyzji zatwierdzenia.",
+  "a79701a8c7af3027": "Sprawdzono tylko ten komputer i pozostałe kopie zapasowe. Twoje inne komputery mogą nadal mieć kopię.",
   "a797a614624e676b": "Wygenerowane",
   "a797bb542d5b28e5": "Użyj Codex CLI",
   "a7988c3e56576edd": "Tried to check Devin Reviews",
@@ -11628,6 +11681,9 @@
   "adc1435d48c7bf60": "Wyrenderuj stronę HTML",
   "adc6158b841d1e4a": "Przeczytaj przewodnik przeglądu",
   "adcab3eab8c16788": "Failed to copy transcript to the clipboard.",
+  "adcbd21e38315663": [
+    ["count", "plural", { "few": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " razy"], "many": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " razy"], "one": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " raz"], "other": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " raza"] }]
+  ],
   "add8167a1410648f": "Rozróżniaj wielkość liter",
   "add9fe899cdbb545": "Połącz się z tym środowiskiem, aby zmienić jego nazwę.",
   "addc78bb457301d6": "Bajty pamięci masowej",
@@ -13414,6 +13470,13 @@
       }
     ]
   ],
+  "c8c0788caaa4520f": [
+    [
+      "count",
+      "plural",
+      { "few": ["Zaktualizowano wątki z innych komputerów ", ["count"], " razy"], "many": ["Zaktualizowano wątki z innych komputerów ", ["count"], " razy"], "one": ["Zaktualizowano wątki z innych komputerów ", ["count"], " raz"], "other": ["Zaktualizowano wątki z innych komputerów ", ["count"], " raza"] }
+    ]
+  ],
   "c8c340250b01324a": ["Zaktualizowano ", ["ref"], " z upstreamu"],
   "c8c43eb0fc2ba3ee": "Captured page text",
   "c8c7e5736a19a3d7": ["Codex użyje logowania Codex CLI na ", ["environment"], ". Może to nie być ", ["email"], " albo może to być klucz API. Po przełączeniu sprawdź konto i w razie potrzeby zaloguj się."],
@@ -14277,6 +14340,7 @@
   "d4c47b2921ebb786": "Pełna",
   "d4c57417c54e216e": "Włącz na komputerze",
   "d4ccbc96f4d05950": "Zmienione",
+  "d4d1c1d7f355da47": "Usuń",
   "d4d45994d85bd037": "Mógł już zostać użyty. To połączenie nie może tego sprawdzić.",
   "d4d523fadb7d9297": "Obsługa zadań",
   "d4d5c3f7ad6081dc": "Auto",
@@ -16588,6 +16652,18 @@
   ],
   "f9048e2ce643daba": "Spróbuj:",
   "f906d0b2fa139ae0": "Podpis zweryfikowany",
+  "f909161dcfbe56d4": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "many": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "one": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " raz"],
+        "other": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " raza"]
+      }
+    ]
+  ],
   "f90ab3275e5ea0c5": [["count", "plural", { "one": [["count"], " uncommitted file"], "other": [["count"], " uncommitted files"] }]],
   "f90f0350d232b28f": "Filter threads",
   "f910343b5264a5ea": "Low",

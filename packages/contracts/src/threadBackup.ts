@@ -42,6 +42,7 @@ export const ThreadBackupSettingsPatch = Schema.Struct({
   keepDeletedDays: Schema.optionalKey(KeepDeletedDays),
   catchUp: Schema.optionalKey(Schema.Boolean),
 });
+export type ThreadBackupSettingsPatch = typeof ThreadBackupSettingsPatch.Type;
 
 export const ThreadBackupJob = Schema.Struct({
   id: Schema.String,
@@ -73,7 +74,7 @@ export const ThreadBackupStatus = Schema.Struct({
   bytes: NonNegativeInt,
   /** Threads that live there and not here. */
   storedThreads: NonNegativeInt,
-  /** Threads here that went further on another machine, as of the last look. */
+  /** Threads here that a catch-up has work on, as of the last look. Not those carried on in both places. */
   behindThreads: NonNegativeInt,
   /** Why the last attempt failed, in words a user can act on. Null after a good one. */
   error: Schema.NullOr(Schema.String),
@@ -199,16 +200,18 @@ const RestoreSelection = {
 export const ThreadBackupPreviewInput = Schema.Struct(RestoreSelection);
 export type ThreadBackupPreviewInput = typeof ThreadBackupPreviewInput.Type;
 
+/**
+ * `merge` adds what is missing and catches up copies nobody carried on here. `copy` makes new
+ * threads next to the ones here. `replace` puts one thread back as it was, after saving the one
+ * that is here.
+ */
+export const ThreadBackupRestoreMode = Schema.Literals(["merge", "copy", "replace"]);
+
 export const ThreadBackupRestoreInput = Schema.Struct({
   ...RestoreSelection,
   /** One thread as it was then. Needs that thread alone in `threadIds`. */
   versionId: Schema.optionalKey(Schema.String),
-  /**
-   * `merge` adds what is missing and catches up copies nobody carried on here. `copy` makes new
-   * threads next to the ones here. `replace` puts one thread back as it was, after saving the one
-   * that is here.
-   */
-  mode: Schema.Literals(["merge", "copy", "replace"]),
+  mode: ThreadBackupRestoreMode,
 });
 export type ThreadBackupRestoreInput = typeof ThreadBackupRestoreInput.Type;
 
@@ -217,7 +220,15 @@ export const ThreadBackupMoveInput = Schema.Struct({
 });
 export type ThreadBackupMoveInput = typeof ThreadBackupMoveInput.Type;
 
-export const ThreadBackupDeleteMachineInput = Schema.Struct({ environmentId: EnvironmentId });
+export const ThreadBackupPreviewDeleteInput = Schema.Struct({
+  environmentId: EnvironmentId,
+});
+
+export const ThreadBackupDeleteMachineInput = Schema.Struct({
+  environmentId: EnvironmentId,
+  /** The `id` of the preview that was shown. Nothing is deleted once anything in it changed. */
+  previewId: Schema.optionalKey(Schema.String),
+});
 
 export class ThreadBackupError extends Schema.TaggedError<ThreadBackupError>()(
   "ThreadBackupError",

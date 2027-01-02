@@ -7,7 +7,7 @@ import {
 } from "@t3tools/client-runtime/thread-tabs";
 import { requestThreadTabGroupName } from "../ThreadTabGroupNameDialog";
 import { readEnvironmentScope, readPreparedConnection } from "../../state/session";
-import { runtime } from "../../lib/runtime";
+import { runConnected } from "../../connection/runtime";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import * as Schema from "effect/Schema";
 import { msg } from "gt-react";
@@ -262,7 +262,7 @@ export function useSidebarTabs(
       const prepared = readPreparedConnection(threadRef.environmentId);
       if (!prepared) return;
       try {
-        await runtime.runPromise(setThreadTabGroupName(prepared, threadRef.threadId, name));
+        await runConnected(setThreadTabGroupName(prepared, threadRef.threadId, name));
       } catch {
         toastManager.add({
           type: "error",

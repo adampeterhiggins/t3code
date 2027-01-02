@@ -58,6 +58,7 @@ let declare: <P, A, E, R>(
   handle: (params: P) => Effect.Effect<A, E, R>,
   remote: RemoteCheck<P> | undefined,
   forwarded?: Forwarded<P, A, E, R>,
+  prepared?: Prepare<P, A, E, R>,
 ) => Declaration<(params: P) => Effect.Effect<A, E, R>>;
 
 /**
@@ -76,6 +77,17 @@ type Forwarded<P, A, E, R> = (
   environmentId: EnvironmentId,
   result: A,
 ) => Effect.Effect<A, E, R>;
+/**
+ * What a call bound for a linked environment needs from here before it goes, such as the user's
+ * approval. `ask` makes the call there with other parameters. Answers with link-only parameters.
+ */
+type Prepare<P, A, E, R> = (
+  params: P,
+  ask: (params: P) => Effect.Effect<A, OrchestratorMcpFailure>,
+) => Effect.Effect<Partial<P>, E, R>;
+let preparedOf: <Handler>(
+  declaration: Declaration<Handler>,
+) => Prepare<never, unknown, unknown, unknown> | undefined;
 let forwardedOf: <Handler>(
   declaration: Declaration<Handler>,
 ) => Forwarded<never, unknown, unknown, unknown> | undefined;
@@ -97,28 +109,33 @@ export class Declaration<out Handler> {
   readonly #handle: Handler;
   readonly #remote: RemoteCheck<never> | undefined;
   readonly #forwarded: Forwarded<never, unknown, unknown, unknown> | undefined;
+  readonly #prepared: Prepare<never, unknown, unknown, unknown> | undefined;
   private constructor(
     token: typeof builtHere,
     handle: Handler,
     remote: RemoteCheck<never> | undefined,
     forwarded: Forwarded<never, unknown, unknown, unknown> | undefined,
+    prepared: Prepare<never, unknown, unknown, unknown> | undefined,
   ) {
     refuseOutsideConstruction(token);
     this.#handle = handle;
     this.#remote = remote;
     this.#forwarded = forwarded;
+    this.#prepared = prepared;
   }
   static {
-    declare = (handle, remote, forwarded) =>
+    declare = (handle, remote, forwarded, prepared) =>
       new Declaration(
         builtHere,
         handle,
         remote,
         forwarded as Forwarded<never, unknown, unknown, unknown> | undefined,
+        prepared as Prepare<never, unknown, unknown, unknown> | undefined,
       );
     checkedHandler = Struct.lambda<CheckedHandler>((declaration) => declaration.#handle);
     remoteCheckOf = (declaration) => declaration.#remote;
     forwardedOf = (declaration) => declaration.#forwarded;
+    preparedOf = (declaration) => declaration.#prepared;
   }
 }
 
@@ -378,6 +395,35 @@ export const afterForwarding = <P, A, E, R, E2, R2>(
     forwarded,
   );
 
+/** `declaration`, which for a linked environment first gets what only this one can give. */
+export const beforeForwarding = <P, A, E, R, E2, R2>(
+  declaration: Declaration<(params: P) => Effect.Effect<A, E, R>>,
+  prepared: Prepare<P, A, E2, R2>,
+) =>
+  declare(
+    checkedHandler(declaration) as (params: P) => Effect.Effect<A, E | E2, R | R2>,
+    remoteCheckOf(declaration) as RemoteCheck<P> | undefined,
+    undefined,
+    prepared,
+  );
+
+/**
+ * `declaration`, refused over a link below full access. `what` names it after "cannot". Work such a
+ * link started in a thread here keeps its own rules.
+ */
+export const fullAccessLinksOnly = <P, A, E, R>(
+  what: string,
+  declaration: Declaration<(params: P) => Effect.Effect<A, E, R>>,
+) =>
+  declare(
+    (params: P) =>
+      McpInvocationContext.McpInvocationContext.pipe(
+        Effect.flatMap((scope) => assertNotLinked({ scope, caller: undefined }, what)),
+        Effect.andThen(checkedHandler(declaration)(params)),
+      ),
+    remoteCheckOf(declaration) as RemoteCheck<P> | undefined,
+  );
+
 const fullAccessRequired =
   "Changing projects or environment settings needs a live full-access/default calling thread or a full-access client.";
 const changesEnvironment = "change projects or environment settings";
@@ -419,7 +465,7 @@ export const writesEnvironment = <P, A, E, R>(
   );
 };
 
-type CheckServices = Effect.Services<typeof orchestratingCaller>;
+export type CheckServices = Effect.Services<typeof orchestratingCaller>;
 
 type Declarations<Handlers> = {
   readonly [Name in keyof Handlers]: Declaration<Handlers[Name]> & NotCallable;
@@ -507,6 +553,9 @@ const routed = Effect.fn("McpToolAccess.routed")(function* <Tools extends Record
     const forwarded = forwardedOf(declaration) as
       | Forwarded<object, unknown, Tool.Failure<Tools[keyof Tools]>, never>
       | undefined;
+    const prepared = preparedOf(declaration) as
+      | Prepare<object, unknown, Tool.Failure<Tools[keyof Tools]>, never>
+      | undefined;
     if (remote === undefined)
       return yield* Effect.die(
         `${name} takes a linked environment, but it acts as its calling thread, which is here.`,
@@ -526,14 +575,21 @@ const routed = Effect.fn("McpToolAccess.routed")(function* <Tools extends Record
         yield* (remote as RemoteCheck<typeof params>)(params);
         if (Option.isNone(forwarding)) return yield* linksUnavailable;
         // The peer trusts these from this link, so only this server's own services set them.
-        const sent =
+        const own = (given: object) =>
           linkOnly.length === 0
-            ? params
-            : Object.fromEntries(Object.entries(params).filter(([key]) => !linkOnly.includes(key)));
-        const result = yield* forwarding.value.call(scope, tool, target, {
-          ...sent,
-          environmentId,
-        });
+            ? given
+            : Object.fromEntries(Object.entries(given).filter(([key]) => !linkOnly.includes(key)));
+        const sent = own(params);
+        const { call } = forwarding.value;
+        let added = {};
+        if (prepared !== undefined) {
+          added = yield* prepared(params, (asked) =>
+            call(scope, tool, target, { ...own(asked), environmentId }),
+          );
+          // The caller's modes may have changed while the user was asked.
+          yield* (remote as RemoteCheck<typeof params>)(params);
+        }
+        const result = yield* call(scope, tool, target, { ...sent, ...added, environmentId });
         return forwarded === undefined ? result : yield* forwarded(sent, target, result);
       });
   }

@@ -551,13 +551,15 @@ A thread can move to a linked machine with its conversation and its code: commit
 
 You can also tell the agent to move it, for example "I need to wrap up, move this to my VPS". The agent can only ask: a card in the thread lets you pick the machine and confirm, or decline. Once you accept, the agent finishes its reply, then the thread moves and picks up where it said it would. Sending a message before then cancels the move.
 
+Between up-to-date machines linked with full access, it stays [the same thread with its full history](#what-moves-with-a-thread). Otherwise it continues there as a new thread that starts with the messages.
+
 If you choose a machine this app is connected to and it still needs a link, you can set up that link from the move card. If the project is missing, choose **Add project and move** to clone it on the destination as part of the move.
 
 A **No project** thread continues in its own new folder under **No project** on the other machine. Update T3 Code on both machines first. The folder can contain up to 10,000 files and folders and must fit in a 50 MiB transfer. Files excluded by `.gitignore`, `.env` files and their variants, and `node_modules` stay behind. The move stops if the folder contains links, special files, nested Git repositories, or names with colons or backslashes. If the other machine treats two names as the same file, the move also stops. In both cases the original thread stays active.
 
 A Git checkout continues in a new worktree of the project with the same repository. After either kind of move, the copy here becomes read-only with a way to open it there.
 
-If the thread's branch is already checked out on the other machine, that checkout is left alone and the new worktree starts without a branch, on the thread's commit. Scheduled tasks that send to the thread stay on this machine and turn off the next time they run, so create them again on the other machine. Ignored files such as `.env` stay behind, and a move larger than 50 MB asks you to push the branch first. A long conversation arrives with its most recent messages. Review comments, terminal excerpts and page annotations come along when T3 Code is up to date on both machines. Submodules are checked out on the other machine from their remotes according to its worktree submodule setting (a move with uncommitted submodule or parent gitlink changes is refused if that setting is **Skip**—commit the parent gitlink change or choose another submodule setting on the other machine), so commit and push any changes inside a submodule first; run `git submodule init -- <path>` there if you later run Git submodule commands in the moved worktree.
+If the thread's branch is already checked out on the other machine, that checkout is left alone and the new worktree starts without a branch, on the thread's commit. Scheduled tasks that send to the thread stay on this machine and turn off the next time they run, so create them again on the other machine. Ignored files such as `.env` stay behind, and a move larger than 50 MB asks you to push the branch first. If the thread continues as a new one, a long conversation arrives with its most recent messages. Review comments, terminal excerpts and page annotations come along when T3 Code is up to date on both machines. Submodules are checked out on the other machine from their remotes according to its worktree submodule setting (a move with uncommitted submodule or parent gitlink changes is refused if that setting is **Skip**—commit the parent gitlink change or choose another submodule setting on the other machine), so commit and push any changes inside a submodule first; run `git submodule init -- <path>` there if you later run Git submodule commands in the moved worktree.
 
 If the other machine's branch is not checked out there and has commits this one lacks, the move is refused and nothing changes on either side. Outside **No project**, the thread's folder must be a Git repository with at least one commit.
 
@@ -565,11 +567,31 @@ Update T3 Code on both machines before moving a thread with Git LFS files or sub
 
 Git LFS files arrive as pointers. To download their contents, the other machine needs Git LFS installed and a trusted LFS endpoint. If the agent cannot verify the endpoint, it will ask you to confirm it before downloading.
 
-Let subagents finish or stop them before moving. Their threads stay on the original machine. If one resumes after a usage limit, its result goes to the moved thread. When that machine is off, T3 Code keeps trying for about a week and then reports the failure in the original copy. The conversation brings their tasks and last reports, with shorter summaries for older tasks when space is limited.
+Let subagents finish or stop them before moving. If the thread continues as a new one, their threads stay on the original machine, and the conversation brings their tasks and last reports, with shorter summaries for older tasks when space is limited. If a subagent that stayed behind resumes after a usage limit, its result goes to the moved thread. When that machine is off, T3 Code keeps trying for about a week and then reports the failure in the original copy.
 
 If a subagent’s separate checkout has only pushed commits that the thread’s branch lacks, the report gives the remote commit. Unpushed work travels as a branch named `t3code/moved/…`. Its last commit includes any uncommitted changes. If the staged version differed, the preceding commit preserves it. These branches travel with the thread on later moves. The report lists work left behind, for example when a checkout contains unpushed LFS files or the bundle would exceed 50 MB.
 
 If the other machine has one of these subagent branches checked out at a different commit, the move is refused. Switch that worktree to another branch before you try again.
+
+#### What moves with a thread
+
+With T3 Code up to date on both machines and a full-access link between them, the thread keeps its identity. It arrives with every message, tool call, plan and attachment, its queued drafts, and its subagents and side chats. All its tabs move together, whichever one you start from, and closed tabs stay closed. A tab that works in a checkout of its own gets one on the other machine too. Its saved versions in [thread backups](./thread-backups.md) stay together, and moving it back reopens it on the first machine, brought up to date. Project settings, scheduled tasks and guest links stay where they are.
+
+Only the tab you start from continues on its own. The others wait for your next message. If a tab is still working, is open in a different project, or has work that cannot move, nothing moves and the message says why.
+
+What happens if the other machine already has a copy of the thread, for example from a [history import](./thread-migration.md):
+
+- **Nobody carried it on there**: the copy is brought up to date and continues. This also brings back one that was archived, settled or snoozed.
+- **It was carried on separately**: the move stops, and nothing changes on either machine. Carry on with the copy you want, or delete the other one and move again.
+- **It was deleted there**: the thread that arrives takes its place.
+- **It is running, waiting for an answer, or on a storage device**: the move stops until you finish it there or move it back to that machine. A guest's message you have not answered stops it too, on either machine.
+- **It moved on to a third machine**: the move stops. The thread continues on that machine, so move it from there.
+
+The same goes for copies of its other tabs, subagents and side chats, and a side chat or tab you started and used only on the other machine counts as carried on separately. If you delete a tab on the other machine and then move the thread back, the copy on the first machine is closed. If the thread is a fork, the thread it came from is added to the other machine's archive, so the fork can still show its first messages. All of that thread goes along, including what came after the fork. The original carries on where it is.
+
+File snapshots from before a move stay on the machine that made them, so files cannot be rewound past it.
+
+If T3 Code is older on the other machine, or the link has less than full access, only the tab you start from moves, and it continues there as a new thread with the messages. A captain, a thread that a captain on another machine took over, or a thread with either in one of its tabs moves this way too. The threads a captain runs stay where they are. An older copy there is left alone, and lists show one row. Threads you moved before this was possible stay as they are.
 
 Over a link with less than full access, the thread arrives limited the way that link's delegated work is: it runs at most in the link's mode, and its agent cannot change your other threads there or use that machine's links. Moving it from an app that is also connected to the other machine lifts this. Otherwise open the thread there and choose **Make it a normal thread**.
 

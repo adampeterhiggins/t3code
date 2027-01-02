@@ -43,6 +43,17 @@ export function parseRecoveryCode(input: string): string | null {
   return checksum(secret) === code.slice(SECRET_LENGTH) ? format(code) : null;
 }
 
+/** Whether a short text has a code in it. In a long one, such as a key file, chance finds some. */
+export function hasRecoveryCode(text: string): boolean {
+  if (text.length > 200) return false;
+  const typed = text.replace(/[\s-]/g, "");
+  const length = SECRET_LENGTH + CHECK_LENGTH;
+  for (let at = 0; at + length <= typed.length; at += 1) {
+    if (parseRecoveryCode(typed.slice(at, at + length)) !== null) return true;
+  }
+  return false;
+}
+
 export interface VaultKeys {
   /** Encrypts every file. */
   readonly files: Buffer;

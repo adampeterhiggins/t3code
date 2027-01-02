@@ -217,6 +217,7 @@ import {
   ThreadBackupLibrary,
   ThreadBackupLibraryInput,
   ThreadBackupMoveInput,
+  ThreadBackupPreviewDeleteInput,
   ThreadBackupPreviewInput,
   ThreadBackupRestoreInput,
   ThreadBackupSetUpInput,
@@ -225,6 +226,11 @@ import {
   ThreadBackupStatus,
   ThreadBackupThreadInput,
 } from "./threadBackup.ts";
+import {
+  ThreadBackupDeletePreview,
+  UserAnswersSendInput,
+  UserAnswersSendResult,
+} from "./threadBackupTools.ts";
 import {
   AssetAccessError,
   AssetCreateUrlInput,
@@ -680,6 +686,7 @@ export const WS_METHODS = {
   threadBackupsCatchUp: "threadBackups.catchUp",
   threadBackupsStoreThreads: "threadBackups.storeThreads",
   threadBackupsBringBackThreads: "threadBackups.bringBackThreads",
+  threadBackupsPreviewDelete: "threadBackups.previewDelete",
   threadBackupsDeleteMachine: "threadBackups.deleteMachine",
   assetsCreateUrl: "assets.createUrl",
   assetsPersistChatAttachments: "assets.persistChatAttachments",
@@ -803,6 +810,7 @@ export const WS_METHODS = {
   storageDevicesList: "storageDevices.list",
   storageDevicesAdd: "storageDevices.add",
   storageDevicesRemove: "storageDevices.remove",
+  userAnswersSend: "userAnswers.send",
   desktopUpdatesStatus: "desktopUpdates.status",
   desktopUpdatesReplaceApp: "desktopUpdates.replaceApp",
   desktopUpdatesCreateInstallLink: "desktopUpdates.createInstallLink",
@@ -1371,6 +1379,12 @@ const WsStorageDevicesRemoveRpc = Rpc.make(WS_METHODS.storageDevicesRemove, {
   payload: StorageDeviceRemoveInput,
   success: StorageDeviceRemoveResult,
   error: Schema.Union([StorageDeviceError, EnvironmentAuthorizationError]),
+});
+
+const WsUserAnswersSendRpc = Rpc.make(WS_METHODS.userAnswersSend, {
+  payload: UserAnswersSendInput,
+  success: UserAnswersSendResult,
+  error: EnvironmentAuthorizationError,
 });
 
 const WsDesktopUpdatesStatusRpc = Rpc.make(WS_METHODS.desktopUpdatesStatus, {
@@ -2442,6 +2456,12 @@ const WsThreadBackupsBringBackThreadsRpc = Rpc.make(WS_METHODS.threadBackupsBrin
   error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
 });
 
+const WsThreadBackupsPreviewDeleteRpc = Rpc.make(WS_METHODS.threadBackupsPreviewDelete, {
+  payload: ThreadBackupPreviewDeleteInput,
+  success: ThreadBackupDeletePreview,
+  error: Schema.Union([ThreadBackupError, EnvironmentAuthorizationError]),
+});
+
 const WsThreadBackupsDeleteMachineRpc = Rpc.make(WS_METHODS.threadBackupsDeleteMachine, {
   payload: ThreadBackupDeleteMachineInput,
   success: Schema.Struct({}),
@@ -3368,6 +3388,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsStorageDevicesListRpc,
   WsStorageDevicesAddRpc,
   WsStorageDevicesRemoveRpc,
+  WsUserAnswersSendRpc,
   WsDesktopUpdatesStatusRpc,
   WsDesktopUpdatesReplaceAppRpc,
   WsDesktopUpdatesCreateInstallLinkRpc,
@@ -3535,6 +3556,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsThreadBackupsCatchUpRpc,
   WsThreadBackupsStoreThreadsRpc,
   WsThreadBackupsBringBackThreadsRpc,
+  WsThreadBackupsPreviewDeleteRpc,
   WsThreadBackupsDeleteMachineRpc,
   WsAssetsCreateUrlRpc,
   WsAssetsPersistChatAttachmentsRpc,
