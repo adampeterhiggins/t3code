@@ -357,7 +357,7 @@ const layerAdvertisedTools = McpHttpServer.layerTools.pipe(
       Layer.mock(DiscordThreadLinks)({}),
       Layer.mock(HistoryTransfer)({}),
       Layer.mock(ThreadBackups)({}),
-      Layer.mock(StorageDevices)({}),
+      Layer.mock(StorageDevices)({ files: {} as never }),
       Layer.mock(DesktopBuilds)({}),
       Layer.mock(SigningCertificate)({}),
       Layer.mock(MachineUpdates)({}),

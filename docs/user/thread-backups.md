@@ -80,4 +80,13 @@ Ask an agent to do any of this, here or on a machine linked with full access: ba
 - **You are warned about the only copy.** When no other copy of a thread can be found, the question says so and names the threads, up to five. You can restore them first, or delete anyway. Threads that live on the storage device have to be moved to a machine first.
 - **Recovery codes and passwords stay private.** You type them into a card that only T3 Code reads. An agent can turn backups on with your code, but never sees it. When T3 Code makes a new code, open **Show…** next to **Recovery code** yourself and save it.
 
+### Your own files on a storage device
+
+Agents with full access can also work with your files on a storage device. Call it by its name: "store this page on the NAS", "find last year's invoices there", "copy that folder back here". They can list and search folders, copy files and folders both ways, move and rename, and delete.
+
+- Agents reach what the device's login can reach, not only the folder T3 Code uses.
+- Nothing is overwritten unless the agent was asked to replace that file. Folders are never overwritten.
+- Before anything is deleted, T3 Code asks you in the thread and lists what goes.
+- Your thread backups, T3 Code's updates and the login itself cannot be changed this way.
+
 An agent with full access can run commands as you on this machine, so this keeps secrets out of chats and logs, not out of reach of a program that goes looking for them.

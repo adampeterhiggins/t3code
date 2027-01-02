@@ -1984,6 +1984,98 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "storage-read": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Looked through storage devices ${{ count }} time`,
+                other: part`Looked through storage devices ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to look through storage devices ${{ count }} time`,
+                other: part`Tried to look through storage devices ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "storage-files-copy": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Copied files to or from a storage device ${{ count }} time`,
+                other: part`Copied files to or from a storage device ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to copy files to or from a storage device ${{ count }} time`,
+                other: part`Tried to copy files to or from a storage device ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "storage-files-move": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Moved files on a storage device ${{ count }} time`,
+                other: part`Moved files on a storage device ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to move files on a storage device ${{ count }} time`,
+                other: part`Tried to move files on a storage device ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "storage-files-delete": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Deleted files from a storage device ${{ count }} time`,
+                other: part`Deleted files from a storage device ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to delete files from a storage device ${{ count }} time`,
+                other: part`Tried to delete files from a storage device ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "thread-store": {
       const count = selected.length;
       label = done

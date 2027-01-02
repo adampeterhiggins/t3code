@@ -4,6 +4,14 @@ import {
   StorageDevicesReadResult,
   StorageDeviceUpdateInput,
   StorageDeviceUpdateResult,
+  StorageFilesCopyInput,
+  StorageFilesCopyResult,
+  StorageFilesDeleteInput,
+  StorageFilesDeleteResult,
+  StorageFilesListInput,
+  StorageFilesListResult,
+  StorageFilesMoveInput,
+  StorageFilesMoveResult,
 } from "@t3tools/contracts/threadBackupTools";
 import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
@@ -35,7 +43,7 @@ const shared = {
 const StorageDevicesReadTool = Tool.make("t3_storage_devices_read", {
   ...shared,
   description:
-    "List a machine's storage devices, such as a NAS, which keep thread backups, T3 Code updates, and the threads `t3_thread_store` moves there: where each is, whether it answers, and the machine it was added on (`sharedBy`, null for this one).",
+    "List the user's storage devices, such as a NAS. They only keep files and run no agents, so `t3_environment_links` leaves them out: a name that is not there may be one of these. Work with files there through `t3_storage_files_*`. They also keep thread backups, T3 Code updates, and the threads `t3_thread_store` moves there. `sharedBy`: the machine it was added on, null for this one.",
   parameters: StorageDevicesReadInput,
   success: StorageDevicesReadResult,
 })
@@ -50,4 +58,45 @@ const StorageDeviceUpdateTool = Tool.make("t3_storage_device_update", {
   success: StorageDeviceUpdateResult,
 }).annotate(Tool.Destructive, true);
 
-export const StorageDeviceToolkit = Toolkit.make(StorageDevicesReadTool, StorageDeviceUpdateTool);
+const StorageFilesListTool = Tool.make("t3_storage_files_list", {
+  ...shared,
+  description:
+    "List a folder on a storage device, or search under it by name with `query`. Look here first to find a file, or a fitting folder when the user named none. `more`: entries left out.",
+  parameters: StorageFilesListInput,
+  success: StorageFilesListResult,
+})
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false);
+
+const StorageFilesCopyTool = Tool.make("t3_storage_files_copy", {
+  ...shared,
+  description:
+    'Copy a file or a whole folder from a machine to a storage device, or with `to: "here"` from there to the machine. Use it instead of ssh, scp or a mounted drive. To read or edit a file kept there, copy it here, then back with `replace`. A destination that is a folder gets the copy inside it. Missing folders are made. Tell the user the `path` it returns. With `environmentId`, "here" is that machine.',
+  parameters: StorageFilesCopyInput,
+  success: StorageFilesCopyResult,
+}).annotate(Tool.Destructive, true);
+
+const StorageFilesMoveTool = Tool.make("t3_storage_files_move", {
+  ...shared,
+  description:
+    "Move or rename a file or folder within a storage device. Missing folders are made, and nothing is overwritten.",
+  parameters: StorageFilesMoveInput,
+  success: StorageFilesMoveResult,
+}).annotate(Tool.Destructive, false);
+
+const StorageFilesDeleteTool = Tool.make("t3_storage_files_delete", {
+  ...shared,
+  description:
+    "Delete files or folders from a storage device for good. Only when the user asks for exactly this, never to clean up. T3 Code asks them to confirm, so put everything in one call.",
+  parameters: StorageFilesDeleteInput,
+  success: StorageFilesDeleteResult,
+}).annotate(Tool.Destructive, true);
+
+export const StorageDeviceToolkit = Toolkit.make(
+  StorageDevicesReadTool,
+  StorageDeviceUpdateTool,
+  StorageFilesListTool,
+  StorageFilesCopyTool,
+  StorageFilesMoveTool,
+  StorageFilesDeleteTool,
+);

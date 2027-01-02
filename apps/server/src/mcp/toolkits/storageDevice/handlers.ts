@@ -14,6 +14,7 @@ import * as DesktopBuilds from "../../../desktopBuilds/DesktopBuilds.ts";
 import * as SigningCertificate from "../../../desktopBuilds/SigningCertificate.ts";
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";
 import * as StorageDevices from "../../../storageDevices/StorageDevices.ts";
+import type { FoundFile } from "../../../storageDevices/StorageFiles.ts";
 import * as ThreadBackups from "../../../threadBackups/ThreadBackups.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as UserConfirmations from "../../UserConfirmations.ts";
@@ -312,7 +313,69 @@ const update = Effect.fn("storageDevice.update")(function* (
   return changed(device, plan.effects);
 });
 
+const fileDevice = Effect.fn("storageDevice.fileDevice")(function* (id: string) {
+  const devices = yield* StorageDevices.StorageDevices;
+  const known = (yield* devices.all).find(({ device }) => device.id === id);
+  if (known === undefined) {
+    return yield* invalid(
+      "There is no storage device with that `deviceId` on this machine. Look in `t3_storage_devices_read`.",
+    );
+  }
+  return { device: known.device, files: devices.files };
+});
+
+const deleteQuestion = (label: string, found: ReadonlyArray<FoundFile>) =>
+  [
+    `Delete ${found.length === 1 ? "this" : `these ${found.length}`} from ${label}?`,
+    ...found.map(
+      ({ path, type, files }) =>
+        `- ${path}${type === "folder" ? ` (folder with ${files} ${files === 1 ? "file" : "files"})` : ""}`,
+    ),
+    "This cannot be undone.",
+  ].join("\n");
+
 export const layer = McpToolAccess.toLayer(StorageDeviceToolkit, {
+  t3_storage_files_list: McpToolAccess.writesEnvironment(({ deviceId, path, query }) =>
+    Effect.gen(function* () {
+      const { device, files } = yield* fileDevice(deviceId);
+      return yield* files.list(device, path ?? "~", query).pipe(Effect.mapError(refused));
+    }),
+  ),
+  t3_storage_files_copy: McpToolAccess.writesEnvironment(
+    ({ deviceId, to, localPath, devicePath, replace }) =>
+      Effect.gen(function* () {
+        const { device, files } = yield* fileDevice(deviceId);
+        const copy = to === "device" ? files.copyTo : files.copyFrom;
+        return yield* copy({ device, localPath, devicePath, replace: replace === true }).pipe(
+          Effect.mapError(refused),
+        );
+      }),
+  ),
+  t3_storage_files_move: McpToolAccess.writesEnvironment(({ deviceId, from, to }) =>
+    Effect.gen(function* () {
+      const { device, files } = yield* fileDevice(deviceId);
+      return { path: yield* files.move(device, from, to).pipe(Effect.mapError(refused)) };
+    }),
+  ),
+  t3_storage_files_delete: McpToolAccess.writesEnvironment(({ deviceId, paths }, check) =>
+    Effect.gen(function* () {
+      const { device, files } = yield* fileDevice(deviceId);
+      const look = files.inspect(device, paths).pipe(Effect.mapError(refused));
+      const confirmationOf = (found: ReadonlyArray<FoundFile>) =>
+        UserConfirmations.makeConfirmation(deleteQuestion(device.label, found), deviceId);
+      const found = yield* look;
+      yield* UserConfirmations.require(
+        "storage-files-delete",
+        confirmationOf(found),
+        undefined,
+        Effect.map(look, confirmationOf),
+        "They can do it on the device itself.",
+      );
+      yield* check;
+      yield* files.remove(device, found).pipe(Effect.mapError(refused));
+      return { deleted: found.map((file) => file.path) };
+    }),
+  ),
   t3_storage_devices_read: McpToolAccess.writesEnvironment(() =>
     Effect.gen(function* () {
       const builds = yield* DesktopBuilds.DesktopBuilds;

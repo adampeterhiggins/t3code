@@ -13,6 +13,10 @@ import type {
   ThreadBackupSettingsResult,
   StorageDevicesReadResult,
   StorageDeviceUpdateResult,
+  StorageFilesCopyResult,
+  StorageFilesDeleteResult,
+  StorageFilesListResult,
+  StorageFilesMoveResult,
 } from "@t3tools/contracts/threadBackupTools";
 import type { ThreadBackupLibrary } from "@t3tools/contracts/threadBackup";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
@@ -92,6 +96,10 @@ interface Results {
   readonly t3_thread_delete: { readonly deleted: boolean };
   readonly t3_storage_devices_read: typeof StorageDevicesReadResult.Type;
   readonly t3_storage_device_update: StorageDeviceUpdateResult;
+  readonly t3_storage_files_list: StorageFilesListResult;
+  readonly t3_storage_files_copy: StorageFilesCopyResult;
+  readonly t3_storage_files_move: typeof StorageFilesMoveResult.Type;
+  readonly t3_storage_files_delete: typeof StorageFilesDeleteResult.Type;
 }
 
 type Failure = { readonly message: string };
@@ -1354,6 +1362,188 @@ describe.concurrent("backup tools", () => {
     }).pipe(Effect.scoped, Effect.provide(services)),
   );
 
+  it.live("keeps the user's own files on a device: finds, copies, moves and deletes them", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { home: link, machine } = yield* makeFleet;
+      const mac = yield* machine("mac");
+      const deviceId = yield* mac.addDevice;
+      const home = yield* fs.realPath(link);
+      const work = yield* fs.makeTempDirectoryScoped({ prefix: "t3-storage-files-" });
+      const copy = (to: "device" | "here", localPath: string, devicePath: string, more = {}) =>
+        mac.call("t3_storage_files_copy", {
+          deviceId,
+          to,
+          localPath: `${work}/${localPath}`,
+          devicePath,
+          ...more,
+        });
+      const list = (args = {}) => mac.call("t3_storage_files_list", { deviceId, ...args });
+      // Agents look for a name among the linked machines first.
+      expect(PeerForwarding.notListedHint("mac")).toContain("t3_storage_devices_read");
+      const page = "-it's a $(page) `here`.html";
+      const bytes = Buffer.from(Array.from({ length: 300_000 }, (_, index) => (index * 7) % 256));
+      yield* fs.writeFile(`${work}/${page}`, bytes);
+      yield* fs.makeDirectory(`${work}/site/img`, { recursive: true });
+      yield* fs.writeFileString(`${work}/site/index.html`, "home");
+      yield* fs.writeFileString(`${work}/site/img/a.svg`, "<svg/>");
+
+      // Into an existing folder, and to a name in folders that are not there yet.
+      yield* fs.makeDirectory(`${home}/Documents`);
+      const documents = `${home}/Documents`;
+      expect(yield* copy("device", page, "~/Documents")).toEqual({
+        path: `${documents}/${page}`,
+        type: "file",
+      });
+      expect(yield* copy("device", "site", "Documents/web/my site")).toEqual({
+        path: `${documents}/web/my site`,
+        type: "folder",
+      });
+      expect(yield* fs.readFile(`${documents}/${page}`)).toEqual(bytes);
+      expect(yield* fs.readFileString(`${documents}/web/my site/img/a.svg`)).toBe("<svg/>");
+      expect(yield* list({ path: documents })).toMatchObject({
+        path: documents,
+        entries: [
+          { name: page, type: "file", bytes: bytes.length },
+          { name: "web", type: "folder", bytes: null },
+        ],
+        more: 0,
+        freeBytes: expect.any(Number),
+      });
+      expect((yield* list({ query: "*.SVG" })).entries.map(({ name }) => name)).toEqual([
+        "Documents/web/my site/img/a.svg",
+      ]);
+      expect(yield* messageOf(list({ path: "nowhere" }))).toContain("There is no nowhere");
+
+      // What is there stays, unless it is a file the call may replace.
+      yield* fs.writeFileString(`${work}/${page}`, "second");
+      expect(yield* messageOf(copy("device", page, "Documents"))).toContain("already exists");
+      expect(
+        yield* messageOf(
+          copy("device", "site", "Documents/web/my site/index.html", { replace: true }),
+        ),
+      ).toContain("already exists");
+      expect(yield* fs.readFile(`${documents}/${page}`)).toEqual(bytes);
+      yield* copy("device", page, "Documents", { replace: true });
+      expect(yield* fs.readFileString(`${documents}/${page}`)).toBe("second");
+
+      // One unreadable file fails the whole copy.
+      yield* fs.chmod(`${work}/site/img/a.svg`, 0o000);
+      expect(yield* messageOf(copy("device", "site", "Documents/partial"))).toContain("a.svg");
+      expect(yield* fs.exists(`${documents}/partial`)).toBe(false);
+
+      // And back.
+      expect(yield* copy("here", "back/", "Documents/web/my site")).toEqual({
+        path: `${work}/back/my site`,
+        type: "folder",
+      });
+      expect(yield* fs.readFileString(`${work}/back/my site/img/a.svg`)).toBe("<svg/>");
+      expect(yield* messageOf(copy("here", page, `Documents/${page}`))).toContain("already exists");
+      yield* copy("here", "renamed.html", `Documents/${page}`);
+      expect(yield* fs.readFileString(`${work}/renamed.html`)).toBe("second");
+
+      expect(
+        yield* mac.call("t3_storage_files_move", {
+          deviceId,
+          from: `Documents/${page}`,
+          to: "Archive/2027/page.html",
+        }),
+      ).toEqual({ path: `${home}/Archive/2027/page.html` });
+      expect(
+        yield* messageOf(
+          mac.call("t3_storage_files_move", {
+            deviceId,
+            from: "Archive/2027/page.html",
+            to: "Documents/web/my site/index.html",
+          }),
+        ),
+      ).toContain("already exists");
+
+      const paths = ["Archive/2027/page.html", "Documents/web"];
+      yield* Ref.set(mac.answer, false);
+      yield* mac.asked;
+      expect(yield* messageOf(mac.call("t3_storage_files_delete", { deviceId, paths }))).toContain(
+        "did not confirm",
+      );
+      expect(yield* mac.asked).toEqual([
+        `Delete these 2 from nas?\n- ${home}/Archive/2027/page.html\n- ${documents}/web (folder with 2 files)\nThis cannot be undone.`,
+      ]);
+      expect(yield* fs.exists(`${documents}/web`)).toBe(true);
+      yield* Ref.set(mac.answer, true);
+      // More went in while the user was asked: that is not what they confirmed.
+      yield* Ref.set(
+        mac.whileAsked,
+        fs.writeFileString(`${documents}/web/new.txt`, "new").pipe(Effect.orDie),
+      );
+      expect(yield* messageOf(mac.call("t3_storage_files_delete", { deviceId, paths }))).toContain(
+        "no longer what the user confirmed",
+      );
+      yield* Ref.set(mac.whileAsked, Effect.void);
+      yield* mac.call("t3_storage_files_delete", { deviceId, paths });
+      expect(yield* fs.readDirectory(documents)).toEqual([]);
+
+      // No half copies anywhere.
+      const left = [
+        ...(yield* fs.readDirectory(home, { recursive: true })),
+        ...(yield* fs.readDirectory(work, { recursive: true })),
+      ];
+      expect(left.filter((name) => name.includes(".t3code-copy"))).toEqual([]);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("leaves T3 Code's own files and the login on a device alone", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { old, home, deviceId } = yield* backedUp;
+      const before = (yield* fs.readDirectory(home, { recursive: true })).toSorted();
+      const work = yield* fs.makeTempDirectoryScoped({ prefix: "t3-storage-files-" });
+      yield* fs.writeFileString(`${work}/file`, "file");
+      yield* fs.symlink(`${home}/shared`, `${home}/alias`);
+      yield* old.asked;
+      const own = [
+        ".ssh/authorized_keys",
+        ".ssh",
+        "shared/thread-backups/vault.json",
+        "shared/thread-backups",
+        "shared",
+        "alias/thread-backups",
+        "shared/../shared/thread-backups",
+        ".",
+        "/",
+      ];
+      for (const path of own) {
+        expect(
+          yield* messageOf(old.call("t3_storage_files_delete", { deviceId, paths: [path] })),
+        ).toContain("T3 Code keeps");
+        expect(
+          yield* messageOf(
+            old.call("t3_storage_files_move", { deviceId, from: path, to: "elsewhere" }),
+          ),
+        ).toContain("T3 Code keeps");
+      }
+      for (const devicePath of [".ssh/authorized_keys", "shared/thread-backups/vault.json"]) {
+        expect(
+          yield* messageOf(
+            old.call("t3_storage_files_copy", {
+              deviceId,
+              to: "device",
+              localPath: `${work}/file`,
+              devicePath,
+              replace: true,
+            }),
+          ),
+        ).toContain("T3 Code keeps");
+      }
+      expect(yield* old.asked).toEqual([]);
+      yield* fs.remove(`${home}/alias`);
+      expect((yield* fs.readDirectory(home, { recursive: true })).toSorted()).toEqual(before);
+      // The user's own files in the same folder are theirs to change.
+      yield* fs.writeFileString(`${home}/shared/notes.txt`, "notes");
+      yield* old.call("t3_storage_files_delete", { deviceId, paths: ["shared/notes.txt"] });
+      expect(yield* fs.exists(`${home}/shared/notes.txt`)).toBe(false);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
   it.live("does none of it over a link below full access, or with an older T3 Code", () =>
     Effect.gen(function* () {
       const fleet = yield* backedUp;
@@ -1401,6 +1591,13 @@ describe.concurrent("backup tools", () => {
           passwordRef: secrets.passwordRef,
         }),
         limited.call("t3_storage_device_update", { ...on, deviceId, device: null }),
+        limited.call("t3_storage_files_copy", {
+          ...on,
+          deviceId,
+          to: "here",
+          localPath: "/tmp/never",
+          devicePath: "shared",
+        }),
       ];
       for (const made of calls) {
         expect(

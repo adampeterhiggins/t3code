@@ -76,6 +76,10 @@ export type T3McpToolSummaryAction =
   | "backup-restore"
   | "backup-delete"
   | "storage-device-update"
+  | "storage-read"
+  | "storage-files-copy"
+  | "storage-files-move"
+  | "storage-files-delete"
   | "thread-store"
   | "widget-set"
   | "widget-list"
@@ -586,10 +590,26 @@ const T3_MCP_TOOL_DEFINITIONS = {
     "backup-restore",
   ),
   t3_backup_delete: tool(["Delete", "Deleting", "Deleted", "thread backups"], "backup-delete"),
-  t3_storage_devices_read: tool(["List", "Listing", "Listed", "storage devices"], "backup-status"),
+  t3_storage_devices_read: tool(["List", "Listing", "Listed", "storage devices"], "storage-read"),
   t3_storage_device_update: tool(
     ["Update", "Updating", "Updated", "a storage device"],
     "storage-device-update",
+  ),
+  t3_storage_files_list: tool(
+    ["List", "Listing", "Listed", "files on a storage device"],
+    "storage-read",
+  ),
+  t3_storage_files_copy: tool(
+    ["Copy", "Copying", "Copied", "files to or from a storage device"],
+    "storage-files-copy",
+  ),
+  t3_storage_files_move: tool(
+    ["Move", "Moving", "Moved", "files on a storage device"],
+    "storage-files-move",
+  ),
+  t3_storage_files_delete: tool(
+    ["Delete", "Deleting", "Deleted", "files from a storage device"],
+    "storage-files-delete",
   ),
   t3_thread_store: tool(["Move", "Moving", "Moved", "threads between locations"], "thread-store"),
   t3_widget_set: tool(["Set", "Setting", "Set", "a Home Screen widget"], "widget-set"),
