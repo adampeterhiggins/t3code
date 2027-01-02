@@ -220,8 +220,14 @@ export const ThreadBackupMoveInput = Schema.Struct({
 });
 export type ThreadBackupMoveInput = typeof ThreadBackupMoveInput.Type;
 
+export const ThreadBackupPreviewDeleteInput = Schema.Struct({
+  environmentId: EnvironmentId,
+});
+
 export const ThreadBackupDeleteMachineInput = Schema.Struct({
   environmentId: EnvironmentId,
+  /** The `id` of the preview that was shown. Nothing is deleted once anything in it changed. */
+  previewId: Schema.optionalKey(Schema.String),
 });
 
 export class ThreadBackupError extends Schema.TaggedError<ThreadBackupError>()(

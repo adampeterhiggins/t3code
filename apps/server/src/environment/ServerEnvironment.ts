@@ -258,6 +258,7 @@ export const make = Effect.gen(function* () {
       databaseStorage: true,
       historyTransfer: true,
       threadBackups: true,
+      threadBackupDeletePreview: true,
       otlpEndpointCheck: true,
       textGeneratorUpdates: true,
       agentMcpServerUpdates: true,

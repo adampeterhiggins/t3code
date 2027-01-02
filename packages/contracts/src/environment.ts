@@ -136,6 +136,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   historyTransfer: Schema.optionalKey(Schema.Boolean),
   /** Serves `threadBackups.*` and `thread.backup.set`, and threads can be stored on a device. */
   threadBackups: Schema.optionalKey(Schema.Boolean),
+  /** Serves `threadBackups.previewDelete`, which came later. */
+  threadBackupDeletePreview: Schema.optionalKey(Schema.Boolean),
   otlpEndpointCheck: Schema.optionalKey(Schema.Boolean),
   /** Settings patches take `{ update }` text generator entries; older servers reject them. */
   textGeneratorUpdates: Schema.optionalKey(Schema.Boolean),
