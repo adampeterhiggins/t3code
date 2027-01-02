@@ -146,7 +146,9 @@ const changeThread = Effect.fn("mcp.backup.changeThread")(function* <E, R>(
           ]
         : []),
       ...(settings.deviceId === null
-        ? ["Thread backups are off on this machine, so nothing is backed up until they are on."]
+        ? [
+            "Thread backups are off on the machine this thread is on, so nothing is backed up until they are on.",
+          ]
         : []),
     ],
     confirmation: null,
