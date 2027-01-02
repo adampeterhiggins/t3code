@@ -1548,6 +1548,10 @@ What a change here has to keep:
 - **A manifest is written last and replaced whole**, so a backup that is cut off leaves the previous
   one, and each machine writes only its own folder. Nothing outside `thread-backups/` is touched.
 - **A thread's rows leave this machine only once its saved copy has been read back.**
+- **A fork shows its parent's rows, so replacing the parent leaves those as they are.** It is refused,
+  from the preview on, when the saved version has that part differently. Run ids repeat across
+  machines, so the content is compared
+  ([`shownByForks.ts`](../apps/server/src/historyTransfer/shownByForks.ts)).
 - **The latest move wins** when two machines hold equal copies: `storedOn.at` and `movedHereAt`.
 
 - **What loses data or trusts a new host is the user's to confirm.** An agent's call waits for T3 Code's

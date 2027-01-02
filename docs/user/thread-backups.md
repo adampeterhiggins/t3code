@@ -35,7 +35,7 @@ Each machine backs up to one device at a time. To switch, add the other device, 
 
 ## Get threads back
 
-- **An earlier version**: choose **Backup behavior → Earlier versions…** in the thread's menu, then **Restore…**. Add it as a new thread, or replace the one that is here. The current version is backed up before it is replaced. With **Versions to keep** at 1, that copy goes at the next backup.
+- **An earlier version**: choose **Backup behavior → Earlier versions…** in the thread's menu, then **Restore…**. Add it as a new thread, or replace the one that is here. The current version is backed up before it is replaced. With **Versions to keep** at 1, that copy goes at the next backup. A thread with forks can only be replaced if the part they were forked from is the same in both versions. Otherwise T3 Code names the forks, and you can add it as a new thread.
 - **A thread from any machine**: select **Browse…** next to **Saved threads**, then **Restore**.
 - **Everything, on a new Mac**: add the storage device, select **Turn on…** under **Thread backups**, and enter your recovery code. Then select **Browse…** and **Restore all…**. It shows what will be added first. Clone your repositories before that to have threads land in them. If your Macs shared signing certificates, they come back when you enter the code, and T3 Code tells you which. macOS may ask for the login password.
 

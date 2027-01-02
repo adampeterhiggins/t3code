@@ -17,6 +17,7 @@ import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import {
   carryOn,
+  forkThread,
   machine as historyMachine,
   seedProject,
   seedThread,
@@ -538,6 +539,71 @@ describe("thread backups", () => {
       expect(versions.map(({ messages }) => messages)).toEqual([2, 1]);
       yield* old.restore({ threadIds: [one], versionId: versions[0]!.id, mode: "replace" });
       expect(yield* old.count(MESSAGES, "one")).toBe(2);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("brings a thread that went on in both places up to date, unless a fork needs it", () =>
+    Effect.gen(function* () {
+      const { old, code, machine } = yield* backedUp;
+      const one = ThreadId.make("one");
+      const other = yield* machine("other");
+      yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
+      yield* other.restore({ mode: "merge" });
+      yield* other.run(carryOn("one", LATER));
+      yield* old.run(carryOn("one", LATEST));
+      yield* other.run(forkThread("early", "one", "run:one"));
+      yield* other.run(forkThread("late", "one", "run:one-later"));
+      yield* old.backUp();
+
+      const { versions: saved } = yield* other.backups.thread(one, false);
+      const theirs = {
+        environmentId: old.environmentId,
+        threadIds: [one],
+        versionId: saved[0]!.id,
+        mode: "replace" as const,
+      };
+      const versions = Effect.map(other.backups.thread(one, true), (thread) => thread.versions);
+      const before = yield* versions;
+      for (const asked of [
+        Effect.flip(other.backups.previewExact(theirs)),
+        Effect.flip(other.backups.restore(theirs)),
+      ]) {
+        expect(yield* asked).toMatchObject({
+          reason: "selection",
+          message: expect.stringContaining("“Thread late” was forked from messages"),
+        });
+      }
+      // Refused before the copy here was saved for it.
+      expect(yield* versions).toEqual(before);
+
+      yield* other.run(
+        Effect.flatMap(
+          SqlClient.SqlClient,
+          (sql) => sql`
+            UPDATE orchestration_v2_projection_threads SET deleted_at = ${LATEST}
+            WHERE thread_id = 'late'
+          `,
+        ),
+      );
+      expect((yield* other.backups.previewExact(theirs)).threads).toMatchObject([
+        { threadId: "one" },
+      ]);
+      expect(yield* other.restore(theirs)).toMatchObject({ status: "completed", threadsDone: 1 });
+      expect((yield* versions).length).toBe(before.length + 1);
+
+      // From here on it follows the other machine again.
+      yield* other.backUp();
+      yield* old.run(carryOn("one", "2026-03-04T11:00:00.000Z", "third", false, 3));
+      yield* old.backUp();
+      yield* other.backUp();
+      expect((yield* other.backups.status).behindThreads).toBe(1);
+      yield* other.backups.catchUp;
+      expect(yield* other.importDone).toMatchObject({
+        status: "completed",
+        caughtUpThreads: 1,
+        behindThreadCount: 0,
+      });
+      expect(yield* other.count(MESSAGES, "one")).toBe(3);
     }).pipe(Effect.provide(services)),
   );
 

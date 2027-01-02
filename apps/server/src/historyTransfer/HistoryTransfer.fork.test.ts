@@ -1,7 +1,10 @@
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- expect.poll reads outside of an Effect
+import * as NodeFS from "node:fs";
+
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import { type HistoryImportInput } from "@t3tools/contracts/historyTransfer";
-import { ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import { RunId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
 import { type ScheduledTaskUpsertInput } from "@t3tools/contracts/scheduledTask";
 import type { ThreadGroups } from "@t3tools/contracts/settings";
 import * as DateTime from "effect/DateTime";
@@ -15,7 +18,11 @@ import * as SqlClient from "effect/sql/SqlClient";
 import type * as SqlError from "effect/sql/SqlError";
 import * as TestClock from "effect/testing/TestClock";
 
-import { makeDynamicToolItem, turnItemUpdatedEvent } from "../../testkit/PersistenceFixtures.ts";
+import {
+  makeDynamicToolItem,
+  makeUserSteer,
+  turnItemUpdatedEvent,
+} from "../../testkit/PersistenceFixtures.ts";
 import * as ServerConfig from "../config.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
@@ -29,6 +36,7 @@ import {
   at,
   attachmentOf,
   carryOn,
+  forkThread,
   machine,
   repositoryKey,
   seedProject,
@@ -919,6 +927,240 @@ describe("history export and import", () => {
             expect(yield* copiedRows).toEqual(before);
             expect(yield* replaceAsOf(yield* changedAt)).toEqual([]);
             expect(yield* copiedRows).not.toEqual(before);
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    const steer = {
+      ...makeUserSteer(ThreadId.make("one"), RunId.make("run:one"), at),
+      ordinal: 2,
+    };
+    /** Two machines that share two runs of `one` and then each went on, both with a run 3. */
+    const split = Effect.fnUntraced(function* (root: string) {
+      yield* makeArchive(root);
+      yield* exportOld(
+        root,
+        "shared",
+        Effect.gen(function* () {
+          const sink = yield* EventSink.EventSinkV2;
+          yield* carryOn("one", "2026-03-01T11:00:00.000Z", "second");
+          // An import ends what was still waiting, so the two copies differ in that.
+          yield* sink.write({ events: [turnItemUpdatedEvent("steer", steer)] });
+        }),
+      );
+      yield* setTime("2026-03-02T10:00:00.000Z");
+      yield* Effect.gen(function* () {
+        yield* importFrom(`${root}/shared`);
+        yield* carryOn("one", "2026-03-02T11:00:00.000Z", "third", false, 3);
+      }).pipe(Effect.provide(machine(`${root}/new`)));
+      yield* exportOld(
+        root,
+        "later",
+        Effect.gen(function* () {
+          yield* carryOn("one", "2026-03-03T10:00:00.000Z", "third", false, 3);
+          yield* carryOn("one", "2026-03-03T11:00:00.000Z", "fourth", false, 4);
+        }),
+      );
+      yield* setTime("2026-03-04T10:00:00.000Z");
+    });
+    /** Replaces `one` as it is now, and says why it was refused. */
+    const replaceOne = Effect.fnUntraced(function* (source: string) {
+      const importer = yield* HistoryImporter.HistoryImporter;
+      const sql = yield* SqlClient.SqlClient;
+      const [here] = yield* sql<{ readonly at: string }>`
+        SELECT updated_at AS at FROM orchestration_v2_projection_threads WHERE thread_id = 'one'
+      `;
+      let failed: ReadonlyArray<{ readonly reason: string }> = [];
+      yield* importer.import(
+        { source },
+        ({ failedThreads = failed }) => Effect.sync(() => void (failed = failedThreads)),
+        { replace: new Map([["one", here!.at]]) },
+      );
+      return failed.map(({ reason }) => reason);
+    });
+    const shownBy = (names: ReadonlyArray<string>) =>
+      Effect.flatMap(ProjectionStore.ProjectionStoreV2, (projections) =>
+        Effect.forEach(names, (name) =>
+          Effect.map(
+            projections.getThreadProjection(ThreadId.make(name)),
+            (projection) => projection.visibleTurnItems,
+          ),
+        ),
+      );
+
+    it.effect("replaces a thread under its forks, which show what they did, and follows it", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          yield* split(root);
+          const forks = ["before", "at", "nested", "orphan"];
+          yield* Effect.gen(function* () {
+            const sql = yield* SqlClient.SqlClient;
+            yield* forkThread("before", "one", "run:one");
+            yield* forkThread("at", "one", "run:one-second");
+            yield* carryOn("at", "2026-03-02T12:00:00.000Z", "own", false, 1);
+            yield* forkThread("nested", "at", "run:at-own");
+            yield* forkThread("middle", "one", "run:one-second");
+            yield* carryOn("middle", "2026-03-02T12:00:00.000Z", "own", false, 1);
+            yield* forkThread("orphan", "middle", "run:middle-own");
+            yield* forkThread("gone", "one", "run:one-third");
+            yield* sql`
+              UPDATE orchestration_v2_projection_threads
+              SET deleted_at = '2026-03-02T13:00:00.000Z',
+                payload_json = json_set(payload_json, '$.deletedAt', '2026-03-02T13:00:00.000Z')
+              WHERE thread_id IN ('gone', 'middle')
+            `;
+            // This machine cleared an old step that the other still has.
+            yield* sql`
+              DELETE FROM orchestration_v2_projection_turn_items WHERE turn_item_id = 'item:one'
+            `;
+            const before = yield* shownBy(forks);
+            expect(before.map((items) => items.length)).toEqual([2, 4, 5, 5]);
+
+            expect(yield* replaceOne(`${root}/later`)).toEqual([]);
+            expect(yield* shownBy(forks)).toEqual(before);
+            expect(yield* messagesOf("one")).toEqual([
+              "findable one",
+              "findable one second",
+              "findable one third",
+              "findable one fourth",
+            ]);
+            const [third] = yield* sql<{ readonly at: string }>`
+              SELECT requested_at AS at FROM orchestration_v2_projection_runs
+              WHERE run_id = 'run:one-third'
+            `;
+            expect(third!.at).toBe("2026-03-03T10:00:00.000Z");
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+
+          yield* exportOld(
+            root,
+            "latest",
+            carryOn("one", "2026-03-05T10:00:00.000Z", "fifth", false, 5),
+          );
+          yield* setTime("2026-03-06T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            // A fork that goes on does not keep its parent from being brought up to date.
+            yield* carryOn("before", "2026-03-06T10:00:00.000Z", "own", false, 1);
+            const before = yield* shownBy(forks);
+            expect(before[0]).toHaveLength(3);
+            expect(yield* importFrom(`${root}/latest`)).toMatchObject({
+              caughtUpThreads: 1,
+              behindThreadCount: 0,
+              failedThreadCount: 0,
+            });
+            expect((yield* messagesOf("one")).at(-1)).toBe("findable one fifth");
+            // A catch-up brings a cleared step back. It is cleared again in time.
+            const shown = (all: typeof before) =>
+              all.map((items) =>
+                items.filter((row) => row.sourceItemId !== "item:one").map(({ item }) => item),
+              );
+            expect(shown(yield* shownBy(forks))).toEqual(shown(before));
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    it.effect("does not replace a thread whose forks show what the copy has differently", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          yield* split(root);
+          yield* exportOld(
+            root,
+            "ended",
+            Effect.flatMap(EventSink.EventSinkV2, (sink) =>
+              sink.write({
+                events: [
+                  turnItemUpdatedEvent("ended", {
+                    ...steer,
+                    status: "interrupted",
+                    completedAt: at,
+                  }),
+                ],
+              }),
+            ),
+          );
+          yield* Effect.gen(function* () {
+            const sql = yield* SqlClient.SqlClient;
+            const importer = yield* HistoryImporter.HistoryImporter;
+            const refused = Effect.fnUntraced(function* (...names: ReadonlyArray<string>) {
+              const before = yield* copiedRows;
+              const reason = yield* importer.replaceRefusal(`${root}/later`, ThreadId.make("one"));
+              expect(reason?.match(/“[^”]*”/g)).toEqual(names.map((name) => `“Thread ${name}”`));
+              expect(yield* replaceOne(`${root}/later`)).toEqual([reason]);
+              expect(yield* copiedRows).toEqual(before);
+            });
+            yield* forkThread("before", "one", "run:one");
+            yield* forkThread("at", "one", "run:one-second");
+            // Both machines have a run with this id, of two different messages.
+            yield* forkThread("after", "one", "run:one-third");
+            yield* carryOn("after", "2026-03-02T12:00:00.000Z", "own", false, 1);
+            yield* forkThread("nested", "after", "run:after-own");
+            yield* refused("after", "nested");
+
+            // Deleting the fork leaves the one made from it.
+            const remove = (name: string) => sql`
+              UPDATE orchestration_v2_projection_threads SET deleted_at = '2026-03-02T13:00:00.000Z'
+              WHERE thread_id = ${name}
+            `;
+            yield* remove("after");
+            yield* refused("nested");
+            yield* remove("nested");
+            expect(
+              yield* importer.replaceRefusal(`${root}/later`, ThreadId.make("one")),
+            ).toBeNull();
+
+            // It can also be this machine where something is still waiting.
+            const sink = yield* EventSink.EventSinkV2;
+            yield* sink.write({ events: [turnItemUpdatedEvent("waiting", steer)] });
+            expect(
+              yield* importer.replaceRefusal(`${root}/ended`, ThreadId.make("one")),
+            ).toBeNull();
+
+            const say = (text: string) => sql`
+              UPDATE orchestration_v2_projection_messages
+              SET payload_json = json_set(payload_json, '$.text', ${text})
+              WHERE message_id = 'message:one-second'
+            `;
+            yield* say("something else");
+            yield* refused("at");
+            yield* say("findable one second");
+            yield* sql`
+              UPDATE orchestration_v2_projection_turn_items
+              SET payload_json = json_set(payload_json, '$.toolName', 'another')
+              WHERE turn_item_id = 'item:one'
+            `;
+            yield* refused("at", "before");
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    it.effect("does not replace a thread that was forked while it was being compared", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          yield* split(root);
+          yield* Effect.gen(function* () {
+            const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
+            const fileSystem = yield* FileSystem.FileSystem;
+            const { attachmentsDir } = yield* ServerConfig.ServerConfig;
+            const attachment = `${attachmentsDir}/${attachmentOf("one")}.png`;
+            yield* fileSystem.remove(attachment);
+            const { replacing, before } = yield* threadCommands.withLock(
+              ThreadId.make("one"),
+              Effect.gen(function* () {
+                const replacing = yield* replaceOne(`${root}/later`).pipe(Effect.forkChild);
+                // Attachments are copied after the forks were compared, and before the writing.
+                yield* Effect.promise(() =>
+                  expect.poll(() => NodeFS.existsSync(attachment)).toBe(true),
+                );
+                yield* forkThread("after", "one", "run:one-third");
+                return { replacing, before: yield* copiedRows };
+              }),
+            );
+            expect(yield* Fiber.join(replacing)).toEqual([
+              expect.stringContaining("changed here in the meantime"),
+            ]);
+            expect(yield* copiedRows).toEqual(before);
           }).pipe(Effect.provide(machine(`${root}/new`)));
         }),
       ),
