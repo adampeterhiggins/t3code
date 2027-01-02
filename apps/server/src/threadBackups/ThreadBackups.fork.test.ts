@@ -29,6 +29,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as StorageDevices from "../storageDevices/StorageDevices.ts";
 import { layerSshTo } from "../storageDevices/StorageDevices.testkit.ts";
 import { makeBackupStore } from "./BackupStore.ts";
+import { deriveVaultKeys, parseRecoveryCode } from "./recoveryCode.ts";
 import * as ThreadBackups from "./ThreadBackups.ts";
 
 const nas = {
@@ -317,6 +318,133 @@ describe("thread backups", () => {
         ),
       );
       expect((yield* restarted.backups.status).state).toBe("ready");
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("follows the newest settle and un-settle between equal copies", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { root, home, old, code, machine } = yield* backedUp;
+      yield* old.run(Effect.all([seedThread("three"), seedThread("four")]));
+      yield* old.backUp();
+      const other = yield* machine("other");
+      yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
+      yield* other.restore({ mode: "merge" });
+
+      /** What the user does in the app, so settling queues the settle script of that machine. */
+      const choose = (on: typeof old, id: string, settled: boolean, day: number) =>
+        on.run(
+          Effect.gen(function* () {
+            const sink = yield* EventSink.EventSinkV2;
+            const thread = yield* on.thread(id);
+            const now = DateTime.makeUnsafe(Date.UTC(2100, 0, day));
+            yield* sink.write({
+              events: [
+                {
+                  id: `choose:${id}:${day}` as never,
+                  type: settled ? "thread.settled" : "thread.unsettled",
+                  threadId: thread.id,
+                  providerInstanceId: thread.providerInstanceId,
+                  occurredAt: now,
+                  payload: {
+                    ...thread,
+                    settledOverride: settled ? "settled" : "active",
+                    settledAt: settled ? now : null,
+                    unsettledAt: settled ? thread.unsettledAt : now,
+                    updatedAt: now,
+                  },
+                } as never,
+              ],
+            });
+          }),
+        );
+      const scripts = (on: typeof old) =>
+        on.run(
+          Effect.flatMap(SqlClient.SqlClient, (sql) =>
+            Effect.map(
+              sql<{ readonly id: string }>`
+                SELECT thread_id AS id FROM pending_settle_scripts ORDER BY thread_id`,
+              (rows) => rows.map(({ id }) => id),
+            ),
+          ),
+        );
+      const settledOn = (on: typeof old) =>
+        Effect.map(
+          Effect.forEach(["one", "two", "three", "four"], (id) => on.thread(id)),
+          (threads) =>
+            threads.flatMap(({ id, settledOverride }) =>
+              settledOverride === "settled" ? [id as string] : [],
+            ),
+        );
+      const catchUp = (on: typeof old) => on.backups.catchUp.pipe(Effect.andThen(on.importDone));
+
+      for (const on of [old, other]) yield* on.edit("one", "worktreePath", "/worktrees/one");
+      // "three" was settled again here since, and "four" went on here by itself.
+      yield* choose(old, "two", true, 1);
+      yield* choose(other, "two", true, 1);
+      yield* choose(other, "one", true, 2);
+      yield* choose(other, "two", false, 2);
+      yield* choose(other, "three", false, 2);
+      yield* choose(old, "three", true, 3);
+      yield* old.run(carryOn("four", LATER, "here"));
+      yield* choose(other, "four", true, 2);
+      yield* old.edit("one", "pinnedAt", LATER);
+      yield* other.backUp();
+      yield* old.backUp();
+      expect((yield* old.backups.status).behindThreads).toBe(2);
+      expect(yield* old.backups.behind).toMatchObject({ updated: 2, leftAlone: 0 });
+      const queued = yield* scripts(old);
+      expect(yield* catchUp(old)).toMatchObject({ status: "completed", updatedThreads: 2 });
+      expect(yield* settledOn(old)).toEqual(["one", "three"]);
+      expect(yield* old.thread("one")).toMatchObject({
+        settledAt: DateTime.makeUnsafe(Date.UTC(2100, 0, 2)),
+        pinnedAt: null,
+      });
+      // "one" was settled on the other machine, which is where its settle script runs.
+      expect(yield* scripts(other)).toContain("one");
+      expect(yield* scripts(old)).toEqual(queued);
+      expect((yield* old.backups.status).behindThreads).toBe(0);
+
+      // The other way round, and then both agree.
+      yield* old.backUp();
+      yield* other.backUp();
+      expect(yield* catchUp(other)).toMatchObject({ updatedThreads: 1 });
+      expect(yield* settledOn(other)).toEqual(["one", "three", "four"]);
+      yield* other.backUp();
+      yield* old.backUp();
+      expect((yield* old.backups.status).behindThreads).toBe(0);
+      expect((yield* other.backups.status).behindThreads).toBe(0);
+
+      // A T3 Code from before this does not say when, so its copies change nothing here.
+      yield* choose(other, "one", false, 5);
+      yield* other.backUp();
+      const { vaultId } = JSON.parse(
+        yield* fs.readFileString(`${home}/it's shared/thread-backups/vault.json`),
+      );
+      const keys = deriveVaultKeys(parseRecoveryCode(code)!, vaultId);
+      const store = yield* makeBackupStore(other.device, other.environmentId).pipe(other.run);
+      const { manifests, ownChecksum } = yield* store.readManifests(keys, `${root}/other`);
+      const theirs = manifests.get(other.environmentId)!;
+      const earlier = {
+        ...theirs,
+        threads: Object.fromEntries(
+          Object.entries(theirs.threads).map(([id, { settlement: _settlement, ...thread }]) => [
+            id,
+            thread,
+          ]),
+        ),
+      };
+      yield* store.commitManifest(keys, earlier, ownChecksum, `${root}/other`);
+      yield* old.backUp();
+      expect((yield* old.backups.status).behindThreads).toBe(0);
+      expect(yield* catchUp(old)).toMatchObject({ status: "completed", updatedThreads: 0 });
+      expect(yield* settledOn(old)).toEqual(["one", "three"]);
+
+      // Once it is updated, its next backup brings the choice along.
+      yield* other.backUp();
+      yield* old.backUp();
+      yield* catchUp(old);
+      expect(yield* settledOn(old)).toEqual(["three"]);
     }).pipe(Effect.provide(services)),
   );
 

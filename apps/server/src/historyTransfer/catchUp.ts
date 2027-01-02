@@ -158,6 +158,8 @@ export interface CatchUpPlan {
     readonly thread: ThreadIndexRow;
     readonly reason: HistoryImportKeptReason;
   }>;
+  /** Something was said or run here that the source does not have. */
+  readonly separate: ReadonlySet<string>;
 }
 
 /** Which threads that are already here the source can bring up to date. */
@@ -168,7 +170,8 @@ export const planCatchUp = Effect.fn("HistoryImport.planCatchUp")(function* (
   const sql = yield* SqlClient.SqlClient;
   const updates: Array<ThreadIndexRow> = [];
   const kept: Array<CatchUpPlan["kept"][number]> = [];
-  if (existing.length === 0) return { updates, kept } satisfies CatchUpPlan;
+  const separate = new Set<string>();
+  if (existing.length === 0) return { updates, kept, separate } satisfies CatchUpPlan;
   const here = new Map(
     (yield* sql.unsafe<{
       readonly id: string;
@@ -202,6 +205,7 @@ export const planCatchUp = Effect.fn("HistoryImport.planCatchUp")(function* (
     const sameTime = local.importedAt === null || local.knownUpdatedAt === sourceUpdatedAt.get(id);
     if (sameTime && sourceMarks.get(id) === hereMarks.get(id)) continue;
     const { newer, addedHere, earlierState } = yield* compareThread(source, sql, id);
+    if (addedHere || !earlierState) separate.add(id);
     if (!newer) continue;
     const reason =
       local.importedAt === null
@@ -210,9 +214,12 @@ export const planCatchUp = Effect.fn("HistoryImport.planCatchUp")(function* (
           : yield* changeHere(sql, id, DateTime.formatIso(yield* DateTime.now))
         : ((yield* readThreadHere(id))?.reason ?? (addedHere ? "changed-here" : null));
     if (reason === null) updates.push(thread);
-    else kept.push({ thread, reason });
+    else {
+      kept.push({ thread, reason });
+      separate.add(id);
+    }
   }
-  return { updates, kept } satisfies CatchUpPlan;
+  return { updates, kept, separate } satisfies CatchUpPlan;
 });
 
 export interface SourceTable {

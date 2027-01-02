@@ -15,6 +15,7 @@ import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import { TASK_COLUMNS_LEFT_OUT } from "../historyTransfer/archiveDatabase.ts";
 import { listAttachmentFiles, threadAttachmentNames } from "../historyTransfer/attachmentFiles.ts";
+import { settlementOf } from "../historyTransfer/settlement.ts";
 import { PROJECTS_TABLE, SCHEDULED_TASKS_TABLE, THREADS_TABLE } from "../historyTransfer/tables.ts";
 import { BUILD_MIGRATION_HEAD } from "../persistence/Migrations.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
@@ -32,7 +33,7 @@ import {
   type SavedVersion,
 } from "./manifest.ts";
 import { objectName, type VaultKeys } from "./recoveryCode.ts";
-import type { ThreadRow } from "./restorePlan.ts";
+import { isElsewhere, type ThreadRow } from "./restorePlan.ts";
 import { createSealedFile, sealFile } from "./sealedFile.ts";
 import {
   EMPTY_MARK,
@@ -71,6 +72,9 @@ export const readThreadRows = Effect.gen(function* () {
     readonly stored_on: string | null;
     readonly moved_here_at: string | null;
     readonly handoff: string | null;
+    readonly settledOverride: "settled" | "active" | null;
+    readonly settledAt: string | null;
+    readonly unsettledAt: string | null;
   }>(`
     SELECT thread_id, project_id, title, created_at, updated_at, deleted_at,
       json_extract(payload_json, '$.lineage.parentThreadId') AS parent,
@@ -81,7 +85,10 @@ export const readThreadRows = Effect.gen(function* () {
       json_extract(payload_json, '$.backup') AS backup,
       json_extract(payload_json, '$.storedOn.deviceId') AS stored_on,
       json_extract(payload_json, '$.movedHereAt') AS moved_here_at,
-      json_extract(payload_json, '$.handoff.state') AS handoff
+      json_extract(payload_json, '$.handoff.state') AS handoff,
+      json_extract(payload_json, '$.settledOverride') AS settledOverride,
+      json_extract(payload_json, '$.settledAt') AS settledAt,
+      json_extract(payload_json, '$.unsettledAt') AS unsettledAt
     FROM ${THREADS_TABLE}
     WHERE json_valid(payload_json)
     ORDER BY created_at, thread_id
@@ -105,10 +112,19 @@ export const readThreadRows = Effect.gen(function* () {
         storedOn: row.stored_on,
         movedHereAt: row.moved_here_at,
         handoff: row.handoff,
+        settledOverride: row.settledOverride,
+        settledAt: row.settledAt,
+        unsettledAt: row.unsettledAt,
       },
     ]),
   );
 }).pipe(Effect.withSpan("ThreadBackups.readThreadRows"));
+
+/** Moving a thread somewhere else settles it, which is not a choice another copy should follow. */
+function savedSettlement(row: ThreadRow, stored: boolean): Pick<SavedThread, "settlement"> {
+  const settlement = stored || isElsewhere(row) ? null : settlementOf(row);
+  return settlement === null ? {} : { settlement };
+}
 
 async function* fileParts(file: string) {
   const handle = await NodeFSP.open(file, "r");
@@ -247,12 +263,13 @@ export const saveThreads = Effect.fn("ThreadBackups.saveThreads")(function* (inp
     const row = rows.get(id);
     // Gone without being deleted, as on a machine set up anew: its backups stay.
     if (row === undefined) continue;
-    const { deletedAt: _deletedAt, stored: _stored, ...rest } = thread;
+    const { deletedAt: _deletedAt, stored: _stored, settlement: _settlement, ...rest } = thread;
     const stored = !row.deleted && (row.storedOn !== null || input.storing?.has(id) === true);
     threads[id] = {
       ...rest,
       ...(row.deletedAt === null ? {} : { deletedAt: row.deletedAt }),
       ...(stored ? { stored: true as const } : {}),
+      ...savedSettlement(row, stored),
     };
   }
   const isSaved = (row: ThreadRow) => {
@@ -417,6 +434,7 @@ export const saveThreads = Effect.fn("ThreadBackups.saveThreads")(function* (inp
       mark: found.mark,
       ...(row.movedHereAt === null ? {} : { movedHereAt: row.movedHereAt }),
       ...(storing ? { stored: true as const } : {}),
+      ...savedSettlement(row, storing),
     };
     const elsewhere =
       storing || newest?.mark === found.mark

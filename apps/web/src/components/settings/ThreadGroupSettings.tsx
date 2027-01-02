@@ -35,7 +35,11 @@ import {
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
-import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
+import {
+  useScopedSettings,
+  useScopedSettingsMixed,
+  useUpdateScopedSettings,
+} from "./useScopedSettings";
 
 type ThreadViewCategory = keyof SidebarThreadViews;
 
@@ -84,6 +88,7 @@ function BuiltInThreadGroupRows() {
   const m = useMessages();
   const threadViews = useScopedSettings((settings) => settings.sidebarThreadViews);
   const automationsShowSettled = useScopedSettings((settings) => settings.automationsShowSettled);
+  const settledChoiceMixed = useScopedSettingsMixed(["automationsShowSettled"]);
   const updateSettings = useUpdateScopedSettings();
   const setViews = (views: Partial<SidebarThreadViews>) =>
     updateSettings({ sidebarThreadViews: { ...threadViews, ...views } });
@@ -147,11 +152,16 @@ function BuiltInThreadGroupRows() {
                 <>
                   <MenuSeparator />
                   <MenuGroup>
-                    <MenuGroupLabel>
+                    <MenuGroupLabel className="flex justify-between">
                       <T>Settled threads</T>
+                      {settledChoiceMixed ? (
+                        <span className="ms-3">{gt({
+                          context: "values differ across targets",
+                        })`Mixed`}</span>
+                      ) : null}
                     </MenuGroupLabel>
                     <MenuRadioGroup
-                      value={automationsShowSettled ? "show" : "hide"}
+                      value={settledChoiceMixed ? null : automationsShowSettled ? "show" : "hide"}
                       onValueChange={(value) =>
                         updateSettings({ automationsShowSettled: value === "show" })
                       }

@@ -3,6 +3,8 @@ import { ThreadGroups } from "@t3tools/contracts/settings";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import { Settlement } from "../historyTransfer/settlement.ts";
+
 /** Raised when an older T3 Code could no longer read what this one writes. */
 export const BACKUP_FORMAT_VERSION = 1;
 
@@ -54,6 +56,11 @@ export const SavedThread = Schema.Struct({
   movedHereAt: Schema.optionalKey(Schema.String),
   /** When the user deleted it on its machine. A thread that is merely gone has none. */
   deletedAt: Schema.optionalKey(Schema.String),
+  /**
+   * Its settled state on this entry's machine, as of `writtenAt` of the manifest. Older versions of
+   * T3 Code do not write it. Left out for a thread that lives somewhere else.
+   */
+  settlement: Schema.optionalKey(Settlement),
   /** Another machine saved the same state, so nothing was sent again. */
   savedBy: Schema.optionalKey(EnvironmentId),
   /** Oldest first. Empty only with `savedBy`. */

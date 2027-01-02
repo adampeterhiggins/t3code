@@ -160,7 +160,7 @@ const formatStatus = (status: ThreadBackupStatus) => {
     `${count(status.threads, "thread")} there, ${formatBytes(status.bytes)}. ${status.storedThreads} live there.`,
     ...(status.behindThreads === 0
       ? []
-      : [`${count(status.behindThreads, "thread")} here went further on another machine.`]),
+      : [`${count(status.behindThreads, "thread")} here changed on another machine.`]),
     ...(status.error === null ? [] : [`The last attempt failed: ${status.error}`]),
     ...(status.job?.status === "running"
       ? [`Running now: ${status.job.threadsDone}/${status.job.threadsTotal} threads.`]
@@ -452,11 +452,17 @@ const catchUpCommand = Command.make("catch-up", { ...commonFlags, dryRun: dryRun
         }
         const job = yield* followTransfer(tools, started!);
         if (flags.json) return yield* printJson(job);
-        yield* Console.log(
-          job.caughtUpThreads === 0
-            ? "No threads needed updating."
-            : `Updated ${count(job.caughtUpThreads, "thread")}.`,
-        );
+        if (job.caughtUpThreads === 0 && job.updatedThreads === 0) {
+          yield* Console.log("No threads needed updating.");
+        }
+        if (job.caughtUpThreads > 0) {
+          yield* Console.log(`Updated ${count(job.caughtUpThreads, "thread")}.`);
+        }
+        if (job.updatedThreads > 0) {
+          yield* Console.log(
+            `Group or settled status updated: ${count(job.updatedThreads, "thread")}.`,
+          );
+        }
         for (const line of [...formatBehind(job), ...formatFailed(job)]) yield* Console.log(line);
       }),
     ),

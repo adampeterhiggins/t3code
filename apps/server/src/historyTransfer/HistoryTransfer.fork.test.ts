@@ -674,6 +674,60 @@ describe("history export and import", () => {
     ),
   );
 
+  it.effect("follows the newest settle and un-settle on a later import", () =>
+    withFolder((root) =>
+      Effect.gen(function* () {
+        const choose = (threadId: string, settled: boolean, day: number) =>
+          Effect.flatMap(SqlClient.SqlClient, (sql) => {
+            const time = `2026-03-0${day}T10:00:00.000Z`;
+            return sql`
+              UPDATE orchestration_v2_projection_threads
+              SET updated_at = ${time}, payload_json = json_set(payload_json,
+                '$.settledOverride', ${settled ? "settled" : "active"},
+                '$.settledAt', ${settled ? time : null},
+                '$.unsettledAt', ${settled ? null : time},
+                '$.updatedAt', ${time})
+              WHERE thread_id = ${threadId}
+            `;
+          });
+        const settled = Effect.flatMap(
+          SqlClient.SqlClient,
+          (sql) => sql`
+            SELECT thread_id AS id FROM orchestration_v2_projection_threads
+            WHERE json_extract(payload_json, '$.settledOverride') = 'settled' ORDER BY thread_id
+          `,
+        ).pipe(Effect.map((rows) => rows.map(({ id }) => id)));
+        yield* Effect.gen(function* () {
+          yield* seedProject("widgets", "/old-mac/code/widgets");
+          for (const id of ["apart", "kept", "settled", "unsettled"]) yield* seedThread(id);
+          yield* exportTo(`${root}/first`);
+        }).pipe(Effect.provide(machine(`${root}/old`)));
+        yield* Effect.gen(function* () {
+          yield* importFrom(`${root}/first`);
+          yield* choose("unsettled", true, 2);
+          yield* choose("kept", true, 4);
+          yield* carryOn("apart", "2026-03-02T12:00:00.000Z", "here");
+        }).pipe(Effect.provide(machine(`${root}/new`)));
+        yield* Effect.gen(function* () {
+          for (const id of ["unsettled", "kept"]) yield* choose(id, false, 3);
+          for (const id of ["settled", "apart"]) yield* choose(id, true, 3);
+          yield* exportTo(`${root}/second`);
+        }).pipe(Effect.provide(machine(`${root}/old`)));
+        yield* Effect.gen(function* () {
+          const importer = yield* HistoryImporter.HistoryImporter;
+          expect(yield* importer.preview({ source: `${root}/second` })).toMatchObject({
+            updatedThreads: 2,
+            keptThreads: 2,
+          });
+          expect(yield* importFrom(`${root}/second`)).toMatchObject({ updatedThreads: 2 });
+          expect(yield* settled).toEqual(["kept", "settled"]);
+          const sql = yield* SqlClient.SqlClient;
+          expect(yield* sql`SELECT * FROM pending_settle_scripts`).toEqual([]);
+        }).pipe(Effect.provide(machine(`${root}/new`)));
+      }),
+    ),
+  );
+
   describe("catching up a thread that is already here", () => {
     const exportOld = <E>(
       root: string,

@@ -1778,7 +1778,12 @@ export function buildThreadListItems(input: {
     return {
       items: results.map((thread, index) => ({
         thread,
-        variant: slim.has(thread) ? "slim" : "card",
+        // A settled thread a group or Automations lists is un-settled from here too.
+        variant:
+          slim.has(thread) ||
+          (groupedSearchThreads.has(thread) && thread.settledOverride === "settled")
+            ? "slim"
+            : "card",
         snoozed: snoozedThreads.has(thread),
         // A pinned group brings its unpinned members into Pinned.
         pinned: pinnedThreads.has(thread) && thread.pinnedAt != null,

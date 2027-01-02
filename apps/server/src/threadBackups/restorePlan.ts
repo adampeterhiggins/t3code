@@ -2,6 +2,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ThreadBackupHere, ThreadBackupPreviewInput } from "@t3tools/contracts/threadBackup";
 
 import { closeThreadSelection, type ThreadIndexRow } from "../historyTransfer/archiveDatabase.ts";
+import { replacesSettlement, type Settlement } from "../historyTransfer/settlement.ts";
 import {
   isLive,
   type MachineManifest,
@@ -22,7 +23,14 @@ export interface ThreadRow extends ThreadIndexRow {
   readonly storedOn: string | null;
   readonly movedHereAt: string | null;
   readonly handoff: string | null;
+  readonly settledOverride: "settled" | "active" | null;
+  readonly settledAt: string | null;
+  readonly unsettledAt: string | null;
 }
+
+/** It lives on a storage device or another machine, or is about to. */
+export const isElsewhere = (row: ThreadRow) =>
+  row.storedOn !== null || (row.handoff !== null && row.handoff !== "failed");
 
 export interface ThreadsHere {
   readonly rows: ReadonlyMap<string, ThreadRow>;
@@ -183,6 +191,41 @@ export function planCatchUp(manifests: Manifests, here: ThreadsHere): RestorePla
     (candidate) => isLive(candidate.entry) && compareWithHere(candidate, here) === "older",
   );
   return { fresh: [], behind, replaced: [], existing: behind.length };
+}
+
+export interface SettlementUpdate {
+  readonly threadId: string;
+  readonly from: MachineManifest;
+  readonly entry: SavedThread;
+  readonly settlement: Settlement;
+}
+
+/**
+ * Threads settled or un-settled more recently on another machine, whose copies are otherwise equal.
+ * This machine's own entry is left out: a choice it recorded can have been undone here since.
+ */
+export function planSettlements(
+  manifests: Manifests,
+  { rows, marks }: ThreadsHere,
+  own: EnvironmentId,
+): ReadonlyArray<SettlementUpdate> {
+  const newest = new Map<string, SettlementUpdate>();
+  for (const from of manifests.values()) {
+    if (from.environmentId === own) continue;
+    for (const [threadId, entry] of Object.entries(from.threads)) {
+      const row = rows.get(threadId);
+      const { settlement = null } = entry;
+      if (row === undefined || row.deleted || isElsewhere(row)) continue;
+      if (!isLive(entry) || entry.mark !== marks.get(threadId)?.mark) continue;
+      if (settlement === null || settlement.at <= (newest.get(threadId)?.settlement.at ?? "")) {
+        continue;
+      }
+      newest.set(threadId, { threadId, from, entry, settlement });
+    }
+  }
+  return [...newest.values()].filter(({ threadId, settlement }) =>
+    replacesSettlement(settlement, rows.get(threadId)!),
+  );
 }
 
 /** Bounded parts of a restore, each from one machine's folder. */
