@@ -31,6 +31,7 @@ import {
 import type { CaptainWorker, ListedCaptain } from "./captain.ts";
 import { threadFamilyRead } from "./threadFamilies.ts";
 import { createListedThreadGroupsCache } from "./threadGroups.ts";
+import { type CopiedThread, settleCopiesThatShareAnId } from "./threadCopies.ts";
 import { hasUnseenPermissionDenial } from "./threadSettled.ts";
 import { hiddenThreadKeys, NO_HIDDEN_THREADS } from "./threadTagFilter.ts";
 import { type EnvironmentCatalogState, enabledEnvironmentIds } from "./connections.ts";
@@ -96,7 +97,7 @@ export function isShownUnderParent(
  */
 export function movedThreadCopyKeys(
   threads: ReadonlyArray<
-    Pick<EnvironmentThreadShell, "environmentId" | "id"> & {
+    CopiedThread & {
       readonly handoff?: EnvironmentThreadShell["handoff"];
       readonly movedFrom?: EnvironmentThreadShell["movedFrom"];
     }
@@ -127,6 +128,7 @@ export function movedThreadCopyKeys(
     // After a second move, the latest thread names a middle copy this client may not have.
     if (listed.has(copy.continuesAs) || copies.has(copy.continuesAs)) copies.add(copy.key);
   }
+  settleCopiesThatShareAnId(threads, copies);
   return copies;
 }
 
@@ -1694,6 +1696,8 @@ export function createEnvironmentThreadShellAtoms(input: {
         const copy = get(environmentThreadIndexAtom(environmentId)).get(ref.threadId);
         if (
           copy?.archivedAt === null &&
+          // What a move leaves behind is not a place the thread lives.
+          copy.handoff?.state !== "departed" &&
           !get(hiddenThreadKeysAtom).has(threadKey({ environmentId, threadId: ref.threadId }))
         ) {
           copies.push(environmentId);

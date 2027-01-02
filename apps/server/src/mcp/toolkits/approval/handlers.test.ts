@@ -13,10 +13,12 @@ import {
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
 
 import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
+import * as UserConfirmations from "../../UserConfirmations.ts";
 import { ApprovalToolkitHandlersLive } from "./handlers.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { ApprovalToolkit } from "./tools.ts";
@@ -45,6 +47,8 @@ const threadScope: McpInvocationContext.McpInvocationScope = {
   },
   client: undefined,
 };
+
+const QUESTION = "Delete all backups?";
 
 const harness = (scope: McpInvocationContext.McpInvocationScope) => {
   const dispatched: Array<OrchestrationV2Command> = [];
@@ -84,6 +88,7 @@ const harness = (scope: McpInvocationContext.McpInvocationScope) => {
               type: "approval_request",
               requestId: pendingId,
               requestKind: "command",
+              prompt: QUESTION,
               options: [
                 { decision: "accept", label: "Allow" },
                 { decision: "decline", label: "Deny" },
@@ -145,6 +150,25 @@ it.effect("refuses questions, answered requests, and decisions the request does 
     expect(unoffered.result).toMatchObject({ code: "invalid_request" });
     expect([...question.dispatched, ...resolved.dispatched, ...unoffered.dispatched]).toEqual([]);
   }),
+);
+
+it.effect("only the user allows what T3 Code itself asks them, though an agent may decline", () =>
+  Effect.gen(function* () {
+    yield* UserConfirmations.ask("backups", { id: "1", question: QUESTION }).pipe(
+      Effect.provideService(McpInvocationContext.McpInvocationContext, {
+        ...threadScope,
+        thread: { ...threadScope.thread!, threadId },
+      }),
+      Effect.flip,
+    );
+    const accepted = yield* respond(clientScope, { requestId: pendingId, decision: "accept" });
+    expect(accepted.result).toMatchObject({ code: "capability_denied" });
+    expect(accepted.dispatched).toEqual([]);
+    const declined = yield* respond(clientScope, { requestId: pendingId, decision: "decline" });
+    expect(declined.dispatched).toHaveLength(1);
+  }).pipe(
+    Effect.provideService(UserConfirmations.Asked, Ref.makeUnsafe<ReadonlySet<string>>(new Set())),
+  ),
 );
 
 it.effect("an agent inside a thread cannot answer approvals", () =>

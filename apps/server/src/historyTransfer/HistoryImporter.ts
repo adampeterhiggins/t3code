@@ -6,7 +6,11 @@ import {
   type HistoryImportPreview,
   type HistoryTransferJob,
 } from "@t3tools/contracts/historyTransfer";
-import { type OrchestrationV2AppThread } from "@t3tools/contracts/orchestrationV2";
+import {
+  type OrchestrationV2AppThread,
+  type OrchestrationV2DomainEvent,
+  type OrchestrationV2LinkOrigin,
+} from "@t3tools/contracts/orchestrationV2";
 import { ScheduledTaskUpsertInput } from "@t3tools/contracts/scheduledTask";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Cause from "effect/Cause";
@@ -65,6 +69,7 @@ import {
   historyCatchUpEventId,
   historyFilingEventId,
   historyImportEventId,
+  historyMoveEventId,
 } from "./historyImportEvent.ts";
 import {
   type HistorySource,
@@ -74,6 +79,25 @@ import {
 } from "./historySource.ts";
 import { type MapPath, makeMapPath } from "./homePaths.ts";
 import { importedRow, importedThread, relocateStrategy, UnreadableRow } from "./importedRows.ts";
+import {
+  type CopyHere,
+  isReturning,
+  closedTab,
+  encodeThreadIds,
+  landedAncestor,
+  landedChild,
+  landedRoot,
+  landedTab,
+  type LandedRoot,
+  moveFamily,
+  planLandingStep,
+  readChildren,
+  requireKnownChildren,
+  requireKnownTabs,
+  readCopyHere,
+  readLandedMove,
+  readTabsLeftBehind,
+} from "./landMove.ts";
 import {
   matchProject,
   type ProjectMatch,
@@ -87,6 +111,7 @@ import {
   importedFiling,
   planFilingUpdates,
   planGroupUpdates,
+  readFiling,
   recordGroups,
 } from "./organizationSync.ts";
 import {
@@ -101,6 +126,8 @@ const LISTED_THREADS = 50;
 /** How often a thread that keeps changing here, such as by being read, is tried again. */
 const CATCH_UP_ATTEMPTS = 5;
 const FREE_SPACE_HEADROOM = 1.2;
+/** A thread that only came to be read from brings no tab and no drafts. */
+const NOT_WITH_AN_ANCESTOR = new Set(["fork_thread_tabs", "fork_message_drafts"]);
 
 export type HistoryImportProgress = Partial<
   Pick<
@@ -131,6 +158,40 @@ export interface HistoryImportOptions {
   readonly replace?: ReadonlyMap<string, string | null>;
 }
 
+export interface HistoryLanding {
+  /** An unpacked archive of the thread. */
+  readonly folder: string;
+  readonly handoffId: string;
+  readonly threadId: ThreadId;
+  readonly projectId: ProjectId;
+  readonly linkOrigin: OrchestrationV2LinkOrigin | undefined;
+  /** Its other tabs, which the archive holds as well. */
+  readonly tabs: ReadonlyArray<ThreadId>;
+  /** Side chats and subagents its user deleted there, which the archive leaves out. */
+  readonly deletedChildren: ReadonlyArray<ThreadId>;
+  readonly root: LandedRoot;
+  /** Makes the thread's checkout here, once the history is known to fit. */
+  readonly workspace: Effect.Effect<LandingWorkspace, HistoryTransferError> | undefined;
+}
+
+export interface LandingWorkspace {
+  readonly worktreePath: string;
+  readonly branch: string | null;
+  /** Checkouts of their own that tabs had. The others share the thread's. */
+  readonly tabs: ReadonlyMap<
+    string,
+    { readonly worktreePath: string; readonly branch: string | null }
+  >;
+  readonly undo: Effect.Effect<void>;
+}
+
+export interface LandedMove {
+  readonly threadId: ThreadId;
+  readonly projectId: ProjectId;
+  /** False when a copy that was here already took what arrived. */
+  readonly created: boolean;
+}
+
 const isHistoryTransferError = Schema.is(HistoryTransferError);
 const decodeTask = Schema.decodeUnknownEffect(ScheduledTaskUpsertInput);
 const parseJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
@@ -157,6 +218,24 @@ export class HistoryImporter extends Context.Service<
       onProgress?: (progress: HistoryImportProgress) => Effect.Effect<void>,
       options?: HistoryImportOptions,
     ) => Effect.Effect<void, HistoryTransferError>;
+    /**
+     * Lands a thread that moved here under its own id, with its whole history. Every thread it
+     * brings changes in one transaction. It refuses, and changes nothing, when the copy here
+     * holds something the one that arrived does not.
+     */
+    readonly land: (input: HistoryLanding) => Effect.Effect<LandedMove, HistoryTransferError>;
+    /**
+     * The move `handoffId` names, if its thread landed here, with the last run and the other tabs
+     * that came along.
+     */
+    readonly landed: (handoffId: string) => Effect.Effect<
+      | (Omit<LandedMove, "created"> & {
+          readonly lastRun: number;
+          readonly tabs: ReadonlyArray<ThreadId>;
+        })
+      | null,
+      HistoryTransferError
+    >;
     /** Removes or completes the thread an import was on when the server stopped. */
     readonly recover: Effect.Effect<void, HistoryTransferError>;
   }
@@ -249,6 +328,51 @@ const make = Effect.gen(function* () {
         fileSystem.remove(directory, { recursive: true, force: true }).pipe(Effect.ignore),
     ),
   );
+
+  /** `open`'s database at this build's schema, with `wanted` in it. */
+  const currentSource = Effect.fnUntraced(function* (
+    open: OpenSource,
+    wanted: ReadonlyArray<ThreadIndexRow>,
+    workDir: Effect.Effect<string, HistoryTransferError, Scope.Scope>,
+  ) {
+    if (!open.needsUpgrade || wanted.length === 0) return open.sql;
+    // Migrations write, so they run on a copy of these threads and never on the source.
+    const upgraded = path.join(yield* workDir, "upgraded.sqlite");
+    const ids = new Set(wanted.map((thread) => thread.threadId));
+    yield* buildArchiveDatabase({
+      source: open.databasePath,
+      immutable: true,
+      destination: upgraded,
+      choose: (index) => Effect.succeed(index.filter((thread) => ids.has(thread.threadId))),
+    });
+    return yield* openDatabase(readOnlyDatabaseUri(upgraded, { immutable: true }));
+  });
+
+  /** The columns of each copied table that both databases have. */
+  const sharedTables = Effect.fnUntraced(function* (source: SqlClient.SqlClient) {
+    const shared = Effect.fnUntraced(function* (table: string) {
+      const here = new Set(yield* tableColumns(sql, "main", table));
+      return (yield* tableColumns(source, "main", table)).filter((column) => here.has(column));
+    });
+    const tables = (yield* Effect.forEach(THREAD_TABLES, (table) =>
+      Effect.all({
+        columns: shared(table.name),
+        key: Effect.map(
+          sql.unsafe<{ readonly name: string }>(
+            `SELECT name FROM pragma_table_info(?) WHERE pk > 0 ORDER BY pk`,
+            [table.name],
+          ),
+          (rows) => rows.map((row) => row.name),
+        ),
+      }).pipe(Effect.map((shape) => ({ ...table, ...shape }))),
+    )).filter((table) => table.columns.length > 0);
+    const groupColumns = new Map(
+      (yield* Effect.forEach(GROUP_TABLES, (table) =>
+        Effect.map(shared(table), (columns) => [table, columns] as const),
+      )).filter(([, columns]) => columns.length > 0),
+    );
+    return { tables, groupColumns };
+  });
 
   const selectThreads = Effect.fn("HistoryImporter.selectThreads")(function* (
     index: ReadonlyArray<ThreadIndexRow>,
@@ -1104,19 +1228,7 @@ const make = Effect.gen(function* () {
         databaseSize * share * FREE_SPACE_HEADROOM * (open.needsUpgrade ? 2 : 1),
       );
 
-      let source = open.sql;
-      if (open.needsUpgrade && copied.length > 0) {
-        // Migrations write, so they run on a copy of these threads and never on the source.
-        const upgraded = path.join(yield* workDir, "upgraded.sqlite");
-        const wanted = new Set(copied.map((thread) => thread.threadId));
-        yield* buildArchiveDatabase({
-          source: open.databasePath,
-          immutable: true,
-          destination: upgraded,
-          choose: (index) => Effect.succeed(index.filter((thread) => wanted.has(thread.threadId))),
-        });
-        source = yield* openDatabase(readOnlyDatabaseUri(upgraded, { immutable: true }));
-      }
+      const source = yield* currentSource(open, copied, workDir);
 
       const used = projectIdsOf([...fresh, ...replaced, ...existing]);
       const tasks = yield* readTasks(source, used);
@@ -1140,27 +1252,7 @@ const make = Effect.gen(function* () {
 
       const archiveId = open.source.manifest?.archiveId ?? null;
       const environmentId = open.source.manifest?.sourceEnvironmentId ?? null;
-      const shared = Effect.fnUntraced(function* (table: string) {
-        const here = new Set(yield* tableColumns(sql, "main", table));
-        return (yield* tableColumns(source, "main", table)).filter((column) => here.has(column));
-      });
-      const tables = (yield* Effect.forEach(THREAD_TABLES, (table) =>
-        Effect.all({
-          columns: shared(table.name),
-          key: Effect.map(
-            sql.unsafe<{ readonly name: string }>(
-              `SELECT name FROM pragma_table_info(?) WHERE pk > 0 ORDER BY pk`,
-              [table.name],
-            ),
-            (rows) => rows.map((row) => row.name),
-          ),
-        }).pipe(Effect.map((shape) => ({ ...table, ...shape }))),
-      )).filter((table) => table.columns.length > 0);
-      const groupColumns = new Map(
-        (yield* Effect.forEach(GROUP_TABLES, (table) =>
-          Effect.map(shared(table), (columns) => [table, columns] as const),
-        )).filter(([, columns]) => columns.length > 0),
-      );
+      const { tables, groupColumns } = yield* sharedTables(source);
 
       yield* fileSystem.makeDirectory(config.attachmentsDir, { recursive: true });
       yield* onProgress({ phase: "threads" });
@@ -1263,7 +1355,379 @@ const make = Effect.gen(function* () {
     Effect.mapError(toTransferError("The import stopped. Threads already imported are kept.")),
   );
 
-  return HistoryImporter.of({ preview, import: importHistory, recover });
+  const landed: HistoryImporter["Service"]["landed"] = (handoffId) =>
+    readLandedMove(handoffId).pipe(
+      Effect.provideService(SqlClient.SqlClient, sql),
+      Effect.mapError(toTransferError("Could not look for the moved thread.")),
+    );
+
+  /** What landing would change here, or why it must not. Nothing is written. */
+  const planLanding = Effect.fn("HistoryImporter.planLanding")(
+    function* (
+      source: SqlClient.SqlClient,
+      { index, source: { manifest } }: OpenSource,
+      family: ReturnType<typeof moveFamily>,
+      { threadId: rootId, tabs, deletedChildren }: HistoryLanding,
+    ) {
+      const copies = new Map<string, CopyHere | null>();
+      for (const { threadId } of family) copies.set(threadId, yield* readCopyHere(threadId));
+      const rootHere = copies.get(rootId) ?? null;
+      const from = manifest?.sourceEnvironmentId ?? null;
+      const members = yield* Effect.forEach(family, (member) => {
+        const here = copies.get(member.threadId) ?? null;
+        const tabHere = copies.get(member.tabId) ?? null;
+        return Effect.map(
+          planLandingStep(source, member, family, here, tabHere?.deleted === true, from),
+          (step) => ({ ...member, threadId: ThreadId.make(member.threadId), here, tabHere, step }),
+        );
+      });
+      const known = new Set([...index.map((thread) => thread.threadId), ...deletedChildren]);
+      for (const tabId of [rootId, ...tabs]) {
+        const tabHere = copies.get(tabId) ?? null;
+        // All that belonged to a tab that left went with it.
+        if (tabHere?.deleted === false && !isReturning(tabHere)) {
+          yield* requireKnownChildren(known, tabId);
+        }
+      }
+      if (rootHere?.deleted === false && !isReturning(rootHere)) {
+        yield* requireKnownTabs(known, rootId);
+      }
+      const closing: Array<{ readonly threadId: ThreadId; readonly here: CopyHere }> = [];
+      if (rootHere?.thread.handoff !== undefined && isReturning(rootHere)) {
+        for (const threadId of yield* readTabsLeftBehind(
+          rootHere.thread.handoff.handoffId,
+          rootId,
+          new Set(copies.keys()),
+        )) {
+          const here = yield* readCopyHere(threadId);
+          if (here !== null) closing.push({ threadId, here });
+        }
+      }
+      return { members, closing, children: yield* readChildren(rootId, tabs) };
+    },
+    Effect.provideService(SqlClient.SqlClient, sql),
+  );
+
+  const land: HistoryImporter["Service"]["land"] = Effect.fn("HistoryImporter.land")(
+    function* (input) {
+      const workDir = yield* scopedWorkDir;
+      const open = yield* openSource(input.folder, workDir);
+      const family = moveFamily(open.index, input.threadId, input.tabs);
+      const root = family.find((member) => member.role === "root");
+      const arrivedTabs = family.filter((member) => member.role === "tab" && !member.deleted);
+      if (root === undefined || root.deleted || arrivedTabs.length < input.tabs.length) {
+        return yield* Effect.fail(new UnreadableRow("The thread is missing from what arrived."));
+      }
+      yield* requireFreeSpace(
+        config.stateDir,
+        Number((yield* fileSystem.stat(open.databasePath)).size) *
+          FREE_SPACE_HEADROOM *
+          (open.needsUpgrade ? 2 : 1),
+      );
+      const source = yield* currentSource(open, family, workDir);
+      const { tables, groupColumns } = yield* sharedTables(source);
+      const files = yield* listAttachmentFiles(open.source.attachmentsDir);
+      const matches = yield* matchProjects(
+        open,
+        new Set(
+          projectIdsOf(family)
+            .values()
+            .filter((id) => id !== root.projectId),
+        ),
+        null,
+      );
+      const attachmentNames = new Set<string>();
+
+      const prepare = Effect.fnUntraced(function* (
+        { members, closing }: Effect.Success<ReturnType<typeof planLanding>>,
+        workspace: LandingWorkspace | undefined,
+      ) {
+        const now = yield* DateTime.now;
+        const events: Array<OrchestrationV2DomainEvent> = [];
+        const statements: Array<Statement> = [];
+        const added: Array<ThreadId> = [];
+        for (const { threadId, role, tabId, here, tabHere, step, projectId } of members) {
+          const isTab = role === "root" || role === "tab";
+          const left = tabHere?.thread.handoff;
+          const leftAt =
+            left?.state === "departed" && isReturning(tabHere) ? left.wholeThread : undefined;
+          if (step === "keep") {
+            if (role !== "child") continue;
+            // The copy here holds all its work, but a draft is no work and may be only there.
+            const drafts = yield* planRows(
+              source,
+              tables.filter(({ name }) => name === "fork_message_drafts"),
+              {
+                threadId,
+                endedAt: "",
+                mapPath: null,
+                // What a third machine's import had says nothing about the drafts of this one.
+                knownUntil:
+                  here?.filedFrom === open.source.manifest?.sourceEnvironmentId
+                    ? (readFiling(here?.filing).sourceAt ?? "")
+                    : "",
+              },
+            ).pipe(Effect.provideService(SqlClient.SqlClient, sql));
+            statements.push(...drafts.statements);
+            for (const name of threadAttachmentNames(files, threadId, drafts.attachments)) {
+              attachmentNames.add(name);
+            }
+            continue;
+          }
+          const checkout = workspace?.tabs.get(tabId) ?? workspace;
+          const landing = {
+            projectId:
+              !isTab && here !== null
+                ? here.thread.projectId
+                : isTab || projectId === root.projectId
+                  ? input.projectId
+                  : ProjectId.make(matches.get(projectId)?.target?.id ?? input.projectId),
+            worktreePath: checkout?.worktreePath ?? null,
+            branch: checkout?.branch ?? null,
+            now,
+            linkOrigin: input.linkOrigin,
+          };
+          const { stored, thread: arrived } = yield* readSourceThread(source, {
+            threadId,
+            projectId: landing.projectId,
+            mapPath: null,
+          });
+          const thread =
+            role === "root"
+              ? landedRoot(arrived, here, landing, input.root)
+              : role === "tab"
+                ? landedTab(arrived, here, landing, input.root)
+                : role === "ancestor"
+                  ? landedAncestor(arrived, here, landing)
+                  : landedChild(
+                      arrived,
+                      here,
+                      landing,
+                      here !== null &&
+                        here.thread.worktreePath !== null &&
+                        (landing.worktreePath === null ||
+                          here.thread.worktreePath !== tabHere?.thread.worktreePath) &&
+                        (yield* fileSystem
+                          .exists(here.thread.worktreePath)
+                          .pipe(Effect.orElseSucceed(() => false))),
+                    );
+          const isNew = here === null || step === "replace";
+          if (step === "replace") {
+            statements.push(
+              ...THREAD_TABLES.toReversed().map(({ name, thread }) => ({
+                sql: `DELETE FROM ${name} WHERE ${thread} = ?`,
+                values: [threadId],
+              })),
+            );
+          } else if (role !== "ancestor" && here !== null && leftAt !== undefined) {
+            // A draft that left and is gone was sent or discarded where the thread has been
+            // since. One saved here after that never left.
+            const drafts = yield* source.unsafe<{ readonly id: string }>(
+              `SELECT draft_id AS id FROM fork_message_drafts WHERE thread_id = ?`,
+              [threadId],
+            );
+            statements.push({
+              sql: `DELETE FROM fork_message_drafts
+                    WHERE thread_id = ? AND created_at < ?
+                      AND draft_id NOT IN (${drafts.map(() => "?").join(", ")})`,
+              values: [threadId, leftAt, ...drafts.map((draft) => draft.id)],
+            });
+          }
+          const rows = yield* planRows(
+            source,
+            role === "ancestor"
+              ? tables.filter(({ name }) => !NOT_WITH_AN_ANCESTOR.has(name))
+              : tables,
+            {
+              threadId,
+              endedAt: stored.updated_at,
+              mapPath: null,
+              knownUntil: "",
+              replacesRows: step === "replace",
+            },
+          ).pipe(Effect.provideService(SqlClient.SqlClient, sql));
+          statements.push(...rows.statements);
+          if (isTab) {
+            // The thread's tabs arrive in one group, in the order they have there.
+            const columns = ["thread_id", "group_id", "position", "created_at"] as const;
+            const place = yield* source.unsafe<Record<(typeof columns)[number], string | number>>(
+              `SELECT ${columns.join(", ")} FROM fork_thread_tabs WHERE thread_id = ?`,
+              [threadId],
+            );
+            for (const row of place) {
+              statements.push({
+                sql: `INSERT OR REPLACE INTO fork_thread_tabs (${columns.join(", ")}) VALUES (?, ?, ?, ?)`,
+                values: columns.map((column) => row[column]),
+              });
+              if (role !== "root" || !isReturning(here)) continue;
+              // Its name and links left with it, so what it has there now is all of them.
+              for (const table of groupColumns.keys()) {
+                statements.push({
+                  sql: `DELETE FROM ${table} WHERE group_id = ?`,
+                  values: [row.group_id],
+                });
+              }
+            }
+          }
+          if (role === "root") {
+            const [tab] = yield* sql<{ readonly id: string }>`
+              SELECT group_id AS id FROM fork_thread_tabs WHERE thread_id = ${threadId}
+            `;
+            statements.push(
+              ...(yield* groupStatements(
+                source,
+                groupColumns,
+                threadId,
+                (row) => isNew || isReturning(here) || tab === undefined || row.group_id === tab.id,
+              )),
+            );
+          }
+          for (const name of threadAttachmentNames(files, threadId, rows.attachments)) {
+            attachmentNames.add(name);
+          }
+          // `completeThread` finishes a new one once its thread is there.
+          statements.push({
+            sql: `INSERT OR REPLACE INTO fork_history_imports
+                    (kind, id, state, archive_id, source_environment_id, fork_run_ids_json,
+                     filing_json, imported_at)
+                  VALUES ('thread', ?, ?, ?, ?, ?, ?, ?)`,
+            values: [
+              threadId,
+              isNew ? "copying" : "complete",
+              open.source.manifest?.archiveId ?? null,
+              open.source.manifest?.sourceEnvironmentId ?? null,
+              isNew ? stored.fork_run_ids_json : null,
+              importedFiling(arrived, {
+                updatedAt: stored.updated_at,
+                sourceAt: open.writtenAt,
+                home: undefined,
+              }),
+              DateTime.formatIso(now),
+            ],
+          });
+          if (isNew) added.push(threadId);
+          events.push({
+            id:
+              here === null
+                ? historyMoveEventId(threadId, input.handoffId)
+                : historyCatchUpEventId(threadId, yield* random.uuidV4().pipe(Effect.orDie)),
+            type: "thread.created",
+            threadId,
+            providerInstanceId: thread.providerInstanceId,
+            occurredAt: now,
+            payload: thread,
+          });
+        }
+        for (const { threadId, here } of closing) {
+          const thread = closedTab(here.thread, now);
+          events.push({
+            id: historyCatchUpEventId(threadId, yield* random.uuidV4().pipe(Effect.orDie)),
+            type: "thread.created",
+            threadId,
+            providerInstanceId: thread.providerInstanceId,
+            occurredAt: now,
+            payload: thread,
+          });
+        }
+        statements.push({
+          sql: `INSERT INTO fork_history_imports (kind, id, state, source_environment_id, filing_json, imported_at)
+                VALUES ('move', ?1, 'complete', ?2, json_object('threadId', ?3, 'lastRun', (
+                  SELECT MAX(ordinal) FROM orchestration_v2_projection_runs WHERE thread_id = ?3
+                ), 'tabs', json(?5)), ?4)`,
+          values: [
+            input.handoffId,
+            open.source.manifest?.sourceEnvironmentId ?? null,
+            input.threadId,
+            DateTime.formatIso(now),
+            encodeThreadIds(input.tabs),
+          ],
+        });
+        return { events, statements, added };
+      });
+
+      const attempt = Effect.fnUntraced(function* (workspace: LandingWorkspace | undefined) {
+        const plan = yield* planLanding(source, open, family, input);
+        const { members, closing, children } = plan;
+        const { events, statements, added } = yield* prepare(plan, workspace);
+        yield* fileSystem.makeDirectory(config.attachmentsDir, { recursive: true });
+        // Files only ever add to the folder, and a copy left by a failure is used by the next try.
+        yield* Effect.forEach(
+          attachmentNames,
+          (name) => copyAttachment(name, files.directory, config.attachmentsDir),
+          { concurrency: 4, discard: true },
+        );
+        const unchanged = Effect.gen(function* () {
+          for (const { threadId, here } of [...members, ...closing]) {
+            if ((yield* readCopyHere(threadId))?.mark !== here?.mark) return false;
+          }
+          return (yield* readChildren(input.threadId, input.tabs)).join() === children.join();
+        });
+        const written = yield* eventSink
+          .write({
+            events,
+            onlyIf: Effect.gen(function* () {
+              if (!(yield* unchanged)) return false;
+              yield* runStatements(statements);
+              return true;
+            }).pipe(Effect.provideService(SqlClient.SqlClient, sql), Effect.orDie),
+          })
+          .pipe(
+            // `onlyIf` can only die. A row that would not save rolled everything back.
+            Effect.catchDefect((cause) =>
+              Effect.fail(toTransferError("The thread's history could not be saved there.")(cause)),
+            ),
+            Effect.tap((stored) =>
+              stored.length === 0
+                ? Effect.void
+                : Effect.forEach(added, completeThread, { discard: true }).pipe(
+                    Effect.catch((cause) =>
+                      // The thread is here and whole. The next start does the rest.
+                      Effect.logWarning("could not finish up a moved thread", { cause }),
+                    ),
+                  ),
+            ),
+            Effect.uninterruptible,
+          );
+        return written.length === 0
+          ? null
+          : members.find((member) => member.role === "root")?.here == null;
+      });
+
+      // Refuses before a checkout is made.
+      yield* planLanding(source, open, family, input);
+      const workspace = input.workspace === undefined ? undefined : yield* input.workspace;
+      return yield* Effect.gen(function* () {
+        for (let tries = 0; tries < CATCH_UP_ATTEMPTS; tries++) {
+          const created = yield* threadCommands.withLock(input.threadId, attempt(workspace));
+          if (created !== null) {
+            return { threadId: input.threadId, projectId: input.projectId, created };
+          }
+        }
+        return yield* Effect.fail(
+          new UnreadableRow("The copy on the other machine kept changing. Move the thread again."),
+        );
+      }).pipe(
+        Effect.onError(() =>
+          workspace === undefined
+            ? Effect.void
+            : landed(input.handoffId).pipe(
+                // A lookup that fails says nothing about the write: keep the checkout.
+                Effect.flatMap((there) => (there === null ? workspace.undo : Effect.void)),
+                Effect.ignore,
+              ),
+        ),
+      );
+    },
+    Effect.scoped,
+    Effect.provide(services),
+    Effect.mapError((cause) =>
+      cause instanceof UnreadableRow
+        ? new HistoryTransferError({ reason: "selection", detail: cause.reason })
+        : toTransferError("The thread's history could not be saved there.")(cause),
+    ),
+  );
+
+  return HistoryImporter.of({ preview, import: importHistory, land, landed, recover });
 });
 
 export const layer = Layer.effect(HistoryImporter, make);

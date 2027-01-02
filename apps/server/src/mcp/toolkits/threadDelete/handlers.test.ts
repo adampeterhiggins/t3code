@@ -86,7 +86,7 @@ it.effect("an agent access token deletes a thread with the app's delete command"
   }),
 );
 
-it.effect("an agent inside a thread cannot delete threads", () =>
+it.effect("an agent inside a thread has to use the tool that asks the user", () =>
   Effect.gen(function* () {
     const { result, dispatched } = yield* remove(threadScope);
     expect(result).toMatchObject({ code: "capability_denied" });

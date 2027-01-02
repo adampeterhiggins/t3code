@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { m } from "~/i18n/messages";
-import { runtime } from "~/lib/runtime";
+import { runConnected } from "~/connection/runtime";
 import { saveMarkdownFile, showSavedFileInFolder } from "~/lib/saveTextFile";
 import {
   buildThreadTranscript,
@@ -92,7 +92,7 @@ function useFullThread(threadRef: ScopedThreadRef): LoadState {
     requested.current.add(threadId);
     const settle = (state: LoadState) =>
       setLoaded((previous) => new Map(previous).set(threadId, state));
-    void runtime.runPromise(loadFullThreadSnapshot(prepared, threadId)).then(
+    void runConnected(loadFullThreadSnapshot(prepared, threadId)).then(
       (snapshot) => settle({ status: "ready", projection: snapshot.projection }),
       (error: unknown) =>
         settle({

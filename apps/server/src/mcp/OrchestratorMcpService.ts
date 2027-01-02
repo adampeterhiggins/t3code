@@ -3758,7 +3758,9 @@ const make = Effect.gen(function* () {
         const saved = yield* secretRequests
           .saveToFile({ threadId, turnItemId })
           .pipe(Effect.mapError((error) => failure("orchestration_error", error.message)));
-        return { status, ...saved, note: SECRET_FILE_NOTE };
+        return "secretRef" in saved
+          ? { status, ...saved }
+          : { status, ...saved, note: SECRET_FILE_NOTE };
       }
       const secretRef = yield* secretRequests.savedRef({ threadId: threadId, turnItemId });
       if (Option.isNone(secretRef)) {

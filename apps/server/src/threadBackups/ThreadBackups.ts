@@ -11,11 +11,14 @@ import {
 import {
   type OrchestrationV2AppThread,
   OrchestrationV2AppThreadJson,
+  type ThreadBackupBehavior,
 } from "@t3tools/contracts/orchestrationV2";
 import {
   type StorageDevice,
+  type StorageDeviceAddInput,
   StorageDeviceError,
   type StorageDeviceRemoveResult,
+  type StorageDeviceSummary,
 } from "@t3tools/contracts/storageDevice";
 import {
   THREAD_BACKUP_OVERDUE_DAYS,
@@ -26,11 +29,20 @@ import {
   type ThreadBackupLibraryInput,
   type ThreadBackupPreviewInput,
   type ThreadBackupRestoreInput,
+  type ThreadBackupSettings,
+  type ThreadBackupSettingsPatch,
   type ThreadBackupSetUpInput,
   type ThreadBackupSetUpResult,
   type ThreadBackupStartInput,
   type ThreadBackupStatus,
 } from "@t3tools/contracts/threadBackup";
+import {
+  THREAD_BACKUP_LISTED_THREADS,
+  type ThreadBackupBehaviorHere,
+  type ThreadBackupBehind,
+  type ThreadBackupDeletePreview,
+  type ThreadBackupExactPreview,
+} from "@t3tools/contracts/threadBackupTools";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Cause from "effect/Cause";
@@ -82,11 +94,14 @@ import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolv
 import * as ServerSettings from "../serverSettings.ts";
 import * as StorageDevices from "../storageDevices/StorageDevices.ts";
 import { type BackupStore, makeBackupStore } from "./BackupStore.ts";
+import { describeDeletion } from "./deletePreview.ts";
 import {
   BACKUP_FORMAT_VERSION,
   isLive,
   type MachineManifest,
   ManifestJson,
+  pruned,
+  reliedOnMarks,
   type SavedVersion,
   totalBytes,
   versionBytes,
@@ -100,9 +115,11 @@ import {
 import { addRecoveryCodes, readRecoveryCodes } from "./recoveryCodes.ts";
 import {
   backupChoice,
+  backupDecider,
   type Candidate,
   candidates,
   compareWithHere,
+  copiesOf,
   coveringVersion,
   indexRow,
   isChild,
@@ -128,7 +145,7 @@ import {
 const RESTORE_BATCH_BYTES = 128 * 1024 * 1024;
 const RESTORE_BATCH_THREADS = 300;
 const LIBRARY_PAGE = 50;
-const LISTED_THREADS = 50;
+const LISTED_THREADS = THREAD_BACKUP_LISTED_THREADS;
 const RESTORE_HEADROOM = 1.5;
 
 const CHECK_EVERY = "15 minutes";
@@ -180,6 +197,10 @@ const State = Schema.Struct({
   lastBackupAt: Schema.NullOr(Schema.String),
   error: Schema.NullOr(Schema.String),
   behindThreads: Schema.Int,
+  /** The copies an import found carried on in both places, by thread; see `copiesOf`. */
+  leftAlone: Schema.Record(Schema.String, Schema.String).pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
   /** What the device keeps for this machine, so telling it does not take reading the manifests. */
   threads: Schema.Int,
   storedThreads: Schema.Int,
@@ -195,6 +216,7 @@ const EMPTY_STATE: State = {
   lastBackupAt: null,
   error: null,
   behindThreads: 0,
+  leftAlone: {},
   threads: 0,
   storedThreads: 0,
   bytes: 0,
@@ -237,16 +259,38 @@ interface Connection {
   readonly keys: VaultKeys;
 }
 
+export interface ThreadBackupSettingsPlan {
+  readonly settings: ThreadBackupSettings;
+  /** In words for the user. */
+  readonly effects: ReadonlyArray<string>;
+  /** What the user loses or leaves unprotected, as a question. Null when it is neither. */
+  readonly question: string | null;
+  /** The device has backups no code on this machine opens. */
+  readonly needsCode: boolean;
+}
+
 /**
  * Keeps copies of this machine's threads on a storage device, and moves threads there and back. The
  * device holds each thread once: a machine does not send what another has already saved.
  */
+/** What is left of a thread once it is deleted on this machine, as far as the device shows. */
+export interface ThreadCopies {
+  /** Null while backups are off, when nothing could be looked at. */
+  readonly device: string | null;
+  /** The newest version this machine keeps there, and whether it has the thread's latest messages. */
+  readonly backup: { readonly savedAt: string; readonly isComplete: boolean } | null;
+  readonly keepDeletedDays: number;
+  /** Other machines that had the thread at their last backup. */
+  readonly machines: ReadonlyArray<string>;
+}
+
 export class ThreadBackups extends Context.Service<
   ThreadBackups,
   {
     readonly status: Effect.Effect<ThreadBackupStatus>;
     /** The current status, then each change. */
     readonly changes: Stream.Stream<ThreadBackupStatus>;
+    readonly settings: Effect.Effect<ThreadBackupSettings, ThreadBackupError>;
     readonly setUp: (
       input: ThreadBackupSetUpInput,
     ) => Effect.Effect<ThreadBackupSetUpResult, ThreadBackupError>;
@@ -262,12 +306,27 @@ export class ThreadBackups extends Context.Service<
       threadId: ThreadId,
       refresh: boolean,
     ) => Effect.Effect<ThreadBackupDetail, ThreadBackupError>;
+    /** Whether a thread here is backed up, or would be with `own` as its own choice. */
+    readonly behavior: (
+      threadId: ThreadId,
+      own?: ThreadBackupBehavior | null,
+    ) => Effect.Effect<ThreadBackupBehaviorHere, ThreadBackupError>;
+    /** Reads the device for what is left of a thread once it is deleted here. */
+    readonly copies: (threadId: ThreadId) => Effect.Effect<ThreadCopies, ThreadBackupError>;
     readonly previewRestore: (
       input: ThreadBackupPreviewInput,
     ) => Effect.Effect<HistoryImportPreview, ThreadBackupError>;
+    /** What a `copy` or a `replace` of these would do. Fails as the restore would. */
+    readonly previewExact: (
+      input: ThreadBackupRestoreInput,
+    ) => Effect.Effect<ThreadBackupExactPreview, ThreadBackupError>;
     readonly restore: (
       input: ThreadBackupRestoreInput,
     ) => Effect.Effect<HistoryTransferJob, ThreadBackupError | HistoryTransferError>;
+    /** The running or last restore or catch-up, unless something else was imported since. */
+    readonly transfer: Effect.Effect<HistoryTransferJob | null>;
+    /** What `catchUp` would do, thread by thread. */
+    readonly behind: Effect.Effect<ThreadBackupBehind, ThreadBackupError>;
     /** Brings threads here up to date with what other machines did to them. */
     readonly catchUp: Effect.Effect<HistoryTransferJob, ThreadBackupError | HistoryTransferError>;
     /** Moves threads to the device, which keeps everything and this machine the conversation. */
@@ -277,9 +336,39 @@ export class ThreadBackups extends Context.Service<
     readonly bringBackThreads: (
       threadIds: ReadonlyArray<ThreadId>,
     ) => Effect.Effect<ThreadBackupJob, ThreadBackupError>;
+    readonly previewDelete: (
+      environmentId: EnvironmentId,
+    ) => Effect.Effect<ThreadBackupDeletePreview, ThreadBackupError>;
+    /**
+     * Deletes one machine's backups. With `previewId` only while they are exactly what that
+     * preview showed, and never when it refused.
+     */
     readonly deleteMachine: (
       environmentId: EnvironmentId,
+      previewId?: string,
     ) => Effect.Effect<void, ThreadBackupError>;
+    /** What a change of settings leads to. Changes nothing. */
+    readonly planSettings: (
+      input: ThreadBackupSettingsPatch,
+    ) => Effect.Effect<ThreadBackupSettingsPlan, ThreadBackupError>;
+    /** Changes what was planned. `deviceId` is set up first, with its recovery code if given. */
+    readonly changeSettings: (
+      input: ThreadBackupSettingsPatch & Pick<ThreadBackupSetUpInput, "recoveryCode">,
+    ) => Effect.Effect<
+      { readonly settings: ThreadBackupSettings; readonly madeRecoveryCode: boolean },
+      ThreadBackupError
+    >;
+    /** How many threads of this machine live on a device and not here. */
+    readonly storedOn: (deviceId: string) => Effect.Effect<number, ThreadBackupError>;
+    /**
+     * Changes a device's name or place. Refused when threads or backups of this machine are on it
+     * and not at the new place.
+     */
+    readonly changeDevice: (
+      id: string,
+      fields: Partial<StorageDeviceAddInput>,
+      hostKey?: string,
+    ) => Effect.Effect<StorageDeviceSummary, StorageDeviceError>;
     /** Forgets a device and leaves what is on it. Refused while threads of this machine live there. */
     readonly removeDevice: (
       id: string,
@@ -789,8 +878,26 @@ const make = Effect.gen(function* () {
       kept.push(...(latest.behindThreads ?? []));
     }
     yield* onProgress({ phase: "finishing" });
-    return { failed, kept };
+    const failedIds = new Set<string>(failed.map(({ threadId }) => threadId));
+    return {
+      failed,
+      kept,
+      // An import names only so many that failed. With more, none is taken for dealt with.
+      tried:
+        failed.length < sums.failedThreadCount
+          ? []
+          : plan.behind.filter(({ threadId }) => !failedIds.has(threadId)),
+    };
   });
+
+  const workingThreads = sql
+    .unsafe<{ readonly id: string }>(
+      `SELECT DISTINCT thread_id AS id FROM ${RUNS} WHERE status IN ${WORKING}`,
+    )
+    .pipe(
+      Effect.map((rows) => new Set(rows.map(({ id }) => id))),
+      Effect.mapError(toBackupError("This machine's threads could not be read.")),
+    );
 
   const readThreadRow = Effect.fnUntraced(function* (threadId: string) {
     const [row] = yield* sql.unsafe<{
@@ -887,9 +994,52 @@ const make = Effect.gen(function* () {
     return gone;
   });
 
-  const noteBehind = Effect.fn("ThreadBackups.noteBehind")(function* (manifests: Manifests) {
-    const { behind } = planCatchUp(manifests, yield* threadsHere(manifests));
-    yield* updateState({ behindThreads: behind.length });
+  /** Why an import would leave each of these as it is, or null. */
+  const leftAlone = Effect.fn("ThreadBackups.leftAlone")(
+    function* (behind: ReadonlyArray<Candidate>, here: ThreadsHere, known?: State["leftAlone"]) {
+      const remembered = known ?? (yield* SubscriptionRef.get(state)).leftAlone;
+      return yield* Effect.forEach(behind, (candidate) =>
+        Effect.map(readThreadHere(candidate.threadId), (imported) => {
+          // Only an import compares the messages one by one. Short of that, more of them here is a
+          // sure sign, and so is an import that left these same copies alone.
+          const wentOnHere =
+            (here.marks.get(candidate.threadId)?.messages ?? 0) > candidate.version.messages ||
+            remembered[candidate.threadId] === copiesOf(candidate, here);
+          const reason = imported?.reason ?? (wentOnHere ? ("not-imported" as const) : null);
+          return { candidate, reason };
+        }),
+      );
+    },
+    withReader,
+    Effect.mapError(toBackupError("This machine's threads could not be read.")),
+  );
+
+  /**
+   * Counts the threads a catch-up has work on. Those an import just tried and left alone are
+   * remembered until either copy changes.
+   */
+  const noteBehind = Effect.fn("ThreadBackups.noteBehind")(function* (
+    manifests: Manifests,
+    tried: ReadonlyArray<Candidate> = [],
+  ) {
+    const here = yield* threadsHere(manifests);
+    const { behind } = planCatchUp(manifests, here);
+    const before = (yield* SubscriptionRef.get(state)).leftAlone;
+    const triedMarks = new Map(tried.map(({ threadId, version }) => [threadId, version.mark]));
+    const known = Object.fromEntries(
+      behind
+        .map((candidate) => ({ ...candidate, copies: copiesOf(candidate, here) }))
+        .filter(
+          ({ threadId, version, copies }) =>
+            before[threadId] === copies || triedMarks.get(threadId) === version.mark,
+        )
+        .map(({ threadId, copies }) => [threadId, copies]),
+    );
+    const found = yield* leftAlone(behind, here, known);
+    yield* updateState({
+      behindThreads: found.filter(({ reason }) => reason === null).length,
+      leftAlone: known,
+    });
   });
 
   /** Saves what is wanted, and remembers how it went. `daily` is what the schedule looks for. */
@@ -1009,6 +1159,191 @@ const make = Effect.gen(function* () {
     return { newRecoveryCode: made };
   });
 
+  /** What is at a place that backups are not read from now. Without `manifests`, no code opens it. */
+  const lookElsewhere = Effect.fnUntraced(function* (device: StorageDevice) {
+    const store = yield* makeBackupStore(device, environmentId).pipe(Effect.provide(services));
+    const vault = yield* store.readVault;
+    if (vault === null) return { vaultId: null, manifests: new Map() satisfies Manifests };
+    const { vaultId, check } = vault;
+    const keys = Object.values(yield* codesHere)
+      .map((code) => deriveVaultKeys(code, vaultId))
+      .find((candidate) => candidate.check === check);
+    if (keys === undefined) return { vaultId, manifests: null };
+    const { manifests } = yield* store.readManifests(keys, yield* scopedWorkDir);
+    if (!manifests.has(environmentId) && (yield* store.machineChecksum(environmentId)) !== "") {
+      return yield* failure(
+        "failed",
+        `What this machine saved on ${device.label} could not be read, so nothing was changed.`,
+      );
+    }
+    return { vaultId, manifests: manifests as Manifests };
+  }, Effect.scoped);
+
+  /** What the next backup takes away from what `manifests` has of this machine. */
+  const lostTo = Effect.fnUntraced(function* (
+    manifests: Manifests,
+    keep: { readonly keepVersions: number; readonly keepDeletedDays: number },
+  ) {
+    const own = manifests.get(environmentId);
+    if (own === undefined) return { versions: new Set<object>(), threads: new Set<string>() };
+    const reliedOn = reliedOnMarks(manifests, environmentId);
+    // A backup takes note of what was deleted here since the last one before it clears out.
+    const rows = yield* rowsHere;
+    const current: MachineManifest = {
+      ...own,
+      threads: Object.fromEntries(
+        Object.entries(own.threads).map(([id, { deletedAt: then, ...thread }]) => {
+          const row = rows.get(id);
+          const deletedAt = row === undefined ? then : (row.deletedAt ?? undefined);
+          return [id, { ...thread, ...(deletedAt === undefined ? {} : { deletedAt }) }];
+        }),
+      ),
+    };
+    const after = pruned(current, {
+      versions: keep.keepVersions,
+      deletedSince: DateTime.formatIso(
+        DateTime.subtract(yield* DateTime.now, { days: keep.keepDeletedDays }),
+      ),
+      reliedOn,
+    }).threads;
+    const left = new Set<object>(Object.values(after).flatMap(({ versions }) => versions));
+    return {
+      versions: new Set<object>(
+        Object.values(current.threads).flatMap(({ versions }) =>
+          versions.filter((version) => !left.has(version)),
+        ),
+      ),
+      threads: new Set(Object.keys(current.threads).filter((id) => after[id] === undefined)),
+    };
+  });
+
+  const threadsStoredOn = (deviceId: string) =>
+    Effect.map(rowsHere, (rows) =>
+      [...rows.values()].filter(
+        (row) => !row.deleted && !isChild(row) && row.storedOn === deviceId,
+      ),
+    );
+  const storedOn: ThreadBackups["Service"]["storedOn"] = (deviceId) =>
+    Effect.map(threadsStoredOn(deviceId), ({ length }) => length);
+
+  const deviceLabel = (deviceId: string) =>
+    Effect.map(
+      devices.all,
+      (all) =>
+        all.find(({ device }) => device.id === deviceId)?.device.label ??
+        "the storage device that was removed",
+    );
+
+  const planSettings: ThreadBackups["Service"]["planSettings"] = Effect.fn(
+    "ThreadBackups.planSettings",
+  )(function* (patch) {
+    const before = yield* settings;
+    const after = { ...before, ...patch };
+    const machine = (yield* serverEnvironment.getDescriptor).label;
+    const effects: Array<string> = [];
+    const questions: Array<string> = [];
+    const isSwitched = after.deviceId !== null && before.deviceId !== after.deviceId;
+    const { vaultId } = yield* SubscriptionRef.get(state);
+    const isCodeMissing =
+      patch.deviceId != null && (vaultId === null || (yield* codesHere)[vaultId] === undefined);
+    const elsewhere =
+      isSwitched || isCodeMissing
+        ? (yield* lookElsewhere(yield* findDevice(after.deviceId!))).manifests
+        : undefined;
+    if (before.deviceId !== after.deviceId) {
+      if (after.deviceId === null) {
+        const from = yield* deviceLabel(before.deviceId!);
+        const stored = yield* storedOn(before.deviceId!);
+        const stops = `${machine} then has no backups of its threads from now on. What is already saved stays on ${from}.${stored === 0 ? "" : ` ${stored} of its threads live there and open again once backups are back on.`}`;
+        questions.push(`Stop backing up ${machine}? ${stops}`);
+        effects.push(stops);
+      } else {
+        const to = (yield* findDevice(after.deviceId)).label;
+        if (before.deviceId !== null) {
+          effects.push(
+            `What ${machine} saved on ${yield* deviceLabel(before.deviceId)} stays there, and can be restored again after changing back.`,
+          );
+        }
+        effects.push(
+          after.automatic
+            ? `${machine}'s first backup to ${to} starts by itself within minutes, unless agents are working. Until it is done, ${to} has nothing new of this machine.`
+            : `Automatic backups are off, so ${to} gets nothing until a backup is started.`,
+        );
+      }
+    }
+    const keepsLess =
+      after.keepVersions < before.keepVersions || after.keepDeletedDays < before.keepDeletedDays;
+    if (keepsLess || isSwitched) {
+      // Without a code for it, this machine never saved anything there.
+      let manifests: Manifests = elsewhere ?? new Map();
+      if (!isSwitched && before.deviceId !== null) {
+        manifests = yield* remembered;
+        if (!manifests.has(environmentId)) manifests = yield* look(yield* connect());
+      }
+      // At a device it comes back to, this machine's next backup clears out what has piled up too.
+      const now = isSwitched ? null : yield* lostTo(manifests, before);
+      const then = yield* lostTo(manifests, after);
+      // One limit may keep what the other loses, so totals would hide a loss.
+      const versions = [...then.versions].filter((one) => now?.versions.has(one) !== true).length;
+      const deletedThreads = [...then.threads].filter((id) => now?.threads.has(id) !== true).length;
+      if (versions > 0) {
+        const where = after.deviceId === null ? "" : ` on ${yield* deviceLabel(after.deviceId)}`;
+        const loss = `The next backup of ${machine}, which can start within minutes, deletes ${versions} saved ${versions === 1 ? "version" : "versions"} it has${where} now${deletedThreads === 0 ? "" : `, including everything of ${deletedThreads} ${deletedThreads === 1 ? "thread" : "threads"} deleted on it`}. That cannot be undone.`;
+        questions.push(
+          `${isSwitched ? `Back ${machine} up to ${yield* deviceLabel(after.deviceId!)}, and keep` : "Keep"} ${after.keepVersions} ${after.keepVersions === 1 ? "version" : "versions"} of each thread, and deleted threads for ${after.keepDeletedDays} ${after.keepDeletedDays === 1 ? "day" : "days"}? ${loss}`,
+        );
+        effects.push(loss);
+      } else if (keepsLess) {
+        effects.push("Nothing saved now is over these limits. Later backups keep less.");
+      }
+    }
+    if (before.automatic && !after.automatic) {
+      const stops =
+        "New and changed threads are no longer backed up by themselves, apart from those switched on one by one, and nothing warns when the last backup gets old. What is saved stays.";
+      if (after.deviceId !== null && before.deviceId !== null) {
+        questions.push(`Stop backing up ${machine} automatically? ${stops}`);
+      }
+      effects.push(stops);
+    }
+    if (after.catchUp && !after.automatic && (!before.catchUp || before.automatic)) {
+      effects.push(
+        "Catching up by itself happens after an automatic backup, so it does not happen while those are off.",
+      );
+    }
+    return {
+      settings: after,
+      effects,
+      question: questions.length === 0 ? null : questions.join("\n\n"),
+      needsCode: elsewhere === null,
+    };
+  });
+
+  const changeSettings: ThreadBackups["Service"]["changeSettings"] = Effect.fn(
+    "ThreadBackups.changeSettings",
+  )(function* ({ deviceId, recoveryCode: code, ...patch }) {
+    let madeRecoveryCode = false;
+    if (deviceId !== undefined) {
+      // A backup under way keeps what it learns about the device it started with.
+      if ((yield* SubscriptionRef.get(job))?.status === "running") {
+        return yield* failure(
+          "busy",
+          "A backup or a move is running. Wait for it, or stop it first.",
+        );
+      }
+      if (deviceId !== null) {
+        const { newRecoveryCode } = yield* setUp({
+          deviceId,
+          ...(code === undefined ? {} : { recoveryCode: code }),
+        });
+        madeRecoveryCode = newRecoveryCode !== null;
+      }
+    }
+    yield* serverSettings
+      .updateSettings({ threadBackups: deviceId === null ? { ...patch, deviceId } : patch })
+      .pipe(Effect.mapError(toBackupError("The settings could not be saved.")));
+    return { settings: yield* settings, madeRecoveryCode };
+  });
+
   const recoveryCode = Effect.gen(function* () {
     const { deviceId } = yield* settings;
     if (deviceId === null) return yield* off;
@@ -1081,6 +1416,16 @@ const make = Effect.gen(function* () {
   const versionId = (manifest: MachineManifest, version: SavedVersion) =>
     `${manifest.environmentId}:${version.content.name}`;
 
+  const describeVersion = (manifest: MachineManifest, version: SavedVersion) => ({
+    id: versionId(manifest, version),
+    environmentId: manifest.environmentId,
+    machineLabel: manifest.label,
+    savedAt: version.savedAt,
+    updatedAt: version.updatedAt,
+    messages: version.messages,
+    bytes: versionBytes(manifest, version),
+  });
+
   const thread: ThreadBackups["Service"]["thread"] = Effect.fn("ThreadBackups.thread")(
     function* (threadId, refresh) {
       const { deviceId } = yield* settings;
@@ -1101,16 +1446,67 @@ const make = Effect.gen(function* () {
       return {
         device: { id: deviceId, label: device?.device.label ?? "" },
         title: saved[0]?.manifest.threads[threadId]?.title ?? null,
-        versions: saved.map(({ manifest, version }) => ({
-          id: versionId(manifest, version),
-          environmentId: manifest.environmentId,
-          machineLabel: manifest.label,
-          savedAt: version.savedAt,
-          updatedAt: version.updatedAt,
-          messages: version.messages,
-          bytes: versionBytes(manifest, version),
-        })),
+        versions: saved.map(({ manifest, version }) => describeVersion(manifest, version)),
         changedSince: saved.length > 0 && !saved.some(({ version }) => version.mark === mark),
+      };
+    },
+  );
+
+  const copies: ThreadBackups["Service"]["copies"] = Effect.fn("ThreadBackups.copies")(function* (
+    threadId,
+  ) {
+    const { deviceId, keepDeletedDays } = yield* settings;
+    const row = (yield* rowsHere).get(threadId);
+    // A thread that lives on a device is there, whichever one backups go to now.
+    const lookedAt = row?.storedOn ?? deviceId;
+    if (lookedAt === null) return { device: null, backup: null, keepDeletedDays, machines: [] };
+    const { device, store, keys } = yield* connect(lookedAt);
+    const { manifests } = yield* store.readManifests(keys, yield* scopedWorkDir);
+    const newest = manifests.get(environmentId)?.threads[threadId]?.versions.at(-1);
+    const marks = yield* readMarks(sql, threadId).pipe(
+      NodeSqliteClient.readOnly,
+      Effect.mapError(toBackupError("This machine's threads could not be read.")),
+    );
+    return {
+      device: device.label,
+      backup:
+        newest === undefined
+          ? null
+          : {
+              savedAt: newest.savedAt,
+              isComplete:
+                row?.storedOn != null || newest.mark === (marks.get(threadId) ?? EMPTY_MARK).mark,
+            },
+      keepDeletedDays,
+      machines: [...manifests.values()].flatMap((manifest) => {
+        const entry = manifest.threads[threadId];
+        return manifest.environmentId !== environmentId && entry !== undefined && isLive(entry)
+          ? [manifest.label]
+          : [];
+      }),
+    };
+  }, Effect.scoped);
+
+  const behavior: ThreadBackups["Service"]["behavior"] = Effect.fn("ThreadBackups.behavior")(
+    function* (threadId, own) {
+      const { deviceId, automatic } = yield* settings;
+      const rows = yield* rowsHere;
+      const found = rows.get(threadId);
+      if (found === undefined || found.deleted) {
+        return yield* failure("selection", `There is no thread ${threadId} here.`);
+      }
+      const row = own === undefined ? found : { ...found, backup: own };
+      const decider = backupDecider(rows, row);
+      return {
+        threadId,
+        behavior: row.backup ?? "follow",
+        applies: decider.backup ?? "follow",
+        decidedBy: decider === row ? null : ThreadId.make(decider.threadId),
+        daily:
+          deviceId !== null &&
+          row.storedOn === null &&
+          row.handoff !== "departed" &&
+          (decider.backup === "on" || (decider.backup === null && automatic)),
       };
     },
   );
@@ -1122,15 +1518,12 @@ const make = Effect.gen(function* () {
       const connection = yield* connect();
       const manifests = yield* look(connection);
       const here = yield* threadsHere(manifests);
+      yield* namedThreads({ ...input, mode: "merge" }, manifests);
       const plan = planRestore(input, manifests, here);
-      const behindThreads: Array<HistoryImportPreview["behindThreads"][number]> = [];
-      for (const { threadId, entry, version } of plan.behind) {
-        const imported = yield* readThreadHere(threadId);
-        // The import itself compares the messages one by one. More of them here is a sure sign.
-        const wentOnHere = (here.marks.get(threadId)?.messages ?? 0) > version.messages;
-        const reason = imported?.reason ?? (wentOnHere ? ("not-imported" as const) : null);
-        if (reason !== null) behindThreads.push({ threadId, title: entry.title, reason });
-      }
+      const behindThreads = (yield* leftAlone(plan.behind, here)).flatMap(
+        ({ candidate: { threadId, entry }, reason }) =>
+          reason === null ? [] : [{ threadId, title: entry.title, reason }],
+      );
       const targets: Array<TargetProject> = [];
       for (let cursor: number | null = 0; cursor !== null;) {
         const page: Effect.Success<ReturnType<typeof projects.listPage>> = yield* projects.listPage(
@@ -1202,34 +1595,142 @@ const make = Effect.gen(function* () {
     Effect.mapError(toBackupError("The backups could not be read.")),
   );
 
+  const lastTransfer = yield* Ref.make<string | null>(null);
   const startRestore = <E>(
     { device }: Connection,
     work: (
       onProgress: (progress: HistoryImporter.HistoryImportProgress) => Effect.Effect<void>,
     ) => Effect.Effect<unknown, E>,
   ) =>
-    transfers.startImportWork(device.label, (onProgress) =>
-      deviceLock.withPermit(work(onProgress)).pipe(Effect.asVoid, Effect.mapError(toTransferError)),
-    );
+    transfers
+      .startImportWork(device.label, (onProgress) =>
+        deviceLock
+          .withPermit(work(onProgress))
+          .pipe(Effect.asVoid, Effect.mapError(toTransferError)),
+      )
+      .pipe(Effect.tap(({ id }) => Ref.set(lastTransfer, id)));
+
+  const transfer = Effect.gen(function* () {
+    const { job: current } = yield* transfers.status;
+    return current !== null && current.id === (yield* Ref.get(lastTransfer)) ? current : null;
+  });
+
+  /** The saved threads a restore asked for by name, after checking that it makes sense. */
+  const namedThreads = Effect.fnUntraced(function* (
+    input: ThreadBackupRestoreInput,
+    manifests: Manifests,
+  ) {
+    const only = input.threadIds?.length === 1 ? input.threadIds[0]! : null;
+    if ((input.versionId !== undefined || input.mode === "replace") && only === null) {
+      return yield* failure("selection", "Choose one thread to restore as it was.");
+    }
+    if (input.mode === "copy" && input.threadIds === undefined) {
+      return yield* failure("selection", "Choose the threads to restore as new ones.");
+    }
+    const named = new Set<string>(input.threadIds ?? []);
+    const saved = candidates(manifests, input.environmentId, named);
+    if ([...named].some((id) => !saved.has(id))) {
+      return yield* failure("selection", "The storage device has no backup of this thread.");
+    }
+    return { only, named, saved };
+  });
+
+  /** What a `copy` or a `replace` imports. Anything else with a version is a `replace` too. */
+  const planExact = Effect.fn("ThreadBackups.planExact")(function* (
+    input: ThreadBackupRestoreInput,
+    manifests: Manifests,
+    here: ThreadsHere,
+  ) {
+    const { only, named, saved } = yield* namedThreads(input, manifests);
+    if (input.versionId !== undefined) {
+      const found = [...manifests.values()].flatMap((from) => {
+        const entry = from.threads[only!];
+        const version = entry?.versions.find((held) => versionId(from, held) === input.versionId);
+        return entry === undefined || version === undefined
+          ? []
+          : [{ threadId: only!, from, entry, version } satisfies Candidate];
+      })[0];
+      if (found === undefined) {
+        return yield* failure("selection", "That version is no longer there. Look again.");
+      }
+      saved.set(only!, found);
+    }
+    // Subagents and side chats come along as they were saved last, and what a fork shows of
+    // other threads when this machine has none of it.
+    const index = [...saved.values()].map(indexRow);
+    const family = withChildren(index, named);
+    const along = closeThreadSelection(index, ({ threadId }) => family.has(threadId))
+      .map(({ threadId }) => saved.get(threadId)!)
+      .filter(({ threadId }) => !named.has(threadId));
+    const absent = along.filter(({ threadId }) => !here.rows.has(threadId));
+    const chosen = [...named].map((id) => saved.get(id)!);
+    if (input.mode === "copy") {
+      const plan: RestorePlan = {
+        fresh: [
+          ...absent.filter(({ threadId }) => !family.has(threadId)),
+          ...chosen,
+          ...along.filter(({ threadId }) => family.has(threadId)),
+        ],
+        behind: [],
+        replaced: [],
+        existing: 0,
+      };
+      return { mode: "copy" as const, chosen, plan, family };
+    }
+
+    const row = here.rows.get(only!);
+    if (row !== undefined && !row.deleted && row.storedOn !== null) {
+      return yield* failure(
+        "selection",
+        "This thread is on a storage device. Move it to this machine first.",
+      );
+    }
+    if (row?.deleted === false && row.handoff === "departed") {
+      return yield* failure(
+        "selection",
+        "This thread has moved to another machine. Restore it there, or as a new thread here.",
+      );
+    }
+    if (row?.deleted === false && (yield* workingThreads).has(only!)) {
+      return yield* failure(
+        "selection",
+        "An agent is working in this thread. Wait for it, or restore this as a new thread.",
+      );
+    }
+    const plan: RestorePlan = {
+      fresh: [...absent, ...(row === undefined ? chosen : [])],
+      behind: [],
+      replaced: row === undefined ? [] : chosen,
+      existing: 0,
+    };
+    return { mode: "replace" as const, chosen, plan, only: only!, row };
+  });
+
+  const previewExact: ThreadBackups["Service"]["previewExact"] = Effect.fn(
+    "ThreadBackups.previewExact",
+  )(function* (input) {
+    const manifests = yield* look(yield* connect());
+    const here = yield* threadsHere(manifests);
+    const { chosen, plan } = yield* planExact(input, manifests, here);
+    return {
+      threads: chosen.slice(0, LISTED_THREADS).map((candidate) => ({
+        threadId: ThreadId.make(candidate.threadId),
+        title: candidate.entry.title,
+        version: describeVersion(candidate.from, candidate.version),
+        here: compareWithHere(candidate, here),
+        messagesHere: here.marks.get(candidate.threadId)?.messages ?? 0,
+      })),
+      alongside: plan.fresh.length + plan.replaced.length - chosen.length,
+    };
+  });
 
   const restore: ThreadBackups["Service"]["restore"] = Effect.fn("ThreadBackups.restore")(
     function* (input) {
-      const only = input.threadIds?.length === 1 ? input.threadIds[0]! : null;
-      if ((input.versionId !== undefined || input.mode === "replace") && only === null) {
-        return yield* failure("selection", "Choose one thread to restore as it was.");
-      }
-      if (input.mode === "copy" && input.threadIds === undefined) {
-        return yield* failure("selection", "Choose the threads to restore as new ones.");
-      }
       const connection = yield* connect();
       const manifests = yield* look(connection);
       const here = yield* threadsHere(manifests);
-      const named = new Set<string>(input.threadIds ?? []);
-      const saved = candidates(manifests, input.environmentId, named);
-      if ([...named].some((id) => !saved.has(id))) {
-        return yield* failure("selection", "The storage device has no backup of this thread.");
-      }
       if (input.mode === "merge" && input.versionId === undefined) {
+        yield* namedThreads(input, manifests);
         const plan = planRestore(input, manifests, here);
         const options = {
           tasks: input.threadIds === undefined && input.projectIds === undefined,
@@ -1237,68 +1738,18 @@ const make = Effect.gen(function* () {
         };
         return yield* startRestore(connection, (onProgress) =>
           importCandidates(connection, plan, options, onProgress).pipe(
-            Effect.andThen(noteBehind(manifests)),
+            Effect.andThen(({ tried }) => noteBehind(manifests, tried)),
           ),
         );
       }
 
-      if (input.versionId !== undefined) {
-        const found = [...manifests.values()].flatMap((from) => {
-          const entry = from.threads[only!];
-          const version = entry?.versions.find((held) => versionId(from, held) === input.versionId);
-          return entry === undefined || version === undefined
-            ? []
-            : [{ threadId: only!, from, entry, version } satisfies Candidate];
-        })[0];
-        if (found === undefined) {
-          return yield* failure("selection", "That version is no longer there. Look again.");
-        }
-        saved.set(only!, found);
-      }
-      // Subagents and side chats come along as they were saved last, and what a fork shows of
-      // other threads when this machine has none of it.
-      const index = [...saved.values()].map(indexRow);
-      const family = withChildren(index, named);
-      const along = closeThreadSelection(index, ({ threadId }) => family.has(threadId))
-        .map(({ threadId }) => saved.get(threadId)!)
-        .filter(({ threadId }) => !named.has(threadId));
-      const absent = along.filter(({ threadId }) => !here.rows.has(threadId));
-      const chosen = [...named].map((id) => saved.get(id)!);
-      if (input.mode === "copy") {
-        const plan: RestorePlan = {
-          fresh: [
-            ...absent.filter(({ threadId }) => !family.has(threadId)),
-            ...chosen,
-            ...along.filter(({ threadId }) => family.has(threadId)),
-          ],
-          behind: [],
-          replaced: [],
-          existing: 0,
-        };
+      const exact = yield* planExact(input, manifests, here);
+      if (exact.mode === "copy") {
         return yield* startRestore(connection, (onProgress) =>
-          importCandidates(connection, plan, { copies: family }, onProgress),
+          importCandidates(connection, exact.plan, { copies: exact.family }, onProgress),
         );
       }
-
-      const row = here.rows.get(only!);
-      if (row !== undefined && !row.deleted && row.storedOn !== null) {
-        return yield* failure(
-          "selection",
-          "This thread is on a storage device. Move it to this machine first.",
-        );
-      }
-      if (row?.deleted === false && row.handoff === "departed") {
-        return yield* failure(
-          "selection",
-          "This thread has moved to another machine. Restore it there, or as a new thread here.",
-        );
-      }
-      const plan: RestorePlan = {
-        fresh: [...absent, ...(row === undefined ? chosen : [])],
-        behind: [],
-        replaced: row === undefined ? [] : chosen,
-        existing: 0,
-      };
+      const { only, plan, row } = exact;
       return yield* startRestore(connection, (onProgress) =>
         Effect.gen(function* () {
           // What is here now has to be safe before it goes, and no older version makes room for it.
@@ -1308,9 +1759,9 @@ const make = Effect.gen(function* () {
               ? (yield* save(connection, {
                   wanted: ({ threadId }) => threadId === only,
                   prune: false,
-                })).get(environmentId)?.threads[only!]?.updatedAt
+                })).get(environmentId)?.threads[only]?.updatedAt
               : null;
-          const replace = new Map([[only!, safe ?? null]]);
+          const replace = new Map([[only as string, safe ?? null]]);
           const { failed } = yield* importCandidates(connection, plan, { replace }, onProgress);
           const reason = failed.find(({ threadId }) => threadId === only)?.reason;
           if (reason !== undefined) return yield* failure("failed", reason);
@@ -1319,14 +1770,33 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const behind = Effect.gen(function* () {
+    const manifests = yield* look(yield* connect());
+    const here = yield* threadsHere(manifests);
+    const working = yield* workingThreads;
+    const found = (yield* leftAlone(planCatchUp(manifests, here).behind, here)).map(
+      ({ candidate: { threadId, from, entry }, reason }) => ({
+        threadId: ThreadId.make(threadId),
+        title: entry.title,
+        machineLabel: from.label,
+        leftAlone: working.has(threadId) ? ("running" as const) : reason,
+      }),
+    );
+    const updated = found.filter((thread) => thread.leftAlone === null).length;
+    return {
+      threads: found.slice(0, LISTED_THREADS),
+      updated,
+      leftAlone: found.length - updated,
+    };
+  }).pipe(Effect.withSpan("ThreadBackups.behind"));
+
   const catchUp = Effect.gen(function* () {
     const connection = yield* connect();
     const manifests = yield* look(connection);
     const plan = planCatchUp(manifests, yield* threadsHere(manifests));
     return yield* startRestore(connection, (onProgress) =>
       importCandidates(connection, plan, {}, onProgress).pipe(
-        // Threads carried on at both ends stay as they are, and are not counted as work to do.
-        Effect.tap(({ failed }) => updateState({ behindThreads: failed.length })),
+        Effect.andThen(({ tried }) => noteBehind(manifests, tried)),
       ),
     );
   }).pipe(Effect.withSpan("ThreadBackups.catchUp"));
@@ -1354,12 +1824,8 @@ const make = Effect.gen(function* () {
     const family = new Set(
       [...withChildren(rows.values(), threadIds)].filter((id) => rows.get(id)?.storedOn === null),
     );
-    const working = yield* sql
-      .unsafe<{ readonly id: string }>(
-        `SELECT DISTINCT thread_id AS id FROM ${RUNS} WHERE status IN ${WORKING}`,
-      )
-      .pipe(Effect.mapError(toBackupError("This machine's threads could not be read.")));
-    if (working.some(({ id }) => family.has(id))) {
+    const working = yield* workingThreads;
+    if ([...family].some((id) => working.has(id))) {
       return yield* failure(
         "running",
         "This thread is running. Stop it or wait for it, then move it.",
@@ -1602,10 +2068,11 @@ const make = Effect.gen(function* () {
     );
   });
 
-  const deleteMachine: ThreadBackups["Service"]["deleteMachine"] = Effect.fn(
-    "ThreadBackups.deleteMachine",
-  )(function* (machine) {
-    const connection = yield* connect();
+  /** What one machine keeps on the device, with a checksum taken before it was read. */
+  const lookAtMachine = Effect.fnUntraced(function* (
+    connection: Connection,
+    machine: EnvironmentId,
+  ) {
     const checksum = yield* connection.store.machineChecksum(machine);
     const manifests = yield* look(connection);
     const listed = manifests.get(machine);
@@ -1615,7 +2082,50 @@ const make = Effect.gen(function* () {
         "What this machine keeps there could not be read, so nothing was deleted.",
       );
     }
-    const entries = Object.values(listed?.threads ?? {});
+    return { checksum, manifests, listed };
+  });
+
+  const describeMachine = Effect.fnUntraced(function* (
+    { device }: Connection,
+    { checksum, manifests, listed }: Effect.Success<ReturnType<typeof lookAtMachine>>,
+  ) {
+    if (listed === undefined) {
+      return yield* failure("selection", "That machine has no backups on the storage device.");
+    }
+    const here = yield* threadsHere(manifests);
+    return describeDeletion({
+      listed,
+      checksum,
+      manifests,
+      here,
+      environmentId,
+      device: device.label,
+    });
+  });
+
+  const previewDelete: ThreadBackups["Service"]["previewDelete"] = Effect.fn(
+    "ThreadBackups.previewDelete",
+  )(function* (machine) {
+    const connection = yield* connect();
+    return yield* describeMachine(connection, yield* lookAtMachine(connection, machine));
+  });
+
+  const deleteMachine: ThreadBackups["Service"]["deleteMachine"] = Effect.fn(
+    "ThreadBackups.deleteMachine",
+  )(function* (machine, previewId) {
+    const connection = yield* connect();
+    const looked = yield* lookAtMachine(connection, machine);
+    if (previewId !== undefined) {
+      const now = yield* describeMachine(connection, looked);
+      if (now.refusal !== null) return yield* failure("selection", now.refusal);
+      if (now.id !== previewId) {
+        return yield* failure(
+          "selection",
+          "These backups or the other copies of their threads changed since they were shown, so nothing was deleted. Look again.",
+        );
+      }
+    }
+    const entries = Object.values(looked.listed?.threads ?? {});
     const stored = entries.filter((entry) => entry.stored && !isChild(entry)).length;
     if (stored > 0) {
       return yield* failure(
@@ -1623,7 +2133,7 @@ const make = Effect.gen(function* () {
         `${stored} of its threads live there. Move them to a machine first.`,
       );
     }
-    const deleted = yield* connection.store.deleteMachine(machine, checksum);
+    const deleted = yield* connection.store.deleteMachine(machine, looked.checksum);
     yield* look(connection);
     if (!deleted) {
       return yield* failure(
@@ -1634,18 +2144,51 @@ const make = Effect.gen(function* () {
     if (machine === environmentId) yield* updateState({ lastBackupAt: null });
   }, deviceLock.withPermit);
 
+  const toDeviceError = ({ detail, cause }: ThreadBackupError) =>
+    new StorageDeviceError({ reason: "storage", message: detail, cause });
+
+  const changeDevice: ThreadBackups["Service"]["changeDevice"] = Effect.fn(
+    "ThreadBackups.changeDevice",
+  )(function* (id, fields, hostKey) {
+    const inUse = (yield* settings.pipe(Effect.mapError(toDeviceError))).deviceId === id;
+    const stored = yield* threadsStoredOn(id).pipe(Effect.mapError(toDeviceError));
+    if (inUse && (yield* SubscriptionRef.get(job))?.status === "running") {
+      return yield* new StorageDeviceError({
+        reason: "in_use",
+        message: "A backup or a move is running there. Wait for it, or stop it first.",
+      });
+    }
+    return yield* devices.change(id, fields, {
+      ...(hostKey === undefined ? {} : { hostKey }),
+      verify: Effect.fnUntraced(function* (device) {
+        if (!inUse && stored.length === 0) return;
+        const { vaultId, manifests } = yield* lookElsewhere(device);
+        const there = manifests?.get(environmentId);
+        const known = inUse ? (yield* remembered).get(environmentId) : undefined;
+        const expected = inUse
+          ? [(yield* SubscriptionRef.get(state)).vaultId]
+          : Object.keys(yield* codesHere);
+        if (
+          vaultId !== null &&
+          expected.includes(vaultId) &&
+          stored.every(({ threadId }) => there?.threads[threadId]?.stored === true) &&
+          // An older copy of the files lacks what was saved since.
+          (known === undefined || (there?.writtenAt ?? "") >= known.writtenAt)
+        ) {
+          return;
+        }
+        return yield* failure(
+          "device",
+          "This machine's latest backups are not at that place, so nothing was changed. Move the files there first, or add it as another device.",
+        );
+      }, Effect.mapError(toDeviceError)),
+    });
+  });
+
   const removeDevice: ThreadBackups["Service"]["removeDevice"] = Effect.fn(
     "ThreadBackups.removeDevice",
   )(function* (id) {
-    const rows = yield* rowsHere.pipe(
-      Effect.mapError(
-        ({ detail, cause }) =>
-          new StorageDeviceError({ reason: "storage", message: detail, cause }),
-      ),
-    );
-    const stored = [...rows.values()].filter(
-      (row) => !row.deleted && !isChild(row) && row.storedOn === id,
-    ).length;
+    const stored = yield* storedOn(id).pipe(Effect.mapError(toDeviceError));
     if (stored > 0) {
       return yield* new StorageDeviceError({
         reason: "in_use",
@@ -1735,14 +2278,25 @@ const make = Effect.gen(function* () {
       Effect.asVoid,
       Effect.withSpan("ThreadBackups.cancel"),
     ),
+    settings,
     library,
     thread,
+    behavior,
+    copies,
     previewRestore,
+    previewExact,
     restore,
+    transfer,
+    behind,
     catchUp,
     storeThreads,
     bringBackThreads,
+    previewDelete,
     deleteMachine,
+    planSettings,
+    changeSettings,
+    storedOn,
+    changeDevice,
     removeDevice,
     runDue,
   });

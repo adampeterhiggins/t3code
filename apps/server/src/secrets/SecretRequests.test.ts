@@ -411,7 +411,7 @@ const withService = <A, E>(
     }).pipe(Effect.provide(layerAll));
   }).pipe(Effect.provide(NodeServices.layer));
 
-const singleFile = (saved: { readonly file: string } | { readonly files: unknown }) =>
+const singleFile = (saved: { readonly file: string } | object) =>
   "file" in saved ? saved.file : assert.fail("expected a single file");
 
 const firstSecretRecord = (dispatched: ReadonlyArray<OrchestrationV2ServerCommand>) => {

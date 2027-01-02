@@ -199,7 +199,7 @@ const make = Effect.gen(function* () {
     if (Array.isArray(args.attachments) && args.attachments.length > 0) {
       return yield* new OrchestratorMcpFailure({
         code: "invalid_request",
-        message: "A launch in a linked environment cannot carry attachments yet.",
+        message: "A call to a linked environment cannot carry attachments yet.",
       });
     }
     if (typeof args.clientRequestId === "string") {

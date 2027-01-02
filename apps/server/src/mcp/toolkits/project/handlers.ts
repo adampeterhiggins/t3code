@@ -14,6 +14,7 @@ import {
 import {
   OrchestratorMcpFailure,
   orchestratorMcpOutsideLaunchNext,
+  tabCheckoutHandoffId,
 } from "@t3tools/contracts/orchestratorMcp";
 import type { Project as ProjectRecord } from "@t3tools/contracts/project";
 import type { ServerProvider } from "@t3tools/contracts/server";
@@ -29,6 +30,7 @@ import { outputRequestProblem } from "../../../orchestration-v2/runOutput.ts";
 import * as ThreadImportService from "../../../orchestration-v2/ThreadImportService.ts";
 import * as ThreadLaunch from "../../../orchestration-v2/ThreadLaunchService.ts";
 import * as HandoffImport from "../../../peer/handoff/HandoffImport.ts";
+import { landingWhole, WholeThreadLanding } from "../../../peer/handoff/WholeThreadLanding.ts";
 import { resolveTarget } from "../../../pullRequest/pullRequestTarget.ts";
 import * as ThreadMessageIntake from "../../../orchestration-v2/ThreadMessageIntake.ts";
 import * as Claims from "../../../orchestration-v2/AttachmentClaims.ts";
@@ -879,6 +881,33 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
                   subagentBranches: input.subagentBranches,
                   uploadOwner,
                 });
+        const landing = yield* WholeThreadLanding;
+        if (input.history !== undefined && landing !== null) {
+          return yield* landing.land({
+            ...input,
+            history: input.history,
+            projectId,
+            runtimeMode: offeredMode,
+            interactionMode,
+            linkOrigin,
+            uploadOwner,
+            threadGroups: scope.threadGroups === true,
+            workspace,
+            tabWorkspaces: (input.history.tabCheckouts ?? []).map(
+              ({ threadIds, bundle }, index) => ({
+                threadIds,
+                make: handoffs.applyBundle({
+                  projectId,
+                  repoRoot: project.workspaceRoot,
+                  handoffId: tabCheckoutHandoffId(input.source.handoffId, index),
+                  fenced: linkOrigin !== undefined && linkOriginIsFenced(linkOrigin),
+                  bundle,
+                  uploadOwner,
+                }),
+              }),
+            ),
+          });
+        }
         // A moved thread keeps its group only where Thread groups is on.
         const { group, ...moved } = input;
         return yield* imports
@@ -905,7 +934,9 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
                 }),
             ),
           );
-      }),
+      }).pipe((imported) =>
+        landingWhole(input, { linkOrigin, runtimeMode, interactionMode }, imported),
+      ),
     // A moved thread carries the link that moved it, like a launch.
     "stamped",
   ),

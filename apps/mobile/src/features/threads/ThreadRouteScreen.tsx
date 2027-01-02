@@ -11,7 +11,7 @@ import {
   latestThreadForkPoint,
   prepareThreadTabHandoff,
 } from "@t3tools/client-runtime/thread-tabs";
-import { runtime } from "../../lib/runtime";
+import { runConnected } from "../../connection/runtime";
 import type { ActiveTurnComposerAction } from "@t3tools/client-runtime/state/composer-dispatch";
 import { usePreparedConnection } from "../../state/session";
 import { ThreadTabs, selectedThreadTabSources, clearSelectedThreadTabSources } from "./ThreadTabs";
@@ -738,7 +738,7 @@ async function appendTabHandoffToDraft(
   sources: readonly ThreadId[],
 ): Promise<boolean> {
   try {
-    const handoff = await runtime.runPromise(
+    const handoff = await runConnected(
       prepareThreadTabHandoff(connection, thread.id, { sourceThreadIds: [...sources] }),
     );
     if (handoff.text) {

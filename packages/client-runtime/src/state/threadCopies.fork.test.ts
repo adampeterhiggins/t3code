@@ -1,11 +1,15 @@
 import { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { M } from "gt-i18n";
 import { describe, expect, it } from "vite-plus/test";
 
+import { scopedThreadKey, scopeThreadRef } from "../environment/scoped.ts";
 import { previewThreads } from "../threadRowPreviewThreads.ts";
 import { buildAttentionInbox } from "./attentionInbox.ts";
 import type { EnvironmentThreadShell } from "./models.ts";
+import { subscribeMovedThreadDrafts } from "./peerLinks.ts";
 import {
   listThreadsOnce,
   otherCopiesStayLines,
@@ -294,3 +298,69 @@ function runningRuntime(): NonNullable<EnvironmentThreadShell["runtime"]> {
     updatedAt: at(1),
   };
 }
+
+describe("a thread that moved between machines", () => {
+  const left = (to: EnvironmentId, threadId: ThreadId = base.id) => ({
+    handoff: {
+      state: "departed" as const,
+      handoffId: "move",
+      environmentId: to,
+      label: "There",
+      threadId,
+    },
+  });
+  const MINI = EnvironmentId.make("mini");
+
+  it("shows one row where it went, whatever older copies there are", () => {
+    const there = copy(AIR, 9, { movedHereAt: at(8) });
+    expect(shown([copy(PRO, 5, left(AIR)), there, copy(MINI, 2)])).toEqual([AIR]);
+  });
+
+  it("shows one row when it got a new id, and keeps a copy that was carried on", () => {
+    const newId = ThreadId.make("thread:import:0123");
+    const moved = copy(AIR, 9, {
+      id: newId,
+      movedFrom: { environmentId: PRO, threadId: base.id },
+    });
+    const source = copy(PRO, 5, left(AIR, newId));
+    expect(shown([source, moved, copy(AIR, 3)])).toEqual([AIR]);
+    expect(shown([source, moved, copy(AIR, 7)])).toEqual([AIR, AIR]);
+  });
+
+  it("stays listed while the machine it came back to is offline", () => {
+    const stale = copy(PRO, 3, left(AIR));
+    const wentBack = copy(AIR, 9, { movedHereAt: at(4), ...left(PRO) });
+    expect(shown([stale, wentBack])).toEqual([PRO]);
+    expect(shown([copy(PRO, 10, { movedHereAt: at(10) }), wentBack])).toEqual([PRO]);
+  });
+
+  it("shows where it arrived while the machine it left still waits to hear so", () => {
+    const leaving = copy(PRO, 9, {
+      handoff: { state: "departing", handoffId: "move", environmentId: AIR, label: "There" },
+    });
+    const copies = { openThreadKey: `pro:${base.id}` };
+    expect(shown([leaving, copy(AIR, 5, { movedHereAt: at(8) })], { copies })).toEqual([AIR]);
+    // An older copy is no sign that it arrived.
+    expect(shown([leaving, copy(AIR, 5)], { copies })).toEqual([PRO]);
+  });
+
+  it("sends a draft after it, but not round in circles", () => {
+    const moves = (shells: EnvironmentThreadShell[], from: EnvironmentId) => {
+      const registry = AtomRegistry.make();
+      const made: string[] = [];
+      subscribeMovedThreadDrafts({
+        registry,
+        draftKeysAtom: Atom.make([scopedThreadKey(scopeThreadRef(from, base.id))]),
+        threadRefsAtom: Atom.make(shells.map((s) => scopeThreadRef(s.environmentId, s.id))),
+        threadShellAtom: (ref) =>
+          Atom.make(shells.find((s) => s.environmentId === ref.environmentId) ?? null),
+        catalogValueAtom: Atom.make({ isReady: true, entries: new Map() }),
+        move: (_, to) => made.push(to.environmentId),
+      })();
+      return made;
+    };
+    const wentOn = copy(AIR, 9, left(MINI));
+    expect(moves([copy(PRO, 3, left(AIR)), wentOn, copy(MINI, 9)], PRO)).toEqual([AIR]);
+    expect(moves([copy(PRO, 3, left(AIR)), copy(AIR, 9, left(PRO))], PRO)).toEqual([]);
+  });
+});

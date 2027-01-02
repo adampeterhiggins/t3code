@@ -103,7 +103,7 @@ import {
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { readEnvironmentScope, readPreparedConnection } from "../../state/session";
 import { createThreadTab } from "@t3tools/client-runtime/thread-tabs";
-import { runtime } from "../../lib/runtime";
+import { runConnected } from "../../connection/runtime";
 import { useAtomCommand } from "../../state/use-atom-command";
 import {
   threadTriagePermitted,
@@ -964,7 +964,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     }
     const tabRef = scopeThreadRef(environmentId, newThreadId());
     try {
-      await runtime.runPromise(
+      await runConnected(
         createThreadTab(prepared, destination.threadId, {
           threadId: tabRef.threadId,
           modelSelection: destination.modelSelection,

@@ -71,6 +71,11 @@ export type T3McpToolSummaryAction =
   | "machine-update-status"
   | "backup-start"
   | "backup-status"
+  | "backup-catch-up"
+  | "backup-settings"
+  | "backup-restore"
+  | "backup-delete"
+  | "storage-device-update"
   | "thread-store"
   | "widget-set"
   | "widget-list"
@@ -567,6 +572,25 @@ const T3_MCP_TOOL_DEFINITIONS = {
   ),
   t3_backup_start: tool(["Back up", "Backing up", "Backed up", "threads"], "backup-start"),
   t3_backup_status: tool(["Check", "Checking", "Checked", "thread backups"], "backup-status"),
+  t3_backup_catch_up: tool(
+    ["Catch up", "Catching up", "Caught up", "threads from other machines"],
+    "backup-catch-up",
+  ),
+  t3_backup_settings_update: tool(
+    ["Change", "Changing", "Changed", "thread backup settings"],
+    "backup-settings",
+  ),
+  t3_backup_library: tool(["Browse", "Browsing", "Browsed", "thread backups"], "backup-status"),
+  t3_backup_restore: tool(
+    ["Restore", "Restoring", "Restored", "threads from a backup"],
+    "backup-restore",
+  ),
+  t3_backup_delete: tool(["Delete", "Deleting", "Deleted", "thread backups"], "backup-delete"),
+  t3_storage_devices_read: tool(["List", "Listing", "Listed", "storage devices"], "backup-status"),
+  t3_storage_device_update: tool(
+    ["Update", "Updating", "Updated", "a storage device"],
+    "storage-device-update",
+  ),
   t3_thread_store: tool(["Move", "Moving", "Moved", "threads between locations"], "thread-store"),
   t3_widget_set: tool(["Set", "Setting", "Set", "a Home Screen widget"], "widget-set"),
   t3_widget_list: tool(["List", "Listing", "Listed", "Home Screen widgets"], "widget-list"),

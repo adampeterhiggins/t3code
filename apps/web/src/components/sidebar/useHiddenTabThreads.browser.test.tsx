@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
   runPromise: vi.fn(),
   environments: [{ environmentId: "local", connection: { phase: "connected" } }],
 }));
-vi.mock("../../lib/runtime", () => ({ runtime: { runPromise: mocks.runPromise } }));
+vi.mock("../../connection/runtime", () => ({ runConnected: mocks.runPromise }));
 vi.mock("../../state/environments", () => ({
   useEnvironments: () => ({ environments: mocks.environments }),
 }));

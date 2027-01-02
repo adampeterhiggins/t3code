@@ -151,6 +151,8 @@ export function decideGuestShareCommand(input: {
     }
     case "thread.guest-message.submit": {
       if (
+        thread.handoff?.state === "departing" ||
+        thread.handoff?.state === "departed" ||
         thread.archivedAt !== null ||
         thread.deletedAt !== null ||
         share === null ||

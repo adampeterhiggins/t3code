@@ -1060,6 +1060,11 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "history-import":
     case "machine-update":
     case "backup-start":
+    case "backup-catch-up":
+    case "backup-settings":
+    case "backup-restore":
+    case "backup-delete":
+    case "storage-device-update":
     case "thread-store":
     case "widget-set":
     case "widget-delete":

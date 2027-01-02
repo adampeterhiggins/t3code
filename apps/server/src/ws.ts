@@ -156,6 +156,7 @@ import * as Context from "effect/Context";
 import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as AgentMcpServers from "./mcp/AgentMcpServers.ts";
+import * as userSecrets from "./mcp/userSecrets.ts";
 import { listAgentTools } from "./mcp/resolveAgentTools.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
@@ -4564,8 +4565,10 @@ const layerWsRpc = (
             threadBackups.storeThreads(threadIds),
           [WS_METHODS.threadBackupsBringBackThreads]: ({ threadIds }) =>
             threadBackups.bringBackThreads(threadIds),
-          [WS_METHODS.threadBackupsDeleteMachine]: ({ environmentId }) =>
-            threadBackups.deleteMachine(environmentId).pipe(Effect.as({})),
+          [WS_METHODS.threadBackupsPreviewDelete]: ({ environmentId }) =>
+            threadBackups.previewDelete(environmentId),
+          [WS_METHODS.threadBackupsDeleteMachine]: ({ environmentId, previewId }) =>
+            threadBackups.deleteMachine(environmentId, previewId).pipe(Effect.as({})),
           [WS_METHODS.worktreesList]: () => worktreeInventory.list,
           [WS_METHODS.worktreesSize]: (input) => worktreeInventory.size(input.path),
           [WS_METHODS.worktreesRemove]: (input) => worktreeInventory.remove(input),
@@ -4602,6 +4605,7 @@ const layerWsRpc = (
             desktopBuilds.storageDevices.pipe(Effect.map((devices) => ({ devices }))),
           [WS_METHODS.storageDevicesAdd]: (input) => storageDevices.add(input),
           [WS_METHODS.storageDevicesRemove]: ({ id }) => threadBackups.removeDevice(id),
+          [WS_METHODS.userAnswersSend]: userSecrets.answerFromTerminal,
           [WS_METHODS.desktopUpdatesStatus]: (_input) =>
             desktopUpdateSetup.status.pipe(Effect.map((setup) => ({ setup }))),
           [WS_METHODS.desktopUpdatesReplaceApp]: (_input) => desktopUpdateSetup.replaceApp,
