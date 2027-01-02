@@ -1,7 +1,7 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { type AssistantCitation } from "@t3tools/contracts/assistantCitations";
-import { type ThreadId } from "@t3tools/contracts/baseSchemas";
-import { type ResponseContextRecord } from "@t3tools/contracts/composerContext";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import type { ResponseContextRecord } from "@t3tools/contracts/composerContext";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   assistantCitationLabel,
   serializeAssistantCitation,
@@ -50,7 +50,10 @@ import { composerFloatingLayerProps, isInsideComposerMenuLayer } from "./compose
 
 import { textDirection } from "~/textDirection";
 
-function useCitationSourceLinkProps(citation: AssistantCitation) {
+function useCitationSourceLinkProps(
+  citation: AssistantCitation,
+  threadRef: ScopedThreadRef | null,
+) {
   const navigate = useNavigate();
   const parentThreadId = useSideChatParentId(
     scopeThreadRef(citation.environmentId, citation.threadId),
@@ -63,7 +66,7 @@ function useCitationSourceLinkProps(citation: AssistantCitation) {
         return;
       }
       event.preventDefault();
-      openAssistantCitation(navigate, citation, parentThreadId);
+      openAssistantCitation(navigate, citation, threadRef);
     },
   };
 }
@@ -115,6 +118,7 @@ function CitationCardTitle({ children }: { children: ReactNode }) {
  */
 function ResponseCard({
   citation,
+  threadRef,
   copyMarkdown,
   cardCopyMarkdown = copyMarkdown,
   label,
@@ -125,6 +129,7 @@ function ResponseCard({
   trailing,
 }: {
   citation: AssistantCitation;
+  threadRef: ScopedThreadRef | null;
   copyMarkdown: string;
   cardCopyMarkdown?: string;
   label: string;
@@ -134,7 +139,7 @@ function ResponseCard({
   leading: boolean;
   trailing: boolean;
 }) {
-  const linkProps = useCitationSourceLinkProps(citation);
+  const linkProps = useCitationSourceLinkProps(citation, threadRef);
   return (
     // One copy boundary for the card and its comment, so a copied card carries the comment once.
     <span
@@ -168,11 +173,14 @@ function ResponseCard({
 /** The response a message replies to: its subagents, when it had any, and how it starts. */
 export function ResponseReplyCard({
   record,
+  threadRef,
   copyMarkdown,
   leading,
   trailing,
 }: {
   record: ResponseContextRecord;
+  /** The thread the reply shows in. */
+  threadRef: ScopedThreadRef | null;
   copyMarkdown: string;
   leading: boolean;
   trailing: boolean;
@@ -181,6 +189,7 @@ export function ResponseReplyCard({
   return (
     <ResponseCard
       citation={record.citation}
+      threadRef={threadRef}
       copyMarkdown={copyMarkdown}
       label={gt`Go to the response this replies to: ${{ label: record.label }}`}
       title={record.subagents?.map((subagent) => subagent.title).join(", ")}
@@ -195,14 +204,14 @@ export function ResponseReplyCard({
 export function AssistantCitationChip({
   citation,
   composer = false,
-  currentThreadId,
+  threadRef,
   renderContextReference,
   commentEditor,
 }: {
   citation: AssistantCitation;
   composer?: boolean;
   /** The thread showing the chip; a quote from any other thread names where it came from. */
-  currentThreadId?: ThreadId | undefined;
+  threadRef: ScopedThreadRef | null;
   /** Draws chips in the comment the way the surrounding text draws its own. */
   renderContextReference?: ((reference: ChatMarkdownContextReference) => ReactNode) | undefined;
   commentEditor?: {
@@ -362,7 +371,7 @@ export function AssistantCitationChip({
       }
     : pencil;
   const label = assistantCitationLabel(citation);
-  const quotedElsewhere = currentThreadId !== undefined && citation.threadId !== currentThreadId;
+  const quotedElsewhere = threadRef !== null && citation.threadId !== threadRef.threadId;
   const sourceThread = useQuietThreadShell(
     quotedElsewhere ? scopeThreadRef(citation.environmentId, citation.threadId) : null,
   );
@@ -377,7 +386,7 @@ export function AssistantCitationChip({
       </T>
     </span>
   ) : null;
-  const sourceLinkProps = useCitationSourceLinkProps(citation);
+  const sourceLinkProps = useCitationSourceLinkProps(citation, threadRef);
   // Hovering the label previews the quote, as a sent message's chip does; the preview stays
   // closed while the comment editor is open so the two never stack.
   const composerSourceLink = (

@@ -609,7 +609,12 @@ it("restores the selected PR tab when switching threads and remounting the right
           surfaces={selected ? [selected] : []}
           issuesSupported={false}
           workspaceRevision={null}
-          sideChatParentPanel={{ hostRef: ref, openToolDiff: () => {}, runShellCommand: () => {} }}
+          sideChatParentPanel={{
+            hostRef: ref,
+            openToolDiff: () => {},
+            runShellCommand: () => {},
+            focusComposer: () => {},
+          }}
           surface={selected}
           activeSurfaceId={selected?.id ?? null}
           threadRef={ref}

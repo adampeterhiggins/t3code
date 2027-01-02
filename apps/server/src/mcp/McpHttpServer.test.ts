@@ -8,6 +8,7 @@ import { EnvironmentId, EventId, ProjectId, ThreadId } from "@t3tools/contracts/
 import { DeviceId } from "@t3tools/contracts/device";
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import { PreviewTabId } from "@t3tools/contracts/preview";
+import type { PreviewAutomationRequest } from "@t3tools/contracts/previewAutomation";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
@@ -234,11 +235,11 @@ const serveSnapshots = (clientId: string, result: unknown) =>
   Effect.gen(function* () {
     const broker = yield* PreviewAutomationBroker.PreviewAutomationBroker;
     const connected = yield* Deferred.make<void>();
-    const inputs: Array<unknown> = [];
+    const requests: PreviewAutomationRequest[] = [];
     const events = yield* broker.connect({ clientId, environmentId });
     yield* Stream.runForEach(events, (event) => {
       if (event.type === "connected") return Deferred.succeed(connected, undefined);
-      inputs.push(event.request.input);
+      requests.push(event.request);
       return broker.respond({
         clientId,
         connectionId: event.connectionId,
@@ -248,7 +249,7 @@ const serveSnapshots = (clientId: string, result: unknown) =>
       });
     }).pipe(Effect.forkScoped);
     yield* Deferred.await(connected);
-    return inputs;
+    return requests;
   });
 
 /** Records every span and the order spans start and end in, by span ID. */
@@ -693,7 +694,7 @@ it.effect("saves captured snapshot PNGs without replaying image data by default"
       const snapshot = yield* callSnapshot({ save: true, includeImage: true });
 
       expect(snapshot.isError).toBe(false);
-      expect(inputs).toEqual([{ fullScreenshot: true }]);
+      expect(inputs.map(({ input }) => input)).toEqual([{ fullScreenshot: true }]);
       expect(snapshot.content.map((content) => content.type)).toContain("image");
       const structured = snapshot.structuredContent as { readonly screenshotPath?: string };
       const screenshotPath = structured.screenshotPath;
@@ -722,7 +723,7 @@ it.effect("saves captured snapshot PNGs without replaying image data by default"
       expect(others).toEqual([]);
       expect(only?.type === "text" ? decodeJsonText(only.text) : null).toEqual(saved);
       // Both saved variants request a full capture even when the caller hides the image.
-      expect(inputs).toEqual([
+      expect(inputs.map(({ input }) => input)).toEqual([
         { fullScreenshot: true },
         { pixelsRequired: false },
         { fullScreenshot: true, pageDetailsRequired: false },
@@ -745,7 +746,10 @@ it.effect("treats null snapshot options like omitted ones", () =>
       const nulls = yield* callSnapshot({ tabId: null, includeImage: null, save: null });
 
       expect(withoutScreenshotPath(nulls)).toEqual(withoutScreenshotPath(omitted));
-      expect(inputs).toEqual([{ pixelsRequired: false }, { pixelsRequired: false }]);
+      expect(inputs.map(({ input }) => input)).toEqual([
+        { pixelsRequired: false },
+        { pixelsRequired: false },
+      ]);
     }),
   ).pipe(Effect.provide(layerTest)),
 );
@@ -2272,11 +2276,11 @@ it.effect("advertises the compact input schema for every registered tool", () =>
 it.effect("checks each preview_act action against that action's own input", () =>
   Effect.scoped(
     Effect.gen(function* () {
-      const inputs = yield* serveSnapshots("mcp-act-client", {});
+      const requests = yield* serveSnapshots("mcp-act-client", {});
 
       const missingKey = yield* callTool("preview_act", { action: "press" });
       expect(missingKey.isError).toBe(true);
-      expect(inputs).toEqual([]);
+      expect(requests).toEqual([]);
 
       const click = yield* callTool("preview_act", {
         action: "click",
@@ -2284,10 +2288,16 @@ it.effect("checks each preview_act action against that action's own input", () =
         key: "Enter",
       });
       expect(click.isError).toBe(false);
-      expect(inputs[0]).toEqual({ locator: "text=Send" });
+      expect(requests[0]?.input).toEqual({ locator: "text=Send" });
 
       yield* callTool("preview_act", { action: "type", selector: "#name", text: "Ada" });
-      expect(inputs.at(-2)).toEqual({ selector: "#name", text: "Ada" });
+      expect(requests.at(-2)?.input).toEqual({ selector: "#name", text: "Ada" });
+
+      yield* callTool("preview_act", { action: "press", key: "Enter", timeoutMs: 2_000 });
+      expect(requests.at(-2)).toMatchObject({ operation: "press", timeoutMs: 2_000 });
+
+      yield* callTool("preview_act", { action: "scroll", deltaY: 200, timeoutMs: 30_000 });
+      expect(requests.at(-2)).toMatchObject({ operation: "scroll", timeoutMs: 30_000 });
     }),
   ).pipe(Effect.provide(layerTest)),
 );
@@ -2582,12 +2592,17 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
           .issue({
             threadId: ThreadId.make(`thread-${name}`),
             providerInstanceId: ProviderInstanceId.make("copilot"),
-            capabilities: new Set(["orchestration", "device"]),
+            capabilities: new Set([
+              "orchestration",
+              "device",
+              ...(name === "captainToken" ? (["captain"] as const) : []),
+            ]),
           })
           .pipe(Effect.map((issued) => issued.config.authorizationHeader.slice("Bearer ".length)));
       const deferringToken = yield* issueFor("deferringToken");
       const proxyToken = yield* issueFor("proxyToken");
       const otherToken = yield* issueFor("otherToken");
+      const captainToken = yield* issueFor("captainToken");
       const tool = (name: string, description: string) =>
         Tool.make(name, {
           description,
@@ -2774,6 +2789,18 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
         "schedule_task",
         "small_budget_tool",
       ]);
+      // A captain has its own short list whatever its client defers, and calls nothing else.
+      const captain = yield* session(captainToken, "deferred-proxy");
+      expect(yield* captain.listed).toEqual(["delegate_task", "schedule_task"]);
+      expect((yield* captain.call("schedule_task", {})).result?.structuredContent).toEqual({
+        ok: true,
+      });
+      for (const [name, args] of [
+        ["preview_open", {}],
+        ["tool_call", { name: "preview_open", arguments: {} }],
+      ] as const) {
+        expect((yield* captain.call(name, args)).error?.message).toContain("delegate the work");
+      }
       // Unlisted tools stay callable.
       expect((yield* deferring.call("schedule_task", {})).result?.structuredContent).toEqual({
         ok: true,

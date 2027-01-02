@@ -95,7 +95,7 @@ import { useMentionableEnvironments } from "../../state/environments";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 import { environmentThreadDetails } from "../../state/threads";
 import { useEnvironmentScopeDenied } from "../../state/session";
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
@@ -221,6 +221,8 @@ export interface ThreadComposerProps {
   } | null;
   /** Arms a fresh session for the next message; absent where `/clear` is unavailable. */
   readonly onFreshSession?: () => void;
+  /** Makes this thread or draft a captain; absent where `/captain` is unavailable. */
+  readonly onBecomeCaptain?: (() => void) | undefined;
   readonly onForkLatest?: ForkLatest | undefined;
   readonly offersSideChat?: boolean;
   readonly serverConfig: T3ServerConfig | null;
@@ -502,6 +504,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     codexFeedback: selectedProviderStatus?.driver === "codex",
     fork: handlesFork && draftContext === undefined,
     freshSession: props.onFreshSession !== undefined && draftContext === undefined,
+    captain: props.onBecomeCaptain !== undefined && draftContext === undefined,
   });
   const sendPresentation = resolveComposerSendPresentation(
     {
@@ -613,6 +616,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     modelOptions: mentionModelOptions,
     modelProviders: props.serverConfig?.providers,
     ...(props.onFreshSession === undefined ? {} : { onFreshSession: props.onFreshSession }),
+    onBecomeCaptain: props.onBecomeCaptain,
     onForkLatest:
       props.onForkLatest &&
       (async (consume) => props.onForkLatest?.(() => !nativePasteSubmit.isPending() && consume())),
@@ -760,6 +764,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         floating={!showsCommandMenu}
         error={voiceInput.state.error}
         code={voiceInput.state.errorCode}
+        onRetry={voiceInput.retry}
         onDismiss={voiceInput.cancel}
       />
     ) : null;
@@ -1320,6 +1325,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   hidden={props.hidden}
                   draftKey={composerDraftKey}
                   environmentId={props.environmentId}
+                  threadRef={
+                    props.isDraft
+                      ? null
+                      : scopeThreadRef(props.environmentId, props.selectedThread.id)
+                  }
                   onOpenMention={(path) => {
                     Keyboard.dismiss();
                     if (props.isDraft) {
@@ -1374,7 +1384,8 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                     }
                     const previous = getComposerDraftSnapshot(composerDraftKey).text;
                     props.onChangeDraftMessage(text);
-                    offerToSecurePastedKeys(previous, text);
+                    // The native editor drops an edit made inside its own change event.
+                    requestAnimationFrame(() => offerToSecurePastedKeys(previous, text));
                   }}
                   onSelectionChange={(selection) => {
                     const accepted = acceptedSuggestionRef.current;

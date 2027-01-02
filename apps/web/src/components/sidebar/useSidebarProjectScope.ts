@@ -8,7 +8,6 @@ import { useUiStateStore } from "../../uiStateStore";
 import { useAllEnvironmentProjectSnapshotsReady } from "../../state/entities";
 import { environmentProjects } from "../../state/projects";
 import {
-  resolveSidebarProjectScopeKey,
   resolveSidebarProjectScopeKeys,
   type SidebarProjectSnapshot,
 } from "../../sidebarProjectGrouping";
@@ -32,7 +31,7 @@ export function useSidebarProjectScope(
   machineIds: readonly string[],
   projectGroups: readonly SidebarProjectSnapshot[],
   projectGroupingSettings: NonNullable<
-    Parameters<typeof resolveSidebarProjectScopeKey>[0]["settings"]
+    Parameters<typeof resolveSidebarProjectScopeKeys>[0]["settings"]
   >,
 ) {
   const messages = useMessages();
@@ -55,7 +54,7 @@ export function useSidebarProjectScope(
     if (keys.length > 0) setPickedProjectKeys([]);
   };
   // A saved physical scratch scope maps onto the group its environment config
-  // coalesces it into (see resolveSidebarProjectScopeKey).
+  // coalesces it into (see resolveSidebarProjectScopeKeys).
   const projectScopeKeys = resolveSidebarProjectScopeKeys({
     groups: projectGroups,
     keys: persistedProjectScopeKeys,
@@ -111,18 +110,12 @@ export function useSidebarProjectScope(
     ],
     messages,
   );
-  const resolveProjectKeys = (keys: readonly string[]) => [
-    ...new Set(
-      keys.flatMap((key) => {
-        const resolved = resolveSidebarProjectScopeKey({
-          groups: projectGroups,
-          key,
-          settings: projectGroupingSettings,
-        });
-        return resolved === null ? [] : [resolved];
-      }),
-    ),
-  ];
+  const resolveProjectKeys = (keys: readonly string[]) =>
+    resolveSidebarProjectScopeKeys({
+      groups: projectGroups,
+      keys,
+      settings: projectGroupingSettings,
+    });
   const excludedProjectKeys = resolveProjectKeys(storedExcludedProjectKeys);
   const projectScope = {
     picked: scopedProjectGroups.map((project) => project.projectKey),
@@ -167,19 +160,12 @@ export function useSidebarProjectScope(
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Reconcile saved scopes only after environment snapshots and configs load.
   useEffect(() => {
     const canClearMissingScope = allProjectSnapshotsReady && allProjectConfigsReady;
-    const nextKeys = [
-      ...new Set(
-        persistedProjectScopeKeys.flatMap((key) => {
-          const resolved = resolveSidebarProjectScopeKey({
-            groups: projectGroups,
-            key,
-            settings: projectGroupingSettings,
-            canClearMissingScope,
-          });
-          return resolved === null ? [] : [resolved];
-        }),
-      ),
-    ];
+    const nextKeys = resolveSidebarProjectScopeKeys({
+      groups: projectGroups,
+      keys: persistedProjectScopeKeys,
+      settings: projectGroupingSettings,
+      canClearMissingScope,
+    });
     if (
       nextKeys.length !== persistedProjectScopeKeys.length ||
       nextKeys.some((key, index) => key !== persistedProjectScopeKeys[index])

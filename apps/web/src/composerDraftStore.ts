@@ -554,6 +554,7 @@ const PersistedDraftThreadState = Schema.Struct({
   worktreeRepositories: Schema.optionalKey(Schema.Array(Schema.String)),
   group: Schema.optionalKey(ThreadGroup),
   groupName: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  captain: Schema.optionalKey(Schema.Boolean),
   promotedTo: Schema.optionalKey(
     Schema.NullOr(
       Schema.Struct({
@@ -674,6 +675,8 @@ export interface DraftSessionState {
    * to the server, which applies the project's default group.
    */
   groupName?: string | null;
+  /** The thread starts as a captain when this draft is sent. */
+  captain?: true;
   promotedTo?: ScopedThreadRef | null;
 }
 
@@ -795,6 +798,7 @@ interface ComposerDraftStoreState {
       worktreeRepositories?: ReadonlyArray<string> | null;
       /** A name picks a sidebar group for the new thread; null picks none. */
       groupName?: string | null;
+      captain?: boolean;
     },
   ) => void;
   clearProjectDraftThreadId: (projectRef: ScopedProjectRef) => void;
@@ -1994,6 +1998,7 @@ function createDraftThreadState(
       : {}),
     ...(group ? { group } : {}),
     ...(existingThread?.groupName !== undefined ? { groupName: existingThread.groupName } : {}),
+    ...(existingThread?.captain ? { captain: true as const } : {}),
     promotedTo: null,
   };
 }
@@ -2059,6 +2064,7 @@ function draftThreadsEqual(left: DraftThreadState | undefined, right: DraftThrea
     worktreeRepositoriesEqual(left.worktreeRepositories, right.worktreeRepositories) &&
     sameThreadGroup(left.group, right.group) &&
     left.groupName === right.groupName &&
+    left.captain === right.captain &&
     scopedThreadRefsEqual(left.promotedTo, right.promotedTo)
   );
 }
@@ -2258,6 +2264,7 @@ function normalizePersistedDraftThreads(
         candidateDraftThread.groupName === null
           ? { groupName: candidateDraftThread.groupName }
           : {}),
+        ...(candidateDraftThread.captain === true ? { captain: true } : {}),
         promotedTo,
       };
     }
@@ -3140,6 +3147,7 @@ function toHydratedDraftThreadState(
     ...(persistedDraftThread.groupName !== undefined
       ? { groupName: persistedDraftThread.groupName }
       : {}),
+    ...(persistedDraftThread.captain ? { captain: true } : {}),
     promotedTo: persistedDraftThread.promotedTo
       ? scopeThreadRef(
           persistedDraftThread.promotedTo.environmentId as EnvironmentId,
@@ -3447,6 +3455,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
               ...(worktreeRepositories ? { worktreeRepositories } : {}),
               ...(existing.group ? { group: existing.group } : {}),
               ...(groupName === undefined ? {} : { groupName }),
+              ...((options.captain ?? existing.captain) ? { captain: true as const } : {}),
               promotedTo: existing.promotedTo ?? null,
             };
             const isUnchanged =
@@ -3463,6 +3472,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
               nextDraftThread.envMode === existing.envMode &&
               nextDraftThread.startFromOrigin === existing.startFromOrigin &&
               nextDraftThread.workspaceExplicit === existing.workspaceExplicit &&
+              nextDraftThread.captain === existing.captain &&
               checkoutPullRequestsEqual(
                 nextDraftThread.checkoutPullRequest,
                 existing.checkoutPullRequest,

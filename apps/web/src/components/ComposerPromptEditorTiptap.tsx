@@ -1,7 +1,7 @@
 import "../composer-markdown-math";
 import { useNativeFileDrag } from "../useNativeFileDrag";
-import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { ComposerContextActionsContext } from "./composerContextActions";
+import { resolveLiteralFilePath } from "@t3tools/shared/fileLinks";
 import { useAtomValue } from "@effect/atom-react";
 import { isProviderSkillUserInvocable } from "@t3tools/client-runtime/providerSkills";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
@@ -542,8 +542,10 @@ const ComposerMentionExtension = Node.create({
 function ComposerMentionNodeView({ node }: NodeViewProps) {
   const actions = use(ComposerContextActionsContext);
   const path = (node.attrs.path as string) ?? "";
-  const nativeDrag = useNativeFileDrag(actions.environmentId, () =>
-    resolvePathLinkTarget(path, actions.cwd ?? ""),
+  const nativeDrag = useNativeFileDrag(
+    actions.environmentId,
+    () => resolveLiteralFilePath(path, actions.cwd ?? ""),
+    { mayEndInPosition: true },
   );
   return (
     <NodeViewWrapper {...nativeDrag} as="span" dir="ltr" className={CHIP_NODE_SELECTION_CLASS_NAME}>
@@ -699,6 +701,7 @@ const ComposerCitationExtension = Node.create({
 
 function ComposerCitationNodeView({ node, editor, getPos }: NodeViewProps) {
   const commentContext = use(ComposerCitationCommentContext);
+  const { threadRef } = use(ComposerContextActionsContext);
   const citation = node.attrs.citation as AssistantCitation;
   const citeKey = node.attrs.citeKey as string;
   const commentTarget =
@@ -862,7 +865,7 @@ function ComposerCitationNodeView({ node, editor, getPos }: NodeViewProps) {
       <AssistantCitationChip
         citation={citation}
         composer
-        currentThreadId={commentContext.destinations?.threadId}
+        threadRef={threadRef}
         renderContextReference={commentContext.renderContextReference}
         commentEditor={{
           open: commentTarget !== null,

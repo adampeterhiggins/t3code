@@ -105,7 +105,9 @@ describe("buildThreadListFilterFacets", () => {
     // Another environment stays countable while one is picked.
     expect(Object.fromEntries(result.environmentCounts)).toEqual({ local: 1, remote: 1 });
     // Projects follow the environment and organisation, both in choices and counts.
-    expect(result.projects).toEqual([{ key: keyOf("app"), label: "app", count: 1 }]);
+    expect(result.projects).toEqual([
+      { key: keyOf("app"), label: "app", offline: false, count: 1 },
+    ]);
     // Organisations are the environment's owners, counted without the organisation pick.
     expect(result.organisations.map(({ label, count }) => [label, count])).toEqual([
       ["acme", 1],

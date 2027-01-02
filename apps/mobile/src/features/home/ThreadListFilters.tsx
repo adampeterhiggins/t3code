@@ -94,6 +94,7 @@ export function ThreadListFilters(
           ...props.projects.map((project) => ({
             id: JSON.stringify(project.key),
             title: filterChoiceTitle(project.label, project.count),
+            ...(project.offline ? { subtitle: gt({ context: "connection status" })`Offline` } : {}),
             state: project.key === props.selectedProjectKey ? ("on" as const) : ("off" as const),
           })),
         ]}

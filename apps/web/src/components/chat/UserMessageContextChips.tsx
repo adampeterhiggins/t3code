@@ -1,8 +1,9 @@
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { terminalContextDisplayLabel } from "../../lib/terminalContext";
 import { msg, useMessages } from "gt-react";
 import type { MessageResolver } from "~/i18n/messages";
 import { useNativeFileDrag } from "../../useNativeFileDrag";
-import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
+import { resolveLiteralFilePath } from "@t3tools/shared/fileLinks";
 import { EnvironmentContextChip } from "../EnvironmentContextChip";
 
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
@@ -65,6 +66,7 @@ import { type ReviewCommentContext } from "../../reviewCommentContext";
 import { TimelineRowCtx, type TimelineRowSharedState } from "./timelineRowContext";
 
 export interface UserMessageContextRenderContext {
+  threadRef: ScopedThreadRef | null;
   environmentId: import("@t3tools/contracts/baseSchemas").EnvironmentId;
   reference: ChatMarkdownContextReference;
   annotationImage: ChatImageAttachment | null;
@@ -206,6 +208,7 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
         record.kind === "response" ? (
           <ResponseReplyCard
             record={record}
+            threadRef={context.threadRef}
             copyMarkdown={context.copyMarkdown}
             leading={context.reference.leading ?? false}
             trailing={context.reference.trailing ?? false}
@@ -416,6 +419,8 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
 });
 
 export function UserMessageContextReferenceChip(props: {
+  /** The thread the message shows in. */
+  threadRef: ScopedThreadRef | null;
   reference: ChatMarkdownContextReference;
   record: KnownComposerContextRecord | undefined;
   annotationImage: ChatImageAttachment | null;
@@ -437,10 +442,12 @@ export function UserMessageContextReferenceChip(props: {
   const mentionPath = props.record?.kind === "mention" ? props.record.path : null;
   const nativeDrag = useNativeFileDrag(
     mentionPath === null ? null : row.activeThreadEnvironmentId,
-    () => resolvePathLinkTarget(mentionPath ?? "", row.workspaceRoot ?? ""),
+    () => resolveLiteralFilePath(mentionPath ?? "", row.workspaceRoot ?? ""),
+    { mayEndInPosition: true },
   );
   const chip = userMessageContextPresentationRegistry.render(props.reference.kind, props.record, {
     environmentId: row.activeThreadEnvironmentId,
+    threadRef: props.threadRef,
     reference: props.reference,
     annotationImage: props.annotationImage,
     attachment: props.attachment,

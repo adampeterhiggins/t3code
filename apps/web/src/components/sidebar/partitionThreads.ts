@@ -8,7 +8,10 @@ import {
   isThreadWorking,
 } from "@t3tools/client-runtime/state/thread-inbox";
 import { supersededThreadCopyKeys } from "@t3tools/client-runtime/state/thread-copies";
-import { createMemoizedSettledThreadSorter } from "@t3tools/client-runtime/state/thread-list";
+import {
+  captainsFirst,
+  createMemoizedSettledThreadSorter,
+} from "@t3tools/client-runtime/state/thread-list";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerConfig } from "@t3tools/contracts/server";
@@ -108,7 +111,9 @@ export function partitionSidebarThreads(input: {
   const active: EnvironmentThreadShell[] = [];
   const working: EnvironmentThreadShell[] = [];
   const inbox = (thread: EnvironmentThreadShell) =>
-    workingShelfEnabled && !thread.group && isThreadWorking(thread) ? "working" : "active";
+    workingShelfEnabled && !thread.group && !thread.captain && isThreadWorking(thread)
+      ? "working"
+      : "active";
   const snoozed: EnvironmentThreadShell[] = [];
   const hidden: EnvironmentThreadShell[] = [];
   const grouped: EnvironmentThreadShell[] = [];
@@ -166,7 +171,7 @@ export function partitionSidebarThreads(input: {
         groupsShownInThreads,
         groupsHidingSettled,
         automationsHidingSettled: automationsHidingSettledEnvironmentIds.has(thread.environmentId),
-        working: !thread.group && inboxObservation.isWorking(thread),
+        working: !thread.group && !thread.captain && inboxObservation.isWorking(thread),
       });
     }
     const page = sidebarShelfPage(shelf, row.groupName);
@@ -202,12 +207,15 @@ export function partitionSidebarThreads(input: {
   // web and mobile from the same data.
   placePinnedGroups(pinned, active);
   const sortedPinned = adjacentGroupMembers(sortPinnedThreadsForSidebar(pinned));
-  const sortedActive = adjacentGroupMembers(
-    sortActiveBySend
-      ? sortWorkingThreadsBySend(active)
-      : workingShelfEnabled
-        ? sortInboxThreadsByReturn(active, inboxObservation.returnedAt, visible)
-        : sortThreadsForSidebar(active, undefined, visible),
+  const sortedActive = captainsFirst(
+    adjacentGroupMembers(
+      sortActiveBySend
+        ? sortWorkingThreadsBySend(active)
+        : workingShelfEnabled
+          ? sortInboxThreadsByReturn(active, inboxObservation.returnedAt, visible)
+          : sortThreadsForSidebar(active, undefined, visible),
+    ),
+    true,
   );
   return {
     pinnedThreads:

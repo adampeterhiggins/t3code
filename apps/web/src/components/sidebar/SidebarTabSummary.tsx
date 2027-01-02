@@ -50,7 +50,12 @@ export function SidebarTabSummary(props: {
         string,
         Pick<
           ProviderInstanceEntry,
-          "driverKind" | "displayName" | "accentColor" | "acpRegistryAgentId" | "enabled"
+          | "driverKind"
+          | "initials"
+          | "displayName"
+          | "accentColor"
+          | "acpRegistryAgentId"
+          | "enabled"
         >
       >
     | undefined;
@@ -95,6 +100,7 @@ export function SidebarTabSummary(props: {
         displayName={providerEntry.displayName}
         accentColor={providerEntry.accentColor}
         showBadge={showInstanceBadge}
+        badgeText={providerEntry.initials}
         iconClassName={compact ? "size-3 opacity-60" : "size-3.5 opacity-60"}
         badgeClassName="right-[-0.1875rem] bottom-[-0.1875rem] h-3 min-w-3 px-0.5 text-5xs"
       />
