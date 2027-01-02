@@ -3215,6 +3215,83 @@
       { "few": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " razy"], "many": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " razy"], "one": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " raz"], "other": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " raza"] }
     ]
   ],
+  "4ca2f95afbf8e3eb": [
+    ["count", "plural", { "few": ["Przejrzano urządzenia magazynujące ", ["count"], " razy"], "many": ["Przejrzano urządzenia magazynujące ", ["count"], " razy"], "one": ["Przejrzano urządzenia magazynujące ", ["count"], " raz"], "other": ["Przejrzano urządzenia magazynujące ", ["count"], " raza"] }]
+  ],
+  "3dc4da180ff44482": [
+    [
+      "count",
+      "plural",
+      { "few": ["Próbowano przejrzeć urządzenia magazynujące ", ["count"], " razy"], "many": ["Próbowano przejrzeć urządzenia magazynujące ", ["count"], " razy"], "one": ["Próbowano przejrzeć urządzenia magazynujące ", ["count"], " raz"], "other": ["Próbowano przejrzeć urządzenia magazynujące ", ["count"], " raza"] }
+    ]
+  ],
+  "bd3b68267675e32c": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Skopiowano pliki na urządzenie magazynujące lub z niego ", ["count"], " razy"],
+        "many": ["Skopiowano pliki na urządzenie magazynujące lub z niego ", ["count"], " razy"],
+        "one": ["Skopiowano pliki na urządzenie magazynujące lub z niego ", ["count"], " raz"],
+        "other": ["Skopiowano pliki na urządzenie magazynujące lub z niego ", ["count"], " raza"]
+      }
+    ]
+  ],
+  "2531548fea07d299": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano skopiować pliki na urządzenie magazynujące lub z niego ", ["count"], " razy"],
+        "many": ["Próbowano skopiować pliki na urządzenie magazynujące lub z niego ", ["count"], " razy"],
+        "one": ["Próbowano skopiować pliki na urządzenie magazynujące lub z niego ", ["count"], " raz"],
+        "other": ["Próbowano skopiować pliki na urządzenie magazynujące lub z niego ", ["count"], " raza"]
+      }
+    ]
+  ],
+  "f6c3baedfd9e91ff": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Przeniesiono pliki na urządzeniu magazynującym ", ["count"], " razy"],
+        "many": ["Przeniesiono pliki na urządzeniu magazynującym ", ["count"], " razy"],
+        "one": ["Przeniesiono pliki na urządzeniu magazynującym ", ["count"], " raz"],
+        "other": ["Przeniesiono pliki na urządzeniu magazynującym ", ["count"], " raza"]
+      }
+    ]
+  ],
+  "1844e3c38ac5b5c8": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano przenieść pliki na urządzeniu magazynującym ", ["count"], " razy"],
+        "many": ["Próbowano przenieść pliki na urządzeniu magazynującym ", ["count"], " razy"],
+        "one": ["Próbowano przenieść pliki na urządzeniu magazynującym ", ["count"], " raz"],
+        "other": ["Próbowano przenieść pliki na urządzeniu magazynującym ", ["count"], " raza"]
+      }
+    ]
+  ],
+  "1c1ca51b586bd946": [
+    [
+      "count",
+      "plural",
+      { "few": ["Usunięto pliki z urządzenia magazynującego ", ["count"], " razy"], "many": ["Usunięto pliki z urządzenia magazynującego ", ["count"], " razy"], "one": ["Usunięto pliki z urządzenia magazynującego ", ["count"], " raz"], "other": ["Usunięto pliki z urządzenia magazynującego ", ["count"], " raza"] }
+    ]
+  ],
+  "623c94a7a6c5de5e": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano usunąć pliki z urządzenia magazynującego ", ["count"], " razy"],
+        "many": ["Próbowano usunąć pliki z urządzenia magazynującego ", ["count"], " razy"],
+        "one": ["Próbowano usunąć pliki z urządzenia magazynującego ", ["count"], " raz"],
+        "other": ["Próbowano usunąć pliki z urządzenia magazynującego ", ["count"], " raza"]
+      }
+    ]
+  ],
   "329513aa4f6f5551": "Ten obraz dysku używa formatu kompresji, którego nie można wyświetlić w podglądzie. Obsługiwane są obrazy zlib i ADC.",
   "329d38419390cf5b": "Open in T3 Code",
   "32a5200d4ae4d47d": "Sobota",

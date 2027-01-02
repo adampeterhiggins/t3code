@@ -48,6 +48,7 @@ import * as ServerConfig from "../config.ts";
 import { Vault } from "../threadBackups/manifest.ts";
 import { deriveVaultKeys } from "../threadBackups/recoveryCode.ts";
 import type { RecoveryCodes } from "../threadBackups/recoveryCodes.ts";
+import * as StorageFiles from "./StorageFiles.ts";
 
 const KEY_FILE = "storage-devices-ed25519";
 /** Builds a device keeps, so an older one can still be installed by hand. */
@@ -220,6 +221,8 @@ export class StorageDevices extends Context.Service<
       secret: DeviceSecret,
       contents: string,
     ) => Effect.Effect<void, StorageDeviceError>;
+    /** The user's own files there. */
+    readonly files: StorageFiles.StorageFiles;
   }
 >()("t3/storageDevices/StorageDevices") {}
 
@@ -884,6 +887,8 @@ const make = Effect.gen(function* () {
     device: StorageDevice,
     script: string,
     input?: Stream.Stream<Uint8Array, PlatformError.PlatformError>,
+    /** Piped, it has to be read, or a script with a lot to say waits for that. */
+    stderr: "ignore" | "pipe" = "ignore",
   ): Effect.fn.Return<ChildProcessSpawner.ChildProcessHandle, StorageDeviceError, Scope.Scope> {
     const command = yield* resolveSshCommand;
     return yield* spawner
@@ -903,7 +908,7 @@ const make = Effect.gen(function* () {
           ],
           {
             forceKillAfter: "1 second",
-            stderr: "ignore",
+            stderr,
             ...(input === undefined
               ? { stdin: "ignore" as const }
               : {
@@ -1009,6 +1014,18 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const files = yield* StorageFiles.make({
+    run,
+    transfer: (device, script, input) => spawnTransfer(device, script, input, "pipe"),
+    ownFolders: (device) =>
+      Effect.map(all, (known) => [
+        device.folder,
+        ...known.flatMap((other) =>
+          isSameLogin(other.device, device) ? [other.device.folder] : [],
+        ),
+      ]),
+  });
+
   return StorageDevices.of({
     all,
     list: all.pipe(
@@ -1032,6 +1049,7 @@ const make = Effect.gen(function* () {
     ensureSealingKeys,
     readSecrets,
     writeSecret,
+    files,
   });
 });
 

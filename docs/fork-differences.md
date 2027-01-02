@@ -1566,6 +1566,13 @@ here and on machines linked with full access. Showing the recovery code stays in
 mobile you can back up, see the status, set a thread's behavior, and move threads;
 turning backups on, the recovery code, and restoring need web or desktop.
 
+**Agents know storage devices by name and work with the files there.** `t3_environment_links` stays
+upstream's and lists machines only. Its `notListed` text, the one line changed there, points to the
+fork's `t3_storage_devices_read`. The `t3_storage_files_*` tools list, search, copy, move and delete
+with T3 Code's own login ([`StorageFiles.ts`](../apps/server/src/storageDevices/StorageFiles.ts)), so
+agents need no SSH setup or mounted drive. A copy lands whole or not at all, deleting waits for the
+user's approval card, and T3 Code's own files and `.ssh` there are refused.
+
 Code: [`threadBackups/`](../apps/server/src/threadBackups),
 [`storageDevices/`](../apps/server/src/storageDevices), and
 [`threadBackups.ts`](../packages/client-runtime/src/state/threadBackups.ts). User guide:

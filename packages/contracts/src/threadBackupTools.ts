@@ -308,3 +308,81 @@ export const StorageDeviceUpdateResult = Schema.Struct({
   changed: Schema.Boolean,
 });
 export type StorageDeviceUpdateResult = typeof StorageDeviceUpdateResult.Type;
+
+/** On one line, so that a path cannot pass for another line of what a device answers. */
+const DevicePath = Schema.String.check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(4096),
+  Schema.isPattern(/^[^\u0000-\u001f\u007f]+$/),
+);
+const deviceId = TrimmedNonEmptyString.annotate({
+  description: "A device's `id` from `t3_storage_devices_read`.",
+});
+const StorageFileType = Schema.Literals(["file", "folder", "link", "other"]);
+
+export const StorageFilesListInput = Schema.Struct({
+  deviceId,
+  path: Schema.optionalKey(
+    DevicePath.annotate({
+      description:
+        "Absolute, or within the login's home folder, which is the default. Shared folders of a Synology NAS are under `/volume1`.",
+    }),
+  ),
+  query: Schema.optionalKey(
+    DevicePath.annotate({
+      description:
+        "Searches everything under `path` by name: part of one, or a pattern like `*.html`.",
+    }),
+  ),
+});
+export const StorageFilesListResult = Schema.Struct({
+  /** The folder's full path. Names are within it. */
+  path: Schema.String,
+  entries: Schema.Array(
+    Schema.Struct({
+      name: Schema.String,
+      type: StorageFileType,
+      /** Null for a folder. */
+      bytes: Schema.NullOr(NonNegativeInt),
+      modifiedAt: IsoDateTime,
+    }),
+  ),
+  /** How many were left out. */
+  more: NonNegativeInt,
+  freeBytes: Schema.NullOr(NonNegativeInt),
+});
+export type StorageFilesListResult = typeof StorageFilesListResult.Type;
+
+export const StorageFilesCopyInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  deviceId,
+  to: Schema.Literals(["device", "here"]),
+  localPath: DevicePath.annotate({ description: "Absolute, on the machine." }),
+  devicePath: DevicePath.annotate({
+    description: "Absolute, or within the login's home folder.",
+  }),
+  replace: Schema.optionalKey(
+    Schema.Boolean.annotate({
+      description: "Lets it overwrite a file. Folders are never overwritten.",
+    }),
+  ),
+});
+export const StorageFilesCopyResult = Schema.Struct({
+  /** Where the copy is. */
+  path: Schema.String,
+  type: StorageFileType,
+});
+export type StorageFilesCopyResult = typeof StorageFilesCopyResult.Type;
+
+export const StorageFilesMoveInput = Schema.Struct({
+  deviceId,
+  from: DevicePath,
+  to: DevicePath,
+});
+export const StorageFilesMoveResult = Schema.Struct({ path: Schema.String });
+
+export const StorageFilesDeleteInput = Schema.Struct({
+  deviceId,
+  paths: Schema.Array(DevicePath).check(Schema.isMinLength(1), Schema.isMaxLength(50)),
+});
+export const StorageFilesDeleteResult = Schema.Struct({ deleted: Schema.Array(Schema.String) });

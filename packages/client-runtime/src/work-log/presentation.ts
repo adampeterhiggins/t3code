@@ -1065,6 +1065,9 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "backup-restore":
     case "backup-delete":
     case "storage-device-update":
+    case "storage-files-copy":
+    case "storage-files-move":
+    case "storage-files-delete":
     case "thread-store":
     case "widget-set":
     case "widget-delete":
