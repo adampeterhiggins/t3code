@@ -18,6 +18,7 @@ import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as Equal from "effect/Equal";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -114,6 +115,15 @@ import {
   readFiling,
   recordGroups,
 } from "./organizationSync.ts";
+import {
+  forksInTheWay,
+  forksShowing,
+  inTheWay,
+  lastShown,
+  SHOWN_TABLES,
+  shownIn,
+  shownRows,
+} from "./shownByForks.ts";
 import {
   GROUP_TABLES,
   PROJECTS_TABLE,
@@ -218,6 +228,11 @@ export class HistoryImporter extends Context.Service<
       onProgress?: (progress: HistoryImportProgress) => Effect.Effect<void>,
       options?: HistoryImportOptions,
     ) => Effect.Effect<void, HistoryTransferError>;
+    /** Why the folder's copy of this thread cannot replace the one here, going by its forks here. */
+    readonly replaceRefusal: (
+      folder: string,
+      threadId: ThreadId,
+    ) => Effect.Effect<string | null, HistoryTransferError>;
     /**
      * Lands a thread that moved here under its own id, with its whole history. Every thread it
      * brings changes in one transaction. It refuses, and changes nothing, when the copy here
@@ -574,10 +589,18 @@ const make = Effect.gen(function* () {
     Effect.mapError(toTransferError("Could not read that history.")),
   );
 
-  const threadRows = (threadId: string) =>
-    THREAD_TABLES.toReversed().map(({ name, thread }) =>
-      sql.unsafe(`DELETE FROM ${name} WHERE ${thread} = ?`, [threadId]),
-    );
+  /** Deletes a thread's rows, but for what forks show of it through its run `shown`. */
+  const threadRows = (threadId: string, shown = -1) =>
+    THREAD_TABLES.toReversed().map(({ name, thread }) => {
+      const kept =
+        shown >= 0 && SHOWN_TABLES.has(name)
+          ? shownRows(name, threadId, shown)
+          : { sql: "0", values: [] };
+      return sql.unsafe(`DELETE FROM ${name} WHERE ${thread} = ? AND NOT ${kept.sql}`, [
+        threadId,
+        ...kept.values,
+      ]);
+    });
 
   const discardThread = (threadId: string) =>
     sql.withTransaction(
@@ -957,9 +980,34 @@ const make = Effect.gen(function* () {
     Effect.provideService(SqlClient.SqlClient, sql),
   );
 
+  const checkForks = Effect.fn("HistoryImporter.checkForks")(
+    function* (source: SqlClient.SqlClient, threadId: string) {
+      const forks = yield* forksShowing(threadId);
+      const blocking = yield* forksInTheWay(source, threadId, forks);
+      return { forks, refusal: blocking.length === 0 ? null : inTheWay(blocking) };
+    },
+    Effect.provideService(SqlClient.SqlClient, sql),
+  );
+
+  const replaceRefusal: HistoryImporter["Service"]["replaceRefusal"] = Effect.fn(
+    "HistoryImporter.replaceRefusal",
+  )(
+    function* (folder, threadId) {
+      const workDir = yield* scopedWorkDir;
+      const open = yield* openSource(folder, workDir);
+      const wanted = open.index.filter((thread) => thread.threadId === threadId);
+      const source = yield* currentSource(open, wanted, workDir);
+      return (yield* checkForks(source, threadId)).refusal;
+    },
+    Effect.scoped,
+    Effect.provide(services),
+    Effect.mapError(toTransferError("The forks of this thread could not be checked.")),
+  );
+
   /**
    * Puts a thread back as the source has it, in place of the one here or one that was deleted
-   * here. It changes in one transaction, so stopping or failing leaves what was there.
+   * here. What its forks show of it has to be the same there, and stays as it is. It changes in
+   * one transaction, so stopping or failing leaves what was there.
    */
   const replaceThread = Effect.fn("HistoryImporter.replaceThread")(function* (
     input: Omit<Parameters<typeof importThread>[0], "home"> & {
@@ -974,16 +1022,11 @@ const make = Effect.gen(function* () {
         readonly updated_at: string;
         readonly deleted_at: string | null;
         readonly running: number;
-        readonly shown: number;
       }>(
         `SELECT project_id, updated_at, deleted_at,
            EXISTS (SELECT 1 FROM orchestration_v2_projection_runs AS run
              WHERE run.thread_id = ?1
-               AND run.status IN ('preparing', 'queued', 'starting', 'running', 'waiting')) AS running,
-           EXISTS (SELECT 1 FROM ${THREADS_TABLE} AS fork
-             WHERE fork.deleted_at IS NULL AND json_valid(fork.payload_json)
-               AND json_extract(fork.payload_json, '$.forkedFrom.type') = 'run'
-               AND json_extract(fork.payload_json, '$.forkedFrom.threadId') = ?1) AS shown
+               AND run.status IN ('preparing', 'queued', 'starting', 'running', 'waiting')) AS running
          FROM ${THREADS_TABLE} WHERE thread_id = ?1`,
         [threadId],
       ),
@@ -993,14 +1036,15 @@ const make = Effect.gen(function* () {
     const refusal = (state: typeof here) =>
       state?.running === 1
         ? "It is running here. Stop it or wait for it, then restore it again."
-        : state?.shown === 1
-          ? "Another thread was forked from it and still shows its messages. Restore it as a new thread instead."
-          : state !== undefined &&
-              (state.deleted_at === null ? state.updated_at : null) !== input.expected
-            ? "It changed here in the meantime, so it was left as it is. Try again."
-            : null;
+        : state !== undefined &&
+            (state.deleted_at === null ? state.updated_at : null) !== input.expected
+          ? "It changed here in the meantime, so it was left as it is. Try again."
+          : null;
     const reason = refusal(here);
     if (reason !== null) return yield* Effect.fail(new UnreadableRow(reason));
+    const { forks, refusal: blocked } = yield* checkForks(source, threadId);
+    if (blocked !== null) return yield* Effect.fail(new UnreadableRow(blocked));
+    const shown = lastShown(forks);
     const { stored, thread } = yield* readSourceThread(source, {
       threadId,
       projectId:
@@ -1012,6 +1056,7 @@ const make = Effect.gen(function* () {
     const attachments = new Set<string>();
     const inserts: Array<Statement> = [];
     for (const table of input.tables) {
+      const isShown = yield* shownIn(source, table, threadId, shown);
       const columns = table.columns.map(quoteIdentifier).join(", ");
       const insert = `INSERT INTO ${table.name} (${columns}) VALUES (${table.columns.map(() => "?").join(", ")})`;
       for (const rowIds of yield* readRowChunks(source, table, threadId)) {
@@ -1024,6 +1069,7 @@ const make = Effect.gen(function* () {
           });
           if (checked instanceof UnreadableRow) return yield* Effect.fail(checked);
           for (const id of checked.attachmentIds) attachments.add(id);
+          if (isShown.has(row[table.key[0]!])) continue;
           inserts.push({
             sql: insert,
             values: table.columns.map((column) => checked.row[column] as string | number | null),
@@ -1058,7 +1104,9 @@ const make = Effect.gen(function* () {
         ],
         onlyIf: Effect.gen(function* () {
           if (refusal(yield* readHere) !== null) return false;
-          yield* sql.batch(threadRows(threadId));
+          // A fork made in the meantime can show more than was compared.
+          if (!Equal.equals(yield* forksShowing(threadId), forks)) return false;
+          yield* sql.batch(threadRows(threadId, shown));
           yield* runStatements(inserts);
           yield* sql`
             INSERT OR REPLACE INTO fork_history_imports
@@ -1727,7 +1775,14 @@ const make = Effect.gen(function* () {
     ),
   );
 
-  return HistoryImporter.of({ preview, import: importHistory, land, landed, recover });
+  return HistoryImporter.of({
+    preview,
+    import: importHistory,
+    replaceRefusal,
+    land,
+    landed,
+    recover,
+  });
 });
 
 export const layer = Layer.effect(HistoryImporter, make);

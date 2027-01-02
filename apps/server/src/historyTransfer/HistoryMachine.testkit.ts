@@ -216,6 +216,7 @@ export const carryOn = Effect.fnUntraced(function* (
   time: string,
   suffix = "later",
   running = false,
+  ordinal = 2,
 ) {
   const sink = yield* EventSink.EventSinkV2;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
@@ -247,7 +248,7 @@ export const carryOn = Effect.fnUntraced(function* (
         "run.created",
         makeRun(threadId, runId, now, {
           status,
-          ordinal: 2,
+          ordinal,
           providerThreadId,
           completedAt: running ? null : now,
         }),
@@ -284,6 +285,22 @@ export const carryOn = Effect.fnUntraced(function* (
     ],
   });
   yield* fileSystem.writeFileString(path.join(config.attachmentsDir, `${attachment}.png`), "png!");
+});
+
+/** A thread that shows `source` through its run `runId`. */
+export const forkThread = Effect.fnUntraced(function* (
+  name: string,
+  source: string,
+  runId: string,
+  overrides: Parameters<typeof makeThread>[2] = {},
+) {
+  const sink = yield* EventSink.EventSinkV2;
+  const thread = makeThread(ThreadId.make(name), at, {
+    projectId: ProjectId.make("widgets"),
+    forkedFrom: { type: "run", threadId: ThreadId.make(source), runId: RunId.make(runId) },
+    ...overrides,
+  });
+  yield* sink.write({ events: [threadCreatedEvent(`created:${name}`, thread)] });
 });
 
 export const seedProject = Effect.fnUntraced(function* (id: string, workspaceRoot: string) {

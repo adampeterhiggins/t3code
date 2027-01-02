@@ -84,6 +84,7 @@ import * as HistoryTransfer from "../historyTransfer/HistoryTransfer.ts";
 import { requireFreeSpace } from "../historyTransfer/historySource.ts";
 import { makeMapPath } from "../historyTransfer/homePaths.ts";
 import { matchProject, type TargetProject } from "../historyTransfer/projectMatching.ts";
+import { forksShowing } from "../historyTransfer/shownByForks.ts";
 import { THREADS_TABLE } from "../historyTransfer/tables.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import { makeStepRetention } from "../orchestration-v2/StepRetention.ts";
@@ -1702,12 +1703,36 @@ const make = Effect.gen(function* () {
     return { mode: "replace" as const, chosen, plan, only: only!, row };
   });
 
+  /** Refuses a `replace` that forks here are in the way of, before anything is saved or changed. */
+  const requireReplaceable = Effect.fn("ThreadBackups.requireReplaceable")(
+    function* (connection: Connection, { replaced }: RestorePlan) {
+      for (const candidate of replaced) {
+        const forks = yield* forksShowing(candidate.threadId).pipe(withReader);
+        // Only a thread with forks has to be fetched to tell.
+        if (forks.length === 0) continue;
+        const folder = yield* fetchArchive(
+          connection,
+          candidate.from,
+          [candidate],
+          yield* scopedWorkDir,
+          { tasks: false, attachments: false },
+        );
+        const refusal = yield* importer.replaceRefusal(folder, ThreadId.make(candidate.threadId));
+        if (refusal !== null) return yield* failure("selection", refusal);
+      }
+    },
+    Effect.scoped,
+    Effect.mapError(toBackupError("The forks of this thread could not be checked.")),
+  );
+
   const previewExact: ThreadBackups["Service"]["previewExact"] = Effect.fn(
     "ThreadBackups.previewExact",
   )(function* (input) {
-    const manifests = yield* look(yield* connect());
+    const connection = yield* connect();
+    const manifests = yield* look(connection);
     const here = yield* threadsHere(manifests);
     const { chosen, plan } = yield* planExact(input, manifests, here);
+    yield* requireReplaceable(connection, plan);
     return {
       threads: chosen.slice(0, LISTED_THREADS).map((candidate) => ({
         threadId: ThreadId.make(candidate.threadId),
@@ -1746,6 +1771,7 @@ const make = Effect.gen(function* () {
         );
       }
       const { only, plan, row } = exact;
+      yield* requireReplaceable(connection, plan);
       return yield* startRestore(connection, (onProgress) =>
         Effect.gen(function* () {
           // What is here now has to be safe before it goes, and no older version makes room for it.
