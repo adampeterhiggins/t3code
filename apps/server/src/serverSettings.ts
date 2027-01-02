@@ -465,6 +465,30 @@ export class ServerSettingsService extends Context.Service<
       options?: { readonly requireDecoded?: boolean },
     ) => Effect.Effect<A, E | ServerSettingsError, R>;
 
+    /**
+     * The settings as the file holds them, without an administrator's locks or a stand-in for a
+     * missing provider. Fails when it cannot be read.
+     */
+    readonly savedSettings: Effect.Effect<
+      {
+        readonly settings: ServerSettings;
+        /** What a setting the user did not choose is at. */
+        readonly defaults: ServerSettings;
+        /**
+         * `new` is one written where there was none, until `acceptNewFile`. Without it, what the
+         * file had before would look like something the user reset.
+         */
+        readonly file: "kept" | "missing" | "new";
+      },
+      ServerSettingsError
+    >;
+    readonly acceptNewFile: Effect.Effect<void>;
+
+    /** Sets whole values on the saved settings, which a patch would merge into what is there. */
+    readonly updateSavedSettings: (
+      update: (saved: ServerSettings) => ServerSettings,
+    ) => Effect.Effect<ServerSettings, ServerSettingsError>;
+
     readonly streamChanges: Stream.Stream<ServerSettings>;
 
     /** Subscribe before reading a snapshot to retain changes before lazy stream startup. */
@@ -543,6 +567,16 @@ const makeTest = Effect.fn("serverSettings.makeTest")(function* (
       ),
     withSettingsSnapshot: (use) =>
       writeSemaphore.withPermits(1)(getSettings.pipe(Effect.flatMap(use))),
+    savedSettings: Ref.get(currentSettingsRef).pipe(
+      Effect.map((settings) => ({
+        settings,
+        defaults: DEFAULT_SERVER_SETTINGS,
+        file: "kept" as const,
+      })),
+    ),
+    acceptNewFile: Effect.void,
+    updateSavedSettings: (update) =>
+      updateTestSettings((current) => Effect.sync(() => update(current))),
     get streamChanges() {
       return Stream.fromPubSub(changesPubSub);
     },
@@ -1307,6 +1341,8 @@ const make = Effect.gen(function* () {
   const writeSemaphore = yield* Semaphore.make(1);
   const cacheKey = "settings" as const;
   const changesPubSub = yield* PubSub.unbounded<ServerSettings>();
+  /** There from when a file is written where there was none until `acceptNewFile`. */
+  const newFileMarker = `${settingsPath}.new`;
   const startedRef = yield* Ref.make(false);
   const startedDeferred = yield* Deferred.make<void, ServerSettingsError>();
   const watcherScope = yield* Scope.make("sequential");
@@ -1366,6 +1402,7 @@ const make = Effect.gen(function* () {
               ),
             );
 
+      if (!(yield* fs.exists(settingsPath))) yield* fs.writeFileString(newFileMarker, "");
       return yield* writeFileStringAtomically({
         filePath: settingsPath,
         contents: `${sparseSettingsJson}\n`,
@@ -1891,18 +1928,22 @@ const make = Effect.gen(function* () {
     );
   };
 
-  const updateAndPersistSettings = (
+  /** `saved` is what is then in the file, `resolved` what applies. */
+  const persistUpdate = (
     patch: ServerSettingsPatch,
     update: (current: ServerSettings) => Effect.Effect<ServerSettings, ServerSettingsError>,
     guard?: (current: ServerSettings) => boolean,
-  ): Effect.Effect<ServerSettings, ServerSettingsError> =>
+  ): Effect.Effect<
+    { readonly saved: ServerSettings; readonly resolved: ServerSettings },
+    ServerSettingsError
+  > =>
     writeSemaphore.withPermits(1)(
       Effect.gen(function* () {
         const { settings: current, skippedProviderInstances } = yield* reloadDecodedSettings;
         if (guard) {
           // Stored settings contain redaction markers in place of the credentials being compared.
           const snapshot = yield* getMaterializedSettings;
-          if (!guard(snapshot)) return snapshot;
+          if (!guard(snapshot)) return { saved: current, resolved: snapshot };
         }
         // An older client echoes a reference as the redacted marker; restore it before vetting so
         // a removed provider's reference is cleared below rather than restored by persistence.
@@ -1977,9 +2018,11 @@ const make = Effect.gen(function* () {
           }).pipe(Effect.ensuring(bumpSecretWriteGeneration)),
         );
         yield* emitChange(resolved);
-        return resolved;
+        return { saved: next, resolved };
       }),
     );
+  const updateAndPersistSettings = (...input: Parameters<typeof persistUpdate>) =>
+    persistUpdate(...input).pipe(Effect.map(({ resolved }) => resolved));
 
   const withSettingsSnapshot: ServerSettingsService["Service"]["withSettingsSnapshot"] = (
     use,
@@ -2185,6 +2228,24 @@ const make = Effect.gen(function* () {
           Effect.succeed(applyProjectSettingsOverridesUpdate(current, projectId, update)),
       ),
     withSettingsSnapshot,
+    savedSettings: writeSemaphore.withPermits(1)(
+      Effect.gen(function* () {
+        const exists = yield* readConfigExists;
+        const { settings } = yield* reloadDecodedSettings;
+        const isNew = yield* fs.exists(newFileMarker).pipe(Effect.orElseSucceed(() => false));
+        // As loading fills them in.
+        const defaults = withIdleCompaction(
+          managed.defaults,
+          globalIdleCompaction(managed.defaults),
+        );
+        return { settings, defaults, file: exists ? (isNew ? "new" : "kept") : "missing" } as const;
+      }),
+    ),
+    acceptNewFile: fs.remove(newFileMarker, { force: true }).pipe(Effect.ignore),
+    updateSavedSettings: (update) =>
+      persistUpdate({}, (current) => Effect.sync(() => update(current))).pipe(
+        Effect.map(({ saved }) => saved),
+      ),
     get streamChanges() {
       return Stream.fromPubSub(changesPubSub);
     },

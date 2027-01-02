@@ -165,6 +165,9 @@ import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
 import * as DesktopBuilds from "./desktopBuilds/DesktopBuilds.ts";
 import * as MachineUpdates from "./desktopUpdate/MachineUpdates.ts";
+import * as SettingsClientUpdates from "./settingsSync/clientUpdates.ts";
+import * as SettingsSync from "./settingsSync/SettingsSync.ts";
+import { SettingsSyncError } from "@t3tools/contracts/settingsSync";
 import * as DesktopUpdateSetup from "./desktopBuilds/DesktopUpdateSetup.ts";
 import * as SigningCertificate from "./desktopBuilds/SigningCertificate.ts";
 import * as StorageDevices from "./storageDevices/StorageDevices.ts";
@@ -2405,6 +2408,9 @@ export const layerServerConfigWsRpc = (options: {
       const hostResources = yield* HostResources.HostResources;
       const deviceHostContext =
         yield* Effect.context<Effect.Services<ReturnType<typeof remoteSshDeviceHosts>>>();
+      const settingsSyncContext = yield* Effect.context<
+        SettingsSync.SettingsSync | ServerSettings.ServerSettingsService
+      >();
       const canManageProviders = currentSession.scopes.includes(AuthProvidersManageScope);
       const withMcpFailures = (
         providers: ReadonlyArray<ServerProvider>,
@@ -2606,9 +2612,16 @@ export const layerServerConfigWsRpc = (options: {
                 )
               : undefined;
             const nextPatch = { ...patch, ...(deviceHosts ? { deviceHosts } : {}) };
+            const approved = yield* SettingsClientUpdates.requireApproval(
+              currentSession,
+              nextPatch,
+            ).pipe(Effect.provide(settingsSyncContext));
             const settings = yield* providerInstanceMutation === undefined
               ? serverSettings.updateSettings(nextPatch)
               : serverSettings.updateProviderInstance(providerInstanceMutation, nextPatch);
+            yield* SettingsClientUpdates.passOn(currentSession, nextPatch, approved, settings).pipe(
+              Effect.provide(settingsSyncContext),
+            );
             const redacted = ServerSettings.redactServerSettingsForClient(settings, settingsClient);
             return sparseResult === true &&
               settingsDefaultsDigest === SERVER_SETTINGS_DEFAULTS_DIGEST
@@ -3634,6 +3647,7 @@ const layerWsRpc = (
         const storageDevices = yield* StorageDevices.StorageDevices;
         const desktopUpdateSetup = yield* DesktopUpdateSetup.DesktopUpdateSetup;
         const machineUpdates = yield* MachineUpdates.MachineUpdates;
+        const settingsSync = yield* SettingsSync.SettingsSync;
         const signingCertificate = yield* SigningCertificate.SigningCertificate;
         const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
         const captainClaims = yield* CaptainClaims.CaptainClaims;
@@ -4619,6 +4633,18 @@ const layerWsRpc = (
           [WS_METHODS.storageDevicesAdd]: (input) => storageDevices.add(input),
           [WS_METHODS.storageDevicesRemove]: ({ id }) => threadBackups.removeDevice(id),
           [WS_METHODS.userAnswersSend]: userSecrets.answerFromTerminal,
+          [WS_METHODS.settingsSyncSubscribe]: (_input) => settingsSync.overviews,
+          [WS_METHODS.settingsSyncPreview]: (input) => settingsSync.preview(input),
+          [WS_METHODS.settingsSyncUpdate]: (input) =>
+            // `t3` goes through the agents' tools, which ask the user first.
+            currentSession.subject === EnvironmentAuth.COMMAND_SUBJECT
+              ? Effect.fail(
+                  new SettingsSyncError({
+                    reason: "invalid",
+                    message: "Use `t3 settings sync` instead.",
+                  }),
+                )
+              : settingsSync.update(input),
           [WS_METHODS.desktopUpdatesStatus]: (_input) =>
             desktopUpdateSetup.status.pipe(Effect.map((setup) => ({ setup }))),
           [WS_METHODS.desktopUpdatesReplaceApp]: (_input) => desktopUpdateSetup.replaceApp,
@@ -5573,6 +5599,7 @@ export const layer = Layer.unwrap(
     const storageDevices = yield* StorageDevices.StorageDevices;
     const desktopUpdateSetup = yield* DesktopUpdateSetup.DesktopUpdateSetup;
     const machineUpdates = yield* MachineUpdates.MachineUpdates;
+    const settingsSync = yield* SettingsSync.SettingsSync;
     const signingCertificate = yield* SigningCertificate.SigningCertificate;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
     const captainClaims = yield* CaptainClaims.CaptainClaims;
@@ -5647,6 +5674,7 @@ export const layer = Layer.unwrap(
                   Layer.succeed(StorageDevices.StorageDevices, storageDevices),
                   Layer.succeed(DesktopUpdateSetup.DesktopUpdateSetup, desktopUpdateSetup),
                   Layer.succeed(MachineUpdates.MachineUpdates, machineUpdates),
+                  Layer.succeed(SettingsSync.SettingsSync, settingsSync),
                   Layer.succeed(SigningCertificate.SigningCertificate, signingCertificate),
                 ),
               ),

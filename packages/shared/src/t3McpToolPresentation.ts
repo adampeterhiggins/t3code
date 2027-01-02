@@ -73,6 +73,9 @@ export type T3McpToolSummaryAction =
   | "backup-status"
   | "backup-catch-up"
   | "backup-settings"
+  | "settings-read"
+  | "settings-update"
+  | "settings-sync"
   | "backup-restore"
   | "backup-delete"
   | "storage-device-update"
@@ -584,6 +587,12 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Change", "Changing", "Changed", "thread backup settings"],
     "backup-settings",
   ),
+  t3_settings_read: tool(["Read", "Reading", "Read", "T3 Code settings"], "settings-read"),
+  t3_settings_update: tool(
+    ["Change", "Changing", "Changed", "T3 Code settings"],
+    "settings-update",
+  ),
+  t3_settings_sync: tool(["Change", "Changing", "Changed", "how settings sync"], "settings-sync"),
   t3_backup_library: tool(["Browse", "Browsing", "Browsed", "thread backups"], "backup-status"),
   t3_backup_restore: tool(
     ["Restore", "Restoring", "Restored", "threads from a backup"],

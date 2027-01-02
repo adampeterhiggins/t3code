@@ -127,6 +127,7 @@ export const withLiveRpc = Effect.fn("cli.withLiveRpc")(function* <A, E, R>(
       environmentAuth.issueSession({
         scopes: AuthStandardClientScopes,
         label,
+        subject: EnvironmentAuth.COMMAND_SUBJECT,
         ttl: options?.ttl ?? SESSION_TTL,
       }),
       (session) =>

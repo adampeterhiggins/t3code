@@ -42,6 +42,7 @@ To work from a [phone or browser](./remote-access.md), keep that computer awake.
 
 ### Projects, automation & customization
 
+- [Keep settings the same on your machines](./settings-sync.md)
 - [Project settings, cleanup and scheduled tasks](./project-settings.md)
 - [Project configuration (`t3.json`) and actions](./t3-json.md)
 - [Projects with several repositories](./multi-repo-projects.md)

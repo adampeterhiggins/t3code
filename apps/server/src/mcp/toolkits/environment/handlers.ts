@@ -11,6 +11,7 @@ import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import type { HostPressureKind } from "@t3tools/contracts/resourceTelemetry";
 import type { ServerSettings } from "@t3tools/contracts/settings";
 import { mcpServerStartsEagerly } from "@t3tools/shared/agentTools";
+import { settingRisk } from "@t3tools/shared/settingsSync";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Environment from "../../../environment/ServerEnvironment.ts";
@@ -351,6 +352,20 @@ export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
         // The turn may have ended, or the thread's modes changed, while this waited for the lock.
         yield* check;
         const { settings } = yield* access;
+        const { settings: saved } = yield* settings.savedSettings.pipe(
+          Effect.mapError(unavailable),
+        );
+        const risky = Object.entries(patch).filter(
+          ([setting, value]) =>
+            value !== undefined &&
+            settingRisk(setting, value, { value: saved[setting as keyof typeof saved] }) !== null,
+        );
+        if (risky.length > 0) {
+          const names = risky.map(([setting]) => `\`${setting}\``).join(" and ");
+          return yield* invalid(
+            `The user has to agree to that change of ${names}. Make it with \`t3_settings_update\`, which asks them.`,
+          );
+        }
         return preferences(
           yield* settings.updateSettings(patch).pipe(Effect.mapError(unavailable)),
         );

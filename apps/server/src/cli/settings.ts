@@ -15,6 +15,7 @@ import * as Flag from "effect/cli/Flag";
 
 import {
   jsonFlag,
+  reportLiveErrors,
   loadLiveShell,
   LiveUsageError,
   resolveLiveProject,
@@ -25,6 +26,15 @@ import {
   loadLiveSettings,
   type LiveRpcClient,
 } from "./liveRpc.ts";
+import { confirmInTerminal, machineFlag, withMachineTools } from "./machineTools.ts";
+import {
+  formatReadings,
+  readOn,
+  SETTINGS_CLIENT,
+  settingsCompareCommand,
+  settingsSyncCommand,
+  updateOn,
+} from "./settingsMachines.ts";
 
 type JsonObject = Readonly<Record<string, unknown>>;
 
@@ -225,6 +235,33 @@ const printValues = (root: unknown, keys: ReadonlyArray<string>, json: boolean) 
   );
 };
 
+const noProject = reportLiveErrors(
+  Effect.fail(usage("--project goes with this machine only. Leave out --machine and --only-here.")),
+);
+
+/** Only what is not at its default, as a linked machine lists it. */
+const showOnMachine = Effect.fn("cli.settings.showOnMachine")(function* (flags: {
+  readonly baseDir: Option.Option<string>;
+  readonly machine: Option.Option<string>;
+  readonly project: Option.Option<string>;
+  readonly keys: ReadonlyArray<string>;
+  readonly json: boolean;
+}) {
+  if (Option.isSome(flags.project)) return yield* noProject;
+  yield* withMachineTools(
+    flags,
+    SETTINGS_CLIENT,
+    Effect.fn("cli.settings.showOnMachine.read")(function* (tools) {
+      const { settings } = yield* readOn(
+        tools,
+        flags.keys.length === 0 ? {} : { settings: flags.keys },
+      );
+      if (flags.json) return yield* printJson(settings);
+      for (const line of formatReadings(settings)) yield* Console.log(line);
+    }),
+  );
+});
+
 const settingsShowCommand = Command.make("show", {
   ...liveLocationFlags,
   keys: Argument.String("key").pipe(
@@ -232,13 +269,15 @@ const settingsShowCommand = Command.make("show", {
     Argument.variadic(),
   ),
   project: projectFlag,
+  machine: machineFlag,
   json: jsonFlag,
 }).pipe(
   Command.withDescription("Print the running server's settings. Secrets are never shown."),
-  Command.withHandler((flags) =>
-    withLiveRpc(
+  Command.withHandler((flags) => {
+    if (Option.isSome(flags.machine)) return showOnMachine(flags);
+    return withLiveRpc(
       flags,
-      "t3 settings",
+      SETTINGS_CLIENT,
       Effect.fn("cli.settings.show")(function* (client) {
         const settings = yield* readSettings(client);
         const root = yield* Option.match(flags.project, {
@@ -257,8 +296,8 @@ const settingsShowCommand = Command.make("show", {
         }
         yield* printValues(root, flags.keys, flags.json);
       }),
-    ),
-  ),
+    );
+  }),
 );
 
 const writeSettings = Effect.fn("cli.settings.write")(function* (
@@ -280,8 +319,18 @@ const writeSettings = Effect.fn("cli.settings.write")(function* (
         ? yield* buildResetPatch(current, input.key)
         : yield* buildSettingsPatch(current, input.key, input.value.set);
   const decoded = yield* validatePatch(patch);
+  const update = client[WS_METHODS.serverUpdateSettings]({ patch: decoded });
   const saved = encodeSettings(
-    yield* rpc(client[WS_METHODS.serverUpdateSettings]({ patch: decoded })),
+    yield* rpc(
+      update.pipe(
+        Effect.catchTags({
+          SettingConfirmationNeeded: ({ confirmation }) =>
+            confirmInTerminal(confirmation, (input) =>
+              rpc(client[WS_METHODS.userAnswersSend](input)),
+            ).pipe(Effect.andThen(update)),
+        }),
+      ),
+    ),
   );
   const root =
     projectId === undefined
@@ -290,6 +339,56 @@ const writeSettings = Effect.fn("cli.settings.write")(function* (
   yield* printValues(root, [input.key], false);
 });
 
+/** On a linked machine, or for this one alone: the way agents do it, which takes whole settings. */
+const writeOnMachine = Effect.fn("cli.settings.writeOnMachine")(function* (
+  flags: {
+    readonly baseDir: Option.Option<string>;
+    readonly machine: Option.Option<string>;
+    readonly project: Option.Option<string>;
+    readonly onlyHere: boolean;
+    readonly key: string;
+  },
+  value: { readonly set: unknown } | "unset",
+) {
+  if (Option.isSome(flags.project)) return yield* noProject;
+  yield* withMachineTools(
+    { ...flags, json: false },
+    SETTINGS_CLIENT,
+    Effect.fn("cli.settings.writeOnMachine.update")(function* (tools) {
+      const [top = flags.key] = flags.key.split(".");
+      const { settings } = yield* readOn(tools, { settings: [top] });
+      const current = { [top]: settings[0]?.value };
+      const [, ...rest] = splitKeyPath(current, flags.key);
+      const next =
+        value !== "unset"
+          ? setAtPath(current[top], rest, value.set)
+          : rest.length === 0
+            ? undefined
+            : deleteAtPath(current[top], rest);
+      const { changes, machines, changed } = yield* updateOn(tools, {
+        ...(next === undefined ? { reset: [top] } : { set: { [top]: next } }),
+        ...(flags.onlyHere ? { onlyHere: true } : {}),
+      });
+      for (const change of changes) {
+        yield* Console.log(
+          `${change.setting} = ${change.after === undefined ? "(not set)" : encodeJson(change.after)}`,
+        );
+      }
+      if (!changed) yield* Console.log("Nothing to change.");
+      else if (machines.length > 1) {
+        yield* Console.error(`For ${machines.map(({ machine }) => machine).join(", ")}.`);
+      } else if (flags.onlyHere) {
+        yield* Console.error("This machine keeps its own value from now on.");
+      }
+    }),
+  );
+});
+
+const onlyHereFlag = Flag.Boolean("only-here").pipe(
+  Flag.withDescription("While settings sync: this machine keeps its own value from now on."),
+  Flag.withDefault(false),
+);
+
 const settingsSetCommand = Command.make("set", {
   ...liveLocationFlags,
   key: keyArgument,
@@ -297,35 +396,48 @@ const settingsSetCommand = Command.make("set", {
     Argument.withDescription("New value, read as JSON when it parses (true, 3, null, {...})."),
   ),
   project: projectFlag,
+  machine: machineFlag,
+  onlyHere: onlyHereFlag,
 }).pipe(
-  Command.withDescription("Change a setting on the running server."),
-  Command.withHandler((flags) =>
-    withLiveRpc(flags, "t3 settings", (client) =>
-      writeSettings(client, {
-        key: flags.key,
-        project: flags.project,
-        value: { set: parseSettingValue(flags.value) },
-      }),
-    ),
+  Command.withDescription(
+    "Change a setting. While settings sync, the change reaches your other machines too.",
   ),
+  Command.withHandler((flags) => {
+    const value = { set: parseSettingValue(flags.value) };
+    return Option.isSome(flags.machine) || flags.onlyHere
+      ? writeOnMachine(flags, value)
+      : withLiveRpc(flags, SETTINGS_CLIENT, (client) =>
+          writeSettings(client, { key: flags.key, project: flags.project, value }),
+        );
+  }),
 );
 
 const settingsUnsetCommand = Command.make("unset", {
   ...liveLocationFlags,
   key: keyArgument,
   project: projectFlag,
+  machine: machineFlag,
+  onlyHere: onlyHereFlag,
 }).pipe(
   Command.withDescription(
     "Reset a setting to its default, or with --project remove the project's override.",
   ),
   Command.withHandler((flags) =>
-    withLiveRpc(flags, "t3 settings", (client) =>
-      writeSettings(client, { key: flags.key, project: flags.project, value: "unset" }),
-    ),
+    Option.isSome(flags.machine) || flags.onlyHere
+      ? writeOnMachine(flags, "unset")
+      : withLiveRpc(flags, SETTINGS_CLIENT, (client) =>
+          writeSettings(client, { key: flags.key, project: flags.project, value: "unset" }),
+        ),
   ),
 );
 
 export const settingsCommand = Command.make("settings").pipe(
-  Command.withDescription("Read and change the running server's settings."),
-  Command.withSubcommands([settingsShowCommand, settingsSetCommand, settingsUnsetCommand]),
+  Command.withDescription("Read and change settings, here or on your linked machines."),
+  Command.withSubcommands([
+    settingsShowCommand,
+    settingsSetCommand,
+    settingsUnsetCommand,
+    settingsCompareCommand,
+    settingsSyncCommand,
+  ]),
 );

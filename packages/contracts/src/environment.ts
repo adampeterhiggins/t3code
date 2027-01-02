@@ -275,6 +275,9 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   desktopBuilds: Schema.optionalKey(Schema.Boolean),
   /** Answers the `desktopUpdates` methods, and shares a signing certificate with linked Macs. */
   desktopUpdateSetup: Schema.optionalKey(Schema.Boolean),
+  /** Keeps its settings the same as linked machines' (`PEER_LINK_SETTINGS_SYNC_ROUTE`). Also marks
+      a server with the `settingsSync` methods. */
+  settingsSync: Schema.optionalKey(Schema.Boolean),
   /** `t3_thread_wait` with `untilDelegatedWorkSettled` names the waited run's own answer as
       `resultRun`, never a run another send started or its restart. */
   runScopedThreadWait: Schema.optionalKey(Schema.Boolean),

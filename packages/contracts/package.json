@@ -97,6 +97,7 @@
     "./secretRequest": "./src/secretRequest.ts",
     "./server": "./src/server.ts",
     "./settings": "./src/settings.ts",
+    "./settingsSync": "./src/settingsSync.ts",
     "./settingsSecretValue": "./src/settingsSecretValue.ts",
     "./slack": "./src/slack.ts",
     "./sourceControl": "./src/sourceControl.ts",

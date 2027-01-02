@@ -128,6 +128,7 @@ import * as ProviderRegistry from "./ProviderRegistry.ts";
 import { HistoryTransfer } from "../historyTransfer/HistoryTransfer.ts";
 import { MachineUpdates } from "../desktopUpdate/MachineUpdates.ts";
 import { ThreadBackups } from "../threadBackups/ThreadBackups.ts";
+import * as SettingsSync from "../settingsSync/SettingsSync.ts";
 import { StorageDevices } from "../storageDevices/StorageDevices.ts";
 import { DesktopBuilds } from "../desktopBuilds/DesktopBuilds.ts";
 import { SigningCertificate } from "../desktopBuilds/SigningCertificate.ts";
@@ -361,6 +362,7 @@ const layerAdvertisedTools = McpHttpServer.layerTools.pipe(
       Layer.mock(DesktopBuilds)({}),
       Layer.mock(SigningCertificate)({}),
       Layer.mock(MachineUpdates)({}),
+      SettingsSync.layerNoop,
     ),
   ),
 );

@@ -38,6 +38,24 @@ export const userIsHere = Effect.gen(function* () {
   return (yield* stdinIsTerminal) && !AGENT_SHELL_VARIABLES.some((name) => env[name] !== undefined);
 });
 
+/** Ends the command unless the user says yes, and tells the server when they do. */
+export const confirmInTerminal = Effect.fn("cli.machineTools.confirmInTerminal")(function* <E, R>(
+  confirmation: UserConfirmation,
+  answer: (input: typeof UserAnswersSendInput.Type) => Effect.Effect<unknown, E, R>,
+) {
+  if (!(yield* userIsHere)) {
+    return yield* new LiveUsageError({
+      detail: `${confirmation.question}\n\nNothing was changed. Only you can confirm this. Run the command yourself in a terminal outside T3 Code, or do it in T3 Code's Settings.`,
+    });
+  }
+  yield* Console.error(confirmation.question);
+  const confirmed = yield* Prompt.run(Prompt.Confirm({ message: "Go on?", initial: false })).pipe(
+    Effect.catchTags({ QuitError: () => Effect.succeed(false) }),
+  );
+  if (!confirmed) return yield* new LiveUsageError({ detail: "Nothing was changed." });
+  yield* answer({ approved: confirmation.id });
+});
+
 const findMachine = (flags: MachineFlags, label: string) =>
   Option.match(flags.machine, {
     onNone: () => Effect.undefined,
@@ -74,22 +92,8 @@ const makeMachineTools = (
       schema: S,
     ) => tools.call(tool, environmentId === undefined ? args : { ...args, environmentId }, schema),
     /** Ends the command unless the user says yes to this. */
-    confirm: Effect.fn("cli.machineTools.confirm")(function* (
-      confirmation: UserConfirmation | null,
-    ) {
-      if (confirmation === null) return;
-      if (!(yield* userIsHere)) {
-        return yield* new LiveUsageError({
-          detail: `${confirmation.question}\n\nNothing was changed. Only you can confirm this. Run the command yourself in a terminal outside T3 Code, or do it in T3 Code's Settings.`,
-        });
-      }
-      yield* Console.error(confirmation.question);
-      const confirmed = yield* Prompt.run(
-        Prompt.Confirm({ message: "Go on?", initial: false }),
-      ).pipe(Effect.catchTags({ QuitError: () => Effect.succeed(false) }));
-      if (!confirmed) return yield* new LiveUsageError({ detail: "Nothing was changed." });
-      yield* answer({ approved: confirmation.id });
-    }),
+    confirm: (confirmation: UserConfirmation | null) =>
+      confirmation === null ? Effect.void : confirmInTerminal(confirmation, answer),
     /** What to pass in a call in place of `secret`. */
     handOver: Effect.fn("cli.machineTools.handOver")(function* (secret: Redacted.Redacted<string>) {
       const { secretRef } = yield* answer({ secret });
