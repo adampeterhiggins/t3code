@@ -2252,6 +2252,10 @@ Code: [`desktopBuilds/`](../apps/server/src/desktopBuilds/),
 mobile counterparts. User guide:
 [updating.md](user/updating.md#update-the-desktop-app-from-your-own-machines).
 
+`make update-next` ends by having the running server tell every linked machine to look now, so the
+update button appears there without waiting for the hourly check. Nothing downloads or installs by
+itself because of it. A machine that is asleep looks when it wakes.
+
 There is no list of machines to maintain: link a Mac or add a storage device, and `make update-next`
 includes it. It refuses a checkout that lacks commits the latest release was built with, which would
 offer older code as a newer version; `FORCE=1` overrides it. Builds from before this looked for

@@ -42,6 +42,7 @@ function runRemoteUpdatesTest(
     readonly requests: Queue.Queue<DesktopTelemetryRequestDesktopUpdate>;
     readonly commits: Queue.Queue<DesktopTelemetryCommitDesktopUpdate>;
     readonly cancellations: Queue.Queue<DesktopTelemetryCancelDesktopUpdate>;
+    readonly checks: Queue.Queue<void>;
   }) => Effect.Effect<void, never, DesktopUpdates.DesktopUpdates | DesktopState.DesktopState>,
 ) {
   return Effect.scoped(
@@ -49,6 +50,7 @@ function runRemoteUpdatesTest(
       const requests = yield* Queue.unbounded<DesktopTelemetryRequestDesktopUpdate>();
       const commits = yield* Queue.unbounded<DesktopTelemetryCommitDesktopUpdate>();
       const cancellations = yield* Queue.unbounded<DesktopTelemetryCancelDesktopUpdate>();
+      const checks = yield* Queue.unbounded<void>();
       const reports: DesktopUpdateStatusReport[] = [];
       const terminals = yield* Queue.unbounded<DesktopUpdateStatusReport>();
       const publisher = DesktopTelemetryPublisher.DesktopTelemetryPublisher.of({
@@ -69,6 +71,7 @@ function runRemoteUpdatesTest(
         updateRequests: Stream.fromQueue(requests),
         updateCommits: Stream.fromQueue(commits),
         updateCancellations: Stream.fromQueue(cancellations),
+        updateChecks: Stream.fromQueue(checks),
       });
 
       const updates = yield* DesktopUpdates.DesktopUpdates;
@@ -83,6 +86,7 @@ function runRemoteUpdatesTest(
         requests,
         commits,
         cancellations,
+        checks,
       });
     }),
   ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
@@ -531,6 +535,25 @@ describe("DesktopRemoteUpdates", () => {
           terminalReports(reports).map((report) => report.outcome),
           ["ready-to-install"],
         );
+        assert.equal(harness.quitAndInstalls(), 0);
+      }),
+    );
+  });
+
+  it.effect("looks for an announced build without downloading or installing it", () => {
+    const harness = makeHarness();
+
+    return runRemoteUpdatesTest(harness, ({ checks }) =>
+      Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* Queue.offer(checks, undefined);
+        yield* settle;
+        assert.equal(harness.checkCount(), 1);
+        harness.emit("update-available", { version: "1.2.4" });
+        yield* settle;
+
+        assert.equal((yield* updates.getState).status, "available");
+        assert.equal(harness.downloadCount(), 0);
         assert.equal(harness.quitAndInstalls(), 0);
       }),
     );

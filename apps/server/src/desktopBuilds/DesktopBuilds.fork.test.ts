@@ -25,6 +25,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Queue from "effect/Queue";
 import * as Redacted from "effect/Redacted";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
@@ -47,6 +48,7 @@ import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as Sqlite from "../persistence/Sqlite.ts";
 import * as ProcessRunner from "../processRunner.ts";
+import * as DesktopTelemetryReceiver from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
 import * as DesktopBuilds from "./DesktopBuilds.ts";
 import * as DesktopBuildStore from "./DesktopBuildStore.ts";
 import * as DesktopUpdateSetup from "./DesktopUpdateSetup.ts";
@@ -198,8 +200,14 @@ const makeFleet = Effect.gen(function* () {
     const linking = yield* Layer.build(layerLinkingEnvironment(descriptorOf(id, label)));
     const keychain = yield* Ref.make<ReadonlyArray<MacSigning.SigningIdentity>>([]);
     const publicKeychain = yield* Ref.make<PublicKeychain>({ held: [], allowed: true });
+    const looks = yield* Queue.unbounded<void>();
     const built = yield* DesktopUpdateSetup.layer.pipe(
       Layer.provideMerge(DesktopBuilds.layer),
+      Layer.provide(
+        DesktopTelemetryReceiver.layerTest({
+          checkDesktopUpdate: Queue.offer(looks, undefined).pipe(Effect.asVoid),
+        }),
+      ),
       Layer.provideMerge(layerMachine(ssh, layerMac(keychain, publicKeychain))),
       Layer.provide(ProjectStore.layer.pipe(Layer.provide(Sqlite.layerMemory))),
       Layer.provide(ProcessRunner.layer.pipe(Layer.provide(NodeServices.layer))),
@@ -207,18 +215,26 @@ const makeFleet = Effect.gen(function* () {
       Layer.provide(FetchHttpClient.layer),
       Layer.build,
     );
-    return { links: Context.get(linking, PeerLinks.PeerLinks), built, keychain, publicKeychain };
+    return {
+      links: Context.get(linking, PeerLinks.PeerLinks),
+      built,
+      keychain,
+      publicKeychain,
+      looks,
+    };
   });
   const {
     built: airServices,
     keychain: airKeychain,
     publicKeychain: airPublicKeychain,
+    looks: airLooks,
   } = yield* machine("environment-air", "Air");
   const {
     built: mini,
     links,
     keychain,
     publicKeychain,
+    looks,
   } = yield* machine("environment-mini", "Mini");
   const air = yield* servePeer(
     descriptorOf("environment-air", "Air", { desktopBuilds: true, desktopUpdateSetup: true }),
@@ -228,6 +244,8 @@ const makeFleet = Effect.gen(function* () {
   return {
     home,
     air,
+    looks,
+    airLooks,
     machine,
     publicKeychain,
     airPublicKeychain,
@@ -291,6 +309,24 @@ describe("desktop builds across machines", () => {
       expect(yield* contentsOf(fleet.builds, "../statev2.sqlite")).toBeUndefined();
       // What a release here must number past, without opening the database that holds links.
       expect(versionOf(yield* fleet.miniStore.fleetNewest)).toBe("1.0.0-fork.20270101.10");
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("has linked machines and its own app look as soon as a build is announced", () =>
+    Effect.gen(function* () {
+      const fleet = yield* makeFleet;
+      yield* linkTo(fleet.links, fleet.air, "read-only");
+      const build = yield* writeBuild("1.0.0", "new");
+      const published = yield* fleet.miniStore.publish(build.directory);
+      yield* fleet.miniStore.announce(published);
+      yield* Queue.take(fleet.airLooks);
+      yield* Queue.take(fleet.looks);
+
+      // Asleep, it is skipped, and the app here still looks.
+      yield* Ref.set(fleet.air.asleep, true);
+      yield* fleet.miniStore.announce(published);
+      yield* Queue.take(fleet.looks);
+      expect(yield* Queue.size(fleet.airLooks)).toBe(0);
     }).pipe(Effect.provide(services)),
   );
 
@@ -396,6 +432,19 @@ describe("desktop builds across machines", () => {
       expect(
         yield* ask(PEER_LINK_DESKTOP_BUILD_ROUTE, { authorization: `Bearer ${agent.token}` }),
       ).toBe(403);
+
+      const announce = (headers: Record<string, string>) =>
+        HttpClient.execute(
+          HttpClientRequest.post(`${fleet.air.url}${PEER_LINK_DESKTOP_BUILD_ROUTE}`).pipe(
+            HttpClientRequest.setHeaders(headers),
+          ),
+        ).pipe(
+          Effect.map((response) => response.status),
+          Effect.provide(FetchHttpClient.layer),
+        );
+      expect(yield* announce({})).toBe(401);
+      expect(yield* announce({ authorization: `Bearer ${agent.token}` })).toBe(403);
+      expect(yield* Queue.size(fleet.airLooks)).toBe(0);
 
       const feed = `${DESKTOP_UPDATE_FEED_ROUTE}/${DESKTOP_BUILD_MANIFEST}`;
       expect(yield* ask(feed, {})).toBe(401);

@@ -163,6 +163,15 @@ const makeRoutes = Effect.gen(function* () {
     ),
   );
 
+  /** A linked machine says it has a new build. Installs nothing. */
+  const peerAnnouncementRoute = HttpRouter.add(
+    "POST",
+    PEER_LINK_DESKTOP_BUILD_ROUTE,
+    withLink(() =>
+      builds.lookNow.pipe(Effect.as(HttpServerResponse.empty({ status: 204, headers: HEADERS }))),
+    ),
+  );
+
   const peerStorageDevicesRoute = HttpRouter.add(
     "POST",
     PEER_LINK_STORAGE_DEVICES_ROUTE,
@@ -221,6 +230,7 @@ const makeRoutes = Effect.gen(function* () {
   return Layer.mergeAll(
     feedRoute,
     peerBuildRoute,
+    peerAnnouncementRoute,
     peerStorageDevicesRoute,
     peerCertificateRoute,
     installRoute,

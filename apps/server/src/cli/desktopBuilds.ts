@@ -94,6 +94,8 @@ const publishCommand = Command.make("publish", {
             ),
           { concurrency: 4, discard: true },
         );
+        // Last, so a machine that looks now can take it from a storage device.
+        yield* store.announce(build);
       }),
     ),
   ),
