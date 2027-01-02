@@ -621,6 +621,8 @@ export function formatUpdateElapsed(ms: number, resolve: MessageResolver = mSour
 export interface UpdateRunMachineView {
   readonly machine: UpdateRunMachine;
   readonly status: UpdateRunMachineStatus;
+  /** How much of its download is done, where the server says. */
+  readonly percent?: number | undefined;
   readonly restoredRetry: RestoredRetry | null;
 }
 

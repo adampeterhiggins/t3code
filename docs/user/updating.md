@@ -55,6 +55,9 @@ t3 environment update --all             # every linked machine, then this one
 The command waits until each machine is back on the new version, and fails if one is not. To update a
 linked machine, the link needs full access.
 
+While a desktop app downloads, you can ask the agent or run `--check` to see how far it is and which
+machine or storage device it comes from.
+
 A machine with running threads, background work or terminal commands is left alone, and you are told
 what is running. To update it anyway, tell the agent so or add `--stop-running-work`. Running threads
 are paused, and you can resume them afterwards.

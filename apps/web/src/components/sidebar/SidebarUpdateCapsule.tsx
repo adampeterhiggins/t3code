@@ -46,11 +46,15 @@ function useUpdateRunMachineViews(
       environmentIdsKey(run.machines.map(({ environmentId }) => environmentId)),
     ),
   );
-  return run.machines.map((machine, index) => ({
-    machine,
-    status: resolveUpdateRunMachineStatus(machine, updateStates[index]!),
-    restoredRetry: resolveRestoredRetry(machine, current, m),
-  }));
+  return run.machines.map((machine, index) => {
+    const state = updateStates[index]!;
+    return {
+      machine,
+      status: resolveUpdateRunMachineStatus(machine, state),
+      percent: state.status === "running" ? state.percent : undefined,
+      restoredRetry: resolveRestoredRetry(machine, current, m),
+    };
+  });
 }
 
 function restartSecondsLeft(run: UpdateEverythingRun, now: number): number | null {
@@ -204,7 +208,7 @@ export function SidebarUpdateCapsule({
               </Button>
             </div>
           ) : null}
-          {machines.map(({ machine, status }) => (
+          {machines.map(({ machine, status, percent }) => (
             <div key={machine.environmentId} className="flex min-w-0 flex-col">
               <div className="flex items-center justify-between gap-3">
                 <span dir="auto" className="truncate">
@@ -216,7 +220,9 @@ export function SidebarUpdateCapsule({
                     status === "failed" ? "text-destructive" : "text-muted-foreground",
                   )}
                 >
-                  {m(RUN_STATUS_LABELS[status])}
+                  {status === "downloading" && percent !== undefined
+                    ? m(msg`downloading ${{ percent }}%`)
+                    : m(RUN_STATUS_LABELS[status])}
                   {status !== "done" && status !== "failed" && status !== "waiting"
                     ? ` ${formatUpdateElapsed(now - machine.startedAt, m)}`
                     : ""}

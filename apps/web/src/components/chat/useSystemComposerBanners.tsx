@@ -295,7 +295,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
           serverUpdateState.status === "failed" ? (
             <ServerUpdateErrorText message={serverUpdateFailureText(serverUpdateState, messages)} />
           ) : (
-            serverUpdateStageLabel(serverUpdateState.stage, messages)
+            serverUpdateStageLabel(serverUpdateState, messages)
           ),
         actions: !updateFailed ? (
           disconnectAction

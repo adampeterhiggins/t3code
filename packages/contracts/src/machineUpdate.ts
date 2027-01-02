@@ -10,11 +10,20 @@ export const MachineUpdateRunningWork = Schema.Struct({
 });
 export type MachineUpdateRunningWork = typeof MachineUpdateRunningWork.Type;
 
+export const MachineUpdateDownload = Schema.Struct({
+  percent: Schema.Number,
+  /** The machine or storage device it comes from. Absent for a public release. */
+  from: Schema.optionalKey(Schema.String),
+  secondsSinceData: Schema.optionalKey(Schema.Number),
+});
+export type MachineUpdateDownload = typeof MachineUpdateDownload.Type;
+
 /** One update a machine was asked for. Kept in memory, so a restart that worked clears it. */
 export const MachineUpdateProgress = Schema.Struct({
   state: Schema.Literals(["downloading", "installing", "restarting", "failed"]),
   targetVersion: Schema.String,
   error: Schema.NullOr(Schema.String),
+  download: Schema.optionalKey(MachineUpdateDownload),
 });
 export type MachineUpdateProgress = typeof MachineUpdateProgress.Type;
 

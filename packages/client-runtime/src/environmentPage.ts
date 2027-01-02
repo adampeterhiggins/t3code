@@ -331,7 +331,9 @@ export function environmentUpdateView(
           ? resolve(msg("Restarting and reconnecting…"))
           : update.stage === "installing"
             ? resolve(msg("Installing update…"))
-            : resolve(msg("Downloading update…"));
+            : update.percent === undefined
+              ? resolve(msg("Downloading update…"))
+              : resolve(msg`Downloading ${{ percent: update.percent }}%`);
       return { ...base, kind: "running", title };
     }
     if (!input.connected && !outdated) return null;

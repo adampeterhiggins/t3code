@@ -2270,6 +2270,12 @@ update as the button in the app, for a background service as well as the desktop
 linked environments with full access. They refuse while threads, background work or terminal commands
 run on that machine, and look again once the download is done, before anything restarts.
 
+While a machine downloads an update, the status says how much is done. For a build from your own
+machines it also names the machine or storage device it comes from and how long ago data last arrived,
+so an agent can tell a slow download from a stuck one without looking on the machine. Updating a server
+from web, desktop or mobile shows the percentage too. A background service does not report one, and a
+machine on an older version shows only that it is downloading.
+
 Code: [`MachineUpdates.ts`](../apps/server/src/desktopUpdate/MachineUpdates.ts) and
 [`environmentUpdate.ts`](../apps/server/src/cli/environmentUpdate.ts). User guide:
 [updating.md](user/updating.md#ask-an-agent-or-use-the-command-line).

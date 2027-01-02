@@ -82,7 +82,7 @@ export const updateOutdatedHost = Effect.fn("clientRuntime.connection.updateOutd
   function* (
     environmentId: EnvironmentId,
     input: ServerSelfUpdateInput,
-    onStage: (stage: OutdatedHostUpdateStage) => Effect.Effect<void>,
+    onStage: (stage: OutdatedHostUpdateStage, percent?: number) => Effect.Effect<void>,
   ) {
     const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
     const webSocketConstructor = yield* Socket.WebSocketConstructor;
@@ -156,7 +156,7 @@ export const updateOutdatedHost = Effect.fn("clientRuntime.connection.updateOutd
                 ? Ref.set(terminal, Option.some(event.result))
                 : Effect.sync(() => {
                     receivedProgress = true;
-                  }).pipe(Effect.andThen(onStage(event.stage))),
+                  }).pipe(Effect.andThen(onStage(event.stage, event.percent))),
             ),
             Effect.exit,
           );

@@ -294,6 +294,8 @@ export type ServerUpdateState =
   | {
       readonly status: "running";
       readonly stage: ServerUpdateStage;
+      /** How much of the download is done, where the host says. */
+      readonly percent?: number;
       readonly fromVersion: string;
       readonly targetVersion: string;
       /** The service launcher's id for an accepted update, used to find its outcome later. */
@@ -571,6 +573,7 @@ function serverUpdateStateForProgressEvent(
         : event.result.method === "desktop-app" && event.result.desktopUpdateToken !== undefined
           ? "installing"
           : "resuming",
+    ...(event.type === "progress" && event.percent !== undefined ? { percent: event.percent } : {}),
     fromVersion,
     targetVersion,
     ...(event.type === "complete" && event.result.updateId !== undefined

@@ -306,9 +306,35 @@ describe("desktop builds across machines", () => {
         sourceCommit: "b".repeat(40),
       });
       expect(yield* contentsOf(fleet.builds, newer.zip)).toBe("newer");
+      expect(yield* fleet.builds.download).toMatchObject({
+        version: "1.0.0-fork.20270101.10",
+        from: "Air",
+        size: 5,
+        receivedBytes: 5,
+      });
       expect(yield* contentsOf(fleet.builds, "../statev2.sqlite")).toBeUndefined();
       // What a release here must number past, without opening the database that holds links.
       expect(versionOf(yield* fleet.miniStore.fleetNewest)).toBe("1.0.0-fork.20270101.10");
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("knows how far a download is while it runs, and forgets one that was cut off", () =>
+    Effect.gen(function* () {
+      const fleet = yield* makeFleet;
+      const build = yield* writeBuild("1.0.1", "x".repeat(300_000));
+      yield* fleet.miniStore.publish(build.directory);
+      yield* fleet.builds.check;
+      const file = Option.getOrThrow(yield* fleet.builds.file("offered", build.zip));
+      const during = yield* file.stream.pipe(
+        Stream.mapEffect(() => fleet.builds.download),
+        Stream.take(1),
+        Stream.runHead,
+        Effect.map(Option.getOrUndefined),
+      );
+      expect(during).toMatchObject({ version: "1.0.1", from: "this machine", size: 300_000 });
+      expect(during?.receivedBytes).toBeGreaterThan(0);
+      expect(during?.receivedBytes).toBeLessThan(300_000);
+      expect(yield* fleet.builds.download).toBeUndefined();
     }).pipe(Effect.provide(services)),
   );
 
