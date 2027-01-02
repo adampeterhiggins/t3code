@@ -651,8 +651,8 @@ editable. Names are stored by the [ThreadTabs service](../apps/server/src/thread
     being hidden. Their rows show a not-allowed cursor and a tooltip, and only the fork button
     opens them, so a stray click never forks (`matchesModelPickerLock` in `ModelPickerContent.tsx`).
   - The account picker forks the same way when the chosen account cannot take over the tab.
-- **Agents.** Over MCP, `t3_thread_tabs` lists a thread's group and `t3_thread_tab_open` opens a
-  tab in it: empty, or a native fork of a tab's latest (or chosen) response, on any model, with an
+- **Agents.** Over MCP, `t3_thread_tabs` lists a thread's group, here or on a machine linked with
+  full access, and `t3_thread_tab_open` opens a tab in one here: empty, or a native fork of a tab's latest (or chosen) response, on any model, with an
   optional first message. One service call, `ThreadTabs.open`, does what **New tab** or a
   model-picker fork does, then sends the message. The tab inherits its group's modes, so its group
   (and fork source) must sit within the caller's, and it records `startedBy` like a launched thread
@@ -1561,8 +1561,9 @@ What a change here has to keep:
   an agent's commands, even when the agent asked for a file.
 
 Agents and the command line (`t3 backup`, `t3 storage-devices`) can do what Settings does with backups
-and storage devices, and set a thread's **Backup behavior**, here and on machines linked with full
-access. Showing the recovery code stays in Settings. On mobile you can back up, see the status, set a thread's behavior, and move threads;
+and storage devices, set a thread's **Backup behavior**, and move threads to the device and back,
+here and on machines linked with full access. Showing the recovery code stays in Settings. On
+mobile you can back up, see the status, set a thread's behavior, and move threads;
 turning backups on, the recovery code, and restoring need web or desktop.
 
 Code: [`threadBackups/`](../apps/server/src/threadBackups),
@@ -2027,7 +2028,7 @@ Code: `CitationCommentPromptInput` in
 A message can be saved in a thread as a draft and sent later. Drafts are stored by the server per
 thread and streamed to every client, so they follow the user across web, desktop, and mobile;
 agents reach them through `t3_draft_list`, `t3_draft_create`, `t3_draft_send`, and
-`t3_draft_delete`. Saving claims the draft's uploads into the thread so the pending-upload sweep
+`t3_draft_delete`, here and on machines linked with full access. Saving claims the draft's uploads into the thread so the pending-upload sweep
 does not delete them. Opening a draft takes it off the server atomically, so two devices cannot
 both open it.
 
@@ -2448,7 +2449,8 @@ thread in one of the destination's worktrees, or on a pull request's branch: the
 checked out first, as when starting from it, so a checkout that fails moves nothing, and a new
 worktree gets the project's setup script.
 
-Agents need full-access/default permissions to move a thread. Clients offer the menu only on
+Agents need full-access/default permissions to move a thread, and a full-access link to move one between
+projects on a linked machine. Clients offer the menu only on
 servers with the `threadProjectMove` capability, and disable it while the thread runs, since a move
 ends the running turn. Threads with sibling chat tabs, bound schedules, pending requests, queued
 messages, or active delegated work must resolve those first; archived threads and subagents cannot

@@ -338,21 +338,27 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
       };
     }),
   ),
-  t3_thread_group_name: writesThread((input) =>
-    Effect.gen(function* () {
-      const { projection } = yield* readThread(input.threadId);
-      const tabs = yield* threadTabs;
-      return yield* tabs
-        .setName(projection.thread.id, input.name)
-        .pipe(Effect.mapError(unavailable));
-    }),
+  t3_thread_group_name: McpToolAccess.fullAccessLinksOnly(
+    "name chat tabs",
+    writesThread((input) =>
+      Effect.gen(function* () {
+        const { projection } = yield* readThread(input.threadId);
+        const tabs = yield* threadTabs;
+        return yield* tabs
+          .setName(projection.thread.id, input.name)
+          .pipe(Effect.mapError(unavailable));
+      }),
+    ),
   ),
-  t3_thread_tabs: McpToolAccess.reads((input) =>
-    Effect.gen(function* () {
-      const { projection } = yield* readThread(input.threadId);
-      const tabs = yield* threadTabs;
-      return yield* tabs.group(projection.thread.id).pipe(Effect.mapError(tabsFailure));
-    }),
+  t3_thread_tabs: McpToolAccess.fullAccessLinksOnly(
+    "list chat tabs",
+    McpToolAccess.reads((input) =>
+      Effect.gen(function* () {
+        const { projection } = yield* readThread(input.threadId);
+        const tabs = yield* threadTabs;
+        return yield* tabs.group(projection.thread.id).pipe(Effect.mapError(tabsFailure));
+      }),
+    ),
   ),
   // The new tab inherits its group's modes, or its fork source's, so both must sit within the
   // caller's limits; the orchestrator checks the fork source again when it copies them.

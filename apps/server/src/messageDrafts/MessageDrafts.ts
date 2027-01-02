@@ -21,6 +21,7 @@ import { OrchestrationMessageContext } from "@t3tools/contracts/composerContext"
 import {
   type OrchestrationV2Actor,
   type OrchestrationV2CreationSource,
+  type OrchestrationV2LinkedSender,
 } from "@t3tools/contracts/orchestrationV2";
 import { remapComposerContextAttachments } from "@t3tools/shared/composerContextReferences";
 import * as Context from "effect/Context";
@@ -82,6 +83,7 @@ export interface MessageDraftSender {
   readonly createdBy: OrchestrationV2Actor;
   readonly creationSource: OrchestrationV2CreationSource;
   readonly senderThreadId?: ThreadId;
+  readonly linkedSender?: OrchestrationV2LinkedSender;
 }
 
 export class MessageDrafts extends Context.Service<
@@ -279,6 +281,7 @@ const make = Effect.gen(function* () {
         commandId: CommandId.make(`message-draft:send:${uuid}`),
         messageId,
         ...(sender.senderThreadId === undefined ? {} : { senderThreadId: sender.senderThreadId }),
+        ...(sender.linkedSender === undefined ? {} : { linkedSender: sender.linkedSender }),
         text: draft.text,
         ...(draft.context === undefined ? {} : { context: draft.context }),
         attachments: draft.attachments,

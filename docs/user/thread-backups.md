@@ -70,11 +70,11 @@ t3 backup store <thread-id>              # move to the storage device
 t3 backup bring-back <thread-id>         # move to this machine
 ```
 
-Add `--machine <name>` to do any of these, except the last two, on a machine linked with full access. A recovery code is typed at a hidden prompt or read from standard input, never given as an option. Deleting, and anything else that loses data, needs you at a terminal outside T3 Code.
+Add `--machine <name>` to do any of these on a machine linked with full access. `bring-back` then brings the thread to that machine. A recovery code is typed at a hidden prompt or read from standard input, never given as an option. Deleting, and anything else that loses data, needs you at a terminal outside T3 Code.
 
 ## With agents
 
-Ask an agent to do any of this, here or on a machine linked with full access: back up, catch up, browse and restore, change the backup settings or one thread's **Backup behavior**, delete a machine's backups, or add, change and remove storage devices. It shows what a restore or a deletion would do first, and its answer says what changes, including for [app updates](./updating.md#update-the-desktop-app-from-your-own-machines).
+Ask an agent to do any of this, here or on a machine linked with full access: back up, catch up, browse and restore, move threads to the storage device and back, change the backup settings or one thread's **Backup behavior**, delete a machine's backups, or add, change and remove storage devices. It shows what a restore or a deletion would do first, and its answer says what changes, including for [app updates](./updating.md#update-the-desktop-app-from-your-own-machines).
 
 - **What loses data needs you.** T3 Code asks in the thread before it deletes backups, drops earlier versions, turns backups or automatic backups off, or removes or moves a device that a machine relies on. It asks the same way before it trusts a device it has not seen, or one whose host key changed. The agent cannot answer for you. Where T3 Code cannot ask, such as from another app's agent, do it in Settings.
 - **You are warned about the only copy.** When no other copy of a thread can be found, the question says so and names the threads, up to five. You can restore them first, or delete anyway. Threads that live on the storage device have to be moved to a machine first.

@@ -18,7 +18,7 @@ const make = Effect.gen(function* () {
     draftId: MessageDraftId,
     threadId: ThreadId | undefined,
   ) {
-    const { caller, projection } = yield* readThread(threadId);
+    const { caller, projection, scope } = yield* readThread(threadId);
     const draft = (yield* drafts.list).find(
       (entry) => entry.id === draftId && entry.threadId === projection.thread.id,
     );
@@ -28,26 +28,34 @@ const make = Effect.gen(function* () {
         detail: "No such draft in this thread. It may have been sent, opened, or deleted.",
       });
     }
-    return { caller, draft };
+    return { caller, draft, linkedSender: scope.client?.senderThread };
   });
+
+  /** Over a link with full access only: drafts are the user's own unsent messages. */
+  const overLinks = <P, A, E, R>(
+    declaration: McpToolAccess.Declaration<(params: P) => Effect.Effect<A, E, R>>,
+  ) => McpToolAccess.fullAccessLinksOnly("use message drafts", declaration);
 
   const writesDraftThread = <P extends { readonly threadId?: ThreadId | undefined }, A, E, R>(
     handle: (params: P) => Effect.Effect<A, E, R>,
-  ) => McpToolAccess.writesThreads((params: P) => [params.threadId], handle);
+  ) => overLinks(McpToolAccess.writesThreads((params: P) => [params.threadId], handle));
 
   return {
-    t3_draft_list: McpToolAccess.reads((input) =>
-      Effect.gen(function* () {
-        // Reading drafts needs the same capability as reading threads.
-        const threadId =
-          input.threadId === undefined
-            ? (yield* readCaller(), undefined)
-            : (yield* readThread(input.threadId)).projection.thread.id;
-        const all = yield* drafts.list;
-        return {
-          drafts: threadId === undefined ? all : all.filter((draft) => draft.threadId === threadId),
-        };
-      }),
+    t3_draft_list: overLinks(
+      McpToolAccess.reads((input) =>
+        Effect.gen(function* () {
+          // Reading drafts needs the same capability as reading threads.
+          const threadId =
+            input.threadId === undefined
+              ? (yield* readCaller(), undefined)
+              : (yield* readThread(input.threadId)).projection.thread.id;
+          const all = yield* drafts.list;
+          return {
+            drafts:
+              threadId === undefined ? all : all.filter((draft) => draft.threadId === threadId),
+          };
+        }),
+      ),
     ),
     t3_draft_create: writesDraftThread((input) =>
       Effect.gen(function* () {
@@ -62,13 +70,14 @@ const make = Effect.gen(function* () {
     ),
     t3_draft_send: writesDraftThread((input) =>
       Effect.gen(function* () {
-        const { caller, draft } = yield* draftInThread(input.draftId, input.threadId);
+        const { caller, draft, linkedSender } = yield* draftInThread(input.draftId, input.threadId);
         return yield* drafts.send(
           { draftId: draft.id, mode: input.mode ?? "auto" },
           {
             createdBy: "agent",
             creationSource: "mcp",
             ...(caller === undefined ? {} : { senderThreadId: caller.id }),
+            ...(linkedSender === undefined ? {} : { linkedSender }),
           },
         );
       }),

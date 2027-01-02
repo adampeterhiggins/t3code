@@ -407,6 +407,23 @@ export const beforeForwarding = <P, A, E, R, E2, R2>(
     prepared,
   );
 
+/**
+ * `declaration`, refused over a link below full access. `what` names it after "cannot". Work such a
+ * link started in a thread here keeps its own rules.
+ */
+export const fullAccessLinksOnly = <P, A, E, R>(
+  what: string,
+  declaration: Declaration<(params: P) => Effect.Effect<A, E, R>>,
+) =>
+  declare(
+    (params: P) =>
+      McpInvocationContext.McpInvocationContext.pipe(
+        Effect.flatMap((scope) => assertNotLinked({ scope, caller: undefined }, what)),
+        Effect.andThen(checkedHandler(declaration)(params)),
+      ),
+    remoteCheckOf(declaration) as RemoteCheck<P> | undefined,
+  );
+
 const fullAccessRequired =
   "Changing projects or environment settings needs a live full-access/default calling thread or a full-access client.";
 const changesEnvironment = "change projects or environment settings";

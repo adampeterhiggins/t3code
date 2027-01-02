@@ -21,7 +21,6 @@ import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import type * as Redacted from "effect/Redacted";
-import * as Stream from "effect/Stream";
 import * as Argument from "effect/cli/Argument";
 import * as Command from "effect/cli/Command";
 import * as Flag from "effect/cli/Flag";
@@ -32,13 +31,11 @@ import {
   formatBehind,
   formatImported,
   formatPreview,
-  IMPORT_SESSION_TTL,
   makeProgress,
 } from "./history.ts";
 import {
   formatLocalMinute,
   jsonFlag,
-  type LiveRpcClient,
   LiveRpcFailedError,
   LiveUsageError,
   liveLocationFlags,
@@ -57,7 +54,6 @@ import {
 
 const CLIENT = "t3 backup cli";
 const CODE_PROMPT = "Paste the recovery code:";
-const LONG = { ttl: IMPORT_SESSION_TTL };
 const SIZE_UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
 
 const formatBytes = (bytes: number) => {
@@ -145,34 +141,6 @@ const followTransfer = Effect.fn("cli.backup.followTransfer")(function* (
       ),
   );
   return job.status === "completed" ? job : yield* stopped(job.error);
-});
-
-/** Shows how a backup or a move gets on until it is over. Ctrl-C stops it too. */
-const followJob = Effect.fn("cli.backup.followJob")(function* (
-  client: LiveRpcClient,
-  started: ThreadBackupJob,
-) {
-  let shown = 0;
-  const last = yield* rpc(
-    client[WS_METHODS.threadBackupsSubscribe]({}).pipe(
-      Stream.map(({ job }) => job),
-      Stream.filter((job) => job?.id === started.id),
-      Stream.tap((job) => {
-        if (job?.status !== "running" || job.threadsDone < shown + 100) return Effect.void;
-        shown = job.threadsDone;
-        return Console.error(
-          `${job.threadsDone}/${job.threadsTotal} threads, ${formatBytes(job.bytesSent)} sent`,
-        );
-      }),
-      Stream.filter((job) => job?.status !== "running"),
-      Stream.runHead,
-    ),
-  ).pipe(Effect.onInterrupt(() => client[WS_METHODS.threadBackupsCancel]({}).pipe(Effect.ignore)));
-  const job = Option.getOrUndefined(last);
-  if (job?.status === "completed") return job;
-  return yield* new LiveRpcFailedError({
-    detail: job?.error ?? "It was stopped before it finished.",
-  });
 });
 
 const formatStatus = (status: ThreadBackupStatus) => {
@@ -717,46 +685,43 @@ const threadsArgument = Argument.String("thread").pipe(
   Argument.atLeast(1),
 );
 
-const storeCommand = Command.make("store", {
-  ...liveLocationFlags,
-  threads: threadsArgument,
-}).pipe(
-  Command.withDescription(
-    "Move threads to the storage device. Their conversation stays readable here; the steps agents took move there.",
-  ),
-  Command.withHandler((flags) =>
-    withLiveRpc(
-      flags,
-      CLIENT,
-      Effect.fn("cli.backup.store")(function* (client) {
-        const threadIds = flags.threads.map((id) => ThreadId.make(id));
-        const started = yield* rpc(client[WS_METHODS.threadBackupsStoreThreads]({ threadIds }));
-        yield* followJob(client, started);
-        yield* Console.log(`Moved ${count(threadIds.length, "thread")} to the storage device.`);
-      }),
-      LONG,
+const makeMoveCommand = <const Name extends string>(
+  name: Name,
+  to: "device" | "here",
+  description: string,
+) =>
+  Command.make(name, { ...commonFlags, threads: threadsArgument }).pipe(
+    Command.withDescription(description),
+    Command.withHandler((flags) =>
+      withMachineTools(
+        flags,
+        CLIENT,
+        Effect.fn(`cli.backup.${name}`)(function* (tools) {
+          const threadIds = flags.threads.map((id) => ThreadId.make(id));
+          const started = yield* tools.call("t3_thread_store", { threadIds, to }, ThreadBackupJob);
+          const job = yield* follow(tools, started, ({ status }) => status.job, showBackup());
+          if (job.status !== "completed") return yield* stopped(job.error);
+          if (flags.json) return yield* printJson(job);
+          const destination =
+            to === "device"
+              ? "the storage device"
+              : Option.getOrElse(flags.machine, () => "this machine");
+          yield* Console.log(`Moved ${count(threadIds.length, "thread")} to ${destination}.`);
+        }),
+      ),
     ),
-  ),
+  );
+
+const storeCommand = makeMoveCommand(
+  "store",
+  "device",
+  "Move threads to the storage device. Their conversation stays readable; the steps agents took move there.",
 );
 
-const bringBackCommand = Command.make("bring-back", {
-  ...liveLocationFlags,
-  threads: threadsArgument,
-}).pipe(
-  Command.withDescription("Move threads from the storage device to this machine."),
-  Command.withHandler((flags) =>
-    withLiveRpc(
-      flags,
-      CLIENT,
-      Effect.fn("cli.backup.bringBack")(function* (client) {
-        const threadIds = flags.threads.map((id) => ThreadId.make(id));
-        const started = yield* rpc(client[WS_METHODS.threadBackupsBringBackThreads]({ threadIds }));
-        yield* followJob(client, started);
-        yield* Console.log(`Moved ${count(threadIds.length, "thread")} to this machine.`);
-      }),
-      LONG,
-    ),
-  ),
+const bringBackCommand = makeMoveCommand(
+  "bring-back",
+  "here",
+  "Move threads from the storage device to this machine, or to the one in --machine.",
 );
 
 export const backupCommand = Command.make("backup").pipe(

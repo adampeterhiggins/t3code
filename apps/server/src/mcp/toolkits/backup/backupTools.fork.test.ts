@@ -85,6 +85,7 @@ interface Results {
   readonly t3_backup_library: ThreadBackupLibrary;
   readonly t3_backup_restore: ThreadBackupRestoreResult;
   readonly t3_backup_delete: typeof ThreadBackupDeleteResult.Type;
+  readonly t3_thread_store: { readonly status: string };
   readonly t3_storage_devices_read: typeof StorageDevicesReadResult.Type;
   readonly t3_storage_device_update: StorageDeviceUpdateResult;
 }
@@ -1153,6 +1154,61 @@ describe.concurrent("backup tools", () => {
     }).pipe(Effect.scoped, Effect.provide(services)),
   );
 
+  it.live("moves a linked machine's threads to the storage device and back", () =>
+    Effect.gen(function* () {
+      const fleet = yield* backedUp;
+      const { old } = fleet;
+      const laptop = yield* fleet.machine("laptop");
+      const on = yield* fleet.link(laptop, old, "full-access");
+      const one = { ...on, threadIds: ["one"] };
+      const settled = laptop.call("t3_backup_status", { ...on, wait: true });
+      const livesOn = (id: string) =>
+        Context.get(old.context, SqlClient.SqlClient)
+          .unsafe<{ readonly storedOn: string | null }>(
+            `SELECT payload_json ->> '$.storedOn.label' AS storedOn
+             FROM orchestration_v2_projection_threads WHERE thread_id = ?`,
+            [id],
+          )
+          .pipe(Effect.map((rows) => rows[0]!.storedOn));
+
+      yield* laptop.call("t3_thread_store", { ...one, to: "device" });
+      expect((yield* settled).status.job).toMatchObject({ kind: "store", status: "completed" });
+      expect([yield* livesOn("one"), yield* livesOn("two")]).toEqual(["nas", null]);
+      expect(yield* messageOf(laptop.call("t3_thread_store", { ...one, to: "device" }))).toContain(
+        "does not live on this machine",
+      );
+
+      yield* laptop.call("t3_thread_store", { ...one, to: "here" });
+      expect((yield* settled).status.job).toMatchObject({
+        kind: "bring-back",
+        status: "completed",
+      });
+      expect(yield* livesOn("one")).toBeNull();
+
+      yield* old.run(carryOn("one", LATER, "later", true));
+      expect(yield* messageOf(laptop.call("t3_thread_store", { ...one, to: "device" }))).toContain(
+        "is running",
+      );
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("says so when the linked machine has backups off, whatever is on here", () =>
+    Effect.gen(function* () {
+      const fleet = yield* backedUp;
+      const { old } = fleet;
+      const off = yield* fleet.link(old, yield* fleet.machine("laptop"), "full-access");
+      expect(
+        yield* messageOf(old.call("t3_thread_store", { ...off, threadIds: ["one"], to: "device" })),
+      ).toContain("Thread backups are off");
+      yield* old.call("t3_thread_store", { ...off, threadIds: ["one"], to: "here" });
+      const { job } = (yield* old.call("t3_backup_status", { ...off, wait: true })).status;
+      expect(job).toMatchObject({
+        status: "failed",
+        error: expect.stringContaining("Thread backups are off"),
+      });
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
   it.live("does none of it over a link below full access, or with an older T3 Code", () =>
     Effect.gen(function* () {
       const fleet = yield* backedUp;
@@ -1190,6 +1246,8 @@ describe.concurrent("backup tools", () => {
           machineId: old.descriptor.environmentId,
           dryRun: false,
         }),
+        limited.call("t3_thread_store", { ...on, threadIds: ["one"], to: "device" }),
+        limited.call("t3_thread_store", { ...on, threadIds: ["one"], to: "here" }),
         limited.call("t3_storage_devices_read", on),
         limited.call("t3_storage_device_update", {
           ...on,

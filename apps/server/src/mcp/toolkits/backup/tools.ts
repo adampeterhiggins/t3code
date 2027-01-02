@@ -1,4 +1,7 @@
-import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import {
+  OrchestratorMcpEnvironmentTarget,
+  OrchestratorMcpFailure,
+} from "@t3tools/contracts/orchestratorMcp";
 import {
   ThreadBackupJob,
   ThreadBackupLibrary,
@@ -103,8 +106,9 @@ const BackupDeleteTool = Tool.make("t3_backup_delete", {
 const ThreadStoreTool = Tool.make("t3_thread_store", {
   ...shared,
   description:
-    'Move threads from this machine to the backup storage device, such as a NAS, to free space here, or with `to: "here"` from there to this machine. Only when the user asks. A stored thread stays readable but cannot run until it is moved back. For another computer, use `t3_thread_handoff`. Runs in the background; check `t3_backup_status`. Live full-access or default caller thread only.',
+    'Move threads from this machine to the backup storage device, such as a NAS, to free space here, or with `to: "here"` from there to this machine. With `environmentId`, "here" is that machine. Only when the user asks. A stored thread stays readable but cannot run until it is moved back. For another computer, use `t3_thread_handoff`. Runs in the background; check `t3_backup_status`. Live full-access or default caller thread only.',
   parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
     threadIds: ThreadBackupMoveInput.fields.threadIds,
     to: Schema.Literals(["device", "here"]),
   }),

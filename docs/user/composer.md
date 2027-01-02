@@ -319,7 +319,7 @@ desktop, the command palette has **Save message as draft**, and you can bind
 composer has no **Save as draft**, because an unsent new thread is already kept as a draft.
 
 Agents can create, send, and delete drafts through the `t3_draft_*` MCP tools, for example to
-leave a follow-up for you to review.
+leave a follow-up for you to review, also on machines linked with full access.
 
 ## Voice input on web and desktop
 
