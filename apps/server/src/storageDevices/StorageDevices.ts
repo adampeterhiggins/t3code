@@ -665,33 +665,39 @@ const make = Effect.gen(function* () {
     { hostKey, verify },
   ) {
     const state = yield* read;
-    const before = state.own.find((own) => own.device.id === id)?.device;
-    if (before === undefined) {
+    const own = state.own.find((entry) => entry.device.id === id);
+    if (own === undefined) {
       return yield* new StorageDeviceError({
         reason: "storage",
         message: "That storage device was not added on this machine.",
       });
     }
+    const { device: before, sharedKeys } = own;
     const device: StorageDevice = { ...before, ...fields, id };
-    const moved = placeOf(device) !== placeOf(before);
-    if (moved || hostKey !== undefined) {
+    const isReconnected = placeOf(device) !== placeOf(before) || hostKey !== undefined;
+    if (isReconnected) {
       yield* requireFree(state, device);
       if (hostKey !== undefined) yield* trustHostKey(device, hostKey);
       yield* letIn(device, password);
       yield* verify(device);
+      // It may be another login, or have been set up anew. Linked machines still use it.
+      yield* Effect.forEach(sharedKeys, (key) => run(device, authorizeScript(key)), {
+        discard: true,
+      });
     }
     yield* update((current) => ({
       ...current,
-      own: current.own.map((own) =>
-        own.device.id === id
-          ? // Linked machines are let in again at their next check. It may have been set up anew.
-            {
-              ...own,
+      own: current.own.map((entry) =>
+        entry.device.id === id
+          ? {
+              ...entry,
               device,
-              sharedKeys:
-                hostKey === undefined && isSameLogin(device, before) ? own.sharedKeys : [],
+              // One let in meanwhile is let in again at its next check.
+              sharedKeys: isReconnected
+                ? entry.sharedKeys.filter((key) => sharedKeys.includes(key))
+                : entry.sharedKeys,
             }
-          : own,
+          : entry,
       ),
     }));
     return yield* summarize({ device, sharedBy: null });

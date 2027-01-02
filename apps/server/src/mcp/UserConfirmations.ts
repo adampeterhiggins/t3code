@@ -36,12 +36,15 @@ export const Asked = Context.Reference<Ref.Ref<ReadonlySet<string>>>(
 );
 const askedKey = (threadId: ThreadId, question: string) => `${threadId}\n${question}`;
 
-/** Whether `prompt`, which a thread waits on, is one of these. */
+/** Whether `prompt`, which a thread waits on, is one of these. While unknown, it may be. */
 export const isForUser = Effect.fn("UserConfirmations.isForUser")(function* (
   threadId: ThreadId,
-  prompt: string,
+  prompt: string | undefined,
 ) {
-  return (yield* Ref.get(yield* Asked)).has(askedKey(threadId, prompt));
+  const asked = yield* Ref.get(yield* Asked);
+  return prompt === undefined
+    ? [...asked].some((key) => key.startsWith(askedKey(threadId, "")))
+    : asked.has(askedKey(threadId, prompt));
 });
 
 export const approveFromTerminal = Effect.fn("UserConfirmations.approveFromTerminal")(function* (

@@ -44,10 +44,12 @@ export const ApprovalToolkitHandlersLive = McpToolAccess.toLayer(ApprovalToolkit
             candidate.type === "approval_request" && candidate.requestId === input.requestId,
         );
         if (
-          item?.type === "approval_request" &&
           input.decision !== "decline" &&
           input.decision !== "cancel" &&
-          (yield* UserConfirmations.isForUser(input.threadId, item.prompt ?? ""))
+          (yield* UserConfirmations.isForUser(
+            input.threadId,
+            item?.type === "approval_request" ? (item.prompt ?? undefined) : undefined,
+          ))
         ) {
           return yield* new OrchestratorMcpFailure({
             code: "capability_denied",

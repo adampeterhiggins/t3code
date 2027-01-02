@@ -63,7 +63,7 @@ const invalid = (message: string) =>
   new OrchestratorMcpFailure({ code: "invalid_request", message });
 
 /** `ref` as a `secretRef`. Anything else may be the secret itself, so it is never repeated. */
-export const requireRef = (param: string, ref: string) =>
+const requireRef = (param: string, ref: string) =>
   LOOKS_LIKE_A_REF.test(ref)
     ? Effect.void
     : Effect.fail(

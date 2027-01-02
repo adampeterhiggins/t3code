@@ -559,6 +559,18 @@ describe.concurrent("backup tools", () => {
       );
       yield* messageOf(old.call("t3_backup_settings_update", { keepDeletedDays: 7 }));
       expect(yield* old.asked).toEqual([expect.stringContaining("everything of 1 thread deleted")]);
+      // What one limit keeps does not hide what the other loses.
+      yield* old.call("t3_backup_settings_update", { keepDeletedDays: 11 });
+      yield* old.run(
+        Effect.flatMap(SqlClient.SqlClient, (sql) =>
+          sql.unsafe(
+            `UPDATE orchestration_v2_projection_threads SET deleted_at = '2026-01-01T00:00:00.000Z' WHERE thread_id = 'two'`,
+          ),
+        ),
+      );
+      const both = { keepVersions: 1, keepDeletedDays: 3650 };
+      yield* messageOf(old.call("t3_backup_settings_update", both));
+      expect(yield* old.asked).toEqual([expect.stringContaining("deletes 1 saved version ")]);
     }).pipe(Effect.scoped, Effect.provide(services)),
   );
 
@@ -678,10 +690,10 @@ describe.concurrent("backup tools", () => {
       expect(yield* messageOf(use(yield* fresh.type(code, 0)))).toMatch(/expired|no longer/);
       expect((yield* fresh.settle).settings?.deviceId).toBeNull();
       // Asked for as a file, it is not written to one.
-      const given = yield* fresh.typeForFile(code);
+      const given = yield* fresh.typeForFile(`Recovery code: ${code}`);
       expect(given).toEqual({ secretRef: expect.stringMatching(/^secret-ref:/) });
       expect(yield* fs.exists(`${fresh.config.secretsDir}/files`)).toBe(false);
-      const right = "secretRef" in given ? given.secretRef : "";
+      const right = yield* fresh.type(code);
       expect((yield* use(right)).settings.deviceId).toBe(deviceId);
       expect(yield* fresh.backups.recoveryCode).toBe(code);
       expect(yield* messageOf(use(right))).not.toBe("");
@@ -846,6 +858,20 @@ describe.concurrent("backup tools", () => {
         "did not confirm",
       );
       expect(yield* old.asked).toEqual([expect.stringContaining("for other machines too?")]);
+
+      // Connecting again, such as after a reinstall, does not make it forget who uses it.
+      yield* Ref.set(old.answer, true);
+      yield* fs.remove(`${home}/.ssh`, { recursive: true });
+      const passwordRef = yield* old.type(PASSWORD);
+      yield* old.call("t3_storage_device_update", { deviceId, device: {}, passwordRef });
+      expect((yield* other.call("t3_storage_devices_read")).devices[0]).toMatchObject({
+        status: "reachable",
+      });
+      yield* Ref.set(old.answer, false);
+      yield* messageOf(old.call("t3_storage_device_update", { deviceId, device: null }));
+      expect(yield* old.asked).toEqual([
+        expect.stringContaining("1 linked machine uses it through old"),
+      ]);
     }).pipe(Effect.scoped, Effect.provide(services)),
   );
 

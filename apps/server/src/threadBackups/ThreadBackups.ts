@@ -100,7 +100,6 @@ import {
   ManifestJson,
   pruned,
   reliedOnMarks,
-  type SavedThread,
   type SavedVersion,
   totalBytes,
   versionBytes,
@@ -1107,7 +1106,7 @@ const make = Effect.gen(function* () {
     keep: { readonly keepVersions: number; readonly keepDeletedDays: number },
   ) {
     const own = manifests.get(environmentId);
-    if (own === undefined) return { versions: 0, deletedThreads: 0 };
+    if (own === undefined) return { versions: new Set<object>(), threads: new Set<string>() };
     const reliedOn = reliedOnMarks(manifests, environmentId);
     // A backup takes note of what was deleted here since the last one before it clears out.
     const rows = yield* rowsHere;
@@ -1121,7 +1120,6 @@ const make = Effect.gen(function* () {
         }),
       ),
     };
-    const before = Object.values(current.threads);
     const after = pruned(current, {
       versions: keep.keepVersions,
       deletedSince: DateTime.formatIso(
@@ -1129,12 +1127,14 @@ const make = Effect.gen(function* () {
       ),
       reliedOn,
     }).threads;
-    const versions = (threads: ReadonlyArray<SavedThread>) =>
-      threads.reduce((total, entry) => total + entry.versions.length, 0);
-    const left = Object.values(after);
+    const left = new Set<object>(Object.values(after).flatMap(({ versions }) => versions));
     return {
-      versions: versions(before) - versions(left),
-      deletedThreads: before.length - left.length,
+      versions: new Set<object>(
+        Object.values(current.threads).flatMap(({ versions }) =>
+          versions.filter((version) => !left.has(version)),
+        ),
+      ),
+      threads: new Set(Object.keys(current.threads).filter((id) => after[id] === undefined)),
     };
   });
 
@@ -1164,9 +1164,13 @@ const make = Effect.gen(function* () {
     const effects: Array<string> = [];
     const questions: Array<string> = [];
     const isSwitched = after.deviceId !== null && before.deviceId !== after.deviceId;
-    const elsewhere = isSwitched
-      ? (yield* lookElsewhere(yield* findDevice(after.deviceId!))).manifests
-      : undefined;
+    const { vaultId } = yield* SubscriptionRef.get(state);
+    const isCodeMissing =
+      patch.deviceId != null && (vaultId === null || (yield* codesHere)[vaultId] === undefined);
+    const elsewhere =
+      isSwitched || isCodeMissing
+        ? (yield* lookElsewhere(yield* findDevice(after.deviceId!))).manifests
+        : undefined;
     if (before.deviceId !== after.deviceId) {
       if (after.deviceId === null) {
         const from = yield* deviceLabel(before.deviceId!);
@@ -1198,12 +1202,11 @@ const make = Effect.gen(function* () {
         if (!manifests.has(environmentId)) manifests = yield* look(yield* connect());
       }
       // At a device it comes back to, this machine's next backup clears out what has piled up too.
-      const now = isSwitched
-        ? { versions: 0, deletedThreads: 0 }
-        : yield* lostTo(manifests, before);
+      const now = isSwitched ? null : yield* lostTo(manifests, before);
       const then = yield* lostTo(manifests, after);
-      const versions = then.versions - now.versions;
-      const deletedThreads = then.deletedThreads - now.deletedThreads;
+      // One limit may keep what the other loses, so totals would hide a loss.
+      const versions = [...then.versions].filter((one) => now?.versions.has(one) !== true).length;
+      const deletedThreads = [...then.threads].filter((id) => now?.threads.has(id) !== true).length;
       if (versions > 0) {
         const where = after.deviceId === null ? "" : ` on ${yield* deviceLabel(after.deviceId)}`;
         const loss = `The next backup of ${machine}, which can start within minutes, deletes ${versions} saved ${versions === 1 ? "version" : "versions"} it has${where} now${deletedThreads === 0 ? "" : `, including everything of ${deletedThreads} ${deletedThreads === 1 ? "thread" : "threads"} deleted on it`}. That cannot be undone.`;

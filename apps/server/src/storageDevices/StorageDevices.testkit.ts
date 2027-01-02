@@ -5,7 +5,7 @@ import * as Layer from "effect/Layer";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-export const HOST_KEY = Buffer.from("the host key of the nas").toString("base64");
+const HOST_KEY = Buffer.from("the host key of the nas").toString("base64");
 /** Written to this file in the home folder, another key answers from then on. */
 export const HOST_KEY_FILE = ".host-key";
 

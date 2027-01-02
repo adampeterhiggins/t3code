@@ -32,7 +32,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as Metrics from "../observability/Metrics.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
-import { parseRecoveryCode } from "../threadBackups/recoveryCode.ts";
+import { hasRecoveryCode } from "../threadBackups/recoveryCode.ts";
 
 const SECRET_REF_PREFIX = "secret-ref:";
 const storeName = (ref: SecretRef) => `secret-request-${ref.slice(SECRET_REF_PREFIX.length)}`;
@@ -404,7 +404,7 @@ const make = Effect.gen(function* () {
             () => Effect.succeed(""),
           ),
         );
-        if (parseRecoveryCode(value) !== null) return { secretRef: ref };
+        if (hasRecoveryCode(value)) return { secretRef: ref };
       }
       if (fields === undefined) return { file: yield* deliver(undefined) };
       const files: Record<string, string> = {};

@@ -234,7 +234,7 @@ function makeSubcommandEntries(
     {
       name: "environment",
       description:
-        "Name this environment, or link other T3 Code environments so agents here can work there.",
+        "Name this environment, or link other T3 Code environments so agents here can work there, or update T3 Code on them.",
       load: () => import("./cli/environment.ts").then((m) => m.environmentCommand),
     },
     {

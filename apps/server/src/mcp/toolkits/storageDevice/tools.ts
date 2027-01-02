@@ -35,7 +35,7 @@ const shared = {
 const StorageDevicesReadTool = Tool.make("t3_storage_devices_read", {
   ...shared,
   description:
-    "List a machine's storage devices, such as a NAS, which keep thread backups and T3 Code updates: where each is, whether it answers, and the machine it was added on (`sharedBy`, null for this one).",
+    "List a machine's storage devices, such as a NAS, which keep thread backups, T3 Code updates, and the threads `t3_thread_store` moves there: where each is, whether it answers, and the machine it was added on (`sharedBy`, null for this one).",
   parameters: StorageDevicesReadInput,
   success: StorageDevicesReadResult,
 })
