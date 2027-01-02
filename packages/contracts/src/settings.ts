@@ -2455,11 +2455,13 @@ export type ServerSettingsWirePatch = typeof ServerSettingsWirePatch.Type;
 const ServerSettingsJsonCodec = Schema.toCodecJson(ServerSettings);
 const encodeServerSettingsJson = Schema.encodeSync(ServerSettingsJsonCodec);
 const decodeServerSettingsJson = Schema.decodeUnknownSync(ServerSettingsJsonCodec);
-const ENCODED_DEFAULT_SERVER_SETTINGS = encodeServerSettingsJson(
+/** The defaults as settings.json would hold them. */
+export const ENCODED_DEFAULT_SERVER_SETTINGS = encodeServerSettingsJson(
   DEFAULT_SERVER_SETTINGS,
 ) as Readonly<Record<string, unknown>>;
 
-const SPARSE_NESTED_SETTINGS_KEYS: ReadonlySet<string> = new Set([
+/** Settings of several choices, sparse in each of them. */
+export const SPARSE_NESTED_SETTINGS_KEYS: ReadonlySet<string> = new Set([
   "storageCleanup",
   "agentFeedback",
   "cloudSpeechCredentials",

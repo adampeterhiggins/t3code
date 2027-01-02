@@ -102,6 +102,7 @@ import * as SecretResolver from "../src/secrets/SecretResolver.ts";
 import * as ServerLifecycleEvents from "../src/serverLifecycleEvents.ts";
 import * as ServerRuntimeStartup from "../src/serverRuntimeStartup.ts";
 import * as ServerSettings from "../src/serverSettings.ts";
+import * as SettingsSync from "../src/settingsSync/SettingsSync.ts";
 import * as SourceControlBuiltInDrivers from "../src/sourceControl/builtInDrivers.ts";
 import * as SourceControlProviderRegistry from "../src/sourceControl/SourceControlProviderRegistry.ts";
 import * as SourceControlRepositoryService from "../src/sourceControl/SourceControlRepositoryService.ts";
@@ -244,6 +245,7 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
     VcsProjectConfig.layer,
     TaskFolderStore.layer,
     LayoutCommandApprovals.layer,
+    SettingsSync.layerNoop,
     Layer.succeed(
       VcsProcess.VcsProcess,
       VcsProcess.VcsProcess.of({

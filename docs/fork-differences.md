@@ -2344,6 +2344,22 @@ remote clients and agents from turning off the access they connect through, and 
 reply before it relaunches ([`DesktopAppActivation.ts`](../apps/desktop/src/app/DesktopAppActivation.ts)).
 User guide: [command-line.md](user/command-line.md).
 
+## Settings stay the same on linked machines
+
+Upstream edits settings one environment at a time, or in bulk on the connected ones. The fork keeps
+them in sync: turned on once, every setting that does not belong to one machine or hold a credential
+follows on all linked machines, including those that were off, without a client open. Any setting can
+be excepted on one machine or all. Turning it on previews what changes on each machine first.
+
+Agents get `t3_settings_read`, `t3_settings_update` and `t3_settings_sync`, and `t3 settings` gains
+`compare`, `sync` and `--machine`. T3 Code asks the user before a change that loosens permissions,
+deletes data, costs money or opens a machine to others, once for all machines it reaches.
+
+Code: [`settingsSync/`](../apps/server/src/settingsSync),
+[`packages/shared/src/settingsSync.ts`](../packages/shared/src/settingsSync.ts) and
+[`toolkits/settings`](../apps/server/src/mcp/toolkits/settings). User guide:
+[settings-sync.md](./user/settings-sync.md). Design: [19_settings-sync.md](./internals/19_settings-sync.md).
+
 ## Agent access over MCP
 
 Two more MCP servers serve agents outside T3 Code. `/mcp/query` gives read-only access to the

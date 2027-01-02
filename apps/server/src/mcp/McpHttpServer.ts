@@ -112,6 +112,8 @@ import { HistoryToolkit } from "./toolkits/history/tools.ts";
 import * as HistoryHandlers from "./toolkits/history/handlers.ts";
 import { EnvironmentToolkit } from "./toolkits/environment/tools.ts";
 import * as EnvironmentHandlers from "./toolkits/environment/handlers.ts";
+import { SettingsToolkit } from "./toolkits/settings/tools.ts";
+import * as SettingsHandlers from "./toolkits/settings/handlers.ts";
 import { ThemeToolkit } from "./toolkits/theme/tools.ts";
 import * as ThemeHandlers from "./toolkits/theme/handlers.ts";
 import { HomeWidgetToolkit } from "./toolkits/homeWidgets/tools.ts";
@@ -1823,6 +1825,7 @@ export const layerEnvironmentToolkit = servedToolkitRegistration(
 
 const layerHistoryToolkit = servedToolkitRegistration(HistoryToolkit, HistoryHandlers.layer);
 const layerBackupToolkit = servedToolkitRegistration(BackupToolkit, BackupHandlers.layer);
+const layerSettingsToolkit = servedToolkitRegistration(SettingsToolkit, SettingsHandlers.layer);
 const layerStorageDeviceToolkit = servedToolkitRegistration(
   StorageDeviceToolkit,
   StorageDeviceHandlers.layer,
@@ -1974,6 +1977,7 @@ export const layerTools = Layer.mergeAll(
   layerThemeToolkit,
   layerHistoryToolkit,
   layerBackupToolkit,
+  layerSettingsToolkit,
   layerStorageDeviceToolkit,
   layerThreadDeleteToolkit,
   layerMachineUpdateToolkit,

@@ -57,7 +57,10 @@ export const approveFromTerminal = Effect.fn("UserConfirmations.approveFromTermi
   );
 });
 
-const takeFromTerminal = Effect.fn("UserConfirmations.takeFromTerminal")(function* (id: string) {
+/** Whether the user approved this in a terminal. It counts once. */
+export const takeFromTerminal = Effect.fn("UserConfirmations.takeFromTerminal")(function* (
+  id: string,
+) {
   const now = yield* Clock.currentTimeMillis;
   return yield* Ref.modify(yield* Approved, (current) => {
     const left = new Map(current);

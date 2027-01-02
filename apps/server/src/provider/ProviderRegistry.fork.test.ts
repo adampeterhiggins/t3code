@@ -194,6 +194,9 @@ function makeMutableServerSettingsService(
     return {
       start: Effect.void,
       updateProjectSettingsOverrides: () => Effect.die("Unexpected project settings update"),
+      savedSettings: Effect.die("Unexpected read of the saved settings"),
+      acceptNewFile: Effect.void,
+      updateSavedSettings: () => Effect.die("Unexpected update of the saved settings"),
       ready: Effect.void,
       getSettings: Ref.get(settingsRef),
       updateSettings: (patch) =>

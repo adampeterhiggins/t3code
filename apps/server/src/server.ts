@@ -279,6 +279,9 @@ import * as GuestHttp from "./guest/http.ts";
 import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
 import * as DesktopBuilds from "./desktopBuilds/DesktopBuilds.ts";
 import * as DesktopBuildStore from "./desktopBuilds/DesktopBuildStore.ts";
+import * as SettingsSync from "./settingsSync/SettingsSync.ts";
+import * as SettingsSyncHttp from "./settingsSync/http.ts";
+import * as SettingsSyncPeers from "./settingsSync/SettingsSyncPeers.ts";
 import * as DesktopBuildsHttp from "./desktopBuilds/http.ts";
 import * as MachineUpdates from "./desktopUpdate/MachineUpdates.ts";
 import * as DesktopUpdateSetup from "./desktopBuilds/DesktopUpdateSetup.ts";
@@ -1271,6 +1274,7 @@ const layerMakeRoutes = Layer.mergeAll(
     GuestHttp.layer,
     LinkThreadHttp.layer,
     DesktopBuildsHttp.layer,
+    SettingsSyncHttp.layer,
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
@@ -1360,6 +1364,7 @@ const layerMakeRoutes = Layer.mergeAll(
       PeerForwarding.layer,
       PeerThreadRelay.layer,
       PeerClientPairing.layer,
+      SettingsSync.layer.pipe(Layer.provide(SettingsSyncPeers.layer)),
       DesktopUpdateSetup.layer.pipe(
         Layer.provideMerge(DesktopBuilds.layer),
         Layer.provideMerge(

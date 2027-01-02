@@ -1062,6 +1062,8 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "backup-start":
     case "backup-catch-up":
     case "backup-settings":
+    case "settings-update":
+    case "settings-sync":
     case "backup-restore":
     case "backup-delete":
     case "storage-device-update":

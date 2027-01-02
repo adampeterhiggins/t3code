@@ -55,6 +55,14 @@ import {
   SigningCertificateSharingInput,
 } from "./desktopUpdateSetup.ts";
 import {
+  SettingConfirmationNeeded,
+  SettingsSyncError,
+  SettingsSyncOverview,
+  SettingsSyncPreview,
+  SettingsSyncPreviewInput,
+  SettingsSyncUpdateInput,
+} from "./settingsSync.ts";
+import {
   MachineUpdateError,
   MachineUpdateStartInput,
   MachineUpdateStatus,
@@ -811,6 +819,9 @@ export const WS_METHODS = {
   storageDevicesAdd: "storageDevices.add",
   storageDevicesRemove: "storageDevices.remove",
   userAnswersSend: "userAnswers.send",
+  settingsSyncSubscribe: "settingsSync.subscribe",
+  settingsSyncPreview: "settingsSync.preview",
+  settingsSyncUpdate: "settingsSync.update",
   desktopUpdatesStatus: "desktopUpdates.status",
   desktopUpdatesReplaceApp: "desktopUpdates.replaceApp",
   desktopUpdatesCreateInstallLink: "desktopUpdates.createInstallLink",
@@ -1387,6 +1398,25 @@ const WsUserAnswersSendRpc = Rpc.make(WS_METHODS.userAnswersSend, {
   error: EnvironmentAuthorizationError,
 });
 
+const WsSettingsSyncSubscribeRpc = Rpc.make(WS_METHODS.settingsSyncSubscribe, {
+  payload: Schema.Struct({}),
+  success: SettingsSyncOverview,
+  error: EnvironmentAuthorizationError,
+  stream: true,
+});
+
+const WsSettingsSyncPreviewRpc = Rpc.make(WS_METHODS.settingsSyncPreview, {
+  payload: SettingsSyncPreviewInput,
+  success: SettingsSyncPreview,
+  error: Schema.Union([SettingsSyncError, EnvironmentAuthorizationError]),
+});
+
+const WsSettingsSyncUpdateRpc = Rpc.make(WS_METHODS.settingsSyncUpdate, {
+  payload: SettingsSyncUpdateInput,
+  success: SettingsSyncOverview,
+  error: Schema.Union([SettingsSyncError, EnvironmentAuthorizationError]),
+});
+
 const WsDesktopUpdatesStatusRpc = Rpc.make(WS_METHODS.desktopUpdatesStatus, {
   payload: Schema.Struct({}),
   success: DesktopUpdateStatusResult,
@@ -1471,7 +1501,11 @@ const WsServerUpdateSettingsRpc = Rpc.make(WS_METHODS.serverUpdateSettings, {
     settingsDefaultsDigest: Schema.optionalKey(TrimmedNonEmptyString),
   }),
   success: ServerSettingsUpdateResult,
-  error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
+  error: Schema.Union([
+    ServerSettingsError,
+    SettingConfirmationNeeded,
+    EnvironmentAuthorizationError,
+  ]),
 });
 
 const WsServerSuggestWorktreeCleanupIgnoredNamesRpc = Rpc.make(
@@ -3393,6 +3427,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsDesktopUpdatesReplaceAppRpc,
   WsDesktopUpdatesCreateInstallLinkRpc,
   WsDesktopUpdatesSetCertificateSharingRpc,
+  WsSettingsSyncSubscribeRpc,
+  WsSettingsSyncPreviewRpc,
+  WsSettingsSyncUpdateRpc,
   WsDesktopUpdatesAddCertificatesRpc,
   WsDesktopUpdatesPublicCertificatesRpc,
   WsDesktopUpdatesSetPublicCertificateRpc,

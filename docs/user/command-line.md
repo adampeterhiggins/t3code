@@ -59,7 +59,11 @@ t3 settings unset branchNamePrefix --project .
 
 `show` with no keys lists every setting by the name `set` accepts. Values are
 read as JSON when they parse and as text otherwise. `--project` reads or writes
-that project's override. Secrets are never printed.
+that project's override. Secrets are never printed. `--machine <name>` works on a linked machine
+instead, and `t3 settings compare` shows where your machines differ. `t3 settings sync` [keeps
+them the same](./settings-sync.md).
+
+`t3` asks in the terminal before a change that loosens what agents may do or deletes something.
 
 `t3 provider list` shows each provider's status, sign-in and version.
 `t3 provider refresh` checks them again, and `enable` or `disable <instance>`

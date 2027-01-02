@@ -1915,6 +1915,75 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "settings-read": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Read T3 Code settings ${{ count }} time`,
+                other: part`Read T3 Code settings ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to read T3 Code settings ${{ count }} time`,
+                other: part`Tried to read T3 Code settings ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "settings-update": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Changed T3 Code settings ${{ count }} time`,
+                other: part`Changed T3 Code settings ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to change T3 Code settings ${{ count }} time`,
+                other: part`Tried to change T3 Code settings ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "settings-sync": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Changed how settings sync ${{ count }} time`,
+                other: part`Changed how settings sync ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to change how settings sync ${{ count }} time`,
+                other: part`Tried to change how settings sync ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "backup-restore": {
       const count = selected.length;
       label = done

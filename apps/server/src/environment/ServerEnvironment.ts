@@ -349,6 +349,7 @@ export const make = Effect.gen(function* () {
       linkPairingForLink: true,
       desktopBuilds: true,
       desktopUpdateSetup: true,
+      settingsSync: true,
       threadImport: true,
       wholeThreadMove: BUILD_MIGRATION_HEAD,
       scratchHandoffGzip: true,

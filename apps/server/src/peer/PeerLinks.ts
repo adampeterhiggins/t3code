@@ -125,6 +125,11 @@ export class PeerLinks extends Context.Service<
     ) => Effect.Effect<Option.Option<PeerLinkSummary>, PeerLinkError>;
     /** The unexpired links' names, from what is stored, without asking any peer. */
     readonly names: Effect.Effect<ReadonlyArray<PeerLinkName>, PeerLinkError>;
+    /** Every stored link, expired ones too, without asking any peer. */
+    readonly linked: Effect.Effect<
+      ReadonlyArray<PeerLinkName & Pick<PeerLink, "access"> & { readonly expired: boolean }>,
+      PeerLinkError
+    >;
     /** The stored link, without asking the peer whether it answers. */
     readonly get: (
       environmentId: EnvironmentId,
@@ -809,15 +814,24 @@ const make = Effect.gen(function* () {
     });
   });
 
-  const names: PeerLinks["Service"]["names"] = Effect.gen(function* () {
+  const linked: PeerLinks["Service"]["linked"] = Effect.gen(function* () {
     const links = yield* Effect.forEach(yield* readRows, toLink);
     const now = yield* DateTime.now;
-    return links.flatMap((link) =>
-      DateTime.isGreaterThan(link.expiresAt, now)
-        ? [{ environmentId: link.environmentId, label: link.label }]
-        : [],
-    );
+    return links.map(({ environmentId, label, access, expiresAt }) => ({
+      environmentId,
+      label,
+      access,
+      expired: !DateTime.isGreaterThan(expiresAt, now),
+    }));
   });
+
+  const names: PeerLinks["Service"]["names"] = linked.pipe(
+    Effect.map((links) =>
+      links.flatMap(({ environmentId, label, expired }) =>
+        expired ? [] : [{ environmentId, label }],
+      ),
+    ),
+  );
 
   const get: PeerLinks["Service"]["get"] = (environmentId) =>
     readRow(environmentId).pipe(
@@ -1005,6 +1019,7 @@ const make = Effect.gen(function* () {
     list,
     summary,
     names,
+    linked,
     get,
     unlink,
     resolve,
