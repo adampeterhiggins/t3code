@@ -54,20 +54,6 @@ const hostKeyQuestion = (host: string, { hostKey, standing }: StorageDevices.Sto
       ? `Trust the storage device at ${host}?\nIt answers with the host key ${hostKey}. Check that the device itself shows the same one before you allow this.`
       : `Trust a different storage device at ${host}?\nIt now answers with the host key ${hostKey}, which is not the one trusted before. Something else may be answering in its place. Allow this only if you know why it changed, such as after a reinstall.`;
 
-/** One that a linked machine shares counts too: it would vanish under whatever uses it. */
-const requireNewPlace = Effect.fn("storageDevice.requireNewPlace")(function* (
-  device: Omit<StorageDevice, "id"> & { readonly id?: string },
-) {
-  const place = StorageDevices.placeOf(device);
-  const taken = (yield* (yield* StorageDevices.StorageDevices).all).find(
-    (known) => known.device.id !== device.id && StorageDevices.placeOf(known.device) === place,
-  );
-  if (taken === undefined) return;
-  return yield* invalid(
-    `That folder on ${device.host} is already here as ${taken.device.label}${taken.sharedBy === null ? "" : `, through ${taken.sharedBy.label}`}. Use its \`deviceId\`, ${taken.device.id}.`,
-  );
-});
-
 const planAdd = Effect.fn("storageDevice.planAdd")(function* (
   device: Omit<StorageDevice, "id">,
 ): Effect.fn.Return<
@@ -78,7 +64,6 @@ const planAdd = Effect.fn("storageDevice.planAdd")(function* (
   | ServerEnvironment.ServerEnvironment
 > {
   const devices = yield* StorageDevices.StorageDevices;
-  yield* requireNewPlace(device);
   const checked = yield* devices.check(device).pipe(Effect.mapError(refused));
   const certificates = yield* (yield* SigningCertificate.SigningCertificate).list;
   const { label } = yield* (yield* ServerEnvironment.ServerEnvironment).getDescriptor;
@@ -173,7 +158,6 @@ const planChange = Effect.fn("storageDevice.planChange")(function* (
     return { effects: [], question: null, needsPassword: false } satisfies Plan;
   }
   const devices = yield* StorageDevices.StorageDevices;
-  if (hasMoved) yield* requireNewPlace(after);
   const checked = yield* devices.check(after).pipe(Effect.mapError(refused));
   const certificates = yield* (yield* SigningCertificate.SigningCertificate).list;
   const others = `${machines(sharedWith)} may back up there or keep threads there. Unless all the files are at the new place, those backups stop and those threads cannot be opened.`;

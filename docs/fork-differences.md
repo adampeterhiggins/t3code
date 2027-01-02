@@ -2100,7 +2100,7 @@ offered one that macOS will install. If a newer build is signed differently, the
 A **storage device**, such as a NAS, is listed under **Settings → Environments → Storage devices**,
 apart from linked environments, so nothing that picks where an agent works can offer one. It holds
 copies of desktop builds, and [threads and their backups](#thread-locations-and-backups). Add it once, and linked machines with full access to each
-other share it. Each machine signs in over SSH with a key made only for this; the password is used
+other share it. A folder that is already there through a linked machine is not added a second time. Each machine signs in over SSH with a key made only for this; the password is used
 once and not kept. Three things to know:
 
 - The key gives a restricted login, with no terminal or port forwarding, but it can still run

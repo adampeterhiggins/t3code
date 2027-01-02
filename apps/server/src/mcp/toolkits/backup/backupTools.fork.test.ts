@@ -421,6 +421,21 @@ const join = Effect.fn("test.join")(function* ({ machine, code }: BackedUp, name
   return { ...other, deviceId };
 });
 
+/** What `here` learns when it next asks `there`, over their link, for its storage devices. */
+const learnDevices = Effect.fn("test.learnDevices")(function* (
+  here: BackedUp["old"],
+  there: BackedUp["old"],
+) {
+  const devices = Context.get(here.context, StorageDevices.StorageDevices);
+  const theirs = Context.get(there.context, StorageDevices.StorageDevices);
+  yield* devices.keepShared({
+    environmentId: there.descriptor.environmentId,
+    label: there.name,
+    shared: yield* theirs.shareWith(yield* devices.publicKey),
+  });
+  return devices;
+});
+
 const services = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodeHttpServer.layerTest);
 const messageOf = <A>(effect: Effect.Effect<A, { readonly message: string }>) =>
   effect.pipe(
@@ -888,21 +903,10 @@ describe.concurrent("backup tools", () => {
       const fs = yield* FileSystem.FileSystem;
       const { home, old, deviceId, machine } = yield* backedUp;
       const other = yield* machine("other");
-      const devices = Context.get(other.context, StorageDevices.StorageDevices);
-      const ofOld = Context.get(old.context, StorageDevices.StorageDevices);
-      yield* devices.keepShared({
-        environmentId: old.descriptor.environmentId,
-        label: "old",
-        shared: yield* ofOld.shareWith(yield* devices.publicKey),
-      });
+      yield* learnDevices(other, old);
       expect(
-        yield* messageOf(
-          other.call("t3_storage_device_update", {
-            device: nas,
-            passwordRef: yield* other.type(PASSWORD),
-          }),
-        ),
-      ).toContain(`through old. Use its \`deviceId\`, ${deviceId}`);
+        yield* messageOf(other.call("t3_storage_device_update", { device: nas, dryRun: true })),
+      ).toContain("through a linked machine");
 
       yield* fs.copy(`${home}/shared`, `${home}/moved`);
       yield* Ref.set(old.answer, false);
@@ -924,6 +928,52 @@ describe.concurrent("backup tools", () => {
       yield* messageOf(old.call("t3_storage_device_update", { deviceId, device: null }));
       expect(yield* old.asked).toEqual([
         expect.stringContaining("1 linked machine uses it through old"),
+      ]);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("keeps backups on when Settings adds a place that a linked machine shares", () =>
+    Effect.gen(function* () {
+      const { old, deviceId, code, machine } = yield* backedUp;
+      const other = yield* machine("other");
+      const devices = yield* learnDevices(other, old);
+      yield* other.call("t3_backup_settings_update", {
+        deviceId,
+        recoveryCodeRef: yield* other.type(code),
+      });
+      const password = Redacted.make(PASSWORD);
+      const added = yield* Effect.result(devices.add({ ...nas, port: null, password }));
+      expect((yield* other.backUp).status).toMatchObject({ error: null, state: "ready" });
+      expect(Result.isFailure(added) && added.failure.reason).toBe("already_added");
+
+      // Nor may another device take its place.
+      const spare = yield* devices.add({ ...nas, port: null, folder: "spare" });
+      const moved = yield* Effect.result(
+        other.backups.changeDevice(spare.id, { folder: nas.folder }),
+      );
+      expect(Result.isFailure(moved) && moved.failure.reason).toBe("already_added");
+      yield* other.call("t3_storage_device_update", {
+        deviceId: spare.id,
+        device: { folder: "attic" },
+      });
+      expect((yield* other.backUp).status).toMatchObject({ error: null, state: "ready" });
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("keeps working when two machines that each added a place are linked", () =>
+    Effect.gen(function* () {
+      const fleet = yield* backedUp;
+      const { old } = fleet;
+      const other = yield* join(fleet, "other");
+      const devices = yield* learnDevices(other, old);
+      expect((yield* other.backUp).status).toMatchObject({ error: null, state: "ready" });
+      const again = { deviceId: other.deviceId, device: {} };
+      yield* other.call("t3_storage_device_update", again);
+
+      // Without its own, it goes on with the linked machine's, which needs the same key.
+      yield* other.backups.removeDevice(other.deviceId);
+      expect(yield* devices.list).toMatchObject([
+        { id: fleet.deviceId, status: "reachable", sharedBy: { label: "old" } },
       ]);
     }).pipe(Effect.scoped, Effect.provide(services)),
   );

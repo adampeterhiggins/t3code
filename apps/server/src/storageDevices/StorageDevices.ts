@@ -152,9 +152,13 @@ export class StorageDevices extends Context.Service<
         readonly verify: (device: StorageDevice) => Effect.Effect<void, StorageDeviceError>;
       },
     ) => Effect.Effect<StorageDeviceSummary, StorageDeviceError>;
-    /** Asks for the host key without trusting it. Saves nothing. */
+    /**
+     * Asks for the host key without trusting it, and refuses a place another device has, as `add`
+     * and `change` do. Saves nothing.
+     */
     readonly check: (
-      place: StorageDevicePlace,
+      /** With the id of the device that is to be there, unless it is a new one. */
+      place: StorageDevicePlace & { readonly id?: string },
     ) => Effect.Effect<StorageDeviceCheck, StorageDeviceError>;
     readonly remove: (id: string) => Effect.Effect<StorageDeviceRemoveResult, StorageDeviceError>;
     readonly publicKey: Effect.Effect<string, StorageDeviceError>;
@@ -223,7 +227,7 @@ export const placeOf = (device: StorageDevicePlace) =>
   JSON.stringify([device.host.toLowerCase(), device.port ?? 22, device.username, device.folder]);
 
 const isSameLogin = (one: StorageDevice, other: StorageDevice) =>
-  one.host === other.host && one.port === other.port && one.username === other.username;
+  placeOf({ ...one, folder: "" }) === placeOf({ ...other, folder: "" });
 
 /** Within quotes, so a folder's spaces and quotes stay part of its name. */
 const remotePath = (device: StorageDevice, name: string) =>
@@ -546,7 +550,11 @@ const make = Effect.gen(function* () {
     Effect.catchTags({ PlatformError: (cause) => Effect.fail(storageFailed(cause)) }),
   );
   const check: StorageDevices["Service"]["check"] = (place) =>
-    Effect.map(askHostKey(place), (asked) => asked.check);
+    read.pipe(
+      Effect.flatMap((state) => requireFree(state, place)),
+      Effect.andThen(askHostKey(place)),
+      Effect.map((asked) => asked.check),
+    );
 
   /** Trusts `hostKey` when that is what answers, and nothing else. */
   const trustHostKey = Effect.fnUntraced(function* (place: StorageDevicePlace, hostKey: string) {
@@ -637,15 +645,25 @@ const make = Effect.gen(function* () {
     );
   });
 
-  const requireFree = (state: State, device: StorageDevice) =>
-    state.own.some((own) => own.device.id !== device.id && placeOf(own.device) === placeOf(device))
-      ? Effect.fail(
-          new StorageDeviceError({
-            reason: "already_added",
-            message: `That folder on ${device.host} is already added.`,
-          }),
-        )
-      : Effect.void;
+  /**
+   * `all` gives each place once, so a second id for one would hide the first, and backups and
+   * threads find their device by id. A device that is at the place already can stay.
+   */
+  const requireFree = (state: State, device: StorageDevicePlace & { readonly id?: string }) => {
+    const isThere = (other: StorageDevice) => placeOf(other) === placeOf(device);
+    const own = state.own.find((entry) => isThere(entry.device));
+    const isShared = state.shared.some(({ devices }) => devices.some(isThere));
+    if (own === undefined ? !isShared : own.device.id === device.id) return Effect.void;
+    return Effect.fail(
+      new StorageDeviceError({
+        reason: "already_added",
+        message:
+          own === undefined
+            ? "That folder is already in your storage devices, through a linked machine. Use that one."
+            : `That folder on ${device.host} is already added.`,
+      }),
+    );
+  };
 
   const add: StorageDevices["Service"]["add"] = Effect.fn("StorageDevices.add")(function* (
     { password, ...fields },
@@ -712,9 +730,13 @@ const make = Effect.gen(function* () {
         ...current,
         own: current.own.filter(({ device }) => device.id !== id),
       }));
-      // Another folder under the same login still needs the keys.
+      // Another folder under the same login still needs the keys, as does a linked machine's device.
       const forgetSecret = `rm -f ${secretPath(own.device)} ${recoverablePath(own.device)}`;
-      if (state.own.some((other) => other !== own && isSameLogin(other.device, own.device))) {
+      const others = [
+        ...state.own.filter((other) => other !== own).map(({ device }) => device),
+        ...state.shared.flatMap(({ devices }) => devices),
+      ];
+      if (others.some((other) => isSameLogin(other, own.device))) {
         yield* run(own.device, forgetSecret).pipe(Effect.ignore({ log: true }));
         return { removed: true, keysRemain: false };
       }
