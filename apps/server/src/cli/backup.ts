@@ -1,10 +1,25 @@
 import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
-import type { ThreadBackupJob, ThreadBackupStatus } from "@t3tools/contracts/threadBackup";
+import {
+  ThreadBackupJob,
+  ThreadBackupLibrary,
+  type ThreadBackupMachine,
+  type ThreadBackupSettings,
+  type ThreadBackupStatus,
+} from "@t3tools/contracts/threadBackup";
+import {
+  ThreadBackupCatchUpResult,
+  ThreadBackupDeleteResult,
+  ThreadBackupOverview,
+  ThreadBackupRestoreResult,
+  ThreadBackupSettingsResult,
+  StorageDevicesReadResult,
+} from "@t3tools/contracts/threadBackupTools";
+import type { HistoryTransferJob } from "@t3tools/contracts/historyTransfer";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import * as Redacted from "effect/Redacted";
+import type * as Redacted from "effect/Redacted";
 import * as Stream from "effect/Stream";
 import * as Argument from "effect/cli/Argument";
 import * as Command from "effect/cli/Command";
@@ -13,10 +28,11 @@ import * as Flag from "effect/cli/Flag";
 import {
   count,
   dryRunFlag,
-  followImport,
+  formatBehind,
   formatImported,
   formatPreview,
   IMPORT_SESSION_TTL,
+  makeProgress,
 } from "./history.ts";
 import {
   formatLocalMinute,
@@ -30,9 +46,16 @@ import {
   rpc,
   withLiveRpc,
 } from "./liveRpc.ts";
-import { readSecretFlag } from "./stdinSecret.ts";
+import {
+  machineFlag,
+  type MachineTools,
+  readTypedSecret,
+  userIsHere,
+  withMachineTools,
+} from "./machineTools.ts";
 
 const CLIENT = "t3 backup cli";
+const CODE_PROMPT = "Paste the recovery code:";
 const LONG = { ttl: IMPORT_SESSION_TTL };
 const SIZE_UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
 
@@ -59,18 +82,69 @@ const selectionOf = (flags: {
     : { projectIds: flags.project.map((id) => ProjectId.make(id)) }),
 });
 
-const readStatus = (client: LiveRpcClient) =>
-  rpc(client[WS_METHODS.threadBackupsSubscribe]({}).pipe(Stream.runHead)).pipe(
-    Effect.flatMap(
-      Option.match({
-        onNone: () =>
-          Effect.fail(
-            new LiveRpcFailedError({ detail: "The server did not say how backups are." }),
-          ),
-        onSome: Effect.succeed,
-      }),
+const readOverview = (tools: MachineTools, args = {}) =>
+  tools.call("t3_backup_status", args, ThreadBackupOverview);
+
+/** Asks until what was started is over. Ctrl-C stops it too. */
+const follow = Effect.fn("cli.backup.follow")(
+  function* <J extends { readonly id: string; readonly status: string }>(
+    tools: MachineTools,
+    started: J,
+    pick: (overview: ThreadBackupOverview) => J | null | undefined,
+    show: (job: J) => Effect.Effect<void>,
+  ) {
+    let job = started;
+    while (job.status === "running") {
+      yield* show(job);
+      yield* Effect.sleep("1 second");
+      const next = pick(yield* readOverview(tools));
+      if (next?.id !== started.id) {
+        return yield* new LiveRpcFailedError({
+          detail: "The server no longer knows how it went. It may have restarted.",
+        });
+      }
+      job = next;
+    }
+    return job;
+  },
+  (effect, tools) =>
+    effect.pipe(
+      Effect.onInterrupt(() => readOverview(tools, { cancel: true }).pipe(Effect.ignore)),
     ),
+);
+
+const showBackup = () => {
+  let shown = 0;
+  return (job: ThreadBackupJob) => {
+    if (job.threadsDone < shown + 100) return Effect.void;
+    shown = job.threadsDone;
+    return Console.error(
+      `${job.threadsDone}/${job.threadsTotal} threads, ${formatBytes(job.bytesSent)} sent`,
+    );
+  };
+};
+
+const stopped = (error: string | null) =>
+  new LiveRpcFailedError({ detail: error ?? "It was stopped before it finished." });
+
+const followTransfer = Effect.fn("cli.backup.followTransfer")(function* (
+  tools: MachineTools,
+  started: HistoryTransferJob,
+) {
+  const progress = makeProgress();
+  const job = yield* follow(
+    tools,
+    started,
+    ({ transfer }) => transfer,
+    (current) =>
+      progress(
+        current.phase,
+        current.threadsDone + current.failedThreadCount,
+        current.threadsTotal,
+      ),
   );
+  return job.status === "completed" ? job : yield* stopped(job.error);
+});
 
 /** Shows how a backup or a move gets on until it is over. Ctrl-C stops it too. */
 const followJob = Effect.fn("cli.backup.followJob")(function* (
@@ -125,14 +199,16 @@ const formatStatus = (status: ThreadBackupStatus) => {
   ];
 };
 
-const statusCommand = Command.make("status", { ...liveLocationFlags, json: jsonFlag }).pipe(
+const commonFlags = { ...liveLocationFlags, machine: machineFlag, json: jsonFlag };
+
+const statusCommand = Command.make("status", commonFlags).pipe(
   Command.withDescription("Say when threads were last backed up, and what went wrong."),
   Command.withHandler((flags) =>
-    withLiveRpc(
+    withMachineTools(
       flags,
       CLIENT,
-      Effect.fn("cli.backup.status")(function* (client) {
-        const status = yield* readStatus(client);
+      Effect.fn("cli.backup.status")(function* (tools) {
+        const { status } = yield* readOverview(tools);
         if (flags.json) return yield* printJson(status);
         for (const line of formatStatus(status)) yield* Console.log(line);
       }),
@@ -140,14 +216,36 @@ const statusCommand = Command.make("status", { ...liveLocationFlags, json: jsonF
   ),
 );
 
+/** Takes a name or an id, in whatever a machine has of them. */
+const findDevice = Effect.fn("cli.backup.findDevice")(function* (
+  devices: (typeof StorageDevicesReadResult.Type)["devices"],
+  wanted: string,
+) {
+  const named = devices.filter(({ label }) => label === wanted);
+  const found =
+    named.length === 1
+      ? { type: "found" as const, item: named[0]! }
+      : matchId(devices, ({ id }) => id, wanted);
+  if (found.type === "found") return found.item;
+  return yield* new LiveUsageError({
+    detail:
+      devices.length === 0
+        ? "There are no storage devices yet. Add one with `t3 storage-devices add`."
+        : `No single storage device matches '${wanted}'. There are: ${devices.map(({ label, id }) => `${label} (${id})`).join(", ")}.`,
+  });
+});
+
 const setupCommand = Command.make("setup", {
   ...liveLocationFlags,
+  machine: machineFlag,
   device: Argument.String("device").pipe(
-    Argument.withDescription("The storage device, by name or id. Add one in Settings first."),
+    Argument.withDescription(
+      "The storage device, by name or id. Add one with `t3 storage-devices add`.",
+    ),
   ),
   recoveryCode: Flag.String("recovery-code").pipe(
     Flag.withDescription(
-      "The code saved when backups there were first set up. Use - to read it from stdin.",
+      "The code saved when backups there were first set up. Only takes -, which reads it from stdin.",
     ),
     Flag.optional,
   ),
@@ -155,123 +253,413 @@ const setupCommand = Command.make("setup", {
   Command.withDescription(
     "Back this machine's threads up to a storage device, or use the backups already there.",
   ),
+  Command.withHandler(
+    Effect.fn("cli.backup.setup")(function* (flags) {
+      const { madeRecoveryCode } = yield* withMachineTools(
+        { ...flags, json: false },
+        CLIENT,
+        Effect.fn("cli.backup.setup.withTools")(function* (tools) {
+          const { devices } = yield* tools.call(
+            "t3_storage_devices_read",
+            {},
+            StorageDevicesReadResult,
+          );
+          const device = yield* findDevice(devices, flags.device);
+          const { needsRecoveryCode } = yield* tools.call(
+            "t3_backup_settings_update",
+            { deviceId: device.id, dryRun: true },
+            ThreadBackupSettingsResult,
+          );
+          const code =
+            needsRecoveryCode || Option.isSome(flags.recoveryCode)
+              ? yield* readTypedSecret("recovery-code", flags.recoveryCode, CODE_PROMPT)
+              : undefined;
+          const result = yield* changeSettings(
+            tools,
+            { deviceId: device.id },
+            code === undefined ? undefined : { recoveryCodeRef: code },
+          );
+          yield* Console.log(`Threads are backed up to ${device.label} from now on.`);
+          return result;
+        }),
+      );
+      // Anyone else reads what is printed here, such as an agent.
+      if (!madeRecoveryCode || Option.isSome(flags.machine) || !(yield* userIsHere)) return;
+      const { recoveryCode } = yield* withLiveRpc(flags, CLIENT, (client) =>
+        rpc(client[WS_METHODS.threadBackupsRecoveryCode]({})),
+      );
+      yield* Console.log(
+        `\nRecovery code: ${recoveryCode}\n\nKeep it in your password manager. Backups are encrypted, and a new machine cannot read them without it.`,
+      );
+    }),
+  ),
+);
+
+/** Plans, asks when something is lost, then changes. */
+const changeSettings = Effect.fn("cli.backup.changeSettings")(function* (
+  tools: MachineTools,
+  change: Readonly<Record<string, unknown>>,
+  /** Handed over only once the rest is agreed, as each stands for one call. */
+  secrets: Readonly<Record<string, Redacted.Redacted<string>>> = {},
+) {
+  const call = (args: Readonly<Record<string, unknown>>) =>
+    tools.call("t3_backup_settings_update", args, ThreadBackupSettingsResult);
+  const { confirmation } = yield* call({ ...change, dryRun: true });
+  yield* tools.confirm(confirmation);
+  const refs: Record<string, string> = {};
+  for (const [name, secret] of Object.entries(secrets)) refs[name] = yield* tools.handOver(secret);
+  const result = yield* call({ ...change, ...refs });
+  for (const effect of result.effects) yield* Console.error(effect);
+  return result;
+});
+
+const offCommand = Command.make("off", commonFlags).pipe(
+  Command.withDescription("Stop backing threads up. What is saved stays on the storage device."),
   Command.withHandler((flags) =>
-    withLiveRpc(
+    withMachineTools(
       flags,
       CLIENT,
-      Effect.fn("cli.backup.setup")(function* (client) {
-        const { devices } = yield* rpc(client[WS_METHODS.storageDevicesList]({}));
-        const named = devices.filter(({ label }) => label === flags.device);
-        const found =
-          named.length === 1
-            ? { type: "found" as const, item: named[0]! }
-            : matchId(devices, ({ id }) => id, flags.device);
-        if (found.type !== "found") {
-          return yield* new LiveUsageError({
-            detail:
-              devices.length === 0
-                ? "There are no storage devices yet. Add one in Settings → Connections."
-                : `No single storage device matches '${flags.device}'. There are: ${devices.map(({ label, id }) => `${label} (${id})`).join(", ")}.`,
+      Effect.fn("cli.backup.off")(function* (tools) {
+        const { settings } = yield* changeSettings(tools, { deviceId: null });
+        if (flags.json) return yield* printJson(settings);
+        yield* Console.log("Thread backups are off.");
+      }),
+    ),
+  ),
+);
+
+const formatFailed = (job: HistoryTransferJob) => [
+  ...(job.failedThreadCount === 0
+    ? []
+    : [`Could not update ${count(job.failedThreadCount, "thread")}:`]),
+  ...job.failedThreads.map(({ title, threadId, reason }) => `  ${title} (${threadId}): ${reason}`),
+];
+
+const onOffFlag = (name: string, description: string) =>
+  Flag.Literals(name, ["on", "off"]).pipe(Flag.withDescription(description), Flag.optional);
+
+const formatSettings = (settings: ThreadBackupSettings, status: ThreadBackupStatus | undefined) => [
+  `Storage device: ${settings.deviceId === null ? "none, so nothing is backed up" : (status?.device?.label ?? settings.deviceId)}`,
+  `Back up automatically: ${settings.automatic ? "on" : "off"}`,
+  `Catch up from other machines: ${settings.catchUp ? "on" : "off"}`,
+  `Versions to keep: ${settings.keepVersions}`,
+  `Keep deleted threads for: ${count(settings.keepDeletedDays, "day")}`,
+];
+
+const settingsCommand = Command.make("settings", {
+  ...commonFlags,
+  automatic: onOffFlag("automatic", "Back up once a day."),
+  catchUp: onOffFlag("catch-up", "Catch up from other machines after each automatic backup."),
+  keepVersions: Flag.Int("keep-versions").pipe(
+    Flag.withDescription("How many versions of each thread to keep."),
+    Flag.optional,
+  ),
+  keepDeletedDays: Flag.Int("keep-deleted-days").pipe(
+    Flag.withDescription("How many days a thread can be restored after it is deleted."),
+    Flag.optional,
+  ),
+}).pipe(
+  Command.withDescription("Show how threads are backed up, or change it."),
+  Command.withHandler((flags) =>
+    withMachineTools(
+      flags,
+      CLIENT,
+      Effect.fn("cli.backup.settings")(function* (tools) {
+        const change = {
+          ...Option.match(flags.automatic, {
+            onNone: () => ({}),
+            onSome: (value) => ({ automatic: value === "on" }),
+          }),
+          ...Option.match(flags.catchUp, {
+            onNone: () => ({}),
+            onSome: (value) => ({ catchUp: value === "on" }),
+          }),
+          ...Option.match(flags.keepVersions, {
+            onNone: () => ({}),
+            onSome: (keepVersions) => ({ keepVersions }),
+          }),
+          ...Option.match(flags.keepDeletedDays, {
+            onNone: () => ({}),
+            onSome: (keepDeletedDays) => ({ keepDeletedDays }),
+          }),
+        };
+        if (Object.keys(change).length > 0) yield* changeSettings(tools, change);
+        const { settings, status } = yield* readOverview(tools);
+        if (settings === undefined) {
+          return yield* new LiveRpcFailedError({
+            detail: "T3 Code there is too old to say how it backs up. Update it first.",
           });
         }
-        const code = Option.isNone(flags.recoveryCode)
-          ? undefined
-          : yield* readSecretFlag(flags.recoveryCode.value, "Paste the recovery code:");
-        const { newRecoveryCode } = yield* rpc(
-          client[WS_METHODS.threadBackupsSetUp]({
-            deviceId: found.item.id,
-            ...(code === undefined ? {} : { recoveryCode: Redacted.make(code) }),
-          }),
+        if (flags.json) return yield* printJson(settings);
+        for (const line of formatSettings(settings, status)) yield* Console.log(line);
+      }),
+    ),
+  ),
+);
+
+const catchUpCommand = Command.make("catch-up", { ...commonFlags, dryRun: dryRunFlag }).pipe(
+  Command.withDescription(
+    "Add what other machines did to threads that are on this one too. Threads carried on in both places are left alone.",
+  ),
+  Command.withHandler((flags) =>
+    withMachineTools(
+      flags,
+      CLIENT,
+      Effect.fn("cli.backup.catchUp")(function* (tools) {
+        const { behind, job: started } = yield* tools.call(
+          "t3_backup_catch_up",
+          flags.dryRun ? { dryRun: true } : {},
+          ThreadBackupCatchUpResult,
         );
+        if (behind !== undefined) {
+          if (flags.json) return yield* printJson(behind);
+          const updated = behind.threads.filter(({ leftAlone }) => leftAlone === null);
+          yield* Console.log(
+            `${count(behind.updated, "thread")} would be updated, ${behind.leftAlone} left alone.`,
+          );
+          for (const { title, threadId, machineLabel } of updated) {
+            yield* Console.log(`  ${title} (${threadId}): newer on ${machineLabel}`);
+          }
+          const lines = formatBehind({
+            behindThreadCount: behind.leftAlone,
+            behindThreads: behind.threads.flatMap(({ title, threadId, leftAlone: reason }) =>
+              reason === null ? [] : [{ title, threadId, reason }],
+            ),
+          });
+          for (const line of lines) yield* Console.log(line);
+          if (behind.updated > 0) {
+            yield* Console.log(
+              "Any of them that were carried on here as well are left alone when it runs.",
+            );
+          }
+          return;
+        }
+        const job = yield* followTransfer(tools, started!);
+        if (flags.json) return yield* printJson(job);
         yield* Console.log(
-          `Threads are backed up to ${found.item.label} from now on. The first backup starts by itself in a few minutes, or with \`t3 backup now\`.`,
+          job.caughtUpThreads === 0
+            ? "No threads needed updating."
+            : `Updated ${count(job.caughtUpThreads, "thread")}.`,
         );
-        if (newRecoveryCode === null) return;
-        yield* Console.log(
-          `\nRecovery code: ${newRecoveryCode}\n\nKeep it in your password manager. Backups are encrypted, and a new machine cannot read them without it.`,
-        );
+        for (const line of [...formatBehind(job), ...formatFailed(job)]) yield* Console.log(line);
       }),
     ),
   ),
 );
 
 const nowCommand = Command.make("now", {
-  ...liveLocationFlags,
+  ...commonFlags,
   thread: threadFlag,
   project: projectFlag,
-  json: jsonFlag,
 }).pipe(
   Command.withDescription("Back up what changed since the last backup."),
   Command.withHandler((flags) =>
-    withLiveRpc(
+    withMachineTools(
       flags,
       CLIENT,
-      Effect.fn("cli.backup.now")(function* (client) {
-        const started = yield* rpc(client[WS_METHODS.threadBackupsStart](selectionOf(flags)));
-        const job = yield* followJob(client, started);
+      Effect.fn("cli.backup.now")(function* (tools) {
+        const started = yield* tools.call("t3_backup_start", selectionOf(flags), ThreadBackupJob);
+        const job = yield* follow(tools, started, ({ status }) => status.job, showBackup());
+        if (job.status !== "completed") return yield* stopped(job.error);
         if (flags.json) return yield* printJson(job);
         yield* Console.log(
           `Backed up ${count(job.threadsDone, "changed thread")}, ${formatBytes(job.bytesSent)} sent.`,
         );
       }),
-      LONG,
+    ),
+  ),
+);
+
+const readLibrary = (tools: MachineTools, args: Readonly<Record<string, unknown>>) =>
+  tools.call("t3_backup_library", args, ThreadBackupLibrary);
+
+/** One machine with backups on the device, by name or environment id. */
+const findSaved = Effect.fn("cli.backup.findSaved")(function* (
+  tools: MachineTools,
+  wanted: string,
+) {
+  const { machines } = yield* readLibrary(tools, { limit: 1 });
+  const matching = machines.filter(
+    ({ label, environmentId }) => label === wanted || environmentId === wanted,
+  );
+  if (matching.length === 1) return matching[0]!;
+  return yield* new LiveUsageError({
+    detail: `No single machine matches '${wanted}'. There are backups from: ${machines.map(({ label, environmentId }) => `${label} (${environmentId})`).join(", ")}.`,
+  });
+});
+const fromFlag = Flag.String("from").pipe(
+  Flag.withDescription(
+    "Only what this machine saved, by its name or environment id. Otherwise the newest copy from any.",
+  ),
+  Flag.optional,
+);
+
+const formatMachine = (machine: ThreadBackupMachine) =>
+  `${machine.label}${machine.own ? " (this machine)" : ""}  ${machine.environmentId}  ${count(machine.threads, "thread")}, ${formatBytes(machine.bytes)}, last ${formatLocalMinute(machine.lastBackupAt)}`;
+
+const LISTED = 50;
+
+const listCommand = Command.make("list", {
+  ...commonFlags,
+  from: fromFlag,
+  search: Flag.String("search").pipe(
+    Flag.withDescription("Only threads with this in their title or project."),
+    Flag.optional,
+  ),
+  thread: Flag.String("thread").pipe(
+    Flag.withDescription("The saved versions of this thread, by thread id."),
+    Flag.optional,
+  ),
+}).pipe(
+  Command.withDescription(
+    "List what is backed up: machines and threads, or one thread's versions.",
+  ),
+  Command.withHandler((flags) =>
+    withMachineTools(
+      flags,
+      CLIENT,
+      Effect.fn("cli.backup.list")(function* (tools) {
+        if (Option.isSome(flags.thread)) {
+          const { thread } = yield* readOverview(tools, { threadId: flags.thread.value });
+          if (flags.json) return yield* printJson(thread);
+          if (thread === undefined || thread.versions.length === 0) {
+            return yield* Console.log("This thread has no backup.");
+          }
+          yield* Console.log(thread.title ?? flags.thread.value);
+          for (const version of thread.versions) {
+            yield* Console.log(
+              `  ${formatLocalMinute(version.updatedAt)}  ${count(version.messages, "message")}  ${version.machineLabel}  ${version.id}`,
+            );
+          }
+          return;
+        }
+        const library = yield* readLibrary(tools, {
+          limit: LISTED,
+          ...(Option.isNone(flags.from)
+            ? {}
+            : { machineId: (yield* findSaved(tools, flags.from.value)).environmentId }),
+          ...(Option.isNone(flags.search) ? {} : { search: flags.search.value }),
+        });
+        if (flags.json) return yield* printJson(library);
+        for (const machine of library.machines) yield* Console.log(formatMachine(machine));
+        yield* Console.log("");
+        for (const thread of library.threads) {
+          yield* Console.log(
+            `${thread.threadId}  ${formatLocalMinute(thread.updatedAt)}  ${thread.title}`,
+          );
+        }
+        if (library.total > library.threads.length) {
+          yield* Console.log(
+            `and ${library.total - library.threads.length} more. Narrow it with --search or --from.`,
+          );
+        }
+      }),
     ),
   ),
 );
 
 const restoreCommand = Command.make("restore", {
-  ...liveLocationFlags,
-  from: Flag.String("from").pipe(
+  ...commonFlags,
+  from: fromFlag,
+  thread: threadFlag,
+  project: projectFlag,
+  version: Flag.String("version").pipe(
     Flag.withDescription(
-      "Only what this machine saved, by its name or environment id. Otherwise the newest copy from any.",
+      "An earlier version, by its id from `t3 backup list --thread`. With --as-new or --replace.",
     ),
     Flag.optional,
   ),
-  thread: threadFlag,
-  project: projectFlag,
+  asNew: Flag.Boolean("as-new").pipe(
+    Flag.withDescription("Add the threads as new ones, next to those that are here."),
+    Flag.withDefault(false),
+  ),
+  replace: Flag.Boolean("replace").pipe(
+    Flag.withDescription(
+      "Put one thread back as it was saved, over the one here. That one is backed up first.",
+    ),
+    Flag.withDefault(false),
+  ),
   dryRun: dryRunFlag,
-  json: jsonFlag,
 }).pipe(
   Command.withDescription(
     "Add backed-up threads that are missing here, and bring the others up to date. Threads carried on here are left alone, so it is safe to run again.",
   ),
   Command.withHandler((flags) =>
-    withLiveRpc(
+    withMachineTools(
       flags,
       CLIENT,
-      Effect.fn("cli.backup.restore")(function* (client) {
-        const input: Parameters<
-          (typeof client)[typeof WS_METHODS.threadBackupsPreviewRestore]
-        >[0] & {} = { ...selectionOf(flags) };
-        if (Option.isSome(flags.from)) {
-          const wanted = flags.from.value;
-          const { machines } = yield* rpc(
-            client[WS_METHODS.threadBackupsLibrary]({ limit: 1, refresh: true }),
-          );
-          const matching = machines.filter(
-            ({ label, environmentId }) => label === wanted || environmentId === wanted,
-          );
-          if (matching.length !== 1) {
-            return yield* new LiveUsageError({
-              detail: `No single machine matches '${wanted}'. There are backups from: ${machines.map(({ label, environmentId }) => `${label} (${environmentId})`).join(", ")}.`,
-            });
-          }
-          Object.assign(input, { environmentId: matching[0]!.environmentId });
+      Effect.fn("cli.backup.restore")(function* (tools) {
+        if (flags.asNew && flags.replace) {
+          return yield* new LiveUsageError({ detail: "Choose --as-new or --replace, not both." });
         }
-        if (flags.dryRun) {
-          const preview = yield* rpc(client[WS_METHODS.threadBackupsPreviewRestore](input));
-          if (flags.json) return yield* printJson(preview);
-          for (const line of formatPreview(preview)) yield* Console.log(line);
+        if (Option.isSome(flags.version) && !flags.asNew && !flags.replace) {
+          return yield* new LiveUsageError({
+            detail:
+              "Add --as-new to restore it as a new thread, or --replace to put it over this one.",
+          });
+        }
+        const { preview, exact, effects, job } = yield* tools.call(
+          "t3_backup_restore",
+          {
+            ...selectionOf(flags),
+            dryRun: flags.dryRun,
+            mode: flags.asNew ? "copy" : flags.replace ? "replace" : "merge",
+            ...(Option.isNone(flags.version) ? {} : { versionId: flags.version.value }),
+            ...(Option.isNone(flags.from)
+              ? {}
+              : { machineId: (yield* findSaved(tools, flags.from.value)).environmentId }),
+          },
+          ThreadBackupRestoreResult,
+        );
+        if (job === undefined) {
+          if (flags.json) return yield* printJson(preview ?? { ...exact, effects });
+          for (const line of preview === undefined ? [] : formatPreview(preview)) {
+            yield* Console.log(line);
+          }
+          for (const { title, version } of exact?.threads ?? []) {
+            yield* Console.log(
+              `${title}: as on ${version.machineLabel}, ${formatLocalMinute(version.updatedAt)}, ${count(version.messages, "message")}`,
+            );
+          }
+          for (const line of effects ?? []) yield* Console.log(line);
           return;
         }
-        const job = yield* followImport(
-          client,
-          yield* rpc(client[WS_METHODS.threadBackupsRestore]({ ...input, mode: "merge" })),
-        );
-        if (flags.json) return yield* printJson(job);
-        for (const line of formatImported(job)) yield* Console.log(line);
+        const done = yield* followTransfer(tools, job);
+        if (flags.json) return yield* printJson(done);
+        for (const line of formatImported(done)) yield* Console.log(line);
       }),
-      LONG,
+    ),
+  ),
+);
+
+const deleteCommand = Command.make("delete", {
+  ...commonFlags,
+  saved: Argument.String("saved-machine").pipe(
+    Argument.withDescription("Whose backups, by name or environment id from `t3 backup list`."),
+  ),
+  dryRun: dryRunFlag,
+}).pipe(
+  Command.withDescription(
+    "Delete everything one machine has backed up, after asking you. It cannot be undone.",
+  ),
+  Command.withHandler((flags) =>
+    withMachineTools(
+      flags,
+      CLIENT,
+      Effect.fn("cli.backup.delete")(function* (tools) {
+        const { environmentId: machineId } = yield* findSaved(tools, flags.saved);
+        const call = (dryRun: boolean) =>
+          tools.call("t3_backup_delete", { machineId, dryRun }, ThreadBackupDeleteResult);
+        const { preview, confirmation } = yield* call(true);
+        if (flags.dryRun) {
+          if (flags.json) return yield* printJson(preview);
+          return yield* Console.log(preview.refusal ?? confirmation?.question ?? "");
+        }
+        yield* tools.confirm(confirmation);
+        yield* call(false);
+        if (flags.json) return yield* printJson(preview);
+        yield* Console.log(`Deleted the backups of ${preview.label}.`);
+      }),
     ),
   ),
 );
@@ -329,7 +717,12 @@ export const backupCommand = Command.make("backup").pipe(
     setupCommand,
     statusCommand,
     nowCommand,
+    settingsCommand,
+    catchUpCommand,
+    listCommand,
     restoreCommand,
+    deleteCommand,
+    offCommand,
     storeCommand,
     bringBackCommand,
   ]),

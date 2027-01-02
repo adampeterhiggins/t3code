@@ -215,6 +215,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.storageDevicesList]: "storageDevices",
   [WS_METHODS.storageDevicesAdd]: "storageDevices",
   [WS_METHODS.storageDevicesRemove]: "storageDevices",
+  [WS_METHODS.userAnswersSend]: "userAnswers",
   [WS_METHODS.desktopUpdatesStatus]: "desktopUpdates",
   [WS_METHODS.desktopUpdatesReplaceApp]: "desktopUpdates",
   [WS_METHODS.desktopUpdatesCreateInstallLink]: "desktopUpdates",

@@ -1,0 +1,278 @@
+import * as Schema from "effect/Schema";
+
+import {
+  EnvironmentId,
+  IsoDateTime,
+  NonNegativeInt,
+  ThreadId,
+  TrimmedNonEmptyString,
+} from "./baseSchemas.ts";
+import {
+  HistoryImportKeptReason,
+  HistoryImportPreview,
+  HistoryTransferJob,
+} from "./historyTransfer.ts";
+import { OrchestratorMcpEnvironmentTarget } from "./orchestratorMcp.ts";
+import { StorageDevice, StorageDeviceSummary } from "./storageDevice.ts";
+import {
+  ThreadBackupDetail,
+  ThreadBackupHere,
+  ThreadBackupLibraryInput,
+  ThreadBackupRestoreMode,
+  ThreadBackupSettings,
+  ThreadBackupSettingsPatch,
+  ThreadBackupStartInput,
+  ThreadBackupStatus,
+  ThreadBackupVersion,
+} from "./threadBackup.ts";
+
+/**
+ * What agents and `t3 backup` send and get back. `environmentId` is the machine that does it, and
+ * `machineId` the one whose backups are meant.
+ */
+const machineId = EnvironmentId.annotate({
+  description: "Whose backups: an `environmentId` from `t3_backup_library`'s `machines`.",
+});
+
+/** Something only the user may say yes to. T3 Code asks them itself, in the app or a terminal. */
+export const UserConfirmation = Schema.Struct({
+  /** Names exactly what is asked about. A yes counts for nothing else. */
+  id: Schema.String,
+  question: Schema.String,
+});
+export type UserConfirmation = typeof UserConfirmation.Type;
+/** Null when nothing has to be confirmed. */
+const NeededConfirmation = Schema.NullOr(UserConfirmation);
+
+/** What the user answered in a terminal, for the tool call `t3` makes next. */
+export const UserAnswersSendInput = Schema.Struct({
+  /** The `id` of a question they said yes to. */
+  approved: Schema.optionalKey(Schema.String),
+  secret: Schema.optionalKey(Schema.RedactedFromValue(Schema.String)),
+});
+export const UserAnswersSendResult = Schema.Struct({
+  /** Stands for `secret` in that call, once. */
+  secretRef: Schema.NullOr(Schema.String),
+});
+
+/**
+ * The `id` the user said yes to on the machine that sends this call. Set by that machine's server,
+ * and refused from anyone but a linked one.
+ */
+const approvedConfirmation = Schema.optional(Schema.String).annotateKey({ linkOnly: true });
+/** What a `secretRef` held, read on the machine the user typed it on. As above. */
+const sentSecret = Schema.optional(Schema.RedactedFromValue(Schema.String)).annotateKey({
+  linkOnly: true,
+});
+/** Any text is taken, so a secret passed here by mistake is refused without being repeated. */
+const secretRefFromRequest = Schema.optionalKey(
+  Schema.String.annotate({
+    description: "A `secretRef` from `request_secret`, called without `delivery` or `fields`.",
+  }),
+);
+
+/** Threads listed by name. The counts beside them cover all of them. */
+export const THREAD_BACKUP_LISTED_THREADS = 50;
+
+const NamedThread = Schema.Struct({ threadId: ThreadId, title: Schema.String });
+
+export const ThreadBackupToolStartInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  ...ThreadBackupStartInput.fields,
+});
+
+export const ThreadBackupStatusInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  threadId: Schema.optionalKey(ThreadId),
+  wait: Schema.optionalKey(Schema.Boolean),
+  cancel: Schema.optionalKey(Schema.Boolean),
+});
+
+/** Servers from before settings and restores were part of it leave the later fields out. */
+export const ThreadBackupOverview = Schema.Struct({
+  status: ThreadBackupStatus,
+  settings: Schema.optionalKey(ThreadBackupSettings),
+  /** The running or last restore or catch-up since the server started. */
+  transfer: Schema.optionalKey(Schema.NullOr(HistoryTransferJob)),
+  thread: Schema.optionalKey(ThreadBackupDetail),
+});
+export type ThreadBackupOverview = typeof ThreadBackupOverview.Type;
+
+/** Threads here that went further on another machine, as the storage device says now. */
+export const ThreadBackupBehind = Schema.Struct({
+  threads: Schema.Array(
+    Schema.Struct({
+      ...NamedThread.fields,
+      /** Where it went further. */
+      machineLabel: Schema.String,
+      /** Why catching up leaves it as it is, or null when it would be updated. */
+      leftAlone: Schema.NullOr(HistoryImportKeptReason),
+    }),
+  ),
+  updated: NonNegativeInt,
+  leftAlone: NonNegativeInt,
+});
+export type ThreadBackupBehind = typeof ThreadBackupBehind.Type;
+
+export const ThreadBackupCatchUpInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  dryRun: Schema.optionalKey(Schema.Boolean),
+});
+export const ThreadBackupCatchUpResult = Schema.Struct({
+  behind: Schema.optionalKey(ThreadBackupBehind),
+  job: Schema.optionalKey(HistoryTransferJob),
+});
+
+export const ThreadBackupSettingsInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  /** Null turns backups off. */
+  deviceId: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)).annotateKey({
+    advertiseNull: true,
+  }),
+  recoveryCodeRef: secretRefFromRequest,
+  automatic: ThreadBackupSettingsPatch.fields.automatic,
+  catchUp: ThreadBackupSettingsPatch.fields.catchUp,
+  keepVersions: ThreadBackupSettingsPatch.fields.keepVersions,
+  keepDeletedDays: ThreadBackupSettingsPatch.fields.keepDeletedDays,
+  dryRun: Schema.optionalKey(Schema.Boolean),
+  recoveryCode: sentSecret,
+  approved: approvedConfirmation,
+});
+export type ThreadBackupSettingsInput = typeof ThreadBackupSettingsInput.Type;
+export const ThreadBackupSettingsResult = Schema.Struct({
+  settings: ThreadBackupSettings,
+  /** What the change leads to beyond what was asked, in words for the user. */
+  effects: Schema.Array(Schema.String),
+  confirmation: NeededConfirmation,
+  /** Only on a dry run. */
+  needsRecoveryCode: Schema.Boolean,
+  /** The user has to save it. No tool returns it. */
+  madeRecoveryCode: Schema.Boolean,
+  /** False for a dry run. */
+  changed: Schema.Boolean,
+});
+export type ThreadBackupSettingsResult = typeof ThreadBackupSettingsResult.Type;
+
+export const ThreadBackupBrowseInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  machineId: Schema.optionalKey(machineId),
+  search: ThreadBackupLibraryInput.fields.search,
+  cursor: ThreadBackupLibraryInput.fields.cursor,
+  limit: ThreadBackupLibraryInput.fields.limit,
+});
+
+/** What a `copy` or a `replace` would do to each thread that was asked for. */
+export const ThreadBackupExactPreview = Schema.Struct({
+  threads: Schema.Array(
+    Schema.Struct({
+      ...NamedThread.fields,
+      version: ThreadBackupVersion,
+      here: ThreadBackupHere,
+      messagesHere: NonNegativeInt,
+    }),
+  ),
+  /** Subagents and side chats that come along, and threads a fork shows that are missing here. */
+  alongside: NonNegativeInt,
+});
+export type ThreadBackupExactPreview = typeof ThreadBackupExactPreview.Type;
+
+export const ThreadBackupRestoreToolInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  dryRun: Schema.Boolean,
+  machineId: Schema.optionalKey(machineId),
+  threadIds: Schema.optionalKey(Schema.Array(ThreadId)),
+  projectIds: Schema.optionalKey(Schema.Array(Schema.String)),
+  versionId: Schema.optionalKey(Schema.String),
+  mode: Schema.optionalKey(ThreadBackupRestoreMode),
+});
+export const ThreadBackupRestoreResult = Schema.Struct({
+  /** For `merge`. */
+  preview: Schema.optionalKey(HistoryImportPreview),
+  /** For `copy` and `replace`. */
+  exact: Schema.optionalKey(ThreadBackupExactPreview),
+  /** What happens to the thread that is here, in words for the user. */
+  effects: Schema.optionalKey(Schema.Array(Schema.String)),
+  job: Schema.optionalKey(HistoryTransferJob),
+});
+export type ThreadBackupRestoreResult = typeof ThreadBackupRestoreResult.Type;
+
+/** Everything that deleting one machine's backups takes away, as it is at this moment. */
+export const ThreadBackupDeletePreview = Schema.Struct({
+  /** Names this exact state. A delete that carries it is refused once anything in it changed. */
+  id: Schema.String,
+  machineId: EnvironmentId,
+  label: Schema.String,
+  device: Schema.String,
+  /** Whether these are the backups of the machine that was asked. */
+  own: Schema.Boolean,
+  threads: NonNegativeInt,
+  versions: NonNegativeInt,
+  bytes: NonNegativeInt,
+  oldestSavedAt: Schema.NullOr(IsoDateTime),
+  newestSavedAt: Schema.NullOr(IsoDateTime),
+  /** Threads deleted on that machine that can still be restored from here. */
+  deletedThreads: NonNegativeInt,
+  /** Threads with no other copy in any backup or on the machine that was asked. */
+  onlyCopies: Schema.Array(NamedThread),
+  onlyCopyCount: NonNegativeInt,
+  /** Threads with other copies, none of which is known to have everything these have. */
+  unmatched: Schema.Array(NamedThread),
+  unmatchedCount: NonNegativeInt,
+  /** Other machines whose backups use these files. They send them again at their next backup. */
+  reliedOnBy: Schema.Array(Schema.Struct({ label: Schema.String, threads: NonNegativeInt })),
+  /** Why it is refused, or null when it can be deleted. */
+  refusal: Schema.NullOr(Schema.String),
+});
+export type ThreadBackupDeletePreview = typeof ThreadBackupDeletePreview.Type;
+
+export const ThreadBackupDeleteInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  machineId,
+  dryRun: Schema.Boolean,
+  approved: approvedConfirmation,
+});
+export type ThreadBackupDeleteInput = typeof ThreadBackupDeleteInput.Type;
+export const ThreadBackupDeleteResult = Schema.Struct({
+  preview: ThreadBackupDeletePreview,
+  confirmation: NeededConfirmation,
+  deleted: Schema.Boolean,
+});
+
+export const StorageDevicesReadInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+});
+export const StorageDevicesReadResult = Schema.Struct({
+  devices: Schema.Array(StorageDeviceSummary),
+});
+
+export const StorageDeviceUpdateInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  /** Left out to add one. */
+  deviceId: Schema.optionalKey(TrimmedNonEmptyString),
+  /** Null removes it. */
+  device: Schema.NullOr(
+    Schema.Struct({
+      label: Schema.optionalKey(StorageDevice.fields.label),
+      host: Schema.optionalKey(StorageDevice.fields.host),
+      port: Schema.optionalKey(StorageDevice.fields.port),
+      username: Schema.optionalKey(StorageDevice.fields.username),
+      folder: Schema.optionalKey(StorageDevice.fields.folder),
+    }),
+  ),
+  passwordRef: secretRefFromRequest,
+  dryRun: Schema.optionalKey(Schema.Boolean),
+  password: sentSecret,
+  approved: approvedConfirmation,
+});
+export type StorageDeviceUpdateInput = typeof StorageDeviceUpdateInput.Type;
+export const StorageDeviceUpdateResult = Schema.Struct({
+  /** As it is after the change, or null once removed. */
+  device: Schema.NullOr(StorageDevice),
+  effects: Schema.Array(Schema.String),
+  /** It does not let this machine's key in yet, so `passwordRef` is needed. */
+  needsPassword: Schema.Boolean,
+  confirmation: NeededConfirmation,
+  /** False for a dry run. */
+  changed: Schema.Boolean,
+});
+export type StorageDeviceUpdateResult = typeof StorageDeviceUpdateResult.Type;

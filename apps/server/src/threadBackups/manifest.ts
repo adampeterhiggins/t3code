@@ -122,6 +122,22 @@ export function totalBytes(manifest: MachineManifest): number {
 }
 const totals = new WeakMap<MachineManifest, number>();
 
+/** The marks other machines have only in one machine's backups, by thread. */
+export function reliedOnMarks(
+  manifests: ReadonlyMap<EnvironmentId, MachineManifest>,
+  machine: EnvironmentId,
+) {
+  const marks = new Map<string, Set<string>>();
+  for (const manifest of manifests.values()) {
+    if (manifest.environmentId === machine) continue;
+    for (const [id, thread] of Object.entries(manifest.threads)) {
+      if (!isLive(thread) || thread.savedBy !== machine) continue;
+      marks.set(id, (marks.get(id) ?? new Set()).add(thread.mark));
+    }
+  }
+  return marks;
+}
+
 /**
  * Drops what the settings no longer keep, and attachments nothing left names. Versions that are
  * another machine's only backup stay: `reliedOn` has their marks, by thread.
