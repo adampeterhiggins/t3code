@@ -87,6 +87,7 @@ it("keeps the search query and results after opening a result", async () => {
   });
   expect(useSearchQueryHistoryStore.getState().queries[0]).toBe("search-second");
 
+  await userEvent.click(search);
   await clearSearch.click();
   await expect.element(search).toHaveValue("");
   await expect.element(threads).toHaveLength(2);
@@ -123,11 +124,17 @@ it("reopens and clears recent searches", async () => {
   await expect.element(recent).not.toBeInTheDocument();
 
   // Tabbing through the empty field leaves the threads in the Tab order.
-  page.getByRole("combobox", { name: "Projects" }).element().focus();
+  page
+    .getByRole("button", { name: /^Filter threads/ })
+    .element()
+    .focus();
   await userEvent.tab({ shift: true });
   await expect.element(search).toHaveFocus();
   await expect.element(threads).toHaveLength(2);
-  await userEvent.keyboard("{Tab}{Tab}{Tab}");
+  // The filter and view controls sit between the field and the list.
+  for (let tabs = 0; tabs < 10 && document.activeElement !== threads.first().element(); tabs++) {
+    await userEvent.tab();
+  }
   await expect.element(threads.first()).toHaveFocus();
 
   await search.click();
