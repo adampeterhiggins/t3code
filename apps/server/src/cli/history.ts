@@ -39,7 +39,7 @@ import {
 } from "./liveRpc.ts";
 
 /** A history of many gigabytes takes longer than an ordinary command. */
-export const IMPORT_SESSION_TTL = Duration.hours(24);
+const IMPORT_SESSION_TTL = Duration.hours(24);
 const PROGRESS_STEP = 100;
 
 export const count = (value: number, noun: string) => `${value} ${noun}${value === 1 ? "" : "s"}`;

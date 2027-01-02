@@ -77,10 +77,13 @@ export const makeConfirmation = (question: string, state: unknown = null): UserC
 const denied = (message: string) =>
   new OrchestratorMcpFailure({ code: "capability_denied", message });
 
-/** Ends the call unless the user approved exactly this. */
+const BY_HAND = "They can do it in T3 Code's Settings.";
+
+/** Ends the call unless the user approved exactly this. `byHand` says where they can do it instead. */
 export const ask = Effect.fn("UserConfirmations.ask")(function* (
   key: string,
   { id, question }: UserConfirmation,
+  byHand = BY_HAND,
 ) {
   if (yield* takeFromTerminal(id)) return;
   const { thread } = yield* McpInvocationContext.McpInvocationContext;
@@ -102,7 +105,7 @@ export const ask = Effect.fn("UserConfirmations.ask")(function* (
   if (answer === "accepted") return;
   return yield* denied(
     answer === "unavailable"
-      ? "Nothing was changed. Only the user can confirm this, and T3 Code cannot ask them from here. They can do it in T3 Code's Settings."
+      ? `Nothing was changed. Only the user can confirm this, and T3 Code cannot ask them from here. ${byHand}`
       : // "asked" is never read: the question is this call's answer.
         "Nothing was changed: the user did not confirm it. Do not ask again unless they bring it up.",
   );
@@ -121,6 +124,7 @@ export const require = Effect.fn("UserConfirmations.require")(function* <R = nev
   confirmation: UserConfirmation | null,
   approved: string | undefined,
   again?: Effect.Effect<UserConfirmation | null, OrchestratorMcpFailure, R>,
+  byHand?: string,
 ) {
   const { client } = yield* McpInvocationContext.McpInvocationContext;
   if (approved !== undefined && client?.linked !== true) {
@@ -128,7 +132,7 @@ export const require = Effect.fn("UserConfirmations.require")(function* <R = nev
   }
   if (confirmation === null) return;
   if (client?.linked !== true) {
-    yield* ask(key, confirmation);
+    yield* ask(key, confirmation, byHand);
     if (again !== undefined && (yield* again)?.id !== confirmation.id) return yield* changedSince;
     return;
   }

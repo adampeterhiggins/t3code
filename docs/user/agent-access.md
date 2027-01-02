@@ -82,7 +82,14 @@ Threads and tabs an agent starts appear in your sidebar with a bot icon, and the
 thread started them; click it to open that thread. An agent cannot give a thread more freedom
 than its own permission mode allows. It cannot message, wait on, stop, or roll back its own thread with these
 tools, and it cannot answer another thread's approvals; those still come to you. It can archive
-threads but never delete them.
+threads, which you can undo.
+
+An agent with full access can also delete a thread, here or on a machine
+[linked](./remote-access.md) with full access, but only after you say yes. T3 Code asks in the
+agent's thread each time, and the agent cannot answer. The question names the thread and its machine,
+and says what goes with it: work that is running, subagents, and side chats. It also says how long you
+can still restore the thread from a [backup](./thread-backups.md), or warns you when no other copy was
+found. Where T3 Code cannot ask, such as from another app's agent, delete the thread in T3 Code.
 
 ## Attach links as context
 

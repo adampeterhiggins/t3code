@@ -651,8 +651,8 @@ editable. Names are stored by the [ThreadTabs service](../apps/server/src/thread
     being hidden. Their rows show a not-allowed cursor and a tooltip, and only the fork button
     opens them, so a stray click never forks (`matchesModelPickerLock` in `ModelPickerContent.tsx`).
   - The account picker forks the same way when the chosen account cannot take over the tab.
-- **Agents.** Over MCP, `t3_thread_tabs` lists a thread's group and `t3_thread_tab_open` opens a
-  tab in it: empty, or a native fork of a tab's latest (or chosen) response, on any model, with an
+- **Agents.** Over MCP, `t3_thread_tabs` lists a thread's group, here or on a machine linked with
+  full access, and `t3_thread_tab_open` opens a tab in one here: empty, or a native fork of a tab's latest (or chosen) response, on any model, with an
   optional first message. One service call, `ThreadTabs.open`, does what **New tab** or a
   model-picker fork does, then sends the message. The tab inherits its group's modes, so its group
   (and fork source) must sit within the caller's, and it records `startedBy` like a launched thread
@@ -1561,8 +1561,9 @@ What a change here has to keep:
   an agent's commands, even when the agent asked for a file.
 
 Agents and the command line (`t3 backup`, `t3 storage-devices`) can do what Settings does with backups
-and storage devices, and set a thread's **Backup behavior**, here and on machines linked with full
-access. Showing the recovery code stays in Settings. On mobile you can back up, see the status, set a thread's behavior, and move threads;
+and storage devices, set a thread's **Backup behavior**, and move threads to the device and back,
+here and on machines linked with full access. Showing the recovery code stays in Settings. On
+mobile you can back up, see the status, set a thread's behavior, and move threads;
 turning backups on, the recovery code, and restoring need web or desktop.
 
 Code: [`threadBackups/`](../apps/server/src/threadBackups),
@@ -1692,7 +1693,7 @@ or changed files it throws away. The server refuses a name that is not one folde
 not a git repository, one that resolves outside the context folder through a symlink, and any
 removal while a turn in that checkout is running or waiting on the user. A turn that starts during a
 removal, or a removal that meets a clone in progress, waits for the other to finish. Removal needs the source control write grant and
-is on web and desktop only; it is not an MCP tool, since thread agents cannot delete.
+is on web and desktop only; it is not an MCP tool.
 
 Code: `apps/server/src/contextRepositories/ContextRepositories.ts`,
 `packages/contracts/src/contextRepositories.ts`, `RepositoryContextRecord` in
@@ -2027,7 +2028,7 @@ Code: `CitationCommentPromptInput` in
 A message can be saved in a thread as a draft and sent later. Drafts are stored by the server per
 thread and streamed to every client, so they follow the user across web, desktop, and mobile;
 agents reach them through `t3_draft_list`, `t3_draft_create`, `t3_draft_send`, and
-`t3_draft_delete`. Saving claims the draft's uploads into the thread so the pending-upload sweep
+`t3_draft_delete`, here and on machines linked with full access. Saving claims the draft's uploads into the thread so the pending-upload sweep
 does not delete them. Opening a draft takes it off the server atomically, so two devices cannot
 both open it.
 
@@ -2300,6 +2301,12 @@ threads it starts with `t3_thread_launch` record the token's label.
 Both authenticate with an environment bearer token, never a cookie: `/mcp/query` needs
 `orchestration:read`, `/mcp/operate` also `orchestration:operate`.
 
+Upstream's thread agents cannot delete threads. Here `/mcp` has its own `t3_thread_delete` for them,
+on their machine and on ones linked with full access. The user confirms each one on T3 Code's card in
+the agent's thread, where the question says what is lost and whether a copy is left, as far as the
+storage device shows. A linked machine deletes only what was confirmed, and refuses once the thread,
+its children or its copies changed. Nothing blocks deleting the only copy: it is the user's to decide.
+
 Tokens come from **Settings → Sharing & access → Agent access** (`POST /api/auth/agent-access-tokens`,
 `access: "read" | "operate"`) or `t3 auth session issue --read-only` / `--operate`. Each token is a
 normal client session, so revoking it works like revoking any client. Web and desktop only.
@@ -2448,7 +2455,8 @@ thread in one of the destination's worktrees, or on a pull request's branch: the
 checked out first, as when starting from it, so a checkout that fails moves nothing, and a new
 worktree gets the project's setup script.
 
-Agents need full-access/default permissions to move a thread. Clients offer the menu only on
+Agents need full-access/default permissions to move a thread, and a full-access link to move one between
+projects on a linked machine. Clients offer the menu only on
 servers with the `threadProjectMove` capability, and disable it while the thread runs, since a move
 ends the running turn. Threads with sibling chat tabs, bound schedules, pending requests, queued
 messages, or active delegated work must resolve those first; archived threads and subagents cannot
