@@ -10,6 +10,9 @@ import {
 import {
   type ThreadBackupBehaviorHere,
   ThreadBackupCatchUpResult,
+  ThreadBackupCompareResult,
+  type ThreadBackupComparison,
+  type ThreadBackupDifference,
   ThreadBackupDeleteResult,
   ThreadBackupOverview,
   ThreadBackupRestoreResult,
@@ -494,7 +497,11 @@ const settingsCommand = Command.make("settings", {
   ),
 );
 
-const catchUpCommand = Command.make("catch-up", { ...commonFlags, dryRun: dryRunFlag }).pipe(
+const catchUpCommand = Command.make("catch-up", {
+  ...commonFlags,
+  thread: threadFlag,
+  dryRun: dryRunFlag,
+}).pipe(
   Command.withDescription(
     "Add what other machines did to threads that are on this one too. Threads carried on in both places are left alone.",
   ),
@@ -505,7 +512,10 @@ const catchUpCommand = Command.make("catch-up", { ...commonFlags, dryRun: dryRun
       Effect.fn("cli.backup.catchUp")(function* (tools) {
         const { behind, job: started } = yield* tools.call(
           "t3_backup_catch_up",
-          flags.dryRun ? { dryRun: true } : {},
+          {
+            ...(flags.thread.length === 0 ? {} : { threadIds: flags.thread }),
+            ...(flags.dryRun ? { dryRun: true } : {}),
+          },
           ThreadBackupCatchUpResult,
         );
         if (behind !== undefined) {
@@ -524,6 +534,9 @@ const catchUpCommand = Command.make("catch-up", { ...commonFlags, dryRun: dryRun
             ),
           });
           for (const line of lines) yield* Console.log(line);
+          for (const { title, threadId, because } of behind.notBehind ?? []) {
+            yield* Console.log(`  ${title ?? "Unknown thread"} (${threadId}): ${because}`);
+          }
           if (behind.updated > 0) {
             yield* Console.log(
               "Any of them that were carried on here as well are left alone when it runs.",
@@ -589,6 +602,109 @@ const fromFlag = Flag.String("from").pipe(
     "Only what this machine saved, by its name or environment id. Otherwise the newest copy from any.",
   ),
   Flag.optional,
+);
+
+const RELATIONS: Record<ThreadBackupDifference["relation"], string> = {
+  same: "Both have the same.",
+  "here-ahead": "This machine has more.",
+  "there-ahead": "The saved copy has more.",
+  diverged: "Each has something the other does not.",
+};
+const formatOnly = (
+  where: string,
+  { runs, messages, firstAt, lastAt }: ThreadBackupDifference["onlyHere"],
+) =>
+  firstAt === null || lastAt === null
+    ? `Only ${where}: nothing`
+    : `Only ${where}: ${count(runs, "turn")} and ${count(messages, "message")}, ${formatLocalMinute(firstAt)} to ${formatLocalMinute(lastAt)}`;
+
+const FORK_STARTS: Record<ThreadBackupDifference["forks"][number]["startsFrom"], string> = {
+  both: "",
+  "only-here": ", from a turn only this machine has",
+  "only-there": ", from a turn only the saved copy has",
+  unknown: "",
+};
+
+const formatComparison = ({
+  title,
+  threadId,
+  here,
+  copies,
+  comparedWith,
+  difference,
+}: ThreadBackupComparison) => [
+  `${title} (${threadId})`,
+  here === null
+    ? "  Not on this machine"
+    : `  Here: ${count(here.messages, "message")}${here.lastActivityAt === null ? "" : `, last active ${formatLocalMinute(here.lastActivityAt)}`}`,
+  ...copies.map(
+    (copy) =>
+      `  Saved by ${copy.machineLabel} (${copy.machineId}): ${count(copy.messages, "message")}, as of ${formatLocalMinute(copy.savedAt)}${copy.sameAsHere ? ", same as here" : ""}${copy.deletedThere ? ", deleted there since" : ""}`,
+  ),
+  ...(difference === null
+    ? []
+    : [
+        `Compared with the copy ${comparedWith.machineLabel} saved on ${formatLocalMinute(comparedWith.savedAt)}: ${RELATIONS[difference.relation]}`,
+        difference.shared === null
+          ? "  They have no turn in common."
+          : `  Last in both: the turn of ${formatLocalMinute(difference.shared.lastRunAt)}`,
+        `  ${formatOnly("here", difference.onlyHere)}`,
+        `  ${formatOnly("there", difference.onlyThere)}`,
+        ...difference.forks.map(
+          (fork) =>
+            `  Fork ${fork.on === "here" ? "here" : `on ${comparedWith.machineLabel}`}: ${fork.title} (${fork.threadId})${FORK_STARTS[fork.startsFrom]}`,
+        ),
+      ]),
+];
+
+const compareCommand = Command.make("compare", {
+  ...commonFlags,
+  thread: Argument.String("thread").pipe(Argument.withDescription("The thread, by id.")),
+  from: Flag.String("from").pipe(
+    Flag.withDescription(
+      "The copy this machine saved, by its name or environment id. Otherwise the one that went furthest on another machine.",
+    ),
+    Flag.optional,
+  ),
+  version: Flag.String("version").pipe(
+    Flag.withDescription("An earlier version, from `t3 backup list --thread`."),
+    Flag.optional,
+  ),
+}).pipe(
+  Command.withDescription(
+    "Compare a thread here with a saved copy of it: what both have, and what only one of them has. Changes nothing.",
+  ),
+  Command.withHandler((flags) =>
+    withMachineTools(
+      flags,
+      CLIENT,
+      Effect.fn("cli.backup.compare")(function* (tools) {
+        const args = {
+          threadId: flags.thread,
+          ...(Option.isSome(flags.from)
+            ? { machineId: (yield* findSaved(tools, flags.from.value)).environmentId }
+            : {}),
+          ...(Option.isSome(flags.version) ? { versionId: flags.version.value } : {}),
+        };
+        const show = showProgress();
+        // Each call waits for the download for a while, however slow it is.
+        while (true) {
+          const { comparison, stillDownloading } = yield* tools.call(
+            "t3_backup_compare",
+            args,
+            ThreadBackupCompareResult,
+          );
+          if (comparison === undefined) {
+            if (stillDownloading !== undefined) yield* show(stillDownloading);
+            continue;
+          }
+          if (flags.json) return yield* printJson(comparison);
+          for (const line of formatComparison(comparison)) yield* Console.log(line);
+          return;
+        }
+      }),
+    ),
+  ),
 );
 
 const formatMachine = (machine: ThreadBackupMachine) =>
@@ -813,6 +929,7 @@ export const backupCommand = Command.make("backup").pipe(
     nowCommand,
     settingsCommand,
     catchUpCommand,
+    compareCommand,
     listCommand,
     restoreCommand,
     deleteCommand,

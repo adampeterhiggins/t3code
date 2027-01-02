@@ -2690,6 +2690,7 @@ const peerFailure = (kind: string) => {
         kind: "unreachable",
         label: "Hetzner VPS",
         urls: ["https://vps.example"],
+        silence: "no-answer",
       });
     case "sessionNotStarted":
     case "replyLost":

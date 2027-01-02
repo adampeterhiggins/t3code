@@ -72,6 +72,8 @@ t3 backup settings --keep-versions 20    # without options, shows the settings
 t3 backup settings --thread <thread-id>  # its backup behavior. Add --behavior on, off or follow to set it
 t3 backup now --thread <thread-id>       # only this thread, also when it is disabled
 t3 backup catch-up --dry-run             # what is behind, then without --dry-run
+t3 backup catch-up --thread <thread-id>  # only this thread, and why if it is not behind
+t3 backup compare <thread-id>            # this machine's copy and another machine's, side by side
 t3 backup list                           # machines, or --from <machine> for its threads
 t3 backup restore --dry-run              # then without --dry-run
 t3 backup restore --thread <thread-id> --version <id> --as-new   # or --replace
@@ -86,6 +88,9 @@ Add `--machine <name>` to do any of these on a machine linked with full access. 
 
 Ask an agent to do any of this, here or on a machine linked with full access: back up, catch up, browse and restore, move threads to the storage device and back, change the backup settings or one thread's **Backup behavior**, delete a machine's backups, or add, change and remove storage devices. It shows what a restore or a deletion would do first, and its answer says what changes, including for [app updates](./updating.md#update-the-desktop-app-from-your-own-machines).
 
+- **Ask how it is going.** An agent can say how far a backup, move, restore or catch-up is on any of your machines, and tell you when it ends. If a machine does not answer, it says what is known of why, such as that T3 Code is not running there.
+- **Ask what differs.** An agent can compare two copies of a thread: the last point they share, what each has that the other does not, and threads forked after that. It compares with what was last backed up, so newer work on the other machine is not in it. Nothing is changed.
+- **Name the threads to catch up** if you do not want all of them. If one has nothing to add, the agent says why.
 - **What loses data needs you.** T3 Code asks in the thread before it deletes backups, drops earlier versions, turns backups or automatic backups off, or removes or moves a device that a machine relies on. It asks the same way before it trusts a device it has not seen, or one whose host key changed. The agent cannot answer for you. Where T3 Code cannot ask, such as from another app's agent, do it in Settings.
 - **You are warned about the only copy.** When no other copy of a thread can be found, the question says so and names the threads, up to five. You can restore them first, or delete anyway. Threads that live on the storage device have to be moved to a machine first.
 - **Recovery codes and passwords stay private.** You type them into a card that only T3 Code reads. An agent can turn backups on with your code, but never sees it. When T3 Code makes a new code, open **Show…** next to **Recovery code** yourself and save it.

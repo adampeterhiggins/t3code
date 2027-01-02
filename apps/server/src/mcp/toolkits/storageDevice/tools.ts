@@ -43,7 +43,7 @@ const shared = {
 const StorageDevicesReadTool = Tool.make("t3_storage_devices_read", {
   ...shared,
   description:
-    "List the user's storage devices, such as a NAS. They only keep files and run no agents, so `t3_environment_links` leaves them out: a name that is not there may be one of these. Work with files there through `t3_storage_files_*`. They also keep thread backups, T3 Code updates, and the threads `t3_thread_store` moves there. `sharedBy`: the machine it was added on, null for this one.",
+    "List the user's storage devices, such as a NAS. They only keep files and run no agents, so `t3_environment_links` leaves them out: a name that is not there may be one of these. Work with files there through `t3_storage_files_*`. They also keep thread backups, T3 Code updates, and the threads `t3_thread_store` moves there. `sharedBy`: the machine it was added on, null for this one. `status` is whether the asked machine reaches the device now: when a backup or restore there cannot, pass that machine's `environmentId`.",
   parameters: StorageDevicesReadInput,
   success: StorageDevicesReadResult,
 })

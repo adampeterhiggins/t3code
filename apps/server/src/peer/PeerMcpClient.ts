@@ -88,6 +88,7 @@ const TransportLoss = Schema.Union([
     kind: Schema.Literal("unreachable"),
     label: Schema.String,
     urls: Schema.Array(Schema.String),
+    silence: PeerLinks.LinkedPeerSilent.fields.silence,
   }),
   Schema.Struct({ kind: Schema.Literal("sessionNotStarted") }),
   Schema.Struct({ kind: Schema.Literal("replyLost") }),
@@ -106,7 +107,7 @@ const MAY_HAVE_RUN = "The call may still have run there.";
 const diagnose = (loss: TransportLoss) => {
   switch (loss.kind) {
     case "unreachable":
-      return `${PeerLinks.didNotAnswer(loss)} It may be offline or asleep, or its address may have changed, and the call did not run there.`;
+      return `${PeerLinks.didNotAnswer(loss)} ${PeerLinks.explainSilence(loss.silence)} ${NOT_RUN}`;
     case "sessionNotStarted":
       return `The linked environment answered a reachability check, then did not start a session. It may be waking up or restarting. ${NOT_RUN}`;
     case "replyLost":
@@ -119,6 +120,9 @@ const diagnose = (loss: TransportLoss) => {
 /** What the agent that asked should do next. A user is never shown this. */
 const advise = (loss: TransportLoss) => {
   if (loss.kind === "unreachable") {
+    if (loss.silence === "refused" || loss.silence === "gateway") {
+      return "If it is being updated, `t3_environment_update_status` with `wait: true` answers once it is back. Otherwise try again in a minute, then tell the user.";
+    }
     return "Retrying right away rarely helps: go on with other work and try again later, or tell the user it is unreachable.";
   }
   return loss.kind === "replyLost" || (loss.kind === "gateway" && loss.toolRequestSent)
@@ -178,7 +182,7 @@ export const fromLinkError = (error: PeerLinkError) =>
   PeerLinks.isLinkedPeerSilent(error)
     ? // No address answered as this peer, so the token never left.
       PeerTransportFailure.from(
-        { kind: "unreachable", label: error.label, urls: error.urls },
+        { kind: "unreachable", label: error.label, urls: error.urls, silence: error.silence },
         error,
       )
     : ToolFailures.atStage(

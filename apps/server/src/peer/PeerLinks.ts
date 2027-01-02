@@ -28,7 +28,9 @@ import * as Effect from "effect/Effect";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Hex from "effect/encoding/Hex";
 import * as Layer from "effect/Layer";
+import * as Function from "effect/Function";
 import * as Option from "effect/Option";
+import * as Result from "effect/Result";
 import * as Predicate from "effect/Predicate";
 import * as Redacted from "effect/Redacted";
 import * as Schedule from "effect/Schedule";
@@ -240,6 +242,48 @@ const connectionCode = (cause: unknown) =>
     .map((error) => (Predicate.hasProperty(error, "code") ? error.code : undefined))
     .find(Predicate.isString);
 
+/**
+ * What a failed try at one address shows. A machine that is asleep, switched off or away from the
+ * network gives no sign of which, so `no-answer` does not say. A refusal at a LAN address is a
+ * weaker sign than one on the tailnet: on another network that address is another machine's.
+ */
+const SILENCES = [
+  "refused",
+  "certificate",
+  "someone-else",
+  "no-answer",
+  "gateway",
+  "refused-on-lan",
+  "unknown-name",
+  "offline-here",
+] as const;
+export type Silence = (typeof SILENCES)[number];
+
+/** Why no address answered as the peer, by the address that says most. */
+const clearest = (silences: ReadonlyArray<Silence>): Silence =>
+  SILENCES.find((silence) => silences.includes(silence)) ?? "no-answer";
+
+/** What `silence` means for the peer, and no more than can be known from here. */
+export const explainSilence = (silence: Silence): string => {
+  switch (silence) {
+    case "refused":
+    case "refused-on-lan":
+      return "Its address refused the connection, so the machine seems to be on, but T3 Code there is stopped, restarting or updating.";
+    case "gateway":
+      return "A tunnel or proxy at its address answered without T3 Code behind it. T3 Code there may be stopped or restarting, or the machine asleep or offline. Which one is not known from here.";
+    case "someone-else":
+      return "Something else answered at its address, so its address has probably changed.";
+    case "certificate":
+      return "Its address answered with a certificate this machine does not accept.";
+    case "unknown-name":
+      return "Its name could not be found from here, as when it is offline or either machine is off the VPN.";
+    case "offline-here":
+      return "This machine has no network route to it, so this machine may itself be offline.";
+    case "no-answer":
+      return "Nothing answered, so it may be asleep, switched off, offline or on another network. Which one is not known from here.";
+  }
+};
+
 /** What a silent linked peer reads as, wherever it is told. */
 export const didNotAnswer = (peer: {
   readonly label: string;
@@ -254,17 +298,29 @@ export const didNotAnswer = (peer: {
 export class LinkedPeerSilent extends PeerLinkError.extend<LinkedPeerSilent>("LinkedPeerSilent")({
   label: Schema.String,
   urls: Schema.Array(Schema.String),
+  silence: Schema.Literals(SILENCES),
 }) {
-  static at(peer: { readonly label: string; readonly urls: ReadonlyArray<string> }) {
+  static at(
+    peer: { readonly label: string; readonly urls: ReadonlyArray<string> },
+    silences: ReadonlyArray<Silence> = [],
+  ) {
     return new LinkedPeerSilent({
       reason: "unreachable",
       message: didNotAnswer(peer),
       label: peer.label,
       urls: peer.urls,
+      silence: clearest(silences),
     });
   }
 }
 export const isLinkedPeerSilent = Schema.is(LinkedPeerSilent);
+
+const NO_ROUTE_CODES = ["ENETUNREACH", "ENETDOWN", "EADDRNOTAVAIL"];
+
+/** One address that did not answer as T3 Code. Clients receive it as the `PeerLinkError` it is. */
+class ProbeFailure extends PeerLinkError.extend<ProbeFailure>("ProbeFailure")({
+  silence: Schema.Literals(SILENCES),
+}) {}
 
 /** Why `origin` did not answer as T3 Code, short enough for a toast. Never echoes a body. */
 const probeFailure = (
@@ -272,23 +328,49 @@ const probeFailure = (
   error: HttpClientError.HttpClientError | Schema.SchemaError | Cause.TimeoutError,
   timeout: Duration.Duration,
 ) => {
-  const unreachable = (message: string) => new PeerLinkError({ reason: "unreachable", message });
+  const unreachable = (silence: Silence, message: string) =>
+    new ProbeFailure({ reason: "unreachable", message, silence });
+  const host = new URL(origin).hostname;
   const certificate = certificateErrorCode(error);
   if (certificate !== undefined) {
-    return unreachable(`${origin} presented a certificate this machine rejected (${certificate}).`);
+    return unreachable(
+      "certificate",
+      `${origin} presented a certificate this machine rejected (${certificate}).`,
+    );
   }
   if (Cause.isTimeoutError(error)) {
-    return unreachable(`${origin} did not answer within ${Duration.toSeconds(timeout)} seconds.`);
+    return unreachable(
+      "no-answer",
+      `${origin} did not answer within ${Duration.toSeconds(timeout)} seconds.`,
+    );
   }
   if (HttpClientError.isHttpClientError(error) && error.reason._tag === "TransportError") {
     const code = connectionCode(error.reason.cause);
+    if (code === undefined) return unreachable("no-answer", `${origin} did not answer.`);
     return unreachable(
-      code === undefined ? `${origin} did not answer.` : `${origin} did not answer (${code}).`,
+      code === "ECONNREFUSED"
+        ? isLanAddress(host)
+          ? "refused-on-lan"
+          : "refused"
+        : code === "ENOTFOUND" || code === "EAI_AGAIN"
+          ? "unknown-name"
+          : NO_ROUTE_CODES.includes(code)
+            ? "offline-here"
+            : "no-answer",
+      `${origin} did not answer (${code}).`,
     );
   }
-  return new PeerLinkError({
+  const status = HttpClientError.isHttpClientError(error) ? error.response?.status : undefined;
+  return new ProbeFailure({
     reason: "not_a_t3_environment",
     message: `${origin} answered, but not as a T3 Code environment this version understands.`,
+    // Tailscale answers for a port whose server is gone, and it does so on the machine itself.
+    silence:
+      status === undefined || status < 500
+        ? "someone-else"
+        : isTailnetHost(host)
+          ? "refused"
+          : "gateway",
   });
 };
 
@@ -369,14 +451,34 @@ const make = Effect.gen(function* () {
     );
   };
 
-  /** Whether `url` answers as `environmentId`, counting any failure as no. */
+  /** What `url` says of itself when it answers as `environmentId`, or why it does not. */
   const answersAs = Effect.fn("PeerLinks.answersAs")(function* (
     url: string,
     environmentId: EnvironmentId,
     retryDelay?: Duration.Duration,
   ) {
-    const found = yield* probe(url, retryDelay).pipe(Effect.option);
-    return Option.filter(found, (peer) => peer.environmentId === environmentId);
+    const peer = yield* probe(url, retryDelay).pipe(Effect.mapError(({ silence }) => silence));
+    return peer.environmentId === environmentId
+      ? peer
+      : yield* Effect.fail<Silence>("someone-else");
+  });
+
+  /** The first of `link`'s addresses that answers as it, or how each of them failed. */
+  const reach = Effect.fnUntraced(function* (link: PeerLink, retryDelay?: Duration.Duration) {
+    const silences: Array<Silence> = [];
+    // A race over no addresses never settles.
+    if (link.urls.length === 0) return yield* Effect.fail(silences);
+    return yield* Effect.raceAll(
+      link.urls.map((url) =>
+        answersAs(url, link.environmentId, retryDelay).pipe(
+          Effect.map((peer) => ({ url, peer })),
+          Effect.tapError((silence) => Effect.sync(() => silences.push(silence))),
+        ),
+      ),
+    ).pipe(
+      retryDelay === undefined ? Function.identity : Effect.timeout(LIST_PROBE_TIMEOUT),
+      Effect.mapError(() => silences),
+    );
   });
 
   const toLink = Effect.fn("PeerLinks.toLink")(function* (row: PeerLinkRow) {
@@ -788,17 +890,15 @@ const make = Effect.gen(function* () {
       return { ...link, status: expired ? "expired" : "unreachable", lastError: disabled };
     }
     if (expired) return { ...link, status: "expired" };
-    // A race over no addresses never settles.
-    if (link.urls.length === 0) return { ...link, status: "unreachable" };
-    const answered = yield* Effect.raceAll(
-      link.urls.map((url) =>
-        answersAs(url, link.environmentId, LIST_PROBE_RETRY_DELAY).pipe(
-          Effect.flatMap(Effect.fromOption),
-        ),
-      ),
-    ).pipe(Effect.timeoutOption(LIST_PROBE_TIMEOUT), Effect.orElseSucceed(Option.none));
-    if (Option.isNone(answered)) return { ...link, status: "unreachable" };
-    return { ...(yield* withLabel(link, answered.value.label)), status: "reachable" };
+    const answered = yield* reach(link, LIST_PROBE_RETRY_DELAY).pipe(Effect.result);
+    if (Result.isFailure(answered)) {
+      return {
+        ...link,
+        status: "unreachable",
+        unreachableBecause: explainSilence(clearest(answered.failure)),
+      };
+    }
+    return { ...(yield* withLabel(link, answered.success.peer.label)), status: "reachable" };
   });
 
   const list: PeerLinks["Service"]["list"] = Effect.gen(function* () {
@@ -847,7 +947,6 @@ const make = Effect.gen(function* () {
         urls.map((url) =>
           // An address can change hands after linking; only the linked peer may see the token.
           answersAs(url, environmentId).pipe(
-            Effect.flatMap(Effect.fromOption),
             Effect.andThen(clientFor(url)),
             Effect.flatMap((client) =>
               client.mcpOAuth
@@ -942,21 +1041,9 @@ const make = Effect.gen(function* () {
       // The token goes only to an address that still answers as this peer,
       // so one that now answers as another machine never receives it. The
       // addresses race, so a silent one never delays one that answers.
-      const answered =
-        link.urls.length === 0
-          ? Option.none()
-          : yield* Effect.raceAll(
-              link.urls.map((url) =>
-                answersAs(url, environmentId).pipe(
-                  Effect.flatMap(Effect.fromOption),
-                  Effect.map((peer) => ({ url, peer })),
-                ),
-              ),
-            ).pipe(Effect.option);
-      if (Option.isNone(answered)) {
-        return yield* LinkedPeerSilent.at(link);
-      }
-      const { url, peer } = answered.value;
+      const { url, peer } = yield* reach(link).pipe(
+        Effect.mapError((silences) => LinkedPeerSilent.at(link, silences)),
+      );
       // A link made before the peer had to fence linked work, or a peer moved
       // back to such a version, would carry work past those limits.
       if (!linkLimitsHold(peer)) {

@@ -1,9 +1,12 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import type { ThreadBackupError, ThreadBackupRestoreInput } from "@t3tools/contracts/threadBackup";
 import type {
   ThreadBackupDeletePreview,
+  ThreadBackupOverview,
   ThreadBackupSettingsInput,
   ThreadBackupSettingsResult,
+  ThreadBackupStatusInput,
 } from "@t3tools/contracts/threadBackupTools";
 import type { HistoryTransferError } from "@t3tools/contracts/historyTransfer";
 import type { TransferProgress } from "@t3tools/contracts/transferProgress";
@@ -15,6 +18,8 @@ import * as Schedule from "effect/Schedule";
 import * as HistoryTransfer from "../../../historyTransfer/HistoryTransfer.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ThreadBackups from "../../../threadBackups/ThreadBackups.ts";
+import * as BackupNotices from "../../BackupNotices.ts";
+import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as UserConfirmations from "../../UserConfirmations.ts";
 import { dispatchFailure, newCommandId } from "../../threadAccess.ts";
@@ -180,6 +185,56 @@ const changeThread = Effect.fn("mcp.backup.changeThread")(function* <E, R>(
   } satisfies ThreadBackupSettingsResult;
 });
 
+const readStatus = Effect.fn("mcp.backup.readStatus")(function* ({
+  cancel,
+  threadId,
+  wait,
+}: Omit<typeof ThreadBackupStatusInput.Type, "notifyOnCompletion" | "environmentId">) {
+  const backups = yield* ThreadBackups.ThreadBackups;
+  if (cancel === true) {
+    yield* backups.cancel;
+    const transfers = yield* HistoryTransfer.HistoryTransfer;
+    if ((yield* readRunning).isTransferring) yield* transfers.cancel;
+  }
+  if (wait === true) yield* waitUntilDone;
+  const { status, transfer } = yield* readRunning;
+  const overview = { status, settings: yield* settingsNow, transfer };
+  if (threadId === undefined) return overview;
+  const thread = yield* backups.thread(threadId, true).pipe(
+    Effect.catchIf(
+      (error) => error.reason === "device",
+      () => backups.thread(threadId, false),
+    ),
+    Effect.mapError(refused),
+  );
+  const behavior = yield* backups.behavior(threadId).pipe(
+    Effect.catchIf(
+      (error) => error.reason === "selection",
+      () => Effect.succeed(null),
+    ),
+    Effect.mapError(refused),
+  );
+  return { ...overview, thread: { ...thread, behavior } };
+});
+
+/** Has the calling thread told once what runs now has ended. */
+const notifyAfter = Effect.fn("mcp.backup.notifyAfter")(function* (
+  asked: boolean | undefined,
+  overview: ThreadBackupOverview,
+  environmentId: EnvironmentId | null,
+) {
+  if (asked !== true) return overview;
+  const { thread } = yield* McpInvocationContext.McpInvocationContext;
+  const jobs = thread === undefined ? [] : BackupNotices.runningJobs(overview);
+  if (thread !== undefined) {
+    const notices = yield* BackupNotices.BackupNotices;
+    yield* notices.watch(
+      jobs.map((jobId) => ({ callerId: thread.threadId, environmentId, jobId })),
+    );
+  }
+  return { ...overview, willNotify: jobs.length > 0 };
+});
+
 const newCodeNotice =
   "New backups were started, with a new recovery code. Without it nobody can open them if this machine is lost, so the user has to save it now. It is in Settings → Maintenance → Thread backups → Recovery code → Show… Agents cannot read it.";
 
@@ -190,42 +245,33 @@ export const layer = McpToolAccess.toLayer(BackupToolkit, {
       return yield* backups.start(input).pipe(Effect.mapError(refused));
     }),
   ),
-  t3_backup_status: McpToolAccess.writesEnvironment(({ cancel, threadId, wait }) =>
+  t3_backup_status: McpToolAccess.afterForwarding(
+    McpToolAccess.beforeForwarding(
+      McpToolAccess.writesEnvironment(({ notifyOnCompletion, ...input }) =>
+        Effect.flatMap(readStatus(input), (overview) =>
+          notifyAfter(notifyOnCompletion, overview, null),
+        ),
+      ),
+      // The machine that asks is the one that tells, and an older one refuses what it does not know.
+      () => Effect.succeed({ notifyOnCompletion: undefined }),
+    ),
+    ({ notifyOnCompletion }, environmentId, overview) =>
+      notifyAfter(notifyOnCompletion, overview, environmentId),
+  ),
+  t3_backup_catch_up: McpToolAccess.writesEnvironment(({ dryRun, threadIds }) =>
     Effect.gen(function* () {
       const backups = yield* ThreadBackups.ThreadBackups;
-      if (cancel === true) {
-        yield* backups.cancel;
-        const transfers = yield* HistoryTransfer.HistoryTransfer;
-        if ((yield* readRunning).isTransferring) yield* transfers.cancel;
+      if (dryRun === true) {
+        return { behind: yield* backups.behind(threadIds).pipe(Effect.mapError(refused)) };
       }
-      if (wait === true) yield* waitUntilDone;
-      const { status, transfer } = yield* readRunning;
-      const overview = { status, settings: yield* settingsNow, transfer };
-      if (threadId === undefined) return overview;
-      const thread = yield* backups.thread(threadId, true).pipe(
-        Effect.catchIf(
-          (error) => error.reason === "device",
-          () => backups.thread(threadId, false),
-        ),
-        Effect.mapError(refused),
-      );
-      const behavior = yield* backups.behavior(threadId).pipe(
-        Effect.catchIf(
-          (error) => error.reason === "selection",
-          () => Effect.succeed(null),
-        ),
-        Effect.mapError(refused),
-      );
-      return { ...overview, thread: { ...thread, behavior } };
+      yield* requireIdle;
+      return { job: yield* backups.catchUp(threadIds).pipe(Effect.mapError(refused)) };
     }),
   ),
-  t3_backup_catch_up: McpToolAccess.writesEnvironment(({ dryRun }) =>
-    Effect.gen(function* () {
-      const backups = yield* ThreadBackups.ThreadBackups;
-      if (dryRun === true) return { behind: yield* backups.behind.pipe(Effect.mapError(refused)) };
-      yield* requireIdle;
-      return { job: yield* backups.catchUp.pipe(Effect.mapError(refused)) };
-    }),
+  t3_backup_compare: McpToolAccess.writesEnvironment(({ environmentId: _, ...input }) =>
+    Effect.flatMap(ThreadBackups.ThreadBackups, (backups) =>
+      backups.compare(input).pipe(Effect.mapError(refused)),
+    ),
   ),
   t3_backup_settings_update: McpToolAccess.beforeForwarding(
     McpToolAccess.writesEnvironment(

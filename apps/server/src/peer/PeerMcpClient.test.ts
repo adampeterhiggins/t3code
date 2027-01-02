@@ -379,7 +379,7 @@ it.effect.each([
     silent: true,
     says: [
       /^Box did not answer at https:\/\/peer\.example, https:\/\/box\.example\. /,
-      /the call did not run there/,
+      /The call did not run there/,
       /Retrying right away rarely helps/,
     ],
   },

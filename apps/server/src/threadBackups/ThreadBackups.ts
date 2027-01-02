@@ -6,7 +6,7 @@ import { EnvironmentId, EventId, ThreadId } from "@t3tools/contracts/baseSchemas
 import {
   type HistoryImportPreview,
   HistoryTransferError,
-  type HistoryTransferJob,
+  HistoryTransferJob,
 } from "@t3tools/contracts/historyTransfer";
 import {
   type OrchestrationV2AppThread,
@@ -24,7 +24,7 @@ import {
   THREAD_BACKUP_OVERDUE_DAYS,
   type ThreadBackupDetail,
   ThreadBackupError,
-  type ThreadBackupJob,
+  ThreadBackupJob,
   type ThreadBackupLibrary,
   type ThreadBackupLibraryInput,
   type ThreadBackupPreviewInput,
@@ -40,15 +40,21 @@ import {
   THREAD_BACKUP_LISTED_THREADS,
   type ThreadBackupBehaviorHere,
   type ThreadBackupBehind,
+  type ThreadBackupCompareInput,
+  type ThreadBackupCompareResult,
+  type ThreadBackupComparison,
   type ThreadBackupDeletePreview,
   type ThreadBackupExactPreview,
 } from "@t3tools/contracts/threadBackupTools";
+import type { TransferProgress } from "@t3tools/contracts/transferProgress";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
+import * as Deferred from "effect/Deferred";
+import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
@@ -94,6 +100,7 @@ import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolv
 import * as ServerSettings from "../serverSettings.ts";
 import * as StorageDevices from "../storageDevices/StorageDevices.ts";
 import { type BackupStore, makeBackupStore } from "./BackupStore.ts";
+import { compareCopies } from "./compareCopies.ts";
 import { describeDeletion } from "./deletePreview.ts";
 import {
   BACKUP_FORMAT_VERSION,
@@ -129,6 +136,7 @@ import {
   type RestorePlan,
   type ThreadRow,
   type ThreadsHere,
+  whyNotBehind,
   withChildren,
 } from "./restorePlan.ts";
 import { readThreadRows, saveThreads, SCAN_MARKS_FROM } from "./saveThreads.ts";
@@ -157,6 +165,12 @@ const DUE_HOURS = 24;
 const LATE_HOURS = 30;
 const RETRY_MINUTES = 60;
 const PROGRESS_INTERVAL = "250 millis";
+/** How long one question about two copies waits for their download. */
+export const ComparisonWait = Context.Reference<Duration.Input>("t3/threadBackups/ComparisonWait", {
+  defaultValue: () => "30 seconds",
+});
+/** How long an answer nobody waited for is kept. */
+const COMPARISON_KEPT = "10 minutes";
 
 const WORKING = "('preparing', 'queued', 'starting', 'running', 'waiting')";
 const RUNS = "orchestration_v2_projection_runs";
@@ -202,6 +216,13 @@ const State = Schema.Struct({
   threads: Schema.Int,
   storedThreads: Schema.Int,
   bytes: Schema.Int,
+  /** What someone asked for and has not ended, so a restart in between does not go unsaid. */
+  unfinished: Schema.optionalKey(
+    Schema.Struct({
+      job: Schema.optionalKey(ThreadBackupJob),
+      transfer: Schema.optionalKey(HistoryTransferJob),
+    }),
+  ),
 });
 type State = typeof State.Type;
 const decodeState = Schema.decodeUnknownOption(Schema.fromJsonString(State));
@@ -238,6 +259,21 @@ const LEFT_BY_JOB: Record<ThreadBackupJob["kind"], string> = {
   store: "The threads are still on this machine. Move them again once the device can be reached.",
   "bring-back":
     "The threads are still on the storage device. Move them again once it can be reached.",
+};
+
+/** How a job that was running when T3 Code stopped is shown after. */
+const cutShort = <J extends { readonly kind: string; readonly progress?: TransferProgress }>(
+  job: J,
+  left: string,
+  finishedAt: string,
+) => {
+  const { progress: _, ...rest } = job;
+  return {
+    ...rest,
+    status: "failed" as const,
+    error: `T3 Code was closed or restarted before this was done. ${left}`,
+    finishedAt,
+  };
 };
 
 const toTransferError = (cause: unknown) =>
@@ -331,9 +367,23 @@ export class ThreadBackups extends Context.Service<
     /** The running or last restore or catch-up, unless something else was imported since. */
     readonly transfer: Effect.Effect<HistoryTransferJob | null>;
     /** What `catchUp` would do, thread by thread. */
-    readonly behind: Effect.Effect<ThreadBackupBehind, ThreadBackupError>;
-    /** Brings threads here up to date with what other machines did to them. */
-    readonly catchUp: Effect.Effect<HistoryTransferJob, ThreadBackupError | HistoryTransferError>;
+    readonly behind: (
+      threadIds?: ReadonlyArray<ThreadId>,
+    ) => Effect.Effect<ThreadBackupBehind, ThreadBackupError>;
+    /**
+     * Brings threads here up to date with what other machines did to them. Asked for threads by
+     * name, it fails when none of them is behind.
+     */
+    readonly catchUp: (
+      threadIds?: ReadonlyArray<ThreadId>,
+    ) => Effect.Effect<HistoryTransferJob, ThreadBackupError | HistoryTransferError>;
+    /**
+     * Two copies of a thread side by side. A saved copy has to be downloaded first. When that takes
+     * longer than a caller should wait it goes on, and the same question again waits for it.
+     */
+    readonly compare: (
+      input: Omit<ThreadBackupCompareInput, "environmentId">,
+    ) => Effect.Effect<ThreadBackupCompareResult, ThreadBackupError>;
     /** Moves threads to the device, which keeps everything and this machine the conversation. */
     readonly storeThreads: (
       threadIds: ReadonlyArray<ThreadId>,
@@ -422,7 +472,21 @@ const make = Effect.gen(function* () {
       () => EMPTY_STATE,
     ),
   );
-  const job = yield* SubscriptionRef.make<ThreadBackupJob | null>(null);
+  const { unfinished = {} } = yield* SubscriptionRef.get(state);
+  const startedUpAt = DateTime.formatIso(yield* DateTime.now);
+  const job = yield* SubscriptionRef.make<ThreadBackupJob | null>(
+    unfinished.job === undefined
+      ? null
+      : cutShort(unfinished.job, LEFT_BY_JOB[unfinished.job.kind], startedUpAt),
+  );
+  const cutShortTransfer =
+    unfinished.transfer === undefined
+      ? null
+      : cutShort(
+          unfinished.transfer,
+          "Threads it had added or updated by then stay, and no thread is half done. Run it again.",
+          startedUpAt,
+        );
   /** What the device held when it was last read. */
   const seen = yield* Ref.make<Manifests | null>(null);
   const running = yield* Ref.make<Fiber.Fiber<void> | null>(null);
@@ -444,6 +508,19 @@ const make = Effect.gen(function* () {
       Effect.provide(services),
       Effect.ignore({ log: true }),
     );
+
+  const updateUnfinished = (change: {
+    readonly [K in keyof NonNullable<State["unfinished"]>]:
+      | NonNullable<State["unfinished"]>[K]
+      | null;
+  }) =>
+    Effect.flatMap(SubscriptionRef.get(state), (current) => {
+      const next = Object.fromEntries(
+        Object.entries({ ...current.unfinished, ...change }).filter(([, value]) => value !== null),
+      ) as NonNullable<State["unfinished"]>;
+      return updateState({ unfinished: next });
+    });
+  if (Object.keys(unfinished).length > 0) yield* updateState({ unfinished: {} });
 
   const settings = serverSettings.getSettings.pipe(
     Effect.map((all) => all.threadBackups),
@@ -652,6 +729,8 @@ const make = Effect.gen(function* () {
   const startJob = Effect.fn("ThreadBackups.startJob")(function* (
     kind: ThreadBackupJob["kind"],
     work: Effect.Effect<void, ThreadBackupError>,
+    /** The daily backup runs again by itself. */
+    isAskedFor = true,
   ) {
     const previous = yield* SubscriptionRef.get(job);
     if (previous?.status === "running") {
@@ -675,6 +754,7 @@ const make = Effect.gen(function* () {
       finishedAt: null,
     };
     yield* SubscriptionRef.set(job, started);
+    if (isAskedFor) yield* updateUnfinished({ job: started });
     const fiber = yield* deviceLock
       .withPermit(
         watched({ publish: (progress) => updateJob({ progress }), isContacted: false }, work),
@@ -688,6 +768,12 @@ const make = Effect.gen(function* () {
         Effect.onExit((exit) =>
           Effect.gen(function* () {
             const finishedAt = DateTime.formatIso(yield* DateTime.now);
+            // `cancel` takes the fiber first. With it still there, T3 Code is closing.
+            const isClosing =
+              Exit.isFailure(exit) &&
+              Cause.hasInterrupts(exit.cause) &&
+              (yield* Ref.get(running)) !== null;
+            if (isAskedFor && !isClosing) yield* updateUnfinished({ job: null });
             if (Exit.isSuccess(exit)) return yield* updateJob({ status: "completed", finishedAt });
             if (Cause.hasInterrupts(exit.cause)) {
               return yield* updateJob({ status: "cancelled", finishedAt });
@@ -1684,11 +1770,29 @@ const make = Effect.gen(function* () {
             );
         }),
       )
-      .pipe(Effect.tap(({ id }) => Ref.set(lastTransfer, id)));
+      .pipe(
+        Effect.tap((started) =>
+          Effect.gen(function* () {
+            yield* Ref.set(lastTransfer, started.id);
+            yield* updateUnfinished({ transfer: started });
+            // Closing T3 Code ends this before it stops the transfer, which leaves the note there.
+            yield* transfers.changes.pipe(
+              Stream.filter(
+                ({ job: current }) => current?.id !== started.id || current.status !== "running",
+              ),
+              Stream.runHead,
+              Effect.andThen(updateUnfinished({ transfer: null })),
+              Effect.forkIn(layerScope),
+            );
+          }),
+        ),
+      );
 
   const transfer = Effect.gen(function* () {
+    const last = yield* Ref.get(lastTransfer);
+    if (last === null) return cutShortTransfer;
     const { job: current } = yield* transfers.status;
-    return current !== null && current.id === (yield* Ref.get(lastTransfer)) ? current : null;
+    return current !== null && current.id === last ? current : null;
   });
 
   /** The saved threads a restore asked for by name, after checking that it makes sense. */
@@ -1849,36 +1953,234 @@ const make = Effect.gen(function* () {
     },
   );
 
-  const behind = Effect.gen(function* () {
-    const manifests = yield* look(yield* connect());
-    const here = yield* threadsHere(manifests);
-    const working = yield* workingThreads;
-    const found = (yield* leftAlone(planCatchUp(manifests, here).behind, here)).map(
-      ({ candidate: { threadId, from, entry }, reason }) => ({
-        threadId: ThreadId.make(threadId),
-        title: entry.title,
-        machineLabel: from.label,
-        leftAlone: working.has(threadId) ? ("running" as const) : reason,
+  const notBehind = (
+    manifests: Manifests,
+    here: ThreadsHere,
+    threadIds: ReadonlyArray<ThreadId>,
+    behind: ReadonlyArray<Candidate>,
+  ) =>
+    threadIds
+      .filter((threadId) => !behind.some((candidate) => candidate.threadId === threadId))
+      .map((threadId) => ({ threadId, ...whyNotBehind(manifests, here, threadId) }));
+
+  const behind: ThreadBackups["Service"]["behind"] = Effect.fn("ThreadBackups.behind")(
+    function* (threadIds) {
+      const manifests = yield* look(yield* connect());
+      const here = yield* threadsHere(manifests);
+      const working = yield* workingThreads;
+      const plan = planCatchUp(manifests, here, threadIds);
+      const found = (yield* leftAlone(plan.behind, here)).map(
+        ({ candidate: { threadId, from, entry }, reason }) => ({
+          threadId: ThreadId.make(threadId),
+          title: entry.title,
+          machineLabel: from.label,
+          leftAlone: working.has(threadId) ? ("running" as const) : reason,
+        }),
+      );
+      const updated = found.filter((thread) => thread.leftAlone === null).length;
+      return {
+        threads: found.slice(0, LISTED_THREADS),
+        updated,
+        leftAlone: found.length - updated,
+        ...(threadIds === undefined
+          ? {}
+          : { notBehind: notBehind(manifests, here, threadIds, plan.behind) }),
+      };
+    },
+  );
+
+  const catchUp: ThreadBackups["Service"]["catchUp"] = Effect.fn("ThreadBackups.catchUp")(
+    function* (threadIds) {
+      const connection = yield* connect();
+      const manifests = yield* look(connection);
+      const here = yield* threadsHere(manifests);
+      const plan = planCatchUp(manifests, here, threadIds);
+      if (threadIds !== undefined && plan.behind.length === 0) {
+        const reasons = notBehind(manifests, here, threadIds, []).map(
+          ({ threadId, title, because }) => `${title ?? threadId}: ${because}`,
+        );
+        return yield* failure("selection", ["Nothing was changed.", ...reasons].join(" "));
+      }
+      return yield* startRestore(connection, "catch-up", (onProgress) =>
+        importCandidates(connection, plan, {}, onProgress).pipe(
+          Effect.andThen(({ tried }) => noteBehind(manifests, tried)),
+        ),
+      );
+    },
+  );
+
+  /** One saved version of a thread, fetched and open to read until the scope ends. */
+  const openCopy = Effect.fn("ThreadBackups.openCopy")(function* (
+    connection: Connection,
+    from: MachineManifest,
+    chosen: Pick<Candidate, "threadId" | "version">,
+  ) {
+    const archive = yield* fetchArchive(connection, from, [chosen], yield* scopedWorkDir, {
+      tasks: false,
+      attachments: false,
+    });
+    const database = yield* Layer.build(
+      NodeSqliteClient.layer({
+        filename: readOnlyDatabaseUri(path.join(archive, ARCHIVE_DATABASE), { immutable: true }),
+        readonly: true,
+        writerWorker: true,
       }),
     );
-    const updated = found.filter((thread) => thread.leftAlone === null).length;
-    return {
-      threads: found.slice(0, LISTED_THREADS),
-      updated,
-      leftAlone: found.length - updated,
-    };
-  }).pipe(Effect.withSpan("ThreadBackups.behind"));
+    return Context.get(database, SqlClient.SqlClient);
+  });
 
-  const catchUp = Effect.gen(function* () {
-    const connection = yield* connect();
-    const manifests = yield* look(connection);
-    const plan = planCatchUp(manifests, yield* threadsHere(manifests));
-    return yield* startRestore(connection, "catch-up", (onProgress) =>
-      importCandidates(connection, plan, {}, onProgress).pipe(
-        Effect.andThen(({ tried }) => noteBehind(manifests, tried)),
-      ),
-    );
-  }).pipe(Effect.withSpan("ThreadBackups.catchUp"));
+  const compareNow = Effect.fn("ThreadBackups.compareNow")(
+    function* ({
+      threadId,
+      machineId,
+      versionId: wanted,
+    }: Omit<ThreadBackupCompareInput, "environmentId">) {
+      const connection = yield* connect();
+      const manifests = yield* look(connection);
+      const here = yield* threadsHere(manifests, [threadId]);
+      const row = here.rows.get(threadId);
+      const isHere = row !== undefined && !row.deleted;
+      const mark = here.marks.get(threadId) ?? EMPTY_MARK;
+      const describe = (
+        machine: MachineManifest,
+        from: MachineManifest,
+        version: SavedVersion,
+        deletedThere: boolean,
+      ) => ({
+        from,
+        version,
+        copy: {
+          machineId: machine.environmentId,
+          machineLabel: machine.label,
+          savedAt: version.savedAt,
+          lastActivityAt: version.lastAt === "" ? null : version.lastAt,
+          messages: version.messages,
+          sameAsHere: isHere && version.mark === mark.mark,
+          deletedThere,
+        },
+      });
+      const copies = [...manifests.values()]
+        .flatMap((machine) => {
+          const entry = machine.threads[threadId];
+          const version =
+            entry === undefined ? undefined : coveringVersion(manifests, threadId, entry);
+          if (entry === undefined || version === undefined) return [];
+          const from = entry.savedBy === undefined ? machine : manifests.get(entry.savedBy);
+          return from === undefined ? [] : [describe(machine, from, version, !isLive(entry))];
+        })
+        .toSorted((left, right) => right.version.lastAt.localeCompare(left.version.lastAt));
+      const versions = [...manifests.values()].flatMap((machine) =>
+        (machine.threads[threadId]?.versions ?? []).map((version) =>
+          describe(machine, machine, version, false),
+        ),
+      );
+      const elsewhere = copies.filter(({ copy }) => copy.machineId !== environmentId);
+      const compared =
+        wanted !== undefined
+          ? versions.find(({ from, version }) => versionId(from, version) === wanted)
+          : machineId !== undefined
+            ? copies.find(({ copy }) => copy.machineId === machineId)
+            : (elsewhere.find(({ copy }) => !copy.sameAsHere) ?? elsewhere[0] ?? copies[0]);
+      if (compared === undefined) {
+        return yield* failure(
+          "selection",
+          copies.length === 0
+            ? "The storage device has no copy of this thread."
+            : wanted !== undefined
+              ? "That version is no longer there. Look again."
+              : "That machine has no copy of this thread on the storage device.",
+        );
+      }
+      const title = (isHere ? row.title : compared.from.threads[threadId]?.title) ?? threadId;
+      const found = {
+        threadId,
+        title,
+        here: isHere
+          ? { messages: mark.messages, lastActivityAt: mark.lastAt === "" ? null : mark.lastAt }
+          : null,
+        copies: copies.map(({ copy }) => copy),
+        comparedWith: compared.copy,
+      };
+      if (!isHere) return { ...found, difference: null };
+      const ours = yield* SqlClient.SqlClient;
+      // A copy that is the same as the one here does not have to be fetched to be compared.
+      const there = compared.copy.sameAsHere
+        ? ours
+        : yield* openCopy(connection, compared.from, { threadId, version: compared.version });
+      const machine = manifests.get(compared.copy.machineId)!;
+      return {
+        ...found,
+        difference: yield* compareCopies({
+          here: ours,
+          there,
+          threadId,
+          forksThere: Object.entries(machine.threads).flatMap(([id, entry]) =>
+            entry.forkSourceThreadId === threadId &&
+            !entry.sideChat &&
+            isLive(entry) &&
+            here.rows.get(id) === undefined
+              ? [{ threadId: id, title: entry.title }]
+              : [],
+          ),
+        }),
+      };
+    },
+    Effect.scoped,
+    withReader,
+    Effect.mapError(toBackupError("The two copies could not be compared.")),
+  );
+
+  interface Comparing {
+    readonly result: Deferred.Deferred<ThreadBackupComparison, ThreadBackupError>;
+    progress: TransferProgress | undefined;
+  }
+  /** Comparisons that are under way, or done and not picked up yet, by what was asked. */
+  const comparing = new Map<string, Comparing>();
+
+  const compare: ThreadBackups["Service"]["compare"] = Effect.fn("ThreadBackups.compare")(
+    function* (input) {
+      const key = [input.threadId, input.machineId, input.versionId].join("|");
+      let current = comparing.get(key);
+      if (current === undefined) {
+        const started: Comparing = {
+          result: yield* Deferred.make<ThreadBackupComparison, ThreadBackupError>(),
+          progress: undefined,
+        };
+        comparing.set(key, started);
+        current = started;
+        const publish = (progress: TransferProgress) =>
+          Effect.sync(() => {
+            started.progress = progress;
+          });
+        yield* watched({ publish, isContacted: false }, compareNow(input)).pipe(
+          Effect.exit,
+          Effect.flatMap((exit) => Deferred.done(started.result, exit)),
+          Effect.andThen(Effect.sleep(COMPARISON_KEPT)),
+          Effect.ensuring(
+            Effect.sync(() => {
+              if (comparing.get(key) === started) comparing.delete(key);
+            }),
+          ),
+          Effect.forkIn(layerScope),
+        );
+      }
+      const { result } = current;
+      const done = yield* Deferred.await(result).pipe(
+        Effect.onExit((exit) =>
+          Effect.sync(() => {
+            const isOver = Exit.isSuccess(exit) || !Cause.hasInterruptsOnly(exit.cause);
+            if (isOver && comparing.get(key) === current) comparing.delete(key);
+          }),
+        ),
+        Effect.timeoutOption(yield* ComparisonWait),
+      );
+      return Option.match(done, {
+        onSome: (comparison) => ({ comparison }),
+        onNone: () =>
+          current.progress === undefined ? {} : { stillDownloading: current.progress },
+      });
+    },
+  );
 
   const storeThreads: ThreadBackups["Service"]["storeThreads"] = Effect.fn(
     "ThreadBackups.storeThreads",
@@ -2314,6 +2616,7 @@ const make = Effect.gen(function* () {
         const choice = backupChoice(here, row);
         return choice === "on" || (automatic && choice === null);
       }, true).pipe(Effect.mapError(toBackupError("The backup stopped because of a problem."))),
+      false,
     );
     const fiber = yield* Ref.get(running);
     if (fiber !== null) yield* Fiber.await(fiber);
@@ -2322,7 +2625,7 @@ const make = Effect.gen(function* () {
     for (const row of rows.values()) {
       if (row.storedOn !== null && !row.deleted) yield* clearSteps(row.threadId);
     }
-    if (followsOthers && (yield* SubscriptionRef.get(state)).behindThreads > 0) yield* catchUp;
+    if (followsOthers && (yield* SubscriptionRef.get(state)).behindThreads > 0) yield* catchUp();
   }).pipe(Effect.ignoreCause({ log: true }), Effect.withSpan("ThreadBackups.runDue"));
 
   // Left by a server that stopped halfway.
@@ -2374,6 +2677,7 @@ const make = Effect.gen(function* () {
     transfer,
     behind,
     catchUp,
+    compare,
     storeThreads,
     bringBackThreads,
     previewDelete,

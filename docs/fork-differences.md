@@ -1575,6 +1575,15 @@ here and on machines linked with full access. Showing the recovery code stays in
 mobile you can back up, catch up, see the status, set a thread's behavior, and move threads;
 turning backups on, the recovery code, and restoring need web or desktop.
 
+**Agents follow backup work without looking under the hood**
+([`BackupNotices.ts`](../apps/server/src/mcp/BackupNotices.ts),
+[`compareCopies.ts`](../apps/server/src/threadBackups/compareCopies.ts)). On this machine or a linked one,
+they can be told once when a job ends (`notifyOnCompletion` on `t3_backup_status`), compare a thread here
+with a saved copy of it (`t3_backup_compare`, `t3 backup compare`), and catch up only the threads the user
+named, with a reason for each that is not behind. Work that someone asked for and a restart cut short is
+shown as failed. `t3_environment_links` says what is known of why a machine does not answer
+([`PeerLinks.ts`](../apps/server/src/peer/PeerLinks.ts)): its network, its T3 Code, or unknown.
+
 **Agents know storage devices by name and work with the files there.** `t3_environment_links` stays
 upstream's and lists machines only. Its `notListed` text, the one line changed there, points to the
 fork's `t3_storage_devices_read`. The `t3_storage_files_*` tools list, search, copy, move and delete

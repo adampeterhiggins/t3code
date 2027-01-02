@@ -7,6 +7,7 @@ import { RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
 import type {
   ThreadBackupCatchUpResult,
+  ThreadBackupCompareResult,
   ThreadBackupDeleteResult,
   ThreadBackupOverview,
   ThreadBackupRestoreResult,
@@ -31,6 +32,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Logger from "effect/Logger";
 import * as Option from "effect/Option";
+import * as Queue from "effect/Queue";
 import * as Redacted from "effect/Redacted";
 import * as Ref from "effect/Ref";
 import * as Result from "effect/Result";
@@ -65,6 +67,7 @@ import * as SecretRequests from "../../../secrets/SecretRequests.ts";
 import * as StorageDevices from "../../../storageDevices/StorageDevices.ts";
 import { HOST_KEY_FILE, layerSshTo } from "../../../storageDevices/StorageDevices.testkit.ts";
 import * as ThreadBackups from "../../../threadBackups/ThreadBackups.ts";
+import * as BackupNotices from "../../BackupNotices.ts";
 import * as McpClientInput from "../../McpClientInput.ts";
 import * as McpHttpServer from "../../McpHttpServer.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
@@ -88,6 +91,7 @@ interface Results {
   readonly t3_backup_start: { readonly id: string };
   readonly t3_backup_status: ThreadBackupOverview;
   readonly t3_backup_catch_up: typeof ThreadBackupCatchUpResult.Type;
+  readonly t3_backup_compare: ThreadBackupCompareResult;
   readonly t3_backup_settings_update: ThreadBackupSettingsResult;
   readonly t3_backup_library: ThreadBackupLibrary;
   readonly t3_backup_restore: ThreadBackupRestoreResult;
@@ -198,6 +202,8 @@ const makeFleet = Effect.gen(function* () {
     /** How threads here differ from a live one, and which were deleted. */
     const shells = new Map<string, Partial<OrchestrationV2ThreadShell>>();
     const deleted: Array<string> = [];
+    /** What T3 Code itself sent to threads here. */
+    const sent = yield* Queue.unbounded<{ readonly threadId: string; readonly text: string }>();
     const shellOf = (id: ThreadId) => ({ ...liveThreadShell(id), ...shells.get(id) });
     const layerThreads = Layer.succeed(ThreadManagementService.ThreadManagementService, {
       getThreadShell: (id: ThreadId) => Effect.sync(() => shellOf(id)),
@@ -221,20 +227,22 @@ const makeFleet = Effect.gen(function* () {
               readonly backup: unknown;
             }
           | { readonly type: "thread.delete"; readonly threadId: string }
+          | { readonly type: "message.dispatch"; readonly threadId: string; readonly text: string }
           | { readonly type: "other"; readonly secretStatus: string },
       ) =>
         Effect.gen(function* () {
           if (command.type === "thread.backup.set") {
             yield* Effect.provide(
               setThread(command.threadId, { "$.backup": command.backup }),
-              context,
+              base,
             );
           } else if (command.type === "thread.delete") deleted.push(command.threadId);
+          else if (command.type === "message.dispatch") yield* Queue.offer(sent, command);
           else card = { ...card, secretStatus: command.secretStatus };
           return { sequence: 7 };
         }),
     } as never);
-    const context = yield* Layer.build(
+    const base = yield* Layer.build(
       Layer.mergeAll(
         ThreadBackups.layer,
         SecretRequests.layer.pipe(
@@ -276,6 +284,20 @@ const makeFleet = Effect.gen(function* () {
     const linking = yield* Layer.build(
       layerLinks.pipe(Layer.provide(layerThreads), Layer.provideMerge(ears.layer), Layer.fresh),
     );
+    const forwarding = Layer.succeed(
+      PeerForwarding.PeerForwarding,
+      Context.get(linking, PeerForwarding.PeerForwarding),
+    );
+    const context = Context.merge(
+      base,
+      yield* Layer.build(
+        BackupNotices.layer.pipe(
+          Layer.provide(forwarding),
+          Layer.provide(Layer.succeedContext(base)),
+          Layer.fresh,
+        ),
+      ),
+    );
     const sessions = Context.get(context, McpProviderSessions.McpProviderSessions);
     yield* sessions.showsApprovalRequests(instanceId);
     /** What the user says when asked, and what they were asked. */
@@ -288,15 +310,7 @@ const makeFleet = Effect.gen(function* () {
         McpToolAccess.HandlersLayer.layer(BackupHandlers.layer),
         McpToolAccess.HandlersLayer.layer(StorageDeviceHandlers.layer),
         McpToolAccess.HandlersLayer.layer(ThreadDeleteHandlers.layerConfirmed),
-      ).pipe(
-        Layer.provide(Layer.succeedContext(context)),
-        Layer.provide(
-          Layer.succeed(
-            PeerForwarding.PeerForwarding,
-            Context.get(linking, PeerForwarding.PeerForwarding),
-          ),
-        ),
-      ),
+      ).pipe(Layer.provide(Layer.succeedContext(context)), Layer.provide(forwarding)),
     );
     const toolkit = yield* AllTools.pipe(Effect.provideContext(handlers));
     const threadId = ThreadId.make(`thread-of-${name}`);
@@ -400,6 +414,18 @@ const makeFleet = Effect.gen(function* () {
       whileAsked,
       shells,
       deleted,
+      /** The next message T3 Code sent here. */
+      told: Queue.take(sent),
+      /** The notices of a server that starts here, and the first message it sends. */
+      restartNotices: Effect.scoped(
+        Layer.build(
+          BackupNotices.layer.pipe(
+            Layer.provide(forwarding),
+            Layer.provide(Layer.succeedContext(base)),
+            Layer.fresh,
+          ),
+        ).pipe(Effect.andThen(Queue.take(sent))),
+      ),
       asked: Ref.getAndSet(questions, []),
       run: Effect.provide(context),
       links: Context.get(linking, PeerLinks.PeerLinks),
@@ -548,6 +574,87 @@ describe.concurrent("backup tools", () => {
       });
       expect(yield* other.count("one")).toBe(2);
       expect(yield* other.count("two")).toBe(2);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("follows, compares and catches up named threads, here and on a linked machine", () =>
+    Effect.gen(function* () {
+      const fleet = yield* backedUp;
+      const { old } = fleet;
+      const other = yield* join(fleet, "other");
+      yield* other.call("t3_backup_restore", { dryRun: false });
+      yield* other.settle;
+      yield* old.run(carryOn("one", LATER));
+      yield* old.run(carryOn("two", LATER));
+      yield* old.backUp;
+      const onOther = yield* fleet.link(old, other, "full-access");
+      const named = { ...onOther, threadIds: ["one"] };
+
+      const { comparison } = yield* old.call("t3_backup_compare", { ...onOther, threadId: "one" });
+      expect(comparison).toMatchObject({
+        comparedWith: { machineLabel: "old" },
+        difference: { relation: "there-ahead", onlyThere: { runs: 1, messages: 1 } },
+      });
+      expect(yield* old.asked).toEqual([]);
+
+      expect((yield* old.call("t3_backup_catch_up", { ...named, dryRun: true })).behind).toEqual({
+        threads: [
+          { threadId: "one", title: expect.any(String), machineLabel: "old", leftAlone: null },
+        ],
+        updated: 1,
+        leftAlone: 0,
+        notBehind: [],
+      });
+      yield* old.call("t3_backup_catch_up", named);
+      const asked = yield* old.call("t3_backup_status", { ...onOther, notifyOnCompletion: true });
+      // Over in between, it is not promised, and the answer says how it went.
+      if (asked.willNotify === true) {
+        const told = yield* old.told;
+        expect(told).toMatchObject({ threadId: "thread-of-old" });
+        expect(told.text).toContain("catch-up you asked to hear about completed. 1 thread updated");
+        expect(told.text).toContain(onOther.environmentId);
+      }
+      expect((yield* other.settle).transfer).toMatchObject({ status: "completed" });
+      expect(yield* other.count("one")).toBe(2);
+      expect(yield* other.count("two")).toBe(1);
+      expect(yield* messageOf(old.call("t3_backup_catch_up", named))).toMatch(
+        /Nothing was changed\..*has what the newest saved copy has/,
+      );
+      expect(
+        yield* old.call("t3_backup_status", { ...onOther, notifyOnCompletion: true }),
+      ).toMatchObject({ willNotify: false });
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("tells an agent once that work it asked about has ended, across a restart", () =>
+    Effect.gen(function* () {
+      const { old } = yield* backedUp;
+      const fs = yield* FileSystem.FileSystem;
+      yield* old.run(carryOn("one", LATER));
+      yield* old.call("t3_backup_start");
+      for (const _ of [1, 2]) {
+        expect(yield* old.call("t3_backup_status", { notifyOnCompletion: true })).toMatchObject({
+          willNotify: true,
+        });
+      }
+      const told = yield* old.told;
+      expect(told.text).toContain("The backup you asked to hear about completed. 1 thread done.");
+      const file = `${old.config.stateDir}/thread-backups/notices.json`;
+      yield* Effect.repeat(fs.readFileString(file), { until: (text) => text === "[]" });
+
+      // A notice kept from before a restart, about a job this server never saw.
+      yield* fs.writeFileString(
+        file,
+        JSON.stringify([
+          {
+            callerId: "thread-of-old",
+            environmentId: null,
+            jobId: "gone",
+            expiresAt: LATER,
+          },
+        ]),
+      );
+      expect((yield* old.restartNotices).text).toContain("no longer knows how it went");
     }).pipe(Effect.scoped, Effect.provide(services)),
   );
 

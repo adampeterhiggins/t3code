@@ -393,6 +393,7 @@ export const afterForwarding = <P, A, E, R, E2, R2>(
     checkedHandler(declaration) as (params: P) => Effect.Effect<A, E | E2, R | R2>,
     remoteCheckOf(declaration) as RemoteCheck<P> | undefined,
     forwarded,
+    preparedOf(declaration) as Prepare<P, A, E | E2, R | R2> | undefined,
   );
 
 /** `declaration`, which for a linked environment first gets what only this one can give. */
