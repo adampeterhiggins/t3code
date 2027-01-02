@@ -313,7 +313,7 @@ export function detailScreens(m: MessageResolver) {
       <DetailStack.Screen
         name="ThreadHandoff"
         component={ThreadHandoffSheet}
-        options={{ title: m(msg("Move to location")) }}
+        options={{ title: m(msg("Locations")) }}
       />
       <DetailStack.Screen
         name="ThreadWorkspace"

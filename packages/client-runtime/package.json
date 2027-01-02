@@ -255,6 +255,7 @@
     "./state/thread-groups": "./src/state/threadGroups.ts",
     "./state/thread-backups": "./src/state/threadBackups.ts",
     "./state/thread-copies": "./src/state/threadCopies.ts",
+    "./state/thread-locations": "./src/state/threadLocations.ts",
     "./state/thread-list": "./src/state/threadList.ts",
     "./state/thread-selection": "./src/state/threadSelection.ts",
     "./state/thread-status": "./src/state/threadStatus.ts",

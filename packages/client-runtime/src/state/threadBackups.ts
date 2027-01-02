@@ -60,6 +60,11 @@ export function createThreadBackupEnvironmentAtoms<R, E>(
     }),
     library,
     thread,
+    /** The restore under way, or the last one. */
+    transfer: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:thread-backups:transfer",
+      tag: WS_METHODS.historySubscribe,
+    }),
     setUp: command("set-up", WS_METHODS.threadBackupsSetUp),
     recoveryCode: command("recovery-code", WS_METHODS.threadBackupsRecoveryCode),
     start: command("start", WS_METHODS.threadBackupsStart),
