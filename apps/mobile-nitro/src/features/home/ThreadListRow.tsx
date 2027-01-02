@@ -2435,9 +2435,8 @@ function threadRowMenu(input: {
       ? [
           {
             id: "continue-elsewhere",
-            title: m(msg("Move to location")),
+            title: m(msg("Locations")),
             image: "arrow.up.right",
-            disabled: !threadRuntimeCanArchive(thread.runtime),
           },
         ]
       : []),

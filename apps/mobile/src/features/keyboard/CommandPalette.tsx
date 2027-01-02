@@ -538,15 +538,16 @@ export function CommandPalette(props: {
       }
       if (
         activeThread != null &&
-        threadCanMoveLocation(activeThread, { moveThreads: canMoveThreads, backUp: canBackUp }) &&
-        threadRuntimeCanArchive(activeThread.runtime)
+        threadCanMoveLocation(activeThread, { moveThreads: canMoveThreads, backUp: canBackUp })
       ) {
         actions.push({
           key: "continueElsewhere",
           kind: "action",
-          title: gt`Move to location`,
+          title: gt`Locations`,
           searchTerms: [
             "continue",
+            "copy",
+            "catch up",
             "move",
             "hand off",
             "handoff",

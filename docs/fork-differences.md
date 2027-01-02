@@ -1531,6 +1531,16 @@ what the agent did between them moves, and one button brings it back to this or 
 device never runs agents, so it is not offered where agents start work, and not in the sidebar's
 **Machines** filter.
 
+The location icon on a sidebar row opens **Locations** on hover, click or keyboard, also for a thread
+on one machine. It lists every machine and the device: where the thread is, and where it could go.
+Each place offers what can be done there: **Catch up** brings an older copy up to date, **Copy** puts
+the chat on another machine, **Move** takes the chat and code there, and the device offers **Back
+up**. On mobile the same list is **Locations** in a thread's menu. Copies and catch-ups go through the
+storage device, so without one only moves are offered. When both copies were carried on, nothing is
+overwritten: the user picks the version to keep and sees which messages that replaces, or keeps both.
+
+Code: [`threadLocations.ts`](../packages/client-runtime/src/state/threadLocations.ts).
+
 **Settings → Maintenance → Thread backups** keeps an encrypted backup of every thread on the device,
 once a day and on request, with earlier versions, restore, and a warning after three days without one.
 Each machine backs up to one device at a time, and **Change…** picks another. What is on the old one
@@ -1626,10 +1636,10 @@ web, desktop and mobile lists, search, the command palette, unread and filter co
 for the copy with the newest activity. A running copy, one waiting on you, or the open one takes the
 row first, so work is never behind the other copy; when only a switched-off machine's copy claims the
 row that way, the newest copy is listed beside it. Counts in the **Machines** filter still count every
-copy, and a filter that leaves out the chosen copy's machine shows the other one. On web and desktop a
-`+` on the row's location icon lists every location on hover and opens the copy you pick; mobile names
-the other machine there. Settle, archive and delete name the machine they act on. It is display only:
-nothing is written to either copy, and the shown copy's own pin, group, settled, snoozed and hidden
+copy, and a filter that leaves out the chosen copy's machine shows the other one. On web and desktop
+the row's location icon gets a `+`, and its [list](#thread-locations-and-backups) opens the copy you
+pick; mobile names the other machine there. Settle, archive and delete name the machine they act on.
+It is display only: nothing is written to either copy, and the shown copy's own pin, group, settled, snoozed and hidden
 state applies. Notifications still come from each machine.
 
 The client can only match threads it has loaded, so an older settled copy that is still unloaded is

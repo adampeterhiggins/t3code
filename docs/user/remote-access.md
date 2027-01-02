@@ -547,7 +547,7 @@ any other thread on web and desktop, and a shorter read-only list on mobile.
 
 ### Continue a thread on another machine
 
-A thread can move to a linked machine with its conversation and its code: commits you have not pushed, uncommitted edits and new files. Choose **Move to location…** from the thread's menu or the command palette (the thread's long-press menu on mobile), then pick the machine. The thread has to be idle. To move one to a NAS instead, see [Thread locations and backups](./thread-backups.md).
+A thread can move to a linked machine with its conversation and its code: commits you have not pushed, uncommitted edits and new files. Choose **Move to location…** from the thread's menu or the command palette (**Locations** in the thread's long-press menu on mobile), then pick the machine. The thread has to be idle. To move one to a NAS instead, see [Thread locations and backups](./thread-backups.md).
 
 You can also tell the agent to move it, for example "I need to wrap up, move this to my VPS". The agent can only ask: a card in the thread lets you pick the machine and confirm, or decline. Once you accept, the agent finishes its reply, then the thread moves and picks up where it said it would. Sending a message before then cancels the move.
 

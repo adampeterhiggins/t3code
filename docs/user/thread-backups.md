@@ -4,12 +4,25 @@ Every thread has a location: the machine it lives on, or a storage device such a
 
 ## Move a thread
 
-Choose **Move to location…** from the thread's menu or the command palette, or select its location in the details panel. On mobile, it is in the thread's long-press menu. Then pick where it should go:
+Choose **Move to location…** from the thread's menu or the command palette, or select its location in the details panel. You can also move it from its [list of locations](#see-and-change-where-a-thread-is), which on mobile is the only place. Then pick where it should go:
 
 - **Another machine**: the thread carries on there with its code and its full history. See [Continue a thread on another machine](./remote-access.md#continue-a-thread-on-another-machine).
 - **A storage device**: frees the space the thread takes on this machine. It settles, and you can still read its messages here. What its agent did in between, such as commands and edits, goes with it. Its code stays where it is.
 
 Agents cannot run on a storage device. To carry on with a thread there, select **Move to** in the notice above the composer, or use **Move to location…** to choose another of your machines. A thread has to be idle to move.
+
+## See and change where a thread is
+
+Point at the machine icon on a thread's sidebar row, or select it, to open **Locations**. On mobile, choose **Locations** from the thread's long-press menu. It lists every machine you are connected to and your storage device, first the ones the thread is on. Point at a row to see what you can do there:
+
+- **Catch up** brings an older copy up to date with the newest one.
+- **Copy the chat** puts a copy of the conversation on a machine that does not have it. The code stays here, and the two copies then carry on separately.
+- **Move the chat and code** moves the thread there, after asking you to confirm.
+- **Back up now** saves it to the storage device.
+
+Select the row of another copy to open it. Copying and catching up go through the storage device, so both machines need [thread backups](#back-up-threads) turned on with the same one. They wait until the agent is idle.
+
+If you carried on with both copies, catching up changes nothing and the row says **Carried on separately**. Select **Choose a version…** to keep one of them on both machines or to keep both. It shows which messages would be replaced. A version you replace is backed up first, and you find it under **Backup behavior → Earlier versions…**.
 
 ## Back up threads
 

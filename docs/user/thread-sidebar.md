@@ -22,7 +22,7 @@ On web and desktop, a **+** on the location's icon means the thread is in other 
 - **Machines filter.** If you leave out the machine whose copy the row shows, the row shows the other copy.
 - **A machine that is switched off.** Its copy keeps the row if it is the newest. If it was working or waiting when the machine went away, both copies are listed so newer work stays in reach.
 
-The two copies stay separate: a message you send in one does not reach the other. To carry on with the thread on the other machine, [move it there](./remote-access.md#what-moves-with-a-thread): that brings the other copy up to date, and only one stays open for messages.
+The two copies stay separate: a message you send in one does not reach the other until you [catch it up](./thread-backups.md#see-and-change-where-a-thread-is). To carry on with the thread on the other machine, [move it there](./remote-access.md#what-moves-with-a-thread): that brings the other copy up to date, and only one stays open for messages.
 
 ## Start a thread
 

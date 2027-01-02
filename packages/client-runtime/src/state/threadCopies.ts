@@ -59,7 +59,7 @@ const keyOf = (thread: CopiedThread) =>
   scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
 
 /** A copy at work, or waiting on the user, keeps its row whatever another copy holds. */
-function needsItsRow(thread: CopiedThread): boolean {
+export function needsItsRow(thread: CopiedThread): boolean {
   return (
     thread.hasPendingApprovals === true ||
     thread.hasPendingUserInput === true ||
@@ -82,7 +82,7 @@ function needsItsRow(thread: CopiedThread): boolean {
 
 // Left out: `updatedAt`, which settling or renaming an old copy moves, and the end of an
 // interrupted run, which an import sets to its own time on a copy that holds less.
-function lastActivityAt(thread: CopiedThread): number {
+export function lastActivityAt(thread: CopiedThread): number {
   const run = thread.latestRun;
   const ended = run?.status === "completed" || run?.status === "failed" ? run.completedAt : null;
   return Math.max(
