@@ -14,6 +14,7 @@ import {
 import {
   OrchestratorMcpFailure,
   orchestratorMcpOutsideLaunchNext,
+  tabCheckoutHandoffId,
 } from "@t3tools/contracts/orchestratorMcp";
 import type { Project as ProjectRecord } from "@t3tools/contracts/project";
 import type { ServerProvider } from "@t3tools/contracts/server";
@@ -884,6 +885,19 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
             uploadOwner,
             threadGroups: scope.threadGroups === true,
             workspace,
+            tabWorkspaces: (input.history.tabCheckouts ?? []).map(
+              ({ threadIds, bundle }, index) => ({
+                threadIds,
+                make: handoffs.applyBundle({
+                  projectId,
+                  repoRoot: project.workspaceRoot,
+                  handoffId: tabCheckoutHandoffId(input.source.handoffId, index),
+                  fenced: linkOrigin !== undefined && linkOriginIsFenced(linkOrigin),
+                  bundle,
+                  uploadOwner,
+                }),
+              }),
+            ),
           });
         }
         // A moved thread keeps its group only where Thread groups is on.

@@ -455,6 +455,42 @@ export const createThread = (
     worktreePath,
   });
 
+/** Opens `id` as a tab beside `beside`, in the same checkout unless it gets one of its own. */
+export const openTab = Effect.fnUntraced(function* (
+  machine: TestMachine,
+  beside: ThreadId,
+  id: string,
+  worktreePath?: string,
+) {
+  const tab = ThreadId.make(id);
+  const { sql } = machine;
+  const { thread } = yield* machine.orchestrator.getThreadProjection(beside);
+  const group = sql`COALESCE((SELECT group_id FROM fork_thread_tabs WHERE thread_id = ${beside}), ${beside})`;
+  yield* sql`
+    INSERT OR IGNORE INTO fork_thread_tabs (thread_id, group_id, position, created_at)
+    VALUES (${beside}, ${beside}, 0, '2026-10-01T00:00:00.000Z')
+  `;
+  yield* sql`
+    INSERT INTO fork_thread_tabs (thread_id, group_id, position, created_at)
+    SELECT ${tab}, ${group}, MAX(position) + 1, '2026-10-01T00:00:00.000Z'
+    FROM fork_thread_tabs WHERE group_id = ${group}
+  `;
+  yield* createThread(machine, tab, id, worktreePath ?? thread.worktreePath);
+  return tab;
+});
+
+/** The thread's tabs in order, closed ones in brackets. */
+export const tabsOf = (machine: TestMachine, id: ThreadId) =>
+  machine.sql<{ readonly tab: string }>`
+    SELECT CASE WHEN thread.archived_at IS NULL THEN tab.thread_id
+      ELSE '(' || tab.thread_id || ')' END AS tab
+    FROM fork_thread_tabs AS tab
+    JOIN orchestration_v2_projection_threads AS thread ON thread.thread_id = tab.thread_id
+    WHERE thread.deleted_at IS NULL
+      AND tab.group_id = (SELECT group_id FROM fork_thread_tabs WHERE thread_id = ${id})
+    ORDER BY tab.position
+  `.pipe(Effect.map((rows) => rows.map((row) => row.tab)));
+
 export const dispatchMessage = (machine: TestMachine, threadId: ThreadId, text: string) =>
   machine.orchestrator.dispatch({
     type: "message.dispatch",

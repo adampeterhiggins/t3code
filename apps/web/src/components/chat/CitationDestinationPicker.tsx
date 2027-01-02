@@ -24,7 +24,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 
 import { useEnvironmentSettings } from "~/hooks/useSettings";
-import { runtime } from "~/lib/runtime";
+import { runConnected } from "~/connection/runtime";
 import { cn } from "~/lib/utils";
 import { getCustomModelOptionsByInstance } from "~/modelSelection";
 import {
@@ -91,7 +91,7 @@ function useTabMemberships(
     if (!enabled || Option.isNone(prepared)) return;
     const connection = prepared.value;
     let active = true;
-    runtime.runPromise(listThreadTabMemberships(connection)).then(
+    runConnected(listThreadTabMemberships(connection)).then(
       (rows) => {
         if (active) setLoaded({ connection, rows });
       },

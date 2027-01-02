@@ -262,6 +262,8 @@ export const OrchestrationV2ThreadHandoff = Schema.Union([
      * chats: when it began to leave, as ISO text.
      */
     wholeThread: Schema.optionalKey(Schema.String),
+    /** The tab of the same thread that this one goes along with, which runs the move. */
+    movedWith: Schema.optionalKey(ThreadId),
   }),
   Schema.Struct({
     state: Schema.Literal("departed"),

@@ -36,6 +36,7 @@ import * as MessageDrafts from "../../messageDrafts/MessageDrafts.ts";
 import { DispatchModeLimit, type DispatchModes } from "../../orchestration-v2/DispatchModeLimit.ts";
 import type { ImportedWorkspace } from "../../orchestration-v2/ThreadImportService.ts";
 import * as ThreadManagement from "../../orchestration-v2/ThreadManagementService.ts";
+import * as ThreadTabs from "../../threadTabs/ThreadTabs.ts";
 import { unpackHistory } from "./historyParts.ts";
 import { HISTORY_NEEDED } from "./WholeThreadMove.ts";
 
@@ -48,10 +49,17 @@ interface LandingInput extends Omit<OrchestratorMcpThreadImportInput, "history" 
   readonly uploadOwner: string;
   /** Whether Thread groups is on here, so the thread keeps its group. */
   readonly threadGroups: boolean;
-  readonly workspace:
-    | ((threadId: ThreadId) => Effect.Effect<ImportedWorkspace, OrchestratorMcpFailure>)
-    | undefined;
+  readonly workspace: MakeWorkspace | undefined;
+  /** Checkouts of their own that other tabs had, in the order they are made. */
+  readonly tabWorkspaces: ReadonlyArray<{
+    readonly threadIds: ReadonlyArray<ThreadId>;
+    readonly make: Effect.Effect<ImportedWorkspace, OrchestratorMcpFailure>;
+  }>;
 }
+
+type MakeWorkspace = (
+  threadId: ThreadId,
+) => Effect.Effect<ImportedWorkspace, OrchestratorMcpFailure>;
 
 type Landed = OrchestratorMcpThreadImportResult;
 
@@ -129,6 +137,7 @@ const make = Effect.gen(function* () {
   const threads = yield* ThreadManagement.ThreadManagementService;
   const owners = yield* PendingUploadOwners.PendingUploadOwners;
   const drafts = yield* MessageDrafts.MessageDrafts;
+  const tabs = yield* Effect.serviceOption(ThreadTabs.ThreadTabs);
   const config = yield* ServerConfig.ServerConfig;
   const fileSystem = yield* FileSystem.FileSystem;
   const running = yield* FiberMap.make<string, Landed, OrchestratorMcpFailure>();
@@ -193,9 +202,12 @@ const make = Effect.gen(function* () {
     if (Option.isSome(current)) yield* Fiber.await(current.value);
     const there = yield* moveOf(handoffId);
     if (there === null) return null;
-    const { lastRun, ...move } = there;
-    if (move.threadId !== input.source.threadId) {
-      return yield* notLanded("This move brought another thread here.");
+    const { lastRun, tabs, ...move } = there;
+    const asked = input.source.threadId;
+    if (move.threadId !== asked) {
+      // The tab that ran the move was deleted where it came from, and another asks for it.
+      if (!tabs.includes(asked)) return yield* notLanded("This move brought another thread here.");
+      return { ...move, threadId: asked, created: false, runId: null };
     }
     const { thread, runs } = yield* threads
       .getThreadRecords(move.threadId, ["runs"])
@@ -234,8 +246,26 @@ const make = Effect.gen(function* () {
     const { threadId, handoffId } = input.source;
     const files = yield* uploadsOf(input);
     // Uploads the move spent stay until it landed, so a retry can use them again.
-    let workspace: ImportedWorkspace | undefined;
-    const makeWorkspace = input.workspace;
+    const made: Array<ImportedWorkspace> = [];
+    const makeWorkspaces = Effect.fnUntraced(function* (make: MakeWorkspace) {
+      const undo = Effect.suspend(() =>
+        Effect.forEach(made.splice(0).toReversed(), (workspace) => workspace.undo, {
+          discard: true,
+        }),
+      );
+      return yield* Effect.gen(function* () {
+        const workspace = yield* make(threadId);
+        made.push(workspace);
+        const tabs = new Map<string, ImportedWorkspace>();
+        for (const tab of input.tabWorkspaces) {
+          const own = yield* tab.make;
+          made.push(own);
+          for (const id of tab.threadIds) tabs.set(id, own);
+        }
+        const { worktreePath, branch } = workspace;
+        return { worktreePath, branch, tabs, undo };
+      }).pipe(Effect.onError(() => undo));
+    });
     const move = yield* Effect.gen(function* () {
       const folder = yield* fileSystem
         .makeTempDirectoryScoped({ prefix: "t3-moved-history-" })
@@ -248,6 +278,7 @@ const make = Effect.gen(function* () {
           threadId,
           projectId: input.projectId,
           linkOrigin: input.linkOrigin,
+          tabs: input.history.tabs ?? [],
           deletedChildren: input.history.deletedChildren ?? [],
           root: {
             modelSelection: input.modelSelection,
@@ -258,10 +289,9 @@ const make = Effect.gen(function* () {
             movedSubagentBranches: input.subagentBranches?.map(({ branch }) => branch) ?? [],
           },
           workspace:
-            makeWorkspace === undefined
+            input.workspace === undefined
               ? undefined
-              : makeWorkspace(threadId).pipe(
-                  Effect.tap((made) => Effect.sync(() => (workspace = made))),
+              : makeWorkspaces(input.workspace).pipe(
                   Effect.mapError(
                     (cause) =>
                       new HistoryTransferError({ reason: "failed", detail: cause.message, cause }),
@@ -286,7 +316,8 @@ const make = Effect.gen(function* () {
         );
     }).pipe(Effect.scoped);
     yield* drafts.refresh;
-    yield* workspace?.commit ?? Effect.void;
+    if (Option.isSome(tabs)) yield* tabs.value.refreshLinks;
+    for (const workspace of made) yield* workspace.commit ?? Effect.void;
     yield* Effect.forEach(
       input.history.uploads,
       (attachmentId) =>

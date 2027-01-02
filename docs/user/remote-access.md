@@ -575,7 +575,9 @@ If the other machine has one of these subagent branches checked out at a differe
 
 #### What moves with a thread
 
-With T3 Code up to date on both machines and a full-access link between them, the thread keeps its identity. It arrives with every message, tool call, plan and attachment, its queued drafts, and its subagents and side chats. Its saved versions in [thread backups](./thread-backups.md) stay together, and moving it back reopens it on the first machine, brought up to date. Other tabs stay where they are, and so do project settings, scheduled tasks and guest links.
+With T3 Code up to date on both machines and a full-access link between them, the thread keeps its identity. It arrives with every message, tool call, plan and attachment, its queued drafts, and its subagents and side chats. All its tabs move together, whichever one you start from, and closed tabs stay closed. A tab that works in a checkout of its own gets one on the other machine too. Its saved versions in [thread backups](./thread-backups.md) stay together, and moving it back reopens it on the first machine, brought up to date. Project settings, scheduled tasks and guest links stay where they are.
+
+Only the tab you start from continues on its own. The others wait for your next message. If a tab is still working, is open in a different project, or has work that cannot move, nothing moves and the message says why.
 
 What happens if the other machine already has a copy of the thread, for example from a [history import](./thread-migration.md):
 
@@ -585,11 +587,11 @@ What happens if the other machine already has a copy of the thread, for example 
 - **It is running, waiting for an answer, or on a storage device**: the move stops until you finish it there or move it back to that machine. A guest's message you have not answered stops it too, on either machine.
 - **It moved on to a third machine**: the move stops. The thread continues on that machine, so move it from there.
 
-The same goes for copies of its subagents and side chats, and a side chat you started only on the other machine counts as carried on separately. If the thread is a fork, the thread it came from is added to the other machine's archive, so the fork can still show its first messages. All of that thread goes along, including what came after the fork. The original carries on where it is.
+The same goes for copies of its other tabs, subagents and side chats, and a side chat or tab you started and used only on the other machine counts as carried on separately. If you delete a tab on the other machine and then move the thread back, the copy on the first machine is closed. If the thread is a fork, the thread it came from is added to the other machine's archive, so the fork can still show its first messages. All of that thread goes along, including what came after the fork. The original carries on where it is.
 
 File snapshots from before a move stay on the machine that made them, so files cannot be rewound past it.
 
-If T3 Code is older on the other machine, or the link has less than full access, the thread continues there as a new thread with the messages. An older copy there is left alone, and lists show one row. Threads you moved before this was possible stay as they are.
+If T3 Code is older on the other machine, or the link has less than full access, only the tab you start from moves, and it continues there as a new thread with the messages. An older copy there is left alone, and lists show one row. Threads you moved before this was possible stay as they are.
 
 Over a link with less than full access, the thread arrives limited the way that link's delegated work is: it runs at most in the link's mode, and its agent cannot change your other threads there or use that machine's links. Moving it from an app that is also connected to the other machine lifts this. Otherwise open the thread there and choose **Make it a normal thread**.
 

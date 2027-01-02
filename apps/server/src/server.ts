@@ -1327,7 +1327,10 @@ const layerMakeRoutes = Layer.mergeAll(
         Layer.provide(ProjectionStoreV2.layer),
         Layer.provide(WholeThreadMove.layer.pipe(Layer.provide(ThreadCommandExecutor.layer))),
       ),
-      Layer.merge(HandoffImport.layer, WholeThreadLanding.layer),
+      Layer.merge(
+        HandoffImport.layer,
+        WholeThreadLanding.layer.pipe(Layer.provide(ThreadTabs.layer)),
+      ),
     ).pipe(Layer.provideMerge(HandoffGit.layer)),
   ),
   // Share the service so HTTP/WS clients single-flight reads and invalidate each other's cached patches.

@@ -1574,8 +1574,8 @@ Code: [`threadBackups/`](../apps/server/src/threadBackups),
 ## A thread that moves to another machine stays the same thread
 
 Upstream continues a moved thread as a new one (`thread:import:…`) that starts with its messages, within
-a size limit. Here it keeps its id and arrives with its full history, subagents and side chats, and
-moving it back reopens the original. A copy that is already there is brought up to date; one that was
+a size limit. Here it keeps its id and arrives with its full history, subagents and side chats. All its
+[chat tabs](#chat-tabs) come with it, and moving it back reopens the original. A copy that is already there is brought up to date; one that was
 carried on separately stops the move before anything changes on either side.
 
 This needs a full-access link and the `wholeThreadMove` capability, which says the newest database
@@ -1590,6 +1590,9 @@ What a change here has to keep:
   call finds that row, so a lost reply never lands a thread twice.
 - **`thread_not_found` means it did not land.** Only then does the thread go on where it was. After any
   other failure it stays closed there until it knows, so there are never two live copies.
+- **The thread moves as a whole or not at all.** Every tab lands in the same transaction. The tab the
+  user started from runs the move: it departs first and ends last, and the others name it in
+  `handoff.movedWith`, so a restart always finds the one to finish with. No tab opens while it moves.
 - **Nothing starts on the machine the thread left.** That includes what runs without a user: link
   watches, usage-limit resumes and rewinds all go through `refuseMovedThread` in
   [`Orchestrator.ts`](../apps/server/src/orchestration-v2/Orchestrator.ts).

@@ -29,10 +29,12 @@ import {
   type MachineOptions,
   makeClones,
   modelSelection,
+  openTab,
   say,
   sidebarRows,
   startMachine,
   storedRows,
+  tabsOf,
   type TestMachine,
   transcript,
   until,
@@ -722,5 +724,270 @@ scenario("the first message is sent late rather than never, whatever the clocks 
     yield* a.handoff.settle(threadId);
     yield* idle(b, threadId, 2);
     expect(yield* transcript(b, threadId)).toEqual(["FIRST", "a replied.", "MOVED", "b replied."]);
+  }),
+);
+
+const handoffOf = (machine: TestMachine, id: ThreadId) =>
+  Effect.map(machine.orchestrator.getThreadProjection(id), ({ thread }) => thread.handoff);
+
+const archiveOrDelete = (
+  machine: TestMachine,
+  type: "thread.archive" | "thread.delete",
+  id: ThreadId,
+) =>
+  machine.orchestrator.dispatch({
+    type,
+    commandId: CommandId.make(`command:${machine.name}:${type}:${id}`),
+    threadId: id,
+  });
+
+scenario("a thread moves with all its tabs, whichever one the move starts from", () =>
+  Effect.gen(function* () {
+    const { a, b } = yield* twoMachines();
+    const review = yield* openTab(a, threadId, "thread:review");
+    yield* say(a, review, "REVIEW_ON_A");
+    const closed = yield* openTab(a, threadId, "thread:closed");
+    yield* say(a, closed, "CLOSED_ON_A");
+    yield* archiveOrDelete(a, "thread.archive", closed);
+    const side = yield* fork(a, review, "thread:side", true);
+    yield* say(a, side, "SIDE_ON_A");
+    yield* a.sql`INSERT INTO fork_thread_tab_groups (group_id, name) VALUES (${threadId}, 'Login')`;
+
+    expect(yield* a.moveTo(review, b)).toMatchObject({ state: "departed", threadId: review });
+    const there = yield* idle(b, review, 2);
+    expect(yield* tabsOf(b, review)).toEqual([threadId, review, `(${closed})`]);
+    expect(yield* transcript(b, closed)).toContain("CLOSED_ON_A");
+    expect(yield* transcript(b, side)).toContain("SIDE_ON_A");
+    // Only the tab it started from goes on by itself. Another one waits for its user, and works
+    // in the same checkout with what was said in it.
+    expect(yield* transcript(b, threadId)).toEqual(["FIRST", "a replied."]);
+    const first = yield* say(b, threadId, "FIRST_ON_B");
+    expect(first.thread.worktreePath).toBe(there.thread.worktreePath);
+    expect((yield* Ref.get(b.turns)).at(-1)?.text).toContain("FIRST");
+    for (const id of [threadId, review, closed]) {
+      expect(yield* handoffOf(a, id)).toMatchObject({ state: "departed", threadId: id });
+      expect((yield* Effect.flip(dispatchMessage(a, id, "HERE"))).message).toContain("Machine b");
+    }
+    expect((yield* sidebarRows([a, b])).toSorted()).toEqual([rowOn(b), rowOn(b, review)]);
+
+    // What changed there comes back, from another tab than it left from.
+    const added = yield* openTab(b, threadId, "thread:added");
+    yield* say(b, added, "ADDED_ON_B");
+    yield* archiveOrDelete(b, "thread.delete", review);
+    yield* b.sql`UPDATE fork_thread_tab_groups SET name = 'Sign-in'`;
+    yield* b.moveTo(threadId, a);
+    yield* idle(a, threadId, 3);
+    expect(yield* transcript(a, threadId)).toContain("FIRST_ON_B");
+    expect(yield* transcript(a, added)).toContain("ADDED_ON_B");
+    expect(yield* a.sql`SELECT name FROM fork_thread_tab_groups`).toEqual([{ name: "Sign-in" }]);
+    // The copy of a tab that was deleted there is closed here, and no longer says it moved.
+    expect(yield* tabsOf(a, threadId)).toEqual([threadId, `(${review})`, `(${closed})`, added]);
+    for (const id of [threadId, review, closed]) expect(yield* handoffOf(a, id)).toBeUndefined();
+    expect((yield* sidebarRows([a, b])).toSorted()).toEqual([rowOn(a, added), rowOn(a)].toSorted());
+  }),
+);
+
+scenario("a tab that cannot go keeps the whole thread where it is", () =>
+  Effect.gen(function* () {
+    const { a, b, copyToB } = yield* twoMachines();
+    const review = yield* openTab(a, threadId, "thread:review");
+    yield* say(a, review, "REVIEW");
+    yield* copyToB;
+    yield* say(a, threadId, "SECOND");
+    yield* say(a, review, "REVIEW_ON_A");
+    const usable = Effect.gen(function* () {
+      for (const id of [threadId, review]) {
+        expect((yield* handoffOf(a, id))?.state ?? "failed").toBe("failed");
+        yield* say(a, id, `USABLE_${(yield* a.orchestrator.getThreadProjection(id)).runs.length}`);
+      }
+    });
+
+    // It fails while it lands, with the first tab written already.
+    const before = [yield* storedRows(b, threadId), yield* storedRows(b, review)];
+    yield* b.sql`
+      CREATE TRIGGER break_landing BEFORE INSERT ON orchestration_v2_projection_turn_items
+      WHEN NEW.thread_id = ${b.sql.literal(`'${review}'`)}
+      BEGIN SELECT RAISE(ABORT, 'disk trouble'); END
+    `;
+    yield* Effect.flip(a.moveTo(threadId, b));
+    expect([yield* storedRows(b, threadId), yield* storedRows(b, review)]).toEqual(before);
+    yield* usable;
+    yield* b.sql`DROP TRIGGER break_landing`;
+
+    // One tab was carried on separately there.
+    yield* say(b, review, "REVIEW_ON_B");
+    yield* settled(b, review, 2);
+    const separate = [yield* storedRows(b, threadId), yield* storedRows(b, review)];
+    expect((yield* Effect.flip(a.moveTo(threadId, b))).message).toContain(
+      "a copy of one of its other tabs that was carried on separately",
+    );
+    expect([yield* storedRows(b, threadId), yield* storedRows(b, review)]).toEqual(separate);
+    yield* usable;
+    expect((yield* sidebarRows([a, b])).toSorted()).toEqual([rowOn(a), rowOn(a, review)]);
+  }),
+);
+
+scenario("a tab opened and worked in on the other machine stops the move", () =>
+  Effect.gen(function* () {
+    const { a, b, copyToB } = yield* twoMachines();
+    const review = yield* openTab(a, threadId, "thread:review");
+    yield* say(a, review, "REVIEW");
+    yield* copyToB;
+    // A copy of a tab that was deleted here since is no reason to stop.
+    yield* archiveOrDelete(a, "thread.delete", review);
+    const added = yield* openTab(b, threadId, "thread:added");
+    yield* say(b, added, "ADDED_ON_B");
+    expect((yield* Effect.flip(a.moveTo(threadId, b))).message).toContain(
+      "has a tab that was opened and worked in there",
+    );
+    yield* say(a, threadId, "USABLE_ON_A");
+    yield* say(b, added, "USABLE_ON_B");
+    yield* archiveOrDelete(b, "thread.delete", added);
+    expect(yield* a.moveTo(threadId, b)).toMatchObject({ state: "departed", threadId });
+  }),
+);
+
+scenario("a tab in another project stops the move until it is closed", () =>
+  Effect.gen(function* () {
+    const { a, b } = yield* twoMachines();
+    const other = yield* openTab(a, threadId, "thread:other");
+    yield* say(a, other, "IN_OTHER_PROJECT");
+    yield* a.sql`
+      UPDATE orchestration_v2_projection_threads SET project_id = 'project:other',
+        payload_json = json_set(payload_json, '$.projectId', 'project:other')
+      WHERE thread_id = ${other}
+    `;
+    expect((yield* Effect.flip(a.moveTo(threadId, b))).message).toContain("different project");
+    yield* a.sql`
+      UPDATE orchestration_v2_projection_threads SET archived_at = '2026-10-02T00:00:00.000Z',
+        payload_json = json_set(payload_json, '$.archivedAt', '2026-10-02T00:00:00.000Z')
+      WHERE thread_id = ${other}
+    `;
+    expect(yield* a.moveTo(threadId, b)).toMatchObject({ state: "departed", threadId });
+    expect(yield* tabsOf(b, threadId)).toEqual([threadId, `(${other})`]);
+    expect(yield* transcript(b, other)).toContain("IN_OTHER_PROJECT");
+  }),
+);
+
+scenario("a tab that works stops the move", () =>
+  Effect.gen(function* () {
+    const release = yield* Deferred.make<void>();
+    const hold = yield* Ref.make<Effect.Effect<void>>(Effect.void);
+    const { a, b } = yield* twoMachines({ a: { holdTurn: Effect.flatten(Ref.get(hold)) } });
+    const review = yield* openTab(a, threadId, "thread:review");
+    yield* Ref.set(hold, Deferred.await(release));
+    yield* dispatchMessage(a, review, "WORKING");
+    yield* until(a, review, ({ runs }) => runs.some((run) => run.status === "running"));
+    expect((yield* Effect.flip(a.moveTo(threadId, b))).message).toContain(
+      "Another tab of this thread is still working",
+    );
+    yield* Deferred.succeed(release, undefined);
+    yield* idle(a, review);
+    yield* say(a, threadId, "STILL_USABLE");
+  }),
+);
+
+scenario("an older machine gets only the tab the move starts from", () =>
+  Effect.gen(function* () {
+    const { a, b } = yield* twoMachines({ b: { older: true } });
+    const review = yield* openTab(a, threadId, "thread:review");
+    const moved = yield* a.moveTo(threadId, b);
+    if (moved.state !== "departed") return yield* Effect.die("the thread did not move");
+    expect(moved.threadId).not.toBe(threadId);
+    expect(yield* handoffOf(a, review)).toBeUndefined();
+    yield* say(a, review, "STAYS");
+  }),
+);
+
+const lostAnswer = (leadDeleted: boolean) => () =>
+  Effect.gen(function* () {
+    const root = yield* makeClones(["a", "b"]);
+    const b = yield* startMachine(root, "b");
+    const before = yield* Scope.make();
+    const lostReplies = yield* Ref.make(2);
+    const first = yield* startMachine(root, "a", { lostReplies }).pipe(Scope.provide(before));
+    yield* linkTo(first.links, b, "full-access");
+    yield* createThread(first, threadId);
+    yield* say(first, threadId, "FIRST");
+    const tabs = [
+      yield* openTab(first, threadId, "thread:review"),
+      yield* openTab(first, threadId, "thread:closed"),
+    ];
+    for (const id of tabs) yield* say(first, id, "IN_TAB");
+    yield* archiveOrDelete(first, "thread.archive", tabs[1]!);
+    yield* Effect.flip(first.moveTo(threadId, b));
+    for (const id of tabs) {
+      expect(yield* handoffOf(first, id)).toMatchObject({
+        state: "departing",
+        movedWith: threadId,
+      });
+      yield* Effect.flip(dispatchMessage(first, id, "TOO_LATE"));
+    }
+    yield* idle(b, threadId, 2);
+    if (leadDeleted) yield* archiveOrDelete(first, "thread.delete", threadId);
+    yield* Scope.close(before, Exit.void);
+
+    const a = yield* startMachine(root, "a");
+    yield* linkTo(a.links, b, "full-access");
+    yield* a.handoff.settle(tabs[0]!);
+    if (!leadDeleted) {
+      // A tab waits for the one that runs the move.
+      expect(yield* handoffOf(a, tabs[0]!)).toMatchObject({ state: "departing" });
+      yield* a.handoff.settle(threadId);
+    }
+    for (const id of leadDeleted ? tabs : [threadId, ...tabs]) {
+      expect(yield* handoffOf(a, id)).toMatchObject({ state: "departed", threadId: id });
+    }
+    expect(yield* tabsOf(b, threadId)).toEqual([threadId, tabs[0], `(${tabs[1]})`]);
+    expect((yield* b.orchestrator.getThreadProjection(threadId)).runs).toHaveLength(2);
+  });
+
+scenario(
+  "a move whose answer was lost takes every tab once it is known, also after a restart",
+  lostAnswer(false),
+);
+
+scenario(
+  "tabs find out where they are when the one that ran their move was deleted",
+  lostAnswer(true),
+);
+
+scenario("a tab with a checkout of its own keeps one, with its unfinished work", () =>
+  Effect.gen(function* () {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const { root, a, b } = yield* twoMachines();
+    const own = path.join(root, "a-review");
+    yield* git(a.repo, ["worktree", "add", "--quiet", "-b", "fix/review", own]);
+    yield* fileSystem.writeFileString(path.join(own, "app.ts"), "export const version = 2;\n");
+    yield* git(own, ["commit", "--quiet", "-am", "unpushed review"]);
+    yield* fileSystem.writeFileString(path.join(own, "review.md"), "unfinished\n");
+    yield* fileSystem.writeFileString(path.join(a.repo, "main.md"), "in the first tab\n");
+    const review = yield* openTab(a, threadId, "thread:review", own);
+    yield* say(a, review, "REVIEW");
+    // Its checkout is gone, as after a clean-up, so it carries on in the thread's.
+    const gone = yield* openTab(a, threadId, "thread:gone", path.join(root, "a-gone"));
+
+    yield* a.moveTo(threadId, b);
+    const { thread } = yield* idle(b, threadId, 2);
+    const there = (yield* b.orchestrator.getThreadProjection(review)).thread;
+    expect(there.branch).toBe("fix/review");
+    expect(there.worktreePath).not.toBe(thread.worktreePath);
+    expect(yield* git(there.worktreePath!, ["log", "-1", "--format=%s"])).toBe("unpushed review");
+    expect(yield* git(there.worktreePath!, ["status", "--porcelain"])).toBe("?? review.md");
+    expect(yield* git(thread.worktreePath!, ["status", "--porcelain"])).toBe("?? main.md");
+    expect((yield* b.orchestrator.getThreadProjection(gone)).thread.worktreePath).toBe(
+      thread.worktreePath,
+    );
+
+    // A landing that fails takes both checkouts back.
+    const worktrees = yield* git(a.repo, ["worktree", "list"]);
+    yield* a.sql`
+      CREATE TRIGGER break_landing BEFORE INSERT ON orchestration_v2_projection_turn_items
+      BEGIN SELECT RAISE(ABORT, 'disk trouble'); END
+    `;
+    yield* Effect.flip(b.moveTo(threadId, a));
+    expect(yield* git(a.repo, ["worktree", "list"])).toBe(worktrees);
+    yield* say(b, review, "STILL_USABLE");
   }),
 );

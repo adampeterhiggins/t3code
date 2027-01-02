@@ -18,7 +18,7 @@ import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { useProjects, useThreadShells } from "~/state/entities";
 import { useEnvironmentProviders } from "~/state/environments";
 import { deriveProviderInstanceEntries, shouldShowInstanceBadge } from "~/providerInstances";
-import { runtime } from "~/lib/runtime";
+import { runConnected } from "~/connection/runtime";
 import { usePreparedConnection } from "~/state/session";
 import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { useUiStateStore } from "~/uiStateStore";
@@ -104,7 +104,7 @@ function ThreadAttachPickerDialog({ threadRef }: { threadRef: ScopedThreadRef })
     const store = (rows: ReadonlyArray<ThreadTabMembership>) => {
       if (active) setTabMemberships({ connection, threadIds: membershipThreadIds, rows });
     };
-    runtime.runPromise(listThreadTabMemberships(connection)).then(store, () => {
+    runConnected(listThreadTabMemberships(connection)).then(store, () => {
       // Upstream environments without tabs still expose their ordinary threads.
       store([]);
     });

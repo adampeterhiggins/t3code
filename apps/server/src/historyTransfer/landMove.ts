@@ -1,4 +1,4 @@
-import { type ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ThreadId, type ProjectId } from "@t3tools/contracts/baseSchemas";
 import { threadIssueKeyOf } from "@t3tools/contracts/issue";
 import {
   OrchestrationV2AppThreadJson,
@@ -21,42 +21,56 @@ import { THREADS_TABLE } from "./tables.ts";
 type Sql = SqlClient.SqlClient;
 
 /**
- * - `root`: the thread that moved.
- * - `child`: its subagents and side chats, which move with it.
+ * - `root`: the tab that runs the move.
+ * - `tab`: the thread's other tabs, which move with it.
+ * - `child`: the subagents and side chats of either.
  * - `ancestor`: a thread a fork shows its first messages from. It only comes to be read.
  */
-export type MoveRole = "root" | "child" | "ancestor";
+export type MoveRole = "root" | "tab" | "child" | "ancestor";
 
 export interface MoveMember extends ThreadIndexRow {
   readonly role: MoveRole;
+  /** The tab it belongs to: itself for a tab. */
+  readonly tabId: string;
 }
 
 /** The moved thread and what comes with it, whatever else the archive holds. */
 export function moveFamily(
   index: ReadonlyArray<ThreadIndexRow>,
   rootId: string,
+  tabs: ReadonlyArray<string> = [],
 ): ReadonlyArray<MoveMember> {
+  type Place = Pick<MoveMember, "role" | "tabId">;
   const children = Map.groupBy(index.filter(isChildThread), (thread) => thread.parentThreadId!);
-  const roles = new Map<string, MoveRole>([[rootId, "root"]]);
-  for (const id of roles.keys()) {
+  const places = new Map<string, Place>([
+    ...tabs.map((id): [string, Place] => [id, { role: "tab", tabId: id }]),
+    [rootId, { role: "root", tabId: rootId }],
+  ]);
+  for (const [id, { tabId }] of places) {
     for (const child of children.get(id) ?? []) {
-      if (!roles.has(child.threadId)) roles.set(child.threadId, "child");
+      if (!places.has(child.threadId)) places.set(child.threadId, { role: "child", tabId });
     }
   }
   const byId = new Map(index.map((thread) => [thread.threadId, thread]));
-  for (const id of roles.keys()) {
+  for (const [id, { tabId }] of places) {
     const source = byId.get(id)?.forkSourceThreadId;
-    if (source != null && byId.has(source) && !roles.has(source)) roles.set(source, "ancestor");
+    if (source != null && byId.has(source) && !places.has(source)) {
+      places.set(source, { role: "ancestor", tabId });
+    }
   }
   return index.flatMap((thread) => {
-    const role = roles.get(thread.threadId);
-    return role === undefined ? [] : [{ ...thread, role }];
+    const place = places.get(thread.threadId);
+    return place === undefined ? [] : [{ ...thread, ...place }];
   });
 }
 
 const decodeThread = Schema.decodeUnknownOption(
   Schema.fromJsonString(OrchestrationV2AppThreadJson),
 );
+
+const ThreadIdsJson = Schema.fromJsonString(Schema.Array(ThreadId));
+const decodeThreadIds = Schema.decodeUnknownOption(ThreadIdsJson);
+export const encodeThreadIds = Schema.encodeSync(ThreadIdsJson);
 
 /** A thread's copy on this machine. `mark` changes whenever anything in it does. */
 export interface CopyHere {
@@ -133,6 +147,9 @@ const refuse = (reason: string) => Effect.fail(new UnreadableRow(reason));
 const CHILD_WENT_ON =
   "A subagent or side chat of this thread was carried on separately on the other machine. Nothing was moved and both copies are as they were. Carry on there, or delete that side chat or the copy of this thread on the other machine, then move this thread again.";
 
+const TAB_WENT_ON =
+  "The copy of this thread on the other machine has a tab that was opened and worked in there. Nothing was moved and both copies are as they were. Carry on there, or delete that tab or the copy of this thread on the other machine, then move this thread again.";
+
 /**
  * Whether what arrived is the thread that left here, be it by way of other machines. Another
  * machine can hold an imported copy, and bringing that here would leave two that go on. Only a
@@ -175,8 +192,8 @@ export const planLandingStep = Effect.fn("HistoryImport.planLandingStep")(functi
   member: MoveMember,
   family: ReadonlyArray<MoveMember>,
   here: CopyHere | null,
-  /** The user deleted the moved thread here, and with it what belonged to it. */
-  rootDeleted: boolean,
+  /** The user deleted its tab here, and with it what belonged to that. */
+  tabDeleted: boolean,
   /** The machine it arrives from. */
   from: string | null,
 ) {
@@ -212,7 +229,13 @@ export const planLandingStep = Effect.fn("HistoryImport.planLandingStep")(functi
     return "keep" satisfies LandingStep;
   }
 
-  const which = role === "root" ? "this thread" : "one of its subagents or side chats";
+  const isTab = role !== "child";
+  const which =
+    role === "root"
+      ? "this thread"
+      : isTab
+        ? "one of its other tabs"
+        : "one of its subagents or side chats";
   if (here.running) {
     return yield* refuse(
       `The copy of ${which} on the other machine is running or waiting for an answer. Finish or stop it there, then move the thread again. Nothing was moved.`,
@@ -230,13 +253,13 @@ export const planLandingStep = Effect.fn("HistoryImport.planLandingStep")(functi
       `The copy of ${which} on the other machine is being moved as well. Wait for that, then try again. Nothing was moved.`,
     );
   }
-  if (storedOn != null && (role === "root" || newer)) {
+  if (storedOn != null && (isTab || newer)) {
     return yield* refuse(
       `The other machine keeps its copy of ${which} on ${storedOn.label}. Move that copy back to the machine first, then move this thread. Nothing was moved.`,
     );
   }
   if (elsewhere) {
-    if (role === "root" || newer) {
+    if (isTab || newer) {
       return yield* refuse(
         `The copy of ${which} on the other machine was moved on to ${handoff?.label ?? "another machine"} and continues there. Nothing was moved.`,
       );
@@ -245,22 +268,48 @@ export const planLandingStep = Effect.fn("HistoryImport.planLandingStep")(functi
   }
   if (earlierState) return "merge" satisfies LandingStep;
   // Its user threw this one away, and nothing here still reads from it.
-  if ((here.deleted || rootDeleted) && !here.shown) return "replace" satisfies LandingStep;
-  if (role === "child" && !newer) return "keep" satisfies LandingStep;
+  if ((here.deleted || tabDeleted) && !here.shown) return "replace" satisfies LandingStep;
+  if (!isTab && !newer) return "keep" satisfies LandingStep;
   return yield* refuse(
-    role === "root"
-      ? "The other machine has a copy of this thread that was carried on separately. Nothing was moved and both copies are as they were. Carry on in the one you want, or delete the copy on the other machine, then move this thread again."
+    isTab
+      ? `The other machine has a copy of ${which} that was carried on separately. Nothing was moved and both copies are as they were. Carry on in the one you want, or delete the copy on the other machine, then move this thread again.`
       : CHILD_WENT_ON,
   );
 });
 
-/** The subagents and side chats of a thread here. */
-export const readChildren = Effect.fn("HistoryImport.readChildren")(function* (rootId: string) {
+/** The subagents and side chats of a thread here, with those of its other `tabs`. */
+export const readChildren = Effect.fn("HistoryImport.readChildren")(function* (
+  rootId: string,
+  tabs: ReadonlyArray<string> = [],
+) {
   const index = yield* readThreadIndex(yield* SqlClient.SqlClient, "main");
   return moveFamily(
     index.filter((thread) => !thread.deleted),
     rootId,
+    tabs,
   ).flatMap((member) => (member.role === "child" ? [member.threadId] : []));
+});
+
+/**
+ * Tabs that left here in the move `left` names and do not come back with it: their user deleted
+ * them where the thread was.
+ */
+export const readTabsLeftBehind = Effect.fn("HistoryImport.readTabsLeftBehind")(function* (
+  left: string,
+  rootId: string,
+  arrived: ReadonlySet<string>,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql<{ readonly id: string }>`
+    SELECT tab.thread_id AS id FROM fork_thread_tabs AS root
+    JOIN fork_thread_tabs AS tab ON tab.group_id = root.group_id
+    JOIN orchestration_v2_projection_threads AS thread ON thread.thread_id = tab.thread_id
+    WHERE root.thread_id = ${rootId} AND thread.deleted_at IS NULL
+      AND json_extract(thread.payload_json, '$.handoff.handoffId') = ${left}
+      AND json_extract(thread.payload_json, '$.handoff.state') = 'departed'
+    ORDER BY tab.thread_id
+  `;
+  return rows.flatMap(({ id }) => (arrived.has(id) ? [] : [ThreadId.make(id)]));
 });
 
 /**
@@ -280,6 +329,26 @@ export const requireKnownChildren = Effect.fn("HistoryImport.requireKnownChildre
     );
     if (runs.length > 0) return yield* refuse(CHILD_WENT_ON);
   }
+});
+
+/** Refuses when the copy here got a tab of its own that works on, which the move would mix in. */
+export const requireKnownTabs = Effect.fn("HistoryImport.requireKnownTabs")(function* (
+  known: ReadonlySet<string>,
+  rootId: string,
+) {
+  const sql = yield* SqlClient.SqlClient;
+  // A tab that was imported and is unknown there was deleted there since.
+  const tabs = yield* sql<{ readonly id: string }>`
+    SELECT tab.thread_id AS id FROM fork_thread_tabs AS root
+    JOIN fork_thread_tabs AS tab ON tab.group_id = root.group_id
+    JOIN orchestration_v2_projection_threads AS thread ON thread.thread_id = tab.thread_id
+    WHERE root.thread_id = ${rootId} AND thread.deleted_at IS NULL
+      AND json_extract(thread.payload_json, '$.handoff.state') IS NOT 'departed'
+      AND EXISTS (SELECT 1 FROM orchestration_v2_projection_runs WHERE thread_id = tab.thread_id)
+      AND NOT EXISTS (SELECT 1 FROM fork_history_imports
+        WHERE kind = 'thread' AND id = tab.thread_id)
+  `;
+  if (tabs.some(({ id }) => !known.has(id))) return yield* refuse(TAB_WENT_ON);
 });
 
 /** What the machine a thread lands on decides about it. */
@@ -367,6 +436,34 @@ export function landedRoot(
   };
 }
 
+/** Another tab keeps its own model and modes, and one that was closed stays closed. */
+export function landedTab(
+  source: OrchestrationV2AppThread,
+  here: CopyHere | null,
+  landing: Landing,
+  root: LandedRoot,
+): OrchestrationV2AppThread {
+  const { modelSelection, runtimeMode, interactionMode, archivedAt } = source;
+  return {
+    ...landedRoot(source, here, landing, {
+      ...root,
+      modelSelection,
+      runtimeMode,
+      interactionMode,
+      movedSubagentBranches: [],
+    }),
+    archivedAt,
+  };
+}
+
+/** A tab that was deleted where the thread was. Its copy here closes, and can still be read. */
+export function closedTab(
+  { handoff: _handoff, ...thread }: OrchestrationV2AppThread,
+  now: DateTime.Utc,
+): OrchestrationV2AppThread {
+  return { ...thread, archivedAt: thread.archivedAt ?? now, updatedAt: now };
+}
+
 export function landedChild(
   source: OrchestrationV2AppThread,
   here: CopyHere | null,
@@ -429,13 +526,17 @@ export const readLandedMove = Effect.fn("HistoryImport.readLandedMove")(function
     readonly threadId: ThreadId;
     readonly projectId: ProjectId;
     readonly lastRun: number;
+    readonly tabs: string | null;
   }>`
     SELECT thread.thread_id AS threadId, thread.project_id AS projectId,
-      COALESCE(json_extract(moved.filing_json, '$.lastRun'), 0) AS lastRun
+      COALESCE(json_extract(moved.filing_json, '$.lastRun'), 0) AS lastRun,
+      json_extract(moved.filing_json, '$.tabs') AS tabs
     FROM fork_history_imports AS moved
     JOIN orchestration_v2_projection_threads AS thread
       ON thread.thread_id = json_extract(moved.filing_json, '$.threadId')
     WHERE moved.kind = 'move' AND moved.id = ${handoffId}
   `;
-  return row ?? null;
+  if (row === undefined) return null;
+  const tabs = Option.getOrElse(decodeThreadIds(row.tabs), () => []);
+  return { ...row, tabs };
 });

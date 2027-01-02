@@ -82,16 +82,21 @@ import { importedRow, importedThread, relocateStrategy, UnreadableRow } from "./
 import {
   type CopyHere,
   isReturning,
+  closedTab,
+  encodeThreadIds,
   landedAncestor,
   landedChild,
   landedRoot,
+  landedTab,
   type LandedRoot,
   moveFamily,
   planLandingStep,
   readChildren,
   requireKnownChildren,
+  requireKnownTabs,
   readCopyHere,
   readLandedMove,
+  readTabsLeftBehind,
 } from "./landMove.ts";
 import {
   matchProject,
@@ -160,6 +165,8 @@ export interface HistoryLanding {
   readonly threadId: ThreadId;
   readonly projectId: ProjectId;
   readonly linkOrigin: OrchestrationV2LinkOrigin | undefined;
+  /** Its other tabs, which the archive holds as well. */
+  readonly tabs: ReadonlyArray<ThreadId>;
   /** Side chats and subagents its user deleted there, which the archive leaves out. */
   readonly deletedChildren: ReadonlyArray<ThreadId>;
   readonly root: LandedRoot;
@@ -167,9 +174,14 @@ export interface HistoryLanding {
   readonly workspace: Effect.Effect<LandingWorkspace, HistoryTransferError> | undefined;
 }
 
-interface LandingWorkspace {
+export interface LandingWorkspace {
   readonly worktreePath: string;
   readonly branch: string | null;
+  /** Checkouts of their own that tabs had. The others share the thread's. */
+  readonly tabs: ReadonlyMap<
+    string,
+    { readonly worktreePath: string; readonly branch: string | null }
+  >;
   readonly undo: Effect.Effect<void>;
 }
 
@@ -212,11 +224,16 @@ export class HistoryImporter extends Context.Service<
      * holds something the one that arrived does not.
      */
     readonly land: (input: HistoryLanding) => Effect.Effect<LandedMove, HistoryTransferError>;
-    /** The move `handoffId` names, if its thread landed here, and the last run that came along. */
-    readonly landed: (
-      handoffId: string,
-    ) => Effect.Effect<
-      (Omit<LandedMove, "created"> & { readonly lastRun: number }) | null,
+    /**
+     * The move `handoffId` names, if its thread landed here, with the last run and the other tabs
+     * that came along.
+     */
+    readonly landed: (handoffId: string) => Effect.Effect<
+      | (Omit<LandedMove, "created"> & {
+          readonly lastRun: number;
+          readonly tabs: ReadonlyArray<ThreadId>;
+        })
+      | null,
       HistoryTransferError
     >;
     /** Removes or completes the thread an import was on when the server stopped. */
@@ -1350,29 +1367,43 @@ const make = Effect.gen(function* () {
       source: SqlClient.SqlClient,
       { index, source: { manifest } }: OpenSource,
       family: ReturnType<typeof moveFamily>,
-      deletedChildren: ReadonlyArray<ThreadId>,
+      { threadId: rootId, tabs, deletedChildren }: HistoryLanding,
     ) {
       const copies = new Map<string, CopyHere | null>();
       for (const { threadId } of family) copies.set(threadId, yield* readCopyHere(threadId));
-      const root = family.find((member) => member.role === "root");
-      const rootHere = copies.get(root?.threadId ?? "") ?? null;
+      const rootHere = copies.get(rootId) ?? null;
       const from = manifest?.sourceEnvironmentId ?? null;
       const members = yield* Effect.forEach(family, (member) => {
         const here = copies.get(member.threadId) ?? null;
+        const tabHere = copies.get(member.tabId) ?? null;
         return Effect.map(
-          planLandingStep(source, member, family, here, rootHere?.deleted === true, from),
-          (step) => ({ ...member, threadId: ThreadId.make(member.threadId), here, step }),
+          planLandingStep(source, member, family, here, tabHere?.deleted === true, from),
+          (step) => ({ ...member, threadId: ThreadId.make(member.threadId), here, tabHere, step }),
         );
       });
-      // All that belonged to a thread that left went with it.
-      if (root !== undefined && rootHere?.deleted === false && !isReturning(rootHere)) {
-        yield* requireKnownChildren(
-          new Set([...index.map((thread) => thread.threadId), ...deletedChildren]),
-          root.threadId,
-        );
+      const known = new Set([...index.map((thread) => thread.threadId), ...deletedChildren]);
+      for (const tabId of [rootId, ...tabs]) {
+        const tabHere = copies.get(tabId) ?? null;
+        // All that belonged to a tab that left went with it.
+        if (tabHere?.deleted === false && !isReturning(tabHere)) {
+          yield* requireKnownChildren(known, tabId);
+        }
       }
-      const children = root === undefined ? [] : yield* readChildren(root.threadId);
-      return { members, rootHere, children };
+      if (rootHere?.deleted === false && !isReturning(rootHere)) {
+        yield* requireKnownTabs(known, rootId);
+      }
+      const closing: Array<{ readonly threadId: ThreadId; readonly here: CopyHere }> = [];
+      if (rootHere?.thread.handoff !== undefined && isReturning(rootHere)) {
+        for (const threadId of yield* readTabsLeftBehind(
+          rootHere.thread.handoff.handoffId,
+          rootId,
+          new Set(copies.keys()),
+        )) {
+          const here = yield* readCopyHere(threadId);
+          if (here !== null) closing.push({ threadId, here });
+        }
+      }
+      return { members, closing, children: yield* readChildren(rootId, tabs) };
     },
     Effect.provideService(SqlClient.SqlClient, sql),
   );
@@ -1381,9 +1412,10 @@ const make = Effect.gen(function* () {
     function* (input) {
       const workDir = yield* scopedWorkDir;
       const open = yield* openSource(input.folder, workDir);
-      const family = moveFamily(open.index, input.threadId);
+      const family = moveFamily(open.index, input.threadId, input.tabs);
       const root = family.find((member) => member.role === "root");
-      if (root === undefined || root.deleted) {
+      const arrivedTabs = family.filter((member) => member.role === "tab" && !member.deleted);
+      if (root === undefined || root.deleted || arrivedTabs.length < input.tabs.length) {
         return yield* Effect.fail(new UnreadableRow("The thread is missing from what arrived."));
       }
       yield* requireFreeSpace(
@@ -1407,17 +1439,18 @@ const make = Effect.gen(function* () {
       const attachmentNames = new Set<string>();
 
       const prepare = Effect.fnUntraced(function* (
-        { members, rootHere }: Effect.Success<ReturnType<typeof planLanding>>,
+        { members, closing }: Effect.Success<ReturnType<typeof planLanding>>,
         workspace: LandingWorkspace | undefined,
       ) {
         const now = yield* DateTime.now;
         const events: Array<OrchestrationV2DomainEvent> = [];
         const statements: Array<Statement> = [];
         const added: Array<ThreadId> = [];
-        const left = rootHere?.thread.handoff;
-        const leftAt =
-          left?.state === "departed" && isReturning(rootHere) ? left.wholeThread : undefined;
-        for (const { threadId, role, here, step, projectId } of members) {
+        for (const { threadId, role, tabId, here, tabHere, step, projectId } of members) {
+          const isTab = role === "root" || role === "tab";
+          const left = tabHere?.thread.handoff;
+          const leftAt =
+            left?.state === "departed" && isReturning(tabHere) ? left.wholeThread : undefined;
           if (step === "keep") {
             if (role !== "child") continue;
             // The copy here holds all its work, but a draft is no work and may be only there.
@@ -1441,15 +1474,16 @@ const make = Effect.gen(function* () {
             }
             continue;
           }
+          const checkout = workspace?.tabs.get(tabId) ?? workspace;
           const landing = {
             projectId:
-              role !== "root" && here !== null
+              !isTab && here !== null
                 ? here.thread.projectId
-                : projectId === root.projectId
+                : isTab || projectId === root.projectId
                   ? input.projectId
                   : ProjectId.make(matches.get(projectId)?.target?.id ?? input.projectId),
-            worktreePath: workspace?.worktreePath ?? null,
-            branch: workspace?.branch ?? null,
+            worktreePath: checkout?.worktreePath ?? null,
+            branch: checkout?.branch ?? null,
             now,
             linkOrigin: input.linkOrigin,
           };
@@ -1461,20 +1495,22 @@ const make = Effect.gen(function* () {
           const thread =
             role === "root"
               ? landedRoot(arrived, here, landing, input.root)
-              : role === "ancestor"
-                ? landedAncestor(arrived, here, landing)
-                : landedChild(
-                    arrived,
-                    here,
-                    landing,
-                    here !== null &&
-                      here.thread.worktreePath !== null &&
-                      (landing.worktreePath === null ||
-                        here.thread.worktreePath !== rootHere?.thread.worktreePath) &&
-                      (yield* fileSystem
-                        .exists(here.thread.worktreePath)
-                        .pipe(Effect.orElseSucceed(() => false))),
-                  );
+              : role === "tab"
+                ? landedTab(arrived, here, landing, input.root)
+                : role === "ancestor"
+                  ? landedAncestor(arrived, here, landing)
+                  : landedChild(
+                      arrived,
+                      here,
+                      landing,
+                      here !== null &&
+                        here.thread.worktreePath !== null &&
+                        (landing.worktreePath === null ||
+                          here.thread.worktreePath !== tabHere?.thread.worktreePath) &&
+                        (yield* fileSystem
+                          .exists(here.thread.worktreePath)
+                          .pipe(Effect.orElseSucceed(() => false))),
+                    );
           const isNew = here === null || step === "replace";
           if (step === "replace") {
             statements.push(
@@ -1511,7 +1547,29 @@ const make = Effect.gen(function* () {
             },
           ).pipe(Effect.provideService(SqlClient.SqlClient, sql));
           statements.push(...rows.statements);
-          if (role !== "ancestor") {
+          if (isTab) {
+            // The thread's tabs arrive in one group, in the order they have there.
+            const columns = ["thread_id", "group_id", "position", "created_at"] as const;
+            const place = yield* source.unsafe<Record<(typeof columns)[number], string | number>>(
+              `SELECT ${columns.join(", ")} FROM fork_thread_tabs WHERE thread_id = ?`,
+              [threadId],
+            );
+            for (const row of place) {
+              statements.push({
+                sql: `INSERT OR REPLACE INTO fork_thread_tabs (${columns.join(", ")}) VALUES (?, ?, ?, ?)`,
+                values: columns.map((column) => row[column]),
+              });
+              if (role !== "root" || !isReturning(here)) continue;
+              // Its name and links left with it, so what it has there now is all of them.
+              for (const table of groupColumns.keys()) {
+                statements.push({
+                  sql: `DELETE FROM ${table} WHERE group_id = ?`,
+                  values: [row.group_id],
+                });
+              }
+            }
+          }
+          if (role === "root") {
             const [tab] = yield* sql<{ readonly id: string }>`
               SELECT group_id AS id FROM fork_thread_tabs WHERE thread_id = ${threadId}
             `;
@@ -1520,7 +1578,7 @@ const make = Effect.gen(function* () {
                 source,
                 groupColumns,
                 threadId,
-                (row) => isNew || tab === undefined || row.group_id === tab.id,
+                (row) => isNew || isReturning(here) || tab === undefined || row.group_id === tab.id,
               )),
             );
           }
@@ -1560,24 +1618,36 @@ const make = Effect.gen(function* () {
             payload: thread,
           });
         }
+        for (const { threadId, here } of closing) {
+          const thread = closedTab(here.thread, now);
+          events.push({
+            id: historyCatchUpEventId(threadId, yield* random.uuidV4().pipe(Effect.orDie)),
+            type: "thread.created",
+            threadId,
+            providerInstanceId: thread.providerInstanceId,
+            occurredAt: now,
+            payload: thread,
+          });
+        }
         statements.push({
           sql: `INSERT INTO fork_history_imports (kind, id, state, source_environment_id, filing_json, imported_at)
                 VALUES ('move', ?1, 'complete', ?2, json_object('threadId', ?3, 'lastRun', (
                   SELECT MAX(ordinal) FROM orchestration_v2_projection_runs WHERE thread_id = ?3
-                )), ?4)`,
+                ), 'tabs', json(?5)), ?4)`,
           values: [
             input.handoffId,
             open.source.manifest?.sourceEnvironmentId ?? null,
             input.threadId,
             DateTime.formatIso(now),
+            encodeThreadIds(input.tabs),
           ],
         });
         return { events, statements, added };
       });
 
       const attempt = Effect.fnUntraced(function* (workspace: LandingWorkspace | undefined) {
-        const plan = yield* planLanding(source, open, family, input.deletedChildren);
-        const { members, children } = plan;
+        const plan = yield* planLanding(source, open, family, input);
+        const { members, closing, children } = plan;
         const { events, statements, added } = yield* prepare(plan, workspace);
         yield* fileSystem.makeDirectory(config.attachmentsDir, { recursive: true });
         // Files only ever add to the folder, and a copy left by a failure is used by the next try.
@@ -1587,10 +1657,10 @@ const make = Effect.gen(function* () {
           { concurrency: 4, discard: true },
         );
         const unchanged = Effect.gen(function* () {
-          for (const { threadId, here } of members) {
+          for (const { threadId, here } of [...members, ...closing]) {
             if ((yield* readCopyHere(threadId))?.mark !== here?.mark) return false;
           }
-          return (yield* readChildren(input.threadId)).join() === children.join();
+          return (yield* readChildren(input.threadId, input.tabs)).join() === children.join();
         });
         const written = yield* eventSink
           .write({
@@ -1624,7 +1694,7 @@ const make = Effect.gen(function* () {
       });
 
       // Refuses before a checkout is made.
-      yield* planLanding(source, open, family, input.deletedChildren);
+      yield* planLanding(source, open, family, input);
       const workspace = input.workspace === undefined ? undefined : yield* input.workspace;
       return yield* Effect.gen(function* () {
         for (let tries = 0; tries < CATCH_UP_ATTEMPTS; tries++) {

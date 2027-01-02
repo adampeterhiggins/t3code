@@ -1,6 +1,7 @@
 import * as ClientState from "@t3tools/client-runtime/state/client-state";
 import { Connection } from "@t3tools/client-runtime/connection";
 import { ClientCapabilities } from "@t3tools/client-runtime/platform";
+import { provideAtomRuntime } from "@t3tools/client-runtime/state/runtime";
 import { ShellSnapshotLoader } from "@t3tools/client-runtime/state/shell";
 import { PullRequestDiffLoader } from "@t3tools/client-runtime/state/pull-requests";
 import {
@@ -8,6 +9,7 @@ import {
   ThreadHistoryController,
 } from "@t3tools/client-runtime/state/threads";
 import { Platform } from "react-native";
+import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -94,3 +96,9 @@ export const connectionAtomRuntime: Atom.AtomRuntime<
   registry: appAtomRegistry,
   layer: layerConnection,
 });
+
+/** Runs a request to an environment. A paired device's key is held here, not in `lib/runtime`. */
+export const runConnected = <A, E>(
+  effect: Effect.Effect<A, E, Layer.Success<ConnectionLayerSource>>,
+): Promise<A> =>
+  Effect.runPromise(effect.pipe(provideAtomRuntime(appAtomRegistry, connectionAtomRuntime)));

@@ -12,7 +12,7 @@ import type { ThreadTabMembership } from "@t3tools/contracts/threadTabs";
 import { useEffect, useMemo, useState } from "react";
 
 import { AppState } from "react-native";
-import { runtime } from "../../lib/runtime";
+import { runConnected } from "../../connection/runtime";
 import { threadCopyOptionsAtom } from "../../state/thread-copies";
 import { readPreparedConnection } from "../../state/session";
 import { useWorkspaceState } from "../../state/workspace";
@@ -56,7 +56,7 @@ export function useHiddenTabThreads(threads: ReadonlyArray<EnvironmentThreadShel
         if (!prepared) return null;
         let rows: ReadonlyArray<ThreadTabMembership> | null = null;
         try {
-          rows = await runtime.runPromise(listThreadTabMemberships(prepared));
+          rows = await runConnected(listThreadTabMemberships(prepared));
         } catch {
           // Upstream servers do not serve tabs; their ordinary threads still need to appear.
         }
