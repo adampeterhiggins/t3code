@@ -2,6 +2,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -70,7 +71,9 @@ const makeFleet = Effect.gen(function* () {
     const run = Effect.provide(context);
     const backups = Context.get(context, ThreadBackups.ThreadBackups);
     const transfers = Context.get(context, HistoryTransfer.HistoryTransfer);
-    const device = yield* Context.get(context, StorageDevices.StorageDevices).add(nas);
+    const devices = Context.get(context, StorageDevices.StorageDevices);
+    // Built again under the same name, it is that machine after a restart.
+    const device = (yield* devices.list)[0] ?? (yield* devices.add(nas));
 
     /** The job that was started last, once it is over. */
     const done = <S extends { readonly job: { readonly status: string } | null }>(
@@ -222,6 +225,98 @@ describe("thread backups", () => {
       });
       expect(yield* old.count(MESSAGES, "one")).toBe(2);
       expect(yield* old.count(MESSAGES, "two")).toBe(2);
+    }).pipe(Effect.provide(services)),
+  );
+
+  it.live("leaves threads carried on in both places out of what is behind", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { root, old, code, machine } = yield* backedUp;
+      yield* old.run(seedThread("three"));
+      yield* old.backUp();
+      const other = yield* machine("other");
+      yield* other.backups.setUp({ deviceId: other.device.id, recoveryCode: Redacted.make(code) });
+      yield* other.restore({ mode: "merge" });
+      for (const { run } of [old, other]) {
+        yield* run(
+          Effect.flatMap(ServerSettings.ServerSettingsService, (settings) =>
+            settings.updateSettings({ threadBackups: { catchUp: true } }),
+          ),
+        );
+      }
+      const behind = Effect.map(old.backups.status, ({ behindThreads }) => behindThreads);
+      /** The daily backup, this many days from now, and the catch-up it started, if any. */
+      const daily = Effect.fn("test.daily")(function* (
+        { backups, importDone }: typeof old,
+        days: number,
+      ) {
+        const before = yield* backups.transfer;
+        const clock = yield* Clock.Clock;
+        const ahead = days * 86_400_000;
+        yield* backups.runDue.pipe(
+          Effect.provideService(
+            Clock.Clock,
+            Object.assign(Object.create(clock) as Clock.Clock, {
+              currentTimeMillisUnsafe: () => clock.currentTimeMillisUnsafe() + ahead,
+              currentTimeMillis: Effect.map(clock.currentTimeMillis, (now) => now + ahead),
+            }),
+          ),
+        );
+        const started = yield* backups.transfer;
+        return started === null || started.id === before?.id ? null : yield* importDone;
+      });
+
+      // Each of them went on in both places. The other machine imported "two", so it knows that by
+      // itself. "one" started on the old one, where only an import can tell.
+      yield* other.run(carryOn("two", "2100-01-01T00:00:00.000Z", "here"));
+      yield* old.run(carryOn("two", "2100-01-02T00:00:00.000Z"));
+      yield* old.run(carryOn("one", "2100-01-01T00:00:00.000Z", "here"));
+      yield* other.run(carryOn("one", "2100-01-02T00:00:00.000Z"));
+      yield* old.backUp();
+      expect(yield* daily(other, 2)).toBeNull();
+      expect((yield* other.backups.status).behindThreads).toBe(0);
+      expect(yield* daily(old, 2)).toMatchObject({ caughtUpThreads: 0, behindThreadCount: 1 });
+      expect(yield* behind).toBe(0);
+      yield* old.backUp();
+      expect(yield* behind).toBe(0);
+      expect(yield* old.backups.behind).toMatchObject({ updated: 0, leftAlone: 1 });
+      expect(yield* daily(old, 4)).toBeNull();
+
+      // One that is only behind still counts, and is caught up.
+      yield* other.run(carryOn("three", "2100-01-04T00:00:00.000Z"));
+      yield* other.backUp();
+      yield* old.backUp();
+      expect(yield* behind).toBe(1);
+      expect(yield* daily(old, 6)).toMatchObject({ caughtUpThreads: 1, behindThreadCount: 1 });
+      expect(yield* old.count(MESSAGES, "three")).toBe(2);
+      expect(yield* behind).toBe(0);
+
+      // The other copy changed, so it may now be one to catch up with.
+      yield* other.run(
+        Effect.flatMap(SqlClient.SqlClient, (sql) =>
+          Effect.forEach([MESSAGES, "orchestration_v2_projection_threads"], (table) =>
+            sql.unsafe(`UPDATE ${table} SET updated_at = ? WHERE thread_id = 'one'`, [
+              "2100-01-05T00:00:00.000Z",
+            ]),
+          ),
+        ),
+      );
+      yield* other.backUp();
+      yield* old.backUp();
+      expect(yield* behind).toBe(1);
+
+      // What an earlier T3 Code remembered is still understood.
+      const file = `${root}/old/userdata/thread-backups/state.json`;
+      const { leftAlone, ...earlier } = JSON.parse(yield* fs.readFileString(file));
+      expect(leftAlone).toEqual({});
+      yield* fs.writeFileString(file, JSON.stringify(earlier));
+      const restarted = yield* machine("old");
+      yield* restarted.run(
+        Effect.flatMap(ServerSettings.ServerSettingsService, (settings) =>
+          settings.updateSettings({ threadBackups: { deviceId: restarted.device.id } }),
+        ),
+      );
+      expect((yield* restarted.backups.status).state).toBe("ready");
     }).pipe(Effect.provide(services)),
   );
 
