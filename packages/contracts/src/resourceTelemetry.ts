@@ -575,6 +575,12 @@ export const DesktopTelemetryCancelDesktopUpdate = Schema.Struct({
 });
 export type DesktopTelemetryCancelDesktopUpdate = typeof DesktopTelemetryCancelDesktopUpdate.Type;
 
+/** A new build is out there: look now instead of at the next hourly check. Installs nothing. */
+export const DesktopTelemetryCheckDesktopUpdate = Schema.Struct({
+  version: Schema.Literal(1),
+  type: Schema.Literal("checkDesktopUpdate"),
+});
+
 /** The server accepts requests; the desktop treats this as backend readiness. */
 export const DesktopTelemetryServerReady = Schema.Struct({
   version: Schema.Literal(1),
@@ -597,6 +603,7 @@ export const DesktopTelemetryControlMessage = Schema.Union([
   DesktopTelemetryRequestDesktopUpdate,
   DesktopTelemetryCommitDesktopUpdate,
   DesktopTelemetryCancelDesktopUpdate,
+  DesktopTelemetryCheckDesktopUpdate,
 ]);
 export type DesktopTelemetryControlMessage = typeof DesktopTelemetryControlMessage.Type;
 

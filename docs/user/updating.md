@@ -72,7 +72,8 @@ This works for builds made with `make update-next`. The regular releases are unc
    Run `make update-cert` to set it up, or to get the ones your other Macs share. It uses your Apple Development certificate, which is free
    from **Xcode → Settings → Accounts → Manage Certificates**.
 2. [Link your machines](./remote-access.md#link-another-environment). Each then offers its newest
-   build to the others.
+   build to the others, and tells them when it has a new one, so the update button appears within
+   seconds. A machine that was asleep finds it when it wakes.
 3. Open **Settings → Environments → Updates on your Macs** to see which Macs get updates and which can
    build them. On mobile, open a machine's page and select **Desktop updates**.
    - If a Mac cannot update, select **Set up updates**. T3 Code quits there, is replaced with your

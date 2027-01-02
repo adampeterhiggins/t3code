@@ -35,6 +35,7 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
 import * as PeerLinks from "../peer/PeerLinks.ts";
+import * as DesktopTelemetryReceiver from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
 import * as DesktopBuildStore from "./DesktopBuildStore.ts";
 import * as MacSigning from "./MacSigning.ts";
 import * as SigningCertificate from "./SigningCertificate.ts";
@@ -126,6 +127,8 @@ export class DesktopBuilds extends Context.Service<
      * Answers with the names of those that could not be asked.
      */
     readonly learnCertificate: Effect.Effect<ReadonlyArray<string>>;
+    /** Has this machine's desktop app, if it has one, look for an update now. */
+    readonly lookNow: Effect.Effect<void>;
   }
 >()("t3/desktopBuilds/DesktopBuilds") {}
 
@@ -137,6 +140,7 @@ const make = Effect.gen(function* () {
   const signing = yield* MacSigning.MacSigning;
   const certificate = yield* SigningCertificate.SigningCertificate;
   const environment = yield* ServerEnvironment.ServerEnvironment;
+  const receiver = yield* DesktopTelemetryReceiver.DesktopTelemetryReceiver;
   const secrets = yield* ServerSecretStore.ServerSecretStore;
   const httpClient = yield* HttpClient.HttpClient;
   const layerScope = yield* Scope.Scope;
@@ -388,6 +392,25 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const lookNow = receiver.checkDesktopUpdate.pipe(Effect.ignore({ log: true }));
+
+  /** One that is asleep looks by itself when it wakes, and an older one at its next check. */
+  const announce = Effect.gen(function* () {
+    yield* lookNow;
+    yield* Effect.forEach(
+      yield* linkedEnvironments,
+      ({ environmentId }) =>
+        request(environmentId, (url) =>
+          HttpClientRequest.post(`${url}${PEER_LINK_DESKTOP_BUILD_ROUTE}`),
+        ).pipe(Effect.scoped, Effect.timeout(SOURCE_TIMEOUT), Effect.ignore),
+      { concurrency: 8, discard: true },
+    );
+  }).pipe(Effect.withSpan("DesktopBuilds.announce"));
+  yield* (yield* store.announcements).pipe(
+    Stream.runForEach(() => announce),
+    Effect.forkScoped,
+  );
+
   return DesktopBuilds.of({
     check: gather.pipe(
       Effect.map(({ offered, newest }) => ({
@@ -397,6 +420,7 @@ const make = Effect.gen(function* () {
     ),
     file,
     learnCertificate,
+    lookNow,
     storageDevices: learnDevices.pipe(
       Effect.timeoutOption(LIST_SHARING_TIMEOUT),
       Effect.andThen(devices.list),

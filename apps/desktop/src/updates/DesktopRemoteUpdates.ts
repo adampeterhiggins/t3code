@@ -461,6 +461,10 @@ export const listen: Effect.Effect<
 
   yield* Stream.runForEach(publisher.updateRequests, handleRequest).pipe(Effect.forkScoped);
 
+  yield* Stream.runForEach(publisher.updateChecks, () => updates.check("announced")).pipe(
+    Effect.forkScoped,
+  );
+
   yield* Stream.runForEach(publisher.updateCancellations, (cancellation) =>
     Effect.gen(function* () {
       const activeSignal = yield* Ref.modify(requestControlRef, (control) => {

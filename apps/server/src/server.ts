@@ -1369,6 +1369,7 @@ const layerMakeRoutes = Layer.mergeAll(
         ),
         Layer.provideMerge(MacSigning.layer),
         Layer.provide(ProcessRunner.layer),
+        Layer.provide(layerDesktopTelemetryReceiver),
       ),
     ).pipe(Layer.provideMerge(PeerMcpClient.layer), Layer.provideMerge(PeerLinks.layer)),
   ),

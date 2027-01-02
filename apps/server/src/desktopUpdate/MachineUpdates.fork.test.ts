@@ -164,6 +164,7 @@ const makeMac = Effect.fn("test.makeMac")(function* (id: string, label: string) 
           file: () => Effect.succeedNone,
           storageDevices: Effect.succeed([]),
           learnCertificate: Effect.succeed([]),
+          lookNow: Effect.void,
         }),
         DesktopTelemetryReceiver.layerTest(),
         ManagedPolicy.layerTest(),

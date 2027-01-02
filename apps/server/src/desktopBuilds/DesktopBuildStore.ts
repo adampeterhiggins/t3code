@@ -7,12 +7,17 @@ import {
 } from "@t3tools/shared/desktopBuilds";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as Context from "effect/Context";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
+import * as Scope from "effect/Scope";
+import * as Stream from "effect/Stream";
 
 import * as ServerConfig from "../config.ts";
 import * as MacSigning from "./MacSigning.ts";
@@ -21,6 +26,8 @@ import * as MacSigning from "./MacSigning.ts";
 const FLEET_MANIFEST = "fleet-latest-mac.yml";
 /** What `make update-build-*` leaves beside a build: its source's fingerprint, then its commit. */
 const SOURCE_STAMP = ".source-fingerprint";
+/** Rewritten once a build is everywhere it goes. The running server watches it. */
+const ANNOUNCEMENT = ".announced";
 
 export class DesktopBuildPublishError extends Schema.TaggedError<DesktopBuildPublishError>()(
   "DesktopBuildPublishError",
@@ -39,6 +46,10 @@ export class DesktopBuildStore extends Context.Service<
     readonly filePath: (name: string) => string;
     /** Copies the build in `directory` here and drops the one it replaces. */
     readonly publish: (directory: string) => Effect.Effect<DesktopBuild, DesktopBuildPublishError>;
+    /** Has the running server tell linked machines about this build, as a release opens no link. */
+    readonly announce: (build: DesktopBuild) => Effect.Effect<void>;
+    /** Each later call to `announce`, from any process. Listening once this returns. */
+    readonly announcements: Effect.Effect<Stream.Stream<void>, never, Scope.Scope>;
     readonly fleetNewest: Effect.Effect<Option.Option<DesktopBuild>>;
     readonly recordFleetNewest: (build: DesktopBuild) => Effect.Effect<void>;
   }
@@ -150,7 +161,40 @@ const make = Effect.gen(function* () {
       Effect.ignore({ log: true }),
     );
 
-  return DesktopBuildStore.of({ newest, filePath, publish, fleetNewest, recordFleetNewest });
+  const announce: DesktopBuildStore["Service"]["announce"] = Effect.fn(
+    "DesktopBuildStore.announce",
+  )(function* (build) {
+    yield* write(ANNOUNCEMENT, build.manifest.version).pipe(Effect.ignore({ log: true }));
+  });
+
+  const announcements = Effect.gen(function* () {
+    const heard = yield* Queue.sliding<void>(1);
+    const listening = yield* Deferred.make<void>();
+    const markListening = () => Deferred.doneUnsafe(listening, Exit.void);
+    yield* fs.makeDirectory(root, { recursive: true }).pipe(
+      Effect.as(fs.watch(root, { onReady: markListening })),
+      Stream.unwrap,
+      Stream.filter((event) => path.basename(event.path) === ANNOUNCEMENT),
+      // One write can arrive as several events.
+      Stream.debounce("200 millis"),
+      Stream.runForEach(() => Queue.offer(heard, undefined)),
+      Effect.ignoreCause({ log: true }),
+      Effect.ensuring(Effect.sync(markListening)),
+      Effect.forkScoped,
+    );
+    yield* Deferred.await(listening);
+    return Stream.fromQueue(heard);
+  });
+
+  return DesktopBuildStore.of({
+    newest,
+    filePath,
+    publish,
+    announce,
+    announcements,
+    fleetNewest,
+    recordFleetNewest,
+  });
 });
 
 export const layer = Layer.effect(DesktopBuildStore, make);
