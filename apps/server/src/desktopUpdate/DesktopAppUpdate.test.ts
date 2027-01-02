@@ -117,21 +117,27 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("desktop app upda
         reports: (requestId) => [
           report(requestId, makeState({ status: "checking" })),
           report(requestId, makeState({ status: "available", availableVersion: "1.2.4" })),
-          report(requestId, makeState({ status: "downloading", downloadPercent: 40 })),
+          report(requestId, makeState({ status: "downloading", downloadPercent: 40.6 })),
           report("other-run", makeState({ status: "error", message: "unrelated" })),
           report(requestId, makeState({ status: "downloaded", downloadedVersion: "1.2.4" }), {
             outcome: "ready-to-install",
           }),
         ],
       });
-      const stages: string[] = [];
-      const result = yield* service.run((stage) => Effect.sync(() => void stages.push(stage)));
+      const stages: Array<readonly [string, number | undefined]> = [];
+      const result = yield* service.run((stage, percent) =>
+        Effect.sync(() => void stages.push([stage, percent])),
+      );
       expect(result).toEqual({
         targetVersion: "1.2.4",
         method: "desktop-app",
         desktopUpdateToken: expect.any(String),
       });
-      expect(stages).toEqual(["downloading", "installing"]);
+      expect(stages).toEqual([
+        ["downloading", undefined],
+        ["downloading", 40],
+        ["installing", undefined],
+      ]);
 
       const retry = yield* service.run(() => Effect.void).pipe(Effect.flip);
       expect(retry.reason).not.toBe("A desktop app update is already in progress.");

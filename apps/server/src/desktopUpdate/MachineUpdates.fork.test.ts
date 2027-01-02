@@ -5,6 +5,7 @@ import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/provi
 import type { TerminalSummary } from "@t3tools/contracts/terminal";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { parseDesktopBuild } from "@t3tools/shared/desktopBuilds";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -122,6 +123,7 @@ const makeMac = Effect.fn("test.makeMac")(function* (id: string, label: string) 
   const downloaded = yield* Deferred.make<void>();
   yield* Deferred.succeed(downloaded, undefined);
   const download = yield* Ref.make(downloaded);
+  const received = yield* Ref.make<DesktopBuilds.DesktopBuildDownload | undefined>(undefined);
   const calls = yield* Ref.make<ReadonlyArray<string>>([]);
   const installed = yield* Deferred.make<void>();
   const descriptor = {
@@ -147,8 +149,9 @@ const makeMac = Effect.fn("test.makeMac")(function* (id: string, label: string) 
       Layer.mergeAll(
         // What it does to the app and the Mac is the boundary; the rest is real.
         Layer.succeed(ServerSelfUpdate.ServerSelfUpdate, {
-          update: ({ targetVersion }) =>
+          update: ({ targetVersion }, reportProgress = () => Effect.void) =>
             Ref.update(calls, (made) => [...made, `download ${targetVersion}`]).pipe(
+              Effect.andThen(reportProgress("downloading", 40)),
               Effect.andThen(Ref.get(download)),
               Effect.flatMap(Deferred.await),
               Effect.as({ targetVersion, method: "desktop-app", desktopUpdateToken: "token" }),
@@ -162,6 +165,7 @@ const makeMac = Effect.fn("test.makeMac")(function* (id: string, label: string) 
         Layer.succeed(DesktopBuilds.DesktopBuilds, {
           check: Effect.succeed({ offered: build(NEW), newest: build(NEW) }),
           file: () => Effect.succeedNone,
+          download: Ref.get(received),
           storageDevices: Effect.succeed([]),
           learnCertificate: Effect.succeed([]),
           lookNow: Effect.void,
@@ -183,6 +187,7 @@ const makeMac = Effect.fn("test.makeMac")(function* (id: string, label: string) 
     startThread: (title: string) => startThread(title).pipe(Effect.provideContext(threads)),
     terminals,
     download,
+    received,
     calls,
     installed,
   };
@@ -220,6 +225,41 @@ describe("updating T3 Code on the user's machines", () => {
         update: { state: "restarting" },
       });
       expect(yield* Ref.get(here.calls)).toEqual([]);
+    }).pipe(Effect.scoped, Effect.provide(NodeHttpServer.layerTest)),
+  );
+
+  it.live("says how far a linked machine's download is, and where it comes from", () =>
+    Effect.gen(function* () {
+      const here = yield* makeMac("environment-here", "Here");
+      const there = yield* makeMac("environment-there", "There");
+      const { environmentId } = there.descriptor;
+      const peer = yield* servePeer(
+        there.descriptor,
+        layerTools.pipe(Layer.provide(Layer.succeedContext(there.services))),
+      );
+      yield* linkTo(here.links, peer, "full-access");
+      const slow = yield* Deferred.make<void>();
+      yield* Ref.set(there.download, slow);
+      const download = here.updates
+        .linkedStatus({ environmentId })
+        .pipe(Effect.map(({ update }) => update?.download));
+      // Left from an earlier update, so it says nothing about this one.
+      const movedAt = yield* Clock.currentTimeMillis;
+      const earlier = { version: OLD, from: "nas", size: 200, receivedBytes: 200, movedAt };
+      yield* Ref.set(there.received, earlier);
+
+      yield* here.updates.startLinked({ environmentId });
+      expect(yield* download).toEqual({ percent: 40 });
+
+      yield* Ref.set(there.received, {
+        ...earlier,
+        version: NEW,
+        receivedBytes: 177,
+        movedAt: movedAt - 90_000,
+      });
+      const stalled = yield* download;
+      expect(stalled).toMatchObject({ percent: 88, from: "nas" });
+      expect(stalled?.secondsSinceData).toBeGreaterThanOrEqual(90);
     }).pipe(Effect.scoped, Effect.provide(NodeHttpServer.layerTest)),
   );
 

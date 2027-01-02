@@ -18,6 +18,7 @@ import {
   type DesktopBuild,
 } from "@t3tools/shared/desktopBuilds";
 import { compareSemverVersions } from "@t3tools/shared/semver";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -75,6 +76,16 @@ interface BuildSource {
   >;
 }
 
+/** This machine's app downloading a build through this server. */
+export interface DesktopBuildDownload {
+  readonly version: string;
+  readonly from: string;
+  readonly size: number;
+  readonly receivedBytes: number;
+  /** When bytes last arrived. */
+  readonly movedAt: number;
+}
+
 /** What the last check found. Each list holds one build, from every place that has it. */
 interface Found {
   /** The newest this Mac's app can update to. */
@@ -120,6 +131,8 @@ export class DesktopBuilds extends Context.Service<
         readonly stream: Stream.Stream<Uint8Array, DesktopBuildUnavailable>;
       }>
     >;
+    /** The download this machine's app runs, or the last one it finished. */
+    readonly download: Effect.Effect<DesktopBuildDownload | undefined>;
     /** Storage devices, after asking linked environments what they share. */
     readonly storageDevices: Effect.Effect<ReadonlyArray<StorageDeviceSummary>>;
     /**
@@ -146,6 +159,41 @@ const make = Effect.gen(function* () {
   const layerScope = yield* Scope.Scope;
   /** Kept for the download that follows a check. */
   const found = yield* Ref.make<Found>({ offered: [], newest: [] });
+
+  const download = yield* Ref.make<DesktopBuildDownload | undefined>(undefined);
+
+  /** Notes how far `stream` is. One that is cut off is forgotten, as the app starts over. */
+  const followed = (
+    stream: Stream.Stream<Uint8Array, DesktopBuildUnavailable>,
+    of: Pick<DesktopBuildDownload, "version" | "from" | "size">,
+  ) =>
+    Stream.unwrap(
+      Effect.gen(function* () {
+        let current: DesktopBuildDownload = {
+          ...of,
+          receivedBytes: 0,
+          movedAt: yield* Clock.currentTimeMillis,
+        };
+        yield* Ref.set(download, current);
+        return stream.pipe(
+          Stream.tap((chunk) =>
+            Effect.flatMap(Clock.currentTimeMillis, (movedAt) => {
+              current = {
+                ...current,
+                receivedBytes: current.receivedBytes + chunk.byteLength,
+                movedAt,
+              };
+              return Ref.set(download, current);
+            }),
+          ),
+          Stream.ensuring(
+            Ref.update(download, (latest) =>
+              latest === current && current.receivedBytes < current.size ? undefined : latest,
+            ),
+          ),
+        );
+      }),
+    );
 
   const linkedEnvironments =
     links.disabled === undefined
@@ -372,6 +420,7 @@ const make = Effect.gen(function* () {
       if (sources.length === 0) sources = holding(yield* gather);
       const [first] = sources;
       if (first === undefined) return Option.none();
+      const size = desktopBuildFile(first.build, name)!.size;
       const opened = Effect.firstSuccessOf(
         sources.map((source) =>
           source.open(name).pipe(
@@ -382,11 +431,21 @@ const make = Effect.gen(function* () {
             Effect.catchTags({
               TimeoutError: (cause) => Effect.fail(unavailable(source.name)(cause)),
             }),
+            // "newest" is sent to a Mac being set up, which is not this machine's update.
+            Effect.map((stream) =>
+              of === "offered"
+                ? followed(stream, {
+                    version: source.build.manifest.version,
+                    from: source.name,
+                    size,
+                  })
+                : stream,
+            ),
           ),
         ),
       );
       return Option.some({
-        size: desktopBuildFile(first.build, name)!.size,
+        size,
         stream: Stream.unwrap(opened),
       });
     },
@@ -419,6 +478,7 @@ const make = Effect.gen(function* () {
       })),
     ),
     file,
+    download: Ref.get(download),
     learnCertificate,
     lookNow,
     storageDevices: learnDevices.pipe(

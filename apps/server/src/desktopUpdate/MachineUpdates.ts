@@ -8,6 +8,7 @@ import {
 } from "@t3tools/contracts/machineUpdate";
 import { cliReleaseChannelOf } from "@t3tools/shared/cliRelease";
 import { compareSemverVersions } from "@t3tools/shared/semver";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -186,6 +187,24 @@ export const make = Effect.fn("MachineUpdates.make")(function* (machine: Machine
     ];
   });
 
+  /** The app says how far it is in steps of ten; a build sent through this server is known exactly. */
+  const withDownload = Effect.fn("MachineUpdates.withDownload")(function* (
+    update: MachineUpdateProgress | null,
+  ) {
+    if (update?.state !== "downloading") return update;
+    const build = yield* builds.download;
+    if (build?.version !== update.targetVersion) return update;
+    const now = yield* Clock.currentTimeMillis;
+    return {
+      ...update,
+      download: {
+        percent: Math.floor((build.receivedBytes / build.size) * 100),
+        from: build.from,
+        secondsSinceData: Math.max(0, Math.floor((now - build.movedAt) / 1000)),
+      },
+    };
+  });
+
   const read = Effect.fn("MachineUpdates.read")(function* (newest: Newest) {
     const { environmentId, label, serverVersion } = yield* environment.getDescriptor;
     return {
@@ -195,7 +214,7 @@ export const make = Effect.fn("MachineUpdates.make")(function* (machine: Machine
       newestVersion: newest.version,
       problem: newest.problem,
       running: yield* runningWork(),
-      update: yield* SubscriptionRef.get(progress),
+      update: yield* withDownload(yield* SubscriptionRef.get(progress)),
     } satisfies MachineUpdateStatus;
   });
 
@@ -224,10 +243,15 @@ export const make = Effect.fn("MachineUpdates.make")(function* (machine: Machine
     const report = (state: "downloading" | "installing" | "restarting", version: string) =>
       SubscriptionRef.set(progress, { state, targetVersion: version, error: null });
     // A background service downloads first, so what is running can be checked before it installs.
-    const ready = yield* selfUpdate.update({
-      targetVersion,
-      ...(isService ? { stageOnly: true } : {}),
-    });
+    const ready = yield* selfUpdate.update(
+      { targetVersion, ...(isService ? { stageOnly: true } : {}) },
+      (_stage, percent) =>
+        percent === undefined
+          ? Effect.void
+          : SubscriptionRef.update(progress, (current) =>
+              current?.state === "downloading" ? { ...current, download: { percent } } : current,
+            ),
+    );
     yield* report("installing", ready.targetVersion);
     yield* Effect.sleep(INSTALL_DELAY);
     const running = input.stopRunningWork === true ? [] : yield* runningWork(input.askedBy);

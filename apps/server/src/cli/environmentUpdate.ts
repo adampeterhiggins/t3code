@@ -60,7 +60,11 @@ const describe = (status: MachineUpdateStatus) => {
   if (status.update?.state === "failed") {
     lines.push(`  The last update failed: ${status.update.error ?? "no reason given"}`);
   } else if (status.update !== null) {
-    lines.push(`  Updating to ${status.update.targetVersion}: ${status.update.state}`);
+    const { state, targetVersion, download } = status.update;
+    const from = download?.from === undefined ? "" : ` from ${download.from}`;
+    lines.push(
+      `  Updating to ${targetVersion}: ${state}${download === undefined ? "" : ` ${download.percent}%${from}`}`,
+    );
   }
   return lines;
 };

@@ -54,10 +54,12 @@ const UPDATE_STAGE_LABELS: Record<ServerUpdateStage, string> = {
 const pendingUpdateEnvironmentIds = new Set<EnvironmentId>();
 
 export function serverUpdateStageLabel(
-  stage: ServerUpdateStage,
+  { stage, percent }: Extract<ServerUpdateState, { status: "running" }>,
   resolve: MessageResolver = mSource,
 ): string {
-  return resolve(UPDATE_STAGE_LABELS[stage]);
+  return percent === undefined
+    ? resolve(UPDATE_STAGE_LABELS[stage])
+    : resolve(msg`Downloading ${{ percent }}%`);
 }
 
 /** Why the environment's policy refuses server updates, read outside render. */
@@ -311,7 +313,7 @@ export function ServerUpdateProgress({
   return (
     <div className="mt-1 flex items-center gap-2 text-xs font-medium text-foreground">
       <span className="size-1.5 shrink-0 rounded-full bg-foreground" aria-hidden="true" />
-      <span>{serverUpdateStageLabel(state.stage, messages)}</span>
+      <span className="tabular-nums">{serverUpdateStageLabel(state, messages)}</span>
     </div>
   );
 }

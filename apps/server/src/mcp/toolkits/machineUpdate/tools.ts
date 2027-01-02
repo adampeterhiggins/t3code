@@ -25,7 +25,7 @@ const shared = {
 const UpdateStatusTool = Tool.make("t3_environment_update_status", {
   ...shared,
   description:
-    "Check which T3 Code version this or a linked machine runs, whether a newer one is ready, and how its update is going. Follow an update with `wait: true` until `version` changes.",
+    "Check which T3 Code version this or a linked machine runs, whether a newer one is ready, and how its update is going. Follow an update with `wait: true` until `version` changes. `download` shows whether it is still moving, so do not look on the machine itself.",
   parameters: MachineUpdateStatusInput,
 })
   .annotate(Tool.Readonly, true)
