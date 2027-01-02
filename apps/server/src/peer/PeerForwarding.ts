@@ -357,6 +357,11 @@ const make = Effect.gen(function* () {
           environmentId: link.environmentId,
           label: link.label,
           status: link.status,
+          ...(link.unreachableBecause === undefined
+            ? {}
+            : { unreachableBecause: link.unreachableBecause }),
+          lastReachedAt:
+            link.lastReachedAt === null ? null : DateTime.formatIso(link.lastReachedAt),
           access: link.access,
           expiresAt: DateTime.formatIso(link.expiresAt),
           lastError: link.lastError,

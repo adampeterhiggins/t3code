@@ -29,6 +29,8 @@ export type PeerLinkStatus = typeof PeerLinkStatus.Type;
 export const PeerLinkSummary = Schema.Struct({
   ...PeerLink.fields,
   status: PeerLinkStatus,
+  /** What is known of why, in words, while it is `unreachable`. Older servers leave it out. */
+  unreachableBecause: Schema.optionalKey(Schema.String),
 });
 export type PeerLinkSummary = typeof PeerLinkSummary.Type;
 

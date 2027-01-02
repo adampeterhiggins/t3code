@@ -1242,6 +1242,10 @@ export const OrchestratorMcpEnvironmentLink = Schema.Struct({
   label: Schema.String,
   /** Whether it answered just now. An expired link must be linked again there. */
   status: Schema.Literals(["reachable", "unreachable", "expired"]),
+  /** What is known of why it is `unreachable`. */
+  unreachableBecause: Schema.optionalKey(Schema.String),
+  /** When a tool call last got through to it. */
+  lastReachedAt: Schema.optionalKey(Schema.NullOr(IsoDateTime)),
   /** The most the linked environment lets this one's agents do there. */
   access: AuthMcpClientAccess,
   expiresAt: IsoDateTime,
