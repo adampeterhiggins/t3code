@@ -8,6 +8,7 @@ import {
   type ThreadBackupStatus,
 } from "@t3tools/contracts/threadBackup";
 import {
+  type ThreadBackupBehaviorHere,
   ThreadBackupCatchUpResult,
   ThreadBackupDeleteResult,
   ThreadBackupOverview,
@@ -346,6 +347,16 @@ const formatSettings = (settings: ThreadBackupSettings, status: ThreadBackupStat
   `Keep deleted threads for: ${count(settings.keepDeletedDays, "day")}`,
 ];
 
+const BEHAVIOR_NAMES = { follow: "follow settings", on: "enabled", off: "disabled" };
+
+const formatBehavior = ({ behavior, applies, decidedBy, daily }: ThreadBackupBehaviorHere) => [
+  `Backup behavior: ${BEHAVIOR_NAMES[behavior]}`,
+  ...(decidedBy === null
+    ? []
+    : [`Does as thread ${decidedBy}, which is set to: ${BEHAVIOR_NAMES[applies]}`]),
+  `Backed up every day: ${daily ? "yes" : "no"}`,
+];
+
 const settingsCommand = Command.make("settings", {
   ...commonFlags,
   automatic: onOffFlag("automatic", "Back up once a day."),
@@ -358,8 +369,18 @@ const settingsCommand = Command.make("settings", {
     Flag.withDescription("How many days a thread can be restored after it is deleted."),
     Flag.optional,
   ),
+  thread: Flag.String("thread").pipe(
+    Flag.withDescription("Show this thread's own backup behavior instead, by thread id."),
+    Flag.optional,
+  ),
+  behavior: Flag.Literals("behavior", ["follow", "on", "off"]).pipe(
+    Flag.withDescription(
+      "With --thread: back it up as the settings say, every day even when automatic backups are off, or not at all.",
+    ),
+    Flag.optional,
+  ),
 }).pipe(
-  Command.withDescription("Show how threads are backed up, or change it."),
+  Command.withDescription("Show how threads are backed up, or one of them, or change it."),
   Command.withHandler((flags) =>
     withMachineTools(
       flags,
@@ -383,6 +404,33 @@ const settingsCommand = Command.make("settings", {
             onSome: (keepDeletedDays) => ({ keepDeletedDays }),
           }),
         };
+        if (Option.isSome(flags.thread)) {
+          if (Object.keys(change).length > 0) {
+            return yield* new LiveUsageError({
+              detail: "With --thread, only --behavior can be changed. The rest is for all threads.",
+            });
+          }
+          const threadId = flags.thread.value;
+          const behavior = Option.isSome(flags.behavior)
+            ? (yield* changeSettings(tools, {
+                thread: { threadId, behavior: flags.behavior.value },
+              })).thread
+            : (yield* readOverview(tools, { threadId })).thread?.behavior;
+          if (behavior == null) {
+            return yield* new LiveRpcFailedError({
+              detail:
+                behavior === null
+                  ? `There is no thread ${threadId} there.`
+                  : "T3 Code there is too old to say how it backs this thread up. Update it first.",
+            });
+          }
+          if (flags.json) return yield* printJson(behavior);
+          for (const line of formatBehavior(behavior)) yield* Console.log(line);
+          return;
+        }
+        if (Option.isSome(flags.behavior)) {
+          return yield* new LiveUsageError({ detail: "--behavior needs --thread." });
+        }
         if (Object.keys(change).length > 0) yield* changeSettings(tools, change);
         const { settings, status } = yield* readOverview(tools);
         if (settings === undefined) {

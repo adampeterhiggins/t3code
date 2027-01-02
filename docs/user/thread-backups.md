@@ -23,7 +23,7 @@ The first backup starts right away and can take a while. Later ones run once a d
 
 - **Back up now** is in the same settings, in each thread's **Backup behavior** menu, and on mobile under **Settings → Thread backups**.
 - **Back up automatically** turns the daily backup off. Threads set to **Enabled** are still backed up every day.
-- **Backup behavior**, in a thread's menu, is **Follow settings**, **Enabled**, or **Disabled**. A disabled thread is left out, also when you back everything up by hand.
+- **Backup behavior**, in a thread's menu, is **Follow settings**, **Enabled**, or **Disabled**. A disabled thread is left out, also when you back everything up by hand. Versions already saved stay, and **Back up now** in its own menu still saves it. Subagents and side chats do as the thread they belong to.
 - **Versions to keep** is how many earlier versions of each thread stay, 10 to begin with.
 - **Keep deleted threads for** is how long a thread can be restored after you delete it, 30 days to begin with. Backups of a machine you no longer have stay until you delete them.
 
@@ -59,6 +59,8 @@ t3 backup setup nas                      # start here, or --recovery-code - to u
 t3 backup status
 t3 backup now
 t3 backup settings --keep-versions 20    # without options, shows the settings
+t3 backup settings --thread <thread-id>  # its backup behavior. Add --behavior on, off or follow to set it
+t3 backup now --thread <thread-id>       # only this thread, also when it is disabled
 t3 backup catch-up --dry-run             # what is behind, then without --dry-run
 t3 backup list                           # machines, or --from <machine> for its threads
 t3 backup restore --dry-run              # then without --dry-run
@@ -72,7 +74,7 @@ Add `--machine <name>` to do any of these, except the last two, on a machine lin
 
 ## With agents
 
-Ask an agent to do any of this, here or on a machine linked with full access: back up, catch up, browse and restore, change the backup settings, delete a machine's backups, or add, change and remove storage devices. It shows what a restore or a deletion would do first, and its answer says what changes, including for [app updates](./updating.md#update-the-desktop-app-from-your-own-machines).
+Ask an agent to do any of this, here or on a machine linked with full access: back up, catch up, browse and restore, change the backup settings or one thread's **Backup behavior**, delete a machine's backups, or add, change and remove storage devices. It shows what a restore or a deletion would do first, and its answer says what changes, including for [app updates](./updating.md#update-the-desktop-app-from-your-own-machines).
 
 - **What loses data needs you.** T3 Code asks in the thread before it deletes backups, drops earlier versions, turns backups or automatic backups off, or removes or moves a device that a machine relies on. It asks the same way before it trusts a device it has not seen, or one whose host key changed. The agent cannot answer for you. Where T3 Code cannot ask, such as from another app's agent, do it in Settings.
 - **You are warned about the only copy.** When no other copy of a thread can be found, the question says so and names the threads, up to five. You can restore them first, or delete anyway. Threads that live on the storage device have to be moved to a machine first.

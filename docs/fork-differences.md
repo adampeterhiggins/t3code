@@ -1560,8 +1560,8 @@ What a change here has to keep:
   an agent's commands, even when the agent asked for a file.
 
 Agents and the command line (`t3 backup`, `t3 storage-devices`) can do what Settings does with backups
-and storage devices, here and on machines linked with full access. Showing the recovery code stays in
-Settings, and a thread's **Backup behavior** in its menu. On mobile you can back up, see the status, set a thread's behavior, and move threads;
+and storage devices, and set a thread's **Backup behavior**, here and on machines linked with full
+access. Showing the recovery code stays in Settings. On mobile you can back up, see the status, set a thread's behavior, and move threads;
 turning backups on, the recovery code, and restoring need web or desktop.
 
 Code: [`threadBackups/`](../apps/server/src/threadBackups),

@@ -12,6 +12,7 @@ import {
   HistoryImportPreview,
   HistoryTransferJob,
 } from "./historyTransfer.ts";
+import { ThreadBackupBehavior } from "./orchestrationV2.ts";
 import { OrchestratorMcpEnvironmentTarget } from "./orchestratorMcp.ts";
 import { StorageDevice, StorageDeviceSummary } from "./storageDevice.ts";
 import {
@@ -88,13 +89,35 @@ export const ThreadBackupStatusInput = Schema.Struct({
   cancel: Schema.optionalKey(Schema.Boolean),
 });
 
+/** `follow` does as the machine's settings say, or the thread a subagent or side chat is part of. */
+const ThreadBackupBehaviorChoice = Schema.Literals(["follow", ...ThreadBackupBehavior.literals]);
+
+/** Whether one thread is backed up, and why. */
+export const ThreadBackupBehaviorHere = Schema.Struct({
+  threadId: ThreadId,
+  /** What is chosen for the thread itself. */
+  behavior: ThreadBackupBehaviorChoice,
+  /** What counts for it. Another thread's choice when `decidedBy` names one. */
+  applies: ThreadBackupBehaviorChoice,
+  decidedBy: Schema.NullOr(ThreadId),
+  /** Whether it is backed up every day, with the machine's settings as they are. */
+  daily: Schema.Boolean,
+});
+export type ThreadBackupBehaviorHere = typeof ThreadBackupBehaviorHere.Type;
+
 /** Servers from before settings and restores were part of it leave the later fields out. */
 export const ThreadBackupOverview = Schema.Struct({
   status: ThreadBackupStatus,
   settings: Schema.optionalKey(ThreadBackupSettings),
   /** The running or last restore or catch-up since the server started. */
   transfer: Schema.optionalKey(Schema.NullOr(HistoryTransferJob)),
-  thread: Schema.optionalKey(ThreadBackupDetail),
+  thread: Schema.optionalKey(
+    Schema.Struct({
+      ...ThreadBackupDetail.fields,
+      /** Null for a thread that is not on this machine. */
+      behavior: Schema.optionalKey(Schema.NullOr(ThreadBackupBehaviorHere)),
+    }),
+  ),
 });
 export type ThreadBackupOverview = typeof ThreadBackupOverview.Type;
 
@@ -134,6 +157,10 @@ export const ThreadBackupSettingsInput = Schema.Struct({
   catchUp: ThreadBackupSettingsPatch.fields.catchUp,
   keepVersions: ThreadBackupSettingsPatch.fields.keepVersions,
   keepDeletedDays: ThreadBackupSettingsPatch.fields.keepDeletedDays,
+  /** One thread's own choice. Not together with the machine's settings. */
+  thread: Schema.optionalKey(
+    Schema.Struct({ threadId: ThreadId, behavior: ThreadBackupBehaviorChoice }),
+  ),
   dryRun: Schema.optionalKey(Schema.Boolean),
   recoveryCode: sentSecret,
   approved: approvedConfirmation,
@@ -141,6 +168,8 @@ export const ThreadBackupSettingsInput = Schema.Struct({
 export type ThreadBackupSettingsInput = typeof ThreadBackupSettingsInput.Type;
 export const ThreadBackupSettingsResult = Schema.Struct({
   settings: ThreadBackupSettings,
+  /** When one thread was changed. */
+  thread: Schema.optionalKey(ThreadBackupBehaviorHere),
   /** What the change leads to beyond what was asked, in words for the user. */
   effects: Schema.Array(Schema.String),
   confirmation: NeededConfirmation,

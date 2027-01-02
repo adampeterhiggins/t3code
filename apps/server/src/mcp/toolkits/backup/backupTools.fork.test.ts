@@ -150,6 +150,17 @@ const makeEavesdropper = () => {
   };
 };
 
+/** Changes what a thread's record says, by JSON path. */
+const setThread = (threadId: string, values: Readonly<Record<string, unknown>>) =>
+  Effect.flatMap(SqlClient.SqlClient, (sql) =>
+    Effect.forEach(Object.entries(values), ([field, value]) =>
+      sql.unsafe(
+        `UPDATE orchestration_v2_projection_threads SET payload_json = json_set(payload_json, ?, ?) WHERE thread_id = ?`,
+        [field, value, threadId],
+      ),
+    ),
+  );
+
 /** Machines that share one storage device, each with the tools an agent there has. */
 const makeFleet = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
@@ -175,8 +186,18 @@ const makeFleet = Effect.gen(function* () {
           runs: [{ id: "run", status: "running" }],
           turnItems: [card],
         })),
-      dispatch: ({ secretStatus }: { readonly secretStatus: string }) =>
-        Effect.sync(() => void (card = { ...card, secretStatus })),
+      dispatch: (
+        command:
+          | {
+              readonly type: "thread.backup.set";
+              readonly threadId: string;
+              readonly backup: unknown;
+            }
+          | { readonly type: "other"; readonly secretStatus: string },
+      ) =>
+        command.type === "thread.backup.set"
+          ? Effect.provide(setThread(command.threadId, { "$.backup": command.backup }), context)
+          : Effect.sync(() => void (card = { ...card, secretStatus: command.secretStatus })),
     } as never);
     const context = yield* Layer.build(
       Layer.mergeAll(
@@ -587,6 +608,78 @@ describe.concurrent("backup tools", () => {
       yield* messageOf(old.call("t3_backup_settings_update", both));
       expect(yield* old.asked).toEqual([expect.stringContaining("deletes 1 saved version ")]);
     }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live(
+    "leaves one thread out of backups without losing what is saved, and says what applies",
+    () =>
+      Effect.gen(function* () {
+        const { old } = yield* backedUp;
+        yield* old.run(
+          Effect.gen(function* () {
+            yield* seedThread("helper", { projectId: "widgets" });
+            yield* setThread("helper", {
+              "$.lineage.parentThreadId": "one",
+              "$.lineage.relationshipToParent": "subagent",
+            });
+          }),
+        );
+        const read = (threadId: string) =>
+          Effect.map(old.call("t3_backup_status", { threadId }), ({ thread }) => thread!);
+        const set = (threadId: string, behavior: string) =>
+          old.call("t3_backup_settings_update", { thread: { threadId, behavior } });
+        expect((yield* read("helper")).behavior).toEqual({
+          threadId: "helper",
+          behavior: "follow",
+          applies: "follow",
+          decidedBy: "one",
+          daily: true,
+        });
+
+        const thread = { threadId: "one", behavior: "off" };
+        const planned = yield* old.call("t3_backup_settings_update", { thread, dryRun: true });
+        expect(planned).toMatchObject({ changed: false, thread: { applies: "off", daily: false } });
+        expect((yield* read("one")).behavior).toMatchObject({ behavior: "follow" });
+        const off = yield* set("one", "off");
+        expect(off).toMatchObject({ changed: true, thread: { behavior: "off", daily: false } });
+        expect(off.effects).toEqual([expect.stringContaining("already saved stay")]);
+        expect((yield* read("helper")).behavior).toMatchObject({
+          behavior: "follow",
+          applies: "off",
+          decidedBy: "one",
+          daily: false,
+        });
+        expect((yield* set("helper", "on")).thread).toMatchObject({
+          applies: "on",
+          decidedBy: null,
+          daily: true,
+        });
+
+        yield* old.run(carryOn("one", LATER));
+        yield* old.backUp;
+        expect(yield* read("one")).toMatchObject({ versions: [{}], changedSince: true });
+        // Asked for by name, as "Back up now" in its menu does.
+        yield* old.call("t3_backup_start", { threadIds: ["one"] });
+        yield* old.settle;
+        expect(yield* read("one")).toMatchObject({ versions: [{}, {}], changedSince: false });
+        expect(yield* old.asked).toEqual([]);
+
+        yield* old.call("t3_backup_settings_update", { automatic: false });
+        expect((yield* set("one", "on")).thread).toMatchObject({ applies: "on", daily: true });
+        expect((yield* set("one", "follow")).thread).toEqual({
+          threadId: "one",
+          behavior: "follow",
+          applies: "follow",
+          decidedBy: null,
+          daily: false,
+        });
+        expect(
+          yield* messageOf(old.call("t3_backup_settings_update", { thread, keepVersions: 1 })),
+        ).toContain("Make two calls");
+        expect(yield* messageOf(set("nowhere", "off"))).toContain("no thread nowhere");
+        expect((yield* read("nowhere")).behavior).toBeNull();
+        expect((yield* read("one")).behavior).toMatchObject({ behavior: "follow" });
+      }).pipe(Effect.scoped, Effect.provide(services)),
   );
 
   it.live("restores a missing thread, and an earlier version both ways", () =>
@@ -1029,6 +1122,16 @@ describe.concurrent("backup tools", () => {
       });
       expect(yield* there.count("one")).toBe(2);
       expect((yield* old.call("t3_backup_library", on)).machines).toHaveLength(2);
+      for (const behavior of ["off", "on", "follow"]) {
+        const thread = { threadId: "one", behavior };
+        yield* old.call("t3_backup_settings_update", { ...on, thread });
+        const expected = { thread: { behavior: { behavior, daily: behavior !== "off" } } };
+        expect(yield* old.call("t3_backup_status", { ...on, threadId: "one" })).toMatchObject(
+          expected,
+        );
+        expect(yield* there.call("t3_backup_status", { threadId: "one" })).toMatchObject(expected);
+        expect((yield* old.backups.behavior(ThreadId.make("one"))).behavior).toBe("follow");
+      }
 
       const target = { ...on, machineId: there.descriptor.environmentId, dryRun: false };
       yield* Ref.set(old.answer, false);
@@ -1061,13 +1164,20 @@ describe.concurrent("backup tools", () => {
         recoveryCodeRef: yield* limited.type(code),
         passwordRef: yield* limited.type(PASSWORD),
       };
-      const before = yield* old.call("t3_backup_status");
+      const before = yield* old.call("t3_backup_status", { threadId: "one" });
       const calls = [
         limited.call("t3_backup_start", on),
         limited.call("t3_backup_status", on),
         limited.call("t3_backup_catch_up", on),
         limited.call("t3_backup_catch_up", { ...on, dryRun: true }),
         limited.call("t3_backup_settings_update", { ...on, automatic: false }),
+        limited.call("t3_backup_status", { ...on, threadId: "one" }),
+        ...["off", "on", "follow"].map((behavior) =>
+          limited.call("t3_backup_settings_update", {
+            ...on,
+            thread: { threadId: "one", behavior },
+          }),
+        ),
         limited.call("t3_backup_settings_update", {
           ...on,
           deviceId,
@@ -1093,7 +1203,7 @@ describe.concurrent("backup tools", () => {
           Result.isFailure(yield* Effect.result(made as Effect.Effect<unknown, Failure>)),
         ).toBe(true);
       }
-      expect(yield* old.call("t3_backup_status")).toEqual(before);
+      expect(yield* old.call("t3_backup_status", { threadId: "one" })).toEqual(before);
       expect(yield* limited.asked).toHaveLength(1);
       // Refused before it was read, the secret can still be used.
       expect(

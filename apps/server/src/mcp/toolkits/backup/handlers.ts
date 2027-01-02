@@ -2,6 +2,7 @@ import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import type { ThreadBackupError, ThreadBackupRestoreInput } from "@t3tools/contracts/threadBackup";
 import type {
   ThreadBackupDeletePreview,
+  ThreadBackupSettingsInput,
   ThreadBackupSettingsResult,
 } from "@t3tools/contracts/threadBackupTools";
 import type { HistoryTransferError } from "@t3tools/contracts/historyTransfer";
@@ -10,9 +11,11 @@ import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 
 import * as HistoryTransfer from "../../../historyTransfer/HistoryTransfer.ts";
+import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as ThreadBackups from "../../../threadBackups/ThreadBackups.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as UserConfirmations from "../../UserConfirmations.ts";
+import { dispatchFailure, newCommandId } from "../../threadAccess.ts";
 import * as userSecrets from "../../userSecrets.ts";
 import { BackupToolkit } from "./tools.ts";
 
@@ -116,6 +119,43 @@ const deleteQuestion = (preview: ThreadBackupDeletePreview) =>
     "What agents did in older threads, such as commands and edits, may be kept only here.",
   ].join("\n");
 
+/** The "Backup behavior" of a thread's menu. It deletes nothing saved, so the user is not asked. */
+const changeThread = Effect.fn("mcp.backup.changeThread")(function* <E, R>(
+  { threadId, behavior }: NonNullable<ThreadBackupSettingsInput["thread"]>,
+  dryRun: boolean,
+  check: Effect.Effect<unknown, E, R>,
+) {
+  const backups = yield* ThreadBackups.ThreadBackups;
+  const backup = behavior === "follow" ? null : behavior;
+  const planned = yield* backups.behavior(threadId, backup).pipe(Effect.mapError(refused));
+  if (!dryRun) {
+    yield* check;
+    const threads = yield* ThreadManagementService.ThreadManagementService;
+    yield* threads
+      .dispatch({ type: "thread.backup.set", commandId: yield* newCommandId(), threadId, backup })
+      .pipe(Effect.mapError(dispatchFailure));
+  }
+  const settings = yield* settingsNow;
+  return {
+    settings,
+    thread: dryRun ? planned : yield* backups.behavior(threadId).pipe(Effect.mapError(refused)),
+    effects: [
+      ...(planned.applies === "off"
+        ? [
+            "It is left out of backups from now on, unless this thread itself is chosen to be backed up. The versions already saved stay.",
+          ]
+        : []),
+      ...(settings.deviceId === null
+        ? ["Thread backups are off on this machine, so nothing is backed up until they are on."]
+        : []),
+    ],
+    confirmation: null,
+    needsRecoveryCode: false,
+    madeRecoveryCode: false,
+    changed: !dryRun,
+  } satisfies ThreadBackupSettingsResult;
+});
+
 const newCodeNotice =
   "New backups were started, with a new recovery code. Without it nobody can open them if this machine is lost, so the user has to save it now. It is in Settings → Maintenance → Thread backups → Recovery code → Show… Agents cannot read it.";
 
@@ -145,7 +185,14 @@ export const layer = McpToolAccess.toLayer(BackupToolkit, {
         ),
         Effect.mapError(refused),
       );
-      return { ...overview, thread };
+      const behavior = yield* backups.behavior(threadId).pipe(
+        Effect.catchIf(
+          (error) => error.reason === "selection",
+          () => Effect.succeed(null),
+        ),
+        Effect.mapError(refused),
+      );
+      return { ...overview, thread: { ...thread, behavior } };
     }),
   ),
   t3_backup_catch_up: McpToolAccess.writesEnvironment(({ dryRun }) =>
@@ -166,11 +213,21 @@ export const layer = McpToolAccess.toLayer(BackupToolkit, {
           recoveryCode: sentCode,
           approved,
           deviceId,
+          thread,
           ...fields
         },
         check,
       ) =>
         Effect.gen(function* () {
+          if (thread !== undefined) {
+            const others = [deviceId, recoveryCodeRef, sentCode, ...Object.values(fields)];
+            if (others.some((value) => value !== undefined)) {
+              return yield* invalid(
+                "`thread` changes one thread, and the rest the whole machine. Nothing was changed. Make two calls.",
+              );
+            }
+            return yield* changeThread(thread, dryRun === true, check);
+          }
           const backups = yield* ThreadBackups.ThreadBackups;
           yield* userSecrets.check(CODE_PARAM, recoveryCodeRef, sentCode);
           const withCode = recoveryCodeRef !== undefined || sentCode !== undefined;

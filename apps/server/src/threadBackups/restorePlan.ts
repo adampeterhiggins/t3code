@@ -61,17 +61,24 @@ export function withChildren(rows: Iterable<ThreadIndexRow>, chosen: Iterable<st
   return all;
 }
 
-/** A subagent or side chat does as the thread it belongs to. */
-export function backupChoice(rows: ReadonlyMap<string, ThreadRow>, thread: ThreadRow) {
+/**
+ * The thread whose choice counts for this one. A subagent or side chat without a choice of its own
+ * does as the thread it belongs to.
+ */
+export function backupDecider(rows: ReadonlyMap<string, ThreadRow>, thread: ThreadRow): ThreadRow {
   const seen = new Set<string>();
-  let current: ThreadRow | undefined = thread;
-  while (current !== undefined && !seen.has(current.threadId)) {
-    if (current.backup !== null) return current.backup;
+  let current = thread;
+  while (current.backup === null && isChild(current) && !seen.has(current.threadId)) {
     seen.add(current.threadId);
-    current = isChild(current) ? rows.get(current.parentThreadId!) : undefined;
+    const parent = rows.get(current.parentThreadId!);
+    if (parent === undefined) break;
+    current = parent;
   }
-  return null;
+  return current;
 }
+
+export const backupChoice = (rows: ReadonlyMap<string, ThreadRow>, thread: ThreadRow) =>
+  backupDecider(rows, thread).backup;
 
 /** The version that holds what an entry says, which can be another machine's. */
 export function coveringVersion(manifests: Manifests, threadId: string, entry: SavedThread) {
