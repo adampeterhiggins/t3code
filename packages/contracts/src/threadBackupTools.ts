@@ -212,7 +212,10 @@ export const ThreadBackupDeletePreview = Schema.Struct({
   newestSavedAt: Schema.NullOr(IsoDateTime),
   /** Threads deleted on that machine that can still be restored from here. */
   deletedThreads: NonNegativeInt,
-  /** Threads with no other copy in any backup or on the machine that was asked. */
+  /**
+   * Threads with no other copy in any backup or on the machine that was asked. A subagent or side
+   * chat is left out when its thread is listed.
+   */
   onlyCopies: Schema.Array(NamedThread),
   onlyCopyCount: NonNegativeInt,
   /** Threads with other copies, none of which is known to have everything these have. */

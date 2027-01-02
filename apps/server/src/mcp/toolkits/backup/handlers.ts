@@ -77,9 +77,27 @@ const requireIdle = Effect.flatMap(readRunning, ({ isBackingUp, isTransferring }
 const counted = (count: number, one: string, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;
 
+const NAMED_IN_QUESTION = 5;
+/** On one line, so a title cannot pass for another part of the question. */
+const quoted = (title: string) => {
+  const line = title.replace(/[\s\p{Cc}]+/gu, " ").trim();
+  return `“${line.length > 80 ? `${line.slice(0, 79)}…` : line}”`;
+};
+
+const onlyCopyWarning = ({ onlyCopies, onlyCopyCount }: ThreadBackupDeletePreview) => {
+  const names = onlyCopies.slice(0, NAMED_IN_QUESTION).map(({ title }) => quoted(title));
+  const more = onlyCopyCount - names.length;
+  return [
+    `WARNING: no other copy was found of ${counted(onlyCopyCount, "thread")}. Unless another machine still has ${onlyCopyCount === 1 ? "it, it is" : "them, they are"} gone for good. To keep ${onlyCopyCount === 1 ? "it" : "them"}, restore first.`,
+    ...names.map((name) => `- ${name}`),
+    ...(more > 0 ? [`- and ${more} more`] : []),
+  ];
+};
+
 const deleteQuestion = (preview: ThreadBackupDeletePreview) =>
   [
     `Delete all backups of ${preview.label} from ${preview.device}?`,
+    ...(preview.onlyCopyCount === 0 ? [] : onlyCopyWarning(preview)),
     `This deletes ${counted(preview.threads, "thread")} in ${counted(preview.versions, "saved version")}, and cannot be undone.`,
     ...(preview.deletedThreads === 0
       ? []

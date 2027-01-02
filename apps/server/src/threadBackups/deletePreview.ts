@@ -72,6 +72,16 @@ export function describeDeletion(input: {
       unmatched.push(found);
     }
   }
+  // A subagent or side chat goes with its thread, which says it all.
+  const withoutTheirChildren = (threads: typeof onlyCopies) => {
+    const ids = new Set(threads.map(({ id }) => id));
+    return threads.filter(({ id }) => {
+      const entry = listed.threads[id]!;
+      return !(isChild(entry) && ids.has(entry.parentThreadId!));
+    });
+  };
+  const lost = withoutTheirChildren(onlyCopies);
+  const unsure = withoutTheirChildren(unmatched);
   const savedAt = saved
     .flatMap(([, { versions }]) => versions.map((version) => version.savedAt))
     .toSorted();
@@ -86,17 +96,15 @@ export function describeDeletion(input: {
     oldestSavedAt: savedAt[0] ?? null,
     newestSavedAt: savedAt.at(-1) ?? null,
     deletedThreads,
-    onlyCopies: named(onlyCopies),
-    onlyCopyCount: onlyCopies.length,
-    unmatched: named(unmatched),
-    unmatchedCount: unmatched.length,
+    onlyCopies: named(lost),
+    onlyCopyCount: lost.length,
+    unmatched: named(unsure),
+    unmatchedCount: unsure.length,
     reliedOnBy: [...reliedOnBy].map(([label, threads]) => ({ label, threads })),
     refusal:
       stored > 0
         ? `${stored} of its threads live on the storage device and on no machine. Move them to a machine first.`
-        : onlyCopies.length > 0
-          ? `${onlyCopies.length} of its threads have no other copy that can be seen from here. Restore them first${own ? "" : ", or delete these backups on that machine if it still has them"}.`
-          : null,
+        : null,
   };
   const id = NodeCrypto.createHash("sha256")
     .update(JSON.stringify([input.checksum, preview, onlyCopies, unmatched]))
