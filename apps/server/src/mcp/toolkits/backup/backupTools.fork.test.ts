@@ -469,7 +469,7 @@ describe.concurrent("backup tools", () => {
       });
       expect(changed.settings).toMatchObject({ automatic: false, catchUp: true, keepVersions: 3 });
       expect(changed.effects.join(" ")).toContain("no longer backed up by themselves");
-      expect(yield* old.asked).toEqual([]);
+      expect(yield* old.asked).toEqual([expect.stringContaining("Stop backing up old automatic")]);
 
       yield* old.run(carryOn("one", LATER));
       yield* old.backUp;
@@ -493,6 +493,42 @@ describe.concurrent("backup tools", () => {
       const off = yield* old.call("t3_backup_settings_update", { deviceId: null });
       expect(off.settings.deviceId).toBeNull();
       expect(yield* old.asked).toEqual([expect.stringContaining("Stop backing up old?")]);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("counts what a change loses at the device it goes to, and threads deleted since", () =>
+    Effect.gen(function* () {
+      const { old, deviceId } = yield* backedUp;
+      yield* old.run(carryOn("one", LATER));
+      yield* old.backUp;
+      const spare = yield* old.call("t3_storage_device_update", {
+        device: { ...nas, label: "spare", folder: "spare" },
+      });
+      yield* old.call("t3_backup_settings_update", { deviceId: spare.device!.id });
+      yield* old.settle;
+      yield* old.call("t3_backup_settings_update", { keepVersions: 1 });
+      yield* old.asked;
+      yield* Ref.set(old.answer, false);
+      const back = old.call("t3_backup_settings_update", { deviceId });
+      expect(yield* messageOf(back)).toContain("did not confirm");
+      expect(yield* old.asked).toEqual([
+        expect.stringMatching(/deletes 1 saved version .* on nas/),
+      ]);
+
+      yield* old.call("t3_backup_settings_update", { keepVersions: 5 });
+      yield* back;
+      expect(yield* old.asked).toEqual([]);
+      const tenDaysAgo = DateTime.formatIso(DateTime.subtract(yield* DateTime.now, { days: 10 }));
+      yield* old.run(
+        Effect.flatMap(SqlClient.SqlClient, (sql) =>
+          sql.unsafe(
+            `UPDATE orchestration_v2_projection_threads SET deleted_at = ? WHERE thread_id = 'two'`,
+            [tenDaysAgo],
+          ),
+        ),
+      );
+      yield* messageOf(old.call("t3_backup_settings_update", { keepDeletedDays: 7 }));
+      expect(yield* old.asked).toEqual([expect.stringContaining("everything of 1 thread deleted")]);
     }).pipe(Effect.scoped, Effect.provide(services)),
   );
 
@@ -726,6 +762,10 @@ describe.concurrent("backup tools", () => {
         old.call("t3_storage_device_update", { deviceId, device });
       expect((yield* change({ label: "attic nas" })).device).toMatchObject({ label: "attic nas" });
       expect(yield* messageOf(change({ folder: "elsewhere" }))).toContain("not at that place");
+      yield* fs.copy(`${home}/shared`, `${home}/stale`);
+      yield* old.run(carryOn("two", LATER));
+      yield* old.backUp;
+      expect(yield* messageOf(change({ folder: "stale" }))).toContain("not at that place");
       yield* fs.copy(`${home}/shared`, `${home}/moved`);
       expect((yield* change({ folder: "moved" })).device).toMatchObject({ folder: "moved" });
       expect((yield* old.backUp).status).toMatchObject({ error: null, state: "ready" });
@@ -741,6 +781,37 @@ describe.concurrent("backup tools", () => {
       expect(removed).toMatchObject({ device: null, changed: true });
       expect((yield* old.settle).settings?.deviceId).toBeNull();
       expect(yield* fs.exists(`${home}/moved/thread-backups/vault.json`)).toBe(true);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("asks before a device that other machines use moves, and adds no place twice", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { home, old, deviceId, machine } = yield* backedUp;
+      const other = yield* machine("other");
+      const devices = Context.get(other.context, StorageDevices.StorageDevices);
+      const ofOld = Context.get(old.context, StorageDevices.StorageDevices);
+      yield* devices.keepShared({
+        environmentId: old.descriptor.environmentId,
+        label: "old",
+        shared: yield* ofOld.shareWith(yield* devices.publicKey),
+      });
+      expect(
+        yield* messageOf(
+          other.call("t3_storage_device_update", {
+            device: nas,
+            passwordRef: yield* other.type(PASSWORD),
+          }),
+        ),
+      ).toContain(`through old. Use its \`deviceId\`, ${deviceId}`);
+
+      yield* fs.copy(`${home}/shared`, `${home}/moved`);
+      yield* Ref.set(old.answer, false);
+      const move = { deviceId, device: { folder: "moved" } };
+      expect(yield* messageOf(old.call("t3_storage_device_update", move))).toContain(
+        "did not confirm",
+      );
+      expect(yield* old.asked).toEqual([expect.stringContaining("for other machines too?")]);
     }).pipe(Effect.scoped, Effect.provide(services)),
   );
 

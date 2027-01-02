@@ -68,13 +68,13 @@ t3 backup store <thread-id>              # move to the storage device
 t3 backup bring-back <thread-id>         # move to this machine
 ```
 
-Add `--machine <name>` to do any of these, except the last two, on a machine linked with full access. A recovery code is typed at a hidden prompt or read from standard input, never given as an option. Deleting, and anything else that loses data, needs you at a terminal.
+Add `--machine <name>` to do any of these, except the last two, on a machine linked with full access. A recovery code is typed at a hidden prompt or read from standard input, never given as an option. Deleting, and anything else that loses data, needs you at a terminal outside T3 Code.
 
 ## With agents
 
 Ask an agent to do any of this, here or on a machine linked with full access: back up, catch up, browse and restore, change the backup settings, delete a machine's backups, or add, change and remove storage devices. It shows what a restore or a deletion would do first, and its answer says what changes, including for [app updates](./updating.md#update-the-desktop-app-from-your-own-machines).
 
-- **What loses data needs you.** T3 Code asks in the thread before it deletes backups, drops earlier versions, turns backups off, or removes a device that backs a machine up. It asks the same way before it trusts a device it has not seen, or one whose host key changed. The agent cannot answer for you. Where T3 Code cannot ask, such as from another app's agent, do it in Settings.
+- **What loses data needs you.** T3 Code asks in the thread before it deletes backups, drops earlier versions, turns backups or automatic backups off, or removes or moves a device that a machine relies on. It asks the same way before it trusts a device it has not seen, or one whose host key changed. The agent cannot answer for you. Where T3 Code cannot ask, such as from another app's agent, do it in Settings.
 - **The only copy stays.** An agent cannot delete backups that hold the only copy of a thread it can see.
 - **Recovery codes and passwords stay private.** You type them into a card that only T3 Code reads. An agent can turn backups on with your code, but never sees it. When T3 Code makes a new code, open **Show…** next to **Recovery code** yourself and save it.
 

@@ -19,6 +19,7 @@ import type { HistoryTransferJob } from "@t3tools/contracts/historyTransfer";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
+import type * as Redacted from "effect/Redacted";
 import * as Stream from "effect/Stream";
 import * as Argument from "effect/cli/Argument";
 import * as Command from "effect/cli/Command";
@@ -50,10 +51,12 @@ import {
   machineFlag,
   type MachineTools,
   readTypedSecret,
+  userIsHere,
   withMachineTools,
 } from "./machineTools.ts";
 
 const CLIENT = "t3 backup cli";
+const CODE_PROMPT = "Paste the recovery code:";
 const LONG = { ttl: IMPORT_SESSION_TTL };
 const SIZE_UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
 
@@ -253,50 +256,45 @@ const setupCommand = Command.make("setup", {
   ),
   Command.withHandler(
     Effect.fn("cli.backup.setup")(function* (flags) {
-      const code = Option.isNone(flags.recoveryCode)
+      const stdinCode = Option.isNone(flags.recoveryCode)
         ? undefined
-        : yield* readTypedSecret("recovery-code", flags.recoveryCode, "Paste the recovery code:");
-      const started = (label: string) =>
-        Console.log(
-          `Threads are backed up to ${label} from now on. The first backup starts by itself in a few minutes, or with \`t3 backup now\`.`,
-        );
-      if (Option.isSome(flags.machine)) {
-        return yield* withMachineTools(
-          { ...flags, json: false },
-          CLIENT,
-          Effect.fn("cli.backup.setup.linked")(function* (tools) {
-            const { devices } = yield* tools.call(
-              "t3_storage_devices_read",
-              {},
-              StorageDevicesReadResult,
-            );
-            const device = yield* findDevice(devices, flags.device);
-            yield* changeSettings(tools, {
-              deviceId: device.id,
-              ...(code === undefined ? {} : { recoveryCodeRef: yield* tools.handOver(code) }),
-            });
-            yield* started(device.label);
-          }),
-        );
-      }
-      yield* withLiveRpc(
-        flags,
+        : yield* readTypedSecret("recovery-code", flags.recoveryCode, CODE_PROMPT);
+      const { madeRecoveryCode } = yield* withMachineTools(
+        { ...flags, json: false },
         CLIENT,
-        Effect.fn("cli.backup.setup.here")(function* (client) {
-          const { devices } = yield* rpc(client[WS_METHODS.storageDevicesList]({}));
+        Effect.fn("cli.backup.setup.withTools")(function* (tools) {
+          const { devices } = yield* tools.call(
+            "t3_storage_devices_read",
+            {},
+            StorageDevicesReadResult,
+          );
           const device = yield* findDevice(devices, flags.device);
-          const { newRecoveryCode } = yield* rpc(
-            client[WS_METHODS.threadBackupsSetUp]({
-              deviceId: device.id,
-              ...(code === undefined ? {} : { recoveryCode: code }),
-            }),
+          const { needsRecoveryCode } = yield* tools.call(
+            "t3_backup_settings_update",
+            { deviceId: device.id, dryRun: true },
+            ThreadBackupSettingsResult,
           );
-          yield* started(device.label);
-          if (newRecoveryCode === null) return;
-          yield* Console.log(
-            `\nRecovery code: ${newRecoveryCode}\n\nKeep it in your password manager. Backups are encrypted, and a new machine cannot read them without it.`,
+          const code =
+            stdinCode ??
+            (needsRecoveryCode
+              ? yield* readTypedSecret("recovery-code", Option.none(), CODE_PROMPT)
+              : undefined);
+          const result = yield* changeSettings(
+            tools,
+            { deviceId: device.id },
+            code === undefined ? undefined : { recoveryCodeRef: code },
           );
+          yield* Console.log(`Threads are backed up to ${device.label} from now on.`);
+          return result;
         }),
+      );
+      // Anyone else reads what is printed here, such as an agent.
+      if (!madeRecoveryCode || Option.isSome(flags.machine) || !(yield* userIsHere)) return;
+      const { recoveryCode } = yield* withLiveRpc(flags, CLIENT, (client) =>
+        rpc(client[WS_METHODS.threadBackupsRecoveryCode]({})),
+      );
+      yield* Console.log(
+        `\nRecovery code: ${recoveryCode}\n\nKeep it in your password manager. Backups are encrypted, and a new machine cannot read them without it.`,
       );
     }, reportLiveErrors),
   ),
@@ -306,12 +304,16 @@ const setupCommand = Command.make("setup", {
 const changeSettings = Effect.fn("cli.backup.changeSettings")(function* (
   tools: MachineTools,
   change: Readonly<Record<string, unknown>>,
+  /** Handed over only once the rest is agreed, as each stands for one call. */
+  secrets: Readonly<Record<string, Redacted.Redacted<string>>> = {},
 ) {
   const call = (args: Readonly<Record<string, unknown>>) =>
     tools.call("t3_backup_settings_update", args, ThreadBackupSettingsResult);
   const { confirmation } = yield* call({ ...change, dryRun: true });
   yield* tools.confirm(confirmation);
-  const result = yield* call(change);
+  const refs: Record<string, string> = {};
+  for (const [name, secret] of Object.entries(secrets)) refs[name] = yield* tools.handOver(secret);
+  const result = yield* call({ ...change, ...refs });
   for (const effect of result.effects) yield* Console.error(effect);
   return result;
 });

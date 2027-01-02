@@ -23,11 +23,11 @@ const ASK_FOR_CODE =
 const invalid = (message: string) =>
   new OrchestratorMcpFailure({ code: "invalid_request", message });
 
+const codeNeeded = invalid(`Backups there were started with a recovery code. ${ASK_FOR_CODE}`);
+
 const refused = (error: ThreadBackupError | HistoryTransferError) => {
   if (error._tag === "HistoryTransferError") return invalid(error.detail);
-  if (error.reason === "needs-code") {
-    return invalid(`Backups there were started with a recovery code. ${ASK_FOR_CODE}`);
-  }
+  if (error.reason === "needs-code") return codeNeeded;
   if (error.reason === "wrong-code") {
     return invalid(`That code doesn't open these backups. ${ASK_FOR_CODE}`);
   }
@@ -97,6 +97,7 @@ const deleteQuestion = (preview: ThreadBackupDeletePreview) =>
       ({ label, threads }) =>
         `${label} has no backup of ${counted(threads, "thread")} until its next one.`,
     ),
+    "What agents did in older threads, such as commands and edits, may be kept only here.",
   ].join("\n");
 
 const newCodeNotice =
@@ -164,19 +165,34 @@ export const layer = McpToolAccess.toLayer(BackupToolkit, {
             return yield* invalid("Name the `deviceId` whose backups the recovery code opens.");
           }
           const patch = { ...fields, ...(device === undefined ? {} : { deviceId: device }) };
-          const plan = yield* backups.planSettings(patch).pipe(Effect.mapError(refused));
-          const confirmation =
-            plan.question === null
-              ? null
-              : UserConfirmations.makeConfirmation(plan.question, patch);
+          const makePlan = backups.planSettings(patch).pipe(
+            Effect.mapError(refused),
+            Effect.map((plan) => ({
+              ...plan,
+              needsCode: plan.needsCode && !withCode,
+              confirmation:
+                plan.question === null
+                  ? null
+                  : UserConfirmations.makeConfirmation(plan.question, patch),
+            })),
+          );
+          const plan = yield* makePlan;
           const planned: ThreadBackupSettingsResult = {
             settings: plan.settings,
             effects: plan.effects,
-            confirmation,
+            confirmation: plan.confirmation,
+            needsRecoveryCode: plan.needsCode,
+            madeRecoveryCode: false,
             changed: false,
           };
           if (dryRun === true) return planned;
-          yield* UserConfirmations.require("backup-settings", confirmation, approved);
+          if (plan.needsCode) return yield* codeNeeded;
+          yield* UserConfirmations.require(
+            "backup-settings",
+            plan.confirmation,
+            approved,
+            Effect.map(makePlan, ({ confirmation }) => confirmation),
+          );
           yield* check;
           const recoveryCode = yield* userSecrets.read(CODE_PARAM, recoveryCodeRef, sentCode);
           const { settings, madeRecoveryCode } = yield* backups
@@ -186,6 +202,8 @@ export const layer = McpToolAccess.toLayer(BackupToolkit, {
             settings,
             effects: madeRecoveryCode ? [newCodeNotice, ...plan.effects] : plan.effects,
             confirmation: null,
+            needsRecoveryCode: false,
+            madeRecoveryCode,
             changed: true,
           };
         }),
@@ -194,7 +212,8 @@ export const layer = McpToolAccess.toLayer(BackupToolkit, {
       Effect.gen(function* () {
         yield* userSecrets.check(CODE_PARAM, params.recoveryCodeRef, params.recoveryCode);
         if (params.dryRun === true) return {};
-        const { confirmation } = yield* ask({ ...params, dryRun: true });
+        const { confirmation, needsRecoveryCode } = yield* ask({ ...params, dryRun: true });
+        if (needsRecoveryCode && params.recoveryCodeRef === undefined) return yield* codeNeeded;
         if (confirmation !== null) yield* UserConfirmations.ask("backup-settings", confirmation);
         return {
           approved: confirmation?.id,

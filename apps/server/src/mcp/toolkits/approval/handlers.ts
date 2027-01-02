@@ -2,6 +2,7 @@ import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import * as Effect from "effect/Effect";
 
 import { newCommandId, readThread, unavailable } from "../../threadAccess.ts";
+import * as UserConfirmations from "../../UserConfirmations.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { ApprovalToolkit } from "./tools.ts";
 
@@ -42,6 +43,17 @@ export const ApprovalToolkitHandlersLive = McpToolAccess.toLayer(ApprovalToolkit
           (candidate) =>
             candidate.type === "approval_request" && candidate.requestId === input.requestId,
         );
+        if (
+          item?.type === "approval_request" &&
+          input.decision !== "decline" &&
+          input.decision !== "cancel" &&
+          (yield* UserConfirmations.isForUser(input.threadId, item.prompt ?? ""))
+        ) {
+          return yield* new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message: "Only the user can allow this, in T3 Code itself.",
+          });
+        }
         const options = item?.type === "approval_request" ? (item.options ?? []) : [];
         if (options.length > 0 && !options.some((option) => option.decision === input.decision)) {
           return yield* invalid(

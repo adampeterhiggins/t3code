@@ -142,6 +142,10 @@ export const ThreadBackupSettingsResult = Schema.Struct({
   /** What the change leads to beyond what was asked, in words for the user. */
   effects: Schema.Array(Schema.String),
   confirmation: NeededConfirmation,
+  /** Only on a dry run. */
+  needsRecoveryCode: Schema.Boolean,
+  /** The user has to save it. No tool returns it. */
+  madeRecoveryCode: Schema.Boolean,
   /** False for a dry run. */
   changed: Schema.Boolean,
 });

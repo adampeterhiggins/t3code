@@ -54,6 +54,20 @@ const hostKeyQuestion = (host: string, { hostKey, standing }: StorageDevices.Sto
       ? `Trust the storage device at ${host}?\nIt answers with the host key ${hostKey}. Check that the device itself shows the same one before you allow this.`
       : `Trust a different storage device at ${host}?\nIt now answers with the host key ${hostKey}, which is not the one trusted before. Something else may be answering in its place. Allow this only if you know why it changed, such as after a reinstall.`;
 
+/** One that a linked machine shares counts too: it would vanish under whatever uses it. */
+const requireNewPlace = Effect.fn("storageDevice.requireNewPlace")(function* (
+  device: Omit<StorageDevice, "id"> & { readonly id?: string },
+) {
+  const place = StorageDevices.placeOf(device);
+  const taken = (yield* (yield* StorageDevices.StorageDevices).all).find(
+    (known) => known.device.id !== device.id && StorageDevices.placeOf(known.device) === place,
+  );
+  if (taken === undefined) return;
+  return yield* invalid(
+    `That folder on ${device.host} is already here as ${taken.device.label}${taken.sharedBy === null ? "" : `, through ${taken.sharedBy.label}`}. Use its \`deviceId\`, ${taken.device.id}.`,
+  );
+});
+
 const planAdd = Effect.fn("storageDevice.planAdd")(function* (
   device: Omit<StorageDevice, "id">,
 ): Effect.fn.Return<
@@ -64,14 +78,7 @@ const planAdd = Effect.fn("storageDevice.planAdd")(function* (
   | ServerEnvironment.ServerEnvironment
 > {
   const devices = yield* StorageDevices.StorageDevices;
-  const place = StorageDevices.placeOf(device);
-  if (
-    (yield* devices.all).some(
-      (known) => known.sharedBy === null && StorageDevices.placeOf(known.device) === place,
-    )
-  ) {
-    return yield* invalid(`That folder on ${device.host} is already added.`);
-  }
+  yield* requireNewPlace(device);
   const checked = yield* devices.check(device).pipe(Effect.mapError(refused));
   const certificates = yield* (yield* SigningCertificate.SigningCertificate).list;
   const { label } = yield* (yield* ServerEnvironment.ServerEnvironment).getDescriptor;
@@ -166,8 +173,10 @@ const planChange = Effect.fn("storageDevice.planChange")(function* (
     return { effects: [], question: null, needsPassword: false } satisfies Plan;
   }
   const devices = yield* StorageDevices.StorageDevices;
+  if (hasMoved) yield* requireNewPlace(after);
   const checked = yield* devices.check(after).pipe(Effect.mapError(refused));
   const certificates = yield* (yield* SigningCertificate.SigningCertificate).list;
+  const others = `${machines(sharedWith)} may back up there or keep threads there. Unless all the files are at the new place, those backups stop and those threads cannot be opened.`;
   return {
     effects: hasMoved
       ? [
@@ -188,14 +197,23 @@ const planChange = Effect.fn("storageDevice.planChange")(function* (
             ? []
             : [
                 `${machines(sharedWith)} can use it again after ${sharedWith === 1 ? "its" : "their"} next check for updates.`,
+                others,
               ]),
         ]
       : [],
-    question: hostKeyQuestion(after.host, checked),
+    question:
+      [
+        hostKeyQuestion(after.host, checked) ?? [],
+        hasMoved && sharedWith > 0 ? `Move ${before.label} for other machines too?\n${others}` : [],
+      ]
+        .flat()
+        .join("\n\n") || null,
     needsPassword: !checked.admitted,
     hostKey: checked.hostKey,
   } satisfies Plan;
 });
+
+type PlanServices = Effect.Services<ReturnType<typeof ownDevice> | ReturnType<typeof planRemove>>;
 
 const update = Effect.fn("storageDevice.update")(function* (
   {
@@ -213,11 +231,16 @@ const update = Effect.fn("storageDevice.update")(function* (
   const backups = yield* ThreadBackups.ThreadBackups;
 
   /** Ends with what was planned, or with everything the change needs. */
-  const settle = Effect.fnUntraced(function* (plan: Plan, device: StorageDevice | null) {
-    const confirmation =
-      plan.question === null
+  const settle = Effect.fnUntraced(function* (
+    plan: Plan,
+    device: StorageDevice | null,
+    again?: Effect.Effect<Plan, OrchestratorMcpFailure, PlanServices>,
+  ) {
+    const confirmationOf = ({ question }: Plan) =>
+      question === null
         ? null
-        : UserConfirmations.makeConfirmation(plan.question, [deviceId ?? null, device]);
+        : UserConfirmations.makeConfirmation(question, [deviceId ?? null, device]);
+    const confirmation = confirmationOf(plan);
     if (dryRun === true) {
       return {
         planned: {
@@ -232,7 +255,12 @@ const update = Effect.fn("storageDevice.update")(function* (
     if (plan.needsPassword && passwordRef === undefined && sentPassword === undefined) {
       return yield* passwordNeeded;
     }
-    yield* UserConfirmations.require(CONFIRMATION, confirmation, approved);
+    yield* UserConfirmations.require(
+      CONFIRMATION,
+      confirmation,
+      approved,
+      again && Effect.map(again, confirmationOf),
+    );
     yield* check;
     const password = plan.needsPassword
       ? yield* userSecrets.read(PASSWORD_PARAM, passwordRef, sentPassword)
@@ -272,7 +300,7 @@ const update = Effect.fn("storageDevice.update")(function* (
   const own = yield* ownDevice(deviceId);
   if (fields === null) {
     const plan = yield* planRemove(own);
-    const ready = yield* settle(plan, null);
+    const ready = yield* settle(plan, null, Effect.flatMap(ownDevice(deviceId), planRemove));
     if (ready.planned !== undefined) return ready.planned;
     const { removed, keysRemain } = yield* backups
       .removeDevice(deviceId)
@@ -292,8 +320,10 @@ const update = Effect.fn("storageDevice.update")(function* (
   const plan: Plan = yield* planChange(own, after, fields);
   const ready = yield* settle(plan, after);
   if (ready.planned !== undefined) return ready.planned;
+  // All of it, as another call may have changed the device while this one waited for an answer.
+  const { id: _, ...place } = after;
   const device = yield* backups
-    .changeDevice(deviceId, { ...fields, ...ready.password }, plan.hostKey)
+    .changeDevice(deviceId, { ...place, ...ready.password }, plan.hostKey)
     .pipe(Effect.mapError(refused));
   return changed(device, plan.effects);
 });

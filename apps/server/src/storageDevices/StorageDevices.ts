@@ -684,8 +684,13 @@ const make = Effect.gen(function* () {
       ...current,
       own: current.own.map((own) =>
         own.device.id === id
-          ? // Linked machines are let in again at their next check.
-            { ...own, device, sharedKeys: isSameLogin(device, before) ? own.sharedKeys : [] }
+          ? // Linked machines are let in again at their next check. It may have been set up anew.
+            {
+              ...own,
+              device,
+              sharedKeys:
+                hostKey === undefined && isSameLogin(device, before) ? own.sharedKeys : [],
+            }
           : own,
       ),
     }));

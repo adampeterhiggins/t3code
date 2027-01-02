@@ -33,7 +33,7 @@ const AGENT_SHELL_VARIABLES = ["CLAUDECODE", "CODEX_THREAD_ID", "T3CODE_THREAD_I
  * Whether the user is at this terminal. An agent that sets out to can still pretend to be, as it
  * can with anything the user's own account may do. This keeps one from confirming by itself.
  */
-const userIsHere = Effect.gen(function* () {
+export const userIsHere = Effect.gen(function* () {
   const env = yield* HostProcess.Environment;
   return (yield* stdinIsTerminal) && !AGENT_SHELL_VARIABLES.some((name) => env[name] !== undefined);
 });
@@ -80,7 +80,7 @@ const makeMachineTools = (
       if (confirmation === null) return;
       if (!(yield* userIsHere)) {
         return yield* new LiveUsageError({
-          detail: `${confirmation.question}\n\nNothing was changed. Only you can confirm this. Run the command yourself in a terminal, or do it in T3 Code's Settings.`,
+          detail: `${confirmation.question}\n\nNothing was changed. Only you can confirm this. Run the command yourself in a terminal outside T3 Code, or do it in T3 Code's Settings.`,
         });
       }
       yield* Console.error(confirmation.question);

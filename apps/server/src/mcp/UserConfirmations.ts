@@ -2,6 +2,7 @@
 import * as NodeCrypto from "node:crypto";
 
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { UserConfirmation } from "@t3tools/contracts/threadBackupTools";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -25,6 +26,23 @@ const Approved = Context.Reference<Ref.Ref<ReadonlyMap<string, number>>>(
   "t3/mcp/UserConfirmations/Approved",
   { defaultValue: () => Ref.makeUnsafe<ReadonlyMap<string, number>>(new Map()) },
 );
+
+/** What was asked in which thread, so that no tool answers it in the user's place. */
+export const Asked = Context.Reference<Ref.Ref<ReadonlySet<string>>>(
+  "t3/mcp/UserConfirmations/Asked",
+  {
+    defaultValue: () => Ref.makeUnsafe<ReadonlySet<string>>(new Set()),
+  },
+);
+const askedKey = (threadId: ThreadId, question: string) => `${threadId}\n${question}`;
+
+/** Whether `prompt`, which a thread waits on, is one of these. */
+export const isForUser = Effect.fn("UserConfirmations.isForUser")(function* (
+  threadId: ThreadId,
+  prompt: string,
+) {
+  return (yield* Ref.get(yield* Asked)).has(askedKey(threadId, prompt));
+});
 
 export const approveFromTerminal = Effect.fn("UserConfirmations.approveFromTerminal")(function* (
   id: string,
@@ -66,6 +84,11 @@ export const ask = Effect.fn("UserConfirmations.ask")(function* (
   const sessions = Option.getOrUndefined(
     yield* Effect.serviceOption(McpClientInput.McpClientInput),
   )?.sessions;
+  if (thread !== undefined) {
+    yield* Ref.update(yield* Asked, (asked) =>
+      new Set(asked).add(askedKey(thread.threadId, question)),
+    );
+  }
   // Any other client could answer for the user, so what it replies proves nothing.
   const answer =
     thread !== undefined &&
@@ -82,22 +105,31 @@ export const ask = Effect.fn("UserConfirmations.ask")(function* (
   );
 });
 
-/** As `ask`, for a tool a linked machine can call. `approved` is what it says the user approved. */
-export const require = Effect.fn("UserConfirmations.require")(function* (
+const changedSince = denied(
+  "Nothing was changed: it is no longer what the user confirmed. Look again.",
+);
+
+/**
+ * As `ask`, for a tool a linked machine can call. `approved` is what it says the user approved.
+ * `again` plans anew after the user answered, which can be much later.
+ */
+export const require = Effect.fn("UserConfirmations.require")(function* <R = never>(
   key: string,
   confirmation: UserConfirmation | null,
   approved: string | undefined,
+  again?: Effect.Effect<UserConfirmation | null, OrchestratorMcpFailure, R>,
 ) {
   const { client } = yield* McpInvocationContext.McpInvocationContext;
   if (approved !== undefined && client?.linked !== true) {
     return yield* denied("`approved` is set by T3 Code itself. Leave it out.");
   }
   if (confirmation === null) return;
-  if (client?.linked !== true) return yield* ask(key, confirmation);
+  if (client?.linked !== true) {
+    yield* ask(key, confirmation);
+    if (again !== undefined && (yield* again)?.id !== confirmation.id) return yield* changedSince;
+    return;
+  }
   if (approved === confirmation.id) return;
-  return yield* denied(
-    approved === undefined
-      ? "Nothing was changed. The user has to confirm this first."
-      : "Nothing was changed: it is no longer what the user confirmed. Look again.",
-  );
+  if (approved !== undefined) return yield* changedSince;
+  return yield* denied("Nothing was changed. The user has to confirm this first.");
 });

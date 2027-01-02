@@ -257,6 +257,8 @@ export interface ThreadBackupSettingsPlan {
   readonly effects: ReadonlyArray<string>;
   /** What the user loses or leaves unprotected, as a question. Null when it is neither. */
   readonly question: string | null;
+  /** The device has backups no code on this machine opens. */
+  readonly needsCode: boolean;
 }
 
 /**
@@ -1079,17 +1081,48 @@ const make = Effect.gen(function* () {
     return { newRecoveryCode: made };
   });
 
-  /** What fewer versions or days take away from this machine's backups at the next one. */
-  const lostTo = Effect.fnUntraced(function* (keep: {
-    readonly keepVersions: number;
-    readonly keepDeletedDays: number;
-  }) {
-    const manifests = yield* remembered;
+  /** What is at a place that backups are not read from now. Without `manifests`, no code opens it. */
+  const lookElsewhere = Effect.fnUntraced(function* (device: StorageDevice) {
+    const store = yield* makeBackupStore(device, environmentId).pipe(Effect.provide(services));
+    const vault = yield* store.readVault;
+    if (vault === null) return { vaultId: null, manifests: new Map() satisfies Manifests };
+    const { vaultId, check } = vault;
+    const keys = Object.values(yield* codesHere)
+      .map((code) => deriveVaultKeys(code, vaultId))
+      .find((candidate) => candidate.check === check);
+    if (keys === undefined) return { vaultId, manifests: null };
+    const { manifests } = yield* store.readManifests(keys, yield* scopedWorkDir);
+    if (!manifests.has(environmentId) && (yield* store.machineChecksum(environmentId)) !== "") {
+      return yield* failure(
+        "failed",
+        `What this machine saved on ${device.label} could not be read, so nothing was changed.`,
+      );
+    }
+    return { vaultId, manifests: manifests as Manifests };
+  }, Effect.scoped);
+
+  /** What the next backup takes away from what `manifests` has of this machine. */
+  const lostTo = Effect.fnUntraced(function* (
+    manifests: Manifests,
+    keep: { readonly keepVersions: number; readonly keepDeletedDays: number },
+  ) {
     const own = manifests.get(environmentId);
     if (own === undefined) return { versions: 0, deletedThreads: 0 };
     const reliedOn = reliedOnMarks(manifests, environmentId);
-    const before = Object.values(own.threads);
-    const after = pruned(own, {
+    // A backup takes note of what was deleted here since the last one before it clears out.
+    const rows = yield* rowsHere;
+    const current: MachineManifest = {
+      ...own,
+      threads: Object.fromEntries(
+        Object.entries(own.threads).map(([id, { deletedAt: then, ...thread }]) => {
+          const row = rows.get(id);
+          const deletedAt = row === undefined ? then : (row.deletedAt ?? undefined);
+          return [id, { ...thread, ...(deletedAt === undefined ? {} : { deletedAt }) }];
+        }),
+      ),
+    };
+    const before = Object.values(current.threads);
+    const after = pruned(current, {
       versions: keep.keepVersions,
       deletedSince: DateTime.formatIso(
         DateTime.subtract(yield* DateTime.now, { days: keep.keepDeletedDays }),
@@ -1105,14 +1138,14 @@ const make = Effect.gen(function* () {
     };
   });
 
-  const storedOn: ThreadBackups["Service"]["storedOn"] = (deviceId) =>
-    Effect.map(
-      rowsHere,
-      (rows) =>
-        [...rows.values()].filter(
-          (row) => !row.deleted && !isChild(row) && row.storedOn === deviceId,
-        ).length,
+  const threadsStoredOn = (deviceId: string) =>
+    Effect.map(rowsHere, (rows) =>
+      [...rows.values()].filter(
+        (row) => !row.deleted && !isChild(row) && row.storedOn === deviceId,
+      ),
     );
+  const storedOn: ThreadBackups["Service"]["storedOn"] = (deviceId) =>
+    Effect.map(threadsStoredOn(deviceId), ({ length }) => length);
 
   const deviceLabel = (deviceId: string) =>
     Effect.map(
@@ -1130,6 +1163,10 @@ const make = Effect.gen(function* () {
     const machine = (yield* serverEnvironment.getDescriptor).label;
     const effects: Array<string> = [];
     const questions: Array<string> = [];
+    const isSwitched = after.deviceId !== null && before.deviceId !== after.deviceId;
+    const elsewhere = isSwitched
+      ? (yield* lookElsewhere(yield* findDevice(after.deviceId!))).manifests
+      : undefined;
     if (before.deviceId !== after.deviceId) {
       if (after.deviceId === null) {
         const from = yield* deviceLabel(before.deviceId!);
@@ -1151,27 +1188,40 @@ const make = Effect.gen(function* () {
         );
       }
     }
-    if (
-      after.keepVersions < before.keepVersions ||
-      after.keepDeletedDays < before.keepDeletedDays
-    ) {
-      const [now, then] = [yield* lostTo(before), yield* lostTo(after)];
+    const keepsLess =
+      after.keepVersions < before.keepVersions || after.keepDeletedDays < before.keepDeletedDays;
+    if (keepsLess || isSwitched) {
+      // Without a code for it, this machine never saved anything there.
+      let manifests: Manifests = elsewhere ?? new Map();
+      if (!isSwitched && before.deviceId !== null) {
+        manifests = yield* remembered;
+        if (!manifests.has(environmentId)) manifests = yield* look(yield* connect());
+      }
+      // At a device it comes back to, this machine's next backup clears out what has piled up too.
+      const now = isSwitched
+        ? { versions: 0, deletedThreads: 0 }
+        : yield* lostTo(manifests, before);
+      const then = yield* lostTo(manifests, after);
       const versions = then.versions - now.versions;
       const deletedThreads = then.deletedThreads - now.deletedThreads;
       if (versions > 0) {
-        const loss = `The next backup of ${machine}, which can start within minutes, deletes ${versions} saved ${versions === 1 ? "version" : "versions"} it keeps now${deletedThreads === 0 ? "" : `, including everything of ${deletedThreads} ${deletedThreads === 1 ? "thread" : "threads"} deleted on it`}. That cannot be undone.`;
+        const where = after.deviceId === null ? "" : ` on ${yield* deviceLabel(after.deviceId)}`;
+        const loss = `The next backup of ${machine}, which can start within minutes, deletes ${versions} saved ${versions === 1 ? "version" : "versions"} it has${where} now${deletedThreads === 0 ? "" : `, including everything of ${deletedThreads} ${deletedThreads === 1 ? "thread" : "threads"} deleted on it`}. That cannot be undone.`;
         questions.push(
-          `Keep ${after.keepVersions} ${after.keepVersions === 1 ? "version" : "versions"} of each thread, and deleted threads for ${after.keepDeletedDays} ${after.keepDeletedDays === 1 ? "day" : "days"}? ${loss}`,
+          `${isSwitched ? `Back ${machine} up to ${yield* deviceLabel(after.deviceId!)}, and keep` : "Keep"} ${after.keepVersions} ${after.keepVersions === 1 ? "version" : "versions"} of each thread, and deleted threads for ${after.keepDeletedDays} ${after.keepDeletedDays === 1 ? "day" : "days"}? ${loss}`,
         );
         effects.push(loss);
-      } else {
-        effects.push("Nothing that is saved now is deleted by this. Later backups keep less.");
+      } else if (keepsLess) {
+        effects.push("Nothing saved now is over these limits. Later backups keep less.");
       }
     }
     if (before.automatic && !after.automatic) {
-      effects.push(
-        "New and changed threads are no longer backed up by themselves, apart from those switched on one by one, and nothing warns when the last backup gets old. What is saved stays.",
-      );
+      const stops =
+        "New and changed threads are no longer backed up by themselves, apart from those switched on one by one, and nothing warns when the last backup gets old. What is saved stays.";
+      if (after.deviceId !== null && before.deviceId !== null) {
+        questions.push(`Stop backing up ${machine} automatically? ${stops}`);
+      }
+      effects.push(stops);
     }
     if (after.catchUp && !after.automatic && (!before.catchUp || before.automatic)) {
       effects.push(
@@ -1182,6 +1232,7 @@ const make = Effect.gen(function* () {
       settings: after,
       effects,
       question: questions.length === 0 ? null : questions.join("\n\n"),
+      needsCode: elsewhere === null,
     };
   });
 
@@ -1343,6 +1394,7 @@ const make = Effect.gen(function* () {
       const connection = yield* connect();
       const manifests = yield* look(connection);
       const here = yield* threadsHere(manifests);
+      yield* namedThreads({ ...input, mode: "merge" }, manifests);
       const plan = planRestore(input, manifests, here);
       const behindThreads = (yield* leftAlone(plan.behind, here)).flatMap(
         ({ candidate: { threadId, entry }, reason }) =>
@@ -1513,6 +1565,12 @@ const make = Effect.gen(function* () {
       return yield* failure(
         "selection",
         "This thread has moved to another machine. Restore it there, or as a new thread here.",
+      );
+    }
+    if (row?.deleted === false && (yield* workingThreads).has(only!)) {
+      return yield* failure(
+        "selection",
+        "An agent is working in this thread. Wait for it, or restore this as a new thread.",
       );
     }
     const plan: RestorePlan = {
@@ -1970,7 +2028,7 @@ const make = Effect.gen(function* () {
     "ThreadBackups.changeDevice",
   )(function* (id, fields, hostKey) {
     const inUse = (yield* settings.pipe(Effect.mapError(toDeviceError))).deviceId === id;
-    const stored = yield* storedOn(id).pipe(Effect.mapError(toDeviceError));
+    const stored = yield* threadsStoredOn(id).pipe(Effect.mapError(toDeviceError));
     if (inUse && (yield* SubscriptionRef.get(job))?.status === "running") {
       return yield* new StorageDeviceError({
         reason: "in_use",
@@ -1980,16 +2038,25 @@ const make = Effect.gen(function* () {
     return yield* devices.change(id, fields, {
       ...(hostKey === undefined ? {} : { hostKey }),
       verify: Effect.fnUntraced(function* (device) {
-        if (!inUse && stored === 0) return;
-        const store = yield* makeBackupStore(device, environmentId).pipe(Effect.provide(services));
-        const vaultId = (yield* store.readVault)?.vaultId;
+        if (!inUse && stored.length === 0) return;
+        const { vaultId, manifests } = yield* lookElsewhere(device);
+        const there = manifests?.get(environmentId);
+        const known = inUse ? (yield* remembered).get(environmentId) : undefined;
         const expected = inUse
           ? [(yield* SubscriptionRef.get(state)).vaultId]
           : Object.keys(yield* codesHere);
-        if (vaultId !== undefined && expected.includes(vaultId)) return;
+        if (
+          vaultId !== null &&
+          expected.includes(vaultId) &&
+          stored.every(({ threadId }) => there?.threads[threadId]?.stored === true) &&
+          // An older copy of the files lacks what was saved since.
+          (known === undefined || (there?.writtenAt ?? "") >= known.writtenAt)
+        ) {
+          return;
+        }
         return yield* failure(
           "device",
-          "This machine's backups are not at that place, so nothing was changed. Move the files there first, or add it as another device.",
+          "This machine's latest backups are not at that place, so nothing was changed. Move the files there first, or add it as another device.",
         );
       }, Effect.mapError(toDeviceError)),
     });
