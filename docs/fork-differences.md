@@ -1580,7 +1580,8 @@ carried on separately stops the move before anything changes on either side.
 
 This needs a full-access link and the `wholeThreadMove` capability, which says the newest database
 version the other machine reads. Anything else gets upstream's move, unchanged. So does a captain, because
-the threads it runs count as its subagents and would be taken along. Lists then also leave
+the threads it runs count as its subagents and would be taken along, and a thread that a captain on another
+machine took over, because that captain only knows this copy. Lists then also leave
 out an older copy of the moved thread, which upstream would show beside it.
 
 What a change here has to keep:

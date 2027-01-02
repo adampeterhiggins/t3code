@@ -327,6 +327,17 @@ scenario("a captain moves the way it did before, without the threads it runs", (
     `;
     expect(there).toEqual([]);
     yield* say(a, run, "GOES_ON_HERE");
+
+    const claimed = ThreadId.make("thread:claimed-from-elsewhere");
+    yield* createThread(a, claimed);
+    yield* say(a, claimed, "FIRST");
+    yield* a.sql`
+      UPDATE orchestration_v2_projection_threads
+      SET payload_json = json_set(payload_json, '$.delegatedFrom', json_object('environmentId',
+        'environment-c', 'threadId', 'thread:captain', 'title', 'Captain', 'claimId', 'claim'))
+      WHERE thread_id = ${claimed}
+    `;
+    expect(yield* a.moveTo(claimed, b)).not.toMatchObject({ threadId: claimed });
   }),
 );
 

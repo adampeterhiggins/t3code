@@ -23,7 +23,8 @@ without that deadline.
 
 Retire lost-process effects before admitting work. Continue from the durable outbox only after
 activation. Bound consecutive crash recoveries. Never auto-resume archived, settled, snoozed,
-user-stopped turns or those awaiting approval, a question response or a secret.
+user-stopped turns or those awaiting approval, a question response or a secret. A settled captain
+still works, so its turns do resume.
 
 The fork pauses running threads before replacing the process. Update-paused threads stay
 interrupted until the user resumes them. Crash recovery still applies to unplanned exits.

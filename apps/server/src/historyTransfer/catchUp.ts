@@ -23,7 +23,6 @@ type Value = string | number | null;
 const RUNS = "orchestration_v2_projection_runs";
 const MESSAGES = "orchestration_v2_projection_messages";
 const ITEMS = "orchestration_v2_projection_turn_items";
-const POSITIONS = "orchestration_v2_turn_item_positions";
 const DRAFTS = "fork_message_drafts";
 const UNFINISHED = "('preparing', 'queued', 'starting', 'running', 'waiting')";
 const CHUNK_ROWS = 500;
@@ -34,12 +33,14 @@ const CHUNK_ROWS = 500;
  */
 const readMarks = Effect.fnUntraced(function* (sql: Sql) {
   const marks = new Map<string, string>();
+  // Always true. It lets SQLite answer from an index, which a history from an old version lacks.
+  const indexed = (yield* tableColumns(sql, "main", ITEMS)).includes("inline_work_output")
+    ? "WHERE inline_work_output >= 0"
+    : "";
   const queries = [
     `SELECT thread_id AS id, COUNT(*) || ' ' || MAX(updated_at) AS mark FROM ${MESSAGES} GROUP BY thread_id`,
     `SELECT thread_id AS id, COUNT(*) || ' ' || COALESCE(MAX(completed_at), '') AS mark FROM ${RUNS} GROUP BY thread_id`,
-    ...((yield* tableColumns(sql, "main", POSITIONS)).length === 0
-      ? []
-      : [`SELECT thread_id AS id, MAX(ordinal) AS mark FROM ${POSITIONS} GROUP BY thread_id`]),
+    `SELECT thread_id AS id, MAX(ordinal) AS mark FROM ${ITEMS} ${indexed} GROUP BY thread_id`,
   ];
   for (const [index, query] of queries.entries()) {
     const rows = yield* sql.unsafe<{ readonly id: string; readonly mark: Value }>(query);
@@ -252,11 +253,9 @@ export const planRows = Effect.fn("HistoryImport.planRows")(function* (
       JSON.stringify(table.key.map((column) => row[column]));
     const compared = table.columns.includes("updated_at")
       ? "updated_at"
-      : table.name === POSITIONS
-        ? "ordinal"
-        : table.name === DRAFTS
-          ? "created_at"
-          : null;
+      : table.name === DRAFTS
+        ? "created_at"
+        : null;
     const keyColumns = [...table.key, ...(compared === null ? [] : [compared])]
       .map(quoteIdentifier)
       .join(", ");
@@ -275,7 +274,6 @@ export const planRows = Effect.fn("HistoryImport.planRows")(function* (
         return table.name !== DRAFTS || String(row.created_at) > thread.knownUntil;
       }
       if (table.name === DRAFTS) return false;
-      if (table.name === POSITIONS) return row.ordinal !== local.ordinal;
       if (compared !== null) return String(row.updated_at) > String(local.updated_at);
       return isPayloadTable(table.name);
     });
@@ -287,16 +285,6 @@ export const planRows = Effect.fn("HistoryImport.planRows")(function* (
     const update = `UPDATE ${table.name} SET ${changeable
       .map((column) => `${quoteIdentifier(column)} = ?`)
       .join(", ")} WHERE ${where}`;
-    // Steps that swapped places would otherwise meet on one position.
-    if (table.name === POSITIONS) {
-      for (const row of wanted) {
-        if (!here.has(keyOf(row))) continue;
-        statements.push({
-          sql: `DELETE FROM ${POSITIONS} WHERE ${where}`,
-          values: mine.map((column) => row[column]!),
-        });
-      }
-    }
     for (let start = 0; start < wanted.length; start += CHUNK_ROWS) {
       const chunk = wanted.slice(start, start + CHUNK_ROWS);
       const readRows = (from: Sql, rowids: ReadonlyArray<Value>) =>
@@ -331,7 +319,7 @@ export const planRows = Effect.fn("HistoryImport.planRows")(function* (
         const local = payloadsHere.get(key);
         const ready =
           local === undefined ? checked.row : keepFolders(table.name, checked.row, local);
-        if (!here.has(key) || table.name === POSITIONS) {
+        if (!here.has(key)) {
           statements.push({
             sql: insert,
             values: table.columns.map((column) => ready[column] as Value),

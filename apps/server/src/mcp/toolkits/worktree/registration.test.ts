@@ -16,7 +16,6 @@ describe("worktree MCP tools", () => {
     assert.strictEqual(Context.get(handoff.annotations, Tool.Destructive), true);
     assert.strictEqual(Context.get(handoff.annotations, Tool.OpenWorld), true);
     const schema = Tool.getJsonSchema(handoff) as { readonly properties?: object };
-    assert.property(schema.properties ?? {}, "continuationPrompt");
     assert.property(schema.properties ?? {}, "path");
 
     assert.strictEqual(Context.get(status.annotations, Tool.Readonly), true);

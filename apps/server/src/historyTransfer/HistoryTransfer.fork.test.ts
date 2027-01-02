@@ -1,7 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import { type HistoryImportInput } from "@t3tools/contracts/historyTransfer";
-import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
 import { type ScheduledTaskUpsertInput } from "@t3tools/contracts/scheduledTask";
 import type { ThreadGroups } from "@t3tools/contracts/settings";
 import * as DateTime from "effect/DateTime";
@@ -15,7 +15,9 @@ import * as SqlClient from "effect/sql/SqlClient";
 import type * as SqlError from "effect/sql/SqlError";
 import * as TestClock from "effect/testing/TestClock";
 
+import { makeDynamicToolItem, turnItemUpdatedEvent } from "../../testkit/PersistenceFixtures.ts";
 import * as ServerConfig from "../config.ts";
+import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecutor.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -44,7 +46,9 @@ const copiedRows = Effect.gen(function* () {
       .map((row) => {
         const payload =
           typeof row.payload_json === "string" ? JSON.parse(row.payload_json) : undefined;
-        return { ...row, ...(payload === undefined ? {} : { payload_json: payload }) };
+        // Each machine numbers its own events.
+        const { last_sequence: _, ...kept } = row;
+        return { ...kept, ...(payload === undefined ? {} : { payload_json: payload }) };
       })
       .toSorted((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
   }
@@ -713,7 +717,6 @@ describe("history export and import", () => {
             `;
             // Old steps are cleared on each machine by itself.
             yield* sql`DELETE FROM orchestration_v2_projection_turn_items WHERE thread_id = 'two'`;
-            yield* sql`DELETE FROM orchestration_v2_turn_item_positions WHERE thread_id = 'two'`;
           }).pipe(Effect.provide(machine(`${root}/new`)));
 
           const before = yield* exportOld(
@@ -776,6 +779,57 @@ describe("history export and import", () => {
               });
             }
             expect(yield* copiedRows).toEqual(after);
+          }).pipe(Effect.provide(machine(`${root}/new`)));
+        }),
+      ),
+    );
+
+    it.effect("puts what comes next after the steps a catch-up brought", () =>
+      withFolder((root) =>
+        Effect.gen(function* () {
+          const writeStep = (name: string, time: DateTime.Utc) =>
+            Effect.flatMap(EventSink.EventSinkV2, (sink) =>
+              sink.write({
+                events: [
+                  turnItemUpdatedEvent(
+                    `event:${name}:${DateTime.formatIso(time)}`,
+                    makeDynamicToolItem(ThreadId.make("one"), TurnItemId.make(name), time, {
+                      runId: null,
+                      status: "completed",
+                    }),
+                  ),
+                ],
+              }),
+            );
+          yield* makeArchive(root);
+          yield* exportOld(root, "first", writeStep("step:first", at));
+          yield* exportOld(
+            root,
+            "later",
+            Effect.andThen(
+              carryOn("one", "2026-03-03T10:00:00.000Z"),
+              writeStep("step:source", DateTime.makeUnsafe("2026-03-03T10:00:00.000Z")),
+            ),
+          );
+          yield* setTime("2026-03-02T10:00:00.000Z");
+          yield* Effect.gen(function* () {
+            const sql = yield* SqlClient.SqlClient;
+            yield* importFrom(`${root}/first`);
+            // The server now remembers where this thread's steps end.
+            yield* writeStep("step:first", at);
+            yield* setTime("2026-03-04T10:00:00.000Z");
+            expect(yield* importFrom(`${root}/later`)).toMatchObject({ caughtUpThreads: 1 });
+            yield* writeStep("step:here", DateTime.makeUnsafe("2026-03-04T10:00:00.000Z"));
+            expect(
+              yield* sql`
+                SELECT turn_item_id AS id, ordinal FROM orchestration_v2_projection_turn_items
+                WHERE thread_id = 'one' AND run_id IS NULL ORDER BY ordinal, id
+              `,
+            ).toEqual([
+              { id: "step:first", ordinal: 1 },
+              { id: "step:source", ordinal: 2 },
+              { id: "step:here", ordinal: 3 },
+            ]);
           }).pipe(Effect.provide(machine(`${root}/new`)));
         }),
       ),
@@ -901,7 +955,7 @@ describe("history export and import", () => {
             const before = yield* copiedRows;
             // Fails on the last rows of thread one, after its messages were written.
             yield* sql`
-              CREATE TRIGGER fail_one BEFORE INSERT ON orchestration_v2_turn_item_positions
+              CREATE TRIGGER fail_one BEFORE INSERT ON orchestration_v2_projection_turn_items
               WHEN new.thread_id = 'one' BEGIN SELECT RAISE(ABORT, 'full'); END
             `;
             const importer = yield* HistoryImporter.HistoryImporter;

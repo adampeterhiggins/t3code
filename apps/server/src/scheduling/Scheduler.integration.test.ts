@@ -14,6 +14,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
+import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as TestClock from "effect/testing/TestClock";
 
@@ -22,6 +23,7 @@ import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as UsageLimitRecoveryWorker from "../orchestration-v2/UsageLimitRecoveryWorker.ts";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ScheduledTasks from "../scheduledTasks/ScheduledTaskService.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
@@ -128,6 +130,11 @@ it.effect.each(["on time", "after restart"])(
         Layer.mock(ServerSettings.ServerSettingsService)({
           getSettings: Effect.succeed(DEFAULT_SERVER_SETTINGS),
         }),
+        Layer.mock(ProviderRegistry.ProviderRegistry)({
+          getProviders: Effect.succeed([]),
+          streamChanges: Stream.never,
+          refreshUsageLimits: () => Effect.succeed([]),
+        }),
         Layer.mock(SecretRequests.SecretRequests)({}),
       );
       const layerWorkers = Layer.mergeAll(
@@ -153,6 +160,8 @@ it.effect.each(["on time", "after restart"])(
           // Past the reset but inside the grace, nothing resumes yet.
           yield* TestClock.adjust("115 seconds");
           assert.deepEqual(yield* Ref.get(commands), []);
+          // The task already ran once at its own interval.
+          yield* Queue.clear(receipts);
         }
         yield* TestClock.adjust("5 seconds");
         assert.deepEqual([yield* Queue.take(receipts), yield* Queue.take(receipts)].sort(), [

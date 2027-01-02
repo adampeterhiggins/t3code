@@ -591,7 +591,7 @@ The same goes for copies of its other tabs, subagents and side chats, and a side
 
 File snapshots from before a move stay on the machine that made them, so files cannot be rewound past it.
 
-If T3 Code is older on the other machine, or the link has less than full access, only the tab you start from moves, and it continues there as a new thread with the messages. A captain, or a thread with a captain in one of its tabs, moves this way too, and the threads it runs stay where they are. An older copy there is left alone, and lists show one row. Threads you moved before this was possible stay as they are.
+If T3 Code is older on the other machine, or the link has less than full access, only the tab you start from moves, and it continues there as a new thread with the messages. A captain, a thread that a captain on another machine took over, or a thread with either in one of its tabs moves this way too. The threads a captain runs stay where they are. An older copy there is left alone, and lists show one row. Threads you moved before this was possible stay as they are.
 
 Over a link with less than full access, the thread arrives limited the way that link's delegated work is: it runs at most in the link's mode, and its agent cannot change your other threads there or use that machine's links. Moving it from an app that is also connected to the other machine lifts this. Otherwise open the thread there and choose **Make it a normal thread**.
 

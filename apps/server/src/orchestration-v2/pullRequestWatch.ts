@@ -102,6 +102,7 @@ function devinReviewFinished(
   );
 }
 
+// A cancellation blocks a pass like a failure, but the watch reports the two separately.
 const isFailedCheck = (check: PullRequestCheck) =>
   check.status === "failure" || check.status === "cancelled";
 
@@ -427,11 +428,12 @@ export function evaluatePullRequestWatch(
     // A read can miss a hold, so nothing owed is dropped while one is known.
     owedChecks = !gateFailed && told.length > 0 && awaitingApproval.length > 0 ? owedChecks : owed;
     if (passedNow && (told.length === 0 || gateGrew)) {
-      // CI running at the start that has since settled green is news. The start rollup can be
-      // pending only on optional checks, so a passed gate alone is not.
+      // CI running or unknown at the start that has since settled green is news. The start rollup
+      // can be pending only on optional checks, so a passed gate alone is not.
       const ranBefore = watch.checksPending === true || failedBefore.length > 0;
       const news = checksBaseline
-        ? watch.checksPending === true && (required.length === 0 || settled)
+        ? (watch.checksPending === true || watch.checksUnknown === true) &&
+          (required.length === 0 || settled)
         : required.length > 0 || ranBefore || !passedEarlier;
       if (news) {
         changes.push({ kind: "checks-passed", count: gate.length, required: required.length > 0 });
@@ -631,6 +633,7 @@ export function evaluatePullRequestWatch(
       ...(checksBaseline &&
         (unread || (detail.headSha === undefined && checks.length === 0)) && {
           awaitingBaseline: "checks" as const,
+          ...(watch.checksUnknown && { checksUnknown: true }),
         }),
       checksAwaitedSince,
       checksPending,
@@ -775,18 +778,34 @@ const approvalLines = (
 const failedCheckLine = (check: PullRequestCheck) =>
   `  - ${check.name}${check.status === "failure" ? "" : ` (${check.status})`}${check.url ? ` ${check.url}` : ""}`;
 
+const isCancelled = (check: PullRequestCheck) => check.status === "cancelled";
+
+function cancellationLabel(checks: ReadonlyArray<PullRequestCheck>) {
+  if (!checks.some(isCancelled)) return;
+  return checks.every(isCancelled) ? "cancelled" : "failed and others were cancelled";
+}
+
 function changeLines(
   change: PullRequestWatchChange,
   context: { readonly baseBranch: string; readonly commit: string },
 ): Array<string> {
   switch (change.kind) {
     case "checks-failed":
-      return [`- Checks failed${context.commit}:`, ...listed(change.failed, failedCheckLine)];
-    case "checks-finished":
       return [
-        `- Every check has finished${context.commit}: ${change.passed} passed, ${change.failing.length} still failing:`,
+        `- Checks ${cancellationLabel(change.failed) ?? "failed"}${context.commit}:`,
+        ...listed(change.failed, failedCheckLine),
+      ];
+    case "checks-finished": {
+      const cancelled = change.failing.filter(isCancelled).length;
+      const failed = change.failing.length - cancelled;
+      const counts = [`${change.passed} passed`];
+      if (failed > 0) counts.push(`${failed} still failing`);
+      if (cancelled > 0) counts.push(`${cancelled} cancelled`);
+      return [
+        `- Every check has finished${context.commit}: ${counts.join(", ")}:`,
         ...listed(change.failing, failedCheckLine),
       ];
+    }
     case "checks-awaiting-approval":
       return approvalLines(approvalBatch(change.checks), context.commit);
     case "checks-passed":
@@ -889,6 +908,12 @@ export interface PullRequestWatchWake {
   readonly notification: OrchestrationV2Notification;
 }
 
+function watchOutcome(outcomes: ReadonlyArray<OrchestrationV2Notification["outcome"]>) {
+  if (outcomes.includes("failed")) return "failed";
+  if (outcomes.includes("cancelled")) return "cancelled";
+  return outcomes.every((outcome) => outcome === "completed") ? "completed" : "updated";
+}
+
 /** One wake for news on several pull requests, with the closing instructions said once. */
 export function combinePullRequestWatchWakes(
   wakes: readonly [PullRequestWatchWake, ...ReadonlyArray<PullRequestWatchWake>],
@@ -911,11 +936,7 @@ export function combinePullRequestWatchWakes(
     ].join("\n\n"),
     notification: {
       source: { kind: "monitor" },
-      outcome: outcomes.includes("failed")
-        ? "failed"
-        : outcomes.every((outcome) => outcome === "completed")
-          ? "completed"
-          : "updated",
+      outcome: watchOutcome(outcomes),
       summary: wakes.map((wake) => wake.notification.summary).join("; "),
     },
   };
@@ -1037,7 +1058,7 @@ export function pullRequestWatchMessage(input: {
   readonly headSha: string | null;
   readonly report: PullRequestWatchReport;
 }): { readonly text: string; readonly notification: OrchestrationV2Notification } {
-  const { changes, exhausted, followUp } = input.report;
+  const { changes, currentFailures, exhausted, followUp } = input.report;
   const context = {
     baseBranch: input.baseBranch,
     commit: input.headSha === null ? "" : ` on ${input.headSha.slice(0, 7)}`,
@@ -1046,11 +1067,17 @@ export function pullRequestWatchMessage(input: {
   const approvals =
     only?.kind === "checks-awaiting-approval" ? approvalBatch(only.checks) : undefined;
   const failureBatch = isFailureBatch(changes);
-  const lines = approvals
-    ? approvalLines(approvals, context.commit)
-    : only?.kind === "checks-failed"
-      ? changeLines({ kind: "checks-failed", failed: input.report.currentFailures }, context)
-      : changes.flatMap((change) => changeLines(change, context));
+  // checks-failed holds only new jobs, so a cancellation could hide an earlier failure. List them
+  // all unless checks-finished already does.
+  const finished = changes.some((change) => change.kind === "checks-finished");
+  const lines = changes.flatMap((change) =>
+    changeLines(
+      change.kind === "checks-failed" && !finished
+        ? { ...change, failed: currentFailures }
+        : change,
+      context,
+    ),
+  );
   const fixes = changes.flatMap((change) => fixLine(change, context) ?? []);
   const text = [
     `Update on pull request #${input.number} (${input.url}), which T3 Code is watching for you:`,
@@ -1070,15 +1097,25 @@ export function pullRequestWatchMessage(input: {
       ? `T3 Code stopped watching after ${PULL_REQUEST_WATCH_WAKE_LIMIT} comment-only updates in a row. Call watch_pull_request to watch it again.`
       : WATCHING_CLOSING,
   ].join("\n");
-  const failed = changes.some(
-    (change) =>
-      change.kind === "checks-failed" ||
-      change.kind === "checks-finished" ||
-      change.kind === "conflicting" ||
-      change.kind === "needs-rebase" ||
-      change.kind === "merge-queue-removed",
-  );
-  const summary = changes.map((change) => SUMMARY[change.kind]);
+  const outcomes = changes.map((change) => {
+    switch (change.kind) {
+      case "checks-failed":
+      case "checks-finished":
+        return currentFailures.every(isCancelled) ? "cancelled" : "failed";
+      case "conflicting":
+      case "needs-rebase":
+      case "merge-queue-removed":
+        return "failed";
+      case "checks-passed":
+        return "completed";
+      default:
+        return "updated";
+    }
+  });
+  const summary = changes.map((change) => {
+    const label = change.kind === "checks-failed" && cancellationLabel(currentFailures);
+    return label ? `checks ${label}` : SUMMARY[change.kind];
+  });
   if (exhausted) summary.push("stopped watching");
   return {
     text,
@@ -1089,11 +1126,7 @@ export function pullRequestWatchMessage(input: {
         ...(approvals && { approvalBatch: approvals }),
         ...(failureBatch && { failureBatch: true as const }),
       },
-      outcome: failed
-        ? "failed"
-        : changes.every((change) => change.kind === "checks-passed")
-          ? "completed"
-          : "updated",
+      outcome: watchOutcome(outcomes),
       summary: `#${input.number}: ${summary.join(", ")}`,
     },
   };

@@ -7,7 +7,7 @@ import { msg, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ComposerTrigger } from "../../composer-logic";
-import { useEnvironmentModelPreferences } from "~/hooks/useSettings";
+import { useEnvironmentModelFavorites } from "~/hooks/useSettings";
 import { providerModelKey } from "@t3tools/client-runtime/model-ordering";
 import type { ProviderInstanceEntry } from "~/providerInstances";
 import type { AppModelOption } from "../../modelSelection";
@@ -82,7 +82,7 @@ export function useComposerPathMenu(
     pathTriggerQuery,
     gitCwd,
   );
-  const { favorites: favoriteModels } = useEnvironmentModelPreferences(environmentId);
+  const { favorites: favoriteModels } = useEnvironmentModelFavorites(environmentId);
   const [modelFilterChoice, setModelFilterChoice] = useState<{
     rangeStart: number;
     instanceId: ProviderInstanceId | null;
