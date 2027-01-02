@@ -222,6 +222,7 @@ import {
   ThreadBackupStatus,
   ThreadBackupThreadInput,
 } from "./threadBackup.ts";
+import { UserAnswersSendInput, UserAnswersSendResult } from "./threadBackupTools.ts";
 import {
   AssetAccessError,
   AssetCreateUrlInput,
@@ -799,6 +800,7 @@ export const WS_METHODS = {
   storageDevicesList: "storageDevices.list",
   storageDevicesAdd: "storageDevices.add",
   storageDevicesRemove: "storageDevices.remove",
+  userAnswersSend: "userAnswers.send",
   desktopUpdatesStatus: "desktopUpdates.status",
   desktopUpdatesReplaceApp: "desktopUpdates.replaceApp",
   desktopUpdatesCreateInstallLink: "desktopUpdates.createInstallLink",
@@ -1358,6 +1360,12 @@ const WsStorageDevicesRemoveRpc = Rpc.make(WS_METHODS.storageDevicesRemove, {
   payload: StorageDeviceRemoveInput,
   success: StorageDeviceRemoveResult,
   error: Schema.Union([StorageDeviceError, EnvironmentAuthorizationError]),
+});
+
+const WsUserAnswersSendRpc = Rpc.make(WS_METHODS.userAnswersSend, {
+  payload: UserAnswersSendInput,
+  success: UserAnswersSendResult,
+  error: EnvironmentAuthorizationError,
 });
 
 const WsDesktopUpdatesStatusRpc = Rpc.make(WS_METHODS.desktopUpdatesStatus, {
@@ -3353,6 +3361,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsStorageDevicesListRpc,
   WsStorageDevicesAddRpc,
   WsStorageDevicesRemoveRpc,
+  WsUserAnswersSendRpc,
   WsDesktopUpdatesStatusRpc,
   WsDesktopUpdatesReplaceAppRpc,
   WsDesktopUpdatesCreateInstallLinkRpc,

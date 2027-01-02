@@ -31,6 +31,7 @@ import type { providerCommand } from "./cli/provider.ts";
 import type { integrationCommand } from "./cli/integrations.ts";
 import type { usageCommand } from "./cli/usage.ts";
 import type { backupCommand } from "./cli/backup.ts";
+import type { storageDevicesCommand } from "./cli/storageDevices.ts";
 import type { historyCommand } from "./cli/history.ts";
 import type { importCommand } from "./cli/importSessions.ts";
 import type { worktreeCommand } from "./cli/worktree.ts";
@@ -151,6 +152,7 @@ type LoadedCliSubcommand =
   | typeof usageCommand
   | typeof historyCommand
   | typeof backupCommand
+  | typeof storageDevicesCommand
   | typeof importCommand
   | typeof worktreeCommand
   | typeof feedbackCommand
@@ -295,6 +297,11 @@ function makeSubcommandEntries(
       name: "backup",
       description: "Back threads up to a storage device, and restore or move them.",
       load: () => import("./cli/backup.ts").then((m) => m.backupCommand),
+    },
+    {
+      name: "storage-devices",
+      description: "List, add, change and remove storage devices, such as a NAS.",
+      load: () => import("./cli/storageDevices.ts").then((m) => m.storageDevicesCommand),
     },
     {
       name: "import",

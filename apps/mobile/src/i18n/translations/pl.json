@@ -7339,6 +7339,76 @@
       { "few": ["Próbowano sprawdzić kopie zapasowe wątków ", ["count"], " razy"], "many": ["Próbowano sprawdzić kopie zapasowe wątków ", ["count"], " razy"], "one": ["Próbowano sprawdzić kopie zapasowe wątków ", ["count"], " raz"], "other": ["Próbowano sprawdzić kopie zapasowe wątków ", ["count"], " raza"] }
     ]
   ],
+  "c8c0788caaa4520f": [
+    [
+      "count",
+      "plural",
+      { "few": ["Zaktualizowano wątki z innych komputerów ", ["count"], " razy"], "many": ["Zaktualizowano wątki z innych komputerów ", ["count"], " razy"], "one": ["Zaktualizowano wątki z innych komputerów ", ["count"], " raz"], "other": ["Zaktualizowano wątki z innych komputerów ", ["count"], " raza"] }
+    ]
+  ],
+  "4b1a59f16cfac7b6": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " razy"],
+        "many": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " razy"],
+        "one": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " raz"],
+        "other": ["Próbowano zaktualizować wątki z innych komputerów ", ["count"], " raza"]
+      }
+    ]
+  ],
+  "f909161dcfbe56d4": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "many": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "one": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " raz"],
+        "other": ["Zmieniono ustawienia kopii zapasowych wątków ", ["count"], " raza"]
+      }
+    ]
+  ],
+  "5dbd796bacd70966": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "many": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " razy"],
+        "one": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " raz"],
+        "other": ["Próbowano zmienić ustawienia kopii zapasowych wątków ", ["count"], " raza"]
+      }
+    ]
+  ],
+  "37ce6b56d187edd5": [
+    ["count", "plural", { "few": ["Przywrócono wątki z kopii zapasowej ", ["count"], " razy"], "many": ["Przywrócono wątki z kopii zapasowej ", ["count"], " razy"], "one": ["Przywrócono wątki z kopii zapasowej ", ["count"], " raz"], "other": ["Przywrócono wątki z kopii zapasowej ", ["count"], " raza"] }]
+  ],
+  "7bc90e7b3abae1e7": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " razy"],
+        "many": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " razy"],
+        "one": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " raz"],
+        "other": ["Próbowano przywrócić wątki z kopii zapasowej ", ["count"], " raza"]
+      }
+    ]
+  ],
+  "15e00d6c7be4ee86": [["count", "plural", { "few": ["Usunięto kopie zapasowe wątków ", ["count"], " razy"], "many": ["Usunięto kopie zapasowe wątków ", ["count"], " razy"], "one": ["Usunięto kopie zapasowe wątków ", ["count"], " raz"], "other": ["Usunięto kopie zapasowe wątków ", ["count"], " raza"] }]],
+  "adcbd21e38315663": [
+    ["count", "plural", { "few": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " razy"], "many": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " razy"], "one": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " raz"], "other": ["Próbowano usunąć kopie zapasowe wątków ", ["count"], " raza"] }]
+  ],
+  "147a7975128119f6": [["count", "plural", { "few": ["Zmieniono urządzenie magazynujące ", ["count"], " razy"], "many": ["Zmieniono urządzenie magazynujące ", ["count"], " razy"], "one": ["Zmieniono urządzenie magazynujące ", ["count"], " raz"], "other": ["Zmieniono urządzenie magazynujące ", ["count"], " raza"] }]],
+  "3294d38c499596a0": [
+    [
+      "count",
+      "plural",
+      { "few": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " razy"], "many": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " razy"], "one": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " raz"], "other": ["Próbowano zmienić urządzenie magazynujące ", ["count"], " raza"] }
+    ]
+  ],
   "aa3a1f9b55b3b357": [
     [
       "count",

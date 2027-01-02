@@ -1550,8 +1550,16 @@ What a change here has to keep:
 - **A thread's rows leave this machine only once its saved copy has been read back.**
 - **The latest move wins** when two machines hold equal copies: `storedOn.at` and `movedHereAt`.
 
-Agents have `t3_backup_start`, `t3_backup_status` and `t3_thread_store`, and the command line has
-`t3 backup`. On mobile you can back up, see the status, set a thread's behavior, and move threads;
+- **What loses data or trusts a new host is the user's to confirm.** An agent's call waits for T3 Code's
+  own approval card in its thread ([`UserConfirmations.ts`](../apps/server/src/mcp/UserConfirmations.ts)),
+  and a linked machine acts only on exactly what was approved.
+- **Agents pass recovery codes and device passwords only as a `secretRef`**
+  ([`userSecrets.ts`](../apps/server/src/mcp/userSecrets.ts)). The machine where it was typed reads it
+  and sends it over the link itself. No tool returns a code.
+
+Agents and the command line (`t3 backup`, `t3 storage-devices`) can do what Settings does with backups
+and storage devices, here and on machines linked with full access. Showing the recovery code stays in
+Settings, and a thread's **Backup behavior** in its menu. On mobile you can back up, see the status, set a thread's behavior, and move threads;
 turning backups on, the recovery code, and restoring need web or desktop.
 
 Code: [`threadBackups/`](../apps/server/src/threadBackups),

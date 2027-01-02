@@ -35,7 +35,7 @@ Each machine backs up to one device at a time. To switch, add the other device, 
 
 ## Get threads back
 
-- **An earlier version**: choose **Backup behavior → Earlier versions…** in the thread's menu, then **Restore…**. Add it as a new thread, or replace the one that is here. The current version is backed up before it is replaced.
+- **An earlier version**: choose **Backup behavior → Earlier versions…** in the thread's menu, then **Restore…**. Add it as a new thread, or replace the one that is here. The current version is backed up before it is replaced. With **Versions to keep** at 1, that copy goes at the next backup.
 - **A thread from any machine**: select **Browse…** next to **Saved threads**, then **Restore**.
 - **Everything, on a new Mac**: add the storage device, select **Turn on…** under **Thread backups**, and enter your recovery code. Then select **Browse…** and **Restore all…**. It shows what will be added first. Clone your repositories before that to have threads land in them. If your Macs shared signing certificates, they come back when you enter the code, and T3 Code tells you which. macOS may ask for the login password.
 
@@ -54,12 +54,28 @@ Backups are in `thread-backups` in the folder you chose for the device. T3 Code 
 ## From the command line
 
 ```sh
+t3 storage-devices add nas.local --user me   # asks for the password if the login needs one
 t3 backup setup nas                      # start here, or --recovery-code - to use what is there
 t3 backup status
 t3 backup now
+t3 backup settings --keep-versions 20    # without options, shows the settings
+t3 backup catch-up --dry-run             # what is behind, then without --dry-run
+t3 backup list                           # machines, or --from <machine> for its threads
 t3 backup restore --dry-run              # then without --dry-run
+t3 backup restore --thread <thread-id> --version <id> --as-new   # or --replace
+t3 backup delete <machine>               # asks first
 t3 backup store <thread-id>              # move to the storage device
 t3 backup bring-back <thread-id>         # move to this machine
 ```
 
-Agents can check and start backups, and move threads to and from the device. They cannot add or remove devices, read the recovery code, restore, or delete backups.
+Add `--machine <name>` to do any of these, except the last two, on a machine linked with full access. A recovery code is typed at a hidden prompt or read from standard input, never given as an option. Deleting, and anything else that loses data, needs you at a terminal.
+
+## With agents
+
+Ask an agent to do any of this, here or on a machine linked with full access: back up, catch up, browse and restore, change the backup settings, delete a machine's backups, or add, change and remove storage devices. It shows what a restore or a deletion would do first, and its answer says what changes, including for [app updates](./updating.md#update-the-desktop-app-from-your-own-machines).
+
+- **What loses data needs you.** T3 Code asks in the thread before it deletes backups, drops earlier versions, turns backups off, or removes a device that backs a machine up. It asks the same way before it trusts a device it has not seen, or one whose host key changed. The agent cannot answer for you. Where T3 Code cannot ask, such as from another app's agent, do it in Settings.
+- **The only copy stays.** An agent cannot delete backups that hold the only copy of a thread it can see.
+- **Recovery codes and passwords stay private.** You type them into a card that only T3 Code reads. An agent can turn backups on with your code, but never sees it. When T3 Code makes a new code, open **Show…** next to **Recovery code** yourself and save it.
+
+An agent with full access can run commands as you on this machine, so this keeps secrets out of chats and logs, not out of reach of a program that goes looking for them.

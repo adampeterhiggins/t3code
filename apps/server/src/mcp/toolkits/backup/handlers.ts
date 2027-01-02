@@ -1,36 +1,288 @@
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
-import type { ThreadBackupError } from "@t3tools/contracts/threadBackup";
+import type { ThreadBackupError, ThreadBackupRestoreInput } from "@t3tools/contracts/threadBackup";
+import type {
+  ThreadBackupDeletePreview,
+  ThreadBackupSettingsResult,
+} from "@t3tools/contracts/threadBackupTools";
+import type { HistoryTransferError } from "@t3tools/contracts/historyTransfer";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Schedule from "effect/Schedule";
 
+import * as HistoryTransfer from "../../../historyTransfer/HistoryTransfer.ts";
 import * as ThreadBackups from "../../../threadBackups/ThreadBackups.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
+import * as UserConfirmations from "../../UserConfirmations.ts";
+import * as userSecrets from "../../userSecrets.ts";
 import { BackupToolkit } from "./tools.ts";
 
-const refused = (error: ThreadBackupError) =>
-  new OrchestratorMcpFailure({
+const CODE_PARAM = "recoveryCodeRef";
+const ASK_FOR_CODE =
+  "Call `request_secret` for it, without `delivery`, and pass its `secretRef` as `recoveryCodeRef`. Never ask for the code in chat.";
+
+const invalid = (message: string) =>
+  new OrchestratorMcpFailure({ code: "invalid_request", message });
+
+const refused = (error: ThreadBackupError | HistoryTransferError) => {
+  if (error._tag === "HistoryTransferError") return invalid(error.detail);
+  if (error.reason === "needs-code") {
+    return invalid(`Backups there were started with a recovery code. ${ASK_FOR_CODE}`);
+  }
+  if (error.reason === "wrong-code") {
+    return invalid(`That code doesn't open these backups. ${ASK_FOR_CODE}`);
+  }
+  return new OrchestratorMcpFailure({
     code:
       error.reason === "failed" || error.reason === "device"
         ? "orchestration_error"
         : "invalid_request",
     message: error.detail,
   });
+};
+
+const settingsNow = Effect.flatMap(ThreadBackups.ThreadBackups, (backups) =>
+  backups.settings.pipe(Effect.mapError(refused)),
+);
+
+/** What runs for backups now: a backup or a move, and a restore or a catch-up. */
+const readRunning = Effect.gen(function* () {
+  const backups = yield* ThreadBackups.ThreadBackups;
+  const status = yield* backups.status;
+  const transfer = yield* backups.transfer;
+  return {
+    status,
+    transfer,
+    isBackingUp: status.job?.status === "running",
+    isTransferring: transfer?.status === "running",
+  };
+});
+
+const WAIT = Duration.seconds(30);
+const waitUntilDone = readRunning.pipe(
+  Effect.repeat({
+    until: ({ isBackingUp, isTransferring }) => !isBackingUp && !isTransferring,
+    schedule: Schedule.spaced("500 millis"),
+  }),
+  Effect.timeoutOption(WAIT),
+);
+
+const requireIdle = Effect.flatMap(readRunning, ({ isBackingUp, isTransferring }) =>
+  isBackingUp || isTransferring
+    ? Effect.fail(
+        invalid(
+          `${isBackingUp ? "A backup or a move" : "A restore or a catch-up"} is running. Wait for it with \`t3_backup_status\`.`,
+        ),
+      )
+    : Effect.void,
+);
+
+const counted = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`;
+
+const deleteQuestion = (preview: ThreadBackupDeletePreview) =>
+  [
+    `Delete all backups of ${preview.label} from ${preview.device}?`,
+    `This deletes ${counted(preview.threads, "thread")} in ${counted(preview.versions, "saved version")}, and cannot be undone.`,
+    ...(preview.deletedThreads === 0
+      ? []
+      : [
+          `${counted(preview.deletedThreads, "thread")} deleted on ${preview.label} can no longer be restored.`,
+        ]),
+    ...(preview.unmatchedCount === 0
+      ? []
+      : [
+          `${counted(preview.unmatchedCount, "thread")} may have messages here that no other copy has.`,
+        ]),
+    ...preview.reliedOnBy.map(
+      ({ label, threads }) =>
+        `${label} has no backup of ${counted(threads, "thread")} until its next one.`,
+    ),
+  ].join("\n");
+
+const newCodeNotice =
+  "New backups were started, with a new recovery code. Without it nobody can open them if this machine is lost. Tell the user to save it now, from Settings → Maintenance → Thread backups → Recovery code → Show… You cannot read it.";
 
 export const layer = McpToolAccess.toLayer(BackupToolkit, {
-  t3_backup_start: McpToolAccess.writesEnvironment((input) =>
+  t3_backup_start: McpToolAccess.writesEnvironment(({ environmentId: _, ...input }) =>
     Effect.gen(function* () {
       const backups = yield* ThreadBackups.ThreadBackups;
       return yield* backups.start(input).pipe(Effect.mapError(refused));
     }),
   ),
-  t3_backup_status: McpToolAccess.writesEnvironment(({ cancel, threadId }) =>
+  t3_backup_status: McpToolAccess.writesEnvironment(({ cancel, threadId, wait }) =>
     Effect.gen(function* () {
       const backups = yield* ThreadBackups.ThreadBackups;
-      if (cancel === true) yield* backups.cancel;
-      const status = yield* backups.status;
-      if (threadId === undefined) return { status };
-      const thread = yield* backups.thread(threadId, false).pipe(Effect.mapError(refused));
-      return { status, thread };
+      if (cancel === true) {
+        yield* backups.cancel;
+        const transfers = yield* HistoryTransfer.HistoryTransfer;
+        if ((yield* readRunning).isTransferring) yield* transfers.cancel;
+      }
+      if (wait === true) yield* waitUntilDone;
+      const { status, transfer } = yield* readRunning;
+      const overview = { status, settings: yield* settingsNow, transfer };
+      if (threadId === undefined) return overview;
+      const thread = yield* backups.thread(threadId, true).pipe(
+        Effect.catchIf(
+          (error) => error.reason === "device",
+          () => backups.thread(threadId, false),
+        ),
+        Effect.mapError(refused),
+      );
+      return { ...overview, thread };
     }),
+  ),
+  t3_backup_catch_up: McpToolAccess.writesEnvironment(({ dryRun }) =>
+    Effect.gen(function* () {
+      const backups = yield* ThreadBackups.ThreadBackups;
+      if (dryRun === true) return { behind: yield* backups.behind.pipe(Effect.mapError(refused)) };
+      yield* requireIdle;
+      return { job: yield* backups.catchUp.pipe(Effect.mapError(refused)) };
+    }),
+  ),
+  t3_backup_settings_update: McpToolAccess.beforeForwarding(
+    McpToolAccess.writesEnvironment(
+      (
+        {
+          environmentId: _,
+          dryRun,
+          recoveryCodeRef,
+          recoveryCode: sentCode,
+          approved,
+          deviceId,
+          ...fields
+        },
+        check,
+      ) =>
+        Effect.gen(function* () {
+          const backups = yield* ThreadBackups.ThreadBackups;
+          yield* userSecrets.check(CODE_PARAM, recoveryCodeRef, sentCode);
+          const withCode = recoveryCodeRef !== undefined || sentCode !== undefined;
+          // A code alone is for the device that is waiting for it.
+          const device =
+            deviceId === undefined && withCode ? (yield* settingsNow).deviceId : deviceId;
+          if (device === null && withCode) {
+            return yield* invalid("Name the `deviceId` whose backups the recovery code opens.");
+          }
+          const patch = { ...fields, ...(device === undefined ? {} : { deviceId: device }) };
+          const plan = yield* backups.planSettings(patch).pipe(Effect.mapError(refused));
+          const confirmation =
+            plan.question === null
+              ? null
+              : UserConfirmations.makeConfirmation(plan.question, patch);
+          const planned: ThreadBackupSettingsResult = {
+            settings: plan.settings,
+            effects: plan.effects,
+            confirmation,
+            changed: false,
+          };
+          if (dryRun === true) return planned;
+          yield* UserConfirmations.require("backup-settings", confirmation, approved);
+          yield* check;
+          const recoveryCode = yield* userSecrets.read(CODE_PARAM, recoveryCodeRef, sentCode);
+          const { settings, madeRecoveryCode } = yield* backups
+            .changeSettings({ ...patch, ...(recoveryCode === undefined ? {} : { recoveryCode }) })
+            .pipe(Effect.mapError(refused));
+          return {
+            settings,
+            effects: madeRecoveryCode ? [newCodeNotice, ...plan.effects] : plan.effects,
+            confirmation: null,
+            changed: true,
+          };
+        }),
+    ),
+    (params, ask) =>
+      Effect.gen(function* () {
+        yield* userSecrets.check(CODE_PARAM, params.recoveryCodeRef, params.recoveryCode);
+        if (params.dryRun === true) return {};
+        const { confirmation } = yield* ask({ ...params, dryRun: true });
+        if (confirmation !== null) yield* UserConfirmations.ask("backup-settings", confirmation);
+        return {
+          approved: confirmation?.id,
+          recoveryCode: yield* userSecrets.read(CODE_PARAM, params.recoveryCodeRef),
+        };
+      }),
+  ),
+  t3_backup_library: McpToolAccess.writesEnvironment(
+    ({ environmentId: _, machineId, cursor, ...page }) =>
+      Effect.gen(function* () {
+        const backups = yield* ThreadBackups.ThreadBackups;
+        return yield* backups
+          .library({
+            ...page,
+            ...(machineId === undefined ? {} : { environmentId: machineId }),
+            ...(cursor === undefined ? {} : { cursor }),
+            // Later pages are of the same list.
+            refresh: (cursor ?? 0) === 0,
+          })
+          .pipe(Effect.mapError(refused));
+      }),
+  ),
+  t3_backup_restore: McpToolAccess.writesEnvironment(
+    ({ environmentId: _, dryRun, machineId, mode, ...selection }) =>
+      Effect.gen(function* () {
+        const backups = yield* ThreadBackups.ThreadBackups;
+        if (selection.versionId !== undefined && (mode ?? "merge") === "merge") {
+          return yield* invalid(
+            'A version is restored as a new thread or over the one here. Ask the user which, and pass `mode: "copy"` or `"replace"`.',
+          );
+        }
+        const input: ThreadBackupRestoreInput = {
+          ...selection,
+          mode: mode ?? "merge",
+          ...(machineId === undefined ? {} : { environmentId: machineId }),
+        };
+        if (!dryRun) {
+          yield* requireIdle;
+          return { job: yield* backups.restore(input).pipe(Effect.mapError(refused)) };
+        }
+        if (input.mode === "merge") {
+          return { preview: yield* backups.previewRestore(input).pipe(Effect.mapError(refused)) };
+        }
+        const exact = yield* backups.previewExact(input).pipe(Effect.mapError(refused));
+        if (input.mode === "copy") return { exact };
+        const [thread] = exact.threads;
+        const { keepVersions } = yield* settingsNow;
+        const effects =
+          thread === undefined || thread.here === "absent" || thread.here === "deleted"
+            ? ["The thread is not here now, so nothing is replaced."]
+            : [
+                "The thread as it is here now is backed up first. If that fails, it is not replaced.",
+                ...(keepVersions === 1
+                  ? [
+                      "Only one version of each thread is kept, so the next backup removes that copy.",
+                    ]
+                  : []),
+              ];
+        return { exact, effects };
+      }),
+  ),
+  t3_backup_delete: McpToolAccess.beforeForwarding(
+    McpToolAccess.writesEnvironment(({ machineId, dryRun, approved }, check) =>
+      Effect.gen(function* () {
+        const backups = yield* ThreadBackups.ThreadBackups;
+        const preview = yield* backups.previewDelete(machineId).pipe(Effect.mapError(refused));
+        const confirmation =
+          preview.refusal === null ? { id: preview.id, question: deleteQuestion(preview) } : null;
+        if (dryRun) return { preview, confirmation, deleted: false };
+        if (confirmation === null) {
+          return yield* invalid(`Nothing was deleted. ${preview.refusal}`);
+        }
+        yield* UserConfirmations.require("backup-delete", confirmation, approved);
+        yield* check;
+        yield* backups.deleteMachine(machineId, preview.id).pipe(Effect.mapError(refused));
+        return { preview, confirmation: null, deleted: true };
+      }),
+    ),
+    (params, ask) =>
+      Effect.gen(function* () {
+        if (params.dryRun) return {};
+        const { confirmation, preview } = yield* ask({ ...params, dryRun: true });
+        if (confirmation === null) {
+          return yield* invalid(`Nothing was deleted. ${preview.refusal ?? ""}`);
+        }
+        yield* UserConfirmations.ask("backup-delete", confirmation);
+        return { approved: confirmation.id };
+      }),
   ),
   t3_thread_store: McpToolAccess.writesEnvironment(({ threadIds, to }) =>
     Effect.gen(function* () {

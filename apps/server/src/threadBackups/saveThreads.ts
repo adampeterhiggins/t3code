@@ -25,6 +25,7 @@ import {
   isLive,
   type MachineManifest,
   pruned,
+  reliedOnMarks,
   type SavedFile,
   savedFiles,
   type SavedThread,
@@ -209,8 +210,7 @@ export const saveThreads = Effect.fn("ThreadBackups.saveThreads")(function* (inp
   const now = DateTime.formatIso(yield* DateTime.now);
   const previous = before.manifests.get(environmentId);
   const savedElsewhere = new Map<string, Array<{ by: EnvironmentId; mark: string }>>();
-  /** What other machines have only here, by thread. */
-  const reliedOn = new Map<string, Set<string>>();
+  const reliedOn = reliedOnMarks(before.manifests, environmentId);
   for (const manifest of before.manifests.values()) {
     if (manifest.environmentId === environmentId) continue;
     for (const [id, thread] of Object.entries(manifest.threads)) {
@@ -218,9 +218,6 @@ export const saveThreads = Effect.fn("ThreadBackups.saveThreads")(function* (inp
       const saved = savedElsewhere.get(id) ?? [];
       for (const { mark } of thread.versions) saved.push({ by: manifest.environmentId, mark });
       savedElsewhere.set(id, saved);
-      if (thread.savedBy === environmentId) {
-        reliedOn.set(id, (reliedOn.get(id) ?? new Set()).add(thread.mark));
-      }
     }
   }
 

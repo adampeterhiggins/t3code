@@ -36,6 +36,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import type * as PlatformError from "effect/PlatformError";
 import * as Redacted from "effect/Redacted";
+import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
@@ -91,7 +92,21 @@ export interface KnownStorageDevice {
   readonly sharedBy: StorageDeviceSummary["sharedBy"];
   /** Missing until the machine it was added on has made one and shared it. */
   readonly sealingKey: string | undefined;
+  /** Linked machines this one let in there, which lose it when it is removed here. */
+  readonly sharedWith: number;
 }
+
+/** How a device answers before it is trusted with anything. */
+export interface StorageDeviceCheck {
+  /** As `ssh-keygen -l` prints it, such as `SHA256:…`. */
+  readonly hostKey: string;
+  /** `changed` answers with another key than the one trusted for that address. */
+  readonly standing: "trusted" | "new" | "changed";
+  /** Whether it already lets this machine's own key in. */
+  readonly admitted: boolean;
+}
+
+export type StorageDevicePlace = Omit<StorageDevice, "id" | "label">;
 
 /**
  * A sealed file on a device, by what opens it: a key only linked machines pass each other, or the
@@ -122,7 +137,25 @@ export class StorageDevices extends Context.Service<
     readonly list: Effect.Effect<ReadonlyArray<StorageDeviceSummary>>;
     readonly add: (
       input: StorageDeviceAddInput,
+      /** The one host key to accept. Left out, the first one seen is trusted from then on. */
+      hostKey?: string,
     ) => Effect.Effect<StorageDeviceSummary, StorageDeviceError>;
+    /**
+     * Another name or place for a device added here, which keeps its id. `verify` can refuse the
+     * new place before anything is saved.
+     */
+    readonly change: (
+      id: string,
+      fields: Partial<StorageDeviceAddInput>,
+      options: {
+        readonly hostKey?: string;
+        readonly verify: (device: StorageDevice) => Effect.Effect<void, StorageDeviceError>;
+      },
+    ) => Effect.Effect<StorageDeviceSummary, StorageDeviceError>;
+    /** Asks for the host key without trusting it. Saves nothing. */
+    readonly check: (
+      place: StorageDevicePlace,
+    ) => Effect.Effect<StorageDeviceCheck, StorageDeviceError>;
     readonly remove: (id: string) => Effect.Effect<StorageDeviceRemoveResult, StorageDeviceError>;
     readonly publicKey: Effect.Effect<string, StorageDeviceError>;
     /** Lets a linked environment's key in to the devices added here, and names those it can use. */
@@ -186,8 +219,11 @@ export class StorageDevices extends Context.Service<
   }
 >()("t3/storageDevices/StorageDevices") {}
 
-const placeOf = (device: Omit<StorageDevice, "id" | "label">) =>
+export const placeOf = (device: StorageDevicePlace) =>
   JSON.stringify([device.host.toLowerCase(), device.port ?? 22, device.username, device.folder]);
+
+const isSameLogin = (one: StorageDevice, other: StorageDevice) =>
+  one.host === other.host && one.port === other.port && one.username === other.username;
 
 /** Within quotes, so a folder's spaces and quotes stay part of its name. */
 const remotePath = (device: StorageDevice, name: string) =>
@@ -325,19 +361,20 @@ const make = Effect.gen(function* () {
    * Nothing from the user's own ssh setup applies: not its aliases, and not its agent, which
    * would offer keys that have nothing to do with this or ask for a fingerprint each hour.
    */
-  const isolatedArgs = [
+  const knownHostsFile = path.join(config.stateDir, "storage-devices-known-hosts");
+  const isolatedArgs = (knownHosts = knownHostsFile) => [
     "-F",
     "none",
     "-o",
-    `UserKnownHostsFile="${path.join(config.stateDir, "storage-devices-known-hosts")}"`,
+    `UserKnownHostsFile="${knownHosts}"`,
     // Trusts a device's host key the first time and refuses a different one after that.
     "-o",
     "StrictHostKeyChecking=accept-new",
     "-o",
     "IdentityAgent=none",
   ];
-  const keyArgs = [
-    ...isolatedArgs,
+  const keyArgs = (knownHosts?: string) => [
+    ...isolatedArgs(knownHosts),
     "-o",
     "IdentitiesOnly=yes",
     "-o",
@@ -354,7 +391,7 @@ const make = Effect.gen(function* () {
 
   const run = (device: StorageDevice, script: string, options: RunSshCommandOptions = {}) =>
     runSshCommand(targetOf(device), {
-      preHostArgs: keyArgs,
+      preHostArgs: keyArgs(),
       batchMode: "yes",
       timeoutMs: Duration.toMillis(READ_TIMEOUT),
       ...options,
@@ -387,8 +424,13 @@ const make = Effect.gen(function* () {
   const all = read.pipe(
     Effect.map((state) => {
       const known = new Map<string, KnownStorageDevice>();
-      for (const { device, sealingKey } of state.own) {
-        known.set(placeOf(device), { device, sharedBy: null, sealingKey });
+      for (const { device, sealingKey, sharedKeys } of state.own) {
+        known.set(placeOf(device), {
+          device,
+          sharedBy: null,
+          sealingKey,
+          sharedWith: sharedKeys.length,
+        });
       }
       for (const { environmentId, label, devices, sealingKeys } of state.shared) {
         for (const device of devices) {
@@ -398,6 +440,7 @@ const make = Effect.gen(function* () {
               device,
               sharedBy: { environmentId, label },
               sealingKey: sealingKeys?.[device.id],
+              sharedWith: 0,
             });
           }
         }
@@ -416,7 +459,7 @@ const make = Effect.gen(function* () {
     return parseDesktopBuild(yield* run(device, `if [ -e ${manifest} ]; then cat ${manifest}; fi`));
   });
 
-  const summarize = ({ device, sharedBy }: Omit<KnownStorageDevice, "sealingKey">) => {
+  const summarize = ({ device, sharedBy }: Pick<KnownStorageDevice, "device" | "sharedBy">) => {
     const manifest = remotePath(device, DESKTOP_BUILD_MANIFEST);
     const vault = remotePath(device, VAULT_FILE);
     return run(
@@ -448,18 +491,81 @@ const make = Effect.gen(function* () {
     );
   };
 
-  const add: StorageDevices["Service"]["add"] = Effect.fn("StorageDevices.add")(function* ({
-    password,
-    ...fields
-  }) {
-    const device: StorageDevice = { ...fields, id: yield* random.uuidV4() };
-    const place = placeOf(device);
-    if ((yield* read).own.some((own) => placeOf(own.device) === place)) {
+  const noAnswer = (host: string) => (cause: unknown) =>
+    new StorageDeviceError({
+      reason: "unreachable",
+      message: `Could not reach ${host} over SSH. Check its address and that SSH is turned on there.`,
+      cause,
+    });
+
+  /** `ssh` itself says which key it would trust, by trusting it in a file of its own. */
+  const askHostKey = Effect.fn("StorageDevices.askHostKey")(
+    function* (place: StorageDevicePlace) {
+      yield* publicKey;
+      const device: StorageDevice = { ...place, id: "", label: "" };
+      const answered = path.join(yield* fs.makeTempDirectoryScoped(), "known-hosts");
+      const admitted = yield* run(device, "true", { preHostArgs: keyArgs(answered) }).pipe(
+        Effect.result,
+      );
+      const line = (yield* fs.readFileString(answered).pipe(Effect.orElseSucceed(() => ""))).trim();
+      const [names, type, blob] = line.split(/\s+/);
+      if (names === undefined || type === undefined || blob === undefined) {
+        return yield* noAnswer(place.host)(
+          Result.isFailure(admitted) ? admitted.failure.cause : undefined,
+        );
+      }
+      const trusted = (yield* fs
+        .readFileString(knownHostsFile)
+        .pipe(Effect.orElseSucceed(() => "")))
+        .split("\n")
+        .filter((entry) => entry.trim() !== "");
+      const isSameHost = (entry: string) =>
+        entry
+          .split(/\s+/)[0]!
+          .split(",")
+          .some((name) => names.split(",").includes(name));
+      const ours = trusted.filter(isSameHost);
+      const check: StorageDeviceCheck = {
+        hostKey: `SHA256:${NodeCrypto.createHash("sha256").update(blob, "base64").digest("base64").replace(/=+$/, "")}`,
+        standing: ours.some((entry) => entry.includes(`${type} ${blob}`))
+          ? "trusted"
+          : ours.length > 0
+            ? "changed"
+            : "new",
+        admitted: Result.isSuccess(admitted),
+      };
+      return {
+        check,
+        trust: writeFileStringAtomically({
+          filePath: knownHostsFile,
+          contents: `${[...trusted.filter((entry) => !isSameHost(entry)), line].join("\n")}\n`,
+        }).pipe(Effect.provide(context), Effect.mapError(storageFailed)),
+      };
+    },
+    Effect.scoped,
+    Effect.catchTags({ PlatformError: (cause) => Effect.fail(storageFailed(cause)) }),
+  );
+  const check: StorageDevices["Service"]["check"] = (place) =>
+    Effect.map(askHostKey(place), (asked) => asked.check);
+
+  /** Trusts `hostKey` when that is what answers, and nothing else. */
+  const trustHostKey = Effect.fnUntraced(function* (place: StorageDevicePlace, hostKey: string) {
+    const asked = yield* askHostKey(place);
+    if (asked.check.standing === "trusted") return;
+    if (asked.check.hostKey !== hostKey) {
       return yield* new StorageDeviceError({
-        reason: "already_added",
-        message: `That folder on ${device.host} is already added.`,
+        reason: "host_key",
+        message: `${place.host} answered with another host key than the one that was confirmed, so nothing was sent to it.`,
       });
     }
+    yield* asked.trust;
+  });
+
+  /** Gets this machine's key accepted there and the folder made. */
+  const letIn = Effect.fn("StorageDevices.letIn")(function* (
+    device: StorageDevice,
+    password: StorageDeviceAddInput["password"],
+  ) {
     const key = yield* publicKey;
     // It may already let this key in: added before, or shared by a linked machine.
     const admitted = yield* run(device, "true").pipe(
@@ -468,14 +574,7 @@ const make = Effect.gen(function* () {
         (error) => error.reason === "key_rejected",
         () => Effect.succeed(false),
       ),
-      Effect.mapError(
-        (error) =>
-          new StorageDeviceError({
-            reason: "unreachable",
-            message: `Could not reach ${device.host} over SSH. Check its address and that SSH is turned on there.`,
-            cause: error.cause,
-          }),
-      ),
+      Effect.mapError((error) => noAnswer(device.host)(error.cause)),
     );
     if (!admitted) {
       if (password === undefined || Redacted.value(password).length === 0) {
@@ -486,7 +585,7 @@ const make = Effect.gen(function* () {
       }
       yield* runSshCommand(targetOf(device), {
         preHostArgs: [
-          ...isolatedArgs,
+          ...isolatedArgs(),
           "-o",
           "PubkeyAuthentication=no",
           "-o",
@@ -536,7 +635,60 @@ const make = Effect.gen(function* () {
           }),
       ),
     );
+  });
+
+  const requireFree = (state: State, device: StorageDevice) =>
+    state.own.some((own) => own.device.id !== device.id && placeOf(own.device) === placeOf(device))
+      ? Effect.fail(
+          new StorageDeviceError({
+            reason: "already_added",
+            message: `That folder on ${device.host} is already added.`,
+          }),
+        )
+      : Effect.void;
+
+  const add: StorageDevices["Service"]["add"] = Effect.fn("StorageDevices.add")(function* (
+    { password, ...fields },
+    hostKey,
+  ) {
+    const device: StorageDevice = { ...fields, id: yield* random.uuidV4() };
+    yield* requireFree(yield* read, device);
+    if (hostKey !== undefined) yield* trustHostKey(device, hostKey);
+    yield* letIn(device, password);
     yield* update((state) => ({ ...state, own: [...state.own, { device, sharedKeys: [] }] }));
+    return yield* summarize({ device, sharedBy: null });
+  });
+
+  const change: StorageDevices["Service"]["change"] = Effect.fn("StorageDevices.change")(function* (
+    id,
+    { password, ...fields },
+    { hostKey, verify },
+  ) {
+    const state = yield* read;
+    const before = state.own.find((own) => own.device.id === id)?.device;
+    if (before === undefined) {
+      return yield* new StorageDeviceError({
+        reason: "storage",
+        message: "That storage device was not added on this machine.",
+      });
+    }
+    const device: StorageDevice = { ...before, ...fields, id };
+    const moved = placeOf(device) !== placeOf(before);
+    if (moved || hostKey !== undefined) {
+      yield* requireFree(state, device);
+      if (hostKey !== undefined) yield* trustHostKey(device, hostKey);
+      yield* letIn(device, password);
+      yield* verify(device);
+    }
+    yield* update((current) => ({
+      ...current,
+      own: current.own.map((own) =>
+        own.device.id === id
+          ? // Linked machines are let in again at their next check.
+            { ...own, device, sharedKeys: isSameLogin(device, before) ? own.sharedKeys : [] }
+          : own,
+      ),
+    }));
     return yield* summarize({ device, sharedBy: null });
   });
 
@@ -549,13 +701,9 @@ const make = Effect.gen(function* () {
         ...current,
         own: current.own.filter(({ device }) => device.id !== id),
       }));
-      const sameLogin = ({ device }: typeof own) =>
-        device.host === own.device.host &&
-        device.port === own.device.port &&
-        device.username === own.device.username;
       // Another folder under the same login still needs the keys.
       const forgetSecret = `rm -f ${secretPath(own.device)} ${recoverablePath(own.device)}`;
-      if (state.own.some((other) => other !== own && sameLogin(other))) {
+      if (state.own.some((other) => other !== own && isSameLogin(other.device, own.device))) {
         yield* run(own.device, forgetSecret).pipe(Effect.ignore({ log: true }));
         return { removed: true, keysRemain: false };
       }
@@ -715,7 +863,7 @@ const make = Effect.gen(function* () {
             "ServerAliveInterval=15",
             "-o",
             "ServerAliveCountMax=3",
-            ...keyArgs,
+            ...keyArgs(),
             "--",
             `${device.username}@${device.host}`,
             ssh(script),
@@ -835,6 +983,8 @@ const make = Effect.gen(function* () {
       Effect.withSpan("StorageDevices.list"),
     ),
     add,
+    change,
+    check,
     remove,
     publicKey,
     shareWith,

@@ -1,0 +1,888 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { describe, expect, it } from "@effect/vitest";
+import type { AuthMcpClientAccess } from "@t3tools/contracts/auth";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
+  ThreadBackupCatchUpResult,
+  ThreadBackupDeleteResult,
+  ThreadBackupOverview,
+  ThreadBackupRestoreResult,
+  ThreadBackupSettingsResult,
+  StorageDevicesReadResult,
+  StorageDeviceUpdateResult,
+} from "@t3tools/contracts/threadBackupTools";
+import type { ThreadBackupLibrary } from "@t3tools/contracts/threadBackup";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
+import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
+import * as Cause from "effect/Cause";
+import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
+import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Logger from "effect/Logger";
+import * as Option from "effect/Option";
+import * as Redacted from "effect/Redacted";
+import * as Ref from "effect/Ref";
+import * as Result from "effect/Result";
+import * as Stream from "effect/Stream";
+import * as Tracer from "effect/Tracer";
+import * as McpSchema from "effect/ai/McpSchema";
+import * as Toolkit from "effect/ai/Toolkit";
+import * as SqlClient from "effect/sql/SqlClient";
+
+import * as ServerSecretStore from "../../../auth/ServerSecretStore.ts";
+import * as ServerConfig from "../../../config.ts";
+import * as DesktopBuilds from "../../../desktopBuilds/DesktopBuilds.ts";
+import * as SigningCertificate from "../../../desktopBuilds/SigningCertificate.ts";
+import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";
+import {
+  carryOn,
+  machine as historyMachine,
+  seedProject,
+  seedThread,
+} from "../../../historyTransfer/HistoryMachine.testkit.ts";
+import * as HistoryTransfer from "../../../historyTransfer/HistoryTransfer.ts";
+import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
+import * as PeerForwarding from "../../../peer/PeerForwarding.ts";
+import * as PeerLinks from "../../../peer/PeerLinks.ts";
+import {
+  descriptorOf,
+  layerLinkingEnvironment,
+  linkTo,
+  servePeer,
+} from "../../../peer/PeerLinks.testkit.ts";
+import * as SecretRequests from "../../../secrets/SecretRequests.ts";
+import * as StorageDevices from "../../../storageDevices/StorageDevices.ts";
+import { HOST_KEY_FILE, layerSshTo } from "../../../storageDevices/StorageDevices.testkit.ts";
+import * as ThreadBackups from "../../../threadBackups/ThreadBackups.ts";
+import * as McpClientInput from "../../McpClientInput.ts";
+import * as McpHttpServer from "../../McpHttpServer.ts";
+import * as McpInvocationContext from "../../McpInvocationContext.ts";
+import * as McpToolAccess from "../../McpToolAccess.ts";
+import { liveThreadShell } from "../../McpToolAccess.testkit.ts";
+import * as userSecrets from "../../userSecrets.ts";
+import * as StorageDeviceHandlers from "../storageDevice/handlers.ts";
+import { StorageDeviceToolkit } from "../storageDevice/tools.ts";
+import * as BackupHandlers from "./handlers.ts";
+import { BackupToolkit } from "./tools.ts";
+
+const PASSWORD = "hunter2-the-password";
+const LATER = "2026-03-02T11:00:00.000Z";
+const LATEST = "2026-03-04T11:00:00.000Z";
+const nas = { label: "nas", host: "nas.local", username: "someone", folder: "shared" };
+const MESSAGES = "orchestration_v2_projection_messages";
+
+interface Results {
+  readonly t3_backup_start: { readonly id: string };
+  readonly t3_backup_status: ThreadBackupOverview;
+  readonly t3_backup_catch_up: typeof ThreadBackupCatchUpResult.Type;
+  readonly t3_backup_settings_update: ThreadBackupSettingsResult;
+  readonly t3_backup_library: ThreadBackupLibrary;
+  readonly t3_backup_restore: ThreadBackupRestoreResult;
+  readonly t3_backup_delete: typeof ThreadBackupDeleteResult.Type;
+  readonly t3_storage_devices_read: typeof StorageDevicesReadResult.Type;
+  readonly t3_storage_device_update: StorageDeviceUpdateResult;
+}
+
+type Failure = { readonly message: string };
+type ToolResult = {
+  readonly isFailure: boolean;
+  readonly result: unknown;
+  readonly encodedResult: unknown;
+};
+
+const AllTools = Toolkit.merge(BackupToolkit, StorageDeviceToolkit);
+const layerRegistrations = Layer.merge(
+  McpHttpServer.toolkitRegistration(BackupToolkit, BackupHandlers.layer),
+  McpHttpServer.toolkitRegistration(StorageDeviceToolkit, StorageDeviceHandlers.layer),
+);
+const instanceId = ProviderInstanceId.make("codex");
+
+/** Everything said or kept outside the secret store, to look for secrets in. */
+const makeEavesdropper = () => {
+  const heard: Array<string> = [];
+  const note = (value: unknown) => {
+    const seen = new WeakSet<object>();
+    const text = JSON.stringify(value, (_, part: unknown) => {
+      if (typeof part === "bigint") return String(part);
+      if (part instanceof Error) return [part.message, part.stack, part.cause];
+      if (typeof part !== "object" || part === null) return part;
+      if (seen.has(part)) return undefined;
+      seen.add(part);
+      return part;
+    });
+    heard.push(text ?? "");
+  };
+  const spans: Array<Tracer.Span> = [];
+  const layer = Layer.merge(
+    Logger.layer([Logger.make(({ message, cause }) => note([message, cause]))]),
+    Layer.succeed(
+      Tracer.Tracer,
+      Tracer.make({
+        span: (options) => {
+          const span = new Tracer.NativeSpan(options);
+          spans.push(span);
+          return span;
+        },
+      }),
+    ),
+  );
+  return {
+    note,
+    layer,
+    everything: Effect.sync(() => {
+      for (const span of spans) {
+        const { status } = span;
+        // As a trace file has it: what a span returned is not kept.
+        note([
+          span.name,
+          [...span.attributes],
+          status._tag === "Ended" && Exit.isFailure(status.exit) && Cause.pretty(status.exit.cause),
+        ]);
+      }
+      return heard.join("\n");
+    }),
+  };
+};
+
+/** Machines that share one storage device, each with the tools an agent there has. */
+const makeFleet = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-backup-tools-" });
+  const home = `${root}/nas`;
+  yield* fs.makeDirectory(home);
+  const ears = makeEavesdropper();
+
+  const machine = Effect.fn("test.machine")(function* (
+    name: string,
+    options: { readonly sharesCertificates?: boolean } = {},
+  ) {
+    const descriptor = descriptorOf(`environment-${name}`, name);
+    const layerLinks = PeerForwarding.layer.pipe(
+      Layer.provideMerge(layerLinkingEnvironment(descriptor)),
+    );
+    const layerThreads = Layer.succeed(ThreadManagementService.ThreadManagementService, {
+      getThreadShell: (id: ThreadId) => Effect.succeed(liveThreadShell(id)),
+    } as never);
+    const context = yield* Layer.build(
+      Layer.mergeAll(
+        ThreadBackups.layer,
+        SecretRequests.layer.pipe(
+          Layer.provide(
+            Layer.succeed(SecretResolver.SecretResolver, {
+              invalidate: () => Effect.void,
+            } as never),
+          ),
+        ),
+        Layer.effect(
+          DesktopBuilds.DesktopBuilds,
+          Effect.map(
+            StorageDevices.StorageDevices,
+            (devices) => ({ storageDevices: devices.list }) as never,
+          ),
+        ),
+        Layer.succeed(SigningCertificate.SigningCertificate, {
+          list: Effect.succeed(options.sharesCertificates === true ? {} : null),
+        } as never),
+        McpProviderSessions.layer,
+      ).pipe(
+        Layer.provideMerge(HistoryTransfer.layer),
+        Layer.provideMerge(
+          Layer.mergeAll(
+            StorageDevices.layer.pipe(Layer.provide(layerSshTo(home, PASSWORD))),
+            ServerSecretStore.layer,
+            layerThreads,
+            Layer.succeed(ServerEnvironment.ServerEnvironment, {
+              getEnvironmentId: Effect.succeed(descriptor.environmentId),
+              getDescriptor: Effect.succeed(descriptor),
+            } as never),
+          ),
+        ),
+        Layer.provideMerge(historyMachine(`${root}/${name}`)),
+        Layer.provideMerge(ears.layer),
+        Layer.fresh,
+      ),
+    );
+    const linking = yield* Layer.build(
+      layerLinks.pipe(Layer.provide(layerThreads), Layer.provideMerge(ears.layer), Layer.fresh),
+    );
+    const sessions = Context.get(context, McpProviderSessions.McpProviderSessions);
+    yield* sessions.showsApprovalRequests(instanceId);
+    /** What the user says when asked, and what they were asked. */
+    const answer = yield* Ref.make(true);
+    const questions = yield* Ref.make<ReadonlyArray<string>>([]);
+    const handlers = yield* Layer.build(
+      Layer.merge(
+        McpToolAccess.HandlersLayer.layer(BackupHandlers.layer),
+        McpToolAccess.HandlersLayer.layer(StorageDeviceHandlers.layer),
+      ).pipe(
+        Layer.provide(Layer.succeedContext(context)),
+        Layer.provide(
+          Layer.succeed(
+            PeerForwarding.PeerForwarding,
+            Context.get(linking, PeerForwarding.PeerForwarding),
+          ),
+        ),
+      ),
+    );
+    const toolkit = yield* AllTools.pipe(Effect.provideContext(handlers));
+    const threadId = ThreadId.make(`thread-of-${name}`);
+
+    /** Calls a tool as an agent in a full-access thread here. Fails as the tool says it did. */
+    const call = <Name extends keyof Results>(
+      tool: Name,
+      args: Readonly<Record<string, unknown>> = {},
+    ): Effect.Effect<Results[Name], { readonly message: string }> =>
+      (
+        toolkit.handle as unknown as (
+          name: string,
+          args: unknown,
+        ) => Effect.Effect<Stream.Stream<ToolResult, Failure>, Failure>
+      )(tool, args).pipe(
+        Effect.flatMap(Stream.runLast),
+        Effect.map(Option.getOrThrow),
+        Effect.tap(({ encodedResult }) => Effect.sync(() => ears.note([args, encodedResult]))),
+        Effect.flatMap(({ isFailure, result }) =>
+          isFailure ? Effect.fail(result as Failure) : Effect.succeed(result),
+        ),
+        Effect.provideContext(context),
+        Effect.provideService(McpInvocationContext.McpInvocationContext, {
+          environmentId: descriptor.environmentId,
+          capabilities: new Set(["orchestration"] as const),
+          issuedAt: 0,
+          requestNamespace: name,
+          thread: {
+            threadId,
+            providerSessionId: `session-${name}`,
+            providerInstanceId: instanceId,
+          },
+          client: undefined,
+        } as never),
+        Effect.provideService(McpClientInput.McpClientInput, {
+          request: Ref.makeUnsafe(undefined),
+          sessions,
+        } as never),
+        Effect.provideService(McpSchema.McpRequestContext, {
+          clientId: 1,
+          protocolVersion: "2025-06-18",
+          clientCapabilities: { elicitation: { form: {} } },
+        } as never),
+        Effect.provideService(McpSchema.McpServerClient, {
+          getClient: Effect.succeed({
+            elicit: ({ message }: { readonly message: string }) =>
+              Effect.gen(function* () {
+                yield* Ref.update(questions, (asked) => [...asked, message]);
+                const approved = yield* Ref.get(answer);
+                yield* sessions.answerApprovalRequests(threadId, message, approved);
+                return { action: approved ? "accept" : "decline" };
+              }),
+          }),
+        } as never),
+      ) as never;
+
+    const secrets = Context.get(context, ServerSecretStore.ServerSecretStore);
+    let typed = 0;
+    /** What `request_secret` leaves once the user typed `value` into its card. */
+    const type = Effect.fn("test.type")(function* (value: string, savedAt?: number) {
+      const id = String((typed += 1)).padStart(32, "0");
+      const now = (yield* DateTime.now).epochMilliseconds;
+      yield* secrets.set(
+        `secret-request-${id}`,
+        new TextEncoder().encode(
+          JSON.stringify({ projectId: "project:mcp-test", value, savedAt: savedAt ?? now }),
+        ),
+      );
+      return `secret-ref:${id}`;
+    });
+    const settle = call("t3_backup_status", { wait: true });
+    return {
+      name,
+      descriptor,
+      context,
+      call,
+      type,
+      answer,
+      asked: Ref.getAndSet(questions, []),
+      run: Effect.provide(context),
+      links: Context.get(linking, PeerLinks.PeerLinks),
+      backups: Context.get(context, ThreadBackups.ThreadBackups),
+      config: Context.get(context, ServerConfig.ServerConfig),
+      settle,
+      addDevice: Effect.gen(function* () {
+        const { device } = yield* call("t3_storage_device_update", {
+          device: nas,
+          passwordRef: yield* type(PASSWORD),
+        });
+        return device!.id;
+      }),
+      backUp: call("t3_backup_start").pipe(Effect.andThen(settle)),
+      count: (id: string) =>
+        Context.get(context, SqlClient.SqlClient)
+          .unsafe<{ readonly n: number }>(
+            `SELECT COUNT(*) AS n FROM ${MESSAGES} WHERE thread_id = ?`,
+            [id],
+          )
+          .pipe(Effect.map((rows) => rows[0]!.n)),
+      threadIds: Context.get(context, SqlClient.SqlClient)
+        .unsafe<{ readonly id: string }>(
+          `SELECT thread_id AS id FROM orchestration_v2_projection_threads WHERE deleted_at IS NULL ORDER BY thread_id`,
+        )
+        .pipe(Effect.map((rows) => rows.map(({ id }) => id))),
+    };
+  });
+  type Machine = Effect.Success<ReturnType<typeof machine>>;
+
+  /** Serves `there` and links `here` to it. */
+  const link = Effect.fn("test.link")(function* (
+    here: Machine,
+    there: Machine,
+    access: AuthMcpClientAccess,
+    tools = true,
+  ) {
+    const NoTools = Toolkit.make();
+    const peer = yield* servePeer(
+      there.descriptor,
+      tools
+        ? layerRegistrations.pipe(Layer.provide(Layer.succeedContext(there.context)))
+        : McpHttpServer.toolkitRegistration(NoTools, McpToolAccess.toLayer(NoTools, {})),
+    );
+    yield* linkTo(here.links, peer, access);
+    return { environmentId: there.descriptor.environmentId };
+  });
+
+  const stored = (name: string) => `${home}/shared/thread-backups/machines/environment-${name}`;
+  return { root, home, machine, link, stored, ears };
+});
+
+/** One machine with two threads backed up. */
+const backedUp = Effect.gen(function* () {
+  const fleet = yield* makeFleet;
+  const old = yield* fleet.machine("old");
+  yield* old.run(
+    Effect.gen(function* () {
+      yield* seedProject("widgets", `${fleet.root}/widgets`);
+      yield* seedThread("one");
+      yield* seedThread("two");
+    }),
+  );
+  const deviceId = yield* old.addDevice;
+  const setUp = yield* old.call("t3_backup_settings_update", { deviceId });
+  yield* old.backUp;
+  const code = yield* old.backups.recoveryCode;
+  yield* old.asked;
+  return { ...fleet, old, deviceId, setUp, code };
+});
+type BackedUp = Effect.Success<typeof backedUp>;
+
+/** Another machine that uses the same backups. */
+const join = Effect.fn("test.join")(function* ({ machine, code }: BackedUp, name: string) {
+  const other = yield* machine(name);
+  const deviceId = yield* other.addDevice;
+  yield* other.call("t3_backup_settings_update", {
+    deviceId,
+    recoveryCodeRef: yield* other.type(code),
+  });
+  yield* other.asked;
+  return { ...other, deviceId };
+});
+
+const services = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodeHttpServer.layerTest);
+const messageOf = <A>(effect: Effect.Effect<A, { readonly message: string }>) =>
+  effect.pipe(
+    Effect.flip,
+    Effect.map(({ message }) => message),
+  );
+
+describe.concurrent("backup tools", () => {
+  it.live("catches threads up, and says which were left alone", () =>
+    Effect.gen(function* () {
+      const fleet = yield* backedUp;
+      const { old } = fleet;
+      const other = yield* join(fleet, "other");
+      yield* other.call("t3_backup_restore", { dryRun: false });
+      yield* other.settle;
+      expect((yield* old.call("t3_backup_catch_up", { dryRun: true })).behind).toEqual({
+        threads: [],
+        updated: 0,
+        leftAlone: 0,
+      });
+      yield* old.call("t3_backup_catch_up");
+      expect((yield* old.settle).transfer).toMatchObject({
+        status: "completed",
+        caughtUpThreads: 0,
+        behindThreadCount: 0,
+      });
+
+      yield* old.run(carryOn("one", LATER));
+      yield* old.run(carryOn("two", LATEST));
+      yield* old.backUp;
+      yield* other.run(carryOn("two", LATER, "here"));
+      const { behind } = yield* other.call("t3_backup_catch_up", { dryRun: true });
+      // Only the messages themselves tell that "two" went on in both places.
+      expect(
+        behind?.threads.toSorted((a, b) => a.threadId.localeCompare(b.threadId)),
+      ).toMatchObject([
+        { threadId: "one", machineLabel: "old" },
+        { threadId: "two", machineLabel: "old" },
+      ]);
+      expect(yield* other.count("one")).toBe(1);
+
+      yield* other.call("t3_backup_catch_up");
+      expect((yield* other.settle).transfer).toMatchObject({
+        status: "completed",
+        caughtUpThreads: 1,
+        behindThreads: [{ threadId: "two" }],
+      });
+      expect(yield* other.count("one")).toBe(2);
+      expect(yield* other.count("two")).toBe(2);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("says why it cannot catch up: off, busy, or no device", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { old, home, machine } = yield* backedUp;
+      const off = yield* machine("off");
+      expect(yield* messageOf(off.call("t3_backup_catch_up"))).toContain("Thread backups are off");
+
+      yield* old.run(carryOn("one", LATER));
+      yield* old.call("t3_backup_start");
+      expect(yield* messageOf(old.call("t3_backup_catch_up"))).toContain("is running");
+      yield* old.settle;
+      yield* fs.rename(`${home}/.ssh`, `${home}/.ssh-away`);
+      expect(yield* messageOf(old.call("t3_backup_catch_up"))).toContain("storage device");
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("changes settings, and asks the user before anything is lost", () =>
+    Effect.gen(function* () {
+      const { old } = yield* backedUp;
+      const changed = yield* old.call("t3_backup_settings_update", {
+        automatic: false,
+        catchUp: true,
+        keepVersions: 3,
+      });
+      expect(changed.settings).toMatchObject({ automatic: false, catchUp: true, keepVersions: 3 });
+      expect(changed.effects.join(" ")).toContain("no longer backed up by themselves");
+      expect(yield* old.asked).toEqual([]);
+
+      yield* old.run(carryOn("one", LATER));
+      yield* old.backUp;
+      yield* Ref.set(old.answer, false);
+      const declined = yield* messageOf(old.call("t3_backup_settings_update", { keepVersions: 1 }));
+      expect(declined).toContain("the user did not confirm");
+      expect(yield* old.asked).toEqual([expect.stringContaining("deletes 1 saved version")]);
+      expect((yield* old.settle).settings?.keepVersions).toBe(3);
+
+      // Said by the agent, a confirmation is none.
+      const { confirmation } = yield* old.call("t3_backup_settings_update", {
+        deviceId: null,
+        dryRun: true,
+      });
+      expect(
+        yield* messageOf(
+          old.call("t3_backup_settings_update", { deviceId: null, approved: confirmation!.id }),
+        ),
+      ).toContain("set by T3 Code itself");
+      yield* Ref.set(old.answer, true);
+      const off = yield* old.call("t3_backup_settings_update", { deviceId: null });
+      expect(off.settings.deviceId).toBeNull();
+      expect(yield* old.asked).toEqual([expect.stringContaining("Stop backing up old?")]);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("restores a missing thread, and an earlier version both ways", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const fleet = yield* backedUp;
+      const { old, stored } = fleet;
+      const fresh = yield* join(fleet, "fresh");
+      const { machines, threads } = yield* fresh.call("t3_backup_library");
+      expect(machines).toMatchObject([{ label: "old", threads: 2, own: false }]);
+      expect(threads.map(({ here }) => here)).toEqual(["absent", "absent"]);
+      const only = { threadIds: ["one"], machineId: machines[0]!.environmentId };
+      expect(
+        (yield* fresh.call("t3_backup_restore", { ...only, dryRun: true })).preview,
+      ).toMatchObject({ newThreads: 1 });
+      expect(yield* fresh.threadIds).toEqual([]);
+      yield* fresh.call("t3_backup_restore", { ...only, dryRun: false });
+      expect((yield* fresh.settle).transfer).toMatchObject({ status: "completed", threadsDone: 1 });
+      expect(yield* fresh.threadIds).toEqual(["one"]);
+
+      yield* old.run(carryOn("one", LATER));
+      yield* old.backUp;
+      const { thread } = yield* old.call("t3_backup_status", { threadId: "one" });
+      const version = { threadIds: ["one"], versionId: thread!.versions[1]!.id };
+      expect(
+        yield* messageOf(old.call("t3_backup_restore", { ...version, dryRun: true })),
+      ).toContain("Ask the user which");
+      yield* old.call("t3_backup_restore", { ...version, mode: "copy", dryRun: false });
+      yield* old.settle;
+      const copy = (yield* old.threadIds).find((id) => id.startsWith("one-"))!;
+      expect(yield* old.count(copy)).toBe(1);
+
+      const replace = { ...version, mode: "replace" };
+      const preview = yield* old.call("t3_backup_restore", { ...replace, dryRun: true });
+      expect(preview.exact?.threads).toMatchObject([{ threadId: "one", messagesHere: 2 }]);
+      expect(preview.effects?.[0]).toContain("backed up first");
+
+      yield* old.call("t3_backup_restore", { ...replace, dryRun: false });
+      expect((yield* old.settle).transfer).toMatchObject({ status: "completed" });
+      expect(yield* old.count("one")).toBe(1);
+
+      // The copy made first does not arrive, so the thread stays.
+      yield* old.run(carryOn("one", LATEST, "again"));
+      yield* fs.chmod(`${stored("old")}/objects`, 0o500);
+      yield* old.call("t3_backup_restore", { ...replace, dryRun: false });
+      expect((yield* old.settle).transfer).toMatchObject({ status: "failed" });
+      expect(yield* old.count("one")).toBe(2);
+      yield* fs.chmod(`${stored("old")}/objects`, 0o700);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("deletes one machine's backups only when the user says so, and never the only copy", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const fleet = yield* backedUp;
+      const { old, stored } = fleet;
+      const other = yield* join(fleet, "other");
+      const target = { machineId: old.descriptor.environmentId };
+      const only = yield* other.call("t3_backup_delete", { ...target, dryRun: true });
+      expect(only).toMatchObject({ confirmation: null, preview: { onlyCopyCount: 2 } });
+      expect(
+        yield* messageOf(other.call("t3_backup_delete", { ...target, dryRun: false })),
+      ).toContain("have no other copy");
+
+      yield* other.call("t3_backup_restore", { dryRun: false });
+      yield* other.settle;
+      yield* other.backUp;
+      const { preview, confirmation } = yield* other.call("t3_backup_delete", {
+        ...target,
+        dryRun: true,
+      });
+      expect(preview).toMatchObject({ refusal: null, threads: 2, versions: 2 });
+      expect(
+        yield* messageOf(
+          other.call("t3_backup_delete", { ...target, dryRun: false, approved: confirmation!.id }),
+        ),
+      ).toContain("set by T3 Code itself");
+      yield* Ref.set(other.answer, false);
+      expect(
+        yield* messageOf(other.call("t3_backup_delete", { ...target, dryRun: false })),
+      ).toContain("did not confirm");
+      expect(yield* fs.exists(`${stored("old")}/manifest`)).toBe(true);
+
+      yield* Ref.set(other.answer, true);
+      yield* other.asked;
+      expect(yield* other.call("t3_backup_delete", { ...target, dryRun: false })).toMatchObject({
+        deleted: true,
+      });
+      expect(yield* other.asked).toEqual([
+        expect.stringContaining("Delete all backups of old from nas?"),
+      ]);
+      expect(yield* fs.exists(stored("old"))).toBe(false);
+      expect(yield* fs.exists(`${stored("other")}/manifest`)).toBe(true);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("never lets an agent have or send a recovery code or a password", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { old, setUp, code, machine, ears } = yield* backedUp;
+      expect(setUp.changed).toBe(true);
+      expect(setUp.effects[0]).toContain("Recovery code → Show…");
+
+      const fresh = yield* machine("fresh");
+      const deviceId = yield* fresh.addDevice;
+      expect(yield* messageOf(fresh.call("t3_backup_settings_update", { deviceId }))).toContain(
+        "request_secret",
+      );
+      const use = (recoveryCodeRef: string) =>
+        fresh.call("t3_backup_settings_update", { deviceId, recoveryCodeRef });
+      // Not through `call`, which notes what was sent.
+      const other = code.startsWith("A") ? code.replace("A", "B") : `A${code.slice(1)}`;
+      const wrong = yield* fresh.type(other);
+      expect(yield* messageOf(use(wrong))).toContain("doesn't open these backups");
+      expect(yield* messageOf(use(wrong))).not.toContain("doesn't open");
+      expect(yield* messageOf(use(yield* fresh.type(code, 0)))).toMatch(/expired|no longer/);
+      expect((yield* fresh.settle).settings?.deviceId).toBeNull();
+      const right = yield* fresh.type(code);
+      expect((yield* use(right)).settings.deviceId).toBe(deviceId);
+      expect(yield* fresh.backups.recoveryCode).toBe(code);
+      expect(yield* messageOf(use(right))).not.toBe("");
+
+      const heard = yield* ears.everything;
+      const files = yield* Effect.forEach([old, fresh], ({ config }) =>
+        Effect.gen(function* () {
+          const names = yield* fs.readDirectory(config.stateDir, { recursive: true });
+          const texts = yield* Effect.forEach(
+            names.map((name) => `${config.stateDir}/${name}`),
+            (file) =>
+              file.startsWith(config.secretsDir)
+                ? Effect.succeed("")
+                : fs.readFileString(file, "latin1").pipe(Effect.orElseSucceed(() => "")),
+          );
+          expect(texts.length).toBeGreaterThan(3);
+          return texts.join("\n");
+        }),
+      );
+      expect(heard).toContain("request_secret");
+      for (const [where, text] of [heard, ...files].entries()) {
+        for (const [which, secret] of [code, code.replaceAll("-", ""), other, PASSWORD].entries()) {
+          const at = text.indexOf(secret);
+          expect([where, which, at < 0 ? "" : text.slice(Math.max(0, at - 300), at)]).toEqual([
+            where,
+            which,
+            "",
+          ]);
+        }
+      }
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("refuses a plain code without repeating it", () =>
+    Effect.gen(function* () {
+      const { old, code, deviceId } = yield* backedUp;
+      for (const args of [{ recoveryCodeRef: code }, { recoveryCode: code }]) {
+        const message = yield* messageOf(
+          old.call("t3_backup_settings_update", { deviceId, ...args }),
+        );
+        expect(message).toContain("not used");
+        expect(message).not.toContain(code);
+      }
+      const message = yield* messageOf(
+        old.call("t3_storage_device_update", {
+          device: { ...nas, folder: "else" },
+          passwordRef: PASSWORD,
+        }),
+      );
+      expect(message).not.toContain(PASSWORD);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("adds a device only with a host key the user trusts, and its password", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { home, machine } = yield* makeFleet;
+      const mac = yield* machine("mac", { sharesCertificates: true });
+      const add = { device: nas };
+      const planned = yield* mac.call("t3_storage_device_update", { ...add, dryRun: true });
+      expect(planned).toMatchObject({ needsPassword: true, changed: false });
+      expect(planned.confirmation?.question).toMatch(/SHA256:/);
+      expect(planned.effects.join(" ")).toMatch(/signing certificates/);
+      expect(yield* messageOf(mac.call("t3_storage_device_update", add))).toContain(
+        "request_secret",
+      );
+
+      yield* Ref.set(mac.answer, false);
+      const passwordRef = yield* mac.type(PASSWORD);
+      expect(
+        yield* messageOf(mac.call("t3_storage_device_update", { ...add, passwordRef })),
+      ).toContain("did not confirm");
+      expect(yield* fs.exists(`${home}/.ssh`)).toBe(false);
+      yield* Ref.set(mac.answer, true);
+      yield* mac.asked;
+      const { device } = yield* mac.call("t3_storage_device_update", { ...add, passwordRef });
+      expect(yield* mac.asked).toHaveLength(1);
+      expect(device).toMatchObject({ label: "nas", host: "nas.local" });
+      const deviceId = device!.id;
+      const wrong = yield* mac.type("wrong");
+      yield* fs.remove(`${home}/.ssh`, { recursive: true });
+      expect(
+        yield* messageOf(
+          mac.call("t3_storage_device_update", { deviceId, device: {}, passwordRef: wrong }),
+        ),
+      ).toContain("did not accept");
+
+      // Another key answers: nothing goes there until the user trusts that one too.
+      yield* fs.writeFileString(`${home}/${HOST_KEY_FILE}`, "YW5vdGhlciBrZXk=");
+      expect((yield* mac.call("t3_storage_devices_read")).devices[0]).toMatchObject({
+        status: "unreachable",
+      });
+      const again = { deviceId, device: {}, passwordRef: yield* mac.type(PASSWORD) };
+      yield* Ref.set(mac.answer, false);
+      yield* messageOf(mac.call("t3_storage_device_update", again));
+      expect(yield* mac.asked).toEqual([expect.stringContaining("not the one trusted before")]);
+      expect(yield* fs.exists(`${home}/.ssh`)).toBe(false);
+      yield* Ref.set(mac.answer, true);
+      yield* mac.call("t3_storage_device_update", again);
+      expect((yield* mac.call("t3_storage_devices_read")).devices[0]).toMatchObject({
+        id: deviceId,
+        status: "reachable",
+      });
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("changes and removes a device without losing what lives on it", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const { home, old, deviceId } = yield* backedUp;
+      const change = (device: unknown) =>
+        old.call("t3_storage_device_update", { deviceId, device });
+      expect((yield* change({ label: "attic nas" })).device).toMatchObject({ label: "attic nas" });
+      expect(yield* messageOf(change({ folder: "elsewhere" }))).toContain("not at that place");
+      yield* fs.copy(`${home}/shared`, `${home}/moved`);
+      expect((yield* change({ folder: "moved" })).device).toMatchObject({ folder: "moved" });
+      expect((yield* old.backUp).status).toMatchObject({ error: null, state: "ready" });
+
+      yield* old.backups.storeThreads([ThreadId.make("one")]);
+      yield* old.settle;
+      expect(yield* messageOf(change(null))).toContain("t3_thread_store");
+      yield* old.backups.bringBackThreads([ThreadId.make("one")]);
+      yield* old.settle;
+      yield* old.asked;
+      const removed = yield* change(null);
+      expect(yield* old.asked).toEqual([expect.stringContaining("Remove the storage device")]);
+      expect(removed).toMatchObject({ device: null, changed: true });
+      expect((yield* old.settle).settings?.deviceId).toBeNull();
+      expect(yield* fs.exists(`${home}/moved/thread-backups/vault.json`)).toBe(true);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("does all of it on a linked machine with full access, asking the user here", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const fleet = yield* backedUp;
+      const { old, code, link, stored, ears } = fleet;
+      const there = yield* fleet.machine("there");
+      const on = yield* link(old, there, "full-access");
+
+      const passwordRef = yield* old.type(PASSWORD);
+      const { device } = yield* old.call("t3_storage_device_update", {
+        ...on,
+        device: nas,
+        passwordRef,
+      });
+      expect(yield* old.asked).toEqual([expect.stringContaining("Trust the storage device")]);
+      const deviceId = device!.id;
+      expect(
+        yield* messageOf(old.call("t3_backup_settings_update", { ...on, deviceId })),
+      ).toContain("request_secret");
+      expect(
+        yield* messageOf(
+          old.call("t3_backup_settings_update", {
+            ...on,
+            deviceId,
+            recoveryCodeRef: yield* old.type(`${code}A`),
+          }),
+        ),
+      ).toContain("doesn't open these backups");
+      const set = yield* old.call("t3_backup_settings_update", {
+        ...on,
+        deviceId,
+        recoveryCodeRef: yield* old.type(code),
+      });
+      expect(set.settings.deviceId).toBe(deviceId);
+      expect(yield* there.backups.recoveryCode).toBe(code);
+
+      yield* old.call("t3_backup_restore", { ...on, dryRun: false });
+      expect((yield* old.call("t3_backup_status", { ...on, wait: true })).transfer).toMatchObject({
+        status: "completed",
+        threadsDone: 2,
+      });
+      yield* old.call("t3_backup_start", on);
+      yield* old.call("t3_backup_status", { ...on, wait: true });
+      yield* old.run(carryOn("one", LATER));
+      yield* old.backUp;
+      yield* old.call("t3_backup_catch_up", on);
+      expect((yield* old.call("t3_backup_status", { ...on, wait: true })).transfer).toMatchObject({
+        caughtUpThreads: 1,
+      });
+      expect(yield* there.count("one")).toBe(2);
+      expect((yield* old.call("t3_backup_library", on)).machines).toHaveLength(2);
+
+      const target = { ...on, machineId: there.descriptor.environmentId, dryRun: false };
+      yield* Ref.set(old.answer, false);
+      expect(yield* messageOf(old.call("t3_backup_delete", target))).toContain("did not confirm");
+      expect(yield* fs.exists(stored("there"))).toBe(true);
+      yield* Ref.set(old.answer, true);
+      expect(yield* old.call("t3_backup_delete", target)).toMatchObject({ deleted: true });
+      expect(yield* fs.exists(stored("there"))).toBe(false);
+      expect(yield* fs.exists(`${stored("old")}/manifest`)).toBe(true);
+
+      yield* old.asked;
+      yield* old.call("t3_storage_device_update", { ...on, deviceId, device: null });
+      expect(yield* old.asked).toEqual([expect.stringContaining("there then has no backups")]);
+      expect(yield* there.asked).toEqual([]);
+      const heard = yield* ears.everything;
+      for (const secret of [code, code.replaceAll("-", ""), PASSWORD]) {
+        expect(heard.includes(secret)).toBe(false);
+      }
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("does none of it over a link below full access, or with an older T3 Code", () =>
+    Effect.gen(function* () {
+      const fleet = yield* backedUp;
+      const { old, code, deviceId } = fleet;
+      const limited = yield* fleet.machine("limited");
+      yield* limited.addDevice;
+      const on = yield* fleet.link(limited, old, "auto");
+      const secrets = {
+        recoveryCodeRef: yield* limited.type(code),
+        passwordRef: yield* limited.type(PASSWORD),
+      };
+      const before = yield* old.call("t3_backup_status");
+      const calls = [
+        limited.call("t3_backup_start", on),
+        limited.call("t3_backup_status", on),
+        limited.call("t3_backup_catch_up", on),
+        limited.call("t3_backup_catch_up", { ...on, dryRun: true }),
+        limited.call("t3_backup_settings_update", { ...on, automatic: false }),
+        limited.call("t3_backup_settings_update", {
+          ...on,
+          deviceId,
+          recoveryCodeRef: secrets.recoveryCodeRef,
+        }),
+        limited.call("t3_backup_library", on),
+        limited.call("t3_backup_restore", { ...on, dryRun: false }),
+        limited.call("t3_backup_delete", {
+          ...on,
+          machineId: old.descriptor.environmentId,
+          dryRun: false,
+        }),
+        limited.call("t3_storage_devices_read", on),
+        limited.call("t3_storage_device_update", {
+          ...on,
+          device: { ...nas, folder: "else" },
+          passwordRef: secrets.passwordRef,
+        }),
+        limited.call("t3_storage_device_update", { ...on, deviceId, device: null }),
+      ];
+      for (const made of calls) {
+        expect(
+          Result.isFailure(yield* Effect.result(made as Effect.Effect<unknown, Failure>)),
+        ).toBe(true);
+      }
+      expect(yield* old.call("t3_backup_status")).toEqual(before);
+      expect(yield* limited.asked).toHaveLength(1);
+      // Refused before it was read, the secret can still be used.
+      expect(
+        Redacted.value(
+          (yield* userSecrets.read("recoveryCodeRef", secrets.recoveryCodeRef).pipe(
+            Effect.provideContext(limited.context),
+            Effect.provideService(McpInvocationContext.McpInvocationContext, {
+              capabilities: new Set(["orchestration"]),
+              thread: { threadId: ThreadId.make("thread-of-limited") },
+            } as never),
+          ))!,
+        ),
+      ).toBe(code);
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+
+  it.live("says so when the linked machine's T3 Code is too old", () =>
+    Effect.gen(function* () {
+      const fleet = yield* makeFleet;
+      const here = yield* fleet.machine("here");
+      const dated = yield* fleet.machine("dated");
+      const there = yield* fleet.link(here, dated, "full-access", false);
+      expect(yield* messageOf(here.call("t3_backup_catch_up", there))).toContain("too old");
+    }).pipe(Effect.scoped, Effect.provide(services)),
+  );
+});
