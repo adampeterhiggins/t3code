@@ -14,6 +14,7 @@ import { desktopWslStateAtom } from "~/state/desktopWslState";
 import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
 import { usePeerLinkHosts } from "~/state/peerLinks";
 import { useMacDesktopApps } from "~/state/desktopUpdateSetup";
+import { useSettingsSyncHosts } from "~/state/settingsSync";
 import { useStorageDeviceHosts } from "~/state/storageDevices";
 import { useEnvironmentQuery } from "~/state/query";
 import { useEnvironmentScope } from "~/state/session";
@@ -87,6 +88,7 @@ export function useAvailableSettingsSearchItems(scopeSearch: SettingsScopeSearch
   const canMaintain = useEnvironmentScope(primaryEnvironmentId, AuthEnvironmentMaintainScope);
   const hasPeerLinkHost = usePeerLinkHosts().length > 0;
   const hasMacUpdatesHost = useMacDesktopApps().some(({ app }) => app === "can_set_up");
+  const hasSettingsSyncHost = useSettingsSyncHosts().length > 0;
   const hasStorageDeviceHost = useStorageDeviceHosts().length > 0;
   const hasThreadBackupsEnvironment =
     environments.some(
@@ -127,6 +129,7 @@ export function useAvailableSettingsSearchItems(scopeSearch: SettingsScopeSearch
     managedTunnelActive,
     hasPeerLinkHost,
     hasMacUpdatesHost,
+    hasSettingsSyncHost,
     hasStorageDeviceHost,
     hasThreadBackupsEnvironment,
     hasFastWorktreeCheckoutEnvironment,

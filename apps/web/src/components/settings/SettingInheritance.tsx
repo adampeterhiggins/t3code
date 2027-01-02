@@ -19,6 +19,7 @@ import { mSource, msg, T, useGT, useMessages, plural, part, type Msg } from "gt-
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import type { EnvironmentPresentation } from "../../state/environments";
+import type { SettingSync } from "../../state/settingsSync";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { resolveEnvModeLabel, WORKTREE_SUBMODULES_LABELS } from "../BranchToolbar.logic";
 import { PULL_REQUEST_MERGE_METHOD_LABELS } from "../pullRequest/pullRequestDetail.logic";
@@ -32,6 +33,7 @@ import {
   overrideChangesField,
   pickSettingField,
 } from "./scopedSettings";
+import { SettingSyncControls } from "./SettingSyncControls";
 import { settingsScopeEnvironmentLabels } from "./settingsScopeAxis";
 import { useUpdateScopedSettings } from "./useScopedSettings";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -296,6 +298,7 @@ export function SettingInheritance({
   canApplyToAll,
   overridingProjects = [],
   onClearOverrides,
+  sync = null,
 }: {
   state: SettingInheritanceState;
   summary: string;
@@ -309,6 +312,8 @@ export function SettingInheritance({
   canApplyToAll: boolean;
   overridingProjects?: readonly SettingOverridingProject[];
   onClearOverrides?: (entries: readonly ProjectOverrideEntry[]) => void;
+  /** Null where settings sync is off, or has nothing to say about this row. */
+  sync?: SettingSync | null;
 }) {
   const messages = useMessages();
   const gt = useGT();
@@ -326,6 +331,11 @@ export function SettingInheritance({
           },
         )}`
       : summary;
+  const syncState = sync === null || sync.view === "never" ? null : sync.view;
+  const label =
+    syncState === null || syncState.state === "synced"
+      ? overrideSummary
+      : gt`${{ summary: overrideSummary }} · ${{ sync: syncState.summary }}`;
   const chains = targets.flatMap((target) => {
     const environment = environments.find(
       (candidate) => candidate.environmentId === target.environmentId,
@@ -394,18 +404,18 @@ export function SettingInheritance({
               <Button
                 size="icon-micro"
                 variant="ghost-muted"
-                aria-label={gt`${{ overrideSummary }}. Show where this value comes from`}
+                aria-label={gt`${{ overrideSummary: label }}. Show where this value comes from`}
               />
             }
           />
         }
-        label={overrideSummary}
+        label={label}
       >
         <LayersIcon
           className={cn(
             "size-3",
             state === "overridden" && "text-primary",
-            state === "mixed" && "text-warning",
+            (state === "mixed" || syncState?.state === "attention") && "text-warning",
           )}
         />
       </SharedTooltipTrigger>
@@ -640,6 +650,7 @@ export function SettingInheritance({
               </section>
             );
           })}
+          {sync === null ? null : <SettingSyncControls sync={sync} partial={field !== undefined} />}
         </div>
       </PopoverPopup>
     </Popover>

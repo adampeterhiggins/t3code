@@ -60,6 +60,7 @@ import { ConnectDeviceApprovalSettings } from "./ConnectDeviceApprovalSettings";
 import { EnvironmentsMap } from "./EnvironmentsMap";
 import { DesktopUpdatesSettings } from "./DesktopUpdatesSettings";
 import { LinkedEnvironmentsSettings } from "./LinkedEnvironmentsSettings";
+import { SettingsSyncSettings } from "./SettingsSyncSettings";
 import { StorageDevicesSettings } from "./StorageDevicesSettings";
 import { type AddEnvironmentPrefill, addEnvironmentPrefillAtom } from "~/state/linkedThreadView";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
@@ -1761,6 +1762,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             />
           ))
         : null}
+      <SettingsSyncSettings />
       <DesktopUpdatesSettings />
       <StorageDevicesSettings />
       <LoadBalancingSettings environments={loadBalancingEnvironments} />

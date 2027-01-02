@@ -79,6 +79,8 @@ function RowBody(props: {
   readonly disabled?: boolean;
   /** Cuts the description off after one line. */
   readonly oneLine?: boolean;
+  /** The description says what to look out for. */
+  readonly warns?: boolean;
   readonly trailing?: ReactNode;
 }) {
   const theme = useTheme();
@@ -114,7 +116,11 @@ function RowBody(props: {
           {props.title}
         </Text>
         {props.description === undefined ? null : (
-          <Text fontSize={14} color={theme.muted} numberOfLines={props.oneLine === true ? 1 : 0}>
+          <Text
+            fontSize={14}
+            color={props.warns === true ? theme.warningForeground : theme.muted}
+            numberOfLines={props.oneLine === true ? 1 : 0}
+          >
             {props.description}
           </Text>
         )}
@@ -180,6 +186,8 @@ export function ToggleRow(props: {
   readonly icon?: string;
   readonly title: string;
   readonly description?: string;
+  /** The description says what to look out for. */
+  readonly warns?: boolean;
   readonly value: boolean | null;
   readonly disabled?: boolean;
   readonly onChange: (value: boolean) => void;
@@ -191,6 +199,7 @@ export function ToggleRow(props: {
       {...(props.icon === undefined ? {} : { icon: props.icon })}
       title={props.title}
       {...(props.description === undefined ? {} : { description: props.description })}
+      warns={props.warns === true}
       disabled={disabled}
       trailing={
         <Switch

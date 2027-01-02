@@ -84,6 +84,7 @@ export interface SettingsSearchItem {
   readonly managedTunnelOnly?: boolean;
   readonly peerLinksOnly?: boolean;
   readonly macUpdatesOnly?: boolean;
+  readonly settingsSyncOnly?: boolean;
   readonly storageDevicesOnly?: boolean;
   readonly threadBackupsOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
@@ -109,6 +110,7 @@ export interface SettingsSearchAvailability {
   readonly managedTunnelActive?: boolean;
   readonly hasPeerLinkHost?: boolean;
   readonly hasMacUpdatesHost?: boolean;
+  readonly hasSettingsSyncHost?: boolean;
   readonly hasStorageDeviceHost?: boolean;
   readonly hasThreadBackupsEnvironment?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
@@ -2180,6 +2182,16 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
+    id: "settings-sync",
+    settingsSyncOnly: true,
+    title: msg("Settings sync"),
+    to: "/settings/connections",
+    targetId: "settings-sync",
+    searchTerms: [
+      msg("same settings on every machine computers fleet keep in sync exceptions share"),
+    ],
+  },
+  {
     id: "mac-updates",
     macUpdatesOnly: true,
     title: msg("Updates on your Macs"),
@@ -2650,6 +2662,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.managedTunnelOnly || availability.managedTunnelActive === true) &&
       (!item.peerLinksOnly || availability.hasPeerLinkHost === true) &&
       (!item.macUpdatesOnly || availability.hasMacUpdatesHost === true) &&
+      (!item.settingsSyncOnly || availability.hasSettingsSyncHost === true) &&
       (!item.storageDevicesOnly || availability.hasStorageDeviceHost === true) &&
       (!item.threadBackupsOnly || availability.hasThreadBackupsEnvironment === true) &&
       (!item.fastWorktreeCheckoutOnly ||

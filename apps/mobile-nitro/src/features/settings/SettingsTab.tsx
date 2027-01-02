@@ -1,3 +1,4 @@
+import { syncedSettingName } from "@t3tools/client-runtime/settings-sync-view";
 import { TEXT_SETTINGS } from "@t3tools/client-runtime/settings-text";
 import { sourceControlProviderName } from "@t3tools/client-runtime/source-control-clients";
 import { msg } from "gt-i18n";
@@ -40,6 +41,12 @@ import { LinkedEnvironmentsScreen } from "./LinkedEnvironmentsScreen.tsx";
 import { LinkEnvironmentScreen } from "./LinkEnvironmentScreen.tsx";
 import { ThreadBackupsScreen } from "./ThreadBackupsScreen.tsx";
 import { DesktopUpdatesScreen } from "./DesktopUpdatesScreen.tsx";
+import {
+  SettingsSyncPreviewScreen,
+  SettingsSyncScreen,
+  SyncedSettingScreen,
+  SyncedSettingsScreen,
+} from "./SettingsSyncScreens.tsx";
 import { StorageDeviceNewScreen, StorageDevicesScreen } from "./StorageDevicesScreens.tsx";
 import { PullRequestRoutingScreen } from "./PullRequestRoutingScreen.tsx";
 import { ThemeEditorScreen } from "./ThemeEditorScreen.tsx";
@@ -120,6 +127,10 @@ const StandardEnvironmentDiagnosisScreen = standardSettings(EnvironmentDiagnosis
 const StandardLinkedEnvironmentsScreen = standardSettings(LinkedEnvironmentsScreen);
 const StandardThreadBackupsScreen = standardSettings(ThreadBackupsScreen);
 const StandardDesktopUpdatesScreen = standardSettings(DesktopUpdatesScreen);
+const StandardSettingsSyncScreen = standardSettings(SettingsSyncScreen);
+const StandardSettingsSyncPreviewScreen = standardSettings(SettingsSyncPreviewScreen);
+const StandardSyncedSettingsScreen = standardSettings(SyncedSettingsScreen);
+const StandardSyncedSettingScreen = standardSettings(SyncedSettingScreen);
 const StandardStorageDevicesScreen = standardSettings(StorageDevicesScreen);
 const StandardPullRequestRoutingScreen = standardSettings(PullRequestRoutingScreen);
 const StandardNotificationsScreen = standardSettings(NotificationsScreen);
@@ -201,6 +212,26 @@ export function SettingsTab() {
         name="DesktopUpdates"
         component={StandardDesktopUpdatesScreen}
         options={{ title: m(msg("Desktop updates")) }}
+      />
+      <SettingsStack.Screen
+        name="SettingsSync"
+        component={StandardSettingsSyncScreen}
+        options={{ title: m(msg("Settings sync")) }}
+      />
+      <SettingsStack.Screen
+        name="SettingsSyncPreview"
+        component={StandardSettingsSyncPreviewScreen}
+        options={{ title: m(msg("What changes")) }}
+      />
+      <SettingsStack.Screen
+        name="SyncedSettings"
+        component={StandardSyncedSettingsScreen}
+        options={{ title: m(msg("Synced settings")) }}
+      />
+      <SettingsStack.Screen
+        name="SyncedSetting"
+        component={StandardSyncedSettingScreen}
+        options={({ route }) => ({ title: syncedSettingName(route.params, m) })}
       />
       <SettingsStack.Screen
         name="StorageDevices"

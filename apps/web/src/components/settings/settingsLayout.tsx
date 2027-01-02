@@ -28,6 +28,7 @@ import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { useSettingSync } from "../../state/settingsSync";
 import { useOptionalSettingsScope } from "./SettingsScopeContext";
 import { SettingsScopeSentence } from "./SettingsScopeSentence";
 import {
@@ -484,6 +485,10 @@ export function SettingsRow({
           : customized
             ? { state: "environment", summary: gt`Set on the environment` }
             : { state: "default", summary: gt`Built-in default` };
+  const sync = useSettingSync(
+    context?.connectedEnvironments ?? [],
+    context && serverScoped && !isProjectScope ? settingKeys : EMPTY_SETTING_KEYS,
+  );
   const renderedInheritance =
     context && serverScoped && settingKeys.length > 0 ? (
       <SettingInheritance
@@ -496,6 +501,7 @@ export function SettingsRow({
         // Actions save together with their shortcuts, on their own page.
         canApplyToAll={writable && !settingKeys.includes("defaultProjectScripts")}
         overridingProjects={overridingProjects}
+        sync={sync}
         {...(canWriteSettings
           ? {
               onClearOverrides: (entries: readonly ProjectOverrideEntry[]) =>
@@ -536,6 +542,7 @@ export function SettingsRow({
                   // Values set right here explain nothing new, so their marker waits for hover or focus.
                   (inheritance.state === "default" || inheritance.state === "environment") &&
                     overridingProjects.length === 0 &&
+                    (sync === null || sync.view === "never" || sync.view.state === "synced") &&
                     "opacity-0 group-hover/settings-row:opacity-100 has-focus-visible:opacity-100 has-data-popup-open:opacity-100",
                 )}
               >
