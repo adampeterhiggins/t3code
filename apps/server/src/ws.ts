@@ -4573,7 +4573,7 @@ const layerWsRpc = (
             threadBackups.thread(threadId, refresh === true),
           [WS_METHODS.threadBackupsPreviewRestore]: (input) => threadBackups.previewRestore(input),
           [WS_METHODS.threadBackupsRestore]: (input) => threadBackups.restore(input),
-          [WS_METHODS.threadBackupsCatchUp]: () => threadBackups.catchUp,
+          [WS_METHODS.threadBackupsCatchUp]: () => threadBackups.catchUp(),
           [WS_METHODS.threadBackupsStoreThreads]: ({ threadIds }) =>
             threadBackups.storeThreads(threadIds),
           [WS_METHODS.threadBackupsBringBackThreads]: ({ threadIds }) =>

@@ -580,6 +580,10 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Catch up", "Catching up", "Caught up", "threads from other machines"],
     "backup-catch-up",
   ),
+  t3_backup_compare: tool(
+    ["Compare", "Comparing", "Compared", "copies of a thread"],
+    "backup-status",
+  ),
   t3_backup_settings_update: tool(
     ["Change", "Changing", "Changed", "thread backup settings"],
     "backup-settings",

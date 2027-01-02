@@ -26,6 +26,7 @@ import {
   ThreadBackupStatus,
   ThreadBackupVersion,
 } from "./threadBackup.ts";
+import { TransferProgress } from "./transferProgress.ts";
 
 /**
  * What agents and `t3 backup` send and get back. `environmentId` is the machine that does it, and
@@ -87,6 +88,8 @@ export const ThreadBackupStatusInput = Schema.Struct({
   threadId: Schema.optionalKey(ThreadId),
   wait: Schema.optionalKey(Schema.Boolean),
   cancel: Schema.optionalKey(Schema.Boolean),
+  /** Stays on the machine of the thread that asks; another one is not told. */
+  notifyOnCompletion: Schema.optional(Schema.Boolean),
 });
 
 /** `follow` does as the machine's settings say, or the thread a subagent or side chat is part of. */
@@ -111,6 +114,8 @@ export const ThreadBackupOverview = Schema.Struct({
   settings: Schema.optionalKey(ThreadBackupSettings),
   /** The running or last restore or catch-up since the server started. */
   transfer: Schema.optionalKey(Schema.NullOr(HistoryTransferJob)),
+  /** For `notifyOnCompletion`: whether a message will follow. False when nothing runs anymore. */
+  willNotify: Schema.optionalKey(Schema.Boolean),
   thread: Schema.optionalKey(
     Schema.Struct({
       ...ThreadBackupDetail.fields,
@@ -134,17 +139,118 @@ export const ThreadBackupBehind = Schema.Struct({
   ),
   updated: NonNegativeInt,
   leftAlone: NonNegativeInt,
+  /** Of the threads asked for by name, those with nothing to catch up, and why in words. */
+  notBehind: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        threadId: ThreadId,
+        title: Schema.NullOr(Schema.String),
+        because: Schema.String,
+      }),
+    ),
+  ),
 });
 export type ThreadBackupBehind = typeof ThreadBackupBehind.Type;
 
+/** With their subagents and side chats. Left out, every thread that is behind. */
+const catchUpThreadIds = Schema.optionalKey(
+  Schema.Array(ThreadId).check(Schema.isMinLength(1), Schema.isMaxLength(50)),
+);
 export const ThreadBackupCatchUpInput = Schema.Struct({
   environmentId: OrchestratorMcpEnvironmentTarget,
+  threadIds: catchUpThreadIds,
   dryRun: Schema.optionalKey(Schema.Boolean),
 });
 export const ThreadBackupCatchUpResult = Schema.Struct({
   behind: Schema.optionalKey(ThreadBackupBehind),
   job: Schema.optionalKey(HistoryTransferJob),
 });
+
+export const ThreadBackupCompareInput = Schema.Struct({
+  environmentId: OrchestratorMcpEnvironmentTarget,
+  threadId: ThreadId,
+  /** Left out, the copy of another machine that went furthest. */
+  machineId: Schema.optionalKey(machineId),
+  /** An earlier version, from `t3_backup_status` with `threadId`. */
+  versionId: Schema.optionalKey(Schema.String),
+});
+export type ThreadBackupCompareInput = typeof ThreadBackupCompareInput.Type;
+
+/** How one machine's copy of a thread was when it was last saved. */
+export const ThreadBackupSavedCopy = Schema.Struct({
+  machineId: EnvironmentId,
+  machineLabel: Schema.String,
+  /** Anything done there since is not in it. */
+  savedAt: IsoDateTime,
+  /** When something was last said or run in it. */
+  lastActivityAt: Schema.NullOr(IsoDateTime),
+  messages: NonNegativeInt,
+  sameAsHere: Schema.Boolean,
+  deletedThere: Schema.Boolean,
+});
+export type ThreadBackupSavedCopy = typeof ThreadBackupSavedCopy.Type;
+
+const ComparedMessage = Schema.Struct({
+  role: Schema.String,
+  at: IsoDateTime,
+  /** Its start. */
+  text: Schema.String,
+});
+const OnlyInOneCopy = Schema.Struct({
+  runs: NonNegativeInt,
+  messages: NonNegativeInt,
+  firstAt: Schema.NullOr(IsoDateTime),
+  lastAt: Schema.NullOr(IsoDateTime),
+  /** The newest few, oldest first. */
+  latest: Schema.Array(ComparedMessage),
+});
+
+/** Two copies of one thread side by side. Nothing is changed. */
+export const ThreadBackupDifference = Schema.Struct({
+  /** `there` is the saved copy. `diverged`: each has something the other lacks. */
+  relation: Schema.Literals(["same", "here-ahead", "there-ahead", "diverged"]),
+  /** The last thing both have, or null when they share no run. */
+  shared: Schema.NullOr(
+    Schema.Struct({
+      runs: NonNegativeInt,
+      lastRunId: Schema.String,
+      lastRunAt: IsoDateTime,
+      lastMessage: Schema.NullOr(ComparedMessage),
+    }),
+  ),
+  onlyHere: OnlyInOneCopy,
+  onlyThere: OnlyInOneCopy,
+  /** Threads forked from it. `startsFrom`: which copies have the run it starts from. */
+  forks: Schema.Array(
+    Schema.Struct({
+      ...NamedThread.fields,
+      on: Schema.Literals(["here", "there"]),
+      startsFrom: Schema.Literals(["both", "only-here", "only-there", "unknown"]),
+    }),
+  ),
+});
+export type ThreadBackupDifference = typeof ThreadBackupDifference.Type;
+
+export const ThreadBackupComparison = Schema.Struct({
+  ...NamedThread.fields,
+  /** Null when this machine does not have the thread. */
+  here: Schema.NullOr(
+    Schema.Struct({ messages: NonNegativeInt, lastActivityAt: Schema.NullOr(IsoDateTime) }),
+  ),
+  /** The newest copy of every machine that has one. */
+  copies: Schema.Array(ThreadBackupSavedCopy),
+  /** Which of them, or which version, `difference` is with. */
+  comparedWith: ThreadBackupSavedCopy,
+  difference: Schema.NullOr(ThreadBackupDifference),
+});
+export type ThreadBackupComparison = typeof ThreadBackupComparison.Type;
+
+export const ThreadBackupCompareResult = Schema.Struct({
+  comparison: Schema.optionalKey(ThreadBackupComparison),
+  /** The saved copy is still being downloaded. The same call again carries on and waits for it. */
+  stillDownloading: Schema.optionalKey(TransferProgress),
+});
+export type ThreadBackupCompareResult = typeof ThreadBackupCompareResult.Type;
 
 export const ThreadBackupSettingsInput = Schema.Struct({
   environmentId: OrchestratorMcpEnvironmentTarget,

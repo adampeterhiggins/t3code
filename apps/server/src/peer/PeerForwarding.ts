@@ -118,6 +118,18 @@ export const refusesBeforePosition = (failure: {
   readonly message: string;
 }) => failure.code === "invalid_request" && BEFORE_POSITION_REFUSAL.test(failure.message);
 
+/** Arguments are checked here first, so one the peer does not know is newer than T3 Code there. */
+const explainUnknownArgument = (failure: OrchestratorMcpFailure) =>
+  failure.code === "invalid_request" &&
+  /^Invalid parameters for tool '[^']+': (?:Unknown argument|Expected no excess property)/.test(
+    failure.message,
+  )
+    ? new OrchestratorMcpFailure({
+        code: failure.code,
+        message: `${failure.message} T3 Code on that machine is too old for it, and did nothing. Update it with the update button in the app, or leave the argument out if the call still does what the user asked.`,
+      })
+    : failure;
+
 /** A newest-page read, retried as the peer always served it when the peer refuses the cursor. */
 const readNewestOrRetry = Effect.fn("PeerForwarding.readNewestOrRetry")(function* <A>(
   read: (args: unknown) => Effect.Effect<A, OrchestratorMcpFailure>,
@@ -343,7 +355,7 @@ const make = Effect.gen(function* () {
         : newest === undefined
           ? forwardTool(params)
           : readNewestOrRetry(forwardTool, newest, params);
-    return Effect.andThen(requireEnabled, forwarded);
+    return requireEnabled.pipe(Effect.andThen(forwarded), Effect.mapError(explainUnknownArgument));
   };
 
   const listLinks: PeerForwarding["Service"]["links"] = Effect.fn("PeerForwarding.listLinks")(

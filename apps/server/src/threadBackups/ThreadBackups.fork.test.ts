@@ -117,10 +117,10 @@ const makeFleet = Effect.gen(function* () {
             [id],
           )
           .pipe(Effect.map((rows) => rows[0]!.n)),
-      edit: (id: string, field: string, value: string) =>
+      edit: (id: string, field: string, value: unknown) =>
         Context.get(context, SqlClient.SqlClient).unsafe(
-          `UPDATE orchestration_v2_projection_threads SET payload_json = json_set(payload_json, ?, ?) WHERE thread_id = ?`,
-          [`$.${field}`, value, id],
+          `UPDATE orchestration_v2_projection_threads SET payload_json = json_set(payload_json, ?, json(?)) WHERE thread_id = ?`,
+          [`$.${field}`, JSON.stringify(value), id],
         ),
       threadIds: Context.get(context, SqlClient.SqlClient)
         .unsafe<{ readonly id: string }>(
@@ -225,7 +225,7 @@ describe("thread backups", () => {
       yield* Effect.all([other.backUp(), old.backUp()], { concurrency: 2 });
       yield* old.backUp();
       expect((yield* old.backups.status).behindThreads).toBe(2);
-      yield* old.backups.catchUp;
+      yield* old.backups.catchUp();
       expect(yield* old.importDone).toMatchObject({
         status: "completed",
         caughtUpThreads: 1,
@@ -288,7 +288,7 @@ describe("thread backups", () => {
       expect(yield* behind).toBe(0);
       yield* old.backUp();
       expect(yield* behind).toBe(0);
-      expect(yield* old.backups.behind).toMatchObject({ updated: 0, leftAlone: 1 });
+      expect(yield* old.backups.behind()).toMatchObject({ updated: 0, leftAlone: 1 });
       expect(yield* daily(old, 4)).toBeNull();
 
       // One that is only behind still counts, and is caught up.
@@ -655,6 +655,138 @@ describe("thread backups", () => {
       }).pipe(Effect.provide(services)),
   );
 
+  describe("two copies of a thread", () => {
+    const ONE = ThreadId.make("one");
+    const TWO = ThreadId.make("two");
+    /** Another machine with the same two threads, before either went on. */
+    const shared = Effect.gen(function* () {
+      const fleet = yield* backedUp;
+      const other = yield* fleet.machine("other");
+      yield* other.backups.setUp({
+        deviceId: other.device.id,
+        recoveryCode: Redacted.make(fleet.code),
+      });
+      yield* other.restore({ mode: "merge" });
+      yield* other.backUp();
+      return { ...fleet, other };
+    });
+
+    it.live("says what both have, what only one has, and which forks start after that", () =>
+      Effect.gen(function* () {
+        const { old, other, machine, code } = yield* shared;
+        const compare = (threadId = ONE, machineId?: typeof other.environmentId) =>
+          old.backups
+            .compare({ threadId, ...(machineId === undefined ? {} : { machineId }) })
+            .pipe(Effect.map(({ comparison }) => comparison!));
+        expect((yield* compare()).difference).toMatchObject({
+          relation: "same",
+          shared: { runs: 1 },
+          onlyHere: { runs: 0, messages: 0 },
+          onlyThere: { runs: 0, messages: 0 },
+          forks: [],
+        });
+
+        expect(yield* compare()).toMatchObject({ comparedWith: { sameAsHere: true } });
+
+        // Runs are numbered, so each machine gave its own next one the same id.
+        yield* old.run(carryOn("one", LATER));
+        yield* other.run(carryOn("one", LATEST));
+        yield* other.run(carryOn("two", LATEST));
+        for (const [{ run, edit }, fork] of [
+          [old, "fork-here"],
+          [other, "fork-there"],
+        ] as const) {
+          yield* run(seedThread(fork));
+          yield* edit(fork, "forkedFrom", { type: "run", threadId: "one", runId: "run:one-later" });
+        }
+        yield* other.backUp();
+        const before = yield* old.count(MESSAGES, "one");
+        const diverged = yield* compare();
+        expect(diverged).toMatchObject({
+          threadId: "one",
+          here: { messages: 2 },
+          comparedWith: { machineLabel: "other", messages: 2, sameAsHere: false },
+          difference: {
+            relation: "diverged",
+            shared: { runs: 1, lastRunId: "run:one", lastMessage: { text: "findable one" } },
+            onlyHere: { runs: 1, messages: 1, firstAt: LATER },
+            onlyThere: { runs: 1, messages: 1, firstAt: LATEST },
+            forks: [
+              { threadId: "fork-here", on: "here", startsFrom: "only-here" },
+              { threadId: "fork-there", on: "there" },
+            ],
+          },
+        });
+        expect(diverged.copies.map(({ machineLabel }) => machineLabel).toSorted()).toEqual([
+          "old",
+          "other",
+        ]);
+        expect((yield* compare(TWO)).difference).toMatchObject({
+          relation: "there-ahead",
+          onlyHere: { runs: 0 },
+          onlyThere: { runs: 1 },
+        });
+        expect((yield* compare(ONE, old.environmentId)).difference).toMatchObject({
+          relation: "here-ahead",
+        });
+        expect(yield* old.count(MESSAGES, "one")).toBe(before);
+
+        const fresh = yield* machine("fresh");
+        yield* fresh.backups.setUp({
+          deviceId: fresh.device.id,
+          recoveryCode: Redacted.make(code),
+        });
+        expect((yield* fresh.backups.compare({ threadId: ONE })).comparison).toMatchObject({
+          here: null,
+          difference: null,
+          comparedWith: { machineLabel: "other" },
+        });
+        const unknown = yield* old.backups
+          .compare({ threadId: ThreadId.make("nowhere") })
+          .pipe(Effect.flip);
+        expect(unknown).toMatchObject({ reason: "selection" });
+      }).pipe(Effect.provide(services)),
+    );
+
+    it.live("catches up only the threads that were named, and says why one is not behind", () =>
+      Effect.gen(function* () {
+        const { old, other } = yield* shared;
+        yield* other.run(carryOn("one", LATER));
+        yield* other.run(carryOn("two", LATER));
+        yield* other.run(seedThread("three"));
+        yield* other.backUp();
+        expect(yield* old.backups.behind([ONE])).toMatchObject({
+          threads: [{ threadId: "one" }],
+          updated: 1,
+          notBehind: [],
+        });
+        yield* old.backups.catchUp([ONE]);
+        expect(yield* old.importDone).toMatchObject({ status: "completed", caughtUpThreads: 1 });
+        expect(yield* old.count(MESSAGES, "one")).toBe(2);
+        expect(yield* old.count(MESSAGES, "two")).toBe(1);
+        expect((yield* old.backups.status).behindThreads).toBe(1);
+
+        yield* old.run(seedThread("ahead"));
+        yield* old.backUp();
+        yield* old.run(carryOn("ahead", LATEST, "here"));
+        const before = yield* old.backups.transfer;
+        const named = [ThreadId.make("ahead"), ThreadId.make("three"), ThreadId.make("nowhere")];
+        const because = (yield* old.backups.behind(named)).notBehind!.map(
+          (thread) => thread.because,
+        );
+        expect(because).toEqual([
+          expect.stringContaining("went further than every saved one"),
+          expect.stringContaining("not on this machine, so there is nothing to catch up"),
+          expect.stringContaining("no copy of it"),
+        ]);
+        const refused = yield* old.backups.catchUp(named).pipe(Effect.flip);
+        expect(refused).toMatchObject({ reason: "selection" });
+        expect(refused.message).toContain("Nothing was changed.");
+        expect(yield* old.backups.transfer).toEqual(before);
+      }).pipe(Effect.provide(services)),
+    );
+  });
+
   describe("over a slow connection that drops", () => {
     const SIZE = 2_000_000;
     const ONE = [ThreadId.make("one")];
@@ -712,7 +844,7 @@ describe("thread backups", () => {
         network.drops = [700_000, 700_000];
         // ssh can report such a cut as a success, which must not pass for the whole file.
         network.isSuccessFirst = true;
-        yield* other.backups.catchUp;
+        yield* other.backups.catchUp();
         const jobs = yield* Stream.runCollect(other.importJobs);
         expect(jobs.at(-1)).toMatchObject({
           status: "completed",
@@ -740,7 +872,7 @@ describe("thread backups", () => {
         yield* old.backUp();
         network.bytesPerSecond = 700_000;
         for (const restore of [
-          other.backups.catchUp,
+          other.backups.catchUp(),
           other.backups.restore({ threadIds: ONE, mode: "replace" }),
         ]) {
           network.isDown = false;
@@ -761,8 +893,69 @@ describe("thread backups", () => {
           expect(yield* other.count(MESSAGES, "one")).toBe(1);
         }
         network.isDown = false;
-        yield* other.backups.catchUp;
+        yield* other.backups.catchUp();
         expect(yield* other.importDone).toMatchObject({ status: "completed", caughtUpThreads: 1 });
+      }).pipe(Effect.provide(services)),
+    );
+
+    it.live("compares two copies however long the download takes, and through drops", () =>
+      Effect.gen(function* () {
+        const { old, other, network } = yield* behind;
+        yield* old.backUp();
+        network.bytesPerSecond = 700_000;
+        network.drops = [300_000];
+        // What it compares has no attachments, so the thread's own content has to be large.
+        const ask = other.backups
+          .compare({ threadId: ONE[0]! })
+          .pipe(Effect.provideService(ThreadBackups.ComparisonWait, "50 millis"));
+        const answers: Array<Effect.Success<typeof ask>> = [];
+        while (answers.at(-1)?.comparison === undefined) answers.push(yield* ask);
+        expect(answers.length).toBeGreaterThan(1);
+        expect(answers.some(({ stillDownloading }) => stillDownloading !== undefined)).toBe(true);
+        expect(answers.at(-1)!.comparison!.difference).toMatchObject({ relation: "there-ahead" });
+        expect(yield* other.count(MESSAGES, "one")).toBe(1);
+      }).pipe(Effect.provide(services)),
+    );
+
+    it.live("says that a restart cut a catch-up short, and leaves the thread as it was", () =>
+      Effect.gen(function* () {
+        const { old, code, machine, network } = yield* behind;
+        yield* old.backUp();
+        const started = yield* Effect.scoped(
+          Effect.gen(function* () {
+            const other = yield* machine("other");
+            yield* other.backups.setUp({
+              deviceId: other.device.id,
+              recoveryCode: Redacted.make(code),
+            });
+            network.bytesPerSecond = 700_000;
+            const job = yield* other.backups.catchUp();
+            yield* other.importJobs.pipe(
+              Stream.filter(({ progress }) => (progress?.bytesDone ?? 0) > 500_000),
+              Stream.runHead,
+            );
+            return job;
+          }),
+        );
+        network.bytesPerSecond = Number.POSITIVE_INFINITY;
+        const restarted = yield* machine("other");
+        expect(yield* restarted.backups.transfer).toMatchObject({
+          id: started.id,
+          status: "failed",
+          error: expect.stringContaining("closed or restarted before this was done"),
+        });
+        expect(yield* restarted.count(MESSAGES, "one")).toBe(1);
+
+        yield* restarted.backups.setUp({
+          deviceId: restarted.device.id,
+          recoveryCode: Redacted.make(code),
+        });
+        network.bytesPerSecond = 700_000;
+        yield* restarted.backups.catchUp();
+        yield* restarted.run(
+          Effect.flatMap(HistoryTransfer.HistoryTransfer, (transfers) => transfers.cancel),
+        );
+        expect(yield* restarted.backups.transfer).toMatchObject({ status: "cancelled" });
       }).pipe(Effect.provide(services)),
     );
 

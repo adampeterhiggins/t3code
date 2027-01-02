@@ -50,6 +50,7 @@ import * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import * as IssueService from "../issue/IssueService.ts";
 import * as IssueTrackerConnections from "../issue/IssueTrackerConnections.ts";
 import * as IssueTrackerRegistry from "../issue/IssueTrackerRegistry.ts";
+import { BackupNotices } from "../mcp/BackupNotices.ts";
 import * as LaunchNotices from "../mcp/LaunchNotices.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
@@ -357,6 +358,7 @@ const layerAdvertisedTools = McpHttpServer.layerTools.pipe(
       Layer.mock(DiscordThreadLinks)({}),
       Layer.mock(HistoryTransfer)({}),
       Layer.mock(ThreadBackups)({}),
+      Layer.mock(BackupNotices)({}),
       Layer.mock(StorageDevices)({ files: {} as never }),
       Layer.mock(DesktopBuilds)({}),
       Layer.mock(SigningCertificate)({}),

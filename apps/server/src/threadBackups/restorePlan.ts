@@ -177,12 +177,54 @@ export function planRestore(
   };
 }
 
-/** Threads here that another machine carried on, and nothing else. */
-export function planCatchUp(manifests: Manifests, here: ThreadsHere): RestorePlan {
+/** Threads here that another machine carried on, and nothing else. `only` takes their children along. */
+export function planCatchUp(
+  manifests: Manifests,
+  here: ThreadsHere,
+  only?: ReadonlyArray<string>,
+): RestorePlan {
+  const wanted = only === undefined ? undefined : withChildren(here.rows.values(), only);
   const behind = [...candidates(manifests, undefined).values()].filter(
-    (candidate) => isLive(candidate.entry) && compareWithHere(candidate, here) === "older",
+    (candidate) =>
+      wanted?.has(candidate.threadId) !== false &&
+      isLive(candidate.entry) &&
+      compareWithHere(candidate, here) === "older",
   );
   return { fresh: [], behind, replaced: [], existing: behind.length };
+}
+
+/** Why a catch-up has nothing for a thread it was asked about, in words for the user. */
+export function whyNotBehind(
+  manifests: Manifests,
+  here: ThreadsHere,
+  threadId: string,
+): { readonly title: string | null; readonly because: string } {
+  const row = here.rows.get(threadId);
+  const saved = candidates(manifests, undefined).get(threadId);
+  const title = row?.title ?? saved?.entry.title ?? null;
+  if (row === undefined || row.deleted) {
+    return {
+      title,
+      because:
+        saved === undefined
+          ? "It is not on this machine, and the storage device has no copy of it."
+          : `It is not on this machine, so there is nothing to catch up. ${saved.from.label} saved a copy that can be restored.`,
+    };
+  }
+  if (row.storedOn !== null) {
+    return { title, because: "It is stored on the storage device, not on this machine." };
+  }
+  if (saved === undefined) {
+    return { title, because: "No machine has a copy of it on the storage device." };
+  }
+  const asOf = `${saved.from.label} last saved it on ${saved.version.savedAt}, and what was done there since is not on the storage device yet.`;
+  return {
+    title,
+    because:
+      compareWithHere(saved, here) === "newer"
+        ? `This machine's copy went further than every saved one. ${asOf}`
+        : `This machine has what the newest saved copy has. ${asOf}`,
+  };
 }
 
 /** Bounded parts of a restore, each from one machine's folder. */

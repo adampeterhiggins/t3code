@@ -154,6 +154,7 @@ import * as ProjectSettingsOverrideSweep from "./provider/ProjectSettingsOverrid
 import * as TerminalManager from "./terminal/Manager.ts";
 import * as AgentAccessMcpServer from "./mcp/AgentAccessMcpServer.ts";
 import * as McpContextLinks from "./mcp/McpContextLinks.ts";
+import * as BackupNotices from "./mcp/BackupNotices.ts";
 import * as LaunchNotices from "./mcp/LaunchNotices.ts";
 import * as McpHttpServer from "./mcp/McpHttpServer.ts";
 import * as PeerForwarding from "./peer/PeerForwarding.ts";
@@ -1319,11 +1320,11 @@ const layerMakeRoutes = Layer.mergeAll(
     PullRequestReviewGuideService.layer.pipe(Layer.provide(PullRequestReviewGuides.layer)),
   ),
   // delegate_task to a linked environment, from /mcp and the follower above, and what
-  // t3_thread_launch owes its caller when the launch ends.
+  // t3_thread_launch and t3_backup_status owe their caller when what they started ends.
   Layer.provide(
     Layer.merge(
       RemoteDelegation.layer.pipe(Layer.provide(ProjectionStoreV2.layer)),
-      LaunchNotices.layer,
+      Layer.merge(LaunchNotices.layer, BackupNotices.layer),
     ),
   ),
   // Links agents ask for: shown in a thread from /mcp, answered over WebSocket.
