@@ -1310,14 +1310,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   ) : null;
   // The row's own hover card would cover the badge's list, so it stays shut while that is open.
   const [locationsOpen, setLocationsOpen] = useState(false);
-  const locationsBadge = (
-    <SidebarThreadLocations
-      threadRef={threadRef}
-      besideName
-      onOpen={onThreadActivate}
-      onPreviewOpenChange={setLocationsOpen}
-    />
-  );
   const compactEnvironment =
     props.environmentLabel === null ? null : (
       <SharedTooltipTrigger
@@ -1334,6 +1326,26 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         {environmentIcon}
       </SharedTooltipTrigger>
     );
+  const locationIcon = (
+    <SidebarThreadLocations
+      threadRef={threadRef}
+      icon={environmentIcon}
+      onOpen={onThreadActivate}
+      onPreviewOpenChange={setLocationsOpen}
+    >
+      {environmentIcon}
+    </SidebarThreadLocations>
+  );
+  const compactLocation = (
+    <SidebarThreadLocations
+      threadRef={threadRef}
+      icon={environmentIcon}
+      onOpen={onThreadActivate}
+      onPreviewOpenChange={setLocationsOpen}
+    >
+      {compactEnvironment}
+    </SidebarThreadLocations>
+  );
   const worktreePath = props.project?.isScratch
     ? null
     : checkoutThread.worktreePath?.trim() || null;
@@ -1464,10 +1476,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "environment":
         if (props.environmentLabel === null) return null;
         return token.form === "compact" ? (
-          <span className="inline-flex shrink-0 items-center gap-1">
-            {compactEnvironment}
-            {locationsBadge}
-          </span>
+          compactLocation
         ) : (
           <span
             className={cn(
@@ -1475,11 +1484,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               sidebarRowItemFlexClassName(token, titleStretches),
             )}
           >
-            {environmentIcon}
+            {locationIcon}
             <span className="min-w-0 truncate" dir={textDirection(props.environmentLabel)}>
               {props.environmentLabel}
             </span>
-            {locationsBadge}
           </span>
         );
       case "branch":
@@ -1658,7 +1666,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const trailingLocationsBadge = drawsLocation ? null : (
     <SidebarThreadLocations
       threadRef={threadRef}
-      besideName={false}
       onOpen={onThreadActivate}
       onPreviewOpenChange={setLocationsOpen}
     />

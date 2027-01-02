@@ -1567,7 +1567,7 @@ for the copy with the newest activity. A running copy, one waiting on you, or th
 row first, so work is never behind the other copy; when only a switched-off machine's copy claims the
 row that way, the newest copy is listed beside it. Counts in the **Machines** filter still count every
 copy, and a filter that leaves out the chosen copy's machine shows the other one. On web and desktop a
-`+` beside the row's location lists every location on hover and opens the copy you pick; mobile names
+`+` on the row's location icon lists every location on hover and opens the copy you pick; mobile names
 the other machine there. Settle, archive and delete name the machine they act on. It is display only:
 nothing is written to either copy, and the shown copy's own pin, group, settled, snoozed and hidden
 state applies. Notifications still come from each machine.
