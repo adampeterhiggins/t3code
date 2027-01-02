@@ -2252,12 +2252,11 @@ Code: [`desktopBuilds/`](../apps/server/src/desktopBuilds/),
 mobile counterparts. User guide:
 [updating.md](user/updating.md#update-the-desktop-app-from-your-own-machines).
 
-Builds from before this read only `http://localhost:3000`, so the older loop stays until every Mac
-has moved on. With a second Mac set in `~/.config/t3code/update-peer.mk` (`PEER_SSH` and
-`PEER_DIR`), `make update-next` copies builds both ways, and `make update-setup` installs two
-LaunchAgents that serve that feed and pull every 15 minutes. `make update-next` refuses a checkout
-that lacks commits the latest release was built with, which would offer older code as a newer
-version; `FORCE=1` overrides it.
+There is no list of machines to maintain: link a Mac or add a storage device, and `make update-next`
+includes it. It refuses a checkout that lacks commits the latest release was built with, which would
+offer older code as a newer version; `FORCE=1` overrides it. Builds from before this looked for
+updates only at `http://localhost:3000`, which nothing serves any more, so a Mac put back on one needs
+a current build installed by hand once.
 
 #### Updating machines from an agent or the command line
 

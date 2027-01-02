@@ -1,12 +1,11 @@
 SHELL := /bin/zsh
 
-# Local mock-update loop for the desktop app.
+# Local update loop for the desktop app.
 #
-# electron-updater polls a feed URL baked into the app at build time. Building
-# with --mock-updates points that feed at a local static server (generic
-# provider, default http://localhost:3000) instead of GitHub Releases, so
-# serving release-mock/ exercises check -> download -> install end to end with
-# no GitHub round trip.
+# `make update-next` builds the app with --linked-updates, so it asks its own T3
+# Code server for updates instead of GitHub Releases. `update-publish` then offers
+# the build to every linked machine and storage device T3 Code knows about. There
+# is no list of machines to keep here: link one in the app and it is included.
 #
 # The one hard requirement is signing: Squirrel.Mac refuses to install a bundle
 # whose signature seals no resources ("code has no resources but signature
@@ -21,7 +20,6 @@ UPSTREAM_VERSION := $(shell node -p 'require("./apps/server/package.json").versi
 APP_NAME ?= $(shell node -p 'require("./apps/desktop/package.json").productName')
 APP_PATH ?= /Applications/$(APP_NAME).app
 ARCH     ?= arm64
-PORT     ?= 3000
 # Signs builds for your own Macs, by hash because a renewed certificate keeps its
 # name. It contains your email address, so `make update-release` never uses it.
 # While your Macs share certificates it is the one they agreed on, looked up once.
@@ -54,24 +52,11 @@ SKIP_BUILD ?= 0
 FORCE ?= 0
 # DRY_RUN=1 makes update-release prepare the public download without uploading it.
 DRY_RUN ?= 0
-# Builds kept in release-mock after each build (~150 MB each). Whatever a feed
+# Builds kept in release-mock after each build (~250 MB each). Whatever a
 # manifest or the installed app points at is always kept on top of these.
 KEEP_RELEASES ?= 3
-# A second Mac that gets a copy of every build, so either one can build and each
-# serves its own app. Set PEER_SSH (user@host) and PEER_DIR (its checkout) in this
-# per-machine file; without them nothing is copied. Both Macs must sign with the
-# same certificate.
--include $(HOME)/.config/t3code/update-peer.mk
-PEER_SSH ?=
-PEER_DIR ?=
-PEER_KEY ?= $(HOME)/.ssh/t3_update_sync
-PEER_SSH_CMD = ssh -i $(PEER_KEY) -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=10
-PEER_MOCK = $(PEER_DIR)/$(MOCK_DIR)
-# Fails only when the other Mac cannot be read; no manifest there reads as empty.
-PEER_MANIFEST = $(PEER_SSH_CMD) $(PEER_SSH) 'ls $(PEER_DIR) >/dev/null && if [ -e $(PEER_MOCK)/latest-mac.yml ]; then cat $(PEER_MOCK)/latest-mac.yml; fi'
 # Offers builds to linked machines and storage devices, and finds the newest among them.
 DESKTOP_BUILDS = node apps/server/src/bin.ts desktop-builds
-REQUIRE_PEER = if [ -z "$(PEER_SSH)" ] || [ -z "$(PEER_DIR)" ]; then echo "No other Mac configured: set PEER_SSH and PEER_DIR in ~/.config/t3code/update-peer.mk"; exit 1; fi
 # The repo's pinned vite-plus, not whatever `vp` is on PATH: an older global
 # install can't parse newer task configs and fails to load the task graph.
 # Deferred so a fresh checkout falls back to the global one for its first
@@ -80,7 +65,7 @@ VP = $(if $(wildcard node_modules/.bin/vp),./node_modules/.bin/vp,vp)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help deps phone update-cert update-cert-here update-cert-export update-cert-import update-config update-install update-next update-prune update-publish update-pull update-push update-release update-setup update-serve update-serve-stop update-status
+.PHONY: help deps phone update-cert update-cert-here update-cert-export update-cert-import update-config update-install update-next update-prune update-publish update-release update-status
 
 ##@ Local update loop
 
@@ -93,7 +78,6 @@ help: ## Show the available targets
 	@printf "  \033[36mSKIP_BUILD=1\033[0m           reuse compiled dist (~60s faster)\n"
 	@printf "  \033[36mIDENTITY=name\033[0m          sign with this certificate, not the one your Macs share\n"
 	@printf "  \033[36mPUBLIC_IDENTITY=name\033[0m   the same for a public release\n"
-	@printf "  \033[36mPORT=3000\033[0m              mock update server port (baked into builds)\n"
 	@printf "  \033[36mARCH=arm64|x64\033[0m         build architecture\n"
 	@printf "  \033[36mFORCE=1\033[0m                update-next even with no changes since the last build\n"
 	@printf "\n\033[1mFirst run\033[0m\n"
@@ -102,8 +86,6 @@ help: ## Show the available targets
 	@printf "  make update-cert-import     on the other Mac\n"
 	@printf "  make update-build-$(UPSTREAM_VERSION)-fork.$$(date +%Y%m%d).1    build the first version\n"
 	@printf "  make update-install-$(UPSTREAM_VERSION)-fork.$$(date +%Y%m%d).1  install it once by hand\n"
-	@printf "  make update-setup           install the feed and periodic sync on a paired Mac\n"
-	@printf "  make update-serve           start the feed on :3000\n"
 	@printf "\n\033[1mEvery update after that\033[0m\n"
 	@printf "  make update-next            build the next dated fork version\n"
 	@printf "  then click the rocket in the app\n"
@@ -210,7 +192,7 @@ update-config: ## Make sure builds will include the T3 Connect config
 	fi; \
 	printf "  ok    T3 Connect config present\n"
 
-update-build-%: update-config deps ## Build version % into release-mock (signed, mock feed, zip)
+update-build-%: update-config deps ## Build version % into release-mock and offer it to your machines
 	@if [ -z "$(IDENTITY)" ]; then \
 		echo "No Apple Development certificate on this Mac — run 'make update-cert' to set one up."; \
 		exit 1; \
@@ -251,10 +233,6 @@ update-prune: ## Delete all but the newest $(KEEP_RELEASES) builds in release-mo
 
 update-next: ## Build the next upstream-based dated fork version
 	@set -e; \
-	if [ -n "$(PEER_SSH)" ]; then \
-		$(MAKE) --no-print-directory update-pull || \
-			echo "!!  Could not check the other Mac. If it has a newer build, this version number may be reused."; \
-	fi; \
 	CUR="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null || true)"; \
 	BUILT="$$(sed -n 1p $(SOURCE_STAMP) 2>/dev/null || true)"; \
 	RELEASED="$$(sed -n 2p $(SOURCE_STAMP) 2>/dev/null || true)"; \
@@ -288,55 +266,7 @@ update-next: ## Build the next upstream-based dated fork version
 	fi; \
 	NEXT="$$(CUR="$$CUR" RELEASE_DATE="$$(date +%Y%m%d)" node --input-type=module -e 'import pkg from "./apps/server/package.json" with { type: "json" }; import { nextForkVersion } from "./scripts/next-fork-version.ts"; console.log(nextForkVersion(pkg.version, process.env.CUR, process.env.RELEASE_DATE))')"; \
 	echo "--> $$CUR -> $$NEXT"; \
-	$(MAKE) --no-print-directory update-build-$$NEXT SKIP_BUILD=$(SKIP_BUILD); \
-	if [ -n "$(PEER_SSH)" ]; then \
-		$(MAKE) --no-print-directory update-push || \
-			echo "!!  $$NEXT is ready here but did not reach the other Mac. Run 'make update-push' when it is awake."; \
-	fi
-
-# The manifest goes last in both directions, so a feed never advertises a build
-# that has not finished copying. The fingerprint travels with it so the other Mac
-# also knows that source is already released.
-update-pull: ## Copy the other Mac's build here if it is newer
-	@set -e; $(REQUIRE_PEER); \
-	REMOTE="$$($(PEER_MANIFEST))"; \
-	THEIRS="$$(printf '%s\n' "$$REMOTE" | awk '/^version:/{print $$2; exit}')"; \
-	OURS="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null || true)"; \
-	if [ -z "$$THEIRS" ] || [ "$$(printf '%s\n' "$$OURS" "$$THEIRS" | sort -V | tail -n 1)" = "$$OURS" ]; then \
-		echo "  ok    nothing newer on the other Mac"; exit 0; \
-	fi; \
-	ZIP="$$(printf '%s\n' "$$REMOTE" | awk '/^path:/{print $$2; exit}')"; \
-	echo "--> Copying $$THEIRS from the other Mac"; \
-	mkdir -p $(MOCK_DIR); \
-	for f in "$$ZIP" "$$ZIP.blockmap" .source-fingerprint latest-mac.yml; do \
-		rsync -t -e "$(PEER_SSH_CMD)" "$(PEER_SSH):$(PEER_MOCK)/$$f" $(MOCK_DIR)/; \
-	done; \
-	echo "--> $(MANIFEST) now advertises $$THEIRS"
-
-update-push: ## Copy this Mac's build to the other Mac
-	@set -e; $(REQUIRE_PEER); \
-	OURS="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null || true)"; \
-	if [ -z "$$OURS" ]; then echo "No $(MANIFEST) — run 'make update-next' first."; exit 1; fi; \
-	REMOTE="$$($(PEER_MANIFEST))"; \
-	THEIRS="$$(printf '%s\n' "$$REMOTE" | awk '/^version:/{print $$2; exit}')"; \
-	if [ "$$REMOTE" = "$$(cat $(MANIFEST))" ]; then \
-		echo "  ok    the other Mac already has $$OURS"; exit 0; \
-	fi; \
-	if [ "$$OURS" = "$$THEIRS" ]; then \
-		echo "The other Mac has a different build also called $$OURS. Run 'make update-next FORCE=1' to replace both."; exit 1; \
-	fi; \
-	if [ "$$(printf '%s\n' "$$OURS" "$$THEIRS" | sort -V | tail -n 1)" != "$$OURS" ]; then \
-		echo "The other Mac has a newer build ($$THEIRS) — run 'make update-pull' instead."; exit 1; \
-	fi; \
-	ZIP="$$(awk '/^path:/{print $$2; exit}' $(MANIFEST))"; \
-	echo "--> Copying $$OURS to the other Mac"; \
-	$(PEER_SSH_CMD) $(PEER_SSH) 'mkdir -p $(PEER_MOCK)'; \
-	for f in "$$ZIP" "$$ZIP.blockmap" .source-fingerprint latest-mac.yml; do \
-		rsync -t -e "$(PEER_SSH_CMD)" "$(MOCK_DIR)/$$f" "$(PEER_SSH):$(PEER_MOCK)/"; \
-	done; \
-	echo "--> The other Mac now advertises $$OURS"; \
-	$(PEER_SSH_CMD) $(PEER_SSH) "make -C $(PEER_DIR) --no-print-directory update-prune APP_NAME='$(APP_NAME)' 2>/dev/null" || \
-		echo "!!  Copied, but old builds there were not pruned."
+	$(MAKE) --no-print-directory update-build-$$NEXT SKIP_BUILD=$(SKIP_BUILD)
 
 # The app holds its single-instance lock on the running process, so the new
 # bundle must be swapped in while it is not running; osascript quits cleanly.
@@ -380,37 +310,7 @@ update-install: ## Install the version release-mock/latest-mac.yml advertises
 	fi; \
 	$(MAKE) --no-print-directory update-install-$$CUR
 
-update-setup: ## Install the per-user macOS feed and peer sync jobs
-	@$(REQUIRE_PEER)
-	@zsh scripts/setup-update-agents.zsh "$(PORT)" "$(PEER_KEY)"
-
-update-serve: ## Serve release-mock/ on :$(PORT) in the background
-	@if lsof -ti :$(PORT) -sTCP:LISTEN >/dev/null 2>&1; then \
-		echo "Something is already listening on :$(PORT)."; \
-		echo "Restart with 'make update-serve-stop && make update-serve'."; \
-	else \
-		T3CODE_DESKTOP_MOCK_UPDATE_SERVER_PORT=$(PORT) \
-		nohup node scripts/mock-update-server.ts > /tmp/t3-mock-update-server.log 2>&1 & \
-		sleep 1; \
-		if curl -sf "http://localhost:$(PORT)/latest-mac.yml" >/dev/null; then \
-			echo "Serving $(MOCK_DIR) on :$(PORT) (log: /tmp/t3-mock-update-server.log)"; \
-		else \
-			echo "Server failed to start — see /tmp/t3-mock-update-server.log"; exit 1; \
-		fi; \
-	fi
-
-update-serve-stop: ## Stop the mock update server
-	@PID="$$(lsof -ti :$(PORT) -sTCP:LISTEN 2>/dev/null | head -n 1)"; \
-	if [ -z "$$PID" ]; then echo "Nothing listening on :$(PORT)"; exit 0; fi; \
-	if ps -p "$$PID" -o command= | grep -q "mock-update-server"; then \
-		kill "$$PID" && echo "Stopped mock update server (pid $$PID)"; \
-	else \
-		echo "Port $(PORT) is held by something else, leaving it alone:"; \
-		ps -p "$$PID" -o pid=,command=; \
-		exit 1; \
-	fi
-
-update-status: ## Show installed version, advertised version, cert + server state
+update-status: ## Show the installed version, the newest build and the certificates
 	@printf "\033[1mInstalled\033[0m\n"
 	@INSTALLED="$$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' '$(APP_PATH)/Contents/Info.plist' 2>/dev/null || echo 'not installed')"; \
 	printf "  version     %s\n" "$$INSTALLED"; \
@@ -418,9 +318,9 @@ update-status: ## Show installed version, advertised version, cert + server stat
 	printf "  feed        %s\n" "$${FEED:-none baked in}"; \
 	SIG="$$(codesign -dv '$(APP_PATH)' 2>&1 | sed -n 's/^Signature=\(.*\)/\1/p; s/^Signature size=.*/signed/p' | head -n1)"; \
 	printf "  signature   %s\n" "$${SIG:-unknown}"
-	@printf "\033[1mAdvertised\033[0m\n"
-	@ADV="$$(awk '/^version:/{print $$2; exit}' $(MANIFEST) 2>/dev/null)"; \
-	printf "  version     %s\n" "$${ADV:-no manifest}"
+	@printf "\033[1mNewest on your machines\033[0m\n"
+	@NEWEST="$$($(DESKTOP_BUILDS) latest | awk '/^version:/{print $$2; exit}')"; \
+	printf "  version     %s\n" "$${NEWEST:-no build}"
 	@printf "\033[1mEnvironment\033[0m\n"
 	@if [ -n "$(IDENTITY)" ] && security find-identity -v -p codesigning | grep -qF "$(IDENTITY)"; then \
 		printf "  ok    certificate for your own Macs\n"; \
@@ -433,10 +333,5 @@ update-status: ## Show installed version, advertised version, cert + server stat
 		printf "  ok    certificate for public releases\n"; \
 	else \
 		printf "  MISS  no certificate for public releases — run: make update-cert\n"; \
-	fi
-	@if lsof -ti :$(PORT) -sTCP:LISTEN >/dev/null 2>&1; then \
-		printf "  ok    update server listening on :$(PORT)\n"; \
-	else \
-		printf "  MISS  no server — run: make update-serve\n"; \
 	fi
 	@printf "\n"
