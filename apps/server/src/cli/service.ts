@@ -13,6 +13,7 @@ import * as GlobalFlag from "effect/cli/GlobalFlag";
 import * as Prompt from "effect/cli/Prompt";
 
 import packageJson from "../../package.json" with { type: "json" };
+import { restartQuestion, stopQuestion } from "../peer/cutOffQuestions.ts";
 import * as BootService from "../cloud/bootService.ts";
 import type { PinnedRuntimeProgress } from "../cloud/pinnedRuntime.ts";
 import * as ServiceProtection from "../cloud/serviceProtection.ts";
@@ -22,6 +23,9 @@ import * as ProcessRunner from "../processRunner.ts";
 import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
 import { resolveEntryPath, resolveHostCliHint } from "./invocation.ts";
 import { createUpdateProgress } from "./updateProgress.ts";
+
+// `auth/EnvironmentAuth.ts` loads this file by way of `cloud/selfUpdate.ts`, and this loads that.
+export const loadCutOff = Effect.promise(() => import("./cutOff.ts"));
 
 export const layer = (config: ServerConfig.ServerConfig["Service"]) =>
   Layer.unwrap(
@@ -259,6 +263,15 @@ const serviceReconcileFlags = {
   ),
 };
 
+/** Asks before a repair, which restarts a service that is there. */
+const confirmRepair = Effect.fn("cli.service.confirm_repair")(function* (flags: {
+  readonly baseDir: Option.Option<string>;
+}) {
+  const { installed, current, otherBaseDir } = yield* (yield* BootService.BootService).status;
+  if (!installed || current || otherBaseDir !== undefined) return;
+  yield* (yield* loadCutOff).confirmCutOff(flags, restartQuestion);
+});
+
 const serviceInstallCommand = Command.make("install", serviceReconcileFlags).pipe(
   Command.withDescription(
     "Install T3 Code as a background service for this user. `t3 up` also chooses how your other devices reach it.",
@@ -267,6 +280,7 @@ const serviceInstallCommand = Command.make("install", serviceReconcileFlags).pip
     runServiceCommand(
       flags,
       Effect.gen(function* () {
+        yield* confirmRepair(flags);
         const progress = createUpdateProgress();
         const result = yield* reconcileService({
           allowDowngrade: flags.allowDowngrade,
@@ -298,6 +312,7 @@ const serviceUpdateCommand = Command.make("update", serviceReconcileFlags).pipe(
         yield* Console.log(
           "`t3 service update` is deprecated: run `t3 update` to move to a newer release, or `t3 service install` to repair the service. Repairing now.",
         );
+        yield* confirmRepair(flags);
         const result = yield* reconcileService({ allowDowngrade: flags.allowDowngrade });
         if (!result.changed) {
           yield* Console.log(
@@ -321,6 +336,7 @@ const serviceRestartCommand = Command.make("restart", projectLocationFlags).pipe
       Effect.gen(function* () {
         const service = yield* BootService.BootService;
         const status = yield* service.status;
+        if (status.installed) yield* (yield* loadCutOff).confirmCutOff(flags, restartQuestion);
         const outcome = yield* service.restart;
         const onVersion =
           status.installedVersion === undefined ? "" : ` on t3@${status.installedVersion}`;
@@ -358,6 +374,7 @@ const serviceUninstallCommand = Command.make("uninstall", projectLocationFlags).
           );
           return;
         }
+        yield* (yield* loadCutOff).confirmCutOff(flags, stopQuestion);
         const removed = yield* service.uninstall;
         yield* Console.log(
           removed ? "Removed the T3 Code service." : "T3 Code service is not installed.",

@@ -60,6 +60,11 @@ export const MachineUpdateStartInput = Schema.Struct({
   ),
 });
 export type MachineUpdateStartInput = typeof MachineUpdateStartInput.Type;
+/** `approved` is what a linked machine's T3 Code says its user confirmed. */
+export const MachineUpdateToolInput = Schema.Struct({
+  ...MachineUpdateStartInput.fields,
+  approved: Schema.optional(Schema.String).annotateKey({ linkOnly: true }),
+});
 
 export class MachineUpdateError extends Schema.TaggedError<MachineUpdateError>()(
   "MachineUpdateError",

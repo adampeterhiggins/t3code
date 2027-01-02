@@ -74,7 +74,8 @@ turns one on or off.
 `t3 app network-access on` lets other devices on your network reach the desktop
 app's server, as **Settings → Connections → Network access** does; `off` limits
 it to this machine again, and no argument shows the current state. Changing it
-restarts the desktop app. Then run `t3 pair` for a link to open on the other
+restarts the desktop app, so you confirm it first. Turning it off can cut off
+your other devices and linked machines. Then run `t3 pair` for a link to open on the other
 device. This talks to the desktop app on this machine, not the server, so it
 needs the desktop app running and does not work over SSH.
 

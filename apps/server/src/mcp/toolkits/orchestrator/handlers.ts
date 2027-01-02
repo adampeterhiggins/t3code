@@ -5,6 +5,7 @@ import * as Effect from "effect/Effect";
 import * as McpContextLinks from "../../McpContextLinks.ts";
 import * as PeerForwarding from "../../../peer/PeerForwarding.ts";
 import * as PeerLinkRequests from "../../../peer/PeerLinkRequests.ts";
+import { unlinkQuestion } from "../../../peer/cutOffQuestions.ts";
 import * as PeerLinks from "../../../peer/PeerLinks.ts";
 import * as RemoteDelegation from "../../../peer/RemoteDelegation.ts";
 import * as ThreadHandoff from "../../../peer/handoff/ThreadHandoff.ts";
@@ -12,6 +13,7 @@ import { readCaller } from "../../threadAccess.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as ToolFailures from "../../ToolFailures.ts";
+import * as UserConfirmations from "../../UserConfirmations.ts";
 import * as OrchestratorMcpService from "../../OrchestratorMcpService.ts";
 import * as ThreadMetadataMcpService from "../../ThreadMetadataMcpService.ts";
 
@@ -314,18 +316,25 @@ const handlers = {
       return yield* requests.request(scope, input);
     }),
   ),
-  t3_environment_unlink: McpToolAccess.writesEnvironment(({ environmentId }) =>
+  t3_environment_unlink: McpToolAccess.writesEnvironment(({ environmentId }, check) =>
     Effect.gen(function* () {
       const links = yield* PeerLinks.PeerLinks;
-      const result = yield* links
-        .unlink(environmentId)
-        .pipe(
-          Effect.mapError(
-            (error) =>
-              new OrchestratorMcpFailure({ code: "orchestration_error", message: error.message }),
-          ),
-        );
-      return { environmentId, ...result };
+      return yield* Effect.gen(function* () {
+        const link = (yield* links.linked).find((one) => one.environmentId === environmentId);
+        if (link !== undefined) {
+          yield* UserConfirmations.ask(
+            "environment-unlink",
+            UserConfirmations.makeConfirmation(unlinkQuestion(link.label)),
+          );
+          yield* check;
+        }
+        return { environmentId, ...(yield* links.unlink(environmentId)) };
+      }).pipe(
+        Effect.catchTags({
+          PeerLinkError: ({ message }) =>
+            Effect.fail(new OrchestratorMcpFailure({ code: "orchestration_error", message })),
+        }),
+      );
     }),
   ),
   t3_thread_interrupt: McpToolAccess.writesThreads(

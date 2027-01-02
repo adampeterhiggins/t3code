@@ -66,7 +66,11 @@ import {
   readLiveServerRuntimeState,
   readPersistedServerRuntimeState,
 } from "../serverRuntimeState.ts";
+import { connectOffQuestion } from "../peer/cutOffQuestions.ts";
 import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
+import { reportLiveErrors } from "./liveRpc.ts";
+import { type confirmCutOff, machinesReachingHere } from "./cutOff.ts";
+import { askInTerminal } from "./machineTools.ts";
 import * as RunningServer from "./runningServer.ts";
 import { resolveHostCliHint } from "./invocation.ts";
 import * as CliService from "./service.ts";
@@ -554,6 +558,7 @@ export const runCloudCommand = Effect.fn("cloud.cli.run_cloud_command")(function
     | ServerConfig.ServerConfig
     | ServerEnvironment.ServerEnvironmentIdentity
     | ManagedPolicy.ManagedPolicy
+    | Effect.Services<ReturnType<typeof confirmCutOff>>
   >,
   options?: {
     readonly quietLogs?: boolean;
@@ -905,12 +910,27 @@ const connectPublishCommand = Command.make("publish", {
   ),
 );
 
+const confirmConnectOff = Effect.fn("cli.connect.confirmOff")(function* (flags: {
+  readonly baseDir: Option.Option<string>;
+}) {
+  yield* askInTerminal(connectOffQuestion(yield* machinesReachingHere(flags))).pipe(
+    reportLiveErrors,
+  );
+});
+
 const connectUnlinkCommand = Command.make("unlink", {
   ...projectLocationFlags,
 }).pipe(
   Command.withDescription("Disable T3 Connect while retaining the stored authorization."),
   Command.withHandler((flags) =>
-    runCloudCommand(flags, disconnectCloud({ baseDir: flags.baseDir, clearAuthorization: false })),
+    confirmConnectOff(flags).pipe(
+      Effect.andThen(
+        runCloudCommand(
+          flags,
+          disconnectCloud({ baseDir: flags.baseDir, clearAuthorization: false }),
+        ),
+      ),
+    ),
   ),
 );
 
@@ -919,7 +939,14 @@ const connectLogoutCommand = Command.make("logout", {
 }).pipe(
   Command.withDescription("Disable T3 Connect and clear the stored CLI authorization."),
   Command.withHandler((flags) =>
-    runCloudCommand(flags, disconnectCloud({ baseDir: flags.baseDir, clearAuthorization: true })),
+    confirmConnectOff(flags).pipe(
+      Effect.andThen(
+        runCloudCommand(
+          flags,
+          disconnectCloud({ baseDir: flags.baseDir, clearAuthorization: true }),
+        ),
+      ),
+    ),
   ),
 );
 

@@ -13,6 +13,7 @@ import * as Flag from "effect/cli/Flag";
 import * as GlobalFlag from "effect/cli/GlobalFlag";
 
 import { readPersistedServerRuntimeState } from "../serverRuntimeState.ts";
+import { THIS_MACHINE, updateQuestion } from "../peer/cutOffQuestions.ts";
 import { resolveCliAuthConfig } from "./config.ts";
 import {
   jsonFlag,
@@ -25,6 +26,7 @@ import {
   rpc,
   withLiveRpc,
 } from "./liveRpc.ts";
+import { askInTerminal } from "./machineTools.ts";
 
 /** A Mac verifies and swaps the whole app before it opens again. */
 const RESTART_TIMEOUT = Duration.minutes(5);
@@ -245,6 +247,27 @@ export const environmentUpdateCommand = Command.make("update", {
             return undefined;
           }
 
+          const due = yield* Effect.forEach(
+            machines,
+            (machine) =>
+              ask(machine).pipe(
+                Effect.map(({ newestVersion, update }) =>
+                  newestVersion !== null && (update === null || update.state === "failed")
+                    ? [machine]
+                    : [],
+                ),
+                // `begin` says why.
+                Effect.orElseSucceed((): ReadonlyArray<Machine> => []),
+              ),
+            { concurrency: 8 },
+          ).pipe(Effect.map((all) => all.flat()));
+          if (due.length > 0) {
+            const names = due.map(({ environmentId, label }) =>
+              environmentId === undefined ? THIS_MACHINE : label,
+            );
+            yield* askInTerminal(updateQuestion(names, flags.stopRunningWork));
+          }
+
           /** Undefined when there is nothing to follow: it is up to date, or refused. */
           const begin = Effect.fn("cli.environmentUpdate.begin")(
             function* (machine: Machine) {
@@ -252,6 +275,15 @@ export const environmentUpdateCommand = Command.make("update", {
               const underway = found.update !== null && found.update.state !== "failed";
               if (!underway && found.newestVersion === null && found.problem === null) {
                 yield* note({ machine: found.label, from: found.version });
+                return undefined;
+              }
+              if (!underway && !due.includes(machine)) {
+                yield* note({
+                  machine: found.label,
+                  from: found.version,
+                  error:
+                    found.problem ?? "Its update turned up after you were asked. Run this again.",
+                });
                 return undefined;
               }
               const started = underway

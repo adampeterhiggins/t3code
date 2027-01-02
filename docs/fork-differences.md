@@ -2262,6 +2262,23 @@ offer older code as a newer version; `FORCE=1` overrides it. Builds from before 
 updates only at `http://localhost:3000`, which nothing serves any more, so a Mac put back on one needs
 a current build installed by hand once.
 
+#### Confirming what can cut machines off
+
+Updating a machine or removing its link asks the user first when an agent does it, in the chat, where
+no agent can answer. The question names the machine, what can no longer reach it, and how to get back
+in. In a terminal, `t3 environment update`, `t3 environment unlink`, `t3 app network-access on|off`,
+`t3 connect unlink` and `t3 connect logout` ask the same, and refuse where nobody can answer, such as
+in a script or an agent's shell. `t3 environment update --check` never asks.
+
+Where other machines are linked to this one, these ask too: `t3 auth session revoke` of such a link,
+`t3 service restart`, `t3 service uninstall`, `t3 service install` when it restarts a service that is
+there, and `t3 up` when it turns a way in off. An agent's shell cannot run those, nor `t3 update`,
+`t3 up` or `t3 uninstall` with `--yes` where they restart or stop T3 Code. Scripts of your own that
+no agent starts still can.
+
+Code: [`cutOffQuestions.ts`](../apps/server/src/peer/cutOffQuestions.ts) and
+[`UserConfirmations.ts`](../apps/server/src/mcp/UserConfirmations.ts).
+
 #### Updating machines from an agent or the command line
 
 Agents can check for and start an update with `t3_environment_update_status` and

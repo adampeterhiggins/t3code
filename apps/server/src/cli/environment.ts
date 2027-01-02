@@ -27,6 +27,7 @@ import * as ServerConfig from "../config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import { resolveServerEnvironmentLabel } from "../environment/ServerEnvironmentLabel.ts";
 import * as PeerLinks from "../peer/PeerLinks.ts";
+import { unlinkQuestion } from "../peer/cutOffQuestions.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
@@ -38,6 +39,8 @@ import {
   type CliAuthLocationFlags,
   resolveCliAuthConfig,
 } from "./config.ts";
+import { reportLiveErrors } from "./liveRpc.ts";
+import { askInTerminal } from "./machineTools.ts";
 import { environmentUpdateCommand } from "./environmentUpdate.ts";
 import { readSettingsObject, resolveSettingsPaths, updateSettingsFile } from "./theme.ts";
 
@@ -45,9 +48,9 @@ import { readSettingsObject, resolveSettingsPaths, updateSettingsFile } from "./
  * Links live in this environment's database and secret store, so these
  * commands work whether or not its server is running.
  */
-const runWithPeerLinks = Effect.fn("environment.runWithPeerLinks")(function* <A, E>(
+const runWithPeerLinks = Effect.fn("environment.runWithPeerLinks")(function* <A, E, R>(
   flags: CliAuthLocationFlags,
-  run: (links: PeerLinks.PeerLinks["Service"]) => Effect.Effect<A, E>,
+  run: (links: PeerLinks.PeerLinks["Service"]) => Effect.Effect<A, E, R>,
   options?: { readonly quietLogs?: boolean },
 ) {
   const logLevel = yield* GlobalFlag.LogLevel;
@@ -317,6 +320,11 @@ const environmentUnlinkCommand = Command.make("unlink", {
   Command.withHandler((flags) =>
     runWithPeerLinks(flags, (links) =>
       Effect.gen(function* () {
+        const link = (yield* links.linked).find(
+          ({ environmentId }) => environmentId === flags.environmentId,
+        );
+        if (link !== undefined)
+          yield* askInTerminal(unlinkQuestion(link.label)).pipe(reportLiveErrors);
         const { removed, endedThere } = yield* links.unlink(flags.environmentId);
         yield* Console.log(
           !removed

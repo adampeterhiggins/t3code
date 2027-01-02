@@ -52,6 +52,9 @@ t3 environment update                   # this machine
 t3 environment update --all             # every linked machine, then this one
 ```
 
+An update restarts T3 Code, and nothing can reach that machine until it is back. So you are asked
+first: in the chat when an agent does it, or in your terminal. An agent cannot answer for you.
+
 The command waits until each machine is back on the new version, and fails if one is not. To update a
 linked machine, the link needs full access.
 

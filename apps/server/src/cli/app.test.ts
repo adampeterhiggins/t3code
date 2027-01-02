@@ -22,6 +22,7 @@ import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import { describe, expect } from "vite-plus/test";
 
 import { runCliWith } from "../binCli.ts";
+import { atTerminal } from "./atTerminal.testkit.ts";
 
 // Node reads this variable itself, so the test must set the real process environment.
 const setProcessEnv = (name: string, value: string) => {
@@ -33,8 +34,13 @@ const setProcessEnv = (name: string, value: string) => {
   };
 };
 
-const runCli = (args: ReadonlyArray<string>, env: Record<string, string> = {}) =>
+const runCli = (
+  args: ReadonlyArray<string>,
+  env: Record<string, string> = {},
+  answer: "y" | "n" = "n",
+) =>
   runCliWith(args, { version: "0.0.0" }).pipe(
+    atTerminal(answer),
     Effect.provide(
       Layer.mergeAll(
         NodeServices.layer,
@@ -242,33 +248,52 @@ describe("t3 app", () => {
 });
 
 describe("t3 app network-access", () => {
-  const networkAccessReply = (restarting: boolean) => (request: DesktopAppControlRequest) => ({
-    version: 1,
-    requestId: request.requestId,
-    ok: true,
-    mode: request.type === "network-access" ? (request.mode ?? "local-only") : "local-only",
-    endpointUrl:
-      request.type === "network-access" && request.mode === "network-accessible"
-        ? "http://192.168.1.20:3773"
-        : null,
-    restarting,
-  });
+  const networkAccessReply = (restarting: boolean) => {
+    let mode = "local-only";
+    return (request: DesktopAppControlRequest) => {
+      if (request.type === "network-access") mode = request.mode ?? mode;
+      return {
+        version: 1,
+        requestId: request.requestId,
+        ok: true,
+        mode,
+        endpointUrl: mode === "network-accessible" ? "http://192.168.1.20:3773" : null,
+        restarting,
+      };
+    };
+  };
 
-  it.effect("sends the requested mode, or none to read the current one", () =>
+  it.effect("sends a mode that changes something, once the user agrees", () =>
     withTempDirectory("t3-app-network-test-", (root) =>
       Effect.gen(function* () {
         const baseDir = NodePath.join(root, "t3-home");
         const desktop = yield* fakeDesktop({ baseDir, reply: networkAccessReply(true) });
 
-        yield* runCli(["app", "network-access", "on"], { T3CODE_HOME: baseDir });
-        yield* runCli(["app", "network-access", "off"], { T3CODE_HOME: baseDir });
+        yield* runCli(["app", "network-access", "on"], { T3CODE_HOME: baseDir }, "y");
+        yield* runCli(["app", "network-access", "off"], { T3CODE_HOME: baseDir }, "y");
         yield* runCli(["app", "network-access"], { T3CODE_HOME: baseDir });
 
         expect(
           desktop.received.map((request) =>
             request.type === "network-access" ? (request.mode ?? "read") : request.type,
           ),
-        ).toEqual(["network-accessible", "local-only", "read"]);
+        ).toEqual(["read", "network-accessible", "read", "local-only", "read"]);
+      }).pipe(Effect.scoped),
+    ),
+  );
+
+  it.effect("changes nothing when the user says no", () =>
+    withTempDirectory("t3-app-network-refused-test-", (root) =>
+      Effect.gen(function* () {
+        const baseDir = NodePath.join(root, "t3-home");
+        const desktop = yield* fakeDesktop({ baseDir, reply: networkAccessReply(true) });
+
+        const error = yield* Effect.flip(
+          runCli(["app", "network-access", "on"], { T3CODE_HOME: baseDir }, "n"),
+        );
+
+        expect(String(error)).toContain("Nothing was changed");
+        expect(desktop.received).toHaveLength(1);
       }).pipe(Effect.scoped),
     ),
   );

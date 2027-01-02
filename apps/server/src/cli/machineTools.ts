@@ -29,30 +29,41 @@ interface MachineFlags {
 
 /** Set in the shells agents run commands in. */
 const AGENT_SHELL_VARIABLES = ["CLAUDECODE", "CODEX_THREAD_ID", "T3CODE_THREAD_ID"];
+export const inAgentShell = HostProcess.Environment.pipe(
+  Effect.map((env) => AGENT_SHELL_VARIABLES.some((name) => env[name] !== undefined)),
+);
+
 /**
  * Whether the user is at this terminal. An agent that sets out to can still pretend to be, as it
  * can with anything the user's own account may do. This keeps one from confirming by itself.
  */
 export const userIsHere = Effect.gen(function* () {
-  const env = yield* HostProcess.Environment;
-  return (yield* stdinIsTerminal) && !AGENT_SHELL_VARIABLES.some((name) => env[name] !== undefined);
+  return (yield* stdinIsTerminal) && !(yield* inAgentShell);
 });
 
-/** Ends the command unless the user says yes, and tells the server when they do. */
-export const confirmInTerminal = Effect.fn("cli.machineTools.confirmInTerminal")(function* <E, R>(
-  confirmation: UserConfirmation,
-  answer: (input: typeof UserAnswersSendInput.Type) => Effect.Effect<unknown, E, R>,
+/** Ends the command unless the user says yes. `elsewhere` is how else to do it. */
+export const askInTerminal = Effect.fn("cli.machineTools.askInTerminal")(function* (
+  question: string,
+  elsewhere = "do it in T3 Code's Settings",
 ) {
   if (!(yield* userIsHere)) {
     return yield* new LiveUsageError({
-      detail: `${confirmation.question}\n\nNothing was changed. Only you can confirm this. Run the command yourself in a terminal outside T3 Code, or do it in T3 Code's Settings.`,
+      detail: `${question}\n\nNothing was changed. Only you can confirm this. Run the command yourself in a terminal outside T3 Code, or ${elsewhere}.`,
     });
   }
-  yield* Console.error(confirmation.question);
+  yield* Console.error(question);
   const confirmed = yield* Prompt.run(Prompt.Confirm({ message: "Go on?", initial: false })).pipe(
     Effect.catchTags({ QuitError: () => Effect.succeed(false) }),
   );
   if (!confirmed) return yield* new LiveUsageError({ detail: "Nothing was changed." });
+});
+
+/** As `askInTerminal`, and tells the server what the user approved. */
+export const confirmInTerminal = Effect.fn("cli.machineTools.confirmInTerminal")(function* <E, R>(
+  confirmation: UserConfirmation,
+  answer: (input: typeof UserAnswersSendInput.Type) => Effect.Effect<unknown, E, R>,
+) {
+  yield* askInTerminal(confirmation.question);
   yield* answer({ approved: confirmation.id });
 });
 

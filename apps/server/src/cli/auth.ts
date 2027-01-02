@@ -27,17 +27,14 @@ import {
   formatSessionList,
 } from "../cliAuthFormat.ts";
 import * as ServerConfig from "../config.ts";
+import { revokeQuestion } from "../peer/cutOffQuestions.ts";
 import { authScopesFlag } from "./authScopes.ts";
-import {
-  authLocationFlags,
-  type CliAuthLocationFlags,
-  TtlFromString,
-  resolveCliAuthConfig,
-} from "./config.ts";
+import { authLocationFlags, TtlFromString, resolveCliAuthConfig } from "./config.ts";
+import { askUnlessScript } from "./cutOff.ts";
 import * as RunningServer from "./runningServer.ts";
 
-const runWithEnvironmentAuth = Effect.fn("auth.runWithEnvironmentAuth")(function* <A, E, R>(
-  flags: CliAuthLocationFlags,
+export const runWithEnvironmentAuth = Effect.fn("auth.runWithEnvironmentAuth")(function* <A, E, R>(
+  flags: Parameters<typeof resolveCliAuthConfig>[0],
   run: (environmentAuth: EnvironmentAuth.EnvironmentAuth["Service"]) => Effect.Effect<A, E, R>,
   options?: {
     readonly quietLogs?: boolean;
@@ -383,6 +380,12 @@ const sessionRevokeCommand = Command.make("revoke", {
   Command.withHandler((flags) =>
     runWithEnvironmentAuth(flags, (environmentAuth) =>
       Effect.gen(function* () {
+        const session = (yield* environmentAuth.listSessions()).find(
+          ({ sessionId }) => sessionId === flags.sessionId,
+        );
+        if (session?.subject === EnvironmentAuth.MCP_CLIENT_SUBJECT) {
+          yield* askUnlessScript(revokeQuestion(session.client.label ?? "that one"));
+        }
         const revoked = yield* changeAccess({
           viaServer: (client) =>
             client.auth

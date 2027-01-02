@@ -33,8 +33,11 @@ import * as CliError from "effect/cli/CliError";
 import * as Command from "effect/cli/Command";
 
 import { expandHomePath, resolveBaseDir } from "../os-jank.ts";
+import { networkAccessQuestion } from "../peer/cutOffQuestions.ts";
 import { baseDirFlag } from "./config.ts";
-import { jsonFlag, printJson } from "./liveRpc.ts";
+import { jsonFlag, printJson, reportLiveErrors } from "./liveRpc.ts";
+import { machinesReachingHere } from "./cutOff.ts";
+import { askInTerminal } from "./machineTools.ts";
 
 const CLI_RESPONSE_TIMEOUT_MS = 17_000;
 const SOCKET_RETRY_MS = 200;
@@ -357,16 +360,25 @@ const runNetworkAccessCommand = Effect.fn("cli.app.networkAccess")(function* (fl
   readonly mode: Option.Option<DesktopServerExposureMode>;
   readonly json: boolean;
 }) {
-  const response = yield* sendToDesktopApp({
-    baseDir: flags.baseDir,
-    makeRequest: (requestId): DesktopAppNetworkAccessRequest => ({
-      version: DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
-      requestId,
-      type: "network-access",
-      ...(Option.isSome(flags.mode) ? { mode: flags.mode.value } : {}),
-    }),
-    isResponse: isDesktopAppNetworkAccessResponse,
-  });
+  const send = (mode: Option.Option<DesktopServerExposureMode>) =>
+    sendToDesktopApp({
+      baseDir: flags.baseDir,
+      makeRequest: (requestId): DesktopAppNetworkAccessRequest => ({
+        version: DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
+        requestId,
+        type: "network-access",
+        ...(Option.isSome(mode) ? { mode: mode.value } : {}),
+      }),
+      isResponse: isDesktopAppNetworkAccessResponse,
+    });
+  let response = yield* send(Option.none());
+  if (response.ok && Option.isSome(flags.mode) && response.mode !== flags.mode.value) {
+    const on = flags.mode.value === "network-accessible";
+    yield* askInTerminal(
+      networkAccessQuestion(on, on ? [] : yield* machinesReachingHere(flags)),
+    ).pipe(reportLiveErrors);
+    response = yield* send(flags.mode);
+  }
   if (!response.ok) {
     return yield* new DesktopAppNetworkAccessFailedError({
       code: response.code,
