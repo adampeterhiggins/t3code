@@ -10,6 +10,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { msg, type M } from "gt-i18n";
 
 import { parseScopedThreadKey, scopedThreadKey, scopeThreadRef } from "../environment/scoped.ts";
+import { threadKey } from "./entities.ts";
 import type { EnvironmentCatalogState } from "./connections.ts";
 import { threadRuntimeIsActive, type EnvironmentThreadShell } from "./models.ts";
 import { isThreadRunWorking } from "./threadInbox.ts";
@@ -49,6 +50,10 @@ export interface ThreadCopyOptions {
 }
 
 const NO_KEYS: ReadonlySet<string> = new Set();
+
+/** The key `movedThreadCopyKeys` answers in. */
+const entityKeyOf = ({ environmentId, id }: CopiedThread) =>
+  threadKey({ environmentId, threadId: id });
 
 const keyOf = (thread: CopiedThread) =>
   scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
@@ -140,11 +145,29 @@ function compareCopies(left: CopiedThread, right: CopiedThread, options: ThreadC
   );
 }
 
+/**
+ * Whether a thread has arrived where this copy is still sending it. This one takes no messages,
+ * and stays that way for as long as it gets no answer from there.
+ */
+const arrivedElsewhere = (thread: CopiedThread, copies: ReadonlyArray<CopiedThread>) => {
+  const { handoff } = thread;
+  return (
+    handoff?.state === "departing" &&
+    copies.some(
+      (copy) =>
+        copy.environmentId === handoff.environmentId &&
+        copy.movedHereAt !== undefined &&
+        copy.handoff == null,
+    )
+  );
+};
+
 /** The copies of one thread that another of them stands for. */
 function passedOver<T extends CopiedThread>(
-  copies: ReadonlyArray<T>,
+  all: ReadonlyArray<T>,
   options: ThreadCopyOptions,
 ): ReadonlyArray<T> {
+  const copies = all.filter((thread) => !arrivedElsewhere(thread, all));
   const isOpen = (thread: T) =>
     options.openThreadKey != null && keyOf(thread) === options.openThreadKey;
   const kept = copies.filter((thread) => isOpen(thread) || standing(thread, options).needsItsRow);
@@ -154,7 +177,48 @@ function passedOver<T extends CopiedThread>(
   const newest = keptIsLive
     ? null
     : copies.reduce((best, thread) => (compareCopies(thread, best, options) < 0 ? thread : best));
-  return copies.filter((thread) => thread !== newest && !kept.includes(thread));
+  return all.filter((thread) => thread !== newest && !kept.includes(thread));
+}
+
+/**
+ * Finishes what `movedThreadCopyKeys` hides for threads that several machines hold under one id.
+ * A move to an older T3 Code gives the thread a new id, so the copies of it nobody carried on go too.
+ */
+export function settleCopiesThatShareAnId(
+  threads: ReadonlyArray<CopiedThread>,
+  hidden: Set<string>,
+): void {
+  const left = new Map<string, { readonly thread: CopiedThread; readonly to: string }>();
+  const movedAs = new Map<string, number>();
+  for (const thread of threads) {
+    const { handoff } = thread;
+    if (handoff?.state !== "departed") continue;
+    const key = entityKeyOf(thread);
+    left.set(key, { thread, to: threadKey(handoff) });
+    if (handoff.threadId !== thread.id && hidden.has(key)) {
+      const { lastActivityAt } = standingOfOne(thread);
+      movedAs.set(thread.id, Math.max(lastActivityAt, movedAs.get(thread.id) ?? 0));
+    }
+  }
+  for (const thread of movedAs.size === 0 ? [] : threads) {
+    const movedAt = movedAs.get(thread.id);
+    if (movedAt === undefined || movedAway(thread)) continue;
+    const { needsItsRow: busy, lastActivityAt } = standingOfOne(thread);
+    if (!busy && lastActivityAt <= movedAt) hidden.add(entityKeyOf(thread));
+  }
+  // A thread that came back can look moved away on every machine while one is offline. Then the
+  // one it went to last stays.
+  for (const start of left.keys()) {
+    let last = left.get(start)!;
+    const seen = new Set([start]);
+    let next = last.to;
+    for (let step = left.get(next); step !== undefined && !seen.has(next); step = left.get(next)) {
+      seen.add(next);
+      if (compareMoves(step.thread, last.thread) < 0) last = step;
+      next = step.to;
+    }
+    if (next === start) hidden.delete(last.to);
+  }
 }
 
 /**

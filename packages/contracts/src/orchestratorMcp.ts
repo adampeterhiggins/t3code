@@ -1031,6 +1031,7 @@ export const OrchestratorMcpImportedMessage = Schema.Struct({
 export type OrchestratorMcpImportedMessage = typeof OrchestratorMcpImportedMessage.Type;
 
 export const MAX_HANDOFF_SUBAGENT_BRANCHES = 500;
+export const MAX_HANDOFF_HISTORY_UPLOADS = 64;
 
 export const OrchestratorMcpThreadImportInput = Schema.Struct({
   group: Schema.optional(ThreadGroup),
@@ -1087,11 +1088,28 @@ export const OrchestratorMcpThreadImportInput = Schema.Struct({
   messageContext: Schema.optional(Schema.Boolean),
   /** Sent as the thread's first message here, so its agent picks up where it left off. */
   continuationPrompt: Schema.optional(OrchestratorMcpPrompt),
+  /**
+   * The thread moves under its own id, with its whole history instead of `messages`: the parts of
+   * one archive, as pending uploads in order. None asks only whether this handoff landed already.
+   */
+  history: Schema.optional(
+    Schema.Struct({
+      uploads: Schema.Array(TrimmedNonEmptyString.check(Schema.isMaxLength(256))).check(
+        Schema.isMaxLength(MAX_HANDOFF_HISTORY_UPLOADS),
+      ),
+      /** Side chats and subagents deleted there, so copies of them here are no surprise. */
+      deletedChildren: Schema.optional(Schema.Array(ThreadId).check(Schema.isMaxLength(10_000))),
+    }),
+  ),
 });
 export type OrchestratorMcpThreadImportInput = typeof OrchestratorMcpThreadImportInput.Type;
 
 /** The message that starts a moved thread's first turn where it landed. */
 export const threadMoveMessageId = (threadId: ThreadId) => MessageId.make(`${threadId}:continue`);
+
+/** The same message where a thread keeps its id, and so can move more than once. */
+export const wholeThreadMoveMessageId = (handoffId: string) =>
+  MessageId.make(`thread:import:${handoffId}:continue`);
 
 /**
  * Whether a user message is the one a move started the thread with. It names the thread it

@@ -66,7 +66,11 @@ const latest = (...all: ReadonlyArray<Times>) => {
   return last;
 };
 
-const compareThread = Effect.fnUntraced(function* (source: Sql, here: Sql, threadId: string) {
+export const compareThread = Effect.fnUntraced(function* (
+  source: Sql,
+  here: Sql,
+  threadId: string,
+) {
   const messages = {
     source: yield* readTimes(source, MESSAGES, "message_id", "updated_at", threadId),
     here: yield* readTimes(here, MESSAGES, "message_id", "updated_at", threadId),
@@ -236,6 +240,8 @@ export const planRows = Effect.fn("HistoryImport.planRows")(function* (
     readonly mapPath: MapPath | null;
     /** When the history it was last imported from was written. */
     readonly knownUntil: string;
+    /** The rows here are about to be deleted, so every row of the source is wanted. */
+    readonly replacesRows?: boolean;
   },
 ) {
   const sql = yield* SqlClient.SqlClient;
@@ -259,7 +265,9 @@ export const planRows = Effect.fn("HistoryImport.planRows")(function* (
         `SELECT rowid AS "history rowid", ${keyColumns} FROM ${table.name} WHERE ${table.thread} = ? ORDER BY rowid`,
         [thread.threadId],
       );
-    const here = new Map((yield* readKeys(sql)).map((row) => [keyOf(row), row]));
+    const here = new Map(
+      (thread.replacesRows === true ? [] : yield* readKeys(sql)).map((row) => [keyOf(row), row]),
+    );
     const wanted = (yield* readKeys(source)).filter((row) => {
       const local = here.get(keyOf(row));
       // A draft the last import had came with it, and was sent or discarded here since.
@@ -389,7 +397,7 @@ const KEPT_FIELDS = [
 ] as const satisfies ReadonlyArray<keyof OrchestrationV2AppThread>;
 
 /** The source's links, with any that were made here since. */
-function withLinksFromHere<Link>(
+export function withLinksFromHere<Link>(
   source: ReadonlyArray<Link> | undefined,
   here: ReadonlyArray<Link> | undefined,
   keyOf: (link: Link) => string,

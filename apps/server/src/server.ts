@@ -162,6 +162,8 @@ import * as PeerClientPairingHttp from "./peer/http.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
 import * as HandoffGit from "./peer/handoff/HandoffGit.ts";
 import * as HandoffImport from "./peer/handoff/HandoffImport.ts";
+import * as WholeThreadLanding from "./peer/handoff/WholeThreadLanding.ts";
+import * as WholeThreadMove from "./peer/handoff/WholeThreadMove.ts";
 import * as ThreadHandoff from "./peer/handoff/ThreadHandoff.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerMcpClient from "./peer/PeerMcpClient.ts";
@@ -345,6 +347,7 @@ import * as ProjectHttp from "./project/http.ts";
 import * as ThreadTabsHttp from "./threadTabs/http.ts";
 import * as ThreadTabs from "./threadTabs/ThreadTabs.ts";
 import * as ConductorImporter from "./conductor/ConductorImporter.ts";
+import * as HistoryExporter from "./historyTransfer/HistoryExporter.ts";
 import * as HistoryImporter from "./historyTransfer/HistoryImporter.ts";
 import * as HistoryTransfer from "./historyTransfer/HistoryTransfer.ts";
 import * as ThreadBackups from "./threadBackups/ThreadBackups.ts";
@@ -1006,12 +1009,15 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   .pipe(
     // Imports Conductor workspaces as tab groups; tabs refresh the issue links below.
     Layer.provideMerge(
-      Layer.merge(
+      Layer.mergeAll(
         ConductorImporter.layer,
         ThreadBackups.layer.pipe(
           Layer.provide(Layer.merge(StorageDevices.layer, HistoryImporter.layer)),
           Layer.provideMerge(HistoryTransfer.layer),
         ),
+        // What a thread that moves with its history is read from and written with, see below.
+        HistoryExporter.layer,
+        HistoryImporter.layer,
       ).pipe(
         Layer.provide(
           Layer.mergeAll(
@@ -1317,8 +1323,11 @@ const layerMakeRoutes = Layer.mergeAll(
   // and applying one moved here (t3_thread_import).
   Layer.provide(
     Layer.merge(
-      ThreadHandoff.layer.pipe(Layer.provide(ProjectionStoreV2.layer)),
-      HandoffImport.layer,
+      ThreadHandoff.layer.pipe(
+        Layer.provide(ProjectionStoreV2.layer),
+        Layer.provide(WholeThreadMove.layer.pipe(Layer.provide(ThreadCommandExecutor.layer))),
+      ),
+      Layer.merge(HandoffImport.layer, WholeThreadLanding.layer),
     ).pipe(Layer.provideMerge(HandoffGit.layer)),
   ),
   // Share the service so HTTP/WS clients single-flight reads and invalidate each other's cached patches.

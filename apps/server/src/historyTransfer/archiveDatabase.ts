@@ -145,6 +145,10 @@ export const readThreadIndex = Effect.fn("HistoryArchive.readThreadIndex")(funct
   }));
 });
 
+/** A subagent or a side chat, which is part of the thread it belongs to. */
+export const isChildThread = (thread: ThreadIndexRow) =>
+  thread.parentThreadId !== null && (thread.relationship === "subagent" || thread.sideChat);
+
 /**
  * The chosen threads, plus the ones they cannot be read without: their subagents and side chats,
  * the thread a chosen subagent belongs to, and the threads a fork shows its earlier runs from,
@@ -155,9 +159,7 @@ export function closeThreadSelection(
   chosen: (thread: ThreadIndexRow) => boolean,
 ): ReadonlyArray<ThreadIndexRow> {
   const byId = new Map(index.map((thread) => [thread.threadId, thread]));
-  const isChild = (thread: ThreadIndexRow) =>
-    thread.parentThreadId !== null && (thread.relationship === "subagent" || thread.sideChat);
-  const children = Map.groupBy(index.filter(isChild), (thread) => thread.parentThreadId!);
+  const children = Map.groupBy(index.filter(isChildThread), (thread) => thread.parentThreadId!);
   const selected = new Set<string>();
   const descend = index.filter((thread) => !thread.deleted && chosen(thread));
   const ascend: Array<ThreadIndexRow> = [];
@@ -170,7 +172,7 @@ export function closeThreadSelection(
   // These come along only to be read from, so they do not bring their own subagents: a chosen
   // subagent would otherwise bring every thread its parent ever started.
   for (let thread = ascend.pop(); thread !== undefined; thread = ascend.pop()) {
-    const parent = isChild(thread) ? byId.get(thread.parentThreadId!) : undefined;
+    const parent = isChildThread(thread) ? byId.get(thread.parentThreadId!) : undefined;
     const source =
       thread.forkSourceThreadId === null ? undefined : byId.get(thread.forkSourceThreadId);
     for (const needed of [parent, source]) {

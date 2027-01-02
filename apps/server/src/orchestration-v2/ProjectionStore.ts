@@ -897,6 +897,7 @@ export interface ActiveShellIndexEntry extends Pick<
   | "hiddenAt"
   | "groupName"
   | "scheduledTaskId"
+  | "movedHereAt"
 > {
   /** False only when no run, request, work item, or watch can make the shell live. */
   readonly mayBeLive: boolean;
@@ -15747,6 +15748,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         readonly hidden_at: string | null;
         readonly group_name: string | null;
         readonly scheduled_task_id: string | null;
+        readonly moved_here_at: string | null;
         readonly may_be_live: number;
         readonly has_remote_tasks: number;
       }>`
@@ -15769,6 +15771,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           json_extract(t.payload_json, '$.hiddenAt') AS hidden_at,
           json_extract(t.payload_json, '$.groupName') AS group_name,
           json_extract(t.payload_json, '$.scheduledTaskId') AS scheduled_task_id,
+          json_extract(t.payload_json, '$.movedHereAt') AS moved_here_at,
           -- A superset of isLiveSubagentShell: the sources of its run status, pending request,
           -- and pending background work. Each source is one list for the whole read, found
           -- through its partial index, so finished threads cost no lookups.
@@ -15812,6 +15815,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         groupName: row.group_name,
         scheduledTaskId:
           row.scheduled_task_id === null ? null : ScheduledTaskId.make(row.scheduled_task_id),
+        ...(row.moved_here_at === null ? {} : { movedHereAt: row.moved_here_at }),
         mayBeLive: row.may_be_live === 1,
         hasRemoteTasks: row.has_remote_tasks === 1,
       }));

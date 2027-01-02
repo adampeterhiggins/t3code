@@ -1511,7 +1511,7 @@ Mobile does not offer it, because it cannot reach the folders on the server's di
 
 Every table that holds thread data must be classified in
 [`tables.ts`](../apps/server/src/historyTransfer/tables.ts), and a test fails when an upstream sync
-adds one that is not. Upstream can only hand a single thread's text to another machine.
+adds one that is not. A single thread can also [move with its history](#a-thread-that-moves-to-another-machine-stays-the-same-thread).
 
 A result you read or settled after it came in does not notify, so catching threads up is quiet
 ([`ThreadNotificationCoordinator.logic.ts`](../apps/web/src/components/ThreadNotificationCoordinator.logic.ts)).
@@ -1570,6 +1570,42 @@ Code: [`threadBackups/`](../apps/server/src/threadBackups),
 [`storageDevices/`](../apps/server/src/storageDevices), and
 [`threadBackups.ts`](../packages/client-runtime/src/state/threadBackups.ts). User guide:
 [thread-backups.md](./user/thread-backups.md).
+
+## A thread that moves to another machine stays the same thread
+
+Upstream continues a moved thread as a new one (`thread:import:…`) that starts with its messages, within
+a size limit. Here it keeps its id and arrives with its full history, subagents and side chats, and
+moving it back reopens the original. A copy that is already there is brought up to date; one that was
+carried on separately stops the move before anything changes on either side.
+
+This needs a full-access link and the `wholeThreadMove` capability, which says the newest database
+version the other machine reads. Anything else gets upstream's move, unchanged. Lists then also leave
+out an older copy of the moved thread, which upstream would show beside it.
+
+What a change here has to keep:
+
+- **A limited link never names a thread to write to.** It gets upstream's move: the trimmed messages,
+  a new id and a fenced thread ([`WholeThreadLanding.ts`](../apps/server/src/peer/handoff/WholeThreadLanding.ts)).
+- **Everything lands in one transaction, or nothing does**, with a row that names the move. A repeated
+  call finds that row, so a lost reply never lands a thread twice.
+- **`thread_not_found` means it did not land.** Only then does the thread go on where it was. After any
+  other failure it stays closed there until it knows, so there are never two live copies.
+- **Nothing starts on the machine the thread left.** That includes what runs without a user: link
+  watches, usage-limit resumes and rewinds all go through `refuseMovedThread` in
+  [`Orchestrator.ts`](../apps/server/src/orchestration-v2/Orchestrator.ts).
+- **Only the moved thread reopens the one that left**, straight back or by way of other machines. An
+  imported copy elsewhere would reopen a thread that is live on another machine. `movedHereAt` tells
+  them apart: a move sets it, and imports and forks drop it.
+- **Each upload of the history asks again whether the link has full access.**
+- **The packed history holds the thread, not the machine**: no scheduled tasks, project scripts, guest
+  links, drafts of the threads it was forked from, or other threads the export had to bring.
+- **A side chat or subagent of a thread that moved takes no messages here**
+  ([`movedWithParent.ts`](../apps/server/src/orchestration-v2/movedWithParent.ts)).
+
+Code: [`WholeThreadMove.ts`](../apps/server/src/peer/handoff/WholeThreadMove.ts) sends,
+`WholeThreadLanding.ts` receives, and [`landMove.ts`](../apps/server/src/historyTransfer/landMove.ts)
+decides what happens to a copy that is there. User guide:
+[remote-access.md](./user/remote-access.md#what-moves-with-a-thread).
 
 ## Copied threads show once
 
