@@ -97,6 +97,15 @@ const decodeState = Schema.decodeUnknownEffect(StateJson);
 const encodeState = Schema.encodeEffect(StateJson);
 const EMPTY: State = { own: [], shared: [] };
 
+/**
+ * Whether ssh says it lost the connection. It can still exit with 0: the device reports that the
+ * command finished as soon as it has, before the last of its output has crossed.
+ */
+const lostConnection = (said: string) =>
+  /^(Connection to .* closed by remote host|Read from remote host |Timeout, server |client_loop: )/m.test(
+    said,
+  );
+
 /** Why a command on the device failed, by what ssh exited with and said. */
 const deviceFailure = (failed: {
   readonly exitCode: number | null;
@@ -445,6 +454,13 @@ const make = Effect.gen(function* () {
     "-i",
     keyPath,
   ];
+  const transferFailed = (cause: unknown) =>
+    new StorageDeviceError({
+      reason: "unreachable",
+      message: CONNECTION_LOST,
+      cause,
+    });
+
   const targetOf = (device: StorageDevice) => ({
     alias: device.host,
     hostname: device.host,
@@ -461,7 +477,6 @@ const make = Effect.gen(function* () {
       remoteCommandArgs: [ssh(script)],
     }).pipe(
       Effect.provide(context),
-      Effect.map((result) => result.stdout),
       Effect.mapError((cause) =>
         deviceFailure({
           exitCode: cause._tag === "SshCommandError" ? cause.exitCode : null,
@@ -469,6 +484,9 @@ const make = Effect.gen(function* () {
           lost: "The storage device did not answer. It may be off, or not reachable from this machine's network.",
           cause,
         }),
+      ),
+      Effect.flatMap(({ stderr, stdout }) =>
+        lostConnection(stderr) ? Effect.fail(transferFailed(stderr)) : Effect.succeed(stdout),
       ),
     );
 
@@ -919,13 +937,6 @@ const make = Effect.gen(function* () {
       shared: state.shared.filter(({ environmentId }) => environmentIds.includes(environmentId)),
     })).pipe(Effect.ignore({ log: true }));
 
-  const transferFailed = (cause: unknown) =>
-    new StorageDeviceError({
-      reason: "unreachable",
-      message: CONNECTION_LOST,
-      cause,
-    });
-
   /** Runs `script` with the file's bytes on one of its pipes, which `runSshCommand` reads as text. */
   const spawnTransfer = Effect.fn("StorageDevices.spawnTransfer")(function* (
     device: StorageDevice,
@@ -1009,7 +1020,7 @@ const make = Effect.gen(function* () {
       { concurrency: "unbounded" },
     );
     const exitCode = Number(yield* handle.exitCode.pipe(Effect.mapError(transferFailed)));
-    if (exitCode === 0) return;
+    if (exitCode === 0) return said;
     return yield* deviceFailure({
       exitCode,
       said,
@@ -1086,6 +1097,9 @@ const make = Effect.gen(function* () {
                 Effect.mapError(transferFailed),
               ),
             ),
+          ),
+          Effect.flatMap((said) =>
+            lostConnection(said) ? Effect.fail(transferFailed(said)) : Effect.void,
           ),
           Effect.scoped,
         ),

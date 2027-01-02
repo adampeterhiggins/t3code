@@ -710,6 +710,8 @@ describe("thread backups", () => {
         network.carried = 0;
         network.bytesPerSecond = 700_000;
         network.drops = [700_000, 700_000];
+        // ssh can report such a cut as a success, which must not pass for the whole file.
+        network.isSuccessFirst = true;
         yield* other.backups.catchUp;
         const jobs = yield* Stream.runCollect(other.importJobs);
         expect(jobs.at(-1)).toMatchObject({

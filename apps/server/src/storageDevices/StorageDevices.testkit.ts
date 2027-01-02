@@ -16,6 +16,8 @@ export interface Network {
   bytesPerSecond: number;
   /** Each hangs up on the next connection that carries more than this many bytes. */
   drops: ReadonlyArray<number>;
+  /** The device reported success before the end of its output crossed, so a cut exits with 0. */
+  isSuccessFirst: boolean;
   /** How much went through so far. */
   carried: number;
 }
@@ -23,6 +25,7 @@ export const makeNetwork = (): Network => ({
   isDown: false,
   bytesPerSecond: Number.POSITIVE_INFINITY,
   drops: [],
+  isSuccessFirst: false,
   carried: 0,
 });
 
@@ -122,8 +125,17 @@ export const layerSshTo = (home: string, password: string, network = makeNetwork
               extendEnv: true,
             }),
           );
+          const cutExit = () => ChildProcessSpawner.ExitCode(network.isSuccessFirst ? 0 : 255);
           return ChildProcessSpawner.makeHandle({
             ...handle,
+            stderr: Stream.concat(
+              handle.stderr,
+              Stream.suspend(() =>
+                connection.isCut()
+                  ? Stream.make(Buffer.from(`Connection to ${host} closed by remote host.\r\n`))
+                  : Stream.empty,
+              ),
+            ),
             stdout: connection.over(handle.stdout).pipe(
               // It would wait for ever for someone to read the rest.
               Stream.onEnd(
@@ -134,10 +146,8 @@ export const layerSshTo = (home: string, password: string, network = makeNetwork
             ),
             exitCode: Effect.suspend(() =>
               connection.isCut()
-                ? Effect.succeed(ChildProcessSpawner.ExitCode(255))
-                : Effect.map(handle.exitCode, (code) =>
-                    connection.isCut() ? ChildProcessSpawner.ExitCode(255) : code,
-                  ),
+                ? Effect.succeed(cutExit())
+                : Effect.map(handle.exitCode, (code) => (connection.isCut() ? cutExit() : code)),
             ),
           });
         }),
