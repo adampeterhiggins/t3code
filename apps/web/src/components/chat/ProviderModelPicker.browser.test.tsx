@@ -3,7 +3,7 @@ import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/provi
 import { type ServerProvider } from "@t3tools/contracts/server";
 import { type ModelSelection } from "@t3tools/contracts/modelSelection";
 
-import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { useState, type ReactNode } from "react";
@@ -25,16 +25,17 @@ const favoritesAtom = Atom.make<ReadonlyArray<{ provider: ProviderInstanceId; mo
 
 vi.mock(import("~/hooks/useSettings"), async (original) => ({
   ...(await original()),
-  useEnvironmentModelPreferences: () => ({
-    favorites: useAtomValue(favoritesAtom),
-    providerModelPreferences: {},
-  }),
-  useToggleEnvironmentModelFavorite: () => {
-    const setFavorites = useAtomSet(favoritesAtom);
-    return async (provider: ProviderInstanceId, model: string) => {
-      setFavorites((favorites) =>
-        favorites.filter((favorite) => favorite.provider !== provider || favorite.model !== model),
-      );
+  useEnvironmentModelFavorites: () => {
+    const [favorites, setFavorites] = useAtom(favoritesAtom);
+    return {
+      favorites,
+      toggle: async (provider: ProviderInstanceId, model: string) => {
+        setFavorites((favorites) =>
+          favorites.filter(
+            (favorite) => favorite.provider !== provider || favorite.model !== model,
+          ),
+        );
+      },
     };
   },
 }));

@@ -3,6 +3,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as PeerLinks from "../peer/PeerLinks.ts";
 import * as PeerLinkRequests from "../peer/PeerLinkRequests.ts";
 import * as PeerForwarding from "../peer/PeerForwarding.ts";
+import * as CaptainClaims from "../peer/CaptainClaims.ts";
 import * as RemoteDelegation from "../peer/RemoteDelegation.ts";
 import * as DocumentText from "../provider/DocumentText.ts";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
@@ -140,6 +141,7 @@ const RoutesLive = Layer.mergeAll(AgentAccessMcpServer.layer, ThreadMcpLive).pip
       Layer.mock(McpContextLinks.McpContextLinks)({
         attach: ({ text }) => Effect.succeed({ text, context: undefined }),
       }),
+      Layer.mock(CaptainClaims.CaptainClaims)({}),
       Layer.mock(RemoteDelegation.RemoteDelegation)({}),
       Layer.mock(PeerForwarding.PeerForwarding)({}),
       Layer.mock(PeerLinkRequests.PeerLinkRequests)({}),

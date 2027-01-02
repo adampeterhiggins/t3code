@@ -101,8 +101,9 @@ import {
   canRemoveFromCaptain,
   captainMenuState,
   captainOfMenu,
+  linkedCaptainOf,
 } from "@t3tools/client-runtime/state/captain";
-import { readCaptainsFor, useMoveToCaptain } from "./useMoveToCaptain";
+import { captainRefOf, readCaptainsFor, useMoveToCaptain } from "./useMoveToCaptain";
 import { useSetThreadCaptain } from "./useSetThreadCaptain";
 import { useClientSettings } from "./useSettings";
 import {
@@ -232,12 +233,13 @@ export function useThreadActionMenu(input: {
     const snoozePresets = resolveSnoozePresets(now, timestampFormat, threadRef.environmentId, m);
     const groups = joinableGroups([thread]);
     const parentThreadId = thread.lineage.parentThreadId;
-    const captainThreadId =
-      parentThreadId != null &&
+    const runBy =
+      linkedCaptainOf(thread) ??
+      (parentThreadId != null &&
       canRemoveFromCaptain(thread.source, parentThreadId) &&
       readThreadShell(scopeThreadRef(threadRef.environmentId, parentThreadId))?.captain
-        ? parentThreadId
-        : null;
+        ? scopeThreadRef(threadRef.environmentId, parentThreadId)
+        : null);
     const canOperate = readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope);
     // Server visits override local watermarks, including mark-unread rewinds.
     const lastVisitedAt =
@@ -262,7 +264,7 @@ export function useThreadActionMenu(input: {
         ...(groups ? { grouped: !!thread.group, groups } : {}),
         captain: captainMenuState(thread, readEnvironmentCaptainsEnabled(thread.environmentId)),
         captains: readCaptainsFor([thread]),
-        canLeaveCaptain: captainThreadId !== null,
+        canLeaveCaptain: runBy !== null,
         branch: thread.branch ?? null,
         projectFilter: null,
         copies: readThreadCopies(threadRef),
@@ -380,7 +382,7 @@ export function useThreadActionMenu(input: {
       if (runThreadBackupAction(action, threadRef)) return;
       if (action.startsWith("captain:")) {
         const captain = captainOfMenu(action, readCaptainsFor([thread]));
-        if (captain) moveToCaptain([threadRef], { to: captain.id });
+        if (captain) void moveToCaptain([threadRef], { to: captainRefOf(captain) });
         return;
       }
       const reportFailure = async (
@@ -407,7 +409,7 @@ export function useThreadActionMenu(input: {
           void setThreadCaptain(threadRef, action === "make-captain");
           return;
         case "leave-captain":
-          if (captainThreadId !== null) moveToCaptain([threadRef], { from: captainThreadId });
+          if (runBy !== null) void moveToCaptain([threadRef], { from: runBy });
           return;
         case "find":
           onFind?.(threadRef);

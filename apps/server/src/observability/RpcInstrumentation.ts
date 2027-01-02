@@ -226,6 +226,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.machineUpdatesStart]: "machineUpdates",
   [WS_METHODS.serverGetSettings]: "server",
   [WS_METHODS.threadHandoffOptions]: "threadHandoff",
+  [WS_METHODS.captainsMoveLinkedThread]: "captains",
   [WS_METHODS.threadHandoffStart]: "threadHandoff",
   [WS_METHODS.threadHandoffCancel]: "threadHandoff",
   [WS_METHODS.threadHandoffAdopt]: "threadHandoff",

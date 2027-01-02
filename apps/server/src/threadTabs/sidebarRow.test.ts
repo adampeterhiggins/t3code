@@ -15,6 +15,7 @@ import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 
+import { RecentEvents } from "../orchestration-v2/RecentEvents.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import { OrchestrationEventStore } from "../persistence/OrchestrationEventStore.ts";
 import { ensureThreadTabsSchema } from "./schema.ts";
@@ -122,6 +123,7 @@ const expectDispatches = (
         }),
         Layer.mock(OrchestrationEventStore)({
           eventLogId: "test",
+          recent: new RecentEvents(0),
           holdsCursor: () => false,
           latestAgentSequence: () => Effect.succeed(0),
         }),

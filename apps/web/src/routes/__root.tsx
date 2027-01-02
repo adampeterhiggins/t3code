@@ -37,6 +37,7 @@ import { GitHubIssuePickerHost } from "../components/chat/GitHubIssuePicker";
 import { ImportConversationDialogHost } from "../components/ImportConversationDialog";
 import { ThreadPopoutHost } from "../components/ThreadPopoutHost";
 import { GuestShareDialogHost } from "../components/chat/GuestShareControls";
+import { CaptainLinkDialogHost } from "../components/CaptainLinkDialog";
 import { ThreadWorkspaceDialogHost } from "../components/chat/ThreadWorkspaceDialog";
 import { ConfirmDialogHost } from "../components/ConfirmDialogHost";
 import { WorktreeLayoutApprovalDialogHost } from "../components/WorktreeLayoutApprovalDialogHost";
@@ -84,7 +85,7 @@ import { configureClientTracing } from "../observability/clientTracing";
 import { guardDesktopRootLocation } from "./rootLocationGuards";
 
 import { pendingScheduledTaskDraftAtom } from "../components/settings/scheduledTaskDraftSeed";
-import { resolveInitialServerAuthGateState } from "../environments/primary";
+import { resolveRootAuthGateState } from "../earlyDesktopStart";
 import { GUEST_PAGE_PATH } from "../guestPage";
 import { hasHostedPairingRequest, isHostedStaticApp } from "../hostedPairing";
 import { useHostedPromptLinkLanding } from "../components/promptLinks/HostedPromptLinkLanding";
@@ -145,7 +146,7 @@ export const Route = createRootRoute({
       };
     }
 
-    const authGateState = await resolveInitialServerAuthGateState();
+    const authGateState = await resolveRootAuthGateState();
     if (authGateState.status === "authenticated") {
       // Idempotent, so every navigation can ask for it.
       void configureClientTracing();
@@ -289,6 +290,7 @@ function RootRouteBranch() {
       <ThreadHandoffDialogHost />
       <ThreadVersionsDialogHost />
       <ThreadWorkspaceDialogHost />
+      <CaptainLinkDialogHost />
       <ProjectCloneToastCoordinator />
       <ConnectDeviceApprovalCoordinator />
       {isElectron ? <DesktopHostRequestNotice /> : null}
