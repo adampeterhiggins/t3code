@@ -15,6 +15,7 @@ export const PullRequestMarkdownContext = createContext<{
   lineBreaks: boolean;
   threadRef: ScopedThreadRef | null;
   repository: string | null;
+  host?: string | undefined;
   projectId?: ProjectId | undefined;
 } | null>(null);
 

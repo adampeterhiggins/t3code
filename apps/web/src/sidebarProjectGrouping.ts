@@ -94,46 +94,54 @@ export function getSidebarProjectSettingsKey(
   );
 }
 
-export function resolveSidebarProjectScopeKey(input: {
+interface SidebarProjectScopeInput {
   readonly groups: ReadonlyArray<SidebarProjectSnapshot>;
-  readonly key: string | null;
+  readonly keys: ReadonlyArray<string>;
   readonly settings?: ProjectGroupingSettings;
   readonly canClearMissingScope?: boolean;
-}): string | null {
-  if (input.key === null) return null;
-  const group =
-    input.groups.find((candidate) => candidate.projectKey === input.key) ??
-    input.groups.find(
-      (candidate) =>
-        candidate.isScratch &&
-        resolveScratchProjectScopeKey(input.key, candidate.memberProjects, input.settings) ===
-          candidate.projectKey,
+}
+
+/** Resolves each of `keys` to its current group key without rescanning every group per key. */
+function createSidebarProjectScopeKeyResolver(
+  input: SidebarProjectScopeInput,
+): (key: string) => string | null {
+  // The sidebar resolves on every render, so the usual zero or one key skips the index.
+  const known =
+    input.keys.length > 1 ? new Set(input.groups.map((group) => group.projectKey)) : null;
+  const scratchGroups = known ? input.groups.filter((group) => group.isScratch) : input.groups;
+  return (key) => {
+    if (known ? known.has(key) : input.groups.some((group) => group.projectKey === key)) return key;
+    const scratch = scratchGroups.find(
+      (group) =>
+        group.isScratch &&
+        resolveScratchProjectScopeKey(key, group.memberProjects, input.settings) ===
+          group.projectKey,
     );
-  return group?.projectKey ?? (input.canClearMissingScope ? null : input.key);
+    return scratch?.projectKey ?? (input.canClearMissingScope ? null : key);
+  };
 }
 
-export function resolveSidebarProjectScopeKeys(
-  input: Omit<Parameters<typeof resolveSidebarProjectScopeKey>[0], "key"> & {
-    readonly keys: readonly string[];
-  },
-): string[] {
-  return [
-    ...new Set(input.keys.flatMap((key) => resolveSidebarProjectScopeKey({ ...input, key }) ?? [])),
-  ];
+function resolveProjectScopeKeySet(input: SidebarProjectScopeInput): Set<string> {
+  const resolveKey = createSidebarProjectScopeKeyResolver(input);
+  return new Set(input.keys.flatMap((key) => resolveKey(key) ?? []));
 }
 
-export function resolveSidebarProjectScope(
-  input: Parameters<typeof resolveSidebarProjectScopeKeys>[0],
-) {
-  const projectScopeKeys = resolveSidebarProjectScopeKeys(input).filter(
-    (key) => !input.groups.some((group) => group.projectKey === key && group.archived),
-  );
+export function resolveSidebarProjectScopeKeys(input: SidebarProjectScopeInput): string[] {
+  return [...resolveProjectScopeKeySet(input)];
+}
+
+export function resolveSidebarProjectScope(input: SidebarProjectScopeInput) {
+  const selected = resolveProjectScopeKeySet(input);
+  if (selected.size > 0) {
+    for (const group of input.groups) {
+      if (group.archived) selected.delete(group.projectKey);
+    }
+  }
+  const projectScopeKeys = [...selected];
   const projectGroups =
-    projectScopeKeys.length === 0
+    selected.size === 0
       ? []
-      : pickableProjectGroups(input.groups).filter((group) =>
-          projectScopeKeys.includes(group.projectKey),
-        );
+      : pickableProjectGroups(input.groups.filter((group) => selected.has(group.projectKey)));
   const scopedProjectKeys =
     projectGroups.length === 0
       ? null
@@ -260,6 +268,7 @@ export function buildSidebarProjectSnapshots(
       remoteEnvironmentLabels,
       pinned: group.pinned,
       archived: group.archived,
+      offline: group.offline,
     };
   });
 }

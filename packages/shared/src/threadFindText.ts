@@ -404,7 +404,10 @@ export function searchablePlanSegments(
 }
 
 export function searchableMessageSegments(
-  message: Pick<OrchestrationV2ConversationMessage, "role" | "text" | "streaming" | "context">,
+  message: Pick<OrchestrationV2ConversationMessage, "role" | "text" | "streaming" | "context"> & {
+    /** From `send_to_user`: chat shows insight blocks and question fences in it as written. */
+    readonly sent?: boolean;
+  },
   cwd?: string,
   skills: readonly InlineSkill[] = [],
   theme?: "dark" | "light",
@@ -427,11 +430,12 @@ export function searchableMessageSegments(
   if (message.role !== "assistant") return null;
   const text =
     !message.streaming && message.text.trim().length === 0 ? "(empty response)" : message.text;
-  return markdownThreadFindText(blankCodexQuestionFences(markdownWithTypedBullets(text)), {
+  const markdown = markdownWithTypedBullets(text);
+  return markdownThreadFindText(message.sent ? markdown : blankCodexQuestionFences(markdown), {
     cwd,
     skills,
     lineBreaks: shouldPreserveAssistantLineBreaks(message.text),
-    renderInsights: true,
+    renderInsights: !message.sent,
     theme,
     windowsDrivePaths,
     homeDirectory,

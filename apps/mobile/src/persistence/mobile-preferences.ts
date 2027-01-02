@@ -192,6 +192,7 @@ export interface Preferences {
   readonly diffFilesCollapsed?: boolean;
   readonly diffColorScheme?: DiffColorScheme;
   readonly usageLimitsShowUsed?: boolean;
+  readonly usageLimitsShowOtherModels?: boolean;
   readonly mathRenderingEnabled?: boolean;
   /** Percent, as web's contrast setting; unset is 100. */
   readonly appearanceContrast?: number;
@@ -344,6 +345,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     diffFilesCollapsed?: boolean;
     diffColorScheme?: DiffColorScheme;
     usageLimitsShowUsed?: boolean;
+    usageLimitsShowOtherModels?: boolean;
     mathRenderingEnabled?: boolean;
     appearanceContrast?: number;
     crashReportsEnabled?: boolean;
@@ -505,6 +507,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     preferences.diffColorScheme = parsed.diffColorScheme;
   if (typeof parsed.usageLimitsShowUsed === "boolean")
     preferences.usageLimitsShowUsed = parsed.usageLimitsShowUsed;
+  if (typeof parsed.usageLimitsShowOtherModels === "boolean")
+    preferences.usageLimitsShowOtherModels = parsed.usageLimitsShowOtherModels;
   if (typeof parsed.mathRenderingEnabled === "boolean")
     preferences.mathRenderingEnabled = parsed.mathRenderingEnabled;
   if (typeof parsed.appearanceContrast === "number") {

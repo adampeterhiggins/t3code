@@ -46,8 +46,12 @@ import {
   type Transaction,
 } from "@tiptap/pm/state";
 
+import {
+  inlineCodeDelimiters,
+  isClosingFence,
+  parseOpeningFence,
+} from "@t3tools/shared/composerCodeFence";
 import { collectComposerPromptInlineTokens, splitPromptIntoComposerSegments } from "./mentions.ts";
-import { isClosingFence, parseOpeningFence } from "@t3tools/shared/composerCodeFence";
 import { contentColumn, indentWidth, nextOrderedMarkerText } from "./listContinuation.ts";
 import {
   inlineMarkdownUnitMarks,
@@ -526,6 +530,8 @@ export const ComposerCodeBlockExtension = CodeBlock.extend({
       language: { default: "" },
       fence: { default: "```" },
       close: { default: "\n```" },
+      // Adjacent fences and a single blank body line both have empty textContent.
+      hasBodyLine: { default: true, rendered: false },
     };
   },
   addKeyboardShortcuts() {
@@ -577,7 +583,7 @@ function codeBlockSource(
   }
   // Close before a following block so rebuilding does not absorb it as code.
   if (!close && followed) close = `\n${fence}`;
-  return { open: `${fence}${language}${content ? "\n" : ""}`, content, close };
+  return { open: `${fence}${language}${content || attrs.hasBodyLine ? "\n" : ""}`, content, close };
 }
 
 const ComposerListItemExtension = ListItem.extend({
@@ -1301,7 +1307,7 @@ export function buildTiptapContent(
     entries.push({
       code: {
         type: "codeBlock",
-        attrs: { language, fence: opening.fence, close },
+        attrs: { language, fence: opening.fence, close, hasBodyLine: body.length > 0 },
         ...(content ? { content: [{ type: "text", text: content }] } : {}),
       },
     });
@@ -1669,6 +1675,8 @@ function normalizeInlineContent(content: Fragment) {
   return { children, orderedMarks };
 }
 
+const SINGLE_TICK = richTextDelimiters("code");
+
 function appendInlineRuns(
   container: ProseMirrorNode,
   contentStart: number,
@@ -1685,6 +1693,7 @@ function appendInlineRuns(
     while (index < left.length && left[index] === right[index]) index += 1;
     return index;
   };
+  let code = SINGLE_TICK;
   let inlineOffset = 0;
   children.forEach((child, index) => {
     const pmPos = contentStart + inlineOffset;
@@ -1694,17 +1703,30 @@ function appendInlineRuns(
       return;
     }
     const marks = orderedMarks[index]!;
-    const open = marks
-      .slice(commonLength(marks, orderedMarks[index - 1] ?? []))
-      .map((mark) => richTextDelimiters(mark).open)
+    const source = child.isText ? child.text! : readAtomSource(child);
+    const opening = marks.slice(commonLength(marks, orderedMarks[index - 1] ?? []));
+    if (opening.includes("code")) {
+      // A single code span can cross text nodes and inline chips.
+      const depth = marks.indexOf("code");
+      let span = source;
+      for (let next = index + 1; next < children.length; next++) {
+        if (commonLength(marks, orderedMarks[next]!) <= depth) break;
+        const node = children[next]!;
+        span += node.isText ? node.text! : readAtomSource(node);
+      }
+      // Only an edge backtick or a lone interior backtick conflicts with a single-tick span.
+      const needsFence = span.startsWith("`") || span.endsWith("`") || /[^`]`[^`]/.test(span);
+      code = needsFence ? inlineCodeDelimiters(span) : SINGLE_TICK;
+    }
+    const open = opening
+      .map((mark) => (mark === "code" ? code.open : richTextDelimiters(mark).open))
       .join("");
     const stillOpen = commonLength(marks, orderedMarks[index + 1] ?? []);
     const close = marks
       .slice(stillOpen)
       .reverse()
-      .map((mark) => richTextDelimiters(mark).close)
+      .map((mark) => (mark === "code" ? code.close : richTextDelimiters(mark).close))
       .join("");
-    const source = child.isText ? child.text! : readAtomSource(child);
     const docLen = child.isText ? source.length : 1;
     const mdText = open + source + close;
     acc.runs.push({

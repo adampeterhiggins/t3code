@@ -300,6 +300,36 @@ scenario("an older machine gets the thread the way it did before", () =>
   }),
 );
 
+scenario("a captain moves the way it did before, without the threads it runs", () =>
+  Effect.gen(function* () {
+    const { a, b } = yield* twoMachines();
+    const run = ThreadId.make("thread:run-by-captain");
+    yield* createThread(a, run);
+    yield* say(a, run, "WORK");
+    yield* a.sql`
+      UPDATE orchestration_v2_projection_threads
+      SET payload_json = json_set(payload_json, '$.lineage.parentThreadId', ${threadId},
+        '$.lineage.rootThreadId', ${threadId}, '$.lineage.relationshipToParent', 'subagent')
+      WHERE thread_id = ${run}
+    `;
+    yield* a.sql`
+      UPDATE orchestration_v2_projection_threads
+      SET payload_json = json_set(payload_json, '$.captain',
+        json_object('promotedAt', '2026-10-01T00:00:00.000Z'))
+      WHERE thread_id = ${threadId}
+    `;
+
+    const moved = yield* a.moveTo(threadId, b);
+    if (moved.state !== "departed") return yield* Effect.die("the thread did not move");
+    expect(moved.threadId).not.toBe(threadId);
+    const there = yield* b.sql`
+      SELECT thread_id FROM orchestration_v2_projection_threads WHERE thread_id = ${run}
+    `;
+    expect(there).toEqual([]);
+    yield* say(a, run, "GOES_ON_HERE");
+  }),
+);
+
 scenario("a limited link gets the messages only, and cannot reach a thread that is there", () =>
   Effect.gen(function* () {
     const path = yield* Path.Path;

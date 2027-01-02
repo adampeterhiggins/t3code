@@ -263,7 +263,14 @@ const make = Effect.gen(function* () {
         return false;
       }
       const capabilities = yield* fullAccess(environmentId);
-      return (capabilities?.wholeThreadMove ?? 0) >= BUILD_MIGRATION_HEAD;
+      if ((capabilities?.wholeThreadMove ?? 0) < BUILD_MIGRATION_HEAD) return false;
+      // The threads a captain runs count as its subagents, and they must not leave with it.
+      const captains = yield* sql`
+        SELECT 1 FROM orchestration_v2_projection_threads
+        WHERE thread_id IN ${sql.in([thread.id, ...(yield* siblings(thread.id))])}
+          AND json_type(payload_json, '$.captain') = 'object'
+      `.pipe(Effect.mapError(failed("The thread's other tabs could not be read.")));
+      return captains.length === 0;
     }),
     siblings,
     requireSettledFamily,

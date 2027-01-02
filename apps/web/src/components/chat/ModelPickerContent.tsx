@@ -1138,6 +1138,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
               ? {
                   disabledDriverKinds: lockedDisabledDriverKinds,
                   getDisabledProviderTooltip: (entry: ProviderInstanceEntry) =>
+                    getModelDisabledReason?.(entry.instanceId, "") ??
                     gt`${{ provider: providerBrandLabel(entry.driverKind) }} is unavailable in this thread. Start a new thread to switch providers.`,
                 }
               : {})}

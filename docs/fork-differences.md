@@ -1579,7 +1579,8 @@ a size limit. Here it keeps its id and arrives with its full history, subagents 
 carried on separately stops the move before anything changes on either side.
 
 This needs a full-access link and the `wholeThreadMove` capability, which says the newest database
-version the other machine reads. Anything else gets upstream's move, unchanged. Lists then also leave
+version the other machine reads. Anything else gets upstream's move, unchanged. So does a captain, because
+the threads it runs count as its subagents and would be taken along. Lists then also leave
 out an older copy of the moved thread, which upstream would show beside it.
 
 What a change here has to keep:

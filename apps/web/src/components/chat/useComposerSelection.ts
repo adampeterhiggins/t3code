@@ -3,7 +3,7 @@ import { getProviderModelCapabilities } from "../../providerModels";
 import { preserveCompatibleOptions } from "../ChatView.modelOptions";
 import type { ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { msg, useMessages } from "gt-react";
+import { useMessages } from "gt-react";
 import type { MessageResolver } from "~/i18n/messages";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
 import { type UnifiedSettings } from "@t3tools/contracts/settings";
@@ -35,7 +35,11 @@ import {
   resolveNewDraftStartFromOrigin,
 } from "../../lib/chatThreadActions";
 
-import { getStartedThreadModelChangeBlockReason, deriveLockedProvider } from "../ChatView.logic";
+import {
+  makeModelDisabledReason,
+  getStartedThreadModelChangeBlockReason,
+  deriveLockedProvider,
+} from "../ChatView.logic";
 function makeModelChangeAvailability(
   context: Omit<
     Parameters<typeof getStartedThreadModelChangeBlockReason>[0],
@@ -43,6 +47,7 @@ function makeModelChangeAvailability(
   > | null,
   canForkModel: boolean,
   resolve: MessageResolver,
+  awaitingWorktree: ReadonlyArray<ServerProvider>,
 ) {
   const reasonFor = (instanceId: ProviderInstanceId, model: string) =>
     context === null
@@ -52,13 +57,11 @@ function makeModelChangeAvailability(
           resolve,
         );
   return {
-    getModelDisabledReason: (instanceId: ProviderInstanceId, model: string) => {
-      if (canForkModel) return null;
-      const reason = reasonFor(instanceId, model);
-      return reason
-        ? resolve(msg`${{ reason: reason.description }} Start a new thread to use this model.`)
-        : null;
-    },
+    getModelDisabledReason: makeModelDisabledReason(
+      canForkModel ? null : context,
+      resolve,
+      awaitingWorktree,
+    ),
     modelRequiresFork: (instanceId: ProviderInstanceId, model: string) =>
       reasonFor(instanceId, model) !== null,
   };
@@ -78,6 +81,7 @@ interface ComposerSelectionInput {
   readonly providerStatuses: ReadonlyArray<ServerProvider>;
   readonly lockedProvider: ReturnType<typeof deriveLockedProvider>;
   readonly supportsProviderSwitchingViaHandoff: boolean;
+  readonly providerSwitchAwaitsWorktree?: boolean;
   readonly multipleModelSelections: ReadonlyArray<ModelSelection> | null;
   readonly runtimeMode: RuntimeMode;
   readonly interactionMode: ProviderInteractionMode;
@@ -185,6 +189,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       : null,
     canForkModel,
     messages,
+    input.providerSwitchAwaitsWorktree ? providerStatuses : [],
   );
 
   const onProviderModelSelect = (

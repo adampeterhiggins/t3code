@@ -254,18 +254,20 @@ export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () 
         const { legacySidebarEnabled } = getClientSettings();
         const groups = readProjectGroups();
         const settings = getClientSettings();
-        const scopeKeys = resolveSidebarProjectScopeKeys({
-          groups,
-          keys: useUiStateStore.getState().sidebarProjectScopeKeys,
-          settings: selectProjectGroupingSettings(settings),
-        });
+        const scopeKeys = new Set(
+          resolveSidebarProjectScopeKeys({
+            groups,
+            keys: useUiStateStore.getState().sidebarProjectScopeKeys,
+            settings: selectProjectGroupingSettings(settings),
+          }),
+        );
         const { activeThread, activeDraftThread } = readThreadContext();
         const visibleGroups = pickableProjectGroups(groups);
         const scopedProjectRef = resolveScopedNewThreadProjectRef({
           shiftKey: false,
           scopedProjectGroups: settings.boringSidebarEnabled
             ? []
-            : visibleGroups.filter((group) => scopeKeys.includes(group.projectKey)),
+            : visibleGroups.filter((group) => scopeKeys.has(group.projectKey)),
           viewed: activeThread ?? activeDraftThread,
         });
         if (scopedProjectRef) {

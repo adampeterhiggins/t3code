@@ -275,6 +275,11 @@ function LiveThreadPreview(props: ThreadPreviewProps & { shell: EnvironmentThrea
         ) : null
       }
     >
+      {thread.captain?.status ? (
+        <div className="text-foreground/75" dir={textDirection(thread.captain.status)}>
+          {thread.captain.status}
+        </div>
+      ) : null}
       {project ? (
         <PreviewLine icon={<ProjectFavicon project={project} className="size-3 shrink-0" />}>
           {project.title}
@@ -317,6 +322,7 @@ function LiveThreadPreview(props: ThreadPreviewProps & { shell: EnvironmentThrea
               acpRegistryAgentId={providerEntry.acpRegistryAgentId}
               acpRegistryIconUrl={providerEntry.acpRegistryIconUrl}
               showBadge={showInstanceBadge && providerEntry.accentColor !== undefined}
+              badgeText={providerEntry.initials}
               badgeContent="none"
               badgeClassName="h-2 min-w-2 px-0"
               iconClassName="size-3 shrink-0 grayscale opacity-60"

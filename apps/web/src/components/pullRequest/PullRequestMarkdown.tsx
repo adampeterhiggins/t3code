@@ -37,6 +37,7 @@ function PullRequestHostMedia({
   url,
   fetchUrl,
   repository,
+  host,
   label,
   image,
   fallback,
@@ -46,6 +47,7 @@ function PullRequestHostMedia({
   url: string;
   fetchUrl: string;
   repository: string | undefined;
+  host: string | undefined;
   label: string | undefined;
   image?: ReactNode;
   fallback?: ReactNode;
@@ -56,6 +58,7 @@ function PullRequestHostMedia({
     cwd,
     url: fetchUrl,
     ...(repository ? { repository } : {}),
+    ...(host ? { host } : {}),
   };
   const assetUrl = useAssetUrlState(environmentId, resource);
   const refreshAssetUrl = useAssetUrlRefresh(environmentId, resource);
@@ -104,6 +107,7 @@ function PullRequestBodySegmentView({
   const context = useContext(PullRequestMarkdownContext);
   const listPanelRef = useContext(PullRequestMarkdownPanelContext);
   const repository = context?.repository ?? undefined;
+  const host = context?.host ?? undefined;
   if (segment.kind === "table") {
     return (
       <div className="space-y-3">
@@ -139,7 +143,7 @@ function PullRequestBodySegmentView({
     );
   }
   const hostMedia =
-    segment.kind === "attachment" ? sourceControlClients.mediaUrl(segment.url) : null;
+    segment.kind === "attachment" ? sourceControlClients.mediaUrl(segment.url, host) : null;
   if (segment.kind === "markdown" || segment.media !== "video") {
     const markdown = (
       <ChatMarkdown
@@ -161,6 +165,7 @@ function PullRequestBodySegmentView({
         lineBreaks={lineBreaks}
         sourceControlContent
         sourceControlMediaRepository={repository}
+        sourceControlMediaHost={host}
         onTaskListChange={
           onTaskListChange && segment.kind === "markdown"
             ? ({ markerOffset, checked }) =>
@@ -191,6 +196,7 @@ function PullRequestBodySegmentView({
         url={segment.url}
         fetchUrl={hostMedia.fetchUrl}
         repository={repository}
+        host={host}
         label={segment.label}
         image={markdown}
         fallback={fallback}
@@ -206,6 +212,7 @@ function PullRequestBodySegmentView({
         url={segment.url}
         fetchUrl={hostMedia.fetchUrl}
         repository={repository}
+        host={host}
         label={segment.label}
       />
     );
@@ -274,8 +281,8 @@ export function PullRequestMarkdown({
   /** `markerOffset` is into `text`. Checkboxes stay read-only without it. */
   onTaskListChange?: ((input: { markerOffset: number; checked: boolean }) => void) | undefined;
 }) {
-  const segments = splitPullRequestBody(text);
   const context = useContext(PullRequestMarkdownContext);
+  const segments = splitPullRequestBody(text, context?.host);
   const resolvedThreadRef = threadRef ?? context?.threadRef ?? undefined;
   return (
     <div

@@ -17,6 +17,13 @@ export function SidebarRenameInput(props: {
   // Enter and Escape unmount the field, which blurs it; the blur must not commit a second time.
   const finishedRef = useRef(false);
   const gt = useGT();
+  // The narrow sidebar's sheet takes focus if the focused input is removed first.
+  const settle = (input: HTMLInputElement) => {
+    finishedRef.current = true;
+    input
+      .closest<HTMLElement>('[data-mobile="true"] [data-sidebar-row]')
+      ?.focus({ preventScroll: true });
+  };
   return (
     <input
       autoFocus
@@ -30,11 +37,11 @@ export function SidebarRenameInput(props: {
         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") {
           event.preventDefault();
-          finishedRef.current = true;
+          settle(event.currentTarget);
           props.onCommit(props.threadRef, props.value, props.originalTitle);
         } else if (event.key === "Escape") {
           event.preventDefault();
-          finishedRef.current = true;
+          settle(event.currentTarget);
           props.onCancel();
         }
       }}

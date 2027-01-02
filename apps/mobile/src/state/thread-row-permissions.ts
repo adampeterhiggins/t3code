@@ -20,6 +20,8 @@ export interface ThreadRowPermissions {
   readonly canBackUpThreads: boolean;
   /** The machine has Thread groups on and this connection may change its threads. */
   readonly canGroupThreads: boolean;
+  /** The machine has T3 Captains on, so its threads can become captains. */
+  readonly captainsEnabled: boolean;
 }
 
 export const DEFAULT_THREAD_ROW_PERMISSIONS: ThreadRowPermissions = {
@@ -29,6 +31,7 @@ export const DEFAULT_THREAD_ROW_PERMISSIONS: ThreadRowPermissions = {
   canMoveThreads: false,
   canBackUpThreads: false,
   canGroupThreads: false,
+  captainsEnabled: false,
 };
 
 function samePermissions(left: ThreadRowPermissions, right: ThreadRowPermissions): boolean {
@@ -38,7 +41,8 @@ function samePermissions(left: ThreadRowPermissions, right: ThreadRowPermissions
     left.canShareWithGuest === right.canShareWithGuest &&
     left.canMoveThreads === right.canMoveThreads &&
     left.canBackUpThreads === right.canBackUpThreads &&
-    left.canGroupThreads === right.canGroupThreads
+    left.canGroupThreads === right.canGroupThreads &&
+    left.captainsEnabled === right.captainsEnabled
   );
 }
 
@@ -85,6 +89,7 @@ export function createThreadRowPermissionsAtom(input: {
           get(input.moveThreadPermissionAtom(environmentId)) && offersLinkedEnvironments(config),
         canBackUpThreads: get(input.canBackUpThreadsAtom(environmentId)),
         canGroupThreads: canOperateThread && config?.settings.threadGroupsEnabled === true,
+        captainsEnabled: config?.settings.captainsEnabled === true,
       };
     };
     const next = new Map<EnvironmentId, ThreadRowPermissions>();

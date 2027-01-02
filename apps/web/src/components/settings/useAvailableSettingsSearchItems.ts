@@ -1,5 +1,6 @@
 import type { SettingsScopeSearch } from "./settingsScope";
 import { useMessages } from "gt-react";
+import { hiddenSettingsVisible } from "@t3tools/client-runtime/hidden-settings";
 import { phoneAlertHoldTargets } from "@t3tools/client-runtime/phone-alert-hold";
 import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
 import { offersThreadBackups } from "@t3tools/client-runtime/state/thread-backups";
@@ -16,6 +17,7 @@ import { useMacDesktopApps } from "~/state/desktopUpdateSetup";
 import { useStorageDeviceHosts } from "~/state/storageDevices";
 import { useEnvironmentQuery } from "~/state/query";
 import { useEnvironmentScope } from "~/state/session";
+import { useHiddenSettingsState } from "./useHiddenSettings";
 import { isWslSettingsRowVisible } from "./ConnectionsSettings.logic";
 import { isProviderSettingsEnvironmentAvailable } from "@t3tools/client-runtime/provider-instance-settings";
 import {
@@ -78,6 +80,7 @@ export function useAvailableSettingsSearchItems(scopeSearch: SettingsScopeSearch
       }),
   );
   const hasSecretProvidersEnvironment = useHasSecretProvidersEnvironment();
+  const showsHiddenSettings = hiddenSettingsVisible(useHiddenSettingsState());
   const hasThreadAutoSettlement =
     getThreadAutoSettlementSearchAvailability(environments).eligibleEnvironmentIds.length > 0;
   const primaryEnvironmentId = usePrimaryEnvironmentId();
@@ -129,6 +132,7 @@ export function useAvailableSettingsSearchItems(scopeSearch: SettingsScopeSearch
     hasFastWorktreeCheckoutEnvironment,
     hasDeleteOldToolCallsEnvironment,
     hasPhoneAlertHoldEnvironment,
+    hiddenSettingsVisible: showsHiddenSettings,
     hasAgentFeedbackEnvironment,
     hasTextGeneratorsEnvironment,
     hasPrimaryEnvironment: primaryEnvironmentId !== null,

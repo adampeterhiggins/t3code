@@ -1,6 +1,5 @@
 import { graphemePrefix } from "@t3tools/shared/graphemes";
 
-import { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   NonBlankString,
   NonNegativeInt,
@@ -10,6 +9,8 @@ import {
   ThreadId,
   TrimmedNonEmptyString,
 } from "@t3tools/contracts/baseSchemas";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { isNativeMaintenanceCommand } from "@t3tools/contracts/orchestrationV2";
 import {
   OrchestratorMcpThreadListResult,
   OrchestratorMcpThreadPullRequest,
@@ -46,7 +47,6 @@ import * as ServerConfig from "../config.ts";
 import { mcpToolSession, type McpToolSession } from "../mcp/AcpMcpStdioBridge.ts";
 import { OPERATE_MCP_PATH } from "../mcp/paths.ts";
 import { CLI_CLIENT_NAME } from "../mcp/McpInvocationContext.ts";
-import { isNativeMaintenanceCommand } from "../orchestration-v2/CommandPolicy.ts";
 import { expandHomePath } from "../os-jank.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import { readLiveServerRuntimeState } from "../serverRuntimeState.ts";

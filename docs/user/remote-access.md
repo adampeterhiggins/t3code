@@ -567,7 +567,7 @@ Update T3 Code on both machines before moving a thread with Git LFS files or sub
 
 Git LFS files arrive as pointers. To download their contents, the other machine needs Git LFS installed and a trusted LFS endpoint. If the agent cannot verify the endpoint, it will ask you to confirm it before downloading.
 
-Let subagents finish or stop them before moving. If the thread continues as a new one, their threads stay on the original machine, and the conversation brings their tasks and last reports, with shorter summaries for older tasks when space is limited.
+Let subagents finish or stop them before moving. If the thread continues as a new one, their threads stay on the original machine, and the conversation brings their tasks and last reports, with shorter summaries for older tasks when space is limited. If a subagent that stayed behind resumes after a usage limit, its result goes to the moved thread. When that machine is off, T3 Code keeps trying for about a week and then reports the failure in the original copy.
 
 If a subagent’s separate checkout has only pushed commits that the thread’s branch lacks, the report gives the remote commit. Unpushed work travels as a branch named `t3code/moved/…`. Its last commit includes any uncommitted changes. If the staged version differed, the preceding commit preserves it. These branches travel with the thread on later moves. The report lists work left behind, for example when a checkout contains unpushed LFS files or the bundle would exceed 50 MB.
 
@@ -591,7 +591,7 @@ The same goes for copies of its other tabs, subagents and side chats, and a side
 
 File snapshots from before a move stay on the machine that made them, so files cannot be rewound past it.
 
-If T3 Code is older on the other machine, or the link has less than full access, only the tab you start from moves, and it continues there as a new thread with the messages. An older copy there is left alone, and lists show one row. Threads you moved before this was possible stay as they are.
+If T3 Code is older on the other machine, or the link has less than full access, only the tab you start from moves, and it continues there as a new thread with the messages. A captain, or a thread with a captain in one of its tabs, moves this way too, and the threads it runs stay where they are. An older copy there is left alone, and lists show one row. Threads you moved before this was possible stay as they are.
 
 Over a link with less than full access, the thread arrives limited the way that link's delegated work is: it runs at most in the link's mode, and its agent cannot change your other threads there or use that machine's links. Moving it from an app that is also connected to the other machine lifts this. Otherwise open the thread there and choose **Make it a normal thread**.
 

@@ -17,7 +17,12 @@ import {
   type ThreadListPage,
 } from "../threads/threadList";
 import type { HomeListFilterMenuProject } from "./home-list-filter-menu";
-import { buildHomeProjectScopes, findHomeProjectScope } from "./homeThreadList";
+import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
+import {
+  buildHomeProjectScopes,
+  findHomeProjectScope,
+  sortHomeProjectScopes,
+} from "./homeThreadList";
 import {
   repositoryOrganisationKeyOf,
   type ThreadListOrganisation,
@@ -123,11 +128,19 @@ export function buildThreadListFilterFacets(input: {
   const pickedOrganisations = new Set(input.organisationKeys);
   const organisationsOf = (projects: ReadonlyArray<EnvironmentProject>) =>
     projects.map((project) => repositoryOrganisationKeyOf(project.repositoryIdentity));
-  const projects = buildHomeProjectScopes({
+  const scopes = buildHomeProjectScopes({
     projects: input.projects,
     environmentId: input.environmentId,
     projectGroupingMode: input.projectGroupingMode,
-  })
+  });
+  const projects = pickableProjectGroups(
+    sortHomeProjectScopes({
+      scopes,
+      threads: input.threads,
+      pendingTasks: [],
+      projectSortOrder: "updated_at",
+    }),
+  )
     .filter(
       (scope) =>
         pickedOrganisations.size === 0 ||
@@ -137,6 +150,7 @@ export function buildThreadListFilterFacets(input: {
     .map((scope) => ({
       key: scope.key,
       label: scope.title,
+      offline: scope.offline,
       count: projectCounts.get(scope.key) ?? 0,
     }));
   const inEnvironment = (project: EnvironmentProject) =>
