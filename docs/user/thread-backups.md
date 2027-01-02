@@ -43,7 +43,7 @@ Restored threads keep their identity, so one that is also on another machine sti
 
 ## Keep machines in step
 
-**Catch up now** adds what other machines did to threads that are on this one too. Turn on **Catch up from other machines** to do it after each backup; it is off to begin with. A thread carried on in both places is left alone and listed.
+**Catch up now** adds what other machines did to threads that are on this one too. Turn on **Catch up from other machines** to do it after each backup; it is off to begin with. A thread carried on in both places is left alone and listed. After that it no longer counts as behind, until either copy changes.
 
 ## Turn backups off, or remove the device
 

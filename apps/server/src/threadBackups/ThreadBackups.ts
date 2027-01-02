@@ -116,6 +116,7 @@ import {
   type Candidate,
   candidates,
   compareWithHere,
+  copiesOf,
   coveringVersion,
   indexRow,
   isChild,
@@ -193,6 +194,10 @@ const State = Schema.Struct({
   lastBackupAt: Schema.NullOr(Schema.String),
   error: Schema.NullOr(Schema.String),
   behindThreads: Schema.Int,
+  /** The copies an import found carried on in both places, by thread; see `copiesOf`. */
+  leftAlone: Schema.Record(Schema.String, Schema.String).pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
   /** What the device keeps for this machine, so telling it does not take reading the manifests. */
   threads: Schema.Int,
   storedThreads: Schema.Int,
@@ -208,6 +213,7 @@ const EMPTY_STATE: State = {
   lastBackupAt: null,
   error: null,
   behindThreads: 0,
+  leftAlone: {},
   threads: 0,
   storedThreads: 0,
   bytes: 0,
@@ -851,7 +857,16 @@ const make = Effect.gen(function* () {
       kept.push(...(latest.behindThreads ?? []));
     }
     yield* onProgress({ phase: "finishing" });
-    return { failed, kept };
+    const failedIds = new Set<string>(failed.map(({ threadId }) => threadId));
+    return {
+      failed,
+      kept,
+      // An import names only so many that failed. With more, none is taken for dealt with.
+      tried:
+        failed.length < sums.failedThreadCount
+          ? []
+          : plan.behind.filter(({ threadId }) => !failedIds.has(threadId)),
+    };
   });
 
   const workingThreads = sql
@@ -958,9 +973,52 @@ const make = Effect.gen(function* () {
     return gone;
   });
 
-  const noteBehind = Effect.fn("ThreadBackups.noteBehind")(function* (manifests: Manifests) {
-    const { behind } = planCatchUp(manifests, yield* threadsHere(manifests));
-    yield* updateState({ behindThreads: behind.length });
+  /** Why an import would leave each of these as it is, or null. */
+  const leftAlone = Effect.fn("ThreadBackups.leftAlone")(
+    function* (behind: ReadonlyArray<Candidate>, here: ThreadsHere, known?: State["leftAlone"]) {
+      const remembered = known ?? (yield* SubscriptionRef.get(state)).leftAlone;
+      return yield* Effect.forEach(behind, (candidate) =>
+        Effect.map(readThreadHere(candidate.threadId), (imported) => {
+          // Only an import compares the messages one by one. Short of that, more of them here is a
+          // sure sign, and so is an import that left these same copies alone.
+          const wentOnHere =
+            (here.marks.get(candidate.threadId)?.messages ?? 0) > candidate.version.messages ||
+            remembered[candidate.threadId] === copiesOf(candidate, here);
+          const reason = imported?.reason ?? (wentOnHere ? ("not-imported" as const) : null);
+          return { candidate, reason };
+        }),
+      );
+    },
+    withReader,
+    Effect.mapError(toBackupError("This machine's threads could not be read.")),
+  );
+
+  /**
+   * Counts the threads a catch-up has work on. Those an import just tried and left alone are
+   * remembered until either copy changes.
+   */
+  const noteBehind = Effect.fn("ThreadBackups.noteBehind")(function* (
+    manifests: Manifests,
+    tried: ReadonlyArray<Candidate> = [],
+  ) {
+    const here = yield* threadsHere(manifests);
+    const { behind } = planCatchUp(manifests, here);
+    const before = (yield* SubscriptionRef.get(state)).leftAlone;
+    const triedMarks = new Map(tried.map(({ threadId, version }) => [threadId, version.mark]));
+    const known = Object.fromEntries(
+      behind
+        .map((candidate) => ({ ...candidate, copies: copiesOf(candidate, here) }))
+        .filter(
+          ({ threadId, version, copies }) =>
+            before[threadId] === copies || triedMarks.get(threadId) === version.mark,
+        )
+        .map(({ threadId, copies }) => [threadId, copies]),
+    );
+    const found = yield* leftAlone(behind, here, known);
+    yield* updateState({
+      behindThreads: found.filter(({ reason }) => reason === null).length,
+      leftAlone: known,
+    });
   });
 
   /** Saves what is wanted, and remembers how it went. `daily` is what the schedule looks for. */
@@ -1373,23 +1431,6 @@ const make = Effect.gen(function* () {
     },
   );
 
-  /** Why an import would leave each of these as it is, or null. */
-  const leftAlone = Effect.fn("ThreadBackups.leftAlone")(
-    function* (behind: ReadonlyArray<Candidate>, here: ThreadsHere) {
-      return yield* Effect.forEach(behind, (candidate) =>
-        Effect.map(readThreadHere(candidate.threadId), (imported) => {
-          // The import itself compares the messages one by one. More of them here is a sure sign.
-          const wentOnHere =
-            (here.marks.get(candidate.threadId)?.messages ?? 0) > candidate.version.messages;
-          const reason = imported?.reason ?? (wentOnHere ? ("not-imported" as const) : null);
-          return { candidate, reason };
-        }),
-      );
-    },
-    Effect.provideService(SqlClient.SqlClient, sql),
-    Effect.mapError(toBackupError("This machine's threads could not be read.")),
-  );
-
   const previewRestore: ThreadBackups["Service"]["previewRestore"] = Effect.fn(
     "ThreadBackups.previewRestore",
   )(
@@ -1617,7 +1658,7 @@ const make = Effect.gen(function* () {
         };
         return yield* startRestore(connection, (onProgress) =>
           importCandidates(connection, plan, options, onProgress).pipe(
-            Effect.andThen(noteBehind(manifests)),
+            Effect.andThen(({ tried }) => noteBehind(manifests, tried)),
           ),
         );
       }
@@ -1675,8 +1716,7 @@ const make = Effect.gen(function* () {
     const plan = planCatchUp(manifests, yield* threadsHere(manifests));
     return yield* startRestore(connection, (onProgress) =>
       importCandidates(connection, plan, {}, onProgress).pipe(
-        // Threads carried on at both ends stay as they are, and are not counted as work to do.
-        Effect.tap(({ failed }) => updateState({ behindThreads: failed.length })),
+        Effect.andThen(({ tried }) => noteBehind(manifests, tried)),
       ),
     );
   }).pipe(Effect.withSpan("ThreadBackups.catchUp"));

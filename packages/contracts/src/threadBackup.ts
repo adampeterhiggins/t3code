@@ -74,7 +74,7 @@ export const ThreadBackupStatus = Schema.Struct({
   bytes: NonNegativeInt,
   /** Threads that live there and not here. */
   storedThreads: NonNegativeInt,
-  /** Threads here that went further on another machine, as of the last look. */
+  /** Threads here that a catch-up has work on, as of the last look. Not those carried on in both places. */
   behindThreads: NonNegativeInt,
   /** Why the last attempt failed, in words a user can act on. Null after a good one. */
   error: Schema.NullOr(Schema.String),

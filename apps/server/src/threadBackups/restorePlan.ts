@@ -133,6 +133,12 @@ export function compareWithHere(saved: Candidate, { rows, marks }: ThreadsHere):
   return here.lastAt < saved.version.lastAt ? "older" : "newer";
 }
 
+/** The two copies of a thread and whether it has moved: with any other, an import may go another way. */
+export const copiesOf = ({ threadId, version }: Candidate, { rows, marks }: ThreadsHere) =>
+  [(marks.get(threadId) ?? EMPTY_MARK).mark, version.mark, rows.get(threadId)?.handoff ?? ""].join(
+    "|",
+  );
+
 /**
  * What a restore adds and brings up to date. Threads deleted here come back only when they are
  * asked for by name.
