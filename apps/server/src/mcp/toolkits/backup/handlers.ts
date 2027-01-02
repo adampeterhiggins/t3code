@@ -17,20 +17,18 @@ import * as userSecrets from "../../userSecrets.ts";
 import { BackupToolkit } from "./tools.ts";
 
 const CODE_PARAM = "recoveryCodeRef";
-const ASK_FOR_CODE =
-  "Call `request_secret` for it, without `delivery`, and pass its `secretRef` as `recoveryCodeRef`. Never ask for the code in chat.";
 
 const invalid = (message: string) =>
   new OrchestratorMcpFailure({ code: "invalid_request", message });
 
-const codeNeeded = invalid(`Backups there were started with a recovery code. ${ASK_FOR_CODE}`);
+const codeNeeded = invalid(
+  "Backups there were started with a recovery code. Call `request_secret` for it, without `delivery`, and pass its `secretRef` as `recoveryCodeRef`. Never ask for the code in chat.",
+);
 
 const refused = (error: ThreadBackupError | HistoryTransferError) => {
   if (error._tag === "HistoryTransferError") return invalid(error.detail);
   if (error.reason === "needs-code") return codeNeeded;
-  if (error.reason === "wrong-code") {
-    return invalid(`That code doesn't open these backups. ${ASK_FOR_CODE}`);
-  }
+  if (error.reason === "wrong-code") return invalid("That code doesn't open these backups.");
   return new OrchestratorMcpFailure({
     code:
       error.reason === "failed" || error.reason === "device"
@@ -70,7 +68,7 @@ const requireIdle = Effect.flatMap(readRunning, ({ isBackingUp, isTransferring }
   isBackingUp || isTransferring
     ? Effect.fail(
         invalid(
-          `${isBackingUp ? "A backup or a move" : "A restore or a catch-up"} is running. Wait for it with \`t3_backup_status\`.`,
+          `${isBackingUp ? "A backup or a move" : "A restore or a catch-up"} is running. Try again once it is done.`,
         ),
       )
     : Effect.void,
@@ -101,7 +99,7 @@ const deleteQuestion = (preview: ThreadBackupDeletePreview) =>
   ].join("\n");
 
 const newCodeNotice =
-  "New backups were started, with a new recovery code. Without it nobody can open them if this machine is lost. Tell the user to save it now, from Settings → Maintenance → Thread backups → Recovery code → Show… You cannot read it.";
+  "New backups were started, with a new recovery code. Without it nobody can open them if this machine is lost, so the user has to save it now. It is in Settings → Maintenance → Thread backups → Recovery code → Show… Agents cannot read it.";
 
 export const layer = McpToolAccess.toLayer(BackupToolkit, {
   t3_backup_start: McpToolAccess.writesEnvironment(({ environmentId: _, ...input }) =>

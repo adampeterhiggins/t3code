@@ -66,7 +66,9 @@ const sentSecret = Schema.optional(Schema.RedactedFromValue(Schema.String)).anno
 });
 /** Any text is taken, so a secret passed here by mistake is refused without being repeated. */
 const secretRefFromRequest = Schema.optionalKey(
-  Schema.String.annotate({ description: "A `secretRef` from `request_secret`." }),
+  Schema.String.annotate({
+    description: "A `secretRef` from `request_secret`, called without `delivery` or `fields`.",
+  }),
 );
 
 /** Threads listed by name. The counts beside them cover all of them. */

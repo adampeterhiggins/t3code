@@ -166,8 +166,17 @@ const makeFleet = Effect.gen(function* () {
     const layerLinks = PeerForwarding.layer.pipe(
       Layer.provideMerge(layerLinkingEnvironment(descriptor)),
     );
+    let card: object = {};
     const layerThreads = Layer.succeed(ThreadManagementService.ThreadManagementService, {
       getThreadShell: (id: ThreadId) => Effect.succeed(liveThreadShell(id)),
+      getThreadRecords: () =>
+        Effect.sync(() => ({
+          thread: { projectId: "project:mcp-test" },
+          runs: [{ id: "run", status: "running" }],
+          turnItems: [card],
+        })),
+      dispatch: ({ secretStatus }: { readonly secretStatus: string }) =>
+        Effect.sync(() => void (card = { ...card, secretStatus })),
     } as never);
     const context = yield* Layer.build(
       Layer.mergeAll(
@@ -299,6 +308,26 @@ const makeFleet = Effect.gen(function* () {
       );
       return `secret-ref:${id}`;
     });
+    /** What the agent gets for a card that asked for files its own commands can read. */
+    const typeForFile = Effect.fn("test.typeForFile")(function* (value: string) {
+      const turnItemId = "card" as never;
+      card = {
+        id: turnItemId,
+        type: "secret_request",
+        runId: "run",
+        nodeId: "node",
+        secretStatus: "pending",
+        delivery: "file",
+        fields: [{ name: "code", label: "Recovery code" }],
+      };
+      const requests = Context.get(context, SecretRequests.SecretRequests);
+      yield* requests.answer({
+        threadId,
+        turnItemId,
+        answer: { type: "save", values: { code: value } },
+      });
+      return yield* requests.saveToFile({ threadId, turnItemId });
+    });
     const settle = call("t3_backup_status", { wait: true });
     return {
       name,
@@ -306,6 +335,7 @@ const makeFleet = Effect.gen(function* () {
       context,
       call,
       type,
+      typeForFile,
       answer,
       asked: Ref.getAndSet(questions, []),
       run: Effect.provide(context),
@@ -647,7 +677,11 @@ describe.concurrent("backup tools", () => {
       expect(yield* messageOf(use(wrong))).not.toContain("doesn't open");
       expect(yield* messageOf(use(yield* fresh.type(code, 0)))).toMatch(/expired|no longer/);
       expect((yield* fresh.settle).settings?.deviceId).toBeNull();
-      const right = yield* fresh.type(code);
+      // Asked for as a file, it is not written to one.
+      const given = yield* fresh.typeForFile(code);
+      expect(given).toEqual({ secretRef: expect.stringMatching(/^secret-ref:/) });
+      expect(yield* fs.exists(`${fresh.config.secretsDir}/files`)).toBe(false);
+      const right = "secretRef" in given ? given.secretRef : "";
       expect((yield* use(right)).settings.deviceId).toBe(deviceId);
       expect(yield* fresh.backups.recoveryCode).toBe(code);
       expect(yield* messageOf(use(right))).not.toBe("");

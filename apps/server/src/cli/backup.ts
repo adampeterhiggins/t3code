@@ -43,7 +43,6 @@ import {
   liveLocationFlags,
   matchId,
   printJson,
-  reportLiveErrors,
   rpc,
   withLiveRpc,
 } from "./liveRpc.ts";
@@ -256,9 +255,6 @@ const setupCommand = Command.make("setup", {
   ),
   Command.withHandler(
     Effect.fn("cli.backup.setup")(function* (flags) {
-      const stdinCode = Option.isNone(flags.recoveryCode)
-        ? undefined
-        : yield* readTypedSecret("recovery-code", flags.recoveryCode, CODE_PROMPT);
       const { madeRecoveryCode } = yield* withMachineTools(
         { ...flags, json: false },
         CLIENT,
@@ -275,10 +271,9 @@ const setupCommand = Command.make("setup", {
             ThreadBackupSettingsResult,
           );
           const code =
-            stdinCode ??
-            (needsRecoveryCode
-              ? yield* readTypedSecret("recovery-code", Option.none(), CODE_PROMPT)
-              : undefined);
+            needsRecoveryCode || Option.isSome(flags.recoveryCode)
+              ? yield* readTypedSecret("recovery-code", flags.recoveryCode, CODE_PROMPT)
+              : undefined;
           const result = yield* changeSettings(
             tools,
             { deviceId: device.id },
@@ -296,7 +291,7 @@ const setupCommand = Command.make("setup", {
       yield* Console.log(
         `\nRecovery code: ${recoveryCode}\n\nKeep it in your password manager. Backups are encrypted, and a new machine cannot read them without it.`,
       );
-    }, reportLiveErrors),
+    }),
   ),
 );
 
@@ -596,6 +591,12 @@ const restoreCommand = Command.make("restore", {
       Effect.fn("cli.backup.restore")(function* (tools) {
         if (flags.asNew && flags.replace) {
           return yield* new LiveUsageError({ detail: "Choose --as-new or --replace, not both." });
+        }
+        if (Option.isSome(flags.version) && !flags.asNew && !flags.replace) {
+          return yield* new LiveUsageError({
+            detail:
+              "Add --as-new to restore it as a new thread, or --replace to put it over this one.",
+          });
         }
         const { preview, exact, effects, job } = yield* tools.call(
           "t3_backup_restore",

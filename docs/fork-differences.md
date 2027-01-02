@@ -1555,7 +1555,8 @@ What a change here has to keep:
   and a linked machine acts only on exactly what was approved.
 - **Agents pass recovery codes and device passwords only as a `secretRef`**
   ([`userSecrets.ts`](../apps/server/src/mcp/userSecrets.ts)). The machine where it was typed reads it
-  and sends it over the link itself. No tool returns a code.
+  and sends it over the link itself. No tool returns a code, and one is never saved to a file for
+  an agent's commands, even when the agent asked for a file.
 
 Agents and the command line (`t3 backup`, `t3 storage-devices`) can do what Settings does with backups
 and storage devices, here and on machines linked with full access. Showing the recovery code stays in

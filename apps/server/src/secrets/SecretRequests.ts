@@ -32,6 +32,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as Metrics from "../observability/Metrics.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
+import { parseRecoveryCode } from "../threadBackups/recoveryCode.ts";
 
 const SECRET_REF_PREFIX = "secret-ref:";
 const storeName = (ref: SecretRef) => `secret-request-${ref.slice(SECRET_REF_PREFIX.length)}`;
@@ -85,12 +86,17 @@ export class SecretRequests extends Context.Service<
       readonly ref: SecretRef;
       readonly projectId: ProjectId;
     }) => Effect.Effect<string, SecretRequestError>;
-    /** Moves a saved `file` request's values to owner-only files, one per field. */
+    /**
+     * Moves a saved `file` request's values to owner-only files, one per field. The recovery code of
+     * the user's backups never goes to a file: its `secretRef` is all that is given.
+     */
     readonly saveToFile: (input: {
       readonly threadId: ThreadId;
       readonly turnItemId: string;
     }) => Effect.Effect<
-      { readonly file: string } | { readonly files: { readonly [name: string]: string } },
+      | { readonly file: string }
+      | { readonly files: { readonly [name: string]: string } }
+      | { readonly secretRef: SecretRef },
       SecretRequestError
     >;
     /** Writes a secret the user pasted in chat, or one read through `reference`, to an owner-only file and returns its path. */
@@ -390,6 +396,16 @@ const make = Effect.gen(function* () {
     });
     const { fields } = item;
     return yield* Effect.gen(function* () {
+      for (const field of fieldNames(item)) {
+        const ref = yield* refFor(input.threadId, item.id, field);
+        const value = yield* readRef({ ref, projectId }).pipe(
+          Effect.catchIf(
+            ({ reason }) => reason === "ref_unavailable",
+            () => Effect.succeed(""),
+          ),
+        );
+        if (parseRecoveryCode(value) !== null) return { secretRef: ref };
+      }
       if (fields === undefined) return { file: yield* deliver(undefined) };
       const files: Record<string, string> = {};
       for (const field of fields) {
