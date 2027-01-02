@@ -4546,8 +4546,10 @@ const layerWsRpc = (
             threadBackups.storeThreads(threadIds),
           [WS_METHODS.threadBackupsBringBackThreads]: ({ threadIds }) =>
             threadBackups.bringBackThreads(threadIds),
-          [WS_METHODS.threadBackupsDeleteMachine]: ({ environmentId }) =>
-            threadBackups.deleteMachine(environmentId).pipe(Effect.as({})),
+          [WS_METHODS.threadBackupsPreviewDelete]: ({ environmentId }) =>
+            threadBackups.previewDelete(environmentId),
+          [WS_METHODS.threadBackupsDeleteMachine]: ({ environmentId, previewId }) =>
+            threadBackups.deleteMachine(environmentId, previewId).pipe(Effect.as({})),
           [WS_METHODS.worktreesList]: () => worktreeInventory.list,
           [WS_METHODS.worktreesSize]: (input) => worktreeInventory.size(input.path),
           [WS_METHODS.worktreesRemove]: (input) => worktreeInventory.remove(input),

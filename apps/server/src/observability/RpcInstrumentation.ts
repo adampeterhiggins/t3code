@@ -136,6 +136,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.threadBackupsCatchUp]: "threadBackups",
   [WS_METHODS.threadBackupsStoreThreads]: "threadBackups",
   [WS_METHODS.threadBackupsBringBackThreads]: "threadBackups",
+  [WS_METHODS.threadBackupsPreviewDelete]: "threadBackups",
   [WS_METHODS.threadBackupsDeleteMachine]: "threadBackups",
 
   [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: "orchestrationV2",

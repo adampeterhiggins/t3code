@@ -47,7 +47,7 @@ Restored threads keep their identity, so one that is also on another machine sti
 
 ## Turn backups off, or remove the device
 
-Turning backups off, or removing the storage device, leaves what is saved there. Threads that live on the device open again once backups are back on, and T3 Code asks you to move them back before it removes the device. To delete one machine's backups, choose the machine under **Browse…**, then **Delete…**.
+Turning backups off, or removing the storage device, leaves what is saved there. Threads that live on the device open again once backups are back on, and T3 Code asks you to move them back before it removes the device. To delete one machine's backups, choose the machine under **Browse…**, then **Delete…**. If no other copy of some threads can be found, it lists them before you confirm. It checks the machine you are on and the other backups, so another of your machines may still have them. To keep them, restore them first.
 
 Backups are in `thread-backups` in the folder you chose for the device. T3 Code touches only its own files. The device sees how many files there are and how large they are, but not your threads, their titles, or your machines' names.
 

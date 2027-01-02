@@ -5,15 +5,29 @@ import {
 import { atomCommandFailureMessage } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ThreadBackupMachine, ThreadBackupThread } from "@t3tools/contracts/threadBackup";
+import type { ThreadBackupDeletePreview } from "@t3tools/contracts/threadBackupTools";
 import { T, part, plural, useGT, useMessages } from "gt-react";
 import { useDeferredValue, useState } from "react";
 
-import { requestConfirmDialog } from "~/confirmDialog";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { formatBytes } from "~/lib/formatBytes";
 import { useEnvironmentQuery } from "~/state/query";
-import { threadBackupEnvironment, threadVersionsDialog } from "~/state/threadBackups";
+import {
+  readOffersBackupDeletePreview,
+  threadBackupEnvironment,
+  threadVersionsDialog,
+} from "~/state/threadBackups";
 import { useAtomCommand } from "~/state/use-atom-command";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+} from "../ui/alert-dialog";
 import { Button, InlineButton } from "../ui/button";
 import {
   DialogClose,
@@ -261,6 +275,13 @@ function SavedThreadRow({
   );
 }
 
+/** What is known about other copies: still being looked up, not known, or what was found. */
+type OtherCopies =
+  | { readonly status: "checking" }
+  | { readonly status: "not-offered" }
+  | { readonly status: "failed"; readonly reason: string }
+  | { readonly status: "checked"; readonly preview: ThreadBackupDeletePreview };
+
 /** For a machine that is gone. Its backups stay until someone says otherwise. */
 function DeleteMachineBackups({
   environmentId,
@@ -274,18 +295,30 @@ function DeleteMachineBackups({
   const gt = useGT();
   const messages = useMessages();
   const locale = useFormattingLocale();
+  const look = useAtomCommand(threadBackupEnvironment.previewDelete, { reportFailure: false });
   const remove = useAtomCommand(threadBackupEnvironment.deleteMachine, { reportFailure: false });
+  const [asking, setAsking] = useState<OtherCopies | null>(null);
   const [busy, setBusy] = useState(false);
+  const input = { environmentId: machine.environmentId };
+  const ask = async () => {
+    if (!readOffersBackupDeletePreview(environmentId)) return setAsking({ status: "not-offered" });
+    const opened: OtherCopies = { status: "checking" };
+    setAsking(opened);
+    const result = await look({ environmentId, input });
+    const found: OtherCopies =
+      result._tag === "Success"
+        ? { status: "checked", preview: result.value }
+        : { status: "failed", reason: atomCommandFailureMessage(result, messages) };
+    // Closed or asked again since, this answer is for a question that is gone.
+    setAsking((current) => (current === opened ? found : current));
+  };
   const run = async () => {
-    const confirmed = await (requestConfirmDialog(
-      gt`Delete the backups of ${{ machine: machine.label }}? Threads that are on none of your machines are gone for good.`,
-      { variant: "destructive" },
-    ) ?? Promise.resolve(false));
-    if (!confirmed) return;
+    const preview = asking?.status === "checked" ? asking.preview : null;
+    setAsking(null);
     setBusy(true);
     const result = await remove({
       environmentId,
-      input: { environmentId: machine.environmentId },
+      input: preview === null ? input : { ...input, previewId: preview.id },
     });
     setBusy(false);
     if (result._tag === "Success") return onDeleted();
@@ -304,9 +337,96 @@ function DeleteMachineBackups({
           date: new Date(machine.lastBackupAt).toLocaleDateString(locale, { dateStyle: "medium" }),
         }}. ${{ size: formatBytes(machine.bytes) }}.`}
       </p>
-      <Button variant="destructive-outline" size="xs" disabled={busy} onClick={() => void run()}>
+      <Button variant="destructive-outline" size="xs" disabled={busy} onClick={() => void ask()}>
         <T>Delete…</T>
       </Button>
+      <AlertDialog open={asking !== null} onOpenChange={(open) => !open && setAsking(null)}>
+        <AlertDialogPopup>
+          <AlertDialogHeader className="shrink-0">
+            <AlertDialogTitle>
+              {gt`Delete the backups of ${{ machine: machine.label }}?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              <T>Threads that are on none of your machines are gone for good.</T>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {asking === null ? null : <OnlyCopies copies={asking} />}
+          <AlertDialogFooter>
+            <AlertDialogClose render={<Button variant="outline" />}>
+              <T>Cancel</T>
+            </AlertDialogClose>
+            <Button
+              variant="destructive"
+              disabled={asking?.status === "checking"}
+              onClick={() => void run()}
+            >
+              <T context="verb, delete the backups">Delete</T>
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogPopup>
+      </AlertDialog>
+    </div>
+  );
+}
+
+/** Says something only while it is looking, could not look, or found threads without another copy. */
+function OnlyCopies({ copies }: { readonly copies: OtherCopies }) {
+  const gt = useGT();
+  if (copies.status === "not-offered") return null;
+  if (copies.status === "checking") {
+    return (
+      <p role="status" className="flex items-center gap-2 px-6 pb-6 text-muted-foreground text-sm">
+        <Spinner size="sm" />
+        <T>Checking for threads without another copy…</T>
+      </p>
+    );
+  }
+  if (copies.status === "failed") {
+    return (
+      <div className="px-6 pb-6">
+        <Alert variant="warning">
+          <AlertTitle>
+            <T>Could not check for threads without another copy</T>
+          </AlertTitle>
+          <AlertDescription>{copies.reason}</AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+  const { onlyCopies, onlyCopyCount: count } = copies.preview;
+  if (count === 0) return null;
+  const more = count - onlyCopies.length;
+  return (
+    <div className="flex min-h-0 flex-col gap-3 px-6 pb-6">
+      <Alert variant="warning" className="shrink-0">
+        <AlertTitle>
+          {gt`${plural(
+            { count },
+            {
+              one: part`No other copy of ${{ count }} thread was found`,
+              other: part`No other copy of ${{ count }} threads was found`,
+            },
+          )}`}
+        </AlertTitle>
+        <AlertDescription>
+          <T>
+            Only this machine and the other backups were checked. Your other machines may still have
+            a copy.
+          </T>
+        </AlertDescription>
+      </Alert>
+      <ul className="max-h-48 min-h-0 divide-y overflow-y-auto overscroll-contain rounded-lg border text-sm">
+        {onlyCopies.map(({ threadId, title }) => (
+          <li key={threadId} className="truncate px-3 py-1.5" dir="auto">
+            {title}
+          </li>
+        ))}
+        {more > 0 ? (
+          <li className="px-3 py-1.5 text-muted-foreground tabular-nums">
+            {gt`${{ count: more }} more`}
+          </li>
+        ) : null}
+      </ul>
     </div>
   );
 }

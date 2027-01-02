@@ -493,7 +493,17 @@ describe("thread backups", () => {
       expect(yield* old.restore({ threadIds: [one], mode: "copy" })).toMatchObject({
         threadsDone: 1,
       });
-      yield* other.backups.deleteMachine(old.environmentId);
+      // Asked with what was shown, a backup made since then is not deleted unseen.
+      const shown = yield* other.backups.previewDelete(old.environmentId);
+      yield* old.run(carryOn("two", LATEST, "again"));
+      yield* old.backUp();
+      const changed = yield* other.backups
+        .deleteMachine(old.environmentId, shown.id)
+        .pipe(Effect.flip);
+      expect(changed.detail).toContain("changed since they were shown");
+      expect(yield* fs.exists(`${stored("old")}/manifest`)).toBe(true);
+      const { id } = yield* other.backups.previewDelete(old.environmentId);
+      yield* other.backups.deleteMachine(old.environmentId, id);
       expect(yield* fs.exists(stored("old"))).toBe(false);
       // With that gone, the other machine saves its own.
       expect(yield* other.backUp()).toMatchObject({ threadsDone: 2 });

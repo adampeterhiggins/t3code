@@ -353,6 +353,7 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.threadBackupsCatchUp]: AuthEnvironmentMaintainScope,
   [WS_METHODS.threadBackupsStoreThreads]: AuthOrchestrationOperateScope,
   [WS_METHODS.threadBackupsBringBackThreads]: AuthOrchestrationOperateScope,
+  [WS_METHODS.threadBackupsPreviewDelete]: AuthEnvironmentMaintainScope,
   [WS_METHODS.threadBackupsDeleteMachine]: AuthEnvironmentMaintainScope,
   [WS_METHODS.assetsCreateUrl]: AuthOrchestrationReadScope,
   [WS_METHODS.assetsPersistChatAttachments]: AuthOrchestrationOperateScope,
