@@ -27,6 +27,7 @@ export function ListToggleRow(
       icon={props.icon}
       label={props.label}
       description={props.description}
+      {...(props.descriptionTone === undefined ? {} : { descriptionTone: props.descriptionTone })}
       disabled={props.disabled}
       accessory={
         props.value === null ? (

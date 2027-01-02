@@ -28,6 +28,7 @@ import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { firstSentence } from "@t3tools/client-runtime/provider-page-text";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { macDesktopApp } from "@t3tools/client-runtime/state/desktopUpdateSetup";
+import { offersSettingsSync } from "@t3tools/client-runtime/state/settingsSync";
 import { offersStorageDevices } from "@t3tools/client-runtime/state/storageDevices";
 import { offersThreadBackups } from "@t3tools/client-runtime/state/thread-backups";
 import { STORAGE_DEVICE_SYMBOL } from "@t3tools/client-runtime/machine-symbols";
@@ -439,13 +440,19 @@ function AboutBlock() {
   const { environmentId } = presentation.entry.target;
   const canReadLinks = useEnvironmentScope(environmentId, AuthAccessReadScope);
   const offersLinks = canReadLinks && offersLinkedEnvironments(presentation.serverConfig);
+  const offersSync = canReadLinks && offersSettingsSync(presentation.serverConfig);
   const offersDevices = canReadLinks && offersStorageDevices(presentation.serverConfig);
   const offersBackups = canReadLinks && offersThreadBackups(presentation.serverConfig);
   const offersUpdates = canReadLinks && macDesktopApp(presentation.serverConfig) === "can_set_up";
   const { version, note } = update.view;
   if (
     !access.connected ||
-    (!offersLinks && !offersDevices && !offersBackups && !offersUpdates && version === null)
+    (!offersLinks &&
+      !offersSync &&
+      !offersDevices &&
+      !offersBackups &&
+      !offersUpdates &&
+      version === null)
   ) {
     return null;
   }
@@ -456,6 +463,14 @@ function AboutBlock() {
           <LinkedEnvironmentsRow
             environmentId={environmentId}
             onOpen={() => navigation.push("LinkedEnvironments", { environmentId })}
+          />
+        ) : null}
+        {offersSync ? (
+          <GroupedRow
+            icon="arrow.triangle.2.circlepath"
+            title={m(msg("Settings sync"))}
+            chevron
+            onPress={() => navigation.push("SettingsSync", { environmentId })}
           />
         ) : null}
         {offersDevices ? (

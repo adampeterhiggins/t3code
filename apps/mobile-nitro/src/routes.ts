@@ -341,6 +341,14 @@ export type SettingsRoutes = {
   LinkedEnvironments: { readonly environmentId: EnvironmentId };
   DesktopUpdates: { readonly environmentId: EnvironmentId };
   ThreadBackups: { readonly environmentId: EnvironmentId };
+  SettingsSync: { readonly environmentId: EnvironmentId };
+  SettingsSyncPreview: {
+    readonly environmentId: EnvironmentId;
+    /** The machines it adds, or every one when it turns sync on. */
+    readonly adding: ReadonlyArray<EnvironmentId>;
+  };
+  SyncedSettings: { readonly environmentId: EnvironmentId };
+  SyncedSetting: { readonly environmentId: EnvironmentId; readonly setting: string };
   StorageDevices: { readonly environmentId: EnvironmentId };
   StorageDeviceNew: { readonly environmentId: EnvironmentId };
   EnvironmentRoute: { readonly environmentId: EnvironmentId; readonly routeId: string };

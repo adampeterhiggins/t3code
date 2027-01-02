@@ -147,6 +147,12 @@ import {
   SettingsStorageDeviceNewRouteScreen,
   SettingsStorageDevicesRouteScreen,
 } from "./features/settings/SettingsStorageDevicesRouteScreens";
+import {
+  SettingsSyncedSettingRouteScreen,
+  SettingsSyncedSettingsRouteScreen,
+  SettingsSyncPreviewRouteScreen,
+  SettingsSyncRouteScreen,
+} from "./features/settings/SettingsSyncRouteScreens";
 import { SettingsLanguageRouteScreen } from "./features/settings/SettingsLanguageRouteScreen";
 import {
   SettingsEnvironmentMaintenanceRouteScreen,
@@ -225,6 +231,10 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
   SettingsLinkedEnvironments: msg("Linked environments"),
   SettingsDesktopUpdates: msg("Desktop updates"),
   SettingsThreadBackups: msg("Thread backups"),
+  SettingsSync: msg("Settings sync"),
+  SettingsSyncPreview: msg("What changes"),
+  SettingsSyncedSettings: msg("Synced settings"),
+  SettingsSyncedSetting: msg("Synced setting"),
   SettingsStorageDevices: msg("Storage devices"),
   SettingsStorageDeviceNew: msg("Add a storage device"),
   SettingsEnvironmentRoute: msg({ context: "a way to reach a machine" })`Route`,
@@ -363,6 +373,22 @@ const SETTINGS_SCREENS = {
   }),
   SettingsDesktopUpdates: createNativeStackScreen({
     screen: SettingsDesktopUpdatesRouteScreen,
+    options: settingsPage(),
+  }),
+  SettingsSync: createNativeStackScreen({
+    screen: SettingsSyncRouteScreen,
+    options: settingsPage(),
+  }),
+  SettingsSyncPreview: createNativeStackScreen({
+    screen: SettingsSyncPreviewRouteScreen,
+    options: settingsPage(),
+  }),
+  SettingsSyncedSettings: createNativeStackScreen({
+    screen: SettingsSyncedSettingsRouteScreen,
+    options: settingsPage(),
+  }),
+  SettingsSyncedSetting: createNativeStackScreen({
+    screen: SettingsSyncedSettingRouteScreen,
     options: settingsPage(),
   }),
   SettingsStorageDevices: createNativeStackScreen({

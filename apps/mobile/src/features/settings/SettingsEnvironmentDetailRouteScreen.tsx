@@ -21,6 +21,7 @@ import {
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { firstSentence } from "@t3tools/client-runtime/provider-page-text";
 import { macDesktopApp } from "@t3tools/client-runtime/state/desktopUpdateSetup";
+import { offersSettingsSync } from "@t3tools/client-runtime/state/settingsSync";
 import { offersStorageDevices } from "@t3tools/client-runtime/state/storageDevices";
 import { offersThreadBackups } from "@t3tools/client-runtime/state/thread-backups";
 import { STORAGE_DEVICE_SYMBOL } from "@t3tools/client-runtime/machine-symbols";
@@ -177,6 +178,7 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
 
   const canReadLinks = useEnvironmentScope(environmentId, AuthAccessReadScope);
   const offersLinks = canReadLinks && offersLinkedEnvironments(serverConfig);
+  const offersSync = canReadLinks && offersSettingsSync(serverConfig);
   const offersDevices = canReadLinks && offersStorageDevices(serverConfig);
   const offersBackups = canReadLinks && offersThreadBackups(serverConfig);
   const offersUpdates = canReadLinks && macDesktopApp(serverConfig) === "can_set_up";
@@ -340,6 +342,7 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
         )}
         {connected &&
         (offersLinks ||
+          offersSync ||
           offersDevices ||
           offersBackups ||
           offersUpdates ||
@@ -349,6 +352,14 @@ function Environment({ presentation }: { readonly presentation: EnvironmentPrese
               <LinkedEnvironmentsRow
                 environmentId={environmentId}
                 onOpen={() => navigation.navigate("SettingsLinkedEnvironments", { environmentId })}
+              />
+            ) : null}
+            {offersSync ? (
+              <ListRow
+                icon="arrow.triangle.2.circlepath"
+                label={gt`Settings sync`}
+                oneLine
+                onPress={() => navigation.navigate("SettingsSync", { environmentId })}
               />
             ) : null}
             {offersDevices ? (
